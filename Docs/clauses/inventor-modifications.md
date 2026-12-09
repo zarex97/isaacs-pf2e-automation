@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 79 |
-| ✅ | 89 |
+| ☐ | 75 |
+| ✅ | 93 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -289,7 +289,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-21a | "Increase your innovation's weapon damage die by one step (d4 to d6, d6 to d8, d8 to d10, d10 to d12)." | effect:die-step | The Strike rolls one die size larger | pf2e: `ItemAlteration` damage-dice-faces upgrade | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: the damage die went d8 → d10. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
-| INM-21b | "As normal, you can't increase your die by more than one size, so this modification isn't cumulative with complex simplicity." | effect:die-step | With Complex Simplicity too, the die is still only one step up | pf2e: the upgrade latches (`damageFacesUpgraded`), so a second step is a no-op |  | ☐ |
+| INM-21b | "As normal, you can't increase your die by more than one size, so this modification isn't cumulative with complex simplicity." | effect:die-step | With Complex Simplicity too, the die is still only one step up | pf2e: the upgrade latches (`damageFacesUpgraded`), so a second step is a no-op | Cloud, world pf, a copy of ZZ Inv — Weapon L7 (Warhammer d8): Enhanced Damage → `1d10 + 2`; with Complex Simplicity as well → still `1d10 + 2` (pf2e's damage-faces upgrade latches). | ✅ |
 
 #### INM-22 Extensible Weapon
 
@@ -297,7 +297,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-22a | "Melee only" | effect:feature-granted | Offered only for a melee innovation | pf2e: revolutionary ChoiceSet predicate |  | ☐ |
 | INM-22b | "Your innovation gains the reach trait." | effect:trait-gained · effect:range | The innovation's Strike reaches 10 feet; the inventor's other attacks and reactions keep their own reach | module: a rules patch (`content/vanilla/extensible-weapon.json`) removes pf2e's +5 to the actor's base reach; pf2e's ItemAlteration grants the reach trait | Cloud, world pf, ZZ Inv — Weapon L15: with Extensible Weapon the actor's base reach reads 5 and the innovation carries reach. Control: the patch switched off on the item (the GM's switch), the base reach reads 10 — every attack lengthened, pf2e's bug. | ✅ |
-| INM-22c | "If the weapon already had the reach trait, it increases your reach by an additional 10 feet, instead of the usual additional 5 feet." | effect:range | A reach innovation's Strike reaches 15 feet (Medium wielder) | nothing — pf2e has no case for an innovation that already had reach | **Ruling:** the reach trait's own +5 becomes +10, so 15 feet, not 20 | ☐ |
+| INM-22c | "If the weapon already had the reach trait, it increases your reach by an additional 10 feet, instead of the usual additional 5 feet." | effect:range | A reach innovation's Strike reaches 15 feet (Medium wielder) | nothing — pf2e has no case for an innovation that already had reach | Cloud, world pf, copies of Weapon L7: a plain innovation with Extensible Weapon reaches 10; one whose chosen weapon had reach reaches 15 (trait reach-15); unarmed attacks stay at 5 either way. pf2e as shipped gave the reach weapon 10 — its +5 to base reach never applied, and would have reached every attack — so a rules patch (`content/vanilla/extensible-weapon.json`) drops it and gives reach-15 in place of reach to a weapon that had it. | ✅ |
 
 #### INM-23 Impossible Alloy
 
@@ -318,8 +318,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-25a | "Ranged only" | effect:feature-granted | Offered only for a ranged innovation | pf2e: revolutionary ChoiceSet predicate |  | ☐ |
-| INM-25b | "If your innovation had the volley trait, remove the volley trait." | effect:trait-gained | A volley innovation loses its volley penalty and gets no range increase | partial: pf2e bug: the check tests `item:trait:volley`, but the trait is `volley-30` and kin, so it never matches — a rules patch |  | ☐ |
-| INM-25c | "Otherwise, increase your innovation's range increment by 50 feet or an amount equal to the weapon's base range increment, whichever is more" | effect:range | A 60-foot innovation reads 120 feet, a 30-foot one 80 feet | partial: pf2e bug: always +50, and also on a volley weapon — a rules patch |  | ☐ |
+| INM-25b | "If your innovation had the volley trait, remove the volley trait." | effect:trait-gained | A volley innovation loses its volley penalty and gets no range increase | partial: pf2e bug: the check tests `item:trait:volley`, but the trait is `volley-30` and kin, so it never matches — a rules patch | Cloud, world pf: a 100-foot innovation with volley 30 and Omnirange Stabilizers lost the volley trait and kept 100 feet. | ✅ |
+| INM-25c | "Otherwise, increase your innovation's range increment by 50 feet or an amount equal to the weapon's base range increment, whichever is more" | effect:range | A 60-foot innovation reads 120 feet, a 30-foot one 80 feet | partial: pf2e bug: always +50, and also on a volley weapon — a rules patch | Cloud, world pf: with Omnirange Stabilizers a 30-foot increment read 80, 50 read 100, 60 read 120, 100 read 200, 300 read 600. pf2e as shipped added 50 to every increment (60 → 110); a rules patch (`content/vanilla/omnirange-stabilizers.json`) doubles an increment above 50 (applied first) and adds 50 otherwise. | ✅ |
 
 #### INM-26 Rune Capacity
 

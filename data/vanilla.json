@@ -4526,6 +4526,35 @@
                             "key": "ActiveEffectLike",
                             "path": "system.attributes.reach.base"
                         }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.extensible-weapon.Patch2",
+                        "rule": {
+                            "key": "ItemAlteration",
+                            "itemId": "{actor|flags.system.trackedItems.weaponInnovation}",
+                            "mode": "add",
+                            "property": "traits",
+                            "value": "reach-15",
+                            "predicate": [
+                                "weapon-innovation:trait:reach"
+                            ]
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.extensible-weapon.Patch3",
+                        "rule": {
+                            "key": "ItemAlteration",
+                            "itemId": "{actor|flags.system.trackedItems.weaponInnovation}",
+                            "mode": "remove",
+                            "property": "traits",
+                            "value": "reach",
+                            "predicate": [
+                                "weapon-innovation:trait:reach"
+                            ],
+                            "priority": 121
+                        }
                     }
                 ]
             }
@@ -9298,6 +9327,65 @@
                     }
                 }
             ]
+        },
+        "omnirange-stabilizers": {
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "remove",
+                        "note": "ISAACS_AUTOMATION.Vanilla.omnirange-stabilizers.Patch1",
+                        "match": {
+                            "key": "AdjustStrike",
+                            "property": "range-increment"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.omnirange-stabilizers.Patch3",
+                        "rule": {
+                            "key": "AdjustStrike",
+                            "mode": "multiply",
+                            "property": "range-increment",
+                            "value": 2,
+                            "definition": [
+                                "item:id:{actor|flags.system.trackedItems.weaponInnovation}",
+                                {
+                                    "not": "item:tag:removed-volley"
+                                },
+                                {
+                                    "gte": [
+                                        "item:range-increment",
+                                        51
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.omnirange-stabilizers.Patch2",
+                        "rule": {
+                            "key": "AdjustStrike",
+                            "mode": "add",
+                            "property": "range-increment",
+                            "value": 50,
+                            "definition": [
+                                "item:id:{actor|flags.system.trackedItems.weaponInnovation}",
+                                {
+                                    "not": "item:tag:removed-volley"
+                                },
+                                {
+                                    "lte": [
+                                        "item:range-increment",
+                                        50
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
         },
         "overdrive-ally": {
             "requires": {

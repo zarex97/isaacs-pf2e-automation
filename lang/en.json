@@ -1258,7 +1258,9 @@
                 "Patch4": "Metallic Reactance in Overdrive: 3 + level + 2"
             },
             "extensible-weapon": {
-                "Patch1": "the +5 to the actor's base reach, which lengthened every attack, not just the innovation's"
+                "Patch1": "Removes the +5 to base reach, which never applied and would reach every attack: only the innovation reaches farther.",
+                "Patch2": "A weapon that already had reach reaches 15 feet (reach-15), its usual 5 more and the modification's 5.",
+                "Patch3": "…and loses plain reach, which pf2e would read first."
             },
             "impossible-alloy": {
                 "Patch1": "the innovation is abysium",
@@ -1383,6 +1385,11 @@
                 "Fifteen": "15-foot cone",
                 "Thirty": "30-foot cone (unstable)",
                 "Sizzle": "Celestial Cacophony's sizzling pellets"
+            },
+            "omnirange-stabilizers": {
+                "Patch1": "Replaces the flat +50: the increment grows by 50 feet or the weapon's own increment, whichever is more.",
+                "Patch2": "+50 feet for an increment of 50 feet or less.",
+                "Patch3": "An increment above 50 feet doubles (it grows by itself) — applied first, so the +50 cannot then match too."
             }
         },
         "Conditions": {

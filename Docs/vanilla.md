@@ -204,6 +204,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Nudge Fate | 1 |  | nudge fate (1 minutes) |  |
 | offensive-boost |  |  |  |  |
 | oil-fire |  |  | save |  |
+| omnirange-stabilizers |  |  |  |  |
 | overdrive-ally |  |  | effect (until its next turn) |  |
 | overdrive |  |  | contest (on you) |  |
 | Pack Attack | 2 |  | pack attack (1 minutes, on you); pack attack (1 minutes) |  |

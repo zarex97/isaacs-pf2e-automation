@@ -9,6 +9,35 @@
                     "key": "ActiveEffectLike",
                     "path": "system.attributes.reach.base"
                 }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.extensible-weapon.Patch2",
+                "rule": {
+                    "key": "ItemAlteration",
+                    "itemId": "{actor|flags.system.trackedItems.weaponInnovation}",
+                    "mode": "add",
+                    "property": "traits",
+                    "value": "reach-15",
+                    "predicate": [
+                        "weapon-innovation:trait:reach"
+                    ]
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.extensible-weapon.Patch3",
+                "rule": {
+                    "key": "ItemAlteration",
+                    "itemId": "{actor|flags.system.trackedItems.weaponInnovation}",
+                    "mode": "remove",
+                    "property": "traits",
+                    "value": "reach",
+                    "predicate": [
+                        "weapon-innovation:trait:reach"
+                    ],
+                    "priority": 121
+                }
             }
         ]
     }
