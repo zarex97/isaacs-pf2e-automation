@@ -118,6 +118,30 @@ async function change(actor, entry) {
     return false;
 }
 
+/** The innovation kind a modification was made for, from its tags (`weapon-innovation-modification`), or null. Pure. */
+export function modificationKind(tags) {
+    const tag = (tags ?? []).find((value) => /-innovation-modification$/.test(value));
+    return tag ? tag.replace(/-modification$/, "") : null;
+}
+
+/**
+ * Every choice offered in turn, kept unless changed — *Complete Reconfiguration*, and *Infinite Invention*'s preparations.
+ * A modification made for another kind of innovation than the one now held cannot be kept: it is changed, not asked about.
+ */
+export async function reconfigureEach(actor) {
+    const held = actor.items.map((item) => item.slug);
+    for (const entry of changeable(actor)) {
+        const granted = entry.type === "choice" ? actor.items.get(entry.item.flags?.pf2e?.itemGrants?.[entry.flag]?.id) : null;
+        const kind = modificationKind(granted?.system?.traits?.otherTags);
+        // pf2e takes back a grant whose predicate stops holding (a weapon modification, once the innovation is armor), and
+        // leaves the answer standing with nothing granted: that choice is made again too.
+        const isItemChoice = entry.type === "choice" && entry.flag !== "offensiveBoostDamage";
+        const mustChange = (!!kind && !held.includes(kind)) || (isItemChoice && !granted);
+        const answer = mustChange || (await pick(entry.label, [{ label: t("Reconfigure.ChangeIt") }], true));
+        if (answer) await change(actor, entry);
+    }
+}
+
 async function reconfigure(actor) {
     const mode = modeOf(actor);
     if (!mode) return false;
@@ -140,10 +164,7 @@ async function reconfigure(actor) {
         return true;
     }
     // *Complete Reconfiguration*: each in turn, kept unless changed.
-    for (const entry of entries) {
-        const answer = await pick(entry.label, [{ label: t("Reconfigure.ChangeIt") }], true);
-        if (answer) await change(actor, entry);
-    }
+    await reconfigureEach(actor);
     return true;
 }
 

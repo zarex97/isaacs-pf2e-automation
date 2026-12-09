@@ -243,8 +243,23 @@ export const Dependents = {
         if (hasSlug(owner, "light-mortar-innovation")) {
             try { await Mortar.sync(owner); } catch (error) { console.error(`${LOG} could not bring ${owner.name}'s light mortar in step`, error); }
         }
+        // *Infinite Invention*: "you can change to a different innovation … the old innovation goes" — a mortar or a construct
+        // whose innovation the owner no longer has is deleted.
+        const strayMortar = !hasSlug(owner, "light-mortar-innovation") ? mortarOf(owner) : null;
+        const dropDependent = async (dependent) => {
+            for (const token of dependent.getActiveTokens?.(true, true) ?? []) await token.delete();
+            await dependent.delete();
+        };
+        if (strayMortar) await dropDependent(strayMortar);
         // *Prototype Companion*: "You gain a prototype construct companion" — a weapon or armor inventor's own construct.
-        if (!hasSlug(owner, "construct-innovation") && !hasSlug(owner, "prototype-companion")) return;
+        if (!hasSlug(owner, "construct-innovation") && !hasSlug(owner, "prototype-companion")) {
+            const stray = constructOf(owner);
+            if (stray) {
+                await dropDependent(stray);
+                await owner.unsetFlag(LIB_ID, DEPENDENTS_FLAG);
+            }
+            return;
+        }
         const before = running.get(owner.id);
         if (before) {
             if (before.again) return before.promise;

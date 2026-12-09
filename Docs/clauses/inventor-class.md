@@ -31,8 +31,8 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 8 |
-| ✅ | 157 |
+| ☐ | 5 |
+| ✅ | 160 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -213,9 +213,9 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INV-13a | "During your daily preparations, you automatically fix your innovation if it's destroyed or broken" | when:preparations · effect:repair | At daily preparations a broken or destroyed innovation is restored to full | nothing | At a night's rest (`pf2e.restForTheNight`, pf2e's daily preparations): the Warhammer broken at 5/20 came back to 20; ZZ Inv — Construct L7's destroyed construct came back whole (73 Hit Points, no dead overlay); ZZ Inv — Mortar L7's light mortar at 3/31 came back to 31; the Power Suit given 40 Hit Points and broken at 15 came back to 40. Control: the same suit at 30/40, not broken, stayed 30 | ✅ |
-| INV-13b | "and you can change to a different innovation (armor, construct, weapon, or other type you have access to)" | when:preparations · effect:feature-granted | Daily preparations offer the innovation choice again; the old innovation (item or Dependent) goes, the new one comes | nothing |  | ☐ |
-| INV-13c | "and change your modifications and offensive boost" | when:preparations · effect:feature-granted | Daily preparations reopen every modification and the offensive boost | nothing |  | ☐ |
-| INV-13d | "If you have any feats that had your previous innovation as a prerequisite, you can't use them until you retrain the feats as normal." | economy:requires | A feat whose prerequisite names the previous innovation is refused at use | nothing | **Ruling:** "can't use" refuses the feat's uses and suppresses its passive rules until retrained | ☐ |
+| INV-13b | "and you can change to a different innovation (armor, construct, weapon, or other type you have access to)" | when:preparations · effect:feature-granted | Daily preparations offer the innovation choice again; the old innovation (item or Dependent) goes, the new one comes | nothing | Table key `changesAtPreparations` on Infinite Invention (`vanilla/infinite-invention.mjs`). Cloud, world pf, a clone of ZZ Inv — Weapon L15 given Infinite Invention, at a night's rest: asked keep the weapon innovation or change to Armor, Construct or Light Mortar Innovation; Armor chosen — the Weapon Innovation feature, its Warhammer and its initial modification went (`lib/regrant.mjs`'s whole grant tree, no orphans), Armor Innovation came and asked its own choices (Power Suit, Harmonic Oscillator); `innovationId` → the Power Suit. A stray construct or light mortar Dependent is deleted with its tokens. Control: answering keep changed nothing | ✅ |
+| INV-13c | "and change your modifications and offensive boost" | when:preparations · effect:feature-granted | Daily preparations reopen every modification and the offensive boost | nothing | Then each modification and the boost in turn: the offensive boost changed fire → piercing, the initial kept; the weapon breakthrough and revolutionary modifications (which pf2e had taken back once the innovation was armor) were made again from the armor lists without a keep — Dense Plating, Metallic Reactance. Control: Harmonic Oscillator, an armor modification, was offered keep and kept | ✅ |
+| INV-13d | "If you have any feats that had your previous innovation as a prerequisite, you can't use them until you retrain the feats as normal." | economy:requires | A feat whose prerequisite names the previous innovation is refused at use | nothing | A feat whose prerequisite names innovations the character lacks is refused at use. After the change, Devastating Weaponry (prerequisite: weapon innovation) used through its item macro was refused ("needs an innovation you no longer have: retrain it"), nothing posted. Control: Megaton Strike (armor, construct, or weapon innovation) went through | ✅ |
 | INV-13e | "However, it takes you only 1 day of downtime to retrain such a feat into a feat that has your new innovation as a prerequisite, instead of 1 week." | effect:gm-note | Retraining time is the GM's | nothing — downtime bookkeeping |  | — |
 
 ### INV-14 Shield Block

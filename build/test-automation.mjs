@@ -1630,7 +1630,13 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
             inCone({ x: 150, y: 0 }, { x: 100, y: 0 }, facing, 80), inCone({ x: 150, y: 45 }, { x: 100, y: 0 }, facing, 80), inCone({ x: 150, y: 60 }, { x: 100, y: 0 }, facing, 80), inCone({ x: 50, y: 0 }, { x: 100, y: 0 }, facing, 80),
             Math.round(coneFacing({ x: 0, y: 0 }, { x: 100, y: 0 }, 1) * 180 / Math.PI)],
         [3, 5, true, true, true, false, false, 45]);
+    const { innovationsNamed, innovationPrerequisitesMet } = await import("../scripts/vanilla/infinite-invention.mjs");
+    check("a feat's innovation prerequisite", [innovationsNamed("armor, construct, or weapon innovation"), innovationsNamed("light mortar innovation"), innovationsNamed("expert overdrive"),
+        innovationPrerequisitesMet(["armor innovation"], ["weapon-innovation"]), innovationPrerequisitesMet(["expert overdrive", "weapon innovation"], ["weapon-innovation"])],
+        [["armor-innovation", "construct-innovation", "weapon-innovation"], ["light-mortar-innovation"], [], false, true]);
     const { reconfigureMode } = await import("../scripts/economy/reconfigure.mjs");
+    const { modificationKind } = await import("../scripts/economy/reconfigure.mjs");
+    check("the innovation kind a modification was made for", [modificationKind(["melee", "weapon-innovation-modification"]), modificationKind(["armor-innovation-modification", "power-suit-modification"]), modificationKind([])], ["weapon-innovation", "armor-innovation", null]);
     const { withSelection } = await import("../scripts/lib/regrant.mjs");
     check("Reconfigure's mode, and a choice answered again", [reconfigureMode(["one"]), reconfigureMode(["one", "all"]), reconfigureMode([]), withSelection([{ key: "ChoiceSet", flag: "f", selection: "a" }, { key: "GrantItem" }], "f", "b")[0].selection],
         ["one", "all", null, "b"]);

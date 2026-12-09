@@ -171,6 +171,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Ill Omen | 1 |  | failure / crit. failure: spell-effect-ill-omen |  |
 | Impart Empathy | 2 |  | failure / crit. failure: impart empathy (1 days) |  |
 | impossible-alloy |  |  |  |  |
+| infinite-invention |  |  |  |  |
 | Infuse Vitality | 1 |  | spell-effect-infuse-vitality |  |
 | innovation |  |  | flat-check (on you); flat-check (on you) |  |
 | Instant Parade | 3 | 10-ft emanation (pf2e's), all, placed, no targets | Instant Parade (10 minutes, on you) | moves with you, Dismiss, while inside: its rules, 10 minutes |

@@ -37,6 +37,15 @@ export function withSelection(rules, flag, value) {
     return (rules ?? []).map((rule) => (rule?.key === "ChoiceSet" && rule.flag === flag ? { ...rule, selection: value } : rule));
 }
 
+/** An item and everything granted under it, however deep (a "detach" grant would otherwise be left behind). */
+export function grantTree(actor, rootId) {
+    const ids = [rootId];
+    for (let i = 0; i < ids.length; i++) {
+        for (const item of actor.items) if (item.flags?.pf2e?.grantedBy?.id === ids[i] && !ids.includes(item.id)) ids.push(item.id);
+    }
+    return ids;
+}
+
 /** Make the choice again: write the answer and, for an item, swap what was granted. Returns the new granted item, if any. */
 export async function regrant(granter, flag, value) {
     const actor = granter.actor;
@@ -49,7 +58,7 @@ export async function regrant(granter, flag, value) {
         [`flags.pf2e.rulesSelections.${flag}`]: value,
         [`flags.pf2e.itemGrants.-=${grantKey}`]: null,
     });
-    if (oldId && actor.items.get(oldId)) await actor.deleteEmbeddedDocuments("Item", [oldId]);
+    if (oldId && actor.items.get(oldId)) await actor.deleteEmbeddedDocuments("Item", grantTree(actor, oldId));
     if (typeof value !== "string" || !/^(Compendium|Item)\./.test(value)) return null;
     const source = (await fromUuid(value))?.toObject();
     if (!source) return null;

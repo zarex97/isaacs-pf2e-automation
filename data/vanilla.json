@@ -6816,6 +6816,9 @@
                 ]
             }
         },
+        "infinite-invention": {
+            "changesAtPreparations": true
+        },
         "infuse-vitality": {
             "targetsPerAction": true,
             "riders": [

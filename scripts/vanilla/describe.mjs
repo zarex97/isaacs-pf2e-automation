@@ -77,6 +77,7 @@ const SUMMARIES = {
     invents: () => [t("Indicator.Invents")],
     companionKind: (kind) => [t("Indicator.CompanionKind", { kind })],
     asksToggle: (spec) => [t("Indicator.AsksToggle", { option: spec?.option ?? "" })],
+    changesAtPreparations: () => [t("Indicator.ChangesAtPreparations")],
     reconfigures: (mode) => [t(mode === "all" ? "Indicator.ReconfiguresAll" : "Indicator.Reconfigures")],
     offeredAt: () => [t("Indicator.OfferedAt")],
     mortarEfficiency: () => [t("Indicator.MortarEfficiency")],
