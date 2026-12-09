@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 26 |
-| ✅ | 142 |
+| ☐ | 25 |
+| ✅ | 143 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -197,7 +197,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-09a | "Pacification Tools (Melee Only)" | effect:feature-granted | Offered only for a melee innovation | pf2e: each choice's own predicate on the innovation's options | Cloud, world pf: pf2e's initial-modification ChoiceSet, its predicates evaluated against the 1st-level warhammer inventor's own `weapon-innovation:*` options, offered advanced-design, dynamic-weighting, entangling-form, hampering-spikes, hefty-composition, modular-head, pacification-tools, razor-prongs, segmented-frame. Control: the same options as a ranged weapon offered advanced-design, blunt-shot, modular-head, segmented-frame. Pacification Tools offered for melee, absent as ranged. | ✅ |
 | INM-09b | "Your innovation gains the disarm, hampering, and nonlethal traits." | effect:trait-gained | Trait granted: disarm and hampering always, nonlethal as chosen; WT (disarm, hampering) | pf2e: `ItemAlteration` +disarm, +hampering, +nonlethal behind a toggle; hampering does nothing in pf2e | Cloud, world pf: with Pacification Tools the warhammer gained disarm and hampering; nonlethal was not added — it is the wielder's choice (INM-09c). Control: without it, shove alone. | ✅ |
-| INM-09c | "You can choose whether to apply the nonlethal trait on each attack with your innovation." | check:caster-choice | Each Strike with the innovation asks lethal or nonlethal at use | partial: one sticky sheet toggle `nonlethal-pacification-tools`, never asked |  | ☐ |
+| INM-09c | "You can choose whether to apply the nonlethal trait on each attack with your innovation." | check:caster-choice | Each Strike with the innovation asks lethal or nonlethal at use | partial: one sticky sheet toggle `nonlethal-pacification-tools`, never asked | `asksToggle` with `onAttack: "innovation"` on Pacification Tools: before every attack roll with the innovation the user is asked, and pf2e's own `nonlethal-pacification-tools` toggle is set. Cloud, world pf, a fresh inventor holding a Longsword with Pacification Tools: first Strike answered nonlethal — the Longsword carried nonlethal and its damage roll `item:trait:nonlethal` (which `conditions/nonlethal.mjs` reads); second Strike answered lethal — neither. Control: the toggle answers per attack, the second undoing the first. **Note:** pf2e's toggle needs the innovation equipped | ✅ |
 
 #### INM-10 Razor Prongs
 

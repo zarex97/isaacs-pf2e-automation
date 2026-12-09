@@ -231,6 +231,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | omnirange-stabilizers |  |  |  |  |
 | overdrive-ally |  |  | effect (until its next turn) |  |
 | overdrive |  |  | contest (on you) |  |
+| pacification-tools |  |  |  |  |
 | Pack Attack | 2 |  | pack attack (1 minutes, on you); pack attack (1 minutes) |  |
 | Paralyze | 3 |  | success: stunned 1; failure: paralyzed (1 rounds); crit. failure: paralyzed (4 rounds, carries turn-end will save) |  |
 | Peaceful Rest | 2 |  | peaceful rest (until it ends); peaceful rest (until it ends, from rank 5) |  |

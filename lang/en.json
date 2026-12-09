@@ -1460,6 +1460,9 @@
                 "dense-plating": "Dense Plating",
                 "layered-mesh": "Layered Mesh",
                 "tensile-absorption": "Tensile Absorption"
+            },
+            "pacification-tools": {
+                "Ask": "Pacification Tools: make this attack nonlethal?"
             }
         },
         "Conditions": {
