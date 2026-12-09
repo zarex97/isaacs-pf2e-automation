@@ -1,0 +1,37 @@
+{
+    "offeredAt": "turn-start",
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "duration": {
+                "value": -1,
+                "unit": "unlimited"
+            },
+            "apply": {
+                "type": "effect",
+                "slug": "siege-celerity",
+                "label": "ISAACS_AUTOMATION.Vanilla.siege-celerity.Quickened",
+                "rules": [
+                    {
+                        "key": "GrantItem",
+                        "uuid": "Compendium.pf2e.conditionitems.Item.nlCjDvLMf2EkV2dl",
+                        "onDeleteActions": {
+                            "grantee": "restrict"
+                        }
+                    }
+                ],
+                "carries": [
+                    {
+                        "event": "turn-end",
+                        "self": true,
+                        "apply": {
+                            "type": "expire",
+                            "slug": "siege-celerity"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

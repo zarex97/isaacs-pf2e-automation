@@ -1,3 +1,4 @@
+import { lazy } from "./lib/lazy.mjs";
 import { LIB_ID } from "./id.mjs";
 import { SpellFrequency } from "./economy/spell-frequency.mjs";
 import { wrap } from "./lib/wrap.mjs";
@@ -83,6 +84,12 @@ const passed = new WeakSet();
  * A stage that throws stops the cast, as it always did: a refusal that is skipped because it crashed would
  * let through a cast it existed to stop.
  */
+// The stages' modules, each imported once (`lib/lazy.mjs`).
+const forbidsModule = lazy(() => import("./riders/forbids.mjs"));
+const conditionsModule = lazy(() => import("./conditions/index.mjs"));
+const requiresModule = lazy(() => import("./vanilla/requires.mjs"));
+const sacrificeModule = lazy(() => import("./vanilla/sacrifice.mjs"));
+
 export const CastPipeline = {
     /**
      * @param {string} name
@@ -116,29 +123,29 @@ export const CastPipeline = {
         // What a spell needs in hand, before anything is asked or aimed.
         // A form that can't cast — *Vapor Form* — or can't take an action of a trait it forbids.
         CastPipeline.before("what a form forbids", CAST_PRIORITY.forbids, async (item, options) => {
-            const forbids = await import("./riders/forbids.mjs");
+            const forbids = await forbidsModule();
             return item?.type === "spell" ? forbids.Forbids.castAllowed(item, options) : !forbids.actionForbidden(item);
         }, { doors: DOORS });
         // An ability its holder's condition refuses, or the flat check a condition asks first. Spells have their
         // own two stages, registered by the conditions themselves.
         CastPipeline.before("an ability a condition refuses", CAST_PRIORITY.conditions, async (item) => {
-            const conditions = await import("./conditions/index.mjs");
+            const conditions = await conditionsModule();
             return !conditions.actionRefused(item) && (await conditions.flatCheckPassed(item));
         }, ABILITIES);
-        CastPipeline.before("what a spell needs", CAST_PRIORITY.requires, async (spell, options) => (await import("./vanilla/requires.mjs")).checkRequirements(spell, options), { doors: DOORS });
+        CastPipeline.before("what a spell needs", CAST_PRIORITY.requires, async (spell, options) => (await requiresModule()).checkRequirements(spell, options), { doors: DOORS });
         // A minion spent — *Final Sacrifice*: its target must be the caster's summon, and its element sets the spell's.
-        CastPipeline.before("a minion sacrificed", CAST_PRIORITY.sacrifice, async (spell, options) => (await import("./vanilla/sacrifice.mjs")).sacrificeBefore(spell, options));
+        CastPipeline.before("a minion sacrificed", CAST_PRIORITY.sacrifice, async (spell, options) => (await sacrificeModule()).sacrificeBefore(spell, options));
         // A spell whose damage type is a weapon's: the matching pf2e variant, chosen before anything is aimed.
-        CastPipeline.before("a variant from the weapon in hand", CAST_PRIORITY.weaponVariant, async (spell, options) => (await import("./vanilla/requires.mjs")).weaponVariant(spell, options));
+        CastPipeline.before("a variant from the weapon in hand", CAST_PRIORITY.weaponVariant, async (spell, options) => (await requiresModule()).weaponVariant(spell, options));
         // A spell cast with 1 to 3 actions: how many, and pf2e's variant for that many.
-        CastPipeline.before("the actions spent", CAST_PRIORITY.actionVariant, async (spell, options) => (await import("./vanilla/requires.mjs")).actionVariant(spell, options));
+        CastPipeline.before("the actions spent", CAST_PRIORITY.actionVariant, async (spell, options) => (await requiresModule()).actionVariant(spell, options));
         // A choice the spell asks for as it is cast — *Seal Fate*'s damage type.
-        CastPipeline.before("a choice made as it is cast", CAST_PRIORITY.castChoice, async (spell, options) => (await import("./vanilla/requires.mjs")).castChoice(spell, options), { doors: DOORS });
+        CastPipeline.before("a choice made as it is cast", CAST_PRIORITY.castChoice, async (spell, options) => (await requiresModule()).castChoice(spell, options), { doors: DOORS });
         // A spell always goes through the aim, which says when there is nothing to aim; any other ability only
         // when it carries an area.
         CastPipeline.before("area targeting", CAST_PRIORITY.aim, (item, options) => (item?.type === "spell" || configFor(item) ? AreaTargeting.run(item, options) : true), { doors: DOORS });
         // A cost paid as it is cast — *Peaceful Rest*'s embalming fluid at 5th rank. Last of the refusals before the Frequency.
-        CastPipeline.before("a cost paid as it is cast", CAST_PRIORITY.castCost, async (spell, options) => (await import("./vanilla/requires.mjs")).payCost(spell, options));
+        CastPipeline.before("a cost paid as it is cast", CAST_PRIORITY.castCost, async (spell, options) => (await requiresModule()).payCost(spell, options));
         // pf2e never spends a *spell's* Frequency, so a spell that says "once per round" was limited by
         // nothing until this step existed.
         CastPipeline.before("spell frequency", CAST_PRIORITY.spellFrequency, (spell) => SpellFrequency.beforeCast(spell));

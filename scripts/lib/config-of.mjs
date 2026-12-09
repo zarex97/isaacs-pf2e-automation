@@ -61,6 +61,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "launchesMortar",
     // An Aim, then a Load or a Launch, in one action, once per turn (`dependents/mortar.mjs`). Since 1.8.0.
     "mortarEfficiency",
+    // A free action offered to its holder's owner as its trigger comes — `turn-start` (`economy/offered-at.mjs`). Since 1.8.0.
+    "offeredAt",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

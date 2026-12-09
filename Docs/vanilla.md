@@ -56,6 +56,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Claim Curse | 3 |  | claim-curse |  |
 | Cleanse Affliction | 2 |  | cleanse (on you) |  |
 | Cleanse Cuisine | 1 |  | victuals |  |
+| clockwork-celerity |  |  | Quickened this turn — the extra action Steps, Strides or uses a movement action the innovation grants (until it ends, carries turn-end expire, on you); Quickened this turn — the extra action Commands the construct (or is one of a 2-action Command's) (until it ends, carries turn-end expire, on you); Quickened this turn — the extra action Strikes with or Reloads the innovation (until it ends, carries turn-end expire, on you) |  |
 | clockwork-goggles-greater |  |  | effect (on you) |  |
 | clockwork-goggles-major |  |  | effect (on you) |  |
 | clockwork-goggles |  |  | effect (on you) |  |
@@ -255,6 +256,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Shield | 1 |  | spell-effect-shield (on you); GM note: “You can't cast shield again yet: it ended with a Shield Block less than 10 minutes ago.” (on you) |  |
 | Shift Perspective | 2 | 5-ft square, all, placed, no targets | throw-view (1 minutes, on you) |  |
 | Shillelagh | 1 |  | spell-effect-shillelagh (on you) |  |
+| siege-celerity |  |  | Quickened this turn — the extra action Loads or Launches the light mortar (until it ends, carries turn-end expire, on you) |  |
 | Sigil | 1 |  | mark; sigil (7 days); sigil (30 days, from rank 3); sigil (365 days, from rank 5); sigil (until it ends, from rank 7) |  |
 | Silence | 2 |  | spell-effect-silence |  |
 | silk-bracelet |  |  |  |  |

@@ -2279,6 +2279,116 @@
                 }
             ]
         },
+        "clockwork-celerity": {
+            "offeredAt": "turn-start",
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": -1,
+                        "unit": "unlimited"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "slug": "clockwork-celerity",
+                        "label": "ISAACS_AUTOMATION.Vanilla.clockwork-celerity.Armor",
+                        "rules": [
+                            {
+                                "key": "GrantItem",
+                                "uuid": "Compendium.pf2e.conditionitems.Item.nlCjDvLMf2EkV2dl",
+                                "onDeleteActions": {
+                                    "grantee": "restrict"
+                                }
+                            }
+                        ],
+                        "carries": [
+                            {
+                                "event": "turn-end",
+                                "self": true,
+                                "apply": {
+                                    "type": "expire",
+                                    "slug": "clockwork-celerity"
+                                }
+                            }
+                        ]
+                    },
+                    "predicate": [
+                        "feature:armor-innovation"
+                    ]
+                },
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": -1,
+                        "unit": "unlimited"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "slug": "clockwork-celerity",
+                        "label": "ISAACS_AUTOMATION.Vanilla.clockwork-celerity.Construct",
+                        "rules": [
+                            {
+                                "key": "GrantItem",
+                                "uuid": "Compendium.pf2e.conditionitems.Item.nlCjDvLMf2EkV2dl",
+                                "onDeleteActions": {
+                                    "grantee": "restrict"
+                                }
+                            }
+                        ],
+                        "carries": [
+                            {
+                                "event": "turn-end",
+                                "self": true,
+                                "apply": {
+                                    "type": "expire",
+                                    "slug": "clockwork-celerity"
+                                }
+                            }
+                        ]
+                    },
+                    "predicate": [
+                        "feature:construct-innovation"
+                    ]
+                },
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": -1,
+                        "unit": "unlimited"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "slug": "clockwork-celerity",
+                        "label": "ISAACS_AUTOMATION.Vanilla.clockwork-celerity.Weapon",
+                        "rules": [
+                            {
+                                "key": "GrantItem",
+                                "uuid": "Compendium.pf2e.conditionitems.Item.nlCjDvLMf2EkV2dl",
+                                "onDeleteActions": {
+                                    "grantee": "restrict"
+                                }
+                            }
+                        ],
+                        "carries": [
+                            {
+                                "event": "turn-end",
+                                "self": true,
+                                "apply": {
+                                    "type": "expire",
+                                    "slug": "clockwork-celerity"
+                                }
+                            }
+                        ]
+                    },
+                    "predicate": [
+                        "feature:weapon-innovation"
+                    ]
+                }
+            ]
+        },
         "clockwork-goggles-greater": {
             "riders": [
                 {
@@ -11259,6 +11369,43 @@
                                         "not": "shillelagh-third-die"
                                     }
                                 ]
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "siege-celerity": {
+            "offeredAt": "turn-start",
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": -1,
+                        "unit": "unlimited"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "slug": "siege-celerity",
+                        "label": "ISAACS_AUTOMATION.Vanilla.siege-celerity.Quickened",
+                        "rules": [
+                            {
+                                "key": "GrantItem",
+                                "uuid": "Compendium.pf2e.conditionitems.Item.nlCjDvLMf2EkV2dl",
+                                "onDeleteActions": {
+                                    "grantee": "restrict"
+                                }
+                            }
+                        ],
+                        "carries": [
+                            {
+                                "event": "turn-end",
+                                "self": true,
+                                "apply": {
+                                    "type": "expire",
+                                    "slug": "siege-celerity"
+                                }
                             }
                         ]
                     }

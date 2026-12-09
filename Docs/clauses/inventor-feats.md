@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 110 |
-| ✅ | 114 |
+| ☐ | 104 |
+| ✅ | 120 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -291,12 +291,12 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-20a | "After an unstable action is used on an innovation, using another one is dangerous." | check:flat-check · effect:backlash | An unstable use: refused in Lockout; the flat check rolls by itself right after the use | nothing — the feat rolls nothing, so pf2e's unstable Note never fires |  | ☐ |
-| INF-20b | "Trigger Your turn begins." | when:turn-start | At the start of the inventor's turn the free action is offered | nothing |  | ☐ |
-| INF-20c | "You are Quickened for this turn." | effect:condition · economy:extra-action | Quickened applied, removed at the end of this turn | nothing | **Ruling:** the extra action's limit is carried in quickened's description (as Full Automation's is), since no stage counts actions | ☐ |
-| INF-20d | "Armor You can use the extra action to Step, Stride, or use another movement action granted by your innovation (such as Swim if you have the Diving Armor feat)." | economy:extra-action | Armor: the condition names Step, Stride or an innovation's movement | nothing |  | ☐ |
-| INF-20e | "Construct You can use the extra action to Command your construct innovation (or to provide 1 of the actions if you spend 2 actions to Command your construct)." | economy:extra-action · economy:minion-actions | Construct: the condition names Command | nothing |  | ☐ |
-| INF-20f | "Weapon You can use the extra action to Strike with your innovation or Reload your innovation." | economy:extra-action | Weapon: the condition names Strike or Reload with the innovation | nothing |  | ☐ |
+| INF-20a | "After an unstable action is used on an innovation, using another one is dangerous." | check:flat-check · effect:backlash | An unstable use: refused in Lockout; the flat check rolls by itself right after the use | nothing — the feat rolls nothing, so pf2e's unstable Note never fires | Cloud, world pf: Clockwork Celerity is unstable — taken, the unstable check followed it by itself; in Lockout it is refused, as Siege Celerity was (INA-12e). While unconscious it was refused "can't use Clockwork Celerity while unconscious". | ✅ |
+| INF-20b | "Trigger Your turn begins." | when:turn-start | At the start of the inventor's turn the free action is offered | nothing | Cloud, world pf, in an encounter: as ZZ Inv — Weapon L7's turn began, "use Clockwork Celerity?" was offered (`offeredAt: turn-start`), once. | ✅ |
+| INF-20c | "You are Quickened for this turn." | effect:condition · economy:extra-action | Quickened applied, removed at the end of this turn | nothing | Cloud, world pf: taken → quickened with its effect; the effect carries its own end at the turn's end (Siege Celerity's, driven alike, was gone then). | ✅ |
+| INF-20d | "Armor You can use the extra action to Step, Stride, or use another movement action granted by your innovation (such as Swim if you have the Diving Armor feat)." | economy:extra-action | Armor: the condition names Step, Stride or an innovation's movement | nothing | Cloud, world pf: an armor inventor (a copy of Armor L15) → "the extra action Steps, Strides or uses a movement action the innovation grants". | ✅ |
+| INF-20e | "Construct You can use the extra action to Command your construct innovation (or to provide 1 of the actions if you spend 2 actions to Command your construct)." | economy:extra-action · economy:minion-actions | Construct: the condition names Command | nothing | Cloud, world pf: ZZ Inv — Construct L7 → "the extra action Commands the construct (or is one of a 2-action Command's)". | ✅ |
+| INF-20f | "Weapon You can use the extra action to Strike with your innovation or Reload your innovation." | economy:extra-action | Weapon: the condition names Strike or Reload with the innovation | nothing | Cloud, world pf: Weapon L7 → "the extra action Strikes with or Reloads the innovation". | ✅ |
 
 ### INF-21 Construct Shell
 

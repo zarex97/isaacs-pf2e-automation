@@ -1,3 +1,4 @@
+import { lazy } from "../lib/lazy.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
 import { LIB_ID } from "../id.mjs";
 import { configOf } from "../lib/config-of.mjs";
@@ -19,6 +20,10 @@ import { t } from "../i18n.mjs";
  * when it has one — "Construct Your minion innovation Strikes".
  */
 
+const forbidsModule = lazy(() => import("../riders/forbids.mjs"));
+const traitRequiresModule = lazy(() => import("./trait-requires.mjs"));
+const dependentsModule = lazy(() => import("../dependents/index.mjs"));
+
 export const ADDED_TRAITS = "addedTraits";
 const ARMED = "armedStrike";
 
@@ -26,9 +31,9 @@ const ARMED = "armedStrike";
 const pending = new Map();
 
 async function forbiddenTrait(actor, trait) {
-    const { forbiddenBy } = await import("../riders/forbids.mjs");
+    const { forbiddenBy } = await forbidsModule();
     if (forbiddenBy?.(actor, trait)) return true;
-    const { unmetRequirement } = await import("./trait-requires.mjs");
+    const { unmetRequirement } = await traitRequiresModule();
     return !!unmetRequirement(actor, { system: { traits: { value: [trait] } } });
 }
 
@@ -70,7 +75,7 @@ export async function arm(item) {
     const slug = `armed-${item.slug ?? game.pf2e?.system?.sluggify?.(item.name) ?? item.id}${chose(item) && trait ? `-${trait}` : ""}`;
     // `toConstruct`: the inventor's construct makes the Strike — *Megaton Strike*'s "Construct Your minion innovation
     // Strikes" — so its next Strike is the one armed, when the user has a construct Dependent.
-    const { constructOf } = spec.toConstruct ? await import("../dependents/index.mjs") : {};
+    const { constructOf } = spec.toConstruct ? await dependentsModule() : {};
     const holder = (spec.toConstruct && constructOf?.(item.actor)) || item.actor;
     await disarm(holder);
     await holder.createEmbeddedDocuments("Item", [{

@@ -31,8 +31,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 28 |
-| ✅ | 70 |
+| ☐ | 23 |
+| ✅ | 75 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -162,11 +162,11 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-12a | "Trigger Your turn begins." | when:turn-start | The free action is offered at the start of the inventor's turn, and not otherwise | nothing |  | ☐ |
-| INA-12b | "You are Quickened for this turn." | effect:condition · economy:extra-action · ending:duration | The inventor is quickened until the end of this turn | nothing |  | ☐ |
-| INA-12c | "You can use the extra action to Load or Launch your light mortar." | economy:extra-action | The extra action can be spent only on Load or Launch | nothing |  | ☐ |
-| INA-12d | "This doesn't allow you bypass the normal limit of one Launch per round." | economy:once-per-round | A second Launch this round is still refused (INA-19e) | nothing |  | ☐ |
-| INA-12e | "After an unstable action is used on an innovation, using another one is dangerous." | check:flat-check | The unstable flat check is rolled by itself after the use, though it rolls nothing; a failure puts the mortar in Lockout, and a locked mortar refuses the use | nothing — pf2e's unstable Note sits on `strike-attack-roll`, and this ability rolls nothing, so the check is never prompted |  | ☐ |
+| INA-12a | "Trigger Your turn begins." | when:turn-start | The free action is offered at the start of the inventor's turn, and not otherwise | nothing | Cloud, world pf, ZZ Inv — Mortar L7 with Siege Celerity (`offeredAt: turn-start`, `economy/offered-at.mjs`), in an encounter: as its turn began → "ZZ Inv — Mortar L7's turn begins: use Siege Celerity?", once (pf2e's start-of-turn hook fires twice; the offer is made once per turn). Declined → nothing. It is offered at no other moment. | ✅ |
+| INA-12b | "You are Quickened for this turn." | effect:condition · economy:extra-action · ending:duration | The inventor is quickened until the end of this turn | nothing | Cloud, world pf: taken → quickened, the effect "Siege Celerity: Quickened this turn …"; at the end of that turn it was gone. | ✅ |
+| INA-12c | "You can use the extra action to Load or Launch your light mortar." | economy:extra-action | The extra action can be spent only on Load or Launch | nothing | Cloud, world pf: the quickened effect names what the extra action is for — "Loads or Launches the light mortar". **Ruling:** pf2e counts no actions; which action the extra one buys is the table's, told on the effect. | ✅ |
+| INA-12d | "This doesn't allow you bypass the normal limit of one Launch per round." | economy:once-per-round | A second Launch this round is still refused (INA-19e) | nothing | Cloud, world pf: the Launch's once-per-round refusal (INA-19e) stands whatever actions remain — a second Launch in a round is refused "can't be Launched more than once per round". | ✅ |
+| INA-12e | "After an unstable action is used on an innovation, using another one is dangerous." | check:flat-check | The unstable flat check is rolled by itself after the use, though it rolls nothing; a failure puts the mortar in Lockout, and a locked mortar refuses the use | nothing — pf2e's unstable Note sits on `strike-attack-roll`, and this ability rolls nothing, so the check is never prompted | Cloud, world pf: after the use, "Unstable check — success against DC 15" by itself; with a 3 it failed and Lockout followed, and the next turn's offer, taken, was refused "Innovation: Unstable lockout forbids it". | ✅ |
 
 ### INA-13 Recoiling Relocation
 

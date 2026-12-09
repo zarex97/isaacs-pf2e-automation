@@ -618,7 +618,8 @@
                 "takenAgainAt": "Taken again from a level",
                 "fortification": "Fortification",
                 "launchesMortar": "Launches the light mortar",
-                "mortarEfficiency": "Aim, then Load or Launch"
+                "mortarEfficiency": "Aim, then Load or Launch",
+                "offeredAt": "Offered as its trigger comes"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -646,7 +647,8 @@
             "TakenAgainAt": "Another copy only from level {level}",
             "Fortification": "Critical hits against the wearer: a DC {dc} flat check turns them into hits",
             "LaunchesMortar": "Runs a Launch of the light mortar, shaped by the feat",
-            "MortarEfficiency": "Aims the light mortar, then Loads or Launches it, in one action, once per turn"
+            "MortarEfficiency": "Aims the light mortar, then Loads or Launches it, in one action, once per turn",
+            "OfferedAt": "Offered at the start of the holder's turn"
         },
         "Vanilla": {
             "command": {
@@ -1398,6 +1400,14 @@
             "wrapped-in-smoke": {
                 "Smoke": "Wrapped In Smoke",
                 "Inside": "Concealed in the smoke around the light mortar; creatures outside are concealed to you."
+            },
+            "siege-celerity": {
+                "Quickened": "Quickened this turn — the extra action Loads or Launches the light mortar"
+            },
+            "clockwork-celerity": {
+                "Armor": "Quickened this turn — the extra action Steps, Strides or uses a movement action the innovation grants",
+                "Construct": "Quickened this turn — the extra action Commands the construct (or is one of a 2-action Command's)",
+                "Weapon": "Quickened this turn — the extra action Strikes with or Reloads the innovation"
             }
         },
         "Conditions": {
@@ -1936,6 +1946,9 @@
         "Fortification": {
             "Turned": "{actor}'s fortification (DC {dc}): the critical hit becomes a hit.",
             "Held": "{actor}'s fortification (DC {dc}) fails: the critical hit stands."
+        },
+        "OfferedAt": {
+            "TurnStart": "{actor}'s turn begins: use {item}?"
         }
     }
 }
