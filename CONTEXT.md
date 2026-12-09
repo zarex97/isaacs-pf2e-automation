@@ -48,6 +48,16 @@ _Avoid_: "hook" for a stage — a Foundry hook cannot be awaited, ordered, or ma
 **Stage**:
 One registered step on a pipeline, with a name and a priority. Lower priority runs first.
 
+**Use**:
+An ability reaching the table — a spell cast, an action or feat used, a consumable activated. One pipeline
+serves all four; a spell's **cast** is its use.
+_Avoid_: "activation" for a consumable's use, "cast" for anything but a spell.
+
+**Cooldown**:
+A span of time after an ability ends or goes wrong during which its use is refused — Overdrive's minute,
+its 1d4 rounds.
+_Avoid_: "frequency" — an **Allowance** counts uses; a cooldown counts time.
+
 **Refuse**:
 What a `before` stage does to stop the cast, the reroll or the use. A refusal says why itself.
 
@@ -115,9 +125,36 @@ _Avoid_: "flag" for a table entry's key — it is not on the item.
 **Deferred**:
 A table rider left to another active module that already covers the spell.
 
+**Rules patch**:
+A correction to the rule elements pf2e itself ships on an item, applied whenever the item is prepared and
+listed on the **Indicator**. Temporary by intent: it is dropped once pf2e ships the fix.
+_Avoid_: "override" — the item's own authored config is never patched.
+
 **Indicator**:
 The mark on an automated item's sheet and chat card, and the panel it opens: what is automated, from
 where, what was deferred, and the GM's per-key switches.
+
+### Inventor
+
+**Innovation**:
+The one item or creature that is an inventor's invention — a suit of armor, a weapon, a construct, a light
+mortar. Its identity matters: "while wearing your innovation" means that suit, not any armor.
+
+**Dependent**:
+A creature or object this module creates for an owner and keeps in step with the owner's level and choices:
+a construct companion, a light mortar.
+_Avoid_: "minion" (a trait; the mortar has none), "companion" alone (the mortar is not one).
+
+**Unstable use**:
+A use of an ability with the unstable trait, whether the trait is its own or chosen at use for a bigger
+effect (**stable** / **unstable**). A flat check follows it.
+
+**Lockout**:
+An innovation's state after a failed unstable check: every unstable use of it is refused until a **Retune**.
+It belongs to the innovation, not to the inventor.
+
+**Retune**:
+The 10-minute activity that ends a **Lockout**.
 
 ### Patterns
 
