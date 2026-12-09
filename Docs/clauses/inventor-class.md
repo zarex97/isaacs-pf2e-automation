@@ -31,8 +31,8 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 52 |
-| ✅ | 114 |
+| ☐ | 48 |
+| ✅ | 118 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -198,7 +198,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INV-11a | "Your proficiency rank for Fortitude saves increases to master." | effect:class-profile · scaling:from-level | Fortitude master at 17th | nothing — the feature carries no rank rule; raised by hand |  | ☐ |
+| INV-11a | "Your proficiency rank for Fortitude saves increases to master." | effect:class-profile · scaling:from-level | Fortitude master at 17th | nothing — the feature carries no rank rule; raised by hand | Cloud, world pf: a copy of ZZ Inv — Armor L15 created at 17th read Fortitude expert (2); given pf2e's Anvil's Hardness (the 17th-level feature), master (3). | ✅ |
 | INV-11b | "When you roll a success on a Fortitude save, you get a critical success instead." | check:degree-shift | A Fortitude success becomes a critical success | pf2e: AdjustDegreeOfSuccess on `fortitude` | Cloud, world pf: a copy of Weapon L15 at 17th with pf2e's Anvil's Hardness, Fortitude against a DC of its modifier + 10: a 12 (success) → critical success; a 9 (failure) stayed a failure. Control: Weapon L15 without it, the same 12 → success. | ✅ |
 
 ### INV-12 Inventive Expertise, Inventive Mastery
@@ -206,7 +206,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INV-12a | "Your proficiency rank for your inventor class DC increases to expert." | effect:class-profile · scaling:from-level | Inventor class DC expert at 9th (7th with the light mortar, INV-23e) | nothing — no rule; raised by hand (the light mortar's own rule does it for that innovation) | Cloud, world pf: inventor class DC expert at 15th. Control: trained at 7th. | ✅ |
-| INV-12b | "Your proficiency rank for your inventor class DC increases to master." | effect:class-profile · scaling:from-level | Inventor class DC master at 17th (15th with the light mortar, INV-23g) | nothing — no rule |  | ☐ |
+| INV-12b | "Your proficiency rank for your inventor class DC increases to master." | effect:class-profile · scaling:from-level | Inventor class DC master at 17th (15th with the light mortar, INV-23g) | nothing — no rule | Cloud, world pf: the same copy, inventor class DC expert (2); with pf2e's Inventive Mastery (17th), master (3). | ✅ |
 
 ### INV-13 Infinite Invention
 
@@ -246,8 +246,8 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INV-17a | "Your proficiency ranks for light armor, medium armor, and unarmored defense increase to expert." | effect:class-profile · scaling:from-level | Light, medium, unarmored expert at 11th | nothing — pf2e's shared item has no rule; raised by hand | Cloud, world pf: light, medium and unarmored expert at 15th. Control: trained at 7th. | ✅ |
 | INV-17b | "If you have a medium or heavy armor innovation, you gain access to the critical specialization effect with your armor innovation." | effect:resistance | While wearing a medium or heavy armor innovation, its group's armor specialization applies (composite; `pf2e-armor-specialization.md`, AS-) | module: a rules patch on Medium Armor Expertise (`content/vanilla/medium-armor-expertise.json`): composite specialization — piercing resistance 1 + potency (medium), 2 + potency (heavy) — while the armor innovation is worn; pf2e has no armor specialization | **Ruling:** "critical specialization effect" with armor is read as the armor specialization effect Cloud, world pf, 15th: wearing the Power Suit, piercing 1; with a +2 potency rune, 3. Control: the suit off, none; the 15th-level weapon inventor, none. | ✅ |
-| INV-17c | "Your proficiency ranks for light and medium armor, as well as for unarmored defense, increase to master." | effect:class-profile · scaling:from-level | Light, medium, unarmored master at 19th | nothing — no rule; raised by hand |  | ☐ |
-| INV-17d | "Medium Armor Mastery Level 19" | effect:class-profile · scaling:from-level | Medium Armor Mastery arrives at 19th, not 17th | partial: the class grants it at 19th (right); the shared feature item's own level is 17 — the inventor's grant level is the one to trust |  | ☐ |
+| INV-17c | "Your proficiency ranks for light and medium armor, as well as for unarmored defense, increase to master." | effect:class-profile · scaling:from-level | Light, medium, unarmored master at 19th | nothing — no rule; raised by hand | Cloud, world pf: a copy at 19th, light, medium and unarmored defense expert (2); with pf2e's Medium Armor Mastery, master (3) all three. Control: at 17th without it, still expert. | ✅ |
+| INV-17d | "Medium Armor Mastery Level 19" | effect:class-profile · scaling:from-level | Medium Armor Mastery arrives at 19th, not 17th | partial: the class grants it at 19th (right); the shared feature item's own level is 17 — the inventor's grant level is the one to trust | Cloud, world pf: pf2e's Inventor class lists Medium Armor Mastery at 19th (beside Infinite Invention), and Anvil's Hardness and Inventive Mastery at 17th. | ✅ |
 
 ### INV-18 Breakthrough Innovation
 
