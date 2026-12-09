@@ -1,0 +1,15 @@
+{
+    "requires": {
+        "targetWithin": 5
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "recover-persistent",
+                "damageType": "bleed",
+                "dc": 10
+            }
+        }
+    ]
+}

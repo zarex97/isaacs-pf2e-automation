@@ -1441,6 +1441,21 @@
                 }
             ]
         },
+        "cauterizing-torch": {
+            "requires": {
+                "targetWithin": 5
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "recover-persistent",
+                        "damageType": "bleed",
+                        "dc": 10
+                    }
+                }
+            ]
+        },
         "chain-lightning": {
             "areaTargeting": {
                 "chain": {
@@ -2923,6 +2938,74 @@
             "areaTargeting": {
                 "maxTargets": 2
             }
+        },
+        "electromuscular-stimulator": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "contest",
+                        "statistic": "crafting",
+                        "dc": "level",
+                        "traits": [
+                            "manipulate"
+                        ],
+                        "action": "electromuscular-stimulator",
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "criticalSuccess",
+                                    "success"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "minutes"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "quickened"
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "success",
+                                    "failure",
+                                    "criticalFailure"
+                                ],
+                                "apply": {
+                                    "type": "persistent-damage",
+                                    "formula": "3",
+                                    "damageType": "electricity"
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "failure"
+                                ],
+                                "duration": {
+                                    "value": 2,
+                                    "unit": "rounds"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "quickened"
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "apply": {
+                                    "type": "damage",
+                                    "formula": "2d6",
+                                    "damageType": "electricity"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
         },
         "endure": {
             "riders": [
@@ -6161,6 +6244,78 @@
                 }
             ]
         },
+        "maelstromic-destabilizer-lesser": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.maelstromic-destabilizer.Effect",
+                        "slug": "maelstromic-destabilizer",
+                        "rules": [
+                            {
+                                "key": "Resistance",
+                                "type": "spirit",
+                                "value": 2
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "maelstromic-destabilizer-major": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.maelstromic-destabilizer.Effect",
+                        "slug": "maelstromic-destabilizer",
+                        "rules": [
+                            {
+                                "key": "Resistance",
+                                "type": "spirit",
+                                "value": 10
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "maelstromic-destabilizer-moderate": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.maelstromic-destabilizer.Effect",
+                        "slug": "maelstromic-destabilizer",
+                        "rules": [
+                            {
+                                "key": "Resistance",
+                                "type": "spirit",
+                                "value": 5
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
         "magic-stone": {
             "castChoice": {
                 "flag": "stones",
@@ -7415,6 +7570,142 @@
                 },
                 "difficultTerrain": 2
             }
+        },
+        "nap-gas-dispenser": {
+            "areaTargeting": {
+                "area": {
+                    "type": "burst",
+                    "value": 15
+                },
+                "range": 30,
+                "affects": "all"
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "save",
+                        "statistic": "fortitude",
+                        "dc": 23,
+                        "traits": [
+                            "poison",
+                            "incapacitation"
+                        ],
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "success"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                },
+                                "apply": {
+                                    "type": "effect",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.nap-gas-dispenser.Groggy",
+                                    "slug": "nap-gas-groggy",
+                                    "rules": [
+                                        {
+                                            "key": "FlatModifier",
+                                            "selector": "perception",
+                                            "type": "status",
+                                            "value": -2
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "success"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "slowed",
+                                    "value": 1
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "failure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "minutes"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "slowed",
+                                    "value": 1
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "hours"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "slowed",
+                                    "value": 1
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "failure",
+                                    "criticalFailure"
+                                ],
+                                "apply": {
+                                    "type": "effect",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.nap-gas-dispenser.Drowsy",
+                                    "slug": "nap-gas-drowsy",
+                                    "rules": [],
+                                    "carries": [
+                                        {
+                                            "event": "turn-end",
+                                            "self": true,
+                                            "apply": {
+                                                "type": "condition",
+                                                "slug": "prone"
+                                            }
+                                        },
+                                        {
+                                            "event": "turn-end",
+                                            "self": true,
+                                            "duration": {
+                                                "value": 1,
+                                                "unit": "minutes"
+                                            },
+                                            "apply": {
+                                                "type": "condition",
+                                                "slug": "unconscious"
+                                            }
+                                        },
+                                        {
+                                            "event": "turn-end",
+                                            "self": true,
+                                            "apply": {
+                                                "type": "expire",
+                                                "slug": "nap-gas-drowsy"
+                                            }
+                                        }
+                                    ]
+                                },
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "minutes"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
         },
         "natures-pathway": {
             "riders": [

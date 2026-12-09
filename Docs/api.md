@@ -34,7 +34,8 @@ stages by ascending `priority` (leave gaps), refuses a second stage with the sam
 
 One pipeline, four doors (*1.8.0*, `Docs/adr/0006`): a spell cast, an action posted, an action or feat **used** (the
 sheet's use button or an item macro — gated before pf2e spends its frequency), a consumable **consumed** (deleted
-only after the `after` stages have run, so a rider resolved against it finds it).
+only after the `after` stages have run, so a rider resolved against it finds it; its last use's card carries a copy
+of it, so a rider the GM resolves later — one per target — still does).
 
 The cast pipeline's own stages: **what a form forbids** at `4` *(1.4.0)*, **what a spell needs** at `5` *(1.4.0)*, **a minion sacrificed** at `6` *(1.4.0)*, **a variant from the weapon in hand** at `7` *(1.4.0)*, **the actions spent** at `8` *(1.4.0)*, **a choice made as it is cast** at `9` *(1.4.0)*, **area targeting** at `10`, **spell frequency** at `50`
 (`api.castPipeline` exports them as `CAST_PRIORITY` in the source; the numbers are the contract).

@@ -492,6 +492,8 @@ async function applyOne(rider, context) {
             return applyDeath(rider, context);
         case "persistent-damage":
             return applyPersistent(rider, context);
+        case "recover-persistent":
+            return recoverPersistent(rider, context);
         case "effect":
             return applyEffect(rider, context);
         case "condition":
@@ -2167,6 +2169,9 @@ async function applyEffect(rider, context) {
         if (rider.apply.endsWithArea) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { endsWithArea: true } });
         if (rider.apply.together) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { together: true } });
         if (rider.apply.endNote) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { endNote: rider.apply.endNote } });
+        // What happens when it ends, as for a pf2e effect below — *Nap Gas Dispenser*: "At the end of their next turn, they
+        // fall Prone and fall Unconscious for 1 minute" (`riders/on-end.mjs`).
+        if (Array.isArray(rider.apply.onEnd)) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { onEnd: rider.apply.onEnd } });
         // *Enhance Senses*: senses read off the creature as it lands (`senses.mjs`) — without a previous casting's, which
         // a new one replaces rather than doubling again.
         if (rider.apply.enhanceSenses) {
@@ -2469,6 +2474,28 @@ async function applyPersistent(rider, context) {
         flags: foundry.utils.mergeObject(riderFlags(rider, context), ending),
     });
     record(context, persistent);
+}
+
+/**
+ * A flat check to end persistent damage at once, at a DC of the rider's (1.8.0). *Cauterizing Torch*: "The target attempts
+ * an immediate flat check to end any persistent bleed effect with the lower DC for particularly effective assistance."
+ * `{ damageType, dc }` — each persistent damage of that type on the target rolls on its own, and ends on a success.
+ */
+async function recoverPersistent(rider, context) {
+    const actor = context.actor;
+    const type = rider.apply.damageType ?? null;
+    const dc = Number(rider.apply.dc) || 15;
+    const held = (actor?.itemTypes?.condition ?? []).filter((c) => c.slug === "persistent-damage" && (!type || c.system?.persistent?.damageType === type));
+    if (held.length === 0) {
+        context.notes.push(t("Persistent.None", { actor: actor?.name ?? "", type: type ?? "" }));
+        return;
+    }
+    for (const condition of held) {
+        const roll = await new Roll("1d20").evaluate();
+        const ends = roll.total >= dc;
+        await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: t(ends ? "Persistent.Ended" : "Persistent.Stays", { name: condition.name, dc }) });
+        if (ends && actor.items.has(condition.id)) await condition.delete();
+    }
 }
 
 /**
@@ -2809,13 +2836,26 @@ export async function runSave(spec, context) {
     const value = RiderExtensions.resolveDC(dc, context);
     if (!value) return;
 
+    // `traits` the save is against (1.8.0) — *Nap Gas Dispenser*: "This is a poison and incapacitation effect." A creature
+    // immune to one of them is not asked at all; the rest reach pf2e's check, which steps incapacitation's degree.
+    const traits = Array.isArray(spec.traits) ? spec.traits : [];
+    // pf2e's `isImmuneTo` reads a string as a condition's slug, and its poison immunity's predicate names only poison
+    // damage: an immunity whose type is the trait, or whose predicate takes the trait, is what answers.
+    const immune = traits.find((trait) => (context.actor.attributes?.immunities ?? [])
+        .some((entry) => entry.type === trait || entry.test?.(new Set([`item:trait:${trait}`]))));
+    if (immune) {
+        context.notes?.push(t("Save.Immune", { actor: context.actor.name, trait: immune }));
+        return;
+    }
+
     const roll = await statistic.roll({
         dc: { value },
         skipDialog: true,
         item: context.item ?? null,
         origin: context.originActor ?? null,
         modifiers,
-        extraRollOptions: [`${LIB_ID}:rider-save`],
+        ...(traits.length ? { traits } : {}),
+        extraRollOptions: [`${LIB_ID}:rider-save`, ...traits.map((trait) => `item:trait:${trait}`)],
     });
     const outcome = DEGREES[roll?.degreeOfSuccess ?? -1];
     if (!outcome) return;
@@ -3227,9 +3267,27 @@ async function undo(actor, receipt) {
     }
 }
 
+/**
+ * The consumable a card was the last use of, rebuilt from the copy the card carries (`USED_ITEM`, `cast-pipeline.mjs`), when
+ * the item itself is gone. Only for the uuid the card names. Cached per message, so every target sees the same item.
+ */
+const usedItems = new Map();
+export function usedItemOf(message, uuid = null) {
+    const data = message?.flags?.[LIB_ID]?.usedItem;
+    const actor = message?.actor;
+    if (!data || !actor) return null;
+    if (uuid && !String(uuid).endsWith(`Item.${data._id}`)) return null;
+    if (!usedItems.has(message.id)) {
+        if (usedItems.size > 20) usedItems.delete(usedItems.keys().next().value);
+        usedItems.set(message.id, new CONFIG.Item.documentClass(foundry.utils.deepClone(data), { parent: actor }));
+    }
+    return usedItems.get(message.id);
+}
+
 async function resolveContext(payload) {
     const message = payload.messageId ? game.messages.get(payload.messageId) : null;
-    const item = payload.itemUuid ? await fromUuid(payload.itemUuid) : null;
+    // A consumable used up as it was used is gone by the time its riders resolve; its card carries a copy (1.8.0).
+    const item = (payload.itemUuid ? await fromUuid(payload.itemUuid) : null) ?? usedItemOf(message, payload.itemUuid);
     const target = payload.targetUuid ? await fromUuid(payload.targetUuid) : null;
 
     const originDoc = payload.originUuid ? await fromUuid(payload.originUuid) : null;
@@ -3257,7 +3315,7 @@ async function resolveContext(payload) {
     const originIsSpeaker = message?.actor && message.actor === originActor;
     const context = message?.flags?.pf2e?.context;
     const originFlagsIt = context?.type === "saving-throw" && context.origin?.actor === originActor.uuid;
-    const messageItem = originIsSpeaker || originFlagsIt ? itemFor(message) : null;
+    const messageItem = originIsSpeaker || originFlagsIt ? (itemFor(message) ?? usedItemOf(message)) : null;
 
     // ...but it is the only thing the *predicate* can be about. "Any creature that hits you with an unarmed
     // or non-reach melee attack takes 1d6 poison" is a question about the attacker's weapon, and answering

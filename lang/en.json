@@ -1279,6 +1279,13 @@
             },
             "gecko-pads": {
                 "Effect": "Gecko Pads"
+            },
+            "maelstromic-destabilizer": {
+                "Effect": "Maelstromic Destabilizer"
+            },
+            "nap-gas-dispenser": {
+                "Groggy": "Nap Gas: Groggy",
+                "Drowsy": "Nap Gas: Falling Asleep"
             }
         },
         "Conditions": {
@@ -1702,6 +1709,14 @@
             "Worn": "{name} must be worn to be used.",
             "Shield": "{name} is affixed to a shield: {actor} must be holding one.",
             "Armor": "{name} is affixed to armor or clothing: {actor} must be wearing it."
+        },
+        "Save": {
+            "Immune": "{actor} is immune to {trait} and does not save."
+        },
+        "Persistent": {
+            "None": "{actor} has no persistent {type} damage.",
+            "Ended": "{name}: flat check DC {dc} — it ends.",
+            "Stays": "{name}: flat check DC {dc} — it stays."
         }
     }
 }

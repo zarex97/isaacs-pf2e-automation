@@ -1,0 +1,24 @@
+{
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.maelstromic-destabilizer.Effect",
+                "slug": "maelstromic-destabilizer",
+                "rules": [
+                    {
+                        "key": "Resistance",
+                        "type": "spirit",
+                        "value": 2
+                    }
+                ]
+            }
+        }
+    ]
+}

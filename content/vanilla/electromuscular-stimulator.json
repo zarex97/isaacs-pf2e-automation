@@ -1,0 +1,68 @@
+{
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "apply": {
+                "type": "contest",
+                "statistic": "crafting",
+                "dc": "level",
+                "traits": [
+                    "manipulate"
+                ],
+                "action": "electromuscular-stimulator",
+                "riders": [
+                    {
+                        "outcomes": [
+                            "criticalSuccess",
+                            "success"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "minutes"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "quickened"
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "success",
+                            "failure",
+                            "criticalFailure"
+                        ],
+                        "apply": {
+                            "type": "persistent-damage",
+                            "formula": "3",
+                            "damageType": "electricity"
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "failure"
+                        ],
+                        "duration": {
+                            "value": 2,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "quickened"
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "apply": {
+                            "type": "damage",
+                            "formula": "2d6",
+                            "damageType": "electricity"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

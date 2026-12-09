@@ -41,6 +41,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Breathe Fire | 1 | 15-ft cone (pf2e's), from you, all |  |  |
 | Calm | 2 | 10-ft burst (pf2e's), all | success: spell-effect-calm; failure: GM note: “The target can't use hostile actions, and emotion effects on it are suppressed — until another creature is hostile to it.”; crit. failure: GM note: “The target can't use hostile actions, and emotion effects on it are suppressed, even if others are hostile to it.” |  |
 | Caster's Imposition | 3 |  | failure / crit. failure: caster's imposition (1 minutes); failure / crit. failure: caster's imposition (1 hours, from rank 4); failure / crit. failure: caster's imposition (1 days, from rank 5) |  |
+| cauterizing-torch |  |  | recover-persistent |  |
 | Chain Lightning | 6 | a chain, each within 30 ft of the last |  |  |
 | Chilling Spray | 1 | 15-ft cone (pf2e's), from you, all | failure: frosted (2 rounds); crit. failure: frosted (2 rounds) |  |
 | Circle of Protection | 3 | 10-ft emanation (pf2e's), all, placed, no targets |  | moves with you, repels: a will save on being inside at the cast or entering, once — success: difficult terrain closing in, failure: can't close in, while inside: its rules, 1 minutes; from rank 4, moves with you, repels: a will save on being inside at the cast or entering, once — success: difficult terrain closing in, failure: can't close in, while inside: its rules, 1 hours |
@@ -76,6 +77,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Dreaming Potential | 5 |  | dreaming potential (8 hours) |  |
 | Earthbind | 3 |  | success: fall; failure: fall; crit. failure: fall |  |
 | Electric Arc | 1 | up to 2 |  |  |
+| electromuscular-stimulator |  |  | contest (on you) |  |
 | Endure | 1 |  | spell-effect-endure |  |
 | Enfeeble | 1 |  | success: enfeebled 1 (1 rounds); failure: enfeebled 2 (1 minutes); crit. failure: enfeebled 3 (1 minutes) |  |
 | Enhance Senses | 4 | up to 1, +2 at rank 6, +3 at rank 8, +4 at rank 10 | enhance senses (1 hours) |  |
@@ -151,6 +153,9 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Lightning Storm | 5 | choose: 20-ft burst or 2 × 20-ft burst, all, placed, no targets |  | bolt: 4d12 electricity on a creature in the storm (basic reflex), at the cast and on each Sustain, ends if not Sustained, 1 minutes |
 | Liminal Doorway | 4 |  | pocket (8 hours, on you) |  |
 | Live Wire | 1 |  | rays (on you) |  |
+| maelstromic-destabilizer-lesser |  |  | Maelstromic Destabilizer (1 minutes, on you) |  |
+| maelstromic-destabilizer-major |  |  | Maelstromic Destabilizer (1 minutes, on you) |  |
+| maelstromic-destabilizer-moderate |  |  | Maelstromic Destabilizer (1 minutes, on you) |  |
 | Magic Stone | 1 |  | magic stones (1 minutes, carries strike-resolved spend-badge) |  |
 | Magnetize | 4 |  | magnetized (1 minutes) |  |
 | Malediction | 1 | 10-ft emanation (pf2e's), enemies | failure / crit. failure: spell-effect-malediction (ends on leaving) | moves with you, Sustain: +10 ft, newcomers save, will on a Sustain — failure / crit. failure: spell-effect-malediction (ends on leaving), 1 minutes |
@@ -170,6 +175,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Moon Frenzy | 5 |  | spell-effect-moon-frenzy |  |
 | Mountain Resilience | 4 |  | spell-effect-mountain-resilience (carries damage-received shorten) |  |
 | Mud Pit | 1 | 15-ft burst (pf2e's), all, placed, no targets |  | difficult terrain, 1 minutes |
+| nap-gas-dispenser |  | 15-ft burst, all | save |  |
 | Nature's Pathway | 5 |  | pathway (on you) |  |
 | Nettleskin | 1 |  | nettleskin (10 rounds, carries damage-received damage, damage-received shorten, on you) |  |
 | Noxious Vapors | 1 | 10-ft emanation (pf2e's), all | crit. failure: sickened 1 | until your next turn, while inside: concealed, its rules, 1 rounds |

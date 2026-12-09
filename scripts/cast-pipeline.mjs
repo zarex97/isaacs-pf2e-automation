@@ -1,3 +1,4 @@
+import { LIB_ID } from "./id.mjs";
 import { SpellFrequency } from "./economy/spell-frequency.mjs";
 import { wrap } from "./lib/wrap.mjs";
 import { configFor } from "./targeting/config.mjs";
@@ -30,6 +31,11 @@ const stages = { before: [], after: [] };
  * without saying serves spells alone, as every stage did before 1.8.0.
  */
 export const DOORS = ["spell", "action", "feat", "consumable"];
+
+/** On a consumable's card: the item's data, when the use was its last (1.8.0). Read by `usedItemOf`. */
+export const USED_ITEM = "usedItem";
+/** Consumables being used up, waiting for their card: uuid → data. */
+const usedUp = new Map();
 
 /** The door a use came through, carried on its `options` for the stages that serve several. */
 export const DOOR = Symbol("isaacs-pf2e-automation.door");
@@ -190,6 +196,9 @@ export const CastPipeline = {
                 const uses = this.uses ?? this.system?.uses ?? {};
                 const lastOne = !!this.system?.uses?.autoDestroy && (uses.value ?? 1) <= count && this.quantity - ((uses.max ?? 1) > 1 ? 1 : count) <= 0;
                 const holdDelete = lastOne && stages.after.some((stage) => stage.doors.includes("consumable"));
+                // The card carries a copy of the last one (`USED_ITEM`): its riders are resolved by the GM, after a
+                // player's client has already deleted it — and even on the GM's, one target at a time, past the delete.
+                if (lastOne) usedUp.set(this.uuid, this.toObject());
                 if (holdDelete) this.system.uses.autoDestroy = false;
                 let result;
                 try {
@@ -203,6 +212,13 @@ export const CastPipeline = {
             },
             { feature: "a consumable reaching the table", type: "MIXED" },
         );
+        Hooks.on("preCreateChatMessage", (message) => {
+            const uuid = message.flags?.pf2e?.origin?.uuid;
+            const data = uuid ? usedUp.get(uuid) : null;
+            if (!data) return;
+            usedUp.delete(uuid);
+            message.updateSource({ [`flags.${LIB_ID}.${USED_ITEM}`]: data });
+        });
     },
 
     /**
