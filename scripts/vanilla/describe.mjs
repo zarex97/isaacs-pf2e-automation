@@ -75,6 +75,7 @@ const SUMMARIES = {
     mortarRecoil: () => [t("Indicator.MortarRecoil")],
     fillsSlot: (slot) => [t("Indicator.FillsSlot", { slot })],
     invents: () => [t("Indicator.Invents")],
+    companionKind: (kind) => [t("Indicator.CompanionKind", { kind })],
     offeredAt: () => [t("Indicator.OfferedAt")],
     mortarEfficiency: () => [t("Indicator.MortarEfficiency")],
     launchesMortar: () => [t("Indicator.LaunchesMortar")],

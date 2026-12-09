@@ -31,8 +31,8 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 31 |
-| ✅ | 134 |
+| ☐ | 30 |
+| ✅ | 135 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -341,7 +341,7 @@ pf2e's trait text is a one-line summary; the clauses quote the remastered rule f
 | INV-25c | "Your construct companion gains 2 actions during this turn." | economy:minion-actions | A 1-action Command gives the construct 2 actions this turn; un-Commanded it acts not at all | module: a 1-action Command gives the construct 2 actions this turn (a 2-action Command, 3); its Strikes (a check-pipeline gate) and its owner's actions spend them | Cloud, world pf: un-Commanded, the construct's Strike was refused; after a 1-action Command it Struck twice and the third was refused; a 2-action Explode spent both of a 1-action Command's actions. | ✅ |
 | INV-25d | "If your companion is destroyed, you can spend 1 day of downtime and attempt a Crafting check with a high DC for your level." | check:skill · effect:repair | A destroyed construct offers a Rebuild: Crafting against the high level-based DC | nothing | The owner's Rebuild the Construct (downtime) on the destroyed construct rolled Crafting against DC 25, the high DC for 7th level (23 + 2). Control: refused "not destroyed" on an intact construct | ✅ |
 | INV-25e | "On a success, you rebuild your companion." | effect:repair | Success restores the same Dependent at full Hit Points | nothing | On a success (29 against 25) the same construct came back: Hit Points 73 (its maximum), dying 0, no dead overlay, its drops cleared | ✅ |
-| INV-25f | "You can have only one construct companion at a time, and you can have either a construct companion or an animal companion , but not both." | economy:requires | A second construct, or an animal companion beside it, is refused | nothing |  | ☐ |
+| INV-25f | "You can have only one construct companion at a time, and you can have either a construct companion or an animal companion , but not both." | economy:requires | A second construct, or an animal companion beside it, is refused | nothing | Table key `companionKind` on Construct Innovation and Prototype Companion (`construct`) and the eleven pf2e feats that give a young animal companion (`animal`). Cloud, world pf, on a clone of ZZ Inv — Construct L7: Animal Companion refused, Prototype Companion (a second construct) refused. Control: on a clone of the fighter dedicant, with no construct, Animal Companion was granted — and then Prototype Companion was refused beside it | ✅ |
 | INV-25g | "You or an ally can ride your construct companion as long as your construct companion is at least one size larger than the rider." | when:mounted · economy:requires | Mounting is refused unless the construct is a size larger than the rider | nothing |  | ☐ |
 
 ### INV-26 Prototype construct companion

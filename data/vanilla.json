@@ -582,6 +582,12 @@
                 }
             ]
         },
+        "animal-companion-ranger": {
+            "companionKind": "animal"
+        },
+        "animal-companion": {
+            "companionKind": "animal"
+        },
         "animal-form": {
             "riders": [
                 {
@@ -754,6 +760,9 @@
                     }
                 }
             ]
+        },
+        "animal-trainer-dedication": {
+            "companionKind": "animal"
         },
         "animal-vision": {
             "requires": "animal-target",
@@ -1242,6 +1251,9 @@
                     }
                 ]
             }
+        },
+        "beastmaster-dedication": {
+            "companionKind": "animal"
         },
         "bind-undead": {
             "requires": {
@@ -2044,6 +2056,9 @@
                 }
             ]
         },
+        "cavalier-dedication": {
+            "companionKind": "animal"
+        },
         "celestial-cacophony": {
             "traitChoice": {
                 "trait": "unstable",
@@ -2676,11 +2691,17 @@
                 }
             ]
         },
+        "commanders-companion": {
+            "companionKind": "animal"
+        },
         "cone-of-cold": {
             "areaTargeting": {
                 "affects": "all",
                 "anchor": "caster"
             }
+        },
+        "construct-innovation": {
+            "companionKind": "construct"
         },
         "control-water": {
             "areaTargeting": {
@@ -3422,6 +3443,9 @@
                 }
             ]
         },
+        "demon-hunting-companion": {
+            "companionKind": "animal"
+        },
         "detect-creator": {
             "riders": [
                 {
@@ -3743,6 +3767,9 @@
                     "blocksSound": true
                 }
             ]
+        },
+        "drake-rider-dedication": {
+            "companionKind": "animal"
         },
         "draw-ire": {
             "riders": [
@@ -4897,6 +4924,9 @@
                     }
                 }
             ]
+        },
+        "faithful-steed": {
+            "companionKind": "animal"
         },
         "falling-stars": {
             "areaTargeting": {
@@ -7913,6 +7943,9 @@
                 }
             }
         },
+        "mammoth-lord-dedication": {
+            "companionKind": "animal"
+        },
         "massacre": {
             "areaTargeting": {
                 "anchor": "caster"
@@ -10584,6 +10617,9 @@
                 }
             }
         },
+        "prototype-companion": {
+            "companionKind": "construct"
+        },
         "puff-of-poison": {
             "riders": [
                 {
@@ -12644,6 +12680,9 @@
                     }
                 }
             ]
+        },
+        "spirit-companion": {
+            "companionKind": "animal"
         },
         "spirit-link": {
             "riders": [

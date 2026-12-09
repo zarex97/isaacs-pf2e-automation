@@ -1618,6 +1618,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("a construct's third drop in 10 minutes destroys it; stabilizing is DC 15 + dying",
         [dropsAfter([], 100).destroyed, dropsAfter([100, 400], 650).destroyed, dropsAfter([0, 100], 700).destroyed, dropsAfter([0, 100], 700).drops.length, stabilizeDC(2)],
         [false, true, false, 1, 17]);
+    const { mayGainCompanion } = await import("../scripts/vanilla/companion-kind.mjs");
+    check("a construct companion, or an animal companion, never both", [mayGainCompanion("animal", ["construct"]), mayGainCompanion("construct", ["animal"]), mayGainCompanion("construct", ["construct"]), mayGainCompanion("construct", []), mayGainCompanion("animal", ["animal"])], [false, false, false, true, true]);
     const { constructMayRoll } = await import("../scripts/dependents/construct-limits.mjs");
     check("a construct may not Coerce, unless it has Miracle Gears", [constructMayRoll(["action:coerce"]), constructMayRoll(["action:demoralize"]), constructMayRoll(["action:coerce"], ["miracle-gears"])], [false, true, true]);
     const { refusesHealing } = await import("../scripts/vanilla/healing-immunity.mjs");

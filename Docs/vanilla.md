@@ -22,8 +22,11 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Air Bubble | 1 |  | air bubble (1 minutes) |  |
 | Air Walk | 4 |  | air walk (5 minutes) |  |
 | Allfood | 2 |  | allfood |  |
+| animal-companion-ranger |  |  |  |  |
+| animal-companion |  |  |  |  |
 | Animal Form | 2 |  | choice (on you) |  |
 | Animal Messenger | 2 |  | animal messenger (24 hours, on you) |  |
+| animal-trainer-dedication |  |  |  |  |
 | Animal Vision | 3 |  | animal vision (1 hours, on you); success / crit. success: expire |  |
 | Ant Haul | 1 |  | spell-effect-ant-haul |  |
 | Anticipate Peril | 1 |  | anticipate peril (10 minutes); anticipate peril (10 minutes, from rank 3); anticipate peril (10 minutes, from rank 5); anticipate peril (10 minutes, from rank 7) |  |
@@ -32,6 +35,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Augury | 2 |  | augury (on you) |  |
 | Banishment | 5 |  | crit. success: stunned 1 (on you); failure / crit. failure: banished for good (until it ends); crit. failure: GM note: “It can't return by any means to the plane it was banished from for 1 week.”; GM note: “Paid the extra action and an anathema cost? The target takes a –2 circumstance penalty to its save — apply it before rolling. The spell fails if you aren't on your home plane.” (on you) |  |
 | basic-modification |  |  |  |  |
+| beastmaster-dedication |  |  |  |  |
 | Bind Undead | 3 |  | spell-effect-bind-undead |  |
 | Blazing Bolt | 2 |  | rays (on you) |  |
 | Blazing Fissure | 5 | 120-ft line (pf2e's), from you, all, filtered | rolled once: 4d6 bludgeoning + 6d6 fire, one basic reflex each |  |
@@ -51,6 +55,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Calm | 2 | 10-ft burst (pf2e's), all | success: spell-effect-calm; failure: GM note: “The target can't use hostile actions, and emotion effects on it are suppressed — until another creature is hostile to it.”; crit. failure: GM note: “The target can't use hostile actions, and emotion effects on it are suppressed, even if others are hostile to it.” |  |
 | Caster's Imposition | 3 |  | failure / crit. failure: caster's imposition (1 minutes); failure / crit. failure: caster's imposition (1 hours, from rank 4); failure / crit. failure: caster's imposition (1 days, from rank 5) |  |
 | cauterizing-torch |  |  | recover-persistent |  |
+| cavalier-dedication |  |  |  |  |
 | celestial-cacophony |  | choose: 15-ft cone or 30-ft cone, 15-ft cone, from you, all | rolled once: (max(3,(floor(@origin.level / 2) - 3)))d4 fire + (max(3,(floor(@origin.level / 2) - 3)))d4 sonic, one basic fortitude each; rolled once: (max(3,(floor(@origin.level / 2) - 3)))d8 fire + (max(3,(floor(@origin.level / 2) - 3)))d8 sonic, one basic fortitude each | difficult terrain, until your next turn, reflex on entering — failure / crit. failure: 2d4 persistent fire, 1 rounds |
 | Chain Lightning | 6 | a chain, each within 30 ft of the last |  |  |
 | Chilling Spray | 1 | 15-ft cone (pf2e's), from you, all | failure: frosted (2 rounds); crit. failure: frosted (2 rounds) |  |
@@ -63,7 +68,9 @@ vanilla spells** setting); its area and lingering ground still apply.
 | clockwork-goggles-major |  |  | effect (on you) |  |
 | clockwork-goggles |  |  | effect (on you) |  |
 | Command | 1 | up to 1, +9 at rank 5 | failure: GM note: “On its next turn, the target must spend its first action doing as commanded: approach, run away, release what it holds, drop prone, or stand in place.”; crit. failure: GM note: “On its next turn, the target must spend all its actions obeying the command.” |  |
+| commanders-companion |  |  |  |  |
 | Cone of Cold | 5 | 60-ft cone (pf2e's), from you, all |  |  |
+| construct-innovation |  |  |  |  |
 | Control Water | 5 | 50-ft square, all, filtered | success: slowed 1 (1 rounds); failure: slowed 1 (1 minutes); crit. failure: slowed 2 (1 minutes) |  |
 | Coral Scourge | 3 |  | success: clumsy 1 (1 minutes); success: coral scourge (1 minutes); failure / crit. failure: clumsy 2 (1 minutes); failure: coral scourge (1 minutes, carries turn-start climb); crit. failure: coral scourge (1 minutes, carries turn-start climb) |  |
 | Countless Eyes | 4 |  | countless eyes (1 minutes) |  |
@@ -79,6 +86,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Darkvision | 2 |  | spell-effect-darkvision (below rank 3, on you); spell-effect-darkvision (from rank 3, below rank 5); spell-effect-darkvision (until it ends, from rank 5) |  |
 | Daze | 1 |  | crit. failure: stunned 1 |  |
 | Deep Breath | 1 |  | deep breath (10 minutes, carries holder-acts shorten, on you); deep breath (60 minutes, carries holder-acts shorten, from rank 2, on you); deep breath (480 minutes, carries holder-acts shorten, from rank 4, on you) |  |
+| demon-hunting-companion |  |  |  |  |
 | Detect Creator | 4 |  | creator |  |
 | Detect Magic | 1 |  | detect-magic (on you); detect-magic (on you) |  |
 | Detect Poison | 1 |  | detect-poison |  |
@@ -88,6 +96,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Dispel Magic | 2 |  | counteract |  |
 | Dizzying Colors | 1 | 15-ft cone (pf2e's), from you, all | success: dazzled (1 rounds); failure: stunned 1; failure: blinded (1 rounds); failure: dazzled (1 minutes); crit. failure: stunned (1 rounds); crit. failure: blinded (1 minutes) |  |
 | Dome of Tranquility | 1 | 30-ft burst (pf2e's), all, placed, no targets |  | Dismiss, 1 hours; from rank 3, Dismiss, 8 hours; from rank 5, Dismiss, 24 hours |
+| drake-rider-dedication |  |  |  |  |
 | Draw Ire | 1 |  | rolled once: 1d10 mental, one basic will each |  |
 | Dreaming Potential | 5 |  | dreaming potential (8 hours) |  |
 | Earthbind | 3 |  | success: fall; failure: fall; crit. failure: fall |  |
@@ -112,6 +121,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | explosive-leap |  |  | leap (on you) |  |
 | extensible-weapon |  |  |  |  |
 | Extract Poison | 2 |  | extract |  |
+| faithful-steed |  |  |  |  |
 | Falling Stars | 9 | choose: 4 × 40-ft burst or 4 × 40-ft burst or 4 × 40-ft burst or 4 × 40-ft burst, all | rolled once: 6d10 bludgeoning (centre only) + 14d6 (chosen energy), one basic reflex each |  |
 | False Vitality | 2 |  | spell-effect-false-vitality (on you) |  |
 | Familiar's Call | 3 |  | fetch-familiar (on you) |  |
@@ -184,6 +194,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Magic Stone | 1 |  | magic stones (1 minutes, carries strike-resolved spend-badge) |  |
 | Magnetize | 4 |  | magnetized (1 minutes) |  |
 | Malediction | 1 | 10-ft emanation (pf2e's), enemies | failure / crit. failure: spell-effect-malediction (ends on leaving) | moves with you, Sustain: +10 ft, newcomers save, will on a Sustain — failure / crit. failure: spell-effect-malediction (ends on leaving), 1 minutes |
+| mammoth-lord-dedication |  |  |  |  |
 | Massacre | 9 | 60-ft line (pf2e's), from you | aftermath (on you); success: 9d6 void (below rank 10); success: 10d6 void (from rank 10); failure: 100 void (below rank 10); failure: 115 void (from rank 10); success / failure: death; crit. failure: death; aftermath-mark |  |
 | material-essence-disruptor-greater |  |  | counteract (on you) |  |
 | material-essence-disruptor-lesser |  |  | counteract (on you) |  |
@@ -228,6 +239,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Planar Tether | 4 |  | success: tethered (1 minutes); failure: tethered (10 minutes); crit. failure: tethered (1 hours) |  |
 | Protection | 1 |  | spell-effect-protection; protection emanation (1 minutes) |  |
 | Protector Tree | 1 | choose: 5-ft line, all, placed, no targets |  | a wall of squares, in 5-ft sections: AC 10, Hardness 0, 10 HP (+10 per rank), takes a Strike first for your allies beside it, 1 minutes |
+| prototype-companion |  |  |  |  |
 | Puff of Poison | 1 |  | failure: 1d4 (+1d4 per 2 ranks) persistent poison; crit. failure: 2d4 (+2d4 per 2 ranks) persistent poison |  |
 | quartz-coil-rail-transport-greater |  |  | blink (on you) |  |
 | quartz-coil-rail-transport-lesser |  |  | blink (on you) |  |
@@ -277,6 +289,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Speak with Animals | 2 |  | speak with animals (1 hours, on you) |  |
 | Spell Immunity | 4 |  | spell immunity (until it ends) |  |
 | Spider Sting | 1 |  | success: 1d4 poison; failure: affliction; crit. failure: affliction |  |
+| spirit-companion |  |  |  |  |
 | Spirit Link | 1 |  | transfer; spirit link (10 minutes, carries turn-start transfer, on you) |  |
 | Spiritual Armament | 2 |  | Spiritual Armament (1 minutes, while Sustained, on you) |  |
 | Spiritual Renewal | 4 |  | spell-effect-spiritual-renewal |  |

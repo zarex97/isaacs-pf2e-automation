@@ -69,6 +69,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "fillsSlot",
     // Its holder may invent formulas: the Invent downtime action (`economy/invent.mjs`). Since 1.8.0.
     "invents",
+    // The companion an item gives, for "a construct companion or an animal companion, but not both" (`vanilla/companion-kind.mjs`). Since 1.8.0.
+    "companionKind",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */
