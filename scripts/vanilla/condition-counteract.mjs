@@ -3,6 +3,7 @@ import { configOf } from "../lib/config-of.mjs";
 import { degreeOf } from "../lib/degree.mjs";
 import { standardDC } from "../lib/level-dc.mjs";
 import { t } from "../i18n.mjs";
+import { LIB_ID } from "../id.mjs";
 
 /**
  * A condition that has to counteract its holder first. *Visual Fidelity*: "If an effect would give you the Blinded
@@ -67,11 +68,55 @@ async function askEffectSide(actor, slug) {
     return { modifier: Number(data.modifier) || 0, rank: Number(data.rank) || 0, from: t("ConditionCounteract.Unknown") };
 }
 
-/** The stage: falsy when the effect fails to counteract the holder. */
+/**
+ * The guard's own counteract (1.8.0). *No! No! I Created You!*: "Trigger Your construct companion would become Confused
+ * or Controlled. Attempt to counteract the effect … using your Crafting modifier for the counteract check and half your
+ * level rounded up for the counteract rank." `roller: "holder"` — the holder rolls `statistic` against the effect's DC
+ * (its counteract modifier + 10), offered as a reaction and spent from the item's frequency; `guards: "dependent"` — it
+ * answers for the holder's Dependent, not the holder. Falsy when the guard counteracts it.
+ */
+async function guardCounteracts(item, holder, actor, spec, slug, origin) {
+    const frequency = item.system?.frequency;
+    if (frequency && (Number(frequency.value) || 0) <= 0) return true;
+    const take = await foundry.applications.api.DialogV2.confirm({
+        window: { title: item.name },
+        content: `<p>${t("ConditionCounteract.Offer", { item: item.name, actor: actor.name, slug })}</p>`,
+        rejectClose: false,
+    });
+    if (!take) return true;
+    if (frequency) await item.update({ "system.frequency.value": Math.max(0, (Number(frequency.value) || 0) - 1) });
+    const effect = effectSide(origin) ?? (await askEffectSide(actor, slug));
+    if (!effect) return true;
+    const statistic = holder.getStatistic?.(spec.statistic ?? "crafting") ?? holder.skills?.[spec.statistic ?? "crafting"];
+    const modifier = Number(statistic?.check?.mod ?? statistic?.mod) || 0;
+    const { rank } = holderSide(holder, spec);
+    const dc = effect.modifier + 10;
+    const roll = await new Roll(`1d20 + ${modifier}`).evaluate();
+    const degree = degreeOf({ dieValue: roll.dice[0]?.total ?? null, total: roll.total, dc }).key;
+    const counters = counteractsHolder({ outcome: degree, effectRank: rank, holderRank: effect.rank });
+    await roll.toMessage({
+        speaker: ChatMessage.getSpeaker({ actor: holder }),
+        flavor: t(counters ? "ConditionCounteract.Guarded" : "ConditionCounteract.NotGuarded", {
+            item: item.name, from: effect.from, slug, actor: actor.name, dc, rank, effectRank: effect.rank,
+            outcome: t(`ConditionCounteract.Degree.${degree}`),
+        }),
+    });
+    return !counters;
+}
+
+/** The stage: falsy when the effect fails to counteract the holder, or a guard counteracts the effect. */
 export async function conditionCounteract(actor, { slug, origin }) {
-    for (const item of actor?.items ?? []) {
+    const ownerUuid = actor?.getFlag?.(LIB_ID, "dependent")?.owner;
+    const owner = ownerUuid ? fromUuidSync(ownerUuid) : null;
+    const sources = [...(actor?.items ?? []).map((item) => [item, actor]), ...(owner?.items ?? []).map((item) => [item, owner])];
+    for (const [item, bearer] of sources) {
         const spec = configOf(item, "conditionCounteract");
         if (!spec || !(spec.conditions ?? []).includes(slug)) continue;
+        if ((spec.guards === "dependent") !== (bearer !== actor)) continue;
+        if (spec.roller === "holder") {
+            if (!(await guardCounteracts(item, bearer, actor, spec, slug, origin))) return false;
+            continue;
+        }
         const holder = holderSide(actor, spec);
         if (!holder.dc || !holder.rank) continue;
         const effect = effectSide(origin) ?? (await askEffectSide(actor, slug));

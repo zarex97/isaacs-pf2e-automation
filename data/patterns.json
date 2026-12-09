@@ -360,7 +360,14 @@
                 "condition-received": {
                     "meaning": "Before a condition lands on the holder, while it can still be prevented.",
                     "precedent": "INF-04b",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/lib/condition-gate.mjs",
+                        "scripts/vanilla/condition-counteract.mjs"
+                    ],
+                    "authored": [
+                        "conditionCounteract (a condition-gate stage)",
+                        "api.conditionGate.before(name, priority, fn)"
+                    ],
                     "phrases": [
                         "would become",
                         "If an effect would give you the"

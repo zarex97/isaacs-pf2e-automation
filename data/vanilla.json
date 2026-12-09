@@ -8266,6 +8266,18 @@
                 }
             ]
         },
+        "no-no-i-created-you": {
+            "conditionCounteract": {
+                "conditions": [
+                    "confused",
+                    "controlled"
+                ],
+                "guards": "dependent",
+                "roller": "holder",
+                "statistic": "crafting",
+                "rank": "half-level-up"
+            }
+        },
         "noxious-vapors": {
             "areaTargeting": {
                 "affects": "all"

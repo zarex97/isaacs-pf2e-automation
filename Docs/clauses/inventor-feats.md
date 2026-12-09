@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 147 |
-| ✅ | 77 |
+| ☐ | 144 |
+| ✅ | 80 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -140,9 +140,9 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-04a | "Frequency once per minute" | economy:frequency | Once per minute: spent when taken from the condition gate as well as from the sheet, refused at zero, refilled by world time | partial: pf2e's `frequency` (1 per `PT1M`) is counted on the sheet's use button and this module refuses it at zero and refills it — a reaction taken from a gate never passes through that button |  | ☐ |
-| INF-04b | "Trigger Your construct companion would become Confused or Controlled." | when:condition-received · economy:reaction | Before confused or controlled lands on the construct Dependent, the inventor is offered the reaction (the condition gate); declining lets it land | nothing — no condition gate, no construct companion |  | ☐ |
-| INF-04c | "Attempt to counteract the effect that confused or controlled your construct companion, using your Crafting modifier for the counteract check and half your level rounded up for the counteract rank." | check:counteract | A counteract check with the inventor's Crafting modifier at rank ⌈level/2⌉ against the source; success → the condition never lands; failure → it lands | nothing | **Ruling:** a success prevents the condition rather than ending it afterwards — the trigger is "would become" | ☐ |
+| INF-04a | "Frequency once per minute" | economy:frequency | Once per minute: spent when taken from the condition gate as well as from the sheet, refused at zero, refilled by world time | module: the reaction is spent from the feat's own `frequency` when taken at the gate, and not offered at zero; `api.recharge` refills it by world time | Cloud, world pf, ZZ Inv — Construct L7: taken at the gate, 1 → 0; the next confusion, at 0, was not offered and landed. World time +30 s → still 0, +61 s → 1. Control: declined, 1 stayed 1. | ✅ |
+| INF-04b | "Trigger Your construct companion would become Confused or Controlled." | when:condition-received · economy:reaction | Before confused or controlled lands on the construct Dependent, the inventor is offered the reaction (the condition gate); declining lets it land | module: `conditionCounteract` with `guards: "dependent"` and `roller: "holder"` (`vanilla/condition-counteract.mjs`, `content/vanilla/no-no-i-created-you.json`) — a condition-gate stage, for `confused` and `controlled` | Cloud, world pf: confused put on the construct from its sheet → "Use No! No! I Created You! to counteract the effect that would make … confused?" before it landed; declining let it land. Control: the inventor's own confusion was not offered, and landed. | ✅ |
+| INF-04c | "Attempt to counteract the effect that confused or controlled your construct companion, using your Crafting modifier for the counteract check and half your level rounded up for the counteract rank." | check:counteract | A counteract check with the inventor's Crafting modifier at rank ⌈level/2⌉ against the source; success → the condition never lands; failure → it lands | module: the holder rolls its Crafting modifier against the effect's DC (its counteract modifier + 10) at rank ⌈level/2⌉; an effect with no origin (the HUD) is asked | Cloud, world pf: Crafting +14 at rank 4 (level 7), die 15 against an effect of +10 (DC 20), rank 2 → "success … is not confused", no condition. Control: the same roll against a rank-6 effect → "success … becomes confused" (a success reaches one rank above), and it landed. | ✅ |
 
 ### INF-05 Prototype Companion
 

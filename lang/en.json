@@ -1747,7 +1747,10 @@
                 "success": "success",
                 "failure": "failure",
                 "criticalFailure": "critical failure"
-            }
+            },
+            "Offer": "Use {item} to counteract the effect that would make {actor} {slug}?",
+            "Guarded": "{item}: {outcome} against DC {dc} (rank {rank} against the effect's {effectRank}, {from}) — {actor} is not {slug}.",
+            "NotGuarded": "{item}: {outcome} against DC {dc} (rank {rank} against the effect's {effectRank}, {from}) — {actor} becomes {slug}."
         },
         "Usage": {
             "HeldOne": "{name} must be held in a hand to be used.",
