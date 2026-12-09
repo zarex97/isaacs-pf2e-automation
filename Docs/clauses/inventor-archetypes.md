@@ -31,8 +31,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 51 |
-| ✅ | 47 |
+| ☐ | 45 |
+| ✅ | 53 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -199,13 +199,13 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 | INA-15f | "it has Hardness 5" | effect:placed-object · effect:hardness | Hardness 5 below 5th level | nothing | Unit-tested: Hardness 5 at 1st. Cloud, world pf at 7th: 10 (INA-15j). | ✅ |
 | INA-15g | "It has trained proficiency in Reflex and Fortitude saves, using your Intelligence modifier to calculate these bonuses." | effect:placed-object · effect:proficiency | Fortitude and Reflex = trained + the inventor's level + the inventor's Int; no Will | nothing | Cloud, world pf, 7th level, Intelligence +1: Fortitude and Reflex +10 — trained (7 + 2) + 1. | ✅ |
 | INA-15h | "It has 10 Hit Points, plus a number of Hit Points equal to 2 plus your Intelligence modifier for each level you have." | effect:placed-object · scaling:from-level | Max HP = 10 + (2 + Int) × level, recomputed on a level-up | nothing | Cloud, world pf: Hit Points 31 = 10 + (2 + 1) × 7. | ✅ |
-| INA-15i | "Its Broken Threshold is equal to half its total Hit Points (rounded down)." | effect:placed-object | BT = floor(max HP / 2); at or below it the mortar is broken | nothing |  | ☐ |
+| INA-15i | "Its Broken Threshold is equal to half its total Hit Points (rounded down)." | effect:placed-object | BT = floor(max HP / 2); at or below it the mortar is broken | nothing | Cloud, world pf: copies of ZZ Inv — Mortar L7 created at 9th, 10th, 14th and 15th, their mortars synced (`Mortar.sync`): Hit Points 37 / 40 / 52 / 55, Broken Threshold 18 / 20 / 26 / 27 — half, rounded down. The L7 fixture: 31, 15. | ✅ |
 | INA-15j | "At 5th level, your light mortar's Hardness increases to 10." | effect:hardness · scaling:from-level | Hardness 10 from 5th level | nothing | Cloud, world pf: Hardness 10 at 7th. Unit-tested: 5 at 1st, 10 at 5th. | ✅ |
-| INA-15k | "At 10th level it increases to 15" | effect:hardness · scaling:from-level | Hardness 15 from 10th level | nothing |  | ☐ |
-| INA-15l | "its proficiency rank in Reflex and Fortitude saves increases to expert" | effect:proficiency · scaling:from-level | Expert Fortitude and Reflex from 10th level | nothing |  | ☐ |
-| INA-15m | "At 15th level, its Hardness increases to 20" | effect:hardness · scaling:from-level | Hardness 20 from 15th level | nothing |  | ☐ |
-| INA-15n | "its proficiency rank in Reflex and Fortitude saves increases to master" | effect:proficiency · scaling:from-level | Master Fortitude and Reflex from 15th level | nothing |  | ☐ |
-| INA-15o | "Speed 20 feet (pulled or pushed)" | effect:speed | The Dependent has a 20-foot Speed it cannot use on its own; it moves only when moved (INA-16, INA-13) | nothing |  | ☐ |
+| INA-15k | "At 10th level it increases to 15" | effect:hardness · scaling:from-level | Hardness 15 from 10th level | nothing | Cloud, world pf: the mortar's Hardness 10 at 9th, 15 at 10th and 14th. Control: 10 at 7th. | ✅ |
+| INA-15l | "its proficiency rank in Reflex and Fortitude saves increases to expert" | effect:proficiency · scaling:from-level | Expert Fortitude and Reflex from 10th level | nothing | Cloud, world pf (Int +1): Fortitude and Reflex +12 at 9th (trained: 9 + 2 + 1), +15 at 10th (expert: 10 + 4 + 1). | ✅ |
+| INA-15m | "At 15th level, its Hardness increases to 20" | effect:hardness · scaling:from-level | Hardness 20 from 15th level | nothing | Cloud, world pf: Hardness 15 at 14th, 20 at 15th. | ✅ |
+| INA-15n | "its proficiency rank in Reflex and Fortitude saves increases to master" | effect:proficiency · scaling:from-level | Master Fortitude and Reflex from 15th level | nothing | Cloud, world pf: saves +19 at 14th (expert), +22 at 15th (master: 15 + 6 + 1). | ✅ |
+| INA-15o | "Speed 20 feet (pulled or pushed)" | effect:speed | The Dependent has a 20-foot Speed it cannot use on its own; it moves only when moved (INA-16, INA-13) | nothing | Cloud, world pf: the mortar is a hazard actor with no actions of its own; it moves only with Move Siege Engine, whose distance is capped at 20 feet — an inventor with Speed 25 was offered 5, 10, 15 or 20 (INA-16f). | ✅ |
 | INA-15p | "Your innovation fires small cannonballs called carry shot." | economy:requires | A Load needs one carry shot in the inventor's inventory and spends it | nothing | **Ruling:** each Load spends one carry shot; a Load with none is refused Cloud, world pf: Load with no carry shot was refused "you have no carry shot"; with 10, Load spent one (10 → 9). | ✅ |
 | INA-15q | "A group of 10 carry shot, which weighs 1 Bulk, can be purchased for 5 sp from most shops that sell ammunition." | — | A carry shot ammunition item exists to buy: 10 for 5 sp, 1 Bulk | nothing — pf2e has no carry shot |  | ☐ |
 
