@@ -12415,6 +12415,46 @@
                 }
             ]
         },
+        "segmented-frame": {
+            "grantsAction": {
+                "name": "ISAACS_AUTOMATION.Vanilla.segmented-frame.Collapse",
+                "text": "ISAACS_AUTOMATION.Vanilla.segmented-frame.CollapseText",
+                "actionType": "action",
+                "actions": 1,
+                "traits": [
+                    "manipulate"
+                ],
+                "predicate": [
+                    "feature:weapon-innovation"
+                ],
+                "togglesEffect": {
+                    "slug": "innovation-collapsed",
+                    "name": "ISAACS_AUTOMATION.Vanilla.segmented-frame.Collapsed",
+                    "bulk": 0.1
+                }
+            },
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "replace",
+                        "note": "ISAACS_AUTOMATION.Vanilla.segmented-frame.Patch1",
+                        "match": {
+                            "key": "RollOption",
+                            "option": "innovation-collapsed"
+                        },
+                        "rule": {
+                            "key": "RollOption",
+                            "domain": "all",
+                            "option": "innovation-collapsed",
+                            "predicate": [
+                                "self:effect:innovation-collapsed"
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
         "sending": {
             "castChoice": {
                 "prompt": "ISAACS_AUTOMATION.Vanilla.sending.Prompt",

@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 24 |
-| ✅ | 144 |
+| ☐ | 22 |
+| ✅ | 146 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -211,8 +211,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-11a | "It gains the modular trait for bludgeoning, piercing, and slashing." | effect:trait-gained · economy:granted-action | Trait granted; switching costs a granted 1-action Interact; WT (modular) | partial: `ItemAlteration` +modular — switched for free | Cloud, world pf: with Segmented Frame the warhammer carried modular and gained the Modular action. Control: without it, neither. | ✅ |
-| INM-11b | "You can Interact to collapse the item down to light Bulk or to return it to your normal form." | economy:granted-action · effect:item-changed | A granted 1-action Interact collapses or restores the innovation; collapsed, its Bulk reads L | partial: a free toggle `innovation-collapsed`; the Bulk never changes |  | ☐ |
-| INM-11c | "When it's collapsed to light Bulk, it has the concealable trait, which grants you a +2 circumstance bonus to Stealth checks and DCs to hide or conceal the weapon." | effect:trait-gained · effect:bonus | Collapsed, the weapon carries concealable and the +2 applies to hiding it; WT (concealable) | partial: `ItemAlteration` +concealable when toggled; the +2 is nowhere |  | ☐ |
+| INM-11b | "You can Interact to collapse the item down to light Bulk or to return it to your normal form." | economy:granted-action · effect:item-changed | A granted 1-action Interact collapses or restores the innovation; collapsed, its Bulk reads L | partial: a free toggle `innovation-collapsed`; the Bulk never changes | Segmented Frame gives a granted Collapse or Extend (1 action, manipulate; `grantsAction` with `togglesEffect`); a rules patch makes pf2e's `innovation-collapsed` follow that effect instead of a free sheet tick. Cloud, world pf, a fresh Longsword inventor with Segmented Frame: Bulk 1; the action used — Bulk L; used again — Bulk 1. Control: before the action, 1 | ✅ |
+| INM-11c | "When it's collapsed to light Bulk, it has the concealable trait, which grants you a +2 circumstance bonus to Stealth checks and DCs to hide or conceal the weapon." | effect:trait-gained · effect:bonus | Collapsed, the weapon carries concealable and the +2 applies to hiding it; WT (concealable) | partial: `ItemAlteration` +concealable when toggled; the +2 is nowhere | Collapsed, the innovation carried concealable (pf2e's own alteration, now following the effect), and a Conceal an Object check took Concealable +2 circumstance (`weapons/concealable.mjs`). Control: before collapsing and after extending, no concealable and no +2 | ✅ |
 
 ### Weapon modifications — breakthrough
 

@@ -1469,6 +1469,12 @@
             "momentum-enhancer": {
                 "Reload": "Reload (Momentum Enhancer)",
                 "ReloadText": "Free action, once per round: reload your innovation."
+            },
+            "segmented-frame": {
+                "Collapse": "Collapse or Extend (Segmented Frame)",
+                "CollapseText": "Interact: collapse your innovation to light Bulk, or return it to its normal form. Collapsed, it is concealable.",
+                "Collapsed": "Innovation collapsed",
+                "Patch1": "Collapsed is an Interact (the granted action's effect), not a free tick on the sheet."
             }
         },
         "Conditions": {
@@ -2208,6 +2214,9 @@
             "TransformText": "Transform into a turret or back. As a turret your construct is immobilized, and its projectile launcher deals 1d6 with a range increment of 60 feet.",
             "NoHands": "{name} cannot {action}: a construct without Manual Dexterity takes no manipulate actions.",
             "NoCompanionTrait": "{name} lacks the companion trait: a construct companion can't wield or hold it."
+        },
+        "Concealable": {
+            "Label": "Concealable"
         }
     }
 }

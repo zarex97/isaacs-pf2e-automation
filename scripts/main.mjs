@@ -25,6 +25,7 @@ import { InfiniteInvention } from "./vanilla/infinite-invention.mjs";
 import { PreparesEffect } from "./vanilla/prepares-effect.mjs";
 import { VersatileRechoice } from "./vanilla/versatile-rechoice.mjs";
 import { GrantsAction } from "./vanilla/grants-action.mjs";
+import { Concealable } from "./weapons/concealable.mjs";
 import { WhileEquipped } from "./riders/while-equipped.mjs";
 import { AttackLedger } from "./economy/attack-ledger.mjs";
 import { Mortar } from "./dependents/mortar.mjs";
@@ -179,7 +180,8 @@ export const INIT = [
     ["Infinite Invention, and a feat whose innovation is gone", () => { InfiniteInvention.register(); InfiniteInvention.registerHooks(); }],
     ["an effect taken at daily preparations", () => PreparesEffect.registerHooks()],
     ["a versatile trait for a type the weapon already deals, chosen again", () => VersatileRechoice.registerHooks()],
-    ["an action an item gives its holder", () => GrantsAction.registerHooks()],
+    ["an action an item gives its holder", () => { GrantsAction.register(); GrantsAction.registerHooks(); }],
+    ["a concealable weapon", () => Concealable.register()],
     ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],
     ["recharging", () => Recharge.registerHooks()],
     ["spell frequency", () => SpellFrequency.registerHooks()],
