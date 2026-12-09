@@ -6,7 +6,7 @@ construct companion feats grant are the class tracker's, INV-26 to INV-29). Ever
 reaches feats none of them is intercepted: no requirement refuses, no area is aimed, no choice is made at use.
 Every clause starts ☐.*
 
-**Tracker issue:** #TBD · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
+**Tracker issue:** #110 · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
 Nethys' remastered text where pf2e ships none (`build/data/aon-text.json`).
 
 ## How a row is marked

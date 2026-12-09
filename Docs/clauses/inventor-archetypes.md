@@ -8,7 +8,7 @@ mortar's modifications are in `inventor-modifications.md`, and the class feature
 mortar is a **Dependent**: an NPC actor this module creates and keeps in step with the inventor. Every clause starts
 ☐: nothing here is driven or built yet.*
 
-**Tracker issue:** #TBD · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
+**Tracker issue:** #110 · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
 Nethys' remastered text where pf2e ships none (`build/data/aon-text.json`).
 
 ## How a row is marked

@@ -7,7 +7,7 @@ armor innovation (`pf2e:medium-armor-expertise`, in `inventor-class.md`), and no
 snapshot states the general rule. The effects are quoted from Archives of Nethys' armor group pages, since pf2e ships
 no text for them. Every clause starts ☐: nothing here is driven yet.*
 
-**Tracker issue:** #TBD · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
+**Tracker issue:** #112 · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
 Nethys' remastered text where pf2e ships none (`build/data/aon-text.json`).
 
 ## How a row is marked

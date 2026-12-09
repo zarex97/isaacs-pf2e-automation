@@ -7,7 +7,7 @@ is built from. The modifications themselves are `inventor-modifications.md` (INM
 `inventor-archetypes.md` (INA-). pf2e has no Inventor code at runtime: what it does is rule elements, Notes and
 inline buttons. Nothing is driven or built yet, so every clause starts ☐.*
 
-**Tracker issue:** #TBD · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
+**Tracker issue:** #110 · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
 Nethys' remastered text where pf2e ships none (`build/data/aon-text.json`).
 
 ## How a row is marked

@@ -5,7 +5,7 @@ Today it holds the flourish trait, which pf2e prints as a label and nothing enfo
 item tracker whose action is a flourish (Munitions Master's Focused Fire and Recoiling Relocation, among others) cites
 the row here. Every clause starts ☐: nothing here is driven yet.*
 
-**Tracker issue:** #TBD · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
+**Tracker issue:** #113 · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
 Nethys' remastered text where pf2e ships none (`build/data/aon-text.json`).
 
 ## How a row is marked

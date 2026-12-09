@@ -7,7 +7,7 @@ tearing…); some it builds and leaves switched off, waiting on a roll option no
 outright (forceful); some are only a label (hampering, tethered, concealable, razing, climbing). Every clause starts ☐:
 nothing here is driven yet.*
 
-**Tracker issue:** #TBD · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
+**Tracker issue:** #111 · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
 Nethys' remastered text where pf2e ships none (`build/data/aon-text.json`).
 
 ## How a row is marked

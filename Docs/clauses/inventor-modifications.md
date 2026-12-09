@@ -6,7 +6,7 @@ revolutionary and light mortar innovation features, which the class tracker list
 breakthrough (7th) and revolutionary (15th). Each item is broken into **clauses**: independently-failable statements
 quoted verbatim, one row each. Nothing is driven yet: every clause starts ☐.*
 
-**Tracker issue:** #TBD · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
+**Tracker issue:** #110 · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
 Nethys' remastered text where pf2e ships none (`build/data/aon-text.json`).
 
 Three things hold across the whole tracker and are not repeated on every row:

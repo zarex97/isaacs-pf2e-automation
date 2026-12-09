@@ -12,7 +12,7 @@ area targeting, choices at use), a use whose usage is not met is refused, and th
 after-stages run. Seven gadgets are `category: other` in pf2e's data (the four Quartz-Coil Rail Transports,
 Gravity Inverter, Greater Moritype, Nap Gas Dispenser) and are gadgets all the same. Every clause starts ☐.*
 
-**Tracker issue:** #TBD · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
+**Tracker issue:** #110 · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
 Nethys' remastered text where pf2e ships none (`build/data/aon-text.json`).
 
 ## How a row is marked
