@@ -70,7 +70,7 @@ Registries, all awaited in ascending priority:
 
 An item opts in with `flags[<scope>].areaTargeting` — `{ area, affects, includesSelf, includesNeutral,
 requireLineOfEffect, predicate, anchor, maxTargets, range, areas, length, heightening, alternateArea }` —
-and may offer a shape choice with `flags[<scope>].areaTargetingShapes`. `<scope>` is this module's id or any
+and may offer a shape choice with `flags[<scope>].areaTargetingShapes` (each `{ type, value, label, predicate, overlay, areas }`; *1.8.0* a shape's own `maxTargets` and `range` win over the item's — one target within 60 feet, or all in a cone). `<scope>` is this module's id or any
 id registered with `api.flags.registerFlagScope`, so a module keeps authoring under its own namespace.
 
 ### Heightening — `api.heightening`

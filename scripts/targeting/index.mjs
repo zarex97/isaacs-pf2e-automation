@@ -129,6 +129,8 @@ export const AreaTargeting = {
 
         const config = configFor(cast, {
             ...(shape ? { area: shape } : {}),
+            ...(Number.isFinite(shape?.maxTargets) ? { maxTargets: shape.maxTargets } : {}),
+            ...(Number.isFinite(shape?.range) ? { range: shape.range } : {}),
             // A shape may be several areas of itself — *Lightning Storm*'s "two non-overlapping clouds instead of one".
             ...(count > 1 ? { areas: count } : Number(shape?.areas) > 1 ? { areas: Number(shape.areas) } : {}),
         });
@@ -249,6 +251,16 @@ export function tooClose(regions, feet, gridSize = canvas.grid.size, gridDistanc
     return centres.some((a, i) => centres.slice(i + 1).some((b) => Math.hypot(a.x - b.x, a.y - b.y) < px - 0.5));
 }
 
+/** A declared shape as the placement takes it: a cap or a reach of its own wins over the item's. */
+const shapeOf = (choice) => ({
+    type: choice.type,
+    value: choice.value,
+    overlay: choice.overlay ?? null,
+    areas: choice.areas ?? null,
+    ...(Number.isFinite(choice.maxTargets) ? { maxTargets: choice.maxTargets } : {}),
+    ...(Number.isFinite(choice.range) ? { range: choice.range } : {}),
+});
+
 async function chooseShape(item) {
     const declared = configOf(item, "areaTargetingShapes");
     if (!Array.isArray(declared) || declared.length === 0) return null;
@@ -277,7 +289,7 @@ async function chooseShape(item) {
     if (choices.length === 0) return null;
     if (choices.length === 1) {
         const only = choices[0];
-        return { type: only.type, value: only.value, overlay: only.overlay ?? null, areas: only.areas ?? null };
+        return shapeOf(only);
     }
 
     const picked = await foundry.applications.api.DialogV2.wait({
@@ -296,7 +308,7 @@ async function chooseShape(item) {
     // shape reached the placement from the start — the Region really was a 120-foot line — but the chat
     // card still read "Area 60-foot cone", because the choice had never reached pf2e. Driven live, a
     // Cero Metralleta fired down a 120-foot line caught the creatures along it and announced a cone.
-    return { type: choice.type, value: choice.value, overlay: choice.overlay ?? null, areas: choice.areas ?? null };
+    return shapeOf(choice);
 }
 
 /**

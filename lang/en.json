@@ -1491,6 +1491,16 @@
                 "Patch2": "Grants the modification chosen, for an armor or weapon innovation.",
                 "Prompt": "Manifold Modifications: an additional initial modification for your innovation.",
                 "AllowedDrops": "a 1st-level inventor modification"
+            },
+            "deep-freeze": {
+                "Prompt": "Deep Freeze: use its unstable function (a 60-foot cone, double damage)?",
+                "With": "Unstable: a cone",
+                "Without": "Stable: one target",
+                "Sixty": "60-foot cone",
+                "Ninety": "90-foot cone",
+                "Slowed5": "–5 feet to all Speeds",
+                "Slowed10": "–10 feet to all Speeds",
+                "Slowed15": "–15 feet to all Speeds"
             }
         },
         "Conditions": {

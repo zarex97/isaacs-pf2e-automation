@@ -89,6 +89,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Darkvision | 2 |  | spell-effect-darkvision (below rank 3, on you); spell-effect-darkvision (from rank 3, below rank 5); spell-effect-darkvision (until it ends, from rank 5) |  |
 | Daze | 1 |  | crit. failure: stunned 1 |  |
 | Deep Breath | 1 |  | deep breath (10 minutes, carries holder-acts shorten, on you); deep breath (60 minutes, carries holder-acts shorten, from rank 2, on you); deep breath (480 minutes, carries holder-acts shorten, from rank 4, on you) |  |
+| deep-freeze |  | choose: 60-ft cone or 90-ft cone, from you, all, up to 1 | rolled once: @origin.level cold, one basic reflex each; rolled once: (2 * @origin.level) cold, one basic reflex each |  |
 | demon-hunting-companion |  |  |  |  |
 | Detect Creator | 4 |  | creator |  |
 | Detect Magic | 1 |  | detect-magic (on you); detect-magic (on you) |  |
