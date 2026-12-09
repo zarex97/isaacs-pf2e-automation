@@ -42,9 +42,9 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 202 |
-| ✅ | 26 |
-| ⚠️ | 3 |
+| ☐ | 196 |
+| ✅ | 30 |
+| ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 12 |
@@ -223,8 +223,8 @@ Three things recur and are written once here:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INF-13a | "Access Tian Xia origin or worshipper of Sun Wukong" | — | Nothing to automate: access, a build-time fact | nothing |  | — |
-| INF-13b | "After an unstable action is used on an innovation, using another one is dangerous." | check:flat-check · effect:backlash | An unstable use: refused in Lockout or without the weapon innovation wielded; the flat check rolls by itself after the Strike resolves | partial: pf2e's unstable Note on the Strike's attack roll links the check — rolled by hand, no Lockout |  | ☐ |
-| INF-13c | "Make a melee Strike with your weapon innovation; your reach for that Strike is 30 feet." | effect:strikes-made · effect:range | The use arms the next melee Strike with the weapon innovation with 30-foot reach, for that Strike only | nothing |  | ☐ |
+| INF-13b | "After an unstable action is used on an innovation, using another one is dangerous." | check:flat-check · effect:backlash | An unstable use: refused in Lockout or without the weapon innovation wielded; the flat check rolls by itself after the Strike resolves | module: nothing of its own — the feat carries pf2e's unstable trait, so the innovation's `traitRequires`, the Lockout and the unstable check (INV-24) apply | Cloud, world pf, 7th-level weapon inventor: a use posted its card and then "Unstable check — critical failure against DC 15" (3), the Lockout and 3 damage; the next use was refused "Innovation: Unstable lockout forbids it". With the warhammer innovation worn and not wielded it was refused "Warhammer must be worn or wielded". Control: an 18 passed the check and left no Lockout. | ✅ |
+| INF-13c | "Make a melee Strike with your weapon innovation; your reach for that Strike is 30 feet." | effect:strikes-made · effect:range | The use arms the next melee Strike with the weapon innovation with 30-foot reach, for that Strike only | nothing | Cloud, world pf: nothing is armed. pf2e reads a Strike's reach from the weapon's own `reach-<n>` trait (`getReach`), and `reach-30` is an NPC attack trait: an `AdjustStrike` adding it to the innovation was refused and `getReach` stayed 5 (control: the same probe on the fist, 5). **Gap:** no 30-foot reach reaches flanking or anything that reads reach; neither pf2e nor this module refuses a Strike out of reach, so the Strike itself is not stopped. | ⚠️ |
 
 ### INF-14 Advanced Construct Companion
 
@@ -582,11 +582,11 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-50a | "Make a Strike with your weapon innovation against each foe within 30 feet of you." | effect:strikes-made · reach:enemies · reach:area/emanation | The use catches every foe within 30 feet and arms one Strike with the weapon innovation per foe | nothing |  | ☐ |
-| INF-50b | "Don't increase your multiple attack penalty until after making all the attacks." | economy:attack-penalty | Every Strike of the volley rolls at the MAP the volley began with; MAP rises after the last | nothing |  | ☐ |
-| INF-50c | "If your innovation is a melee weapon and any of the attacks are outside your reach, you Release the weapon before the Strikes, and it returns to your grasp after all of them." | effect:range | A melee innovation's volley Strikes foes beyond reach; the weapon ends back in hand | nothing |  | ☐ |
+| INF-50a | "Make a Strike with your weapon innovation against each foe within 30 feet of you." | effect:strikes-made · reach:enemies · reach:area/emanation | The use catches every foe within 30 feet and arms one Strike with the weapon innovation per foe | module: `areaTargeting` 30-foot emanation of enemies; a `strikes` rider with `strike: "innovation"` (a strike selector on pf2e's `innovationId`), one Strike per creature confirmed | Cloud, world pf, 7th-level weapon inventor: the emanation caught three foes (the dummy, the construct NPC, a Ghoul Soldier) and listed D4 as "already dead"; three warhammer Strikes followed, one at each, a hit following through to damage. Control: party creatures within 30 feet were not caught. | ✅ |
+| INF-50b | "Don't increase your multiple attack penalty until after making all the attacks." | economy:attack-penalty | Every Strike of the volley rolls at the MAP the volley began with; MAP rises after the last | nothing | Cloud, world pf: all three Strikes rolled at +11, none at a multiple attack penalty. **Gap:** the volley always starts at no penalty — pf2e keeps no count of attacks made this turn, so a volley made after another attack does not begin at that penalty, and nothing raises it afterwards. | ⚠️ |
+| INF-50c | "If your innovation is a melee weapon and any of the attacks are outside your reach, you Release the weapon before the Strikes, and it returns to your grasp after all of them." | effect:range | A melee innovation's volley Strikes foes beyond reach; the weapon ends back in hand | nothing | Cloud, world pf: the Ghoul Soldier 20 feet away, beyond the warhammer's 5-foot reach, was struck in the volley, and the warhammer was still held in one hand afterwards. | ✅ |
 | INF-50d | "If your hands are full when the weapon returns, it falls to the ground in your space." | — | Nothing to automate: the GM's call on what is in hand | nothing |  | — |
-| INF-50e | "if your weapon innovation requires one or more actions to reload between Strikes, you can't use it to make multiple attacks with Devastating Weaponry" | economy:requires | A weapon with reload 1 or more arms only one Strike | nothing |  | ☐ |
+| INF-50e | "if your weapon innovation requires one or more actions to reload between Strikes, you can't use it to make multiple attacks with Devastating Weaponry" | economy:requires | A weapon with reload 1 or more arms only one Strike | module: `reloadLimits` on the `strikes` rider: a weapon whose reload is 1 or more makes one Strike | Cloud, world pf: with the warhammer's reload set to 1 the same three-foe emanation made one Strike (at the dummy). Control: reload unset, three Strikes. | ✅ |
 
 ### INF-51 Engine of Destruction
 

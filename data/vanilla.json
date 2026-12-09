@@ -2437,6 +2437,27 @@
                 }
             ]
         },
+        "devastating-weaponry": {
+            "areaTargeting": {
+                "area": {
+                    "type": "emanation",
+                    "value": 30
+                },
+                "affects": "enemies"
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "strikes",
+                        "strike": "innovation",
+                        "option": "devastating-weaponry",
+                        "reloadLimits": true
+                    }
+                }
+            ]
+        },
         "disguise-magic": {
             "castChoice": {
                 "prompt": "ISAACS_AUTOMATION.Vanilla.disguise-magic.Prompt",

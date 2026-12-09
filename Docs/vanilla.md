@@ -58,6 +58,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Detect Creator | 4 |  | creator |  |
 | Detect Magic | 1 |  | detect-magic (on you); detect-magic (on you) |  |
 | Detect Poison | 1 |  | detect-poison |  |
+| devastating-weaponry |  | 30-ft emanation, enemies | strikes (on you) |  |
 | Disguise Magic | 1 |  | disguise (on you) |  |
 | Disintegrate | 6 |  | rays (on you) |  |
 | Dispel Magic | 2 |  | counteract |  |

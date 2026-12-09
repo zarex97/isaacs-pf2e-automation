@@ -5,6 +5,7 @@ import { meleeItem, npcSystem } from "./npc-data.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
 import { configOf } from "../lib/config-of.mjs";
 import { AreaTargeting } from "../targeting/index.mjs";
+import { RiderExtensions } from "../riders/extensions.mjs";
 
 /**
  * Dependents (Docs/adr/0005): the creatures and objects this module creates for an owner and keeps in step with
@@ -248,6 +249,12 @@ export const Dependents = {
             if (actor?.flags?.pf2e?.innovationId) return null;
             const construct = constructOf(actor);
             return construct?.getActiveTokens?.(true, false)?.[0] ?? null;
+        });
+        // `strikes.apply.strike: "innovation"` — the weapon innovation's Strike, by pf2e's own `innovationId`. *Devastating
+        // Weaponry*: "Make a Strike with your weapon innovation against each foe within 30 feet of you."
+        RiderExtensions.registerStrikeSelector("innovation", (actor) => {
+            const id = actor?.flags?.pf2e?.innovationId;
+            return (id && actor.system?.actions?.find((action) => action.item?.id === id)) || null;
         });
     },
 

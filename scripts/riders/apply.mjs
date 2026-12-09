@@ -1065,7 +1065,11 @@ async function applyStrikes(rider, context) {
     }
 
     const slug = rider.apply.option ?? "volley";
-    const count = strikes ? strikes.length : strikeCount(rider, context, targets.length);
+    // "As normal, if your weapon innovation requires one or more actions to reload between Strikes, you can't use it to
+    // make multiple attacks" — *Devastating Weaponry*. `reloadLimits`: a weapon with a reload of 1 or more Strikes once.
+    const reload = Number(strike.item?.system?.reload?.value);
+    const reloads = rider.apply.reloadLimits && !strikes && Number.isFinite(reload) && reload > 0;
+    const count = strikes ? strikes.length : reloads ? Math.min(1, targets.length) : strikeCount(rider, context, targets.length);
     let allHit = count > 0;
     let lastToken = null;
     try {
