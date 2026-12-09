@@ -5500,6 +5500,91 @@
                 }
             }
         },
+        "guardian-lion-roar": {
+            "traitChoice": {
+                "trait": "unstable",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.guardian-lion-roar.Prompt",
+                "with": "ISAACS_AUTOMATION.Vanilla.guardian-lion-roar.With",
+                "without": "ISAACS_AUTOMATION.Vanilla.guardian-lion-roar.Without"
+            },
+            "areaTargeting": {
+                "area": {
+                    "type": "line",
+                    "value": 20
+                },
+                "anchor": "caster",
+                "affects": "all"
+            },
+            "areaTargetingShapes": [
+                {
+                    "type": "line",
+                    "value": 20,
+                    "label": "ISAACS_AUTOMATION.Vanilla.guardian-lion-roar.Twenty",
+                    "predicate": [
+                        {
+                            "not": "cast:trait:with"
+                        }
+                    ]
+                },
+                {
+                    "type": "line",
+                    "value": 60,
+                    "label": "ISAACS_AUTOMATION.Vanilla.guardian-lion-roar.Sixty",
+                    "predicate": [
+                        "cast:trait:with"
+                    ]
+                }
+            ],
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "area-damage",
+                        "save": "fortitude",
+                        "dc": "class",
+                        "parts": [
+                            {
+                                "formula": "(max(2,(floor(@origin.level/2)-2)))d8",
+                                "type": "sonic"
+                            }
+                        ],
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "failure",
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "off-guard"
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "success"
+                                ],
+                                "predicate": [
+                                    "cast:trait:with"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "off-guard"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "minionUse": true
+        },
         "guidance": {
             "riders": [
                 {
@@ -6322,6 +6407,21 @@
                                     "formula": "origin.half-level",
                                     "damageType": "fire",
                                     "damageTypeFrom": "flags.system.inventor.explode"
+                                },
+                                "predicate": [
+                                    {
+                                        "not": "rider:used:slug:guardian-lion-roar"
+                                    }
+                                ]
+                            },
+                            {
+                                "predicate": [
+                                    "rider:used:slug:guardian-lion-roar"
+                                ],
+                                "apply": {
+                                    "type": "damage",
+                                    "formula": "origin.level",
+                                    "damageType": "sonic"
                                 }
                             }
                         ],
@@ -6404,6 +6504,21 @@
                                     "formula": "origin.half-level",
                                     "damageType": "fire",
                                     "damageTypeFrom": "flags.system.inventor.explode"
+                                },
+                                "predicate": [
+                                    {
+                                        "not": "rider:used:slug:guardian-lion-roar"
+                                    }
+                                ]
+                            },
+                            {
+                                "predicate": [
+                                    "rider:used:slug:guardian-lion-roar"
+                                ],
+                                "apply": {
+                                    "type": "damage",
+                                    "formula": "origin.level",
+                                    "damageType": "sonic"
                                 }
                             }
                         ],
@@ -6632,6 +6747,21 @@
                                     "formula": "origin.half-level",
                                     "damageType": "fire",
                                     "damageTypeFrom": "flags.system.inventor.explode"
+                                },
+                                "predicate": [
+                                    {
+                                        "not": "rider:used:slug:guardian-lion-roar"
+                                    }
+                                ]
+                            },
+                            {
+                                "predicate": [
+                                    "rider:used:slug:guardian-lion-roar"
+                                ],
+                                "apply": {
+                                    "type": "damage",
+                                    "formula": "origin.level",
+                                    "damageType": "sonic"
                                 }
                             }
                         ],
@@ -6714,6 +6844,21 @@
                                     "formula": "origin.half-level",
                                     "damageType": "fire",
                                     "damageTypeFrom": "flags.system.inventor.explode"
+                                },
+                                "predicate": [
+                                    {
+                                        "not": "rider:used:slug:guardian-lion-roar"
+                                    }
+                                ]
+                            },
+                            {
+                                "predicate": [
+                                    "rider:used:slug:guardian-lion-roar"
+                                ],
+                                "apply": {
+                                    "type": "damage",
+                                    "formula": "origin.level",
+                                    "damageType": "sonic"
                                 }
                             }
                         ],

@@ -197,6 +197,9 @@ async function applyToTarget(target, candidates, context, payload) {
         eventAlly: context.eventAlly,
         outcome: payload.outcome ?? null,
         event: payload.event,
+        // The option snapshot this pass chose by, for a nested branch that is predicated too (1.8.0) — the unstable
+        // check's critical failure, sonic for *Guardian Lion Roar* (`rider:used:slug:…`).
+        snapshot: options,
         adjustments: [],
         prompts: [],
         notes: [],
@@ -436,6 +439,7 @@ async function applyFlatCheck(rider, context) {
     });
     const branch = passed ? rider.apply.onSuccess : critical ? rider.apply.onCriticalFailure : rider.apply.onFailure;
     for (const [index, inner] of (branch ?? []).entries()) {
+        if (inner.predicate && !testPredicate(inner.predicate, context.snapshot ?? new Set())) continue;
         await applyOne(inner, { ...context, riderIndex: [context.riderIndex, "riders", index].flat() });
     }
 }

@@ -1366,6 +1366,13 @@
                 "Netted": "Netted (Escape DC 16)",
                 "Immobilized": "Netted and immobilized (Escape DC 16)",
                 "Attack": "Net launcher"
+            },
+            "guardian-lion-roar": {
+                "Prompt": "Use the unstable function? The roar becomes a 60-foot line, and a success also leaves a creature off-guard.",
+                "With": "Unstable",
+                "Without": "Stable",
+                "Twenty": "20-foot line",
+                "Sixty": "60-foot line (unstable)"
             }
         },
         "Conditions": {

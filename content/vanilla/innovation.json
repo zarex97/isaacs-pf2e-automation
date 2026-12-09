@@ -84,6 +84,21 @@
                             "formula": "origin.half-level",
                             "damageType": "fire",
                             "damageTypeFrom": "flags.system.inventor.explode"
+                        },
+                        "predicate": [
+                            {
+                                "not": "rider:used:slug:guardian-lion-roar"
+                            }
+                        ]
+                    },
+                    {
+                        "predicate": [
+                            "rider:used:slug:guardian-lion-roar"
+                        ],
+                        "apply": {
+                            "type": "damage",
+                            "formula": "origin.level",
+                            "damageType": "sonic"
                         }
                     }
                 ],
@@ -166,6 +181,21 @@
                             "formula": "origin.half-level",
                             "damageType": "fire",
                             "damageTypeFrom": "flags.system.inventor.explode"
+                        },
+                        "predicate": [
+                            {
+                                "not": "rider:used:slug:guardian-lion-roar"
+                            }
+                        ]
+                    },
+                    {
+                        "predicate": [
+                            "rider:used:slug:guardian-lion-roar"
+                        ],
+                        "apply": {
+                            "type": "damage",
+                            "formula": "origin.level",
+                            "damageType": "sonic"
                         }
                     }
                 ],

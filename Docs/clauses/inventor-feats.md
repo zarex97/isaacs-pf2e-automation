@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 123 |
-| ✅ | 101 |
+| ☐ | 116 |
+| ✅ | 108 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -375,14 +375,14 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-27a | "All creatures in a 20-foot type:line from your innovation" | reach:area/line · area:from-target | A 20-foot line aimed from the innovation (the Dependent's space for a construct), everyone caught targeted | nothing — a feat's use card bypasses area targeting |  | ☐ |
-| INF-27b | "take (max(2,(floor(@actor.level/2)-2)))d8[sonic]\|options:area-damage damage with a fortitude against your class DC" | effect:damage · check:basic-save · check:class-dc | Each caught creature saves basic Fortitude against the class DC from the card | partial: inline damage and save links, applied by hand |  | ☐ |
-| INF-27c | "Creatures that fail this save become Off-Guard for 1 round." | effect:condition · ending:duration | A failure or critical failure → off-guard for 1 round | nothing |  | ☐ |
+| INF-27a | "All creatures in a 20-foot type:line from your innovation" | reach:area/line · area:from-target | A 20-foot line aimed from the innovation (the Dependent's space for a construct), everyone caught targeted | nothing — a feat's use card bypasses area targeting | Cloud, world pf, ZZ Inv — Weapon L7 with Guardian Lion Roar (`content/vanilla/guardian-lion-roar.json`): stable → a 20-foot line from the inventor's space, aimed east, "Caught in the area 2" — the dummy 10 feet away and the creature beside it; the dummy 35 feet away was not caught. | ✅ |
+| INF-27b | "take (max(2,(floor(@actor.level/2)-2)))d8[sonic]\|options:area-damage damage with a fortitude against your class DC" | effect:damage · check:basic-save · check:class-dc | Each caught creature saves basic Fortitude against the class DC from the card | partial: inline damage and save links, applied by hand | Cloud, world pf: "Guardian Lion Roar — sonic, rolled once for everyone it reaches" (2d8 at 7th), each caught creature "Fortitude … DC 20" against the class DC, basic: failure 10, critical failure double. | ✅ |
+| INF-27c | "Creatures that fail this save become Off-Guard for 1 round." | effect:condition · ending:duration | A failure or critical failure → off-guard for 1 round | nothing | Cloud, world pf: the dummy that failed → off-guard for 1 round. Control: the unstable run's succeeding dummy is the only success made off-guard (27g); a stable success is not (the rider's predicate). | ✅ |
 | INF-27d | "The damage from this effect increases by 1d8 at 10th level and every 2 levels thereafter." | scaling:from-level | 2d8 at 8th, 3d8 at 10th… | pf2e: the inline formula | Cloud, world pf: Guardian Lion Roar enriched at 9th, 10th and 12th → 2d8, 3d8, 4d8 sonic. | ✅ |
-| INF-27e | "Add the unstable trait to Guardian Lion Roar." | check:caster-choice · check:flat-check | Stable or unstable chosen at use, for this use only; unstable refused in Lockout; the flat check after the damage | partial: pf2e's shared, sticky toggle `unstable-state`, which it withholds from a construct innovation although the construct may take the action |  | ☐ |
-| INF-27f | "The range of your roar increases to a 60-foot type:line." | reach:area/line | Unstable: a 60-foot line | nothing |  | ☐ |
-| INF-27g | "Creatures that succeed (but not critically succeed) at their save also become off-guard for 1 round." | effect:condition | Unstable: a success also → off-guard 1 round; a critical success never | nothing |  | ☐ |
-| INF-27h | "On a critical failure when attempting the flat check for this unstable action, you take sonic damage equal to your level instead of fire damage." | check:flat-check · effect:damage-type | This use's unstable critical failure deals sonic damage equal to level, not fire | pf2e bug: the unstable critical-failure Note deals fire whatever the item — a rules patch for this item |  | ☐ |
+| INF-27e | "Add the unstable trait to Guardian Lion Roar." | check:caster-choice · check:flat-check | Stable or unstable chosen at use, for this use only; unstable refused in Lockout; the flat check after the damage | partial: pf2e's shared, sticky toggle `unstable-state`, which it withholds from a construct innovation although the construct may take the action | Cloud, world pf: the use asked "Use the unstable function?" (`traitChoice`); unstable → after the saves and damage, "Unstable check — failure against DC 15" and Lockout. In Lockout the next use asked nothing and aimed the stable 20-foot line. | ✅ |
+| INF-27f | "The range of your roar increases to a 60-foot type:line." | reach:area/line | Unstable: a 60-foot line | nothing | Cloud, world pf: unstable → a 60-foot line (1200 px), catching the dummy 35 feet away too. | ✅ |
+| INF-27g | "Creatures that succeed (but not critically succeed) at their save also become off-guard for 1 round." | effect:condition | Unstable: a success also → off-guard 1 round; a critical success never | nothing | Cloud, world pf: unstable, the far dummy given +10 Fortitude succeeded (by 2) and was made off-guard all the same; the failing ones too. | ✅ |
+| INF-27h | "On a critical failure when attempting the flat check for this unstable action, you take sonic damage equal to your level instead of fire damage." | check:flat-check · effect:damage-type | This use's unstable critical failure deals sonic damage equal to level, not fire | pf2e bug: the unstable critical-failure Note deals fire whatever the item — a rules patch for this item | Cloud, world pf: unstable with every die a 1 → "Unstable check — critical failure" → the inventor took "7 sonic" (its level). Control: Explode's critical failure on the same inventor → 3 acid (half level, its Variable Core type). The innovation's critical-failure damage riders are now predicated on `rider:used:slug:guardian-lion-roar`, a flat check's branch reading the pass's option snapshot. | ✅ |
 | INF-27i | "If your innovation is a minion, it can take this action rather than you" | reach:minion · economy:minion-actions | The construct Dependent's sheet offers the use, its line from its own space | nothing — pf2e has no construct companion |  | ☐ |
 
 ### INF-28 Incredible Construct Companion
