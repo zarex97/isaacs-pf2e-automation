@@ -168,7 +168,10 @@ console.log(`pf2e ${index.pf2e}: ${Object.keys(index.spells).length} spells, ${O
     itemText.traits = Object.fromEntries(Object.entries(itemText.traits).sort(([a], [b]) => a.localeCompare(b)));
     fs.writeFileSync(ITEM_TEXT_OUT, `${JSON.stringify(itemText, null, 1)}\n`);
     // …and the slugs a non-spell table entry may name: an action, a feat, a feature, a gadget (since 1.8.0).
-    index.items = Object.fromEntries(Object.entries(itemText.items).map(([key, item]) => [key.replace(/^[a-z]+:/, ""), item.pack]).sort(([a], [b]) => a.localeCompare(b)));
+    // Plus pf2e items a table entry carries riders for that are no Inventor's own: `armor-expertise` is pf2e's armor
+    // specialization, where the wood group's rider lives.
+    const CITED = { "armor-expertise": "classfeatures" };
+    index.items = Object.fromEntries([...Object.entries(itemText.items).map(([key, item]) => [key.replace(/^[a-z]+:/, ""), item.pack]), ...Object.entries(CITED)].sort(([a], [b]) => a.localeCompare(b)));
     fs.writeFileSync(OUT, `${JSON.stringify(index, null, 1)}\n`);
     console.log(`${Object.keys(itemText.items).length} items' and ${Object.keys(itemText.traits).length} traits' text → ${path.relative(ROOT, ITEM_TEXT_OUT)}`);
 }

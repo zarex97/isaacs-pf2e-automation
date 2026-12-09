@@ -593,6 +593,52 @@
                 }
             ]
         },
+        "armor-expertise": {
+            "riders": [
+                {
+                    "event": "damage-received",
+                    "predicate": [
+                        "rider:damage:outcome:criticalSuccess",
+                        "rider:damage:melee",
+                        {
+                            "or": [
+                                "rider:damage:unarmed",
+                                "rider:damage:adjacent"
+                            ]
+                        },
+                        "armor:group:wood",
+                        "armor:category:medium"
+                    ],
+                    "apply": {
+                        "type": "damage",
+                        "formula": "origin.path:wornArmor.system.runes.potency",
+                        "template": "3+{value}",
+                        "damageType": "piercing"
+                    }
+                },
+                {
+                    "event": "damage-received",
+                    "predicate": [
+                        "rider:damage:outcome:criticalSuccess",
+                        "rider:damage:melee",
+                        {
+                            "or": [
+                                "rider:damage:unarmed",
+                                "rider:damage:adjacent"
+                            ]
+                        },
+                        "armor:group:wood",
+                        "armor:category:heavy"
+                    ],
+                    "apply": {
+                        "type": "damage",
+                        "formula": "origin.path:wornArmor.system.runes.potency",
+                        "template": "5+{value}",
+                        "damageType": "piercing"
+                    }
+                }
+            ]
+        },
         "augury": {
             "castChoice": {
                 "prompt": "ISAACS_AUTOMATION.Vanilla.augury.Prompt",

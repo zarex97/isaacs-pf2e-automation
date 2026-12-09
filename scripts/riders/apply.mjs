@@ -2590,9 +2590,14 @@ async function applyDamageRider(rider, context) {
     // The formula is usually a literal — "1d6" — but may itself be a resolvable, for the one shape none
     // of the others cover: a *granted action*'s damage that has to track a different Technique's own
     // heightening, because the action carries no rank of its own for `perStep` to scale from.
-    const formula = typeof rider.apply.formula === "string" && isResolvable(rider.apply.formula)
-        ? (resolveFromOrigin(rider.apply.formula, context) ?? "1d6")
-        : (rider.apply.formula ?? "1d6");
+    // *(1.8.0)* `template` writes a resolved answer into a formula: wood armor's "3 + the armor's potency rune value" is
+    // `{ formula: "origin.path:wornArmor.system.runes.potency", template: "3+{value}" }`.
+    const resolved = typeof rider.apply.formula === "string" && isResolvable(rider.apply.formula)
+        ? resolveFromOrigin(rider.apply.formula, context)
+        : null;
+    const formula = resolved !== null && resolved !== undefined
+        ? (rider.apply.template ? String(rider.apply.template).replaceAll("{value}", String(resolved)) : resolved)
+        : (typeof rider.apply.formula === "string" && isResolvable(rider.apply.formula) ? "1d6" : (rider.apply.formula ?? "1d6"));
 
     // Damage measured in something the target is already carrying. *Crimson Mirage* deals "1d6 mental per
     // needle it currently has at the end of each of its turns", so the die count is read off the needle
