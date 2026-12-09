@@ -289,7 +289,9 @@
             "TargetCondition": "{name} needs a target that is {condition}.",
             "TargetAllTraits": "{name} needs a target that is {traits}, of level {rank} or lower.",
             "CasterNotTraits": "{name} needs a caster with blood, not {traits}.",
-            "TargetsHostile": "{name} needs two targets hostile toward each other."
+            "TargetsHostile": "{name} needs two targets hostile toward each other.",
+            "FreeHand": "{name} needs a free hand.",
+            "TargetEnemyInReach": "{name} needs one enemy within your reach ({feet} feet) targeted."
         },
         "Dismiss": {
             "Name": "Dismiss {name}",
@@ -1250,6 +1252,11 @@
                 "Patch4": "the toggle-driven extra die",
                 "Patch5": "the toggle-driven unstable die",
                 "Patch6": "the toggle-driven unstable trait on the feat"
+            },
+            "tamper": {
+                "Prompt": "Tamper with the enemy's weapon or its armor?",
+                "Weapon": "Its weapon",
+                "Armor": "Its armor"
             }
         },
         "Conditions": {

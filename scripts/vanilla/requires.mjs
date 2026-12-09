@@ -81,6 +81,21 @@ export function unmetRequirement(spell, options = {}) {
             && (!requires.targetWithin || (own && own.distanceTo(token) <= Number(requires.targetWithin))));
         if (!ok) return t("Requires.SameSizeWithin", { name: spell.name, feet: requires.targetWithin ?? "" });
     }
+    // `{ freeHand }`: a hand not holding anything — *Tamper*'s "using a free hand". pf2e counts them (`handsFree`).
+    if (requires && typeof requires === "object" && requires.freeHand) {
+        const free = Number(spell?.actor?.handsFree);
+        if (Number.isFinite(free) && free < 1) return t("Requires.FreeHand", { name: spell.name });
+    }
+    // `{ targetEnemyInReach }`: one enemy within the user's reach — *Tamper*'s "an enemy in your reach". The reach is
+    // pf2e's `manipulate` reach, the one an Interact uses, falling back to the base reach.
+    if (requires && typeof requires === "object" && requires.targetEnemyInReach) {
+        const targets = [...(globalThis.game?.user?.targets ?? [])];
+        const actor = spell?.actor;
+        const own = actor?.getActiveTokens?.(true, false)?.[0];
+        const reach = Number(actor?.system?.attributes?.reach?.manipulate ?? actor?.system?.attributes?.reach?.base) || 5;
+        const ok = targets.length === 1 && own && targets.every((token) => token.actor && token.actor.isEnemyOf?.(actor) && own.distanceTo(token) <= reach);
+        if (!ok) return t("Requires.TargetEnemyInReach", { name: spell.name, feet: reach });
+    }
     // `{ heldGroups }`: a held weapon of one of those groups — *Shillelagh*'s "1 club or staff you hold".
     if (requires && typeof requires === "object" && Array.isArray(requires.heldGroups)) {
         const held = heldWeapons(spell?.actor).filter((weapon) => requires.heldGroups.includes(weapon.system?.group));

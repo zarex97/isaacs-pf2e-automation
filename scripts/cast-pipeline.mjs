@@ -119,7 +119,7 @@ export const CastPipeline = {
             const conditions = await import("./conditions/index.mjs");
             return !conditions.actionRefused(item) && (await conditions.flatCheckPassed(item));
         }, ABILITIES);
-        CastPipeline.before("what a spell needs", CAST_PRIORITY.requires, async (spell, options) => (await import("./vanilla/requires.mjs")).checkRequirements(spell, options));
+        CastPipeline.before("what a spell needs", CAST_PRIORITY.requires, async (spell, options) => (await import("./vanilla/requires.mjs")).checkRequirements(spell, options), { doors: DOORS });
         // A minion spent — *Final Sacrifice*: its target must be the caster's summon, and its element sets the spell's.
         CastPipeline.before("a minion sacrificed", CAST_PRIORITY.sacrifice, async (spell, options) => (await import("./vanilla/sacrifice.mjs")).sacrificeBefore(spell, options));
         // A spell whose damage type is a weapon's: the matching pf2e variant, chosen before anything is aimed.
@@ -127,7 +127,7 @@ export const CastPipeline = {
         // A spell cast with 1 to 3 actions: how many, and pf2e's variant for that many.
         CastPipeline.before("the actions spent", CAST_PRIORITY.actionVariant, async (spell, options) => (await import("./vanilla/requires.mjs")).actionVariant(spell, options));
         // A choice the spell asks for as it is cast — *Seal Fate*'s damage type.
-        CastPipeline.before("a choice made as it is cast", CAST_PRIORITY.castChoice, async (spell, options) => (await import("./vanilla/requires.mjs")).castChoice(spell, options));
+        CastPipeline.before("a choice made as it is cast", CAST_PRIORITY.castChoice, async (spell, options) => (await import("./vanilla/requires.mjs")).castChoice(spell, options), { doors: DOORS });
         // A spell always goes through the aim, which says when there is nothing to aim; any other ability only
         // when it carries an area.
         CastPipeline.before("area targeting", CAST_PRIORITY.aim, (item, options) => (item?.type === "spell" || configFor(item) ? AreaTargeting.run(item, options) : true), { doors: DOORS });

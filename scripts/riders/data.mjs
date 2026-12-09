@@ -65,13 +65,16 @@ export function isAbilityUse(message) {
 
 /** What was used, for `holder-acts`: the item's type and its traits. */
 export function usedBy(item) {
-    return { type: item?.type ?? null, traits: [...(item?.system?.traits?.value ?? [])] };
+    return { type: item?.type ?? null, traits: [...(item?.system?.traits?.value ?? [])], slug: item?.slug ?? null };
 }
 
-/** `rider:used:<type>` and `rider:used:trait:<trait>`, for a `holder-acts` rider's predicate. */
+/**
+ * `rider:used:<type>`, `rider:used:trait:<trait>` and `rider:used:slug:<slug>`, for a `holder-acts` rider's predicate.
+ * The slug is for one action by name — *Tamper*'s "The effect lasts until the enemy Interacts to remove it".
+ */
 export function usedOptions(used) {
     if (!used?.type) return [];
-    return [`rider:used:${used.type}`, ...(used.traits ?? []).map((trait) => `rider:used:trait:${trait}`)];
+    return [`rider:used:${used.type}`, ...(used.traits ?? []).map((trait) => `rider:used:trait:${trait}`), ...(used.slug ? [`rider:used:slug:${used.slug}`] : [])];
 }
 
 /** Every rider declared on an item, or an empty list. */

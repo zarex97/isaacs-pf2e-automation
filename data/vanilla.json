@@ -9836,6 +9836,153 @@
                 }
             ]
         },
+        "tamper": {
+            "requires": {
+                "freeHand": true,
+                "targetEnemyInReach": true
+            },
+            "castChoice": {
+                "flag": "tampered",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.tamper.Prompt",
+                "choices": [
+                    "weapon",
+                    "armor"
+                ],
+                "labels": {
+                    "weapon": "ISAACS_AUTOMATION.Vanilla.tamper.Weapon",
+                    "armor": "ISAACS_AUTOMATION.Vanilla.tamper.Armor"
+                }
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "contest",
+                        "statistic": "crafting",
+                        "against": "reflex",
+                        "traits": [
+                            "manipulate"
+                        ],
+                        "action": "tamper",
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "criticalSuccess"
+                                ],
+                                "predicate": [
+                                    "rider:cast:tampered:weapon"
+                                ],
+                                "apply": {
+                                    "type": "effect",
+                                    "uuid": "Compendium.pf2e.feat-effects.Item.o7qm13OmaYOMwgib",
+                                    "carries": [
+                                        {
+                                            "event": "holder-acts",
+                                            "predicate": [
+                                                "rider:used:slug:interact"
+                                            ],
+                                            "apply": {
+                                                "type": "expire",
+                                                "slug": "effect-weapon-tampered-with-critical-success"
+                                            }
+                                        }
+                                    ],
+                                    "preselect": {
+                                        "effectWeaponTamperedWithCriticalSuccess": "$held"
+                                    }
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalSuccess"
+                                ],
+                                "predicate": [
+                                    "rider:cast:tampered:armor"
+                                ],
+                                "apply": {
+                                    "type": "effect",
+                                    "uuid": "Compendium.pf2e.feat-effects.Item.rzcpTJU9MvW1x1gz",
+                                    "carries": [
+                                        {
+                                            "event": "holder-acts",
+                                            "predicate": [
+                                                "rider:used:slug:interact"
+                                            ],
+                                            "apply": {
+                                                "type": "expire",
+                                                "slug": "effect-armor-tampered-with-critical-success"
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "success"
+                                ],
+                                "predicate": [
+                                    "rider:cast:tampered:weapon"
+                                ],
+                                "apply": {
+                                    "type": "effect",
+                                    "uuid": "Compendium.pf2e.feat-effects.Item.4QWayYR3JSL9bk2T",
+                                    "carries": [
+                                        {
+                                            "event": "holder-acts",
+                                            "predicate": [
+                                                "rider:used:slug:interact"
+                                            ],
+                                            "apply": {
+                                                "type": "expire",
+                                                "slug": "effect-weapon-tampered-with-success"
+                                            }
+                                        }
+                                    ],
+                                    "preselect": {
+                                        "effectWeaponTamperedWithSuccess": "$held"
+                                    }
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "success"
+                                ],
+                                "predicate": [
+                                    "rider:cast:tampered:armor"
+                                ],
+                                "apply": {
+                                    "type": "effect",
+                                    "uuid": "Compendium.pf2e.feat-effects.Item.IfRkgjyh0JzGalIy",
+                                    "carries": [
+                                        {
+                                            "event": "holder-acts",
+                                            "predicate": [
+                                                "rider:used:slug:interact"
+                                            ],
+                                            "apply": {
+                                                "type": "expire",
+                                                "slug": "effect-armor-tampered-with-success"
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "toOrigin": true,
+                                "apply": {
+                                    "type": "damage",
+                                    "formula": "origin.level",
+                                    "damageType": "fire"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
         "tangle-vine": {
             "riders": [
                 {

@@ -1190,6 +1190,7 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("a typed spell name is its slug", [slugOfName("Frozen Lungs"), slugOfName(" Familiar's Call "), slugOfName("")], ["frozen-lungs", "familiars-call", ""]);
     const { usedOptions } = await import("../scripts/riders/data.mjs");
     check("what a holder used, for its riders", usedOptions({ type: "spell", traits: ["concentrate", "auditory"] }), ["rider:used:spell", "rider:used:trait:concentrate", "rider:used:trait:auditory"]);
+    check("an action used, by its slug", usedOptions({ type: "action", traits: ["manipulate"], slug: "interact" }), ["rider:used:action", "rider:used:trait:manipulate", "rider:used:slug:interact"]);
     const { letsGo } = await import("../scripts/riders/held-fast.mjs");
     check("Metal Merged: what lets go of a weapon", [letsGo({ system: { equipped: { carryType: "dropped" } } }), letsGo({ "system.equipped.carryType": "worn" }), letsGo({ system: { equipped: { handsHeld: 0 } } }), letsGo({ system: { equipped: { carryType: "held", handsHeld: 2 } } }), letsGo({ name: "x" })], [true, true, true, false, false]);
     const { flanks } = await import("../scripts/riders/flanks-with.mjs");

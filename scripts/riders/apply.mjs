@@ -2875,7 +2875,8 @@ async function applyContest(rider, context) {
     const outcome = DEGREES[roll?.degreeOfSuccess ?? -1];
     if (!outcome) return;
     const nested = (rider.apply.riders ?? []).map((r, index) => ({ rider: r, item: context.item, index }));
-    const options = riderOptions({ originActor: origin, targetActor: target, item: context.item });
+    // What was chosen at use reaches the outcome's riders — *Tamper*'s weapon or armor.
+    const options = riderOptions({ originActor: origin, targetActor: target, item: context.item, extra: castChoiceOptions(context) });
     for (const { rider: inner, index } of selectRiders(nested, { outcome, options })) {
         await applyOne(inner, { ...context, outcome, riderIndex: [context.riderIndex, "riders", index].flat() });
     }

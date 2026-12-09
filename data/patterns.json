@@ -3430,9 +3430,15 @@
                 "interact": {
                     "meaning": "Ends when the affected creature Interacts to remove it.",
                     "precedent": "INF-06f",
-                    "proposed": true,
                     "phrases": [
                         "Interacts to remove it"
+                    ],
+                    "modules": [
+                        "scripts/riders/data.mjs",
+                        "scripts/riders/sources.mjs"
+                    ],
+                    "authored": [
+                        "riders[].apply.carries: a holder-acts rider on rider:used:slug:interact that expires the effect by slug"
                     ]
                 },
                 "item-unequipped": {
