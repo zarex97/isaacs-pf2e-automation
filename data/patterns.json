@@ -3029,17 +3029,31 @@
                 "hp-max": {
                     "meaning": "Maximum Hit Points raised.",
                     "precedent": "INV-26j",
-                    "proposed": true,
                     "phrases": [
                         "maximum Hit Points"
+                    ],
+                    "modules": [
+                        "scripts/dependents/construct-statistics.mjs",
+                        "scripts/dependents/npc-data.mjs",
+                        "scripts/dependents/index.mjs"
+                    ],
+                    "authored": [
+                        "a Dependent's statistics, from its owner (Docs/adr/0005)"
                     ]
                 },
                 "attribute": {
                     "meaning": "An attribute modifier raised.",
                     "precedent": "INV-26i",
-                    "proposed": true,
                     "phrases": [
                         "Intelligence modifier increases"
+                    ],
+                    "modules": [
+                        "scripts/dependents/construct-statistics.mjs",
+                        "scripts/dependents/npc-data.mjs",
+                        "scripts/dependents/index.mjs"
+                    ],
+                    "authored": [
+                        "a Dependent's statistics, from its owner (Docs/adr/0005)"
                     ]
                 },
                 "hide-anywhere": {
