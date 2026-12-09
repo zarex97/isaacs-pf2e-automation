@@ -1,0 +1,7 @@
+{
+    "asksToggle": {
+        "option": "overdrive-fire-damage",
+        "onEffect": "effect-overdrive",
+        "question": "ISAACS_AUTOMATION.Vanilla.weapon-innovation.OverdriveFire"
+    }
+}

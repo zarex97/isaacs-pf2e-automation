@@ -623,7 +623,8 @@
                 "mortarRecoil": "Moves with the light mortar",
                 "fillsSlot": "Fills its own feat slot",
                 "invents": "Invents formulas",
-                "companionKind": "Gives a companion"
+                "companionKind": "Gives a companion",
+                "asksToggle": "Asks for a toggle"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -656,7 +657,8 @@
             "MortarRecoil": "Moves the inventor and the light mortar together, up to its Speed",
             "FillsSlot": "Fills the {slot} feat slot, and no other feat can take it",
             "Invents": "Gives the Invent downtime activity: half the Price, a Crafting check, then pay the rest or keep working",
-            "CompanionKind": "Gives a {kind} companion: a construct companion and any other companion never together"
+            "CompanionKind": "Gives a {kind} companion: a construct companion and any other companion never together",
+            "AsksToggle": "Asks whether to switch on {option} when its moment comes"
         },
         "Vanilla": {
             "command": {
@@ -1427,6 +1429,9 @@
                 "Patch1": "Opens a choice of inventor feats up to half the character's level.",
                 "Patch2": "Grants the feat chosen.",
                 "Prompt": "Choose an inventor feat (up to half your level)."
+            },
+            "weapon-innovation": {
+                "OverdriveFire": "Overdrive: change its additional damage to fire damage?"
             }
         },
         "Conditions": {

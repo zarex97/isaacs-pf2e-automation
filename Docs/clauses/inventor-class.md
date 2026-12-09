@@ -31,8 +31,8 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 30 |
-| ✅ | 135 |
+| ☐ | 29 |
+| ✅ | 136 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -293,7 +293,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | INV-22b | "The chosen weapon must be common or you must otherwise have access to it." | effect:gm-note | The GM rules on access | nothing — access is the table's |  | — |
 | INV-22c | "An innovation weapon can have fundamental and property runes added to it in the same way as an ordinary weapon." | effect:item-granted | Runes etch onto the innovation as onto any weapon | pf2e: it is an ordinary weapon item | Cloud, world pf: a +1 potency rune on the warhammer innovation took its Strike +3 → +4, and back at +0. | ✅ |
 | INV-22d | "Because of the unique features of your innovation, everyone except you is untrained in it, even if they would normally be trained (or better) in simple or martial weapons." | effect:proficiency | Any other creature Striking with it is untrained | nothing | ZZ Inv — Weapon L7's Warhammer copied to a clone of the fighter dedicant: its Strike rolled with no proficiency modifier, and its damage lost the fighter's weapon specialization (1d8, the +2 cancelled — pf2e reads the wielder's own rank for that). Control: pf2e's warhammer in the same clone's hand rolled proficiency +11 and 1d8+2; the inventor striking with its own, proficiency +11 and 1d8+2 | ✅ |
-| INV-22e | "If you use the Overdrive action, you can choose to change the additional damage from Overdrive to fire damage." | check:caster-choice · effect:damage-type | Overdrive's use asks whether its extra damage is fire | partial: a toggleable roll option `overdrive-fire-damage` on the sheet | **Ruling:** asked at each Overdrive use and held for that Overdrive | ☐ |
+| INV-22e | "If you use the Overdrive action, you can choose to change the additional damage from Overdrive to fire damage." | check:caster-choice · effect:damage-type | Overdrive's use asks whether its extra damage is fire | partial: a toggleable roll option `overdrive-fire-damage` on the sheet | Table key `asksToggle` on Weapon Innovation (`vanilla/asks-toggle.mjs`): when Effect: Overdrive arrives, the user is asked "change its additional damage to fire damage?" and pf2e's own `overdrive-fire-damage` toggle is set in its rule's domain. Cloud, world pf, ZZ Inv — Weapon L7, Overdrive succeeded: answered yes, the innovation's damage rolled (1d8 + 2) bludgeoning + 2 fire. Control: answered no, 1d8 + 4 bludgeoning | ✅ |
 | INV-22f | "Choose one initial weapon modification to apply to your innovation, either from the following or from other initial weapon modifications to which you have access." | effect:feature-granted | One initial weapon modification chosen at 1st, only those the weapon qualifies for | pf2e: ChoiceSet `initialModification` (filtered by the weapon's roll options) + GrantItem (none for an advanced weapon, which is Advanced Design) |  | ☐ |
 | INV-22g | "In that case, if you select that modification, you can instead choose to give the weapon the versatile trait for a different damage type: bludgeoning, piercing, or slashing." | check:caster-choice · effect:trait-gained | A versatile trait duplicating a damage type the weapon already deals is re-chosen as B, P or S (trait granted; behaviour WT-) | nothing |  | ☐ |
 

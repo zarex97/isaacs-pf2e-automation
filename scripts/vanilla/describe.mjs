@@ -76,6 +76,7 @@ const SUMMARIES = {
     fillsSlot: (slot) => [t("Indicator.FillsSlot", { slot })],
     invents: () => [t("Indicator.Invents")],
     companionKind: (kind) => [t("Indicator.CompanionKind", { kind })],
+    asksToggle: (spec) => [t("Indicator.AsksToggle", { option: spec?.option ?? "" })],
     offeredAt: () => [t("Indicator.OfferedAt")],
     mortarEfficiency: () => [t("Indicator.MortarEfficiency")],
     launchesMortar: () => [t("Indicator.LaunchesMortar")],

@@ -15371,6 +15371,13 @@
                 }
             ]
         },
+        "weapon-innovation": {
+            "asksToggle": {
+                "option": "overdrive-fire-damage",
+                "onEffect": "effect-overdrive",
+                "question": "ISAACS_AUTOMATION.Vanilla.weapon-innovation.OverdriveFire"
+            }
+        },
         "weapon-storm": {
             "requires": "held-weapon",
             "areaTargeting": {

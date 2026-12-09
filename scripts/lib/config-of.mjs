@@ -71,6 +71,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "invents",
     // The companion an item gives, for "a construct companion or an animal companion, but not both" (`vanilla/companion-kind.mjs`). Since 1.8.0.
     "companionKind",
+    // A toggle of the item asked for when an effect arrives on its holder (`vanilla/asks-toggle.mjs`). Since 1.8.0.
+    "asksToggle",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

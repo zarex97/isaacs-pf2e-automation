@@ -18,6 +18,7 @@ import { ConstructDying } from "./dependents/construct-dying.mjs";
 import { InnovationRebuild } from "./vanilla/innovation-rebuild.mjs";
 import { ConstructLimits } from "./dependents/construct-limits.mjs";
 import { CompanionKind } from "./vanilla/companion-kind.mjs";
+import { AsksToggle } from "./vanilla/asks-toggle.mjs";
 import { WhileEquipped } from "./riders/while-equipped.mjs";
 import { AttackLedger } from "./economy/attack-ledger.mjs";
 import { Mortar } from "./dependents/mortar.mjs";
@@ -166,6 +167,7 @@ export const INIT = [
     ["an innovation rebuilt, and fixed at daily preparations", () => { InnovationRebuild.register(); InnovationRebuild.registerHooks(); }],
     ["what a construct companion cannot do", () => ConstructLimits.register()],
     ["a construct companion or an animal companion, not both", () => CompanionKind.registerHooks()],
+    ["a toggle asked for as its moment comes", () => AsksToggle.registerHooks()],
     ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],
     ["recharging", () => Recharge.registerHooks()],
     ["spell frequency", () => SpellFrequency.registerHooks()],
