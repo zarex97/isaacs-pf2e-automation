@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 115 |
-| ✅ | 54 |
+| ☐ | 107 |
+| ✅ | 62 |
 | ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -143,14 +143,14 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-02a | "Ranged Only" | effect:feature-granted | Offered only for a ranged innovation | pf2e: initial ChoiceSet predicate `weapon-innovation:ranged`, not thrown, not advanced |  | ☐ |
+| INM-02a | "Ranged Only" | effect:feature-granted | Offered only for a ranged innovation | pf2e: each choice's own predicate on the innovation's options | Cloud, world pf: pf2e's initial-modification ChoiceSet, its predicates evaluated against the 1st-level warhammer inventor's own `weapon-innovation:*` options, offered advanced-design, dynamic-weighting, entangling-form, hampering-spikes, hefty-composition, modular-head, pacification-tools, razor-prongs, segmented-frame. Control: the same options as a ranged weapon offered advanced-design, blunt-shot, modular-head, segmented-frame. Blunt Shot was absent for the melee warhammer and offered as ranged. | ✅ |
 | INM-02b | "Your innovation gains the concussive and ranged trip traits." | effect:trait-gained | Trait granted: the innovation's Strike carries concussive and ranged trip; what they do is WT (concussive, ranged trip) | pf2e: `ItemAlteration` traits +concussive, +ranged-trip | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: concussive and ranged-trip on the Strike. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 
 #### INM-03 Complex Simplicity
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-03a | "Complex Simplicity (Simple Weapon Only)" | effect:feature-granted | Offered only for a simple innovation | pf2e: initial ChoiceSet predicate `weapon-innovation:category:simple` |  | ☐ |
+| INM-03a | "Complex Simplicity (Simple Weapon Only)" | effect:feature-granted | Offered only for a simple innovation | pf2e: each choice's own predicate on the innovation's options | Cloud, world pf: pf2e's initial-modification ChoiceSet, its predicates evaluated against the 1st-level warhammer inventor's own `weapon-innovation:*` options, offered advanced-design, dynamic-weighting, entangling-form, hampering-spikes, hefty-composition, modular-head, pacification-tools, razor-prongs, segmented-frame. Control: the same options as a ranged weapon offered advanced-design, blunt-shot, modular-head, segmented-frame. Complex Simplicity was absent for the martial warhammer (it asks `weapon-innovation:category:simple`). | ✅ |
 | INM-03b | "Increase your innovation's weapon damage die by one step (d4 to d6, d6 to d8, d8 to d10, d10 to d12)." | effect:die-step | The innovation's Strike rolls one die size larger | pf2e: `ItemAlteration` damage-dice-faces upgrade (latched, so nothing else can step it again) | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: the damage die went d8 → d10. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 | INM-03c | "it gains two of the following traits of your choice: versatile B, versatile P, versatile S, or razing." | effect:trait-gained | Two different traits chosen at build arrive on the Strike; razing's behaviour is WT (razing) | pf2e: two `ChoiceSet`s + `ItemAlteration`; razing does nothing in pf2e | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: the two traits chosen (razing, versatile P) on the Strike. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 
@@ -158,7 +158,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-04a | "Dynamic Weighting (One-handed Melee Weapon Only; Can't Have the Agile, Attached, or Free-hand Trait)" | effect:feature-granted | Offered only for a one-handed melee innovation without agile, attached or free-hand | pf2e: initial ChoiceSet predicate (hands 1, melee, nor agile/attached/free-hand/advanced) |  | ☐ |
+| INM-04a | "Dynamic Weighting (One-handed Melee Weapon Only; Can't Have the Agile, Attached, or Free-hand Trait)" | effect:feature-granted | Offered only for a one-handed melee innovation without agile, attached or free-hand | pf2e: each choice's own predicate on the innovation's options | Cloud, world pf: pf2e's initial-modification ChoiceSet, its predicates evaluated against the 1st-level warhammer inventor's own `weapon-innovation:*` options, offered advanced-design, dynamic-weighting, entangling-form, hampering-spikes, hefty-composition, modular-head, pacification-tools, razor-prongs, segmented-frame. Control: the same options as a ranged weapon offered advanced-design, blunt-shot, modular-head, segmented-frame. Dynamic Weighting was offered for the one-handed melee warhammer (no agile, attached or free-hand) and absent as ranged. | ✅ |
 | INM-04b | "Your innovation gains the two-hand trait, with a damage die one size higher than the weapon's normal weapon damage die size" | effect:trait-gained · effect:die-step | A longsword innovation carries two-hand d10, and wielded in two hands rolls d10; WT (two-hand) | pf2e: `ItemAlteration` two-hand-d6…d12 keyed on the base die faces |  | ☐ |
 | INM-04c | "Your innovation also gains the versatile B trait." | effect:trait-gained | Versatile B on the Strike | pf2e: `ItemAlteration` (written twice; harmless) | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: versatile B on the Strike (with two-hand-d10). Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 | INM-04d | "If it was a thrown weapon, it gains the tethered trait." | effect:trait-gained | A thrown innovation carries tethered; what tethered does is WT (tethered) | nothing — pf2e bug: no rule for the thrown → tethered clause — a rules patch; tethered itself does nothing in pf2e |  | ☐ |
@@ -167,21 +167,21 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-05a | "Entangling Form (Melee Only)" | effect:feature-granted | Offered only for a melee innovation | pf2e: initial ChoiceSet predicate `weapon-innovation:melee` |  | ☐ |
+| INM-05a | "Entangling Form (Melee Only)" | effect:feature-granted | Offered only for a melee innovation | pf2e: each choice's own predicate on the innovation's options | Cloud, world pf: pf2e's initial-modification ChoiceSet, its predicates evaluated against the 1st-level warhammer inventor's own `weapon-innovation:*` options, offered advanced-design, dynamic-weighting, entangling-form, hampering-spikes, hefty-composition, modular-head, pacification-tools, razor-prongs, segmented-frame. Control: the same options as a ranged weapon offered advanced-design, blunt-shot, modular-head, segmented-frame. Entangling Form offered for melee, absent as ranged. | ✅ |
 | INM-05b | "Your innovation gains the disarm, grapple, and trip traits." | effect:trait-gained | Trait granted: disarm, grapple and trip on the Strike, the maneuvers using the innovation's item bonus; WT (disarm, grapple, trip) | pf2e: `ItemAlteration` ×3 | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: disarm, grapple and trip on the Strike. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 
 #### INM-06 Hampering Spikes
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-06a | "Hampering Spikes (Melee Only)" | effect:feature-granted | Offered only for a melee innovation | pf2e: initial ChoiceSet predicate `weapon-innovation:melee` |  | ☐ |
+| INM-06a | "Hampering Spikes (Melee Only)" | effect:feature-granted | Offered only for a melee innovation | pf2e: each choice's own predicate on the innovation's options | Cloud, world pf: pf2e's initial-modification ChoiceSet, its predicates evaluated against the 1st-level warhammer inventor's own `weapon-innovation:*` options, offered advanced-design, dynamic-weighting, entangling-form, hampering-spikes, hefty-composition, modular-head, pacification-tools, razor-prongs, segmented-frame. Control: the same options as a ranged weapon offered advanced-design, blunt-shot, modular-head, segmented-frame. Hampering Spikes offered for melee, absent as ranged. | ✅ |
 | INM-06b | "Your innovation gains the hampering, trip, and versatile P traits." | effect:trait-gained | Trait granted: hampering, trip and versatile P on the Strike; what hampering does is WT (hampering) | pf2e: `ItemAlteration` ×3; hampering does nothing in pf2e | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: hampering, trip and versatile P on the Strike. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 
 #### INM-07 Hefty Composition
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-07a | "Hefty Composition (Melee Only)" | effect:feature-granted | Offered only for a melee innovation | pf2e: initial ChoiceSet predicate `weapon-innovation:melee` |  | ☐ |
+| INM-07a | "Hefty Composition (Melee Only)" | effect:feature-granted | Offered only for a melee innovation | pf2e: each choice's own predicate on the innovation's options | Cloud, world pf: pf2e's initial-modification ChoiceSet, its predicates evaluated against the 1st-level warhammer inventor's own `weapon-innovation:*` options, offered advanced-design, dynamic-weighting, entangling-form, hampering-spikes, hefty-composition, modular-head, pacification-tools, razor-prongs, segmented-frame. Control: the same options as a ranged weapon offered advanced-design, blunt-shot, modular-head, segmented-frame. Hefty Composition offered for melee, absent as ranged. | ✅ |
 | INM-07b | "Your innovation gains the shove, razing, and versatile B traits." | effect:trait-gained | Trait granted: shove, razing and versatile B on the Strike; WT (shove, razing) | pf2e: `ItemAlteration` ×3; razing does nothing in pf2e | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: shove, razing and versatile B on the Strike. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 
 #### INM-08 Modular Head
@@ -195,7 +195,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-09a | "Pacification Tools (Melee Only)" | effect:feature-granted | Offered only for a melee innovation | pf2e: initial ChoiceSet predicate `weapon-innovation:melee` |  | ☐ |
+| INM-09a | "Pacification Tools (Melee Only)" | effect:feature-granted | Offered only for a melee innovation | pf2e: each choice's own predicate on the innovation's options | Cloud, world pf: pf2e's initial-modification ChoiceSet, its predicates evaluated against the 1st-level warhammer inventor's own `weapon-innovation:*` options, offered advanced-design, dynamic-weighting, entangling-form, hampering-spikes, hefty-composition, modular-head, pacification-tools, razor-prongs, segmented-frame. Control: the same options as a ranged weapon offered advanced-design, blunt-shot, modular-head, segmented-frame. Pacification Tools offered for melee, absent as ranged. | ✅ |
 | INM-09b | "Your innovation gains the disarm, hampering, and nonlethal traits." | effect:trait-gained | Trait granted: disarm and hampering always, nonlethal as chosen; WT (disarm, hampering) | pf2e: `ItemAlteration` +disarm, +hampering, +nonlethal behind a toggle; hampering does nothing in pf2e |  | ☐ |
 | INM-09c | "You can choose whether to apply the nonlethal trait on each attack with your innovation." | check:caster-choice | Each Strike with the innovation asks lethal or nonlethal at use | partial: one sticky sheet toggle `nonlethal-pacification-tools`, never asked |  | ☐ |
 
@@ -203,7 +203,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-10a | "Razor Prongs (Melee Only)" | effect:feature-granted | Offered only for a melee innovation | pf2e: initial ChoiceSet predicate `weapon-innovation:melee` |  | ☐ |
+| INM-10a | "Razor Prongs (Melee Only)" | effect:feature-granted | Offered only for a melee innovation | pf2e: each choice's own predicate on the innovation's options | Cloud, world pf: pf2e's initial-modification ChoiceSet, its predicates evaluated against the 1st-level warhammer inventor's own `weapon-innovation:*` options, offered advanced-design, dynamic-weighting, entangling-form, hampering-spikes, hefty-composition, modular-head, pacification-tools, razor-prongs, segmented-frame. Control: the same options as a ranged weapon offered advanced-design, blunt-shot, modular-head, segmented-frame. Razor Prongs offered for melee, absent as ranged. | ✅ |
 | INM-10b | "Your innovation gains the tearing, trip, and versatile S traits." | effect:trait-gained | Trait granted: tearing, trip and versatile S on the Strike; WT (tearing) | pf2e: `ItemAlteration` ×3 | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: tearing, trip and versatile S on the Strike, the damage reading + 1 bleed. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 
 #### INM-11 Segmented Frame
