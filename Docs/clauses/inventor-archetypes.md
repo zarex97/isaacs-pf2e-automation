@@ -31,8 +31,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 99 |
-| ✅ | 0 |
+| ☐ | 88 |
+| ✅ | 11 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -68,11 +68,11 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-01a | "You become trained in Crafting" | effect:proficiency | Taking the feat raises Crafting to trained (and never lowers a higher rank) | pf2e: `ActiveEffectLike` upgrade `system.skills.crafting.rank` 1 |  | ☐ |
-| INA-01b | "and inventor class DC" | effect:proficiency · check:class-dc | An inventor class DC appears on the sheet, trained, keyed on Intelligence | pf2e: `subfeatures.proficiencies.inventor` (rank 1, `int`) |  | ☐ |
-| INA-01c | "You gain the Inventor skill feat, even if you don't meet the skill feat's requirements." | effect:feature-granted | The Inventor skill feat (INA-02) is on the sheet though the character is not expert in Crafting | pf2e: `GrantItem` of the Inventor feat — a grant skips prerequisites |  | ☐ |
-| INA-01d | "Choose an innovation. You gain that innovation" | effect:feature-granted · effect:item-granted | A choice of armor, construct or weapon innovation (never the light mortar, a class archetype's); the armor or weapon arrives as the innovation item; a construct arrives as a Dependent the module creates | partial: pf2e `ChoiceSet` on `item:tag:inventor-innovation` not `item:tag:class-archetype`, then `GrantItem` — the construct innovation grants no creature (no Dependent) |  | ☐ |
-| INA-01e | "though you don't gain any other abilities that modify or use that innovation, such as modifications or Explode" | — | The archetype's innovation gets no initial modification and no Explode action, no Overdrive, no Offensive Boost | pf2e: every modification `ChoiceSet` on the innovations is predicated `class:inventor`, so none opens; pf2e also adds the Explode damage-type flag and the unstable Notes to this feat (harmless without Explode) |  | ☐ |
+| INA-01a | "You become trained in Crafting" | effect:proficiency | Taking the feat raises Crafting to trained (and never lowers a higher rank) | pf2e: `ActiveEffectLike` upgrade `system.skills.crafting.rank` 1 | Cloud, world pf, a 7th-level Fighter built by pf2e's class: Crafting untrained before Inventor Dedication, trained after. | ✅ |
+| INA-01b | "and inventor class DC" | effect:proficiency · check:class-dc | An inventor class DC appears on the sheet, trained, keyed on Intelligence | pf2e: `subfeatures.proficiencies.inventor` (rank 1, `int`) | Cloud, world pf: the dedication added an inventor class DC, trained, on Intelligence (DC 19) beside the fighter's. Control: before it, only the fighter's. | ✅ |
+| INA-01c | "You gain the Inventor skill feat, even if you don't meet the skill feat's requirements." | effect:feature-granted | The Inventor skill feat (INA-02) is on the sheet though the character is not expert in Crafting | pf2e: `GrantItem` of the Inventor feat — a grant skips prerequisites | Cloud, world pf: the Inventor skill feat was on the sheet after the dedication, the Fighter not expert in Crafting. | ✅ |
+| INA-01d | "Choose an innovation. You gain that innovation" | effect:feature-granted · effect:item-granted | A choice of armor, construct or weapon innovation (never the light mortar, a class archetype's); the armor or weapon arrives as the innovation item; a construct arrives as a Dependent the module creates | partial: pf2e `ChoiceSet` on `item:tag:inventor-innovation` not `item:tag:class-archetype`, then `GrantItem` — the construct innovation grants no creature (no Dependent) | pf2e data, read in world pf: the dedication's ChoiceSet filters `item:tag:inventor-innovation` and not `item:tag:class-archetype`, so the light mortar is never offered; the weapon innovation chosen was granted and recorded as the innovation (`innovationId`). | ✅ |
+| INA-01e | "though you don't gain any other abilities that modify or use that innovation, such as modifications or Explode" | — | The archetype's innovation gets no initial modification and no Explode action, no Overdrive, no Offensive Boost | pf2e: every modification `ChoiceSet` on the innovations is predicated `class:inventor`, so none opens; pf2e also adds the Explode damage-type flag and the unstable Notes to this feat (harmless without Explode) | Cloud, world pf: the dedicant got no Explode action and was asked for no modification. Control: a class inventor at 1st gets both (INV-07a, INV-22f). | ✅ |
 
 ### INA-02 Inventor (skill feat)
 
@@ -90,7 +90,7 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-03a | "You gain a 1st- or 2nd-level inventor feat of your choice." | effect:feature-granted | A choice of inventor class feats of level 2 or lower opens, and the one chosen is granted | pf2e: `ChoiceSet` (class feats, `item:trait:inventor`, level ≤ 2) + `GrantItem` — the chosen feat's own prerequisites (an innovation type) are not checked |  | ☐ |
+| INA-03a | "You gain a 1st- or 2nd-level inventor feat of your choice." | effect:feature-granted | A choice of inventor class feats of level 2 or lower opens, and the one chosen is granted | pf2e: `ChoiceSet` (class feats, `item:trait:inventor`, level ≤ 2) + `GrantItem` — the chosen feat's own prerequisites (an innovation type) are not checked | Cloud, world pf, 7th-level dedicant: Basic Breakthrough opened a choice of 13 inventor feats, every one 1st or 2nd level (Built-In Tools … Wukong Extension), and granted the one chosen. Control: no 4th-level feat was offered. | ✅ |
 
 ### INA-04 Advanced Breakthrough
 
@@ -105,8 +105,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-05a | "You become an expert in Crafting." | effect:proficiency | Crafting reads expert from the feat | pf2e: `ActiveEffectLike` upgrade on `system.skills.crafting.rank` (2 below 7th) |  | ☐ |
-| INA-05b | "At 7th level you become a master in Crafting" | effect:proficiency · scaling:from-level | At 7th level Crafting reads master; at 6th, expert | pf2e: the same rule's `ternary` on `@actor.level` |  | ☐ |
+| INA-05a | "You become an expert in Crafting." | effect:proficiency | Crafting reads expert from the feat | pf2e: `ActiveEffectLike` upgrade on `system.skills.crafting.rank` (2 below 7th) | Cloud, world pf: Brilliant Crafter took the dedicant's Crafting from trained to — at 7th — master (INA-05b), past expert. | ✅ |
+| INA-05b | "At 7th level you become a master in Crafting" | effect:proficiency · scaling:from-level | At 7th level Crafting reads master; at 6th, expert | pf2e: the same rule's `ternary` on `@actor.level` | Cloud, world pf: at 7th the dedicant's Crafting reads master (rank 3). Control: trained before the feat. | ✅ |
 | INA-05c | "at 15th level, you become legendary in Crafting" | effect:proficiency · scaling:from-level | At 15th level Crafting reads legendary — and the unstable flat check drops to DC 13 | pf2e: the same rule (4 at 15th) |  | ☐ |
 | INA-05d | "you become an expert in your inventor class DC" | effect:proficiency · check:class-dc · scaling:from-level | At 15th level the inventor class DC reads expert; at 14th, trained | pf2e: `ActiveEffectLike` upgrade `classDCs.inventor.rank` 2, predicated level ≥ 15 |  | ☐ |
 
@@ -114,9 +114,9 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-06a | "You gain the Explode action." | effect:feature-granted | The Explode action is on the sheet, and runs as the class's Explode does (`inventor-class.md`) | pf2e: `GrantItem` of the Explode action |  | ☐ |
-| INA-06b | "all creatures in a 5-foot emanation around you" | reach:area/emanation | An archetype character's Explode is always a 5-foot emanation, around the inventor or around the construct Dependent | partial: pf2e's action posts a 5-foot area — nothing aims it, nothing catches |  | ☐ |
-| INA-06c | "If you have the breakthrough innovation class feature, you can choose either a 5-foot or 10-foot emanation" | area:shape-choice | An archetype character, who has no Breakthrough Innovation, is never offered the 10- or 15-foot emanation | nothing — pf2e offers no size choice to anyone |  | ☐ |
+| INA-06a | "You gain the Explode action." | effect:feature-granted | The Explode action is on the sheet, and runs as the class's Explode does (`inventor-class.md`) | pf2e: `GrantItem` of the Explode action | Cloud, world pf: Explosion put the Explode action on the dedicant, and its use ran the class's Explode (area, confirm-targets review). | ✅ |
+| INA-06b | "all creatures in a 5-foot emanation around you" | reach:area/emanation | An archetype character's Explode is always a 5-foot emanation, around the inventor or around the construct Dependent | partial: pf2e's action posts a 5-foot area — nothing aims it, nothing catches | Cloud, world pf: the dedicant's Explode built a 5-foot emanation around it. | ✅ |
+| INA-06c | "If you have the breakthrough innovation class feature, you can choose either a 5-foot or 10-foot emanation" | area:shape-choice | An archetype character, who has no Breakthrough Innovation, is never offered the 10- or 15-foot emanation | nothing — pf2e offers no size choice to anyone | Cloud, world pf: the dedicant (no Breakthrough Innovation) was asked no shape — straight to the 5-foot emanation. Control: a class inventor at 7th is asked 5 or 10 (INV-07g). | ✅ |
 
 ### INA-07 Basic Modification
 
