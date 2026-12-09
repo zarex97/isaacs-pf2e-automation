@@ -854,6 +854,24 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
         [paragon.strikes[0].damage, paragon.strikes[0].damageBonus, paragon.ranks.unarmed, paragon.ranks.unarmored, paragon.ranks.saves, paragon.hp], ["3d8", 11, 2, 2, 3, 10 + (6 + 6) * 14]);
     check("a companion is Large only from advanced on", [throws(() => constructStatistics({ level: 1, size: "lg" })), constructStatistics({ level: 4, tier: "advanced", size: "lg" }).size], [true, "lg"]);
 
+    // Its modifications, folded in.
+    const modified = constructStatistics({ level: 7, tier: "advanced", modifications: ["accelerated-mobility", "amphibious", "climbing-limbs", "durable-construction", "sensory-array", "projectile-launcher", "wonder-gears", "resistant-coating", "flight-chassis"] });
+    check("construct modifications fold into its statistics",
+        [modified.speed, modified.hp, Object.keys(modified.extraSenses), modified.strikes.map((s) => `${s.slug} ${s.damage} ${s.range?.increment ?? "melee"}`), modified.ranks.stealth, modified.resistances[0]],
+        [{ land: 40, swim: 25, climb: 20, fly: 25 }, 10 + (6 + 3) * 7 + 7, ["low-light-vision", "darkvision", "tremorsense"], ["fist 2d8 melee", "spike 2d6 melee", "launcher 2d4 30"], 2, { type: "all-damage", value: 5, exceptions: ["adamantine"] }]);
+    check("Increased Size makes even a prototype Large; Miracle Gears adds 2 to Intelligence",
+        [constructStatistics({ level: 1, modifications: ["increased-size"] }).size, constructStatistics({ level: 15, tier: "advanced", modifications: ["miracle-gears"] }).abilities.int], ["lg", -2]);
+    check("Marvelous Gears: expert, master over an expert, a step more with Revolutionary Innovation",
+        [constructStatistics({ level: 7, modifications: ["wonder-gears", "marvelous-gears"] }).ranks.survival, constructStatistics({ level: 7, tier: "advanced", modifications: ["wonder-gears", "marvelous-gears"] }).ranks.survival, constructStatistics({ level: 15, tier: "advanced", modifications: ["wonder-gears", "marvelous-gears"], revolutionary: true }).ranks.survival], [2, 3, 4]);
+
+    // Which modifications a slot offers.
+    const { offeredFor } = await import("../scripts/dependents/index.mjs").catch(() => ({}));
+    if (offeredFor) {
+        check("a breakthrough slot offers its own tier and the initial one, less what is taken and what lacks its prerequisite",
+            [offeredFor("breakthrough", ["projectile-launcher"]).includes("turret-configuration"), offeredFor("breakthrough", []).includes("turret-configuration"), offeredFor("breakthrough", []).includes("amphibious"), offeredFor("initial", []).includes("durable-construction")],
+            [true, false, true, false]);
+    }
+
     // …written in pf2e's NPC shape.
     const { npcSystem, meleeItem } = await import("../scripts/dependents/npc-data.mjs");
     const system = npcSystem(proto);
@@ -1801,7 +1819,7 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
         // Any quoted key, wherever it is chosen — a ternary picks between two, a map names three.
         for (const m of text.matchAll(groupKey)) used.add(`ISAACS_AUTOMATION.${m[1]}`);
         // A key spelled from a value: every key under that prefix is one the value can name.
-        for (const [spelled, prefix] of [["Frequency.Per.${per}", "Frequency.Per."], ["Outcome.${outcome}", "Outcome."], ["Indicator.Key.${key}", "Indicator.Key."]]) {
+        for (const [spelled, prefix] of [["Frequency.Per.${per}", "Frequency.Per."], ["Outcome.${outcome}", "Outcome."], ["Indicator.Key.${key}", "Indicator.Key."], ["Dependents.Mod.${slug}", "Dependents.Mod."], ["Dependents.Slot.${slot}", "Dependents.Slot."]]) {
             if (text.includes(spelled)) for (const k of defined) if (k.startsWith(`ISAACS_AUTOMATION.${prefix}`)) used.add(k);
         }
     }

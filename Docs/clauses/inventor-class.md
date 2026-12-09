@@ -31,8 +31,8 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 107 |
-| ✅ | 57 |
+| ☐ | 106 |
+| ✅ | 58 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -283,7 +283,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | INV-21c | "If you use the Overdrive action, your construct gains the same Overdrive benefits you do" | reach:companion · effect:strike-damage | The degree's Overdrive effect also lands on the construct, with the same duration, Cooldown and re-use rules | module: the owner's Overdrive effect is mirrored onto the construct as it lands, changes and ends (`dependents/index.mjs`) | Cloud, world pf, ZZ Inv — Construct L7 and its construct Dependent: a critical-success Overdrive on the inventor appeared on the construct, whose Fist read 1d8 + 6 (Str 3 + the inventor's Int 1 + 2 at 7th); when a critical failure ended the inventor's, the construct's ended too. Control: before the Overdrive, Fist 1d8 + 3. | ✅ |
 | INV-21d | "and it also takes the same amount of fire damage on a critical failure" | reach:companion · effect:damage · effect:backlash | A critical failure deals the same fire damage to the construct as to the inventor | module: a `damage` rider with `toDependent: "construct"` beside the inventor's own, in Overdrive's critical failure | Cloud, world pf, ZZ Inv — Construct L7 and its construct Dependent: a critical failure took the inventor 56 → 52 and the construct 58 → 54 (⌈7/2⌉ = 4 fire each), the construct off the board. Control: a success beside it dealt neither anything. | ✅ |
 | INV-21e | "You can spend 2 actions to Command instead of 1 when commanding your construct companion; your construct companion can then use an additional action (normally 3 actions, rather than 2)." | economy:minion-actions · economy:granted-action | Command a Construct is a granted 1- or 2-action use; the construct then has 2 or 3 actions that turn | module: Command a Construct (2 actions) | Cloud, world pf, ZZ Inv — Construct L7 and its construct Dependent: the 2-action Command marked the construct with 3 actions this turn; the 1-action Command, 2. | ✅ |
-| INV-21f | "Choose one initial construct modification to apply to your innovation, either from the following or from other initial construct modifications to which you have access." | effect:feature-granted | One initial construct modification chosen at 1st and applied to the Dependent | nothing — the construct modifications are description text, no ChoiceSet |  | ☐ |
+| INV-21f | "Choose one initial construct modification to apply to your innovation, either from the following or from other initial construct modifications to which you have access." | effect:feature-granted | One initial construct modification chosen at 1st and applied to the Dependent | module: Dependents ask each open construct modification slot and fold the answer into the construct's statistics (`dependents/index.mjs`, `construct-statistics.mjs`) | Cloud, world pf, ZZ Inv — Construct L7: its construct Dependent asked for each open slot (initial; breakthrough, the inventor having Breakthrough Innovation) and folded the answers into its statistics: the initial slot offered the seven initial construct modifications; Projectile Launcher was kept. | ✅ |
 
 ### INV-22 Weapon Innovation
 

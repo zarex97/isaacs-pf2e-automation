@@ -44,13 +44,62 @@ export function ownerOf(dependent) {
     return uuid ? fromUuidSync(uuid) : null;
 }
 
+/** The construct modifications by tier, and what each needs first (Guns & Gears' construct innovation). */
+export const CONSTRUCT_MODIFICATIONS = {
+    initial: ["accelerated-mobility", "amphibious", "increased-size", "manual-dexterity", "projectile-launcher", "sensory-array", "wonder-gears"],
+    breakthrough: ["advanced-weaponry", "antimagic-construction", "climbing-limbs", "durable-construction", "marvelous-gears", "turret-configuration"],
+    revolutionary: ["flight-chassis", "miracle-gears", "resistant-coating", "runic-keystone", "wall-configuration"],
+};
+const NEEDS = { "marvelous-gears": "wonder-gears", "turret-configuration": "projectile-launcher", "miracle-gears": "marvelous-gears" };
+
+/** The slots an owner's tier opens: initial always, breakthrough and revolutionary with their class features. */
+export function openSlots(owner) {
+    return ["initial", hasSlug(owner, "breakthrough-innovation") && "breakthrough", hasSlug(owner, "revolutionary-innovation") && "revolutionary"].filter(Boolean);
+}
+
+/** What a slot may take: its own tier and every lower one, less what is taken and what lacks its prerequisite. */
+export function offeredFor(slot, chosen) {
+    const tiers = ["initial", "breakthrough", "revolutionary"];
+    const pool = tiers.slice(0, tiers.indexOf(slot) + 1).flatMap((tier) => CONSTRUCT_MODIFICATIONS[tier]);
+    return pool.filter((slug) => !chosen.includes(slug) && (!NEEDS[slug] || chosen.includes(NEEDS[slug])));
+}
+
+/** Ask the GM for an unfilled slot's modification. */
+async function askModification(construct, slot, chosen) {
+    const offered = offeredFor(slot, chosen);
+    if (offered.length === 0) return null;
+    const picked = await foundry.applications.api.DialogV2.wait({
+        window: { title: t("Dependents.ModificationTitle", { construct: construct.name }) },
+        content: `<p>${t(`Dependents.Slot.${slot}`)}</p>`,
+        buttons: offered.map((slug) => ({ action: slug, label: t(`Dependents.Mod.${slug}`) })),
+        rejectClose: false,
+    });
+    return offered.includes(picked) ? picked : null;
+}
+
+/** Fill the construct's open modification slots, asking for each. */
+async function fillSlots(owner, construct) {
+    const slots = { ...(construct.getFlag(LIB_ID, DEPENDENT_FLAG)?.slots ?? {}) };
+    for (const slot of openSlots(owner)) {
+        if (slots[slot]) continue;
+        const picked = await askModification(construct, slot, Object.values(slots));
+        if (!picked) break;
+        slots[slot] = picked;
+        // Kept the moment it is given: a later slot left unanswered must not lose this one.
+        await construct.setFlag(LIB_ID, DEPENDENT_FLAG, { ...construct.getFlag(LIB_ID, DEPENDENT_FLAG), slots: { ...slots } });
+    }
+    return Object.values(slots);
+}
+
 /** Bring one construct in line with its owner: its statistics and its Strikes. */
 async function syncConstruct(owner, construct) {
     const choices = construct.getFlag(LIB_ID, DEPENDENT_FLAG) ?? {};
     const tier = tierOf(owner);
     // A Large size chosen at advanced falls back to Medium if the tier is lost.
     const size = choices.size === "lg" && tier === "prototype" ? "med" : (choices.size ?? "med");
-    const stats = constructStatistics({ level: owner.level, tier, size, secondDamage: choices.secondDamage ?? "piercing" });
+    const modifications = await fillSlots(owner, construct);
+    const stats = constructStatistics({ level: owner.level, tier, size, secondDamage: choices.secondDamage ?? "piercing", modifications,
+        launcherDamage: choices.launcherDamage ?? "bludgeoning", revolutionary: hasSlug(owner, "revolutionary-innovation") });
     const system = npcSystem(stats);
     const hp = construct.system.attributes.hp;
     await construct.update({
@@ -58,7 +107,7 @@ async function syncConstruct(owner, construct) {
         [`flags.${LIB_ID}.${DEPENDENT_FLAG}.tier`]: tier,
     });
 
-    const names = { fist: t("Dependents.Fist"), spike: t("Dependents.Spike") };
+    const names = { fist: t("Dependents.Fist"), spike: t("Dependents.Spike"), launcher: t("Dependents.Launcher") };
     const wanted = stats.strikes.map((strike) => meleeItem(strike, names[strike.slug] ?? strike.slug));
     const owned = construct.itemTypes.melee.filter((item) => item.getFlag(LIB_ID, "dependentStrike"));
     const updates = [];
@@ -139,12 +188,27 @@ async function mirrorOverdrive(effect, change) {
 }
 
 const pending = new Map();
+/** One sync per owner at a time: a second request waits for the first, then runs once more. */
+const running = new Map();
 
 export const Dependents = {
     /** Make sure an owner's Dependents exist and match it. Safe to call often; only the active GM acts. */
     async sync(owner) {
         if (!isActiveGM() || !owner?.isOfType?.("character")) return;
         if (!hasSlug(owner, "construct-innovation")) return;
+        const before = running.get(owner.id);
+        if (before) {
+            if (before.again) return before.promise;
+            before.again = true;
+            await before.promise;
+        }
+        const entry = { again: false, promise: null };
+        entry.promise = Dependents.syncNow(owner).finally(() => { if (running.get(owner.id) === entry) running.delete(owner.id); });
+        running.set(owner.id, entry);
+        return entry.promise;
+    },
+
+    async syncNow(owner) {
         try {
             const construct = constructOf(owner) ?? (await createConstruct(owner));
             await syncConstruct(owner, construct);

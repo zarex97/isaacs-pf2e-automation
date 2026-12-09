@@ -1595,7 +1595,34 @@
             "CommandTwo": "Command a Construct (2 actions)",
             "CommandText": "You instruct your construct companion to act as you instruct it, and according to its programming. Your construct companion gains 2 actions during this turn.",
             "CommandTwoText": "Spending 2 actions to Command, your construct companion can use an additional action: 3 actions during this turn.",
-            "Commanded": "{construct} is Commanded: {actions} actions this turn."
+            "Commanded": "{construct} is Commanded: {actions} actions this turn.",
+            "Launcher": "Projectile Launcher",
+            "ModificationTitle": "{construct}: a construct modification",
+            "Slot": {
+                "initial": "Choose its initial construct modification.",
+                "breakthrough": "Choose its breakthrough construct modification (or an initial one).",
+                "revolutionary": "Choose its revolutionary construct modification (or a lower one)."
+            },
+            "Mod": {
+                "accelerated-mobility": "Accelerated Mobility",
+                "amphibious": "Amphibious",
+                "increased-size": "Increased Size",
+                "manual-dexterity": "Manual Dexterity",
+                "projectile-launcher": "Projectile Launcher",
+                "sensory-array": "Sensory Array",
+                "wonder-gears": "Wonder Gears",
+                "advanced-weaponry": "Advanced Weaponry",
+                "antimagic-construction": "Antimagic Construction",
+                "climbing-limbs": "Climbing Limbs",
+                "durable-construction": "Durable Construction",
+                "marvelous-gears": "Marvelous Gears",
+                "turret-configuration": "Turret Configuration",
+                "flight-chassis": "Flight Chassis",
+                "miracle-gears": "Miracle Gears",
+                "resistant-coating": "Resistant Coating",
+                "runic-keystone": "Runic Keystone",
+                "wall-configuration": "Wall Configuration"
+            }
         },
         "Cooldown": {
             "Label": "cooldown",

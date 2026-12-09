@@ -40,9 +40,9 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 142 |
-| ✅ | 29 |
-| ⚠️ | 2 |
+| ☐ | 137 |
+| ✅ | 33 |
+| ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 0 |
@@ -527,8 +527,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-52a | "Your innovation gains a ranged unarmed attack that deals 1d4 bludgeoning or piercing damage (you choose when you pick this modification)." | effect:strikes-granted · reach:companion | The Dependent has a ranged Strike, 1d4 of the type chosen at the pick | nothing — text only |  | ☐ |
-| INM-52b | "The attack has the propulsive trait and a range increment of 30 feet." | effect:weapon-profile | The Strike carries propulsive (half Strength to damage) and range increment 30 | nothing |  | ☐ |
+| INM-52a | "Your innovation gains a ranged unarmed attack that deals 1d4 bludgeoning or piercing damage (you choose when you pick this modification)." | effect:strikes-granted · reach:companion | The Dependent has a ranged Strike, 1d4 of the type chosen at the pick | module: Dependents ask each open construct modification slot and fold the answer into the construct's statistics (`dependents/index.mjs`, `construct-statistics.mjs`) | Cloud, world pf, ZZ Inv — Construct L7: its construct Dependent asked for each open slot (initial; breakthrough, the inventor having Breakthrough Innovation) and folded the answers into its statistics: Projectile Launcher added a ranged unarmed Strike, +12 for 1d4. The gap: bludgeoning or piercing is never asked; it defaults to bludgeoning. | ⚠️ |
+| INM-52b | "The attack has the propulsive trait and a range increment of 30 feet." | effect:weapon-profile | The Strike carries propulsive (half Strength to damage) and range increment 30 | module: Dependents ask each open construct modification slot and fold the answer into the construct's statistics (`dependents/index.mjs`, `construct-statistics.mjs`) | Cloud, world pf, ZZ Inv — Construct L7: its construct Dependent asked for each open slot (initial; breakthrough, the inventor having Breakthrough Innovation) and folded the answers into its statistics: the launcher carries propulsive (damage 1d4 + 1, half of Str +3) and range increment 30. Control: before the slot was answered, the construct had no ranged Strike. | ✅ |
 
 #### INM-53 Sensory Array
 
@@ -567,7 +567,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-58a | "Increase its maximum HP by your level." | effect:hp-max · scaling:from-level · reach:companion | The Dependent's maximum HP rises by the inventor's level, and again as it levels | nothing — text only |  | ☐ |
+| INM-58a | "Increase its maximum HP by your level." | effect:hp-max · scaling:from-level · reach:companion | The Dependent's maximum HP rises by the inventor's level, and again as it levels | module: Dependents ask each open construct modification slot and fold the answer into the construct's statistics (`dependents/index.mjs`, `construct-statistics.mjs`) | Cloud, world pf, ZZ Inv — Construct L7: its construct Dependent asked for each open slot (initial; breakthrough, the inventor having Breakthrough Innovation) and folded the answers into its statistics: Durable Construction raised maximum HP 66 → 73 (+7, the inventor's level). | ✅ |
 
 #### INM-59 Marvelous Gears
 
@@ -576,7 +576,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | INM-59a | "Your innovation gains expert proficiency in Intimidation, Stealth, and Survival." | effect:proficiency · reach:companion | The Dependent is expert in the three | nothing — text only |  | ☐ |
 | INM-59b | "For any of these skills in which it was already an expert (because of being an advanced construct companion, for example), it gains master proficiency instead." | effect:proficiency | A skill already at expert reads master | nothing |  | ☐ |
 | INM-59c | "If you have the revolutionary innovation class feature, these proficiencies improve to master, or legendary if your construct innovation was already an expert." | effect:proficiency · scaling:from-level | At 15th: master, or legendary where it was already expert | nothing |  | ☐ |
-| INM-59d | "You must have the wonder gears modification to select this modification." | effect:feature-granted | Offered only with Wonder Gears | nothing |  | ☐ |
+| INM-59d | "You must have the wonder gears modification to select this modification." | effect:feature-granted | Offered only with Wonder Gears | module: Dependents ask each open construct modification slot and fold the answer into the construct's statistics (`dependents/index.mjs`, `construct-statistics.mjs`) | Cloud, world pf, ZZ Inv — Construct L7: its construct Dependent asked for each open slot (initial; breakthrough, the inventor having Breakthrough Innovation) and folded the answers into its statistics: Marvelous Gears was not offered in the breakthrough slot without Wonder Gears (11 offered of the 12 free). | ✅ |
 
 #### INM-60 Turret Configuration
 
@@ -585,7 +585,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | INM-60a | "Your construct companion can transform as a single action, which has the manipulate trait, turning into a turret in its space (or transforming back from a turret into its normal configuration)." | economy:granted-action · reach:companion | The Dependent has a granted 1-action manipulate toggle, turret / mobile | nothing — text only |  | ☐ |
 | INM-60b | "While it's a turret, your innovation is Immobilized" | effect:condition | As a turret the Dependent is immobilized; transformed back, it is not | nothing |  | ☐ |
 | INM-60c | "but the damage die from its projectile launcher increases to 1d6 and the range increment increases to 60 feet." | effect:die-step · effect:range | As a turret the launcher rolls 1d6 at range increment 60 | nothing |  | ☐ |
-| INM-60d | "You must have the projectile launcher modification to select this modification." | effect:feature-granted | Offered only with Projectile Launcher | nothing |  | ☐ |
+| INM-60d | "You must have the projectile launcher modification to select this modification." | effect:feature-granted | Offered only with Projectile Launcher | module: Dependents ask each open construct modification slot and fold the answer into the construct's statistics (`dependents/index.mjs`, `construct-statistics.mjs`) | Cloud, world pf, ZZ Inv — Construct L7: its construct Dependent asked for each open slot (initial; breakthrough, the inventor having Breakthrough Innovation) and folded the answers into its statistics: Turret Configuration was offered in the breakthrough slot because Projectile Launcher was held. | ✅ |
 
 ### Construct modifications — revolutionary
 

@@ -19,11 +19,13 @@ export function npcSystem(stats) {
         "attributes.ac.value": stats.ac,
         "attributes.hp.max": stats.hp,
         "attributes.immunities": stats.immunities.map((type) => ({ type })),
+        "attributes.resistances": (stats.resistances ?? []).map((r) => ({ type: r.type, value: r.value, exceptions: r.exceptions ?? [], doubleVs: [] })),
         "attributes.speed.value": stats.speed.land,
         "attributes.speed.otherSpeeds": others,
         "details.level.value": stats.level,
         "perception.mod": stats.perception,
-        "perception.senses": Object.entries(stats.extraSenses ?? {}).map(([type, range]) => (range ? { type, range } : { type })),
+        // Tremorsense is imprecise unless said otherwise (*Sensory Array*: "tremorsense (imprecise) 30 feet").
+        "perception.senses": Object.entries(stats.extraSenses ?? {}).map(([type, range]) => (range ? { type, range, ...(type === "tremorsense" ? { acuity: "imprecise" } : {}) } : { type })),
         saves,
         skills: Object.fromEntries(Object.entries(stats.skills).map(([skill, base]) => [skill, { base }])),
         "traits.size.value": SIZES[stats.size] ?? "med",
@@ -44,6 +46,7 @@ export function meleeItem(strike, name) {
             damageRolls: { 0: { damage, damageType: strike.type } },
             traits: { value: ["unarmed", ...strike.traits], rarity: "common" },
             range: strike.range ?? null,
+            ...(strike.range ? { attack: { value: "" } } : {}),
         },
     };
 }
