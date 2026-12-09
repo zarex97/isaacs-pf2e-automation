@@ -2158,6 +2158,10 @@
         "PreparesEffect": {
             "Ask": "Daily preparations — {name}: which melee weapon?",
             "Choose": "Choose"
+        },
+        "VersatileRechoice": {
+            "Ask": "{name} would give {weapon} versatile for {type}, which it already deals. Choose another damage type instead.",
+            "Choose": "Choose"
         }
     }
 }
