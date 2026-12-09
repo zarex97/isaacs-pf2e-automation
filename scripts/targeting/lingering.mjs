@@ -251,7 +251,9 @@ export const Lingering = {
                 // filters on the moving token's alliance. Foundry's has no such field, so a petal storm
                 // laid across a corridor used to slow the caster's own party too.
                 // *Phantom Crowd*: everyone but those who have disbelieved it (`disbelief.mjs`) — the same subclass reads that too.
-                const enemiesOnly = (spec.affects === "enemies" || spec.disbelief) && CONFIG.RegionBehavior.dataModels[TERRAIN_TYPE];
+                // *(1.8.0)* `terrainOnlyWith`: difficult only for a creature carrying that effect — *Aetheric Irritant*'s
+                // "Those who fail the save treat the area as difficult terrain".
+                const enemiesOnly = (spec.affects === "enemies" || spec.disbelief || spec.terrainOnlyWith) && CONFIG.RegionBehavior.dataModels[TERRAIN_TYPE];
                 behaviors.push({
                     type: enemiesOnly ? TERRAIN_TYPE : "modifyMovementCost",
                     name: t(enemiesOnly ? "Lingering.TerrainEnemies" : "Lingering.Terrain"),
@@ -317,6 +319,7 @@ export const Lingering = {
                             darkness: spec.darkness === true,
                             until: spec.until ?? null,
                             followsCaster: spec.followsCaster === true,
+                            terrainOnlyWith: spec.terrainOnlyWith ?? null,
                             drifts: spec.drifts ?? null,
                             castId,
                             // A section of a wall of squares: the wall is one wall to a move (`firstForMovement`).

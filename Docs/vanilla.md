@@ -13,6 +13,10 @@ vanilla spells** setting); its area and lingering ground still apply.
 | ablative-armor-plating-true |  |  | effect (on you) |  |
 | Acid Grip | 2 |  | success: pushed 5 ft in a direction you choose; failure / crit. failure: 1d6 (+1d6 per 2 ranks) persistent acid; failure / crit. failure: spell-effect-acid-grip; failure: pushed 10 ft in a direction you choose; crit. failure: pushed 20 ft in a direction you choose |  |
 | Acid Storm | 5 | 20-ft burst (pf2e's), all, placed, no targets |  | reflex on turn start — 3d8 (+1d8 per rank) acid, 1 minutes |
+| aetheric-irritant-greater |  | 20-ft emanation, all, placed, no targets |  | difficult terrain, Dismiss, will on entering / turn start — failure / crit. failure: Aetheric Irritant: the hum is difficult terrain (until its next turn); crit. success: Aetheric Irritant: immune for 24 hours (24 hours), 10 minutes |
+| aetheric-irritant-lesser |  | 10-ft emanation, all, placed, no targets |  | difficult terrain, Dismiss, will on entering / turn start — failure / crit. failure: Aetheric Irritant: the hum is difficult terrain (until its next turn); crit. success: Aetheric Irritant: immune for 24 hours (24 hours), 10 minutes |
+| aetheric-irritant-major |  | 30-ft emanation, all, placed, no targets |  | difficult terrain, Dismiss, will on entering / turn start — failure / crit. failure: Aetheric Irritant: the hum is difficult terrain (until its next turn); crit. success: Aetheric Irritant: immune for 24 hours (24 hours), 10 minutes |
+| aetheric-irritant-moderate |  | 15-ft emanation, all, placed, no targets |  | difficult terrain, Dismiss, will on entering / turn start — failure / crit. failure: Aetheric Irritant: the hum is difficult terrain (until its next turn); crit. success: Aetheric Irritant: immune for 24 hours (24 hours), 10 minutes |
 | Air Bubble | 1 |  | air bubble (1 minutes) |  |
 | Air Walk | 4 |  | air walk (5 minutes) |  |
 | Allfood | 2 |  | allfood |  |

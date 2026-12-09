@@ -157,7 +157,7 @@ Ordered registries run in ascending priority; a name is taken once and a second 
 ### Areas left behind — since 1.1.0
 
 - `api.lingering` — an item's `flags[<scope>].lingering` (one spec or a list, each with an optional
-  `predicate` and `duration`) leaves a Region of behavior type `api.lingeringData.BEHAVIOR_TYPE` behind the
+  `predicate` and `duration`) — since 1.8.0 `terrainOnlyWith: <effect slug>` makes its difficult terrain only for a creature carrying that effect leaves a Region of behavior type `api.lingeringData.BEHAVIOR_TYPE` behind the
   cast, expiring with world time. `specsFor(item)`.
 - `api.overlap` — `flags[<scope>].overlap` on an item with several placements: a creature caught by more
   than one gets the item's penalty to the save, as an effect.

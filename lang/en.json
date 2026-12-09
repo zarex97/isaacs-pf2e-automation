@@ -1340,6 +1340,11 @@
             "vanishing-shocker": {
                 "Field": "Vanishing Shocker's field",
                 "Inside": "Concealed inside the field of invisible electricity."
+            },
+            "aetheric-irritant": {
+                "Hum": "Aetheric Irritant's hum",
+                "Slowed": "Aetheric Irritant: the hum is difficult terrain",
+                "Immune": "Aetheric Irritant: immune for 24 hours"
             }
         },
         "Conditions": {
