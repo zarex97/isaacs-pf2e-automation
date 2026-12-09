@@ -92,6 +92,8 @@ const index = {
     spells: Object.fromEntries(Object.entries(spells).sort(([a], [b]) => a.localeCompare(b))),
     effects: await slugMap("spell-effects"),
     conditions: await slugMap("conditionitems"),
+    // Effects a table entry for something other than a spell lands — *Effect: Overdrive* (since 1.8.0).
+    otherEffects: { ...(await slugMap("feat-effects")), ...(await slugMap("equipment-effects")) },
 };
 
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
@@ -165,5 +167,8 @@ console.log(`pf2e ${index.pf2e}: ${Object.keys(index.spells).length} spells, ${O
     }
     itemText.traits = Object.fromEntries(Object.entries(itemText.traits).sort(([a], [b]) => a.localeCompare(b)));
     fs.writeFileSync(ITEM_TEXT_OUT, `${JSON.stringify(itemText, null, 1)}\n`);
+    // …and the slugs a non-spell table entry may name: an action, a feat, a feature, a gadget (since 1.8.0).
+    index.items = Object.fromEntries(Object.entries(itemText.items).map(([key, item]) => [key.replace(/^[a-z]+:/, ""), item.pack]).sort(([a], [b]) => a.localeCompare(b)));
+    fs.writeFileSync(OUT, `${JSON.stringify(index, null, 1)}\n`);
     console.log(`${Object.keys(itemText.items).length} items' and ${Object.keys(itemText.traits).length} traits' text → ${path.relative(ROOT, ITEM_TEXT_OUT)}`);
 }

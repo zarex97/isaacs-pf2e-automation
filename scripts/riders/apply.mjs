@@ -1,3 +1,4 @@
+import { standardDC } from "../lib/level-dc.mjs";
 import { conditionsAutomated } from "../conditions/index.mjs";
 import { flagOf, mergedFlag } from "../lib/flags.mjs";
 import { configOf } from "../lib/config-of.mjs";
@@ -615,6 +616,8 @@ async function applyOne(rider, context) {
             return applyAreaDamage(rider, context);
         case "pull":
             return applyPull(rider, context);
+        case "cooldown":
+            return applyCooldown(rider, context);
         case "contest":
             return applyContest(rider, context);
         case "disarm":
@@ -2045,6 +2048,13 @@ async function grantEscape(rider, context, release) {
  * so a rider can retire either kind without knowing which one made it.
  */
 async function applyExpire(rider, context) {
+    // By slug, which a translated world leaves alone — pf2e's own *Effect: Overdrive* is *Efecto: Sobremarcha* under
+    // foundryvtt-es, and a name never matches it there.
+    for (const slug of [rider.apply.slug].flat().filter(Boolean)) {
+        for (const effect of context.actor.itemTypes.effect.filter((e) => e.slug === slug)) {
+            if (context.actor.items.has(effect.id)) await effect.delete();
+        }
+    }
     const wanted = [rider.apply.effect].flat().filter(Boolean).map((name) => game.i18n.localize(name));
     for (const name of wanted) {
         const gone = context.actor.itemTypes.effect.filter(
@@ -2195,6 +2205,16 @@ async function applyEffect(rider, context) {
     const standing = context.actor.itemTypes.effect.find((e) => e.sourceId === uuid);
     if (rider.apply.once && standing) return;
 
+    // An effect upgraded where it stands — *Overdrive*: "you can't extend your Overdrive's duration this way, but you can
+    // turn an overdrive into a critical overdrive": the standing effect's choices are answered again, its start kept.
+    if (rider.apply.upgrade && standing) {
+        const rules = rider.apply.preselect
+            ? preselected(standing.toObject().system?.rules, rider.apply.preselect, context.outcome, castChoicesOf(context))
+            : standing.toObject().system?.rules;
+        await standing.update({ "system.rules": rules });
+        return;
+    }
+
     // A choice that replaces yesterday's. *Athena's Temper* is re-chosen each morning, and two tempers on
     // one sheet would be two property runes on every Arm — which is not what "one of your choice" says.
     if (rider.apply.replace && standing) {
@@ -2227,6 +2247,9 @@ async function applyEffect(rider, context) {
         const bound = withCast(rider.apply.carries, cast, riderSteps({ apply: { perStepInterval: rider.apply.perStepInterval } }, context));
         source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { riders: carried(bound, RiderExtensions.resolveDC(undefined, context)) } });
     }
+    // What happens when it ends, however it ends — *Overdrive*: "After the Overdrive ends … you can't use Overdrive for 1
+    // minute" (`riders/on-end.mjs`).
+    if (Array.isArray(rider.apply.onEnd)) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { onEnd: rider.apply.onEnd } });
     // *Shield*: the spell ends when its shield blocks (`shield-block.mjs`).
     if (rider.apply.endsOnBlock) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { endsOnBlock: rider.apply.endsOnBlock } });
     // A shield the spell makes — *Fire Shield*: raised by an action, its own Hit Points (`spell-shield.mjs`).
@@ -2440,7 +2463,11 @@ export async function inflictPersistent(actor, { formula, damageType = "bleed", 
  * would let a rider's own damage trigger another rider.
  */
 async function applyDamageRider(rider, context) {
-    const { damageType = "untyped", perStep = null, perCounter = null } = rider.apply;
+    const { perStep = null, perCounter = null } = rider.apply;
+    // A type the origin carries — *Variable Core*'s "change the damage type" of every explosion the innovation makes
+    // (`damageTypeFrom: "flags.system.inventor.explode"`), else the rider's own.
+    const fromOrigin = rider.apply.damageTypeFrom ? foundry.utils.getProperty(context.originActor ?? {}, rider.apply.damageTypeFrom) : null;
+    const damageType = (typeof fromOrigin === "string" && fromOrigin) || rider.apply.damageType || "untyped";
     const DamageRoll = CONFIG.Dice.rolls.find((cls) => cls.name === "DamageRoll");
     if (!DamageRoll) {
         console.warn("Isaac's PF2e Automation | pf2e's DamageRoll is not registered; damage rider skipped.");
@@ -2784,6 +2811,33 @@ export function areaParts(parts, zones, tokenId) {
  * the spell attack (`statistic: "spell-attack"`, the spell's own) against the target's `against` DC (Reflex for Disarm
  * and Trip, Fortitude for Shove and Reposition). Nested riders land on the target, or on the caster with `toOrigin`.
  */
+/**
+ * A **Cooldown** (CONTEXT.md): a span during which an ability's use is refused — *Overdrive*'s "can't use Overdrive again
+ * for 1d4 rounds". An effect on the creature naming what it refuses (`refuses`: slugs, else the item the rider rode in
+ * on); the use pipeline's cooldown stage reads it (`economy/cooldown.mjs`). `rounds` may be a formula, rolled and said.
+ */
+async function applyCooldown(rider, context) {
+    const actor = context.actor;
+    if (!actor) return;
+    const refuses = rider.apply.refuses ?? [context.item?.slug].filter(Boolean);
+    if (refuses.length === 0) return;
+    let duration = rider.apply.duration ?? null;
+    if (!duration && rider.apply.rounds !== undefined) {
+        const roll = await new Roll(String(rider.apply.rounds)).evaluate();
+        duration = { value: roll.total, unit: "rounds" };
+        context.notes.push(t("Cooldown.Rolled", { rounds: roll.total, name: rider.apply.label ? game.i18n.localize(rider.apply.label) : (context.item?.name ?? "") }));
+    }
+    if (!duration) return;
+    const source = effectSource(t("Cooldown.Label"), [], rider, context);
+    // Named for the ability it refuses — not for whatever it rode in on (an Overdrive ending names itself otherwise).
+    if (rider.apply.label) source.name = `${game.i18n.localize(rider.apply.label)}: ${t("Cooldown.Label")}`;
+    source.img = "icons/svg/clockwork.svg";
+    source.system.duration = durationData({ value: duration.value, unit: duration.unit, expiry: "turn-start" });
+    source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { cooldown: { refuses } } });
+    const [created] = await actor.createEmbeddedDocuments("Item", [source]);
+    record(context, created);
+}
+
 async function applyContest(rider, context) {
     const origin = context.originActor;
     const target = context.actor;
@@ -2792,9 +2846,13 @@ async function applyContest(rider, context) {
     const statistic = rider.apply.statistic === "spell-attack" || !rider.apply.statistic
         ? (item?.spellcasting?.statistic ?? RiderExtensions.statistic(origin, "spellcasting"))
         : origin.getStatistic?.(rider.apply.statistic);
-    const dc = target.getStatistic?.(rider.apply.against ?? "reflex")?.dc?.value;
+    // `dc: "level"` — a check against the standard DC for the roller's own level (*Overdrive*'s Crafting check), not a
+    // target's defence.
+    const dc = rider.apply.dc === "level" ? standardDC(origin.level) : target.getStatistic?.(rider.apply.against ?? "reflex")?.dc?.value;
     if (!statistic || !dc) return;
-    const roll = await statistic.roll({ dc: { value: dc }, skipDialog: true, item, traits: ["attack"], extraRollOptions: ["attack", `action:${rider.apply.action ?? "maneuver"}`], label: rider.apply.label ?? item?.name });
+    // An attack unless the rider says otherwise: a skill check at use is not one, and must not feed the multiple attack penalty.
+    const traits = rider.apply.traits ?? ["attack"];
+    const roll = await statistic.roll({ dc: { value: dc }, skipDialog: true, item, traits, extraRollOptions: [...traits.filter((tr) => tr === "attack"), `action:${rider.apply.action ?? "maneuver"}`], label: rider.apply.label ?? item?.name });
     const outcome = DEGREES[roll?.degreeOfSuccess ?? -1];
     if (!outcome) return;
     const nested = (rider.apply.riders ?? []).map((r, index) => ({ rider: r, item: context.item, index }));
@@ -3270,6 +3328,9 @@ function resolveFromOrigin(expression, context) {
     const match = /^origin\.statistic\.([\w-]+)\.rank$/.exec(String(expression));
     if (match) return originActor?.getStatistic?.(match[1])?.rank ?? null;
     if (expression === "origin.level") return originActor?.level ?? null;
+    // "Half your level" — rounded down unless the rule says up (*Overdrive*'s critical failure: "rounded up").
+    if (expression === "origin.half-level") return originActor ? Math.floor(originActor.level / 2) : null;
+    if (expression === "origin.half-level-up") return originActor ? Math.ceil(originActor.level / 2) : null;
 
     /**
      * How much damage the event was, as a number.

@@ -139,7 +139,7 @@ export function problemsWith(slug, entry, ctx) {
     const problems = [];
     const at = (where, what) => problems.push(`${slug}${where ? ` ${where}` : ""}: ${what}`);
     const spell = ctx.index.spells[slug];
-    if (!spell) at("", "no pf2e spell has this slug");
+    if (!spell && !ctx.index.items?.[slug]) at("", "no pf2e spell or indexed item has this slug");
     if (!entry || typeof entry !== "object" || Array.isArray(entry)) return at("", "an entry is an object"), problems;
 
     const keysOf = (where, object) => {
@@ -215,9 +215,10 @@ export function problemsWith(slug, entry, ctx) {
         for (const slug of apply.withoutGrants ?? []) if (!ctx.index.conditions[slug]) at(`${where}.apply.withoutGrants`, `no pf2e condition "${slug}"`);
         const inline = apply.type === "effect" && !apply.uuid && Array.isArray(apply.rules);
         if (inline && (!apply.label || apply.rules.some((r) => typeof r?.key !== "string"))) at(`${where}.apply`, "an effect written out names a label and rules that each have a key");
-        if (apply.type === "effect" && !inline && !Object.values(ctx.index.effects).includes(apply.uuid)) at(`${where}.apply`, `no pf2e spell effect ${apply.uuid}`);
+        const knownEffects = [...Object.values(ctx.index.effects), ...Object.values(ctx.index.otherEffects ?? {})];
+        if (apply.type === "effect" && !inline && !knownEffects.includes(apply.uuid)) at(`${where}.apply`, `no pf2e effect ${apply.uuid}`);
         if (apply.type === "save" && !["fortitude", "reflex", "will"].includes(apply.statistic)) at(`${where}.apply`, `a save is fortitude, reflex or will, not "${apply.statistic}"`);
-        for (const list of ["riders", "onAllHit", "carries", "onMax", "onZero"]) (apply[list] ?? []).forEach((r, i) => checkRider(`${where}.apply.${list}[${i}]`, r));
+        for (const list of ["riders", "onAllHit", "carries", "onMax", "onZero", "onEnd"]) (apply[list] ?? []).forEach((r, i) => checkRider(`${where}.apply.${list}[${i}]`, r));
         (apply.options ?? []).forEach((o, i) => (o.riders ?? []).forEach((r, j) => checkRider(`${where}.apply.options[${i}].riders[${j}]`, r)));
     }
 

@@ -3792,10 +3792,18 @@
                 "cooldown": {
                     "meaning": "A use refused for a span of time after the ability ends or goes wrong.",
                     "precedent": "INV-05f",
-                    "proposed": true,
                     "phrases": [
                         "can't use Overdrive for",
                         "can't use Overdrive again"
+                    ],
+                    "modules": [
+                        "scripts/economy/cooldown.mjs",
+                        "scripts/riders/apply.mjs",
+                        "scripts/riders/on-end.mjs"
+                    ],
+                    "authored": [
+                        "riders[].apply.type: cooldown",
+                        "riders[].apply.onEnd"
                     ]
                 },
                 "minion-actions": {

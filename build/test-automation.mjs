@@ -776,6 +776,27 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
 }
 
 /* -------------------------------------------------------------------------------------------- */
+/*  Cooldowns, the standard DC for a level, and what an effect was answered with                  */
+/* -------------------------------------------------------------------------------------------- */
+
+{
+    const { standardDC } = await import("../scripts/lib/level-dc.mjs");
+    check("the standard DC for a level is pf2e's table", [0, 1, 3, 7, 10, 15, 20, 25, 26].map(standardDC), [14, 15, 18, 23, 27, 34, 40, 50, 52]);
+
+    const { cooldownFor } = await import("../scripts/economy/cooldown.mjs");
+    const effect = (refuses, expired = false) => ({ name: "Overdrive: cooldown", isExpired: expired, flags: { "isaacs-pf2e-automation": { cooldown: { refuses } } } });
+    const actor = (effects) => ({ itemTypes: { effect: effects } });
+    check("a running cooldown refuses what it names, and only that",
+        [cooldownFor(actor([effect(["overdrive"])]), { slug: "overdrive" })?.name, cooldownFor(actor([effect(["overdrive"])]), { slug: "explode" }), cooldownFor(actor([effect(["overdrive"], true)]), { slug: "overdrive" })],
+        ["Overdrive: cooldown", null, null]);
+
+    const { describeActor } = await import("../scripts/lib/roll-options.mjs");
+    const holder = { itemTypes: { condition: [], effect: [{ slug: "effect-overdrive", flags: { pf2e: { rulesSelections: { baseDamage: "success" } } }, system: {} }] } };
+    check("an effect's answers are options a rider can test", describeActor(holder, "target").filter((o) => o.includes("overdrive")),
+        ["rider:target:effect:effect-overdrive", "rider:target:effect:effect-overdrive:baseDamage:success"]);
+}
+
+/* -------------------------------------------------------------------------------------------- */
 /*  Rules patches: pf2e's own rule elements, corrected (Docs/adr/0007)                            */
 /* -------------------------------------------------------------------------------------------- */
 

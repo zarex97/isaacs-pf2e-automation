@@ -1200,6 +1200,9 @@
             },
             "anticipate-peril": {
                 "Peril": "anticipate peril"
+            },
+            "overdrive": {
+                "Overdrive": "Overdrive"
             }
         },
         "Conditions": {
@@ -1556,6 +1559,11 @@
             "ConstructName": "{owner}'s Construct",
             "Fist": "Fist",
             "Spike": "Spike"
+        },
+        "Cooldown": {
+            "Label": "cooldown",
+            "Rolled": "{name} cools down for {rounds} round(s).",
+            "Refused": "{actor} can't use {name} yet: {effect}."
         }
     }
 }
