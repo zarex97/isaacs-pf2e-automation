@@ -1317,6 +1317,13 @@
                 "Patch2": "\"Speed Penalty –10 feet\": a further −5 below Strength +3 (pf2e's own −5 and its Strength reduction stay)",
                 "Patch3": "\"Group plate\"",
                 "Label": "Heavy Construction"
+            },
+            "cryomister": {
+                "Ice": "Cryomister: Ice"
+            },
+            "smoke-fan": {
+                "Smoke": "Smoke Fan: Smoke",
+                "Inside": "Concealed inside the smoke, and those outside are concealed to you."
             }
         },
         "Conditions": {

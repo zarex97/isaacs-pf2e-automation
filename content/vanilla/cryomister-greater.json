@@ -1,0 +1,29 @@
+{
+    "areaTargeting": {
+        "area": {
+            "type": "burst",
+            "value": 15
+        },
+        "range": 20,
+        "affects": "all",
+        "includesSelf": true
+    },
+    "lingering": {
+        "name": "ISAACS_AUTOMATION.Vanilla.cryomister.Ice",
+        "duration": {
+            "value": 1,
+            "unit": "minutes"
+        },
+        "difficultTerrain": 2
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "damage",
+                "formula": "5",
+                "damageType": "cold"
+            }
+        }
+    ]
+}

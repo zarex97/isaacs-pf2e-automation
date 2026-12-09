@@ -60,6 +60,10 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Cradle Aloft | 1 |  | cradle (on you) |  |
 | Create Earthen Facsimile | 1 |  | earthen facsimile (10 minutes, on you) |  |
 | Creation | 4 |  | creation (1 hours, on you) |  |
+| cryomister-greater |  | 15-ft burst, all, includes you | 5 cold | difficult terrain, 1 minutes |
+| cryomister-lesser |  | 5-ft burst, all, includes you | 1 cold | difficult terrain, 1 minutes |
+| cryomister-major |  | 20-ft burst, all, includes you | 8 cold | difficult terrain, 1 minutes |
+| cryomister-moderate |  | 10-ft burst, all, includes you | 3 cold | difficult terrain, 1 minutes |
 | Darkness | 2 | 20-ft burst (pf2e's), all, placed, no targets |  | darkness, outshining light up to its rank, 1 minutes; from rank 4, while inside: concealed, its rules, 1 minutes |
 | Darkvision | 2 |  | spell-effect-darkvision (below rank 3, on you); spell-effect-darkvision (from rank 3, below rank 5); spell-effect-darkvision (until it ends, from rank 5) |  |
 | Daze | 1 |  | crit. failure: stunned 1 |  |
@@ -233,6 +237,8 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Sleep | 1 | 5-ft burst (pf2e's), all | success: Drowsy: –1 status to Perception (1 rounds); failure: unconscious (1 minutes, without prone, below rank 4); crit. failure: unconscious (1 hours, without prone, below rank 4); failure: unconscious (1 rounds, from rank 4); crit. failure: unconscious (1 minutes, from rank 4); failure / crit. failure: GM note: “Heightened sleep: it can't attempt Perception checks to wake up, and when the duration ends it is sleeping normally instead of waking.” (from rank 4) |  |
 | Slither | 5 | 20-ft burst (pf2e's), all | failure: 3d6 piercing; failure: 1d6 (+1d6 per 2 ranks) persistent poison; failure: encasement (Escape, ends with the area); crit. failure: 3d6 piercing; crit. failure: 2d6 (+2d6 per 2 ranks) persistent poison; crit. failure: encasement (Escape, ends with the area) | Dismiss, reflex on turn end — failure: 3d6 piercing; failure: 1d6 (+1d6 per 2 ranks) persistent poison; failure: encasement (Escape, ends with the area); crit. failure: 3d6 piercing; crit. failure: 2d6 (+2d6 per 2 ranks) persistent poison; crit. failure: encasement (Escape, ends with the area), 1 minutes |
 | Slow | 3 | up to 1, +9 at rank 6 | success: slowed 1 (1 rounds); failure: slowed 1 (1 minutes); crit. failure: slowed 2 (1 minutes) |  |
+| smoke-fan-greater |  | 20-ft emanation, all, placed, no targets |  | while inside: concealed, its rules, 1 minutes |
+| smoke-fan |  | 5-ft emanation, all, placed, no targets |  | while inside: concealed, its rules, 1 minutes |
 | Song of Strength | 1 | 60-ft emanation (pf2e's), allies, includes you | spell-effect-song-of-strength |  |
 | Soothe | 1 |  | heals 1d10+4 (+1d10+4 per rank); spell-effect-soothe |  |
 | Sound Body | 2 |  | counteract (on you) |  |

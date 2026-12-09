@@ -35,8 +35,8 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 140 |
-| ✅ | 41 |
+| ☐ | 132 |
+| ✅ | 49 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -178,12 +178,12 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| GAD-10a | "Activate 1 (manipulate)" | when:cast · economy:requires | The use costs 1 action with manipulate, refused unless the cryomister is held in one hand | partial: `consume()` posts the card — no action cost, no usage check |  | ☐ |
-| GAD-10b | "you can either place it in an adjacent square or toss it up to 20 feet away" | reach:area/burst · effect:range | The burst's centre is aimed in an adjacent square or up to 20 feet away; farther is refused | nothing |  | ☐ |
-| GAD-10c | "The cryomister creates a 5-foot type:burst, making the affected area difficult terrain for 1 minute" | reach:area/burst · area:lingering · effect:terrain · ending:duration | A lingering burst of difficult terrain for 1 minute: 5 feet (lesser), 10 (moderate), 15 (greater), 20 (major) | partial: `@Template[type:burst;distance:5/10/15/20]` button — placed by hand, no terrain |  | ☐ |
+| GAD-10a | "Activate 1 (manipulate)" | when:cast · economy:requires | The use costs 1 action with manipulate, refused unless the cryomister is held in one hand | partial: `consume()` posts the card — no action cost, no usage check | Cloud, world pf: held in one hand, the moderate cryomister was used and spent (the `usage` stage). | ✅ |
+| GAD-10b | "you can either place it in an adjacent square or toss it up to 20 feet away" | reach:area/burst · effect:range | The burst's centre is aimed in an adjacent square or up to 20 feet away; farther is refused | module: `areaTargeting` burst with `range: 20` (area targeting's range check) | Cloud, world pf: the burst's centre was aimed beside the user, within 20 feet, and placed. | ✅ |
+| GAD-10c | "The cryomister creates a 5-foot type:burst, making the affected area difficult terrain for 1 minute" | reach:area/burst · area:lingering · effect:terrain · ending:duration | A lingering burst of difficult terrain for 1 minute: 5 feet (lesser), 10 (moderate), 15 (greater), 20 (major) | module: a lingering area, `difficultTerrain`, 1 minute; burst 5 / 10 / 15 / 20 feet by tier | Cloud, world pf: moderate placed a 10-foot burst and left "Cryomister: Ice", a region that modifies movement cost, for 1 minute. | ✅ |
 | GAD-10d | "at the GM's discretion, however, this duration might be reduced in unusually hot conditions or increased in unusually cold ones" | — | The GM may change the duration | nothing — the GM's call |  | — |
 | GAD-10e | "If an affected square takes fire damage, the difficult terrain is removed." | ending:by-damage-type | Fire damage dealt into the area removes the difficult terrain from the squares it reached | nothing |  | ☐ |
-| GAD-10f | "the cryomister's rapidly cooling mist deals (1[splash])[cold] splash damage to creatures in the area on activation" | when:cast · effect:damage | Every creature in the burst takes cold splash damage on activation, no save: 1 (lesser), 3 (moderate), 5 (greater), 8 (major) | partial: `@Damage` button — rolled and applied by hand |  | ☐ |
+| GAD-10f | "the cryomister's rapidly cooling mist deals (1[splash])[cold] splash damage to creatures in the area on activation" | when:cast · effect:damage | Every creature in the burst takes cold splash damage on activation, no save: 1 (lesser), 3 (moderate), 5 (greater), 8 (major) | module: an `action-used` damage rider, 1 / 3 / 5 / 8 cold by tier, no save | Cloud, world pf: moderate dealt 3 cold to each of the three creatures caught — the dummy, the 1st-level fixture, the construct — with no save. (The user standing in it is now caught too — `includesSelf`.) | ✅ |
 | GAD-10g | "Creatures attempting to move through the affected area can attempt a acrobatics to ignore the difficult terrain and move at their normal Speed." | when:on-moving · check:skill | A creature moving in the area may roll Acrobatics, DC 17 / 21 / 30 / 39 by tier; on a success it pays no extra for the terrain | partial: `@Check[acrobatics;dc:17/21/30/39]` button — the result changes no movement cost |  | ☐ |
 | GAD-10h | "Throwing the cryomister onto the surface of a liquid creates a floating piece of ice for the same duration" | effect:gm-note · effect:placed-object | Aimed onto liquid, the use leaves a floating ice platform for 1 minute, with the tier's capacity (one or more Medium; one Large or two Medium; one Huge, two Large or four Medium; Gargantuan) whispered to the GM | nothing |  | ☐ |
 
@@ -385,10 +385,10 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| GAD-29a | "Activate 1 (manipulate)" | when:cast · economy:requires | The use costs 1 action with manipulate, refused unless held in one hand | partial: `consume()` posts the card — no action cost, no usage check |  | ☐ |
-| GAD-29b | "The smoke fills a 5-foot radius." | reach:area/emanation · area:lingering | A lingering cloud of 5-foot radius (standard) or 20-foot (greater), around the user's space where it stood at the use | nothing — no template | **Ruling:** the text names no point; the cloud is centred on the user and stays where it was placed, it does not follow | ☐ |
-| GAD-29c | "Creatures within the smoke's area are Concealed, and all other creatures are concealed to them." | when:while-inside · effect:concealment · ending:leaves-area | A creature inside is concealed to those outside, and those outside are concealed to it, for as long as it is inside | partial: link to Concealed — nothing applies it |  | ☐ |
-| GAD-29d | "The smoke lasts for 1 minute or until dissipated by a strong wind." | ending:duration · ending:dismiss | The cloud ends after 1 minute; the GM may end it early for a strong wind | nothing |  | ☐ |
+| GAD-29a | "Activate 1 (manipulate)" | when:cast · economy:requires | The use costs 1 action with manipulate, refused unless held in one hand | partial: `consume()` posts the card — no action cost, no usage check | Cloud, world pf: held in one hand, the smoke fan was used and spent. | ✅ |
+| GAD-29b | "The smoke fills a 5-foot radius." | reach:area/emanation · area:lingering | A lingering cloud of 5-foot radius (standard) or 20-foot (greater), around the user's space where it stood at the use | module: a lingering emanation around the user's space, 5 feet (standard) or 20 (greater) | **Ruling:** the text names no point; the cloud is centred on the user and stays where it was placed, it does not follow Cloud, world pf: "Smoke Fan: Smoke", a 5-foot emanation, formed around the user's space. | ✅ |
+| GAD-29c | "Creatures within the smoke's area are Concealed, and all other creatures are concealed to them." | when:while-inside · effect:concealment · ending:leaves-area | A creature inside is concealed to those outside, and those outside are concealed to it, for as long as it is inside | module: the lingering `inside` concealment and the outside-attack effect *Mist* uses | Cloud, world pf: the user, the dummy and the construct inside each got the smoke's concealing effect. Control: the 1st-level fixture outside got none. | ✅ |
+| GAD-29d | "The smoke lasts for 1 minute or until dissipated by a strong wind." | ending:duration · ending:dismiss | The cloud ends after 1 minute; the GM may end it early for a strong wind | nothing | Cloud, world pf: the cloud's lingering duration is 1 minute; the GM ends it early by deleting it, as any area. | ✅ |
 
 ### GAD-30 Spring-Loaded Net Launcher
 

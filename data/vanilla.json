@@ -2245,6 +2245,122 @@
                 }
             ]
         },
+        "cryomister-greater": {
+            "areaTargeting": {
+                "area": {
+                    "type": "burst",
+                    "value": 15
+                },
+                "range": 20,
+                "affects": "all",
+                "includesSelf": true
+            },
+            "lingering": {
+                "name": "ISAACS_AUTOMATION.Vanilla.cryomister.Ice",
+                "duration": {
+                    "value": 1,
+                    "unit": "minutes"
+                },
+                "difficultTerrain": 2
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "damage",
+                        "formula": "5",
+                        "damageType": "cold"
+                    }
+                }
+            ]
+        },
+        "cryomister-lesser": {
+            "areaTargeting": {
+                "area": {
+                    "type": "burst",
+                    "value": 5
+                },
+                "range": 20,
+                "affects": "all",
+                "includesSelf": true
+            },
+            "lingering": {
+                "name": "ISAACS_AUTOMATION.Vanilla.cryomister.Ice",
+                "duration": {
+                    "value": 1,
+                    "unit": "minutes"
+                },
+                "difficultTerrain": 2
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "damage",
+                        "formula": "1",
+                        "damageType": "cold"
+                    }
+                }
+            ]
+        },
+        "cryomister-major": {
+            "areaTargeting": {
+                "area": {
+                    "type": "burst",
+                    "value": 20
+                },
+                "range": 20,
+                "affects": "all",
+                "includesSelf": true
+            },
+            "lingering": {
+                "name": "ISAACS_AUTOMATION.Vanilla.cryomister.Ice",
+                "duration": {
+                    "value": 1,
+                    "unit": "minutes"
+                },
+                "difficultTerrain": 2
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "damage",
+                        "formula": "8",
+                        "damageType": "cold"
+                    }
+                }
+            ]
+        },
+        "cryomister-moderate": {
+            "areaTargeting": {
+                "area": {
+                    "type": "burst",
+                    "value": 10
+                },
+                "range": 20,
+                "affects": "all",
+                "includesSelf": true
+            },
+            "lingering": {
+                "name": "ISAACS_AUTOMATION.Vanilla.cryomister.Ice",
+                "duration": {
+                    "value": 1,
+                    "unit": "minutes"
+                },
+                "difficultTerrain": 2
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "damage",
+                        "formula": "3",
+                        "damageType": "cold"
+                    }
+                }
+            ]
+        },
         "darkness": {
             "areaTargeting": {
                 "affects": "all",
@@ -10653,6 +10769,74 @@
                     }
                 }
             ]
+        },
+        "smoke-fan-greater": {
+            "areaTargeting": {
+                "area": {
+                    "type": "emanation",
+                    "value": 20
+                },
+                "affects": "all",
+                "placeOnly": true
+            },
+            "lingering": {
+                "name": "ISAACS_AUTOMATION.Vanilla.smoke-fan.Smoke",
+                "duration": {
+                    "value": 1,
+                    "unit": "minutes"
+                },
+                "inside": {
+                    "conditions": [
+                        "concealed"
+                    ],
+                    "rules": [
+                        {
+                            "key": "EphemeralEffect",
+                            "affects": "target",
+                            "selectors": [
+                                "attack-roll",
+                                "spell-attack-roll"
+                            ],
+                            "uuid": "Compendium.pf2e.conditionitems.Item.DmAIPqOBomZ7H95W"
+                        }
+                    ],
+                    "description": "ISAACS_AUTOMATION.Vanilla.smoke-fan.Inside"
+                }
+            }
+        },
+        "smoke-fan": {
+            "areaTargeting": {
+                "area": {
+                    "type": "emanation",
+                    "value": 5
+                },
+                "affects": "all",
+                "placeOnly": true
+            },
+            "lingering": {
+                "name": "ISAACS_AUTOMATION.Vanilla.smoke-fan.Smoke",
+                "duration": {
+                    "value": 1,
+                    "unit": "minutes"
+                },
+                "inside": {
+                    "conditions": [
+                        "concealed"
+                    ],
+                    "rules": [
+                        {
+                            "key": "EphemeralEffect",
+                            "affects": "target",
+                            "selectors": [
+                                "attack-roll",
+                                "spell-attack-roll"
+                            ],
+                            "uuid": "Compendium.pf2e.conditionitems.Item.DmAIPqOBomZ7H95W"
+                        }
+                    ],
+                    "description": "ISAACS_AUTOMATION.Vanilla.smoke-fan.Inside"
+                }
+            }
         },
         "song-of-strength": {
             "areaTargeting": {
