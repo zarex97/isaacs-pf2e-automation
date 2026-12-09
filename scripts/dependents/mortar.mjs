@@ -1,6 +1,7 @@
 import { LIB_ID } from "../id.mjs";
 import { t } from "../i18n.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
+import { configOf } from "../lib/config-of.mjs";
 
 /**
  * The light mortar (1.8.0): a Dependent the module keeps for a light-mortar inventor (*Munitions Master*), as it keeps the
@@ -152,8 +153,13 @@ async function askDirection(title, maxFeet = null) {
 }
 
 /** Refusals and the actions that are done before their card is posted. A falsy answer refuses. */
+/** What a use does to the mortar: a granted action's own kind, or a Launch for a feat that runs one (`launchesMortar`). */
+function kindOf(item) {
+    return item?.getFlag?.(LIB_ID, MORTAR_ACTION) ?? (configOf(item, "launchesMortar") ? "launch" : null);
+}
+
 async function before(item) {
-    const kind = item?.getFlag?.(LIB_ID, MORTAR_ACTION);
+    const kind = kindOf(item);
     if (!kind) return true;
     const owner = item.actor;
     const mortar = mortarOf(owner);
@@ -201,6 +207,8 @@ async function before(item) {
         const corner = { x: Math.round(point.x / size) * size, y: Math.round(point.y / size) * size };
         if (placed && feetBetween(placed.center, corner) < mortarStatistics({ level: owner.level }).minimumAim) return refuse("Mortar.TooClose");
         await setAim(mortar, corner);
+        // The square the targeted creature stands in, for a Launch that targets one square (*Focused Fire*).
+        await mortar.setFlag(LIB_ID, STATE, { ...stateOf(mortar), square: { x: target.document._source.x, y: target.document._source.y } });
         return true;
     }
     if (kind === "load") {
@@ -261,8 +269,13 @@ function launchExtras(owner) {
     return { flat: parts, boost };
 }
 
-/** A Launch: the burst at the Aim, one damage roll, a basic Reflex save each against the class DC. */
-async function launch(item) {
+/**
+ * A Launch: the burst at the Aim, one damage roll, a basic Reflex save each against the class DC. Since 1.8.0 a feat
+ * that runs one may shape it (`launchesMortar`): `area: "square"` — only the aimed creature's square (*Focused Fire*);
+ * `extraDice`; `creatureDamage` and `objectDamage`, multipliers on the rolled damage before the save (*Burrowing Shot*'s
+ * half to creatures and double to objects and structures — an object, a hazard or a vehicle, takes it with no save).
+ */
+async function launch(item, opts = {}) {
     const owner = item.actor;
     const mortar = mortarOf(owner);
     const state = stateOf(mortar);
@@ -274,17 +287,24 @@ async function launch(item) {
     const dc = launchDC(stats.ac, distance, stats.rangeIncrement, AttackLedger.attacksThisTurn(owner));
     const { flat, boost } = launchExtras(owner);
     const DamageRoll = CONFIG.Dice.rolls.find((cls) => cls.name === "DamageRoll");
-    const formula = `(${stats.dice}d6${flat.length ? ` + ${flat.join(" + ")}` : ""})[bludgeoning]${boost ? `, 1d6[${boost}]` : ""}`;
+    const dice = stats.dice + (Number(opts.extraDice) || 0);
+    const formula = `(${dice}d6${flat.length ? ` + ${flat.join(" + ")}` : ""})[bludgeoning]${boost ? `, 1d6[${boost}]` : ""}`;
     const roll = await new DamageRoll(formula).evaluate();
     await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor: owner }), flavor: t("Mortar.LaunchFlavor", { dc, distance }) });
     const radius = (stats.burst / (canvas.scene.grid.distance || 5)) * canvas.grid.size;
-    const caught = canvas.tokens.placeables.filter((token) => token.actor && token.actor !== mortar && Math.hypot(token.center.x - state.aim.x, token.center.y - state.aim.y) <= radius + (canvas.grid.size * (token.document.width - 1)) / 2);
+    const inSquare = (token) => state.square && token.document._source.x <= state.square.x && state.square.x < token.document._source.x + canvas.grid.size * token.document.width
+        && token.document._source.y <= state.square.y && state.square.y < token.document._source.y + canvas.grid.size * token.document.height;
+    const caught = canvas.tokens.placeables.filter((token) => token.actor && token.actor !== mortar && (opts.area === "square"
+        ? inSquare(token)
+        : Math.hypot(token.center.x - state.aim.x, token.center.y - state.aim.y) <= radius + (canvas.grid.size * (token.document.width - 1)) / 2));
     for (const token of caught) {
-        const statistic = token.actor.getStatistic?.("reflex");
+        const object = token.actor.isOfType?.("hazard", "vehicle", "loot") ?? false;
+        const scale = object ? Number(opts.objectDamage) || 1 : Number(opts.creatureDamage) || 1;
+        const statistic = object ? null : token.actor.getStatistic?.("reflex");
         const save = statistic ? await statistic.roll({ dc: { value: dc }, skipDialog: true, item, extraRollOptions: ["damaging-effect"] }) : null;
         const multiplier = [2, 1, 0.5, 0][save?.degreeOfSuccess ?? 1];
         if (!multiplier) continue;
-        const damage = await new DamageRoll(`(${roll.total * multiplier})[bludgeoning]`).evaluate();
+        const damage = await new DamageRoll(`(${Math.floor(roll.total * scale) * multiplier})[bludgeoning]`).evaluate();
         await token.actor.applyDamage({ damage, token: token.document, item, rollOptions: new Set(["item:trait:attack"]) });
     }
     await mortar.setFlag(LIB_ID, STATE, { ...stateOf(mortar), loaded: false, launched: roundKey() });
@@ -303,10 +323,10 @@ export const Mortar = {
     },
 
     register() {
-        CastPipeline.before("the light mortar's actions", 3, (item) => before(item), { doors: ["action"] });
+        CastPipeline.before("the light mortar's actions", 3, (item) => before(item), { doors: ["action", "feat"] });
         CastPipeline.after("a light mortar Launched", 45, async (cast, item) => {
-            if (item?.getFlag?.(LIB_ID, MORTAR_ACTION) === "launch") await launch(item);
-        }, { doors: ["action"] });
+            if (kindOf(item) === "launch") await launch(item, configOf(item, "launchesMortar") ?? {});
+        }, { doors: ["action", "feat"] });
     },
 };
 

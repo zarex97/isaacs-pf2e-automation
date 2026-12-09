@@ -72,6 +72,7 @@ const SUMMARIES = {
     minionUse: () => [t("Indicator.MinionUse")],
     minionCarries: () => [t("Indicator.MinionCarries")],
     grantsFormulas: (spec) => [t("Indicator.GrantsFormulas", { count: spec?.count ?? 0, traits: (spec?.traits ?? []).join(", ") })],
+    launchesMortar: () => [t("Indicator.LaunchesMortar")],
     fortification: (spec) => [t("Indicator.Fortification", { dc: spec?.dc ?? "" })],
     takenAgainAt: (level) => [t("Indicator.TakenAgainAt", { level })],
     waivesCheck: (spec) => [t("Indicator.WaivesCheck", { check: spec?.check ?? "" })],

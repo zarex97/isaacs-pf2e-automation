@@ -31,8 +31,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 41 |
-| ✅ | 57 |
+| ☐ | 35 |
+| ✅ | 63 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -153,9 +153,9 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-11a | "You Launch your light mortar, targeting a single square." | effect:actions-made · reach:area/square | Using the feat runs a Launch (INA-19, with its requirements) whose area is one 5-foot square | nothing | **Ruling:** the square is the one the mortar is Aimed at; the save stays basic Reflex against class DC | ☐ |
-| INA-11b | "The blast is limited to the targeted square" | reach:area/square | Only a creature or object in that square is caught | nothing |  | ☐ |
-| INA-11c | "but deals one additional die of damage" | effect:damage | The Launch's damage has one more d6 than the mortar's (3d6 at 1st level) | nothing |  | ☐ |
+| INA-11a | "You Launch your light mortar, targeting a single square." | effect:actions-made · reach:area/square | Using the feat runs a Launch (INA-19, with its requirements) whose area is one 5-foot square | nothing | Cloud, world pf, ZZ Inv — Mortar L7 with Focused Fire (`launchesMortar: { area: square, extraDice: 1 }`): the feat ran a Launch — Loaded, Aimed and adjacent as a Launch needs; before the feat door was opened to the mortar's stages it did nothing. | ✅ |
+| INA-11b | "The blast is limited to the targeted square" | reach:area/square | Only a creature or object in that square is caught | nothing | Cloud, world pf: Aimed at a dummy, a second dummy in the next square down (inside a 10-foot burst) took nothing; only the aimed dummy saved and took damage. Control: a plain Launch at the same Aim caught both. | ✅ |
+| INA-11c | "but deals one additional die of damage" | effect:damage | The Launch's damage has one more d6 than the mortar's (3d6 at 1st level) | nothing | Cloud, world pf: Focused Fire rolled `4d6 bludgeoning`. Control: a plain Launch, `3d6`. | ✅ |
 | INA-11d | "You can use only one action with the flourish trait per round." | economy:flourish | Focused Fire is refused after another flourish this round, and refuses the next (AT-01a) | nothing — flourish is enforced nowhere |  | ☐ |
 
 ### INA-12 Siege Celerity
@@ -183,9 +183,9 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-14a | "You Launch your light mortar" | effect:actions-made | Using the feat runs a Launch (INA-19), with its requirements | nothing |  | ☐ |
-| INA-14b | "dealing half the normal amount of damage to creatures in the area of the blast" | effect:damage · check:basic-save | Each creature caught takes half the Launch's rolled damage, then its basic Reflex save applies to that | nothing | **Ruling:** halve the roll first, then the save | ☐ |
-| INA-14c | "double damage to objects and structures" | effect:damage · reach:object | Objects and structures in the burst take double the rolled damage | nothing |  | ☐ |
+| INA-14a | "You Launch your light mortar" | effect:actions-made | Using the feat runs a Launch (INA-19), with its requirements | nothing | Cloud, world pf, Burrowing Shot (`launchesMortar: { creatureDamage: 0.5, objectDamage: 2 }`): the feat ran a Launch at the Aim, a basic Reflex DC 22 burst. | ✅ |
+| INA-14b | "dealing half the normal amount of damage to creatures in the area of the blast" | effect:damage · check:basic-save | Each creature caught takes half the Launch's rolled damage, then its basic Reflex save applies to that | nothing | Cloud, world pf: the Launch rolled 12; creatures that critically failed took 12 (half, doubled), those that succeeded 3. Control: a plain Launch of 12 — 24 and 6. | ✅ |
+| INA-14c | "double damage to objects and structures" | effect:damage · reach:object | Objects and structures in the burst take double the rolled damage | nothing | Cloud, world pf: a hazard crate in the burst took 24, with no save. Control: the plain Launch, 12. | ✅ |
 
 ### INA-15 The light mortar: its statistics
 

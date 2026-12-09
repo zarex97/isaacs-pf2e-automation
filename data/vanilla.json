@@ -1691,6 +1691,12 @@
                 "anchor": "caster"
             }
         },
+        "burrowing-shot": {
+            "launchesMortar": {
+                "creatureDamage": 0.5,
+                "objectDamage": 2
+            }
+        },
         "calm": {
             "areaTargeting": {
                 "affects": "all"
@@ -4971,6 +4977,12 @@
                     }
                 }
             ]
+        },
+        "focused-fire": {
+            "launchesMortar": {
+                "area": "square",
+                "extraDice": 1
+            }
         },
         "force-barrage": {
             "areaTargeting": {

@@ -616,7 +616,8 @@
                 "waivesCheck": "Passes a check without rolling",
                 "grantsFormulas": "Grants formulas",
                 "takenAgainAt": "Taken again from a level",
-                "fortification": "Fortification"
+                "fortification": "Fortification",
+                "launchesMortar": "Launches the light mortar"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -642,7 +643,8 @@
             "WaivesCheck": "Once, passes a {check} flat check without rolling; set up again in 10 minutes",
             "GrantsFormulas": "Asks for {count} {traits} formulas, and more as the rank rises",
             "TakenAgainAt": "Another copy only from level {level}",
-            "Fortification": "Critical hits against the wearer: a DC {dc} flat check turns them into hits"
+            "Fortification": "Critical hits against the wearer: a DC {dc} flat check turns them into hits",
+            "LaunchesMortar": "Runs a Launch of the light mortar, shaped by the feat"
         },
         "Vanilla": {
             "command": {

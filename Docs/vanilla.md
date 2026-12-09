@@ -45,6 +45,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Breadcrumbs | 1 |  | breadcrumbs (1 hours); breadcrumbs (8 hours, from rank 2); breadcrumbs (until it ends, from rank 3) |  |
 | Breath of Life | 5 |  | reaction (on you); heals 5d8 (+1d8 per rank) |  |
 | Breathe Fire | 1 | 15-ft cone (pf2e's), from you, all |  |  |
+| burrowing-shot |  |  |  |  |
 | Calm | 2 | 10-ft burst (pf2e's), all | success: spell-effect-calm; failure: GM note: “The target can't use hostile actions, and emotion effects on it are suppressed — until another creature is hostile to it.”; crit. failure: GM note: “The target can't use hostile actions, and emotion effects on it are suppressed, even if others are hostile to it.” |  |
 | Caster's Imposition | 3 |  | failure / crit. failure: caster's imposition (1 minutes); failure / crit. failure: caster's imposition (1 hours, from rank 4); failure / crit. failure: caster's imposition (1 days, from rank 5) |  |
 | cauterizing-torch |  |  | recover-persistent |  |
@@ -120,6 +121,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Fishing Spot | 1 |  | fish (on you) |  |
 | Floating Flame | 2 | 5-ft square (pf2e's), all |  | ends if not Sustained, Sustain: moves 10 ft, 3d6 fire to those it passes (basic reflex), once a round, 1 minutes |
 | Fly | 4 |  | spell-effect-fly (below rank 7); spell-effect-fly (1 hours, from rank 7) |  |
+| focused-fire |  |  |  |  |
 | Force Barrage | 1 | up to 3, +3 per 2 ranks |  |  |
 | Friendfetch | 1 | up to 2 | fetch |  |
 | Frostbite | 1 |  | crit. failure: spell-effect-frostbite |  |
