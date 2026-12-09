@@ -69,6 +69,7 @@ const SUMMARIES = {
     traitChoice: (spec) => [t("Indicator.TraitChoice", { trait: spec?.trait ?? "" })],
     armsStrike: () => [t("Indicator.ArmsStrike")],
     fromDependent: () => [t("Indicator.FromDependent")],
+    conditionCounteract: (spec) => [t("Indicator.ConditionCounteract", { conditions: (spec?.conditions ?? []).join(", "), dc: spec?.dc ?? "" })],
     traitRequires: (specs) => (Array.isArray(specs) ? specs : []).map((spec) => t("Indicator.TraitRequires", { trait: spec.trait })),
     rulesPatch: (patch) => (patch?.rules ?? []).map((step) => t("Indicator.RulesPatch", { op: step.op, rule: step.match?.key ?? step.rule?.key ?? "?", note: step.note ? game.i18n.localize(step.note) : "" }).trim()),
     saveModifier: (spec) => [spec].flat().filter(Boolean).map((s) => t("Indicator.SaveModifier", { value: s.value, type: s.type ?? "untyped" })),

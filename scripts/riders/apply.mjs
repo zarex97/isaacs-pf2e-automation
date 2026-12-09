@@ -1,4 +1,5 @@
 import { degreeOf } from "../lib/degree.mjs";
+import { ConditionGate, GATED } from "../lib/condition-gate.mjs";
 import { standardDC } from "../lib/level-dc.mjs";
 import { conditionsAutomated } from "../conditions/index.mjs";
 import { flagOf, mergedFlag } from "../lib/flags.mjs";
@@ -1919,6 +1920,15 @@ async function applyCondition(rider, context) {
     // empty "Sleep: Unconscious" effect on the sheet looking as though it had worked; say it instead.
     if (context.actor?.isImmuneTo?.(slug)) {
         context.notes.push(t("Condition.Immune", { actor: context.actor.name, slug }));
+        return;
+    }
+
+    // The condition gate (1.8.0) hears every condition a rider gives, timed or not — a timed one is granted through an
+    // effect, which pf2e creates without `increaseCondition`. *Visual Fidelity*: "If an effect would give you the Blinded
+    // condition, the effect must attempt a counteract check". Asked once here; the call below is marked as asked.
+    const origin = { actor: context.originActor ?? null, item: castItemOf(context) ?? context.item ?? null };
+    if (!(await ConditionGate.allows(context.actor, { slug, value, origin }))) {
+        context.notes.push(t("Condition.Prevented", { actor: context.actor.name, slug }));
         return;
     }
 
@@ -3921,7 +3931,7 @@ function record(context, ...documents) {
  */
 async function increaseRecorded(actor, slug, options, context) {
     const had = new Set(actor.itemTypes.condition.filter((c) => c.slug === slug).map((c) => c.id));
-    await actor.increaseCondition(slug, options);
+    await actor.increaseCondition(slug, { ...options, [GATED]: true });
     record(context, actor.itemTypes.condition.filter((c) => c.slug === slug && !had.has(c.id)));
 }
 

@@ -527,7 +527,8 @@
         },
         "Condition": {
             "Removed": "{actor} is no longer {slug}.",
-            "Immune": "{actor} is immune to {slug}."
+            "Immune": "{actor} is immune to {slug}.",
+            "Prevented": "{actor} is not {slug}: something prevented it."
         },
         "Damage": {
             "Unpreventable": "{item} — {actor} (unpreventable)"
@@ -596,7 +597,8 @@
                 "traitRequires": "What a trait needs of its holder",
                 "fromDependent": "Measured from the construct",
                 "traitChoice": "A trait chosen at use",
-                "armsStrike": "Arms the next Strike"
+                "armsStrike": "Arms the next Strike",
+                "conditionCounteract": "A condition that must counteract its holder"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -615,7 +617,8 @@
             "TraitRequires": "A {trait} ability needs the item it relies on in use",
             "FromDependent": "Its area is measured from the construct when the innovation is one",
             "TraitChoice": "Asks at use whether to add the {trait} trait",
-            "ArmsStrike": "Its next Strike carries what it adds"
+            "ArmsStrike": "Its next Strike carries what it adds",
+            "ConditionCounteract": "{conditions} must counteract its holder first (DC {dc})"
         },
         "Vanilla": {
             "command": {
@@ -1257,6 +1260,11 @@
                 "Prompt": "Tamper with the enemy's weapon or its armor?",
                 "Weapon": "Its weapon",
                 "Armor": "Its armor"
+            },
+            "visual-fidelity": {
+                "Patch1": "the feat ships with no rules; \"You gain darkvision\"",
+                "Patch2": "\"and low-light vision\"",
+                "Patch3": "\"you can see Invisible creatures and objects as translucent shapes\""
             }
         },
         "Conditions": {
@@ -1658,6 +1666,21 @@
             "Name": "{name}: your next Strike",
             "With": "Add the {trait} trait",
             "Without": "As it is"
+        },
+        "ConditionCounteract": {
+            "Title": "Counteract before {slug}",
+            "Ask": "{actor} is only {slug} if the effect counteracts them. What does the effect counteract with?",
+            "Modifier": "Counteract modifier",
+            "Rank": "Counteract rank",
+            "Unknown": "the effect",
+            "Lands": "{item}: {from} (rank {rank}) counteracts against DC {dc}, rank {holderRank} — {outcome}: {slug} lands.",
+            "Fails": "{item}: {from} (rank {rank}) counteracts against DC {dc}, rank {holderRank} — {outcome}: not {slug}.",
+            "Degree": {
+                "criticalSuccess": "critical success",
+                "success": "success",
+                "failure": "failure",
+                "criticalFailure": "critical failure"
+            }
         }
     }
 }

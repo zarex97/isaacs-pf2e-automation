@@ -10,13 +10,17 @@ import { wrap } from "./wrap.mjs";
  * to let the condition land, falsy to prevent it (a stage says why itself). A stage that throws is logged and
  * treated as not objecting.
  *
- * Not gated: a condition granted by an effect's own rule element (pf2e creates that item directly).
+ * Not gated: a condition granted by an effect's own rule element (pf2e creates that item directly) — except a rider's
+ * timed condition, which the rider engine asks the gate about before it grants it.
  *
  * The wrap walks to the prototype that declares the method, as the damage bus does: `increaseCondition` is
  * declared once on the shared actor base, and a wrap on one subclass would leave every NPC ungated.
  */
 
 const LOG = "Isaac's PF2e Automation |";
+
+/** On `increaseCondition`'s options: the gate has already been asked for this condition (a rider asks before it grants). */
+export const GATED = Symbol("isaacs-pf2e-automation.conditionGated");
 const stages = [];
 
 export const ConditionGate = {
@@ -55,7 +59,7 @@ export const ConditionGate = {
             "CONFIG.PF2E.Actor.documentClasses.character.prototype.increaseCondition",
             async function (wrapped, conditionSlug, options = {}) {
                 const slug = typeof conditionSlug === "string" ? conditionSlug : conditionSlug?.slug;
-                if (stages.length > 0 && slug) {
+                if (stages.length > 0 && slug && !options?.[GATED]) {
                     const context = { slug, value: options?.value ?? null, origin: options?.origin ?? null };
                     if (!(await ConditionGate.allows(this, context))) return null;
                 }

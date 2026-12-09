@@ -263,6 +263,25 @@ check("a slug another module counts itself is left alone", mayPost({ type: "feat
     check("the condition gate lets a condition through, prevents what a stage refuses, and shrugs off a crash", [answers, seen], [[true, false], ["frightened", "blinded"]]);
 }
 
+{
+    // Visual Fidelity: the effect counteracts the holder (rank half its level, rounded up) or the condition does not land.
+    const { counteractsHolder, holderSide, effectSide } = await import("../scripts/vanilla/condition-counteract.mjs");
+    check("an effect counteracts its holder by pf2e's table", [
+        counteractsHolder({ outcome: "success", effectRank: 3, holderRank: 4 }),
+        counteractsHolder({ outcome: "success", effectRank: 2, holderRank: 4 }),
+        counteractsHolder({ outcome: "criticalSuccess", effectRank: 1, holderRank: 4 }),
+        counteractsHolder({ outcome: "failure", effectRank: 5, holderRank: 4 }),
+        counteractsHolder({ outcome: "failure", effectRank: 4, holderRank: 4 }),
+        counteractsHolder({ outcome: "criticalFailure", effectRank: 10, holderRank: 1 }),
+    ], [true, false, true, true, false, false]);
+    check("the holder's side: class DC, half its level rounded up", holderSide({ level: 7, classDC: { dc: { value: 25 } } }, { dc: "class", rank: "half-level-up" }), { dc: 25, rank: 4 });
+    check("the effect's side: a spell's spellcasting and rank; a creature's best DC less 10 and half its level", [
+        effectSide({ item: { type: "spell", rank: 3, name: "Blindness", spellcasting: { statistic: { check: { mod: 14 } } } } }),
+        effectSide({ actor: { name: "Ogre", level: 5, classDC: null, spellcasting: [{ statistic: { dc: { value: 21 } } }] } }),
+        effectSide(null),
+    ], [{ modifier: 14, rank: 3, from: "Blindness" }, { modifier: 11, rank: 3, from: "Ogre" }, null]);
+}
+
 for (const [label, pipeline, register] of [
     ["the damage bus", DamageBus, (n, p) => DamageBus.after(n, p, () => {})],
     ["the check pipeline", CheckPipeline, (n, p) => CheckPipeline.before(n, p, () => {})],
@@ -1820,7 +1839,7 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
         // Any quoted key, wherever it is chosen — a ternary picks between two, a map names three.
         for (const m of text.matchAll(groupKey)) used.add(`ISAACS_AUTOMATION.${m[1]}`);
         // A key spelled from a value: every key under that prefix is one the value can name.
-        for (const [spelled, prefix] of [["Frequency.Per.${per}", "Frequency.Per."], ["Outcome.${outcome}", "Outcome."], ["Indicator.Key.${key}", "Indicator.Key."], ["Dependents.Mod.${slug}", "Dependents.Mod."], ["Dependents.Slot.${slot}", "Dependents.Slot."]]) {
+        for (const [spelled, prefix] of [["Frequency.Per.${per}", "Frequency.Per."], ["Outcome.${outcome}", "Outcome."], ["Indicator.Key.${key}", "Indicator.Key."], ["Dependents.Mod.${slug}", "Dependents.Mod."], ["Dependents.Slot.${slot}", "Dependents.Slot."], ["ConditionCounteract.Degree.${degree}", "ConditionCounteract.Degree."]]) {
             if (text.includes(spelled)) for (const k of defined) if (k.startsWith(`ISAACS_AUTOMATION.${prefix}`)) used.add(k);
         }
     }

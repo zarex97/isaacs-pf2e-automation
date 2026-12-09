@@ -165,7 +165,7 @@ Ordered registries run in ascending priority; a name is taken once and a second 
 
 Content nobody authored for this module, by slug: pf2e's own spells first. The config is the same an item's
 flags carry; where it comes from, for each **authored key** (`AUTHORED_KEYS`: `areaTargeting`,
-`areaTargetingShapes`, `riders`, `lingering`, `overlap`, `bypass`, `counterThresholds`, and since 1.4.0 `requires`, `variantFromWeapon`, `actionVariants`, `targetsPerAction`, `sameAttackPenalty`, `castChoice` — whose `fields` ask for words or numbers — `sacrifice`, `circumstanceAcLess` and `saveModifier`; since 1.8.0 `rulesPatch`), in order:
+`areaTargetingShapes`, `riders`, `lingering`, `overlap`, `bypass`, `counterThresholds`, and since 1.4.0 `requires`, `variantFromWeapon`, `actionVariants`, `targetsPerAction`, `sameAttackPenalty`, `castChoice` — whose `fields` ask for words or numbers — `sacrifice`, `circumstanceAcLess` and `saveModifier`; since 1.8.0 `rulesPatch` and `conditionCounteract` — *Visual Fidelity*'s "the effect must attempt a counteract check against your class DC", a condition-gate stage), in order:
 
 1. the item's own flags, in any flag scope — `false` switches that key off, table and all;
 2. an entry another module registered for the item's slug;
@@ -211,7 +211,7 @@ take a patch, and a GM can switch one off like any table key.
 `api.conditionGate` — `before(name, priority, fn)`, `(actor, { slug, value, origin })` awaited before a condition
 lands on a creature through pf2e's `increaseCondition` (the token HUD, the sheet, this module's riders); falsy
 prevents it (say why yourself). For "If an effect would give you the Blinded condition…". A throw counts as no
-objection. A condition granted by an effect's own rule element is not gated. `stages()` lists them.
+objection. A condition granted by an effect's own rule element is not gated — except a rider's timed condition, which the rider engine puts to the gate before it grants it (with `origin: { actor, item }`). `stages()` lists them.
 
 ## Hooks this module fires
 
