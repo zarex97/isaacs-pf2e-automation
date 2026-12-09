@@ -31,8 +31,8 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 106 |
-| ✅ | 58 |
+| ☐ | 104 |
+| ✅ | 60 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -329,8 +329,8 @@ pf2e's trait text is a one-line summary; the clauses quote the remastered rule f
 | INV-24g | "If you have a minion innovation, some unstable actions are taken by the minion instead of you." | reach:companion | Those unstable actions are used by the construct Dependent, not the inventor | nothing |  | ☐ |
 | INV-24h | "In these cases, only the minion can take that action, and the minion needs to have been Commanded that turn to take the action." | economy:requires · economy:minion-actions | The construct's unstable use is refused unless it was Commanded this turn | nothing |  | ☐ |
 | INV-24i | "If you critically fail the flat check, the minion takes the damage instead of you." | reach:companion · effect:damage | A construct's critical failure damages the construct, not the inventor | nothing |  | ☐ |
-| INV-24j | "Some actions have an Unstable Function entry, which you can use to add the unstable trait for a bigger benefit." | check:caster-choice · effect:trait-gained | The use asks stable or unstable; unstable adds the trait, the bigger effect and the flat check | partial: one shared, sticky sheet toggle `unstable-state` — one switch flips every feat and is never reset |  | ☐ |
-| INV-24k | "If you’re unable to use unstable actions, you can still use the action normally, but you can’t use the unstable function." | economy:requires | In Lockout, or not using the innovation, the action is offered stable only | nothing |  | ☐ |
+| INV-24j | "Some actions have an Unstable Function entry, which you can use to add the unstable trait for a bigger benefit." | check:caster-choice · effect:trait-gained | The use asks stable or unstable; unstable adds the trait, the bigger effect and the flat check | module: `traitChoice` asks at use and stamps the chosen trait on the use's card (`vanilla/arms-strike.mjs`) | Cloud, world pf, ZZ Inv — Weapon L7 with Megaton Strike, used through an item macro: the use asked whether to add the unstable trait; with it, the unstable check followed (the trait read off the card); without it, none. | ✅ |
+| INV-24k | "If you’re unable to use unstable actions, you can still use the action normally, but you can’t use the unstable function." | economy:requires | In Lockout, or not using the innovation, the action is offered stable only | module: `traitChoice` is not offered while the trait is forbidden or its `traitRequires` unmet | Cloud, world pf, ZZ Inv — Weapon L7 with Megaton Strike, used through an item macro: in a Lockout no question was asked and the use armed its stable die (2d8 + 2). Control: unlocked, it was asked. | ✅ |
 
 ### INV-25 Construct companions
 

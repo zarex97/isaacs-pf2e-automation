@@ -1,0 +1,117 @@
+{
+    "traitChoice": {
+        "trait": "unstable",
+        "prompt": "ISAACS_AUTOMATION.Vanilla.megaton-strike.Prompt",
+        "with": "ISAACS_AUTOMATION.Vanilla.megaton-strike.With",
+        "without": "ISAACS_AUTOMATION.Vanilla.megaton-strike.Without"
+    },
+    "armsStrike": {
+        "rules": [
+            {
+                "diceNumber": "ternary(gte(@actor.level, 18), 3, ternary(gte(@actor.level, 10), 2, 1))",
+                "key": "DamageDice",
+                "selector": "strike-damage",
+                "slug": "megaton-strike",
+                "predicate": [
+                    {
+                        "or": [
+                            {
+                                "and": [
+                                    "feature:weapon-innovation",
+                                    "item:id:{actor|flags.system.innovationId}"
+                                ]
+                            },
+                            {
+                                "and": [
+                                    "feature:armor-innovation",
+                                    "item:melee"
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ],
+        "rulesWithTrait": [
+            {
+                "key": "DamageDice",
+                "selector": "strike-damage",
+                "slug": "megaton-strike-unstable",
+                "diceNumber": 1,
+                "predicate": [
+                    {
+                        "or": [
+                            {
+                                "and": [
+                                    "feature:weapon-innovation",
+                                    "item:id:{actor|flags.system.innovationId}"
+                                ]
+                            },
+                            {
+                                "and": [
+                                    "feature:armor-innovation",
+                                    "item:melee"
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "remove",
+                "note": "ISAACS_AUTOMATION.Vanilla.megaton-strike.Patch1",
+                "match": {
+                    "key": "RollOption",
+                    "option": "unstable-state"
+                }
+            },
+            {
+                "op": "remove",
+                "note": "ISAACS_AUTOMATION.Vanilla.megaton-strike.Patch2",
+                "match": {
+                    "key": "RollOption",
+                    "option": "megaton-strike"
+                }
+            },
+            {
+                "op": "remove",
+                "note": "ISAACS_AUTOMATION.Vanilla.megaton-strike.Patch3",
+                "match": {
+                    "key": "AdjustStrike",
+                    "property": "traits",
+                    "value": "unstable"
+                }
+            },
+            {
+                "op": "remove",
+                "note": "ISAACS_AUTOMATION.Vanilla.megaton-strike.Patch4",
+                "match": {
+                    "key": "DamageDice",
+                    "slug": "megaton-strike"
+                }
+            },
+            {
+                "op": "remove",
+                "note": "ISAACS_AUTOMATION.Vanilla.megaton-strike.Patch5",
+                "match": {
+                    "key": "DamageAlteration",
+                    "slug": "megaton-strike"
+                }
+            },
+            {
+                "op": "remove",
+                "note": "ISAACS_AUTOMATION.Vanilla.megaton-strike.Patch6",
+                "match": {
+                    "key": "ItemAlteration",
+                    "property": "traits",
+                    "value": "unstable"
+                }
+            }
+        ]
+    }
+}

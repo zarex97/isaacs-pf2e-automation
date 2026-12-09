@@ -42,9 +42,9 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 231 |
-| ✅ | 0 |
-| ⚠️ | 0 |
+| ☐ | 227 |
+| ✅ | 2 |
+| ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 12 |
@@ -277,14 +277,14 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-19a | "You make a Strike, dealing an extra die of weapon damage." | effect:strikes-made · effect:weapon-dice | The 2-action use arms the next Strike with one extra weapon damage die, for that Strike only | partial: pf2e's DamageDice hangs on a sheet toggle `megaton-strike` that is sticky — once on, every Strike gets the dice until switched off by hand; the use itself arms nothing |  | ☐ |
-| INF-19b | "If you're at least 10th level, increase this to two extra dice, and if you're at least 18th level, increase it to three extra dice." | scaling:from-level | 1 die, 2 at 10th, 3 at 18th | pf2e: `diceNumber` ternary on level |  | ☐ |
+| INF-19a | "You make a Strike, dealing an extra die of weapon damage." | effect:strikes-made · effect:weapon-dice | The 2-action use arms the next Strike with one extra weapon damage die, for that Strike only | module: `armsStrike` and `traitChoice` (`vanilla/arms-strike.mjs`, `content/vanilla/megaton-strike.json`); a rules patch removes pf2e's six toggle-driven rules | Cloud, world pf, ZZ Inv — Weapon L7 with Megaton Strike, used through an item macro: the use armed the next Strike — the innovation Warhammer read 2d8 + 2 — and its damage roll spent it: the following Strike read 1d8 + 2. Control: before the use, 1d8 + 2. | ✅ |
+| INF-19b | "If you're at least 10th level, increase this to two extra dice, and if you're at least 18th level, increase it to three extra dice." | scaling:from-level | 1 die, 2 at 10th, 3 at 18th | module: `armsStrike` and `traitChoice` (`vanilla/arms-strike.mjs`, `content/vanilla/megaton-strike.json`); a rules patch removes pf2e's six toggle-driven rules | Cloud, world pf, ZZ Inv — Weapon L7 with Megaton Strike, used through an item macro: one extra die at 7th. The gap: two at 10th and three at 18th are not yet driven. | ⚠️ |
 | INF-19c | "Armor You Strike with a melee unarmed attack or a melee weapon." | economy:requires | An armor inventor's armed Strike must be a melee unarmed attack or melee weapon | partial: pf2e's predicate takes any `item:melee` for an armor innovation |  | ☐ |
 | INF-19d | "To use a melee weapon for this, you must have prepared it in advance with special contraptions when you make your daily preparations." | when:preparations · economy:requires | A choice at daily preparations names the melee weapon; any other weapon is refused | nothing | **Ruling:** one weapon is prepared, chosen at preparations; unarmed attacks need none | ☐ |
 | INF-19e | "Construct Your minion innovation Strikes." | reach:minion · economy:minion-actions | A construct inventor's use arms the construct Dependent's next Strike | nothing — pf2e has no construct companion (its toggle excludes a construct innovation) |  | ☐ |
 | INF-19f | "Weapon You Strike with your weapon innovation." | economy:requires | A weapon inventor's armed Strike must be with the weapon innovation | pf2e: the dice predicated on `item:id:<innovationId>` |  | ☐ |
-| INF-19g | "Add the unstable trait to Megaton Strike." | check:caster-choice · check:flat-check | Stable or unstable chosen at use, for this use only; unstable is refused in Lockout, and the flat check follows the Strike — failure → Lockout, critical failure → its damage | partial: pf2e's shared, sticky toggle `unstable-state` adds the trait; the check is the Note's link on the attack roll |  | ☐ |
-| INF-19h | "The Strike deals another extra damage die, for a total of two extra dice at 4th level, three at 10th level, and four at 18th level." | effect:weapon-dice · scaling:from-level | Unstable: one more extra die on the armed Strike only | partial: DamageAlteration +1 die on every `strike-damage` while `unstable-state` is on — any weapon, any Strike, until switched off |  | ☐ |
+| INF-19g | "Add the unstable trait to Megaton Strike." | check:caster-choice · check:flat-check | Stable or unstable chosen at use, for this use only; unstable is refused in Lockout, and the flat check follows the Strike — failure → Lockout, critical failure → its damage | module: `armsStrike` and `traitChoice` (`vanilla/arms-strike.mjs`, `content/vanilla/megaton-strike.json`); a rules patch removes pf2e's six toggle-driven rules | Cloud, world pf, ZZ Inv — Weapon L7 with Megaton Strike, used through an item macro: asked at use, Stable or Unstable; unstable lands the unstable check, and in a Lockout the choice is not offered (the use goes ahead stable). The gap: the check fires with the use, where the row asks for it after the Strike. | ⚠️ |
+| INF-19h | "The Strike deals another extra damage die, for a total of two extra dice at 4th level, three at 10th level, and four at 18th level." | effect:weapon-dice · scaling:from-level | Unstable: one more extra die on the armed Strike only | module: `armsStrike` and `traitChoice` (`vanilla/arms-strike.mjs`, `content/vanilla/megaton-strike.json`); a rules patch removes pf2e's six toggle-driven rules | Cloud, world pf, ZZ Inv — Weapon L7 with Megaton Strike, used through an item macro: Unstable chosen: the armed Strike read 3d8 + 2 (two extra dice). Control: Stable, 2d8 + 2. | ✅ |
 | INF-19i | "If your innovation is a minion, it can take this action rather than you" | reach:minion · economy:minion-actions | The construct Dependent's sheet offers the use, spending two of its Commanded actions | nothing |  | ☐ |
 
 ### INF-20 Clockwork Celerity

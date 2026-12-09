@@ -41,6 +41,9 @@ export const AUTHORED_KEYS = Object.freeze([
     "traitRequires",
     // An area measured from the construct when it is the innovation — *Explode*'s "around your innovation (if your innovation is a minion)" (`dependents/index.mjs`). Since 1.8.0.
     "fromDependent",
+    // A trait chosen at use, and a Strike armed by a use — *Megaton Strike* (`vanilla/arms-strike.mjs`). Since 1.8.0.
+    "traitChoice",
+    "armsStrike",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

@@ -410,6 +410,9 @@ export const Sources = {
         const used = isAbilityUse(message) && message.item
             ? usedBy(message.item)
             : isAction(context) && traits.length > 0 && !context.isReroll ? { type: "action", traits } : null;
+        // A trait chosen at use — *Megaton Strike*'s Unstable Function (`vanilla/arms-strike.mjs`) — is heard like the item's own.
+        const added = message.flags?.[LIB_ID]?.addedTraits;
+        if (used && Array.isArray(added)) used.traits = [...new Set([...used.traits, ...added])];
         if (!used) return;
         const own = message.token ?? actor.getActiveTokens(true, true).at(0);
         if (!own?.uuid) return;

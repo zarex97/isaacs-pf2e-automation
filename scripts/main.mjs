@@ -6,6 +6,7 @@ import { RulesPatch } from "./vanilla/rules-patch.mjs";
 import { Cooldown } from "./economy/cooldown.mjs";
 import { OnEnd } from "./riders/on-end.mjs";
 import { TraitRequires } from "./vanilla/trait-requires.mjs";
+import { ArmsStrike } from "./vanilla/arms-strike.mjs";
 import { FrequencyGuard } from "./economy/frequency-guard.mjs";
 import { Recharge } from "./economy/recharge.mjs";
 import { SpellFrequency } from "./economy/spell-frequency.mjs";
@@ -117,6 +118,7 @@ export const INIT = [
     ["cooldowns: a use refused while one runs", () => Cooldown.register()],
     ["riders an effect runs when it ends", () => OnEnd.registerHooks()],
     ["what a trait needs of its holder", () => TraitRequires.register()],
+    ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],
     ["recharging", () => Recharge.registerHooks()],
     ["spell frequency", () => SpellFrequency.registerHooks()],
     ["feat and action frequency", () => FrequencyGuard.registerHooks()],
