@@ -23,7 +23,7 @@ const IMMUNITIES = ["bleed", "death-effects", "disease", "doomed", "drained", "f
  * @param {"sm"|"med"|"lg"} [owner.size]          Small or Medium; Large from advanced on.
  * @param {"slashing"|"piercing"} [owner.secondDamage]  The agile attack's type, chosen when gained.
  */
-export function constructStatistics({ level, tier = "prototype", size = "med", secondDamage = "piercing", modifications = [], launcherDamage = "bludgeoning", revolutionary = false, offensiveBoost = null }) {
+export function constructStatistics({ level, tier = "prototype", size = "med", secondDamage = "piercing", modifications = [], launcherDamage = "bludgeoning", revolutionary = false, offensiveBoost = null, persistentBoost = false }) {
     const step = TIERS.indexOf(tier);
     if (step < 0) throw new Error(`"${tier}" is not a construct companion tier (${TIERS.join(", ")})`);
     const has = (slug) => modifications.includes(slug);
@@ -76,7 +76,9 @@ export function constructStatistics({ level, tier = "prototype", size = "med", s
     }
     // Offensive Boost: "if your innovation is a construct, the boost applies to your construct companion's Strikes" — an
     // additional 1d6 of the type the inventor chose, on every Strike the construct has.
-    if (offensiveBoost) for (const strike of strikes) strike.extra = [{ damage: "1d6", type: offensiveBoost }];
+    // *Persistent Boost*: "When you or your construct innovation damage a foe with offensive boost, that foe also takes 1d8
+    // persistent damage of the same damage type".
+    if (offensiveBoost) for (const strike of strikes) strike.extra = [{ damage: "1d6", type: offensiveBoost }, ...(persistentBoost ? [{ damage: "1d8", type: offensiveBoost, category: "persistent" }] : [])];
     const speed = { land: has("accelerated-mobility") ? 40 : 25 };
     if (has("amphibious")) speed.swim = 25;
     if (has("climbing-limbs")) speed.climb = Math.floor(speed.land / 2);

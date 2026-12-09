@@ -1290,6 +1290,9 @@
             "offensive-boost": {
                 "Patch1": "the armor's boost applies \"while wearing your innovation\": pf2e's rule did not ask whether the armor innovation is worn",
                 "Label": "Offensive Boost"
+            },
+            "persistent-boost": {
+                "Patch1": "the armor's persistent boost applies while the armor innovation is worn, as Offensive Boost's does"
             }
         },
         "Conditions": {

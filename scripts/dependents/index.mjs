@@ -102,7 +102,8 @@ async function syncConstruct(owner, construct) {
     const stats = constructStatistics({ level: owner.level, tier, size, secondDamage: choices.secondDamage ?? "piercing", modifications,
         launcherDamage: choices.launcherDamage ?? "bludgeoning", revolutionary: hasSlug(owner, "revolutionary-innovation"),
         // The type pf2e's Offensive Boost feature records on its owner (its ChoiceSet's answer).
-        offensiveBoost: hasSlug(owner, "offensive-boost") ? (owner.flags?.system?.inventor?.offensiveBoost ?? null) : null });
+        offensiveBoost: hasSlug(owner, "offensive-boost") ? (owner.flags?.system?.inventor?.offensiveBoost ?? null) : null,
+        persistentBoost: hasSlug(owner, "persistent-boost") });
     const system = npcSystem(stats);
     const hp = construct.system.attributes.hp;
     // A skill it no longer has is taken away: an update merges, and a Wonder Gears swapped out left its skills behind.

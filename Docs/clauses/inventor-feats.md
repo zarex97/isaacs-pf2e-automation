@@ -42,9 +42,9 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 183 |
-| ✅ | 43 |
-| ⚠️ | 5 |
+| ☐ | 179 |
+| ✅ | 46 |
+| ⚠️ | 6 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 12 |
@@ -237,8 +237,8 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-15a | "While wearing your armor innovation, you can breathe underwater" | effect:breathing | Wearing the armor innovation, the inventor breathes underwater; not wearing it, not | nothing |  | ☐ |
-| INF-15b | "gain a swim Speed equal to your land Speed" | effect:speed | A swim Speed equal to land while the armor innovation is worn | pf2e: BaseSpeed `swim` = land Speed, predicated on `armor:id:<innovationId>` (only while equipped) |  | ☐ |
+| INF-15a | "While wearing your armor innovation, you can breathe underwater" | effect:breathing | Wearing the armor innovation, the inventor breathes underwater; not wearing it, not | nothing | Cloud, world pf: the swim Speed comes and goes with the worn innovation (INF-15b). **Gap:** pf2e has no breathing to grant — nothing marks the inventor able to breathe underwater. | ⚠️ |
+| INF-15b | "gain a swim Speed equal to your land Speed" | effect:speed | A swim Speed equal to land while the armor innovation is worn | pf2e: a `BaseSpeed` swim = land, predicated on `armor:id:{innovation}` | Cloud, world pf, 15th-level armor inventor: wearing the Power Suit, land 20 and swim 20. Control: the suit taken off, land 25 and no swim Speed. | ✅ |
 
 ### INF-16 Dual-Form Weapon
 
@@ -542,7 +542,7 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-45a | "While wearing your innovation, you gain a fly Speed equal to your land Speed." | effect:speed | A fly Speed equal to land while the armor innovation is worn; none when it is not | pf2e: BaseSpeed `fly` = land, predicated on `armor:id:<innovationId>` |  | ☐ |
+| INF-45a | "While wearing your innovation, you gain a fly Speed equal to your land Speed." | effect:speed | A fly Speed equal to land while the armor innovation is worn; none when it is not | pf2e: a `BaseSpeed` fly = land, predicated on the worn innovation | Cloud, world pf: worn, fly 20 = land 20. Control: taken off, no fly Speed. | ✅ |
 
 ### INF-46 Unstable Redundancies
 
@@ -566,7 +566,7 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-48a | "When you or your construct innovation damage a foe with offensive boost, that foe also takes 1d8 persistent damage of the same damage type as the offensive boost damage." | when:damage-dealt · effect:persistent | Every boosted Strike that damages adds 1d8 persistent of the boost's type — the construct Dependent's too | partial: DamageDice 1d8 persistent of the boost's type on the weapon innovation and the armor's unarmed Strikes; the construct: nothing |  | ☐ |
+| INF-48a | "When you or your construct innovation damage a foe with offensive boost, that foe also takes 1d8 persistent damage of the same damage type as the offensive boost damage." | when:damage-dealt · effect:persistent | Every boosted Strike that damages adds 1d8 persistent of the boost's type — the construct Dependent's too | pf2e's rule for weapon and armor, its armor branch patched to the worn innovation (`content/vanilla/persistent-boost.json`); module: the construct Dependent's Strikes carry 1d8 persistent of the boost type | Cloud, world pf: the armor inventor's fist dealt + 1d6 fire + 1d8 persistent fire wearing the suit, neither with it off. The 15th-level construct's fist, launcher and spike each gained + 1d8 persistent cold when its owner took the feat. Control: before the feat, the construct's fist was + 1d6 cold alone. | ✅ |
 
 ### INF-49 You Failed to Account For... This!
 

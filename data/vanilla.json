@@ -8272,6 +8272,49 @@
                 }
             ]
         },
+        "persistent-boost": {
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "replace",
+                        "note": "ISAACS_AUTOMATION.Vanilla.persistent-boost.Patch1",
+                        "match": {
+                            "key": "DamageDice",
+                            "dieSize": "d8"
+                        },
+                        "rule": {
+                            "category": "persistent",
+                            "damageType": "{actor|flags.system.inventor.offensiveBoost}",
+                            "diceNumber": 1,
+                            "dieSize": "d8",
+                            "hideIfDisabled": true,
+                            "key": "DamageDice",
+                            "predicate": [
+                                {
+                                    "or": [
+                                        {
+                                            "and": [
+                                                "feature:weapon-innovation",
+                                                "item:id:{actor|flags.system.innovationId}"
+                                            ]
+                                        },
+                                        {
+                                            "and": [
+                                                "feature:armor-innovation",
+                                                "unarmed",
+                                                "armor:id:{actor|flags.system.innovationId}"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ],
+                            "selector": "strike-damage"
+                        }
+                    }
+                ]
+            }
+        },
         "petrify": {
             "riders": [
                 {
