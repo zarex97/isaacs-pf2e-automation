@@ -25,6 +25,7 @@ const OUT = path.join(ROOT, "build", "data", "pf2e-index.json");
 const TEXT_OUT = path.join(ROOT, "build", "data", "pf2e-spell-text.json");
 const CONDITION_TEXT_OUT = path.join(ROOT, "build", "data", "pf2e-condition-text.json");
 const CLAUSES = path.join(ROOT, "Docs", "clauses");
+const ITEM_TEXT_OUT = path.join(ROOT, "build", "data", "pf2e-item-text.json");
 
 const system = JSON.parse(fs.readFileSync(path.join(SYSTEM, "system.json"), "utf8"));
 const packOf = (name) => system.packs.find((p) => p.name === name) ?? (() => { throw new Error(`pf2e has no pack "${name}"`); })();
@@ -113,4 +114,50 @@ console.log(`pf2e ${index.pf2e}: ${Object.keys(index.spells).length} spells, ${O
     const words = { pf2e: system.version, conditions: Object.fromEntries(items.filter(slugOf).map((doc) => [slugOf(doc), plainText(localized(doc.system?.description?.value ?? ""))]).sort(([a], [b]) => a.localeCompare(b))) };
     fs.writeFileSync(CONDITION_TEXT_OUT, `${JSON.stringify(words, null, 1)}\n`);
     console.log(`${Object.keys(words.conditions).length} conditions' text → ${path.relative(ROOT, CONDITION_TEXT_OUT)}`);
+
+    // The words of the Inventor and everything it leans on — the class, its features, feats and actions, the
+    // archetypes built on it, every gadget — and of every trait, for the Inventor trackers and the generic
+    // trackers they cite (pf2e-weapon-traits, pf2e-action-traits).
+    const ARCHETYPE_ROOTS = /inventor dedication|munitions master dedication|basic breakthrough/i;
+    const inScope = (doc, pack) => {
+        const traits = doc.system?.traits?.value ?? [];
+        const prerequisites = (doc.system?.prerequisites?.value ?? []).map((p) => p.value ?? "").join("; ");
+        switch (pack) {
+            case "classes": return itemSlug(doc) === "inventor";
+            case "classfeatures": return traits.includes("inventor");
+            case "feats-srd": return traits.includes("inventor") || ARCHETYPE_ROOTS.test(prerequisites)
+                || ["inventor-dedication", "munitions-master-dedication", "inventor"].includes(itemSlug(doc));
+            case "actionspf2e": return traits.includes("inventor") || itemSlug(doc) === "engineers-efficiency";
+            case "equipment-srd": return traits.includes("gadget");
+            default: return false;
+        }
+    };
+    // A class item carries no slug of its own; its name, slugged, is what pf2e's roll options call it.
+    const itemSlug = (doc) => slugOf(doc) ?? doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const itemText = { pf2e: system.version, items: {}, traits: {} };
+    for (const name of ["classes", "classfeatures", "feats-srd", "actionspf2e", "equipment-srd"]) {
+        const { items: docs } = await itemsOf(name);
+        for (const doc of docs.filter((d) => itemSlug(d) && inScope(d, name))) {
+            // A class shares its slug with a feat of the same name (the Inventor skill feat), so it is keyed apart.
+            itemText.items[name === "classes" ? `class:${itemSlug(doc)}` : itemSlug(doc)] = {
+                name: doc.name,
+                pack: name,
+                type: doc.type,
+                level: doc.system?.level?.value ?? null,
+                traits: [...(doc.system?.traits?.value ?? [])].sort(),
+                text: plainText(localized(doc.system?.description?.value ?? "")),
+            };
+        }
+    }
+    itemText.items = Object.fromEntries(Object.entries(itemText.items).sort(([a], [b]) => a.localeCompare(b)));
+    // A trait's description is `PF2E.TraitDescription<Name>`; it is keyed here by its slug, as items carry it.
+    for (const [key, value] of Object.entries(lang.PF2E ?? {})) {
+        const m = /^TraitDescription(.+)$/.exec(key);
+        if (!m || typeof value !== "string") continue;
+        const slug = m[1].replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([A-Za-z])(\d)/g, "$1-$2").toLowerCase();
+        itemText.traits[slug] = plainText(localized(value));
+    }
+    itemText.traits = Object.fromEntries(Object.entries(itemText.traits).sort(([a], [b]) => a.localeCompare(b)));
+    fs.writeFileSync(ITEM_TEXT_OUT, `${JSON.stringify(itemText, null, 1)}\n`);
+    console.log(`${Object.keys(itemText.items).length} items' and ${Object.keys(itemText.traits).length} traits' text → ${path.relative(ROOT, ITEM_TEXT_OUT)}`);
 }
