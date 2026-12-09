@@ -31,8 +31,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 8 |
-| ✅ | 90 |
+| ☐ | 7 |
+| ✅ | 91 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -207,7 +207,7 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 | INA-15n | "its proficiency rank in Reflex and Fortitude saves increases to master" | effect:proficiency · scaling:from-level | Master Fortitude and Reflex from 15th level | nothing | Cloud, world pf: saves +19 at 14th (expert), +22 at 15th (master: 15 + 6 + 1). | ✅ |
 | INA-15o | "Speed 20 feet (pulled or pushed)" | effect:speed | The Dependent has a 20-foot Speed it cannot use on its own; it moves only when moved (INA-16, INA-13) | nothing | Cloud, world pf: the mortar is a hazard actor with no actions of its own; it moves only with Move Siege Engine, whose distance is capped at 20 feet — an inventor with Speed 25 was offered 5, 10, 15 or 20 (INA-16f). | ✅ |
 | INA-15p | "Your innovation fires small cannonballs called carry shot." | economy:requires | A Load needs one carry shot in the inventor's inventory and spends it | nothing | **Ruling:** each Load spends one carry shot; a Load with none is refused Cloud, world pf: Load with no carry shot was refused "you have no carry shot"; with 10, Load spent one (10 → 9). | ✅ |
-| INA-15q | "A group of 10 carry shot, which weighs 1 Bulk, can be purchased for 5 sp from most shops that sell ammunition." | — | A carry shot ammunition item exists to buy: 10 for 5 sp, 1 Bulk | nothing — pf2e has no carry shot |  | ☐ |
+| INA-15q | "A group of 10 carry shot, which weighs 1 Bulk, can be purchased for 5 sp from most shops that sell ammunition." | — | A carry shot ammunition item exists to buy: 10 for 5 sp, 1 Bulk | nothing — pf2e has no carry shot | **Ruling:** one shot is Light and 5 cp, because pf2e counts Bulk per group only for light items (its own backpack catapult stones, 1 Bulk priced per 10, weigh 10 Bulk a stack). Cloud, world pf: syncing ZZ Inv — Mortar L7 put a `Carry Shot` ammunition item (uncommon, stack of 10) in the world; given to the inventor, the 10 added 1 Bulk (2 → 3) and are worth 5 sp; a Load spent one (9 left, 4 sp 5 cp, 2 Bulk 9 L). Control: the same 1-Bulk-per-10 shape pf2e uses for catapult stones read 10 Bulk for the stack | ✅ |
 
 ### INA-16 The light mortar: deploy, pack and Move Siege Engine
 

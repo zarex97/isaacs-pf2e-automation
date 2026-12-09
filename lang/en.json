@@ -1894,7 +1894,9 @@
             "Load": "Load",
             "Launch": "Launch",
             "OncePerTurn": "{name}: once per turn.",
-            "CarryRefused": "A packed light mortar is worn as a backpack or carried in one hand, and in no other way."
+            "CarryRefused": "A packed light mortar is worn as a backpack or carried in one hand, and in no other way.",
+            "CarryShot": "Carry Shot",
+            "CarryShotText": "Small cannonballs a light mortar fires. Each Load spends one. A group of 10 weighs 1 Bulk and costs 5 sp."
         },
         "MinionUse": {
             "NotCommanded": "{construct} can use {name} only when Commanded this turn with {cost} action(s) left.",

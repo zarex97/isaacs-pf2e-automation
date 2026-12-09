@@ -112,6 +112,36 @@ async function ensureMortar(owner) {
     return mortar;
 }
 
+/**
+ * Carry shot (1.8.0): "A group of 10 carry shot, which weighs 1 Bulk, can be purchased for 5 sp from most shops that sell
+ * ammunition." pf2e has none, and cannot write "1 Bulk per 10": it counts Bulk per group only for light items, so its own
+ * *backpack catapult stones* (1 Bulk, priced per 10) weigh 10 Bulk a stack. One shot is Light and 5 cp instead — ten are
+ * 1 Bulk and 5 sp. Put in the world once a light-mortar inventor is synced, for the GM to hand out or sell.
+ */
+export function carryShotSource() {
+    return {
+        type: "ammo",
+        name: t("Mortar.CarryShot"),
+        img: "systems/pf2e/icons/equipment/consumables/ammunition/backpack-catapult-stone.webp",
+        system: {
+            slug: "carry-shot",
+            description: { value: `<p>${t("Mortar.CarryShotText")}</p>` },
+            traits: { value: ["consumable"], rarity: "uncommon", otherTags: [] },
+            level: { value: 0 },
+            quantity: 10,
+            bulk: { value: 0.1 },
+            price: { value: { cp: 5 }, per: 1 },
+            uses: { value: 1, max: 1, autoDestroy: true },
+        },
+        flags: { [LIB_ID]: { carryShot: true } },
+    };
+}
+
+async function ensureCarryShot() {
+    if (!game.items || game.items.some((item) => item.slug === "carry-shot")) return;
+    await Item.create(carryShotSource());
+}
+
 /** The 2-Bulk item the inventor carries, and the six actions. */
 async function grant(owner) {
     const carried = owner.items.find((item) => item.getFlag(LIB_ID, ITEM));
@@ -392,6 +422,7 @@ export const Mortar = {
         if (!isActiveGM() || !hasSlug(owner, "light-mortar-innovation")) return;
         await ensureMortar(owner);
         await grant(owner);
+        await ensureCarryShot();
     },
 
     register() {
