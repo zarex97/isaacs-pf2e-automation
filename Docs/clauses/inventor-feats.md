@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 104 |
-| ✅ | 120 |
+| ☐ | 101 |
+| ✅ | 123 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -316,7 +316,7 @@ Three things recur and are written once here:
 | INF-22e | "The area increases to a 60-foot line and the damage increases from d4s to d12s." | reach:area/line · effect:die-step | Unstable: a 60-foot line, d12s | partial: DamageAlteration upgrades the inline dice to d12 on the sticky toggle; the area is nothing | Cloud, world pf: unstable at 7th aimed a 60- or 90-foot line and rolled 3d12 (23); stable aimed 20 feet and rolled 3d4. | ✅ |
 | INF-22f | "If you have the breakthrough innovation class feature, you can choose a 60-foot or 90-foot line for the area when you use an unstable Megavolt" | area:shape-choice | With breakthrough, an unstable use offers 60 or 90 feet | module: `areaTargetingShapes` predicated on `cast:trait:with` and the innovation features; a shape predicate now sees what was chosen at use | Cloud, world pf: the 7th-level inventor (breakthrough) was offered 60-foot or 90-foot line; 90 placed an 1800-pixel (90-foot) line. Control: stable offered nothing and placed 20 feet. | ✅ |
 | INF-22g | "if you also have the revolutionary innovation class feature, you can choose a 60-foot, 90-foot, or 120-foot line" | area:shape-choice | With revolutionary, 60, 90 or 120 feet | nothing | Cloud, world pf: the 15th-level inventor (revolutionary) was offered 60, 90 or 120 feet; 120 placed a 2400-pixel (120-foot) line. Control: at 7th, 120 was not offered. | ✅ |
-| INF-22h | "If your innovation is a minion, it can take this action rather than you" | reach:minion · economy:minion-actions | The construct Dependent's sheet offers the use, spending two of its Commanded actions, the line from its space | nothing — pf2e has no construct companion |  | ☐ |
+| INF-22h | "If your innovation is a minion, it can take this action rather than you" | reach:minion · economy:minion-actions | The construct Dependent's sheet offers the use, spending two of its Commanded actions, the line from its space | nothing — pf2e has no construct companion | `minionUse` on Megavolt (`dependents/minion-use.mjs`): the construct Dependent carries its own copy. Cloud, world pf, a clone of ZZ Inv — Construct L7 given Megavolt: the construct's copy un-Commanded was refused ("only when Commanded this turn with 2 action(s) left"); after Command (2 actions) it posted and spent two of the construct's three actions (3 → 1); its area is measured from the construct (`fromDependent`). Control: with one action left, the next 2-action use was refused | ✅ |
 
 ### INF-23 Silk Bracelet
 
@@ -330,7 +330,7 @@ Three things recur and are written once here:
 | INF-23f | "Failure As success, and the target takes an additional (floor(@actor.level/6))d4[persistent,poison] damage." | effect:persistent | Failure: the Speed penalty and the persistent poison | partial: an inline link, applied by hand | Cloud, world pf: a failure → Effect: Silk Bracelet (Speed 15) and persistent 1d4 poison at 7th. | ✅ |
 | INF-23g | "The poison damage increases to 2d4 at 12th level and 3d4 at 18th level." | scaling:from-level | 1d4, 2d4 at 12th, 3d4 at 18th | pf2e: the inline formula `floor(level/6)d4` | Cloud, world pf: Silk Bracelet enriched on copies of ZZ Inv — Weapon L15 at 11th, 12th, 17th and 18th → persistent poison 1d4, 2d4, 2d4, 3d4. | ✅ |
 | INF-23h | "Critical Failure As failure, and the target is Immobilized until the end of their next turn." | effect:condition · ending:next-turn | Critical failure: all of failure, and immobilized until the end of the target's next turn | nothing | Cloud, world pf: a critical failure → the Speed penalty, the persistent poison, and immobilized until the end of the target's next turn. | ✅ |
-| INF-23i | "If your innovation is a minion, it can take this action rather than you" | reach:minion · economy:minion-actions | The construct Dependent's sheet offers the use, arming its own next Strike | nothing — pf2e has no construct companion |  | ☐ |
+| INF-23i | "If your innovation is a minion, it can take this action rather than you" | reach:minion · economy:minion-actions | The construct Dependent's sheet offers the use, arming its own next Strike | nothing — pf2e has no construct companion | `minionUse` on Silk Bracelet: the construct's copy, used after a Command, put "Silk Bracelet: your next Strike" on the construct itself and nothing on the inventor. Control: un-Commanded, refused | ✅ |
 
 ### INF-24 Visual Fidelity
 
@@ -383,7 +383,7 @@ Three things recur and are written once here:
 | INF-27f | "The range of your roar increases to a 60-foot type:line." | reach:area/line | Unstable: a 60-foot line | nothing | Cloud, world pf: unstable → a 60-foot line (1200 px), catching the dummy 35 feet away too. | ✅ |
 | INF-27g | "Creatures that succeed (but not critically succeed) at their save also become off-guard for 1 round." | effect:condition | Unstable: a success also → off-guard 1 round; a critical success never | nothing | Cloud, world pf: unstable, the far dummy given +10 Fortitude succeeded (by 2) and was made off-guard all the same; the failing ones too. Control: stable, the same buffed dummy 15 feet down the line succeeded and was not off-guard (`area-damage`'s nested riders now test their predicate — before the fix it was, wrongly). | ✅ |
 | INF-27h | "On a critical failure when attempting the flat check for this unstable action, you take sonic damage equal to your level instead of fire damage." | check:flat-check · effect:damage-type | This use's unstable critical failure deals sonic damage equal to level, not fire | pf2e bug: the unstable critical-failure Note deals fire whatever the item — a rules patch for this item | Cloud, world pf: unstable with every die a 1 → "Unstable check — critical failure" → the inventor took "7 sonic" (its level). Control: Explode's critical failure on the same inventor → 3 acid (half level, its Variable Core type). The innovation's critical-failure damage riders are now predicated on `rider:used:slug:guardian-lion-roar`, a flat check's branch reading the pass's option snapshot. | ✅ |
-| INF-27i | "If your innovation is a minion, it can take this action rather than you" | reach:minion · economy:minion-actions | The construct Dependent's sheet offers the use, its line from its own space | nothing — pf2e has no construct companion |  | ☐ |
+| INF-27i | "If your innovation is a minion, it can take this action rather than you" | reach:minion · economy:minion-actions | The construct Dependent's sheet offers the use, its line from its own space | nothing — pf2e has no construct companion | `minionUse` on Guardian Lion Roar: the construct's copy, used after a Command, posted as the construct's own use, so its area is measured from the construct's own space. Control: un-Commanded, refused (as Megavolt's) | ✅ |
 
 ### INF-28 Incredible Construct Companion
 

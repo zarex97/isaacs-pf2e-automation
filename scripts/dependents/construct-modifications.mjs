@@ -157,7 +157,8 @@ export const ConstructModifications = {
         CastPipeline.before("what a construct's limbs allow", 1, async (item) => {
             const actor = item?.actor;
             if (!isConstruct(actor)) return true;
-            const granted = !!item.getFlag?.(LIB_ID, ACTION);
+            // Its own modifications' actions, and its owner's that it may take instead (`minion-use.mjs`), are given to it.
+            const granted = !!item.getFlag?.(LIB_ID, ACTION) || !!item.getFlag?.(LIB_ID, "fromOwner");
             if (constructMayAct({ traits: item.system?.traits?.value ?? [], granted, mods: modsOf(actor) })) return true;
             ui.notifications?.warn(t("ConstructMod.NoHands", { name: actor.name, action: item.name }));
             return false;
