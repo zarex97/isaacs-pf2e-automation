@@ -1828,6 +1828,117 @@
                 }
             ]
         },
+        "celestial-cacophony": {
+            "traitChoice": {
+                "trait": "unstable",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.celestial-cacophony.Prompt",
+                "with": "ISAACS_AUTOMATION.Vanilla.celestial-cacophony.With",
+                "without": "ISAACS_AUTOMATION.Vanilla.celestial-cacophony.Without"
+            },
+            "areaTargeting": {
+                "area": {
+                    "type": "cone",
+                    "value": 15
+                },
+                "anchor": "caster",
+                "affects": "all"
+            },
+            "areaTargetingShapes": [
+                {
+                    "type": "cone",
+                    "value": 15,
+                    "label": "ISAACS_AUTOMATION.Vanilla.celestial-cacophony.Fifteen",
+                    "predicate": [
+                        {
+                            "not": "cast:trait:with"
+                        }
+                    ]
+                },
+                {
+                    "type": "cone",
+                    "value": 30,
+                    "label": "ISAACS_AUTOMATION.Vanilla.celestial-cacophony.Thirty",
+                    "predicate": [
+                        "cast:trait:with"
+                    ]
+                }
+            ],
+            "riders": [
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        {
+                            "not": "rider:cast:trait:with"
+                        }
+                    ],
+                    "apply": {
+                        "type": "area-damage",
+                        "save": "fortitude",
+                        "dc": "class",
+                        "parts": [
+                            {
+                                "formula": "(max(3,(floor(@origin.level / 2) - 3)))d4",
+                                "type": "fire"
+                            },
+                            {
+                                "formula": "(max(3,(floor(@origin.level / 2) - 3)))d4",
+                                "type": "sonic"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        "rider:cast:trait:with"
+                    ],
+                    "apply": {
+                        "type": "area-damage",
+                        "save": "fortitude",
+                        "dc": "class",
+                        "parts": [
+                            {
+                                "formula": "(max(3,(floor(@origin.level / 2) - 3)))d8",
+                                "type": "fire"
+                            },
+                            {
+                                "formula": "(max(3,(floor(@origin.level / 2) - 3)))d8",
+                                "type": "sonic"
+                            }
+                        ]
+                    }
+                }
+            ],
+            "lingering": {
+                "name": "ISAACS_AUTOMATION.Vanilla.celestial-cacophony.Sizzle",
+                "duration": {
+                    "value": 1,
+                    "unit": "rounds"
+                },
+                "until": "originTurnStart",
+                "difficultTerrain": 2,
+                "events": [
+                    "tokenMoveIn"
+                ],
+                "save": {
+                    "statistic": "reflex",
+                    "dc": "class",
+                    "riders": [
+                        {
+                            "outcomes": [
+                                "failure",
+                                "criticalFailure"
+                            ],
+                            "apply": {
+                                "type": "persistent-damage",
+                                "formula": "2d4",
+                                "damageType": "fire"
+                            }
+                        }
+                    ]
+                }
+            }
+        },
         "chain-lightning": {
             "areaTargeting": {
                 "chain": {
@@ -5568,7 +5679,7 @@
                                     "success"
                                 ],
                                 "predicate": [
-                                    "cast:trait:with"
+                                    "rider:cast:trait:with"
                                 ],
                                 "duration": {
                                     "value": 1,

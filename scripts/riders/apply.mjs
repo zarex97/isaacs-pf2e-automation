@@ -3272,7 +3272,9 @@ async function applyAreaDamage(rider, context) {
     const multiplier = [2, 1, 0.5, 0][save?.degreeOfSuccess ?? 1];
     // What the save's result brings besides damage — *Blazing Fissure*'s "it falls prone" on a failure or worse.
     const outcome = DEGREES[save?.degreeOfSuccess ?? 1];
-    const following = (rider.apply.riders ?? []).filter((r) => !r.outcomes || r.outcomes.includes(outcome));
+    // By outcome, and since 1.8.0 by predicate too, against the pass's snapshot — *Guardian Lion Roar*'s unstable success.
+    const following = (rider.apply.riders ?? []).filter((r) => (!r.outcomes || r.outcomes.includes(outcome))
+        && (!r.predicate || testPredicate(r.predicate, context.snapshot ?? new Set(castChoiceOptions(context)))));
     if (following.length > 0) await applyRiderList(following, { ...context, outcome });
     if (!multiplier) return;
     const DamageRoll = CONFIG.Dice.rolls.find((cls) => cls.name === "DamageRoll");

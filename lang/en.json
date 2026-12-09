@@ -1373,6 +1373,14 @@
                 "Without": "Stable",
                 "Twenty": "20-foot line",
                 "Sixty": "60-foot line (unstable)"
+            },
+            "celestial-cacophony": {
+                "Prompt": "Use the unstable function? A 30-foot cone, and every damage die becomes a d8.",
+                "With": "Unstable",
+                "Without": "Stable",
+                "Fifteen": "15-foot cone",
+                "Thirty": "30-foot cone (unstable)",
+                "Sizzle": "Celestial Cacophony's sizzling pellets"
             }
         },
         "Conditions": {
