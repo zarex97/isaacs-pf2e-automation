@@ -3598,11 +3598,17 @@
                 },
                 "from-proficiency": {
                     "meaning": "Grows with a proficiency rank — more at master or legendary.",
-                    "precedent": "INV-16a",
-                    "proposed": true,
+                    "precedent": "INV-24b",
                     "phrases": [
                         "If you're legendary in",
                         "if you're a master in"
+                    ],
+                    "modules": [
+                        "scripts/lib/roll-options.mjs",
+                        "scripts/riders/sources.mjs"
+                    ],
+                    "authored": [
+                        "riders[].predicate on the origin's skill:<slug>:rank:<n>"
                     ]
                 }
             }
