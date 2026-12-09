@@ -93,6 +93,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | electromuscular-stimulator |  |  | contest (on you) |  |
 | Endure | 1 |  | spell-effect-endure |  |
 | Enfeeble | 1 |  | success: enfeebled 1 (1 rounds); failure: enfeebled 2 (1 minutes); crit. failure: enfeebled 3 (1 minutes) |  |
+| engineers-efficiency |  |  |  |  |
 | Enhance Senses | 4 | up to 1, +2 at rank 6, +3 at rank 8, +4 at rank 10 | enhance senses (1 hours) |  |
 | Enhance Victuals | 2 |  | victuals |  |
 | enhanced-resistance |  |  |  |  |

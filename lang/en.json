@@ -617,7 +617,8 @@
                 "grantsFormulas": "Grants formulas",
                 "takenAgainAt": "Taken again from a level",
                 "fortification": "Fortification",
-                "launchesMortar": "Launches the light mortar"
+                "launchesMortar": "Launches the light mortar",
+                "mortarEfficiency": "Aim, then Load or Launch"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -644,7 +645,8 @@
             "GrantsFormulas": "Asks for {count} {traits} formulas, and more as the rank rises",
             "TakenAgainAt": "Another copy only from level {level}",
             "Fortification": "Critical hits against the wearer: a DC {dc} flat check turns them into hits",
-            "LaunchesMortar": "Runs a Launch of the light mortar, shaped by the feat"
+            "LaunchesMortar": "Runs a Launch of the light mortar, shaped by the feat",
+            "MortarEfficiency": "Aims the light mortar, then Loads or Launches it, in one action, once per turn"
         },
         "Vanilla": {
             "command": {
@@ -1864,7 +1866,11 @@
                 "aim": "Aim the mortar at the grid corner nearest your target, at least 10 feet away.",
                 "load": "Load the mortar with one carry shot.",
                 "launch": "Launch: a 10-foot burst at the Aim, basic Reflex against your class DC."
-            }
+            },
+            "EfficiencyAsk": "Aimed. Now Load or Launch?",
+            "Load": "Load",
+            "Launch": "Launch",
+            "OncePerTurn": "{name}: once per turn."
         },
         "MinionUse": {
             "NotCommanded": "{construct} can use {name} only when Commanded this turn with {cost} action(s) left.",

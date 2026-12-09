@@ -3100,7 +3100,13 @@
                 "actions-made": {
                     "meaning": "The use performs other named actions in turn — Aim, then Load or Launch.",
                     "precedent": "INA-09c",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/dependents/mortar.mjs"
+                    ],
+                    "authored": [
+                        "mortarEfficiency (an Aim, then a Load or a Launch, in one action)",
+                        "launchesMortar (a feat that runs a Launch)"
+                    ],
                     "phrases": [
                         "and then either"
                     ]

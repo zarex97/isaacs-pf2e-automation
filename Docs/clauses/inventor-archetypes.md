@@ -31,8 +31,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 31 |
-| ✅ | 67 |
+| ☐ | 28 |
+| ✅ | 70 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -136,9 +136,9 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-09a | "Frequency once per turn" | economy:frequency | A second use in the inventor's turn is refused; it is available again on the next turn | partial: pf2e's data says `max 1, per: round` where the text says per turn; pf2e counts it only from the sheet's use button and never refuses | **Ruling:** enforce once per the inventor's turn, reset at its turn start; pf2e's `per: round` is the same for one turn a round and is left alone | ☐ |
-| INA-09b | "Requirements You are adjacent to your light mortar" | economy:requires | The use is refused unless the inventor's token is adjacent to the deployed mortar Dependent | nothing |  | ☐ |
-| INA-09c | "You Aim your light mortar and then either Load or Launch it." | effect:actions-made | One action runs Aim (INA-17), then asks Load or Launch and runs that (INA-18, INA-19), with all their refusals | nothing — pf2e has no Aim, Load or Launch |  | ☐ |
+| INA-09a | "Frequency once per turn" | economy:frequency | A second use in the inventor's turn is refused; it is available again on the next turn | partial: pf2e's data says `max 1, per: round` where the text says per turn; pf2e counts it only from the sheet's use button and never refuses | Cloud, world pf, ZZ Inv — Mortar L7 with Engineer's Efficiency (`mortarEfficiency`), in an encounter: used once (Aim and Load), a second use the same turn → "once per turn", nothing asked; on the next turn it was available again. | ✅ |
+| INA-09b | "Requirements You are adjacent to your light mortar" | economy:requires | The use is refused unless the inventor's token is adjacent to the deployed mortar Dependent | nothing | Cloud, world pf: with the inventor stepped 10 feet from the mortar → "you must be adjacent to the mortar", nothing done. Control: adjacent, it went ahead. | ✅ |
+| INA-09c | "You Aim your light mortar and then either Load or Launch it." | effect:actions-made | One action runs Aim (INA-17), then asks Load or Launch and runs that (INA-18, INA-19), with all their refusals | nothing — pf2e has no Aim, Load or Launch | Cloud, world pf: one use Aimed at the targeted dummy (2800,1800), then asked "Load or Launch?" — Load left the mortar Loaded; next turn Launch fired it (the Launch card, the mortar unloaded). The Aim's, Load's and Launch's own refusals run as for the actions themselves. | ✅ |
 
 ### INA-10 Wrapped In Smoke
 

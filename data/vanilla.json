@@ -3874,6 +3874,9 @@
                 }
             ]
         },
+        "engineers-efficiency": {
+            "mortarEfficiency": true
+        },
         "enhance-senses": {
             "areaTargeting": {
                 "maxTargets": 1,

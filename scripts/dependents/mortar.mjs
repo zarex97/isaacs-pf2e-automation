@@ -155,11 +155,15 @@ async function askDirection(title, maxFeet = null) {
 /** Refusals and the actions that are done before their card is posted. A falsy answer refuses. */
 /** What a use does to the mortar: a granted action's own kind, or a Launch for a feat that runs one (`launchesMortar`). */
 function kindOf(item) {
+    if (configOf(item, "mortarEfficiency")) return "efficiency";
     return item?.getFlag?.(LIB_ID, MORTAR_ACTION) ?? (configOf(item, "launchesMortar") ? "launch" : null);
 }
 
-async function before(item) {
-    const kind = kindOf(item);
+/** What an Engineer's Efficiency chose to do after its Aim, waiting for its after stage: item uuid → kind. */
+const efficiencyChoice = new Map();
+
+async function before(item, forced = null) {
+    const kind = forced ?? kindOf(item);
     if (!kind) return true;
     const owner = item.actor;
     const mortar = mortarOf(owner);
@@ -219,6 +223,23 @@ async function before(item) {
         await mortar.setFlag(LIB_ID, STATE, { ...state, loaded: true });
         return true;
     }
+    // *Engineer's Efficiency* (1.8.0): "You Aim your light mortar, then either Load or Launch it" — once per turn, adjacent,
+    // the Aim's and the chosen action's own refusals all standing.
+    if (kind === "efficiency") {
+        if (!self || !placed || feetBetween(self.center, placed.center) > 5 * Math.max(1, self.document.width)) return refuse("Mortar.NotAdjacent");
+        if (state.efficiency && state.efficiency === turnOf()) return refuse("Mortar.OncePerTurn");
+        if (!(await before(item, "aim"))) return false;
+        const choice = await foundry.applications.api.DialogV2.wait({
+            window: { title: item.name },
+            content: `<p>${t("Mortar.EfficiencyAsk")}</p>`,
+            buttons: [{ action: "load", label: t("Mortar.Load") }, { action: "launch", label: t("Mortar.Launch") }],
+            rejectClose: false,
+        });
+        if (!choice || !(await before(item, choice))) return false;
+        await mortar.setFlag(LIB_ID, STATE, { ...stateOf(mortar), efficiency: turnOf() });
+        efficiencyChoice.set(item.uuid, choice);
+        return true;
+    }
     if (kind === "launch") {
         if (!state.loaded) return refuse("Mortar.NotLoaded");
         if (!state.aim) return refuse("Mortar.NotAimed");
@@ -227,6 +248,11 @@ async function before(item) {
         return true;
     }
     return true;
+}
+
+function turnOf() {
+    const combat = game.combat;
+    return combat?.started ? `${combat.id}:${combat.round}:${combat.turn}` : `t${Math.floor(game.time.worldTime / 6)}`;
 }
 
 function roundKey() {
@@ -325,7 +351,9 @@ export const Mortar = {
     register() {
         CastPipeline.before("the light mortar's actions", 3, (item) => before(item), { doors: ["action", "feat"] });
         CastPipeline.after("a light mortar Launched", 45, async (cast, item) => {
-            if (kindOf(item) === "launch") await launch(item, configOf(item, "launchesMortar") ?? {});
+            const kind = kindOf(item) === "efficiency" ? efficiencyChoice.get(item.uuid) : kindOf(item);
+            efficiencyChoice.delete(item.uuid);
+            if (kind === "launch") await launch(item, configOf(item, "launchesMortar") ?? {});
         }, { doors: ["action", "feat"] });
     },
 };

@@ -231,7 +231,7 @@ A clause that states a fact and makes no move — traits on an item, "nothing ha
 | `effect:attribute` | An attribute modifier raised. | INV-26i | `scripts/dependents/construct-statistics.mjs`, `scripts/dependents/npc-data.mjs`, `scripts/dependents/index.mjs` | `a Dependent's statistics, from its owner (Docs/adr/0005)` | “Intelligence modifier increases” |
 | `effect:hide-anywhere` | Hide is allowed without cover or concealment. | INM-35b *(proposed)* |  |  | “Hide even without cover”, “Hide without needing cover” |
 | `effect:shield-temp-hp` | Temporary Hit Points on a shield, spent before its own. | GAD-03c *(proposed)* |  |  | “grants the shield” |
-| `effect:actions-made` | The use performs other named actions in turn — Aim, then Load or Launch. | INA-09c *(proposed)* |  |  | “and then either” |
+| `effect:actions-made` | The use performs other named actions in turn — Aim, then Load or Launch. | INA-09c | `scripts/dependents/mortar.mjs` | `mortarEfficiency (an Aim, then a Load or a Launch, in one action)`, `launchesMortar (a feat that runs a Launch)` | “and then either” |
 
 ## `ending` — What stops it?
 

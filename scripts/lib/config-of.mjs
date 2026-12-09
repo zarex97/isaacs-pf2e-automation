@@ -59,6 +59,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "fortification",
     // A feat that runs a light mortar Launch, and how it shapes it (`dependents/mortar.mjs`). Since 1.8.0.
     "launchesMortar",
+    // An Aim, then a Load or a Launch, in one action, once per turn (`dependents/mortar.mjs`). Since 1.8.0.
+    "mortarEfficiency",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */
