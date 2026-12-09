@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 120 |
-| ✅ | 49 |
+| ☐ | 115 |
+| ✅ | 54 |
 | ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -349,8 +349,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-29a | "Muscular Exoskeleton (Power Suit Only)" | effect:feature-granted | Offered only with a power suit | pf2e: choice tag and predicate `armor-innovation:power-suit` (pf2e's own text omits the restriction) |  | ☐ |
-| INM-29b | "When under the effects of Overdrive, you gain a +1 circumstance bonus to Athletics checks" | effect:bonus | In Overdrive, wearing the suit: +1 circumstance to Athletics; out of it, nothing | pf2e: `FlatModifier` on the Overdrive options — works once Effect: Overdrive is on |  | ☐ |
-| INM-29c | "if you're a master in Crafting, this increases to a +2 circumstance bonus." | effect:bonus · scaling:from-proficiency | Master in Crafting: +2 | pf2e: `AdjustModifier` upgrade at Crafting rank 3 |  | ☐ |
+| INM-29b | "When under the effects of Overdrive, you gain a +1 circumstance bonus to Athletics checks" | effect:bonus | In Overdrive, wearing the suit: +1 circumstance to Athletics; out of it, nothing | pf2e: a circumstance `FlatModifier` on Athletics, predicated on the worn power-suit innovation and Overdrive (success or critical success) | Cloud, world pf, 15th-level armor inventor: Athletics carried Muscular Exoskeleton in Overdrive with the suit worn. Controls: out of Overdrive, none; in Overdrive with the suit off, none. | ✅ |
+| INM-29c | "if you're a master in Crafting, this increases to a +2 circumstance bonus." | effect:bonus · scaling:from-proficiency | Master in Crafting: +2 | pf2e: `AdjustModifier` upgrade at Crafting rank 3 | Cloud, world pf: at legendary Crafting the bonus was +2 — Athletics −2 (the suit's check penalty) → 0 in Overdrive. | ✅ |
 
 #### INM-30 Otherworldly Protection
 
@@ -389,7 +389,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-34a | "While wearing the armor, you gain a +1 circumstance bonus to all saving throws against spells and to AC against spells." | effect:bonus | Against a spell: +1 circumstance to the save and to AC; against a non-spell: nothing | pf2e: `FlatModifier` ac, saving-throw on `item:type:spell` |  | ☐ |
+| INM-34a | "While wearing the armor, you gain a +1 circumstance bonus to all saving throws against spells and to AC against spells." | effect:bonus | Against a spell: +1 circumstance to the save and to AC; against a non-spell: nothing | pf2e: a circumstance `FlatModifier` on AC and saves, predicated on the worn innovation and `item:type:spell` | Cloud, world pf: a Reflex save against a spell carried Antimagic Plating +1; the same save against something else carried none. | ✅ |
 | INM-34b | "Against spells that target the armor directly, you instead gain a +4 circumstance bonus to all saving throws and to AC." | effect:bonus · reach:object | A spell aimed at the worn armor (heat metal) meets +4 instead of +1 | nothing | **Ruling:** a spell "targets the armor directly" when it targets an object or item and the inventor's worn innovation is that target; the module keeps a registered list of such spells (heat metal first) | ☐ |
 
 #### INM-35 Camouflage Pigmentation
@@ -430,7 +430,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-39a | "You gain a +10-foot status bonus to your Speed, which increases to a +20-foot status bonus when you're in Overdrive." | effect:speed | Worn: land Speed +10 status, +20 in Overdrive, not stacking with Speed Boosters | pf2e: `FlatModifier` + `AdjustModifier` upgrade on the Overdrive options — works once Effect: Overdrive is on |  | ☐ |
+| INM-39a | "You gain a +10-foot status bonus to your Speed, which increases to a +20-foot status bonus when you're in Overdrive." | effect:speed | Worn: land Speed +10 status, +20 in Overdrive, not stacking with Speed Boosters | pf2e: a status `FlatModifier` on the land Speed with the worn innovation, adjusted to 20 in Overdrive and 30 at legendary Crafting (the remaster text) | Cloud, world pf, 15th (legendary Crafting): land 30 worn (20 + 10), 50 in Overdrive (+30), and Speed Boosters' +5 status not added on top. Control: the suit off, 25 — neither. | ✅ |
 | INM-39b | "If you're legendary in Crafting, it instead increases to a +30-foot status bonus when you're in Overdrive." | effect:speed · scaling:from-proficiency | Legendary in Crafting, in Overdrive: +30 | pf2e: `AdjustModifier` upgrade at Crafting rank 4 | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: legendary Crafting, Overdrive on: land Speed 50 (20 + 30); worn without Overdrive, 30 (+10). Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
 | INM-39c | "You must have the speed boosters modification to select this modification." | effect:feature-granted | Offered at 7th and at 15th only with Speed Boosters | partial: breakthrough predicate right; pf2e bug: the revolutionary list offers Speed Boosters' item in its place, so Hyper Boosters is never offered at 15th — a rules patch |  | ☐ |
 
@@ -492,7 +492,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-47a | "While wearing your armor, you gain resistance to all physical damage (bludgeoning, piercing, and slashing damage, as well as persistent bleed damage) equal to half your level." | effect:resistance · scaling:from-level | Worn at 15th: resistance 7 to bludgeoning, piercing, slashing and persistent bleed | partial: `Resistance` physical — prove it reaches persistent bleed, which pf2e types apart |  | ☐ |
+| INM-47a | "While wearing your armor, you gain resistance to all physical damage (bludgeoning, piercing, and slashing damage, as well as persistent bleed damage) equal to half your level." | effect:resistance · scaling:from-level | Worn at 15th: resistance 7 to bludgeoning, piercing, slashing and persistent bleed | pf2e: `Resistance` physical floor(level / 2) with the worn innovation | Cloud, world pf, 15th: physical 7 worn. Control: the suit off, none. | ✅ |
 | INM-47b | "You must have the dense plating, layered mesh, or tensile absorption breakthrough modification to select this modification." | effect:feature-granted | Offered only with one of the three | pf2e: revolutionary ChoiceSet predicate |  | ☐ |
 
 ### Construct modifications — initial
