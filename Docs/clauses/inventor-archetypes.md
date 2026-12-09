@@ -31,9 +31,9 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 88 |
-| ✅ | 11 |
-| ⚠️ | 0 |
+| ☐ | 60 |
+| ✅ | 38 |
+| ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 1 |
@@ -191,53 +191,53 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-15a | "Your innovation is a mounted siege weapon called a light mortar that weighs 2 Bulk." | effect:placed-object · effect:item-granted | The inventor holds a light mortar item of 2 Bulk, and the module creates its Dependent actor | nothing — pf2e has no mortar item or actor |  | ☐ |
-| INA-15b | "Your light mortar begins as a 1st-level siege weapon with the statistics shown below." | effect:placed-object | The Dependent is a level-1 object with the statistics below | nothing |  | ☐ |
-| INA-15c | "Uncommon Medium Mounted" | effect:placed-object | The Dependent's token is Medium, one 5-foot square | nothing |  | ☐ |
-| INA-15d | "It deals an additional die of damage at 5th level and every 4 levels thereafter." | scaling:from-level · effect:damage | Launch deals 2d6 at 1st, 3d6 at 5th, 4d6 at 9th, 5d6 at 13th, 6d6 at 17th | nothing |  | ☐ |
-| INA-15e | "Its AC is equal to your inventor class DC" | effect:placed-object · check:class-dc | The Dependent's AC tracks the inventor's class DC | nothing |  | ☐ |
-| INA-15f | "it has Hardness 5" | effect:placed-object · effect:hardness | Hardness 5 below 5th level | nothing |  | ☐ |
-| INA-15g | "It has trained proficiency in Reflex and Fortitude saves, using your Intelligence modifier to calculate these bonuses." | effect:placed-object · effect:proficiency | Fortitude and Reflex = trained + the inventor's level + the inventor's Int; no Will | nothing |  | ☐ |
-| INA-15h | "It has 10 Hit Points, plus a number of Hit Points equal to 2 plus your Intelligence modifier for each level you have." | effect:placed-object · scaling:from-level | Max HP = 10 + (2 + Int) × level, recomputed on a level-up | nothing |  | ☐ |
+| INA-15a | "Your innovation is a mounted siege weapon called a light mortar that weighs 2 Bulk." | effect:placed-object · effect:item-granted | The inventor holds a light mortar item of 2 Bulk, and the module creates its Dependent actor | module: `dependents/mortar.mjs` (new) — a light-mortar inventor is given a 2-Bulk Light Mortar item and a hazard actor Dependent, kept in step with it | Cloud, world pf, a 7th-level inventor built with pf2e's Light Mortar Innovation: after its sync it carried Light Mortar (Bulk 2) and owned the hazard "ZZ Inv — Mortar L7's Light Mortar". Control: pf2e alone gave it neither. | ✅ |
+| INA-15b | "Your light mortar begins as a 1st-level siege weapon with the statistics shown below." | effect:placed-object | The Dependent is a level-1 object with the statistics below | nothing | Cloud, world pf: the Dependent is a hazard (pf2e's object) at the inventor's level, 7, with the statistics of INA-15e–h. | ✅ |
+| INA-15c | "Uncommon Medium Mounted" | effect:placed-object | The Dependent's token is Medium, one 5-foot square | nothing | Cloud, world pf: deployed, its token was 1 × 1, one 5-foot square. | ✅ |
+| INA-15d | "It deals an additional die of damage at 5th level and every 4 levels thereafter." | scaling:from-level · effect:damage | Launch deals 2d6 at 1st, 3d6 at 5th, 4d6 at 9th, 5d6 at 13th, 6d6 at 17th | module: `mortarStatistics` dice 2 + ⌊(level − 1) / 4⌋, unit-tested at 1st, 5th, 9th, 13th, 17th (2–6 dice) | Cloud, world pf, 7th level: the Launch rolled 3d6. | ✅ |
+| INA-15e | "Its AC is equal to your inventor class DC" | effect:placed-object · check:class-dc | The Dependent's AC tracks the inventor's class DC | nothing | Cloud, world pf: the mortar's AC read 22, the inventor's class DC 22. | ✅ |
+| INA-15f | "it has Hardness 5" | effect:placed-object · effect:hardness | Hardness 5 below 5th level | nothing | Unit-tested: Hardness 5 at 1st. Cloud, world pf at 7th: 10 (INA-15j). | ✅ |
+| INA-15g | "It has trained proficiency in Reflex and Fortitude saves, using your Intelligence modifier to calculate these bonuses." | effect:placed-object · effect:proficiency | Fortitude and Reflex = trained + the inventor's level + the inventor's Int; no Will | nothing | Cloud, world pf, 7th level, Intelligence +1: Fortitude and Reflex +10 — trained (7 + 2) + 1. | ✅ |
+| INA-15h | "It has 10 Hit Points, plus a number of Hit Points equal to 2 plus your Intelligence modifier for each level you have." | effect:placed-object · scaling:from-level | Max HP = 10 + (2 + Int) × level, recomputed on a level-up | nothing | Cloud, world pf: Hit Points 31 = 10 + (2 + 1) × 7. | ✅ |
 | INA-15i | "Its Broken Threshold is equal to half its total Hit Points (rounded down)." | effect:placed-object | BT = floor(max HP / 2); at or below it the mortar is broken | nothing |  | ☐ |
-| INA-15j | "At 5th level, your light mortar's Hardness increases to 10." | effect:hardness · scaling:from-level | Hardness 10 from 5th level | nothing |  | ☐ |
+| INA-15j | "At 5th level, your light mortar's Hardness increases to 10." | effect:hardness · scaling:from-level | Hardness 10 from 5th level | nothing | Cloud, world pf: Hardness 10 at 7th. Unit-tested: 5 at 1st, 10 at 5th. | ✅ |
 | INA-15k | "At 10th level it increases to 15" | effect:hardness · scaling:from-level | Hardness 15 from 10th level | nothing |  | ☐ |
 | INA-15l | "its proficiency rank in Reflex and Fortitude saves increases to expert" | effect:proficiency · scaling:from-level | Expert Fortitude and Reflex from 10th level | nothing |  | ☐ |
 | INA-15m | "At 15th level, its Hardness increases to 20" | effect:hardness · scaling:from-level | Hardness 20 from 15th level | nothing |  | ☐ |
 | INA-15n | "its proficiency rank in Reflex and Fortitude saves increases to master" | effect:proficiency · scaling:from-level | Master Fortitude and Reflex from 15th level | nothing |  | ☐ |
 | INA-15o | "Speed 20 feet (pulled or pushed)" | effect:speed | The Dependent has a 20-foot Speed it cannot use on its own; it moves only when moved (INA-16, INA-13) | nothing |  | ☐ |
-| INA-15p | "Your innovation fires small cannonballs called carry shot." | economy:requires | A Load needs one carry shot in the inventor's inventory and spends it | nothing | **Ruling:** each Load spends one carry shot; a Load with none is refused | ☐ |
+| INA-15p | "Your innovation fires small cannonballs called carry shot." | economy:requires | A Load needs one carry shot in the inventor's inventory and spends it | nothing | **Ruling:** each Load spends one carry shot; a Load with none is refused Cloud, world pf: Load with no carry shot was refused "you have no carry shot"; with 10, Load spent one (10 → 9). | ✅ |
 | INA-15q | "A group of 10 carry shot, which weighs 1 Bulk, can be purchased for 5 sp from most shops that sell ammunition." | — | A carry shot ammunition item exists to buy: 10 for 5 sp, 1 Bulk | nothing — pf2e has no carry shot |  | ☐ |
 
 ### INA-16 The light mortar: deploy, pack and Move Siege Engine
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-16a | "Your light mortar requires an Interact action to deploy it before you can Aim, Load, or Launch it" | economy:granted-action · economy:requires | A Deploy granted action (1 action, Interact) places the mortar token in an adjacent square; Aim, Load and Launch are refused while it is packed | nothing |  | ☐ |
-| INA-16b | "It can be packed back up for easy transport as a 2-action activity with the manipulate trait" | economy:granted-action | A Pack granted action (2 actions, manipulate) removes the token and returns the item to the inventor | nothing | **Ruling:** packing clears the mortar's Aim and its Load | ☐ |
+| INA-16a | "Your light mortar requires an Interact action to deploy it before you can Aim, Load, or Launch it" | economy:granted-action · economy:requires | A Deploy granted action (1 action, Interact) places the mortar token in an adjacent square; Aim, Load and Launch are refused while it is packed | module: a granted Deploy (1 action, manipulate) that asks the adjacent square; Aim, Load and Launch refused while packed | Cloud, world pf: Aim before Deploy was refused "packed — Deploy it first"; Deploy (west) put the mortar's token in the adjacent square; a second Deploy was refused. | ✅ |
+| INA-16b | "It can be packed back up for easy transport as a 2-action activity with the manipulate trait" | economy:granted-action | A Pack granted action (2 actions, manipulate) removes the token and returns the item to the inventor | nothing | **Ruling:** packing clears the mortar's Aim and its Load Cloud, world pf: Pack (2 actions) removed the mortar's token and its Aim marker; the state read packed. | ✅ |
 | INA-16c | "either worn as a backpack or carried in one hand while packed" | effect:item-granted | Packed, the item can be worn or held in one hand, and in no other way | nothing |  | ☐ |
 | INA-16d | "Because of the light mortar's smaller size, the Move Siege Engine activity takes only 1 action when it is deployed." | economy:granted-action · economy:action-cost | A Move Siege Engine granted action costs 1 action while the mortar is deployed, and is refused while packed | nothing |  | ☐ |
-| INA-16e | "You and the crew Stride, moving the mounted siege weapon with you." | effect:self-move · effect:object-moved | The inventor Strides and the mortar token moves with it, staying adjacent | nothing |  | ☐ |
+| INA-16e | "You and the crew Stride, moving the mounted siege weapon with you." | effect:self-move · effect:object-moved | The inventor Strides and the mortar token moves with it, staying adjacent | nothing | Cloud, world pf: Move Siege Engine 10 feet north moved the inventor (2300,1700 → 2300,1500) and the mortar (2200,1700 → 2200,1500) together, staying adjacent. | ✅ |
 | INA-16f | "The maximum distance equals the slowest crew member's Speed, or the maximum Speed listed in the siege weapon's Move Siege Weapon entry, whichever is lower." | effect:self-move | The move is capped at the lower of the inventor's Speed and 20 feet | nothing |  | ☐ |
-| INA-16g | "The siege weapon's aim moves the same distance and direction the siege weapon moved." | area:placed-only | The Aim marker moves by the same offset as the mortar | nothing |  | ☐ |
+| INA-16g | "The siege weapon's aim moves the same distance and direction the siege weapon moved." | area:placed-only | The Aim marker moves by the same offset as the mortar | nothing | Cloud, world pf: the Aim moved by the same 10 feet north (2200,2200 → 2200,2000). | ✅ |
 
 ### INA-17 The light mortar: Aim
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-17a | "Aim [one-action] unlimited" | economy:granted-action · area:placed-only | An Aim granted action (1 action) places the Aim marker anywhere, however far it was before | nothing — pf2e has no Aim |  | ☐ |
+| INA-17a | "Aim [one-action] unlimited" | economy:granted-action · area:placed-only | An Aim granted action (1 action) places the Aim marker anywhere, however far it was before | nothing — pf2e has no Aim | Cloud, world pf: Aim (1 action) took the corner nearest the targeted creature, with no range limit asked. | ✅ |
 | INA-17b | "minimum distance 10 feet" | economy:requires | An Aim point nearer than 10 feet to the mortar is refused | nothing |  | ☐ |
-| INA-17c | "Burst : Aimed at one grid corner (that will be the center of the burst)" | reach:area/burst · area:placed-only | The Aim marker snaps to a grid corner | nothing |  | ☐ |
-| INA-17d | "The aim remains where it was, and the weapon needs to be Aimed again only if the crew wishes to change the aim." | area:placed-only | After a Launch the Aim marker stays, and the next Launch uses it without a new Aim | nothing |  | ☐ |
+| INA-17c | "Burst : Aimed at one grid corner (that will be the center of the burst)" | reach:area/burst · area:placed-only | The Aim marker snaps to a grid corner | nothing | Cloud, world pf: the Aim at D3 (centre 2150,2150) snapped to the grid corner 2200,2200. | ✅ |
+| INA-17d | "The aim remains where it was, and the weapon needs to be Aimed again only if the crew wishes to change the aim." | area:placed-only | After a Launch the Aim marker stays, and the next Launch uses it without a new Aim | nothing | Cloud, world pf: after the Launch the Aim was still 2200,2200. | ✅ |
 | INA-17e | "It doesn't matter in what order the siege weapon is Aimed and Loaded" | — | Load then Aim and Aim then Load both leave the mortar ready to Launch | nothing |  | ☐ |
 
 ### INA-18 The light mortar: Load
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-18a | "Load [one-action] ( manipulate ) 1 time" | economy:granted-action | A Load granted action (1 action, manipulate) makes the mortar Loaded in one use | nothing — pf2e has no Load |  | ☐ |
-| INA-18b | "Once the weapon is Loaded, trying to Load it further has no effect." | economy:requires | A Load of a Loaded mortar is refused, and spends no carry shot | nothing |  | ☐ |
-| INA-18c | "After the weapon has been Launched, it must be Loaded fully to be Launched again." | economy:requires | A Launch empties the mortar; the next Launch is refused until a Load | nothing |  | ☐ |
+| INA-18a | "Load [one-action] ( manipulate ) 1 time" | economy:granted-action | A Load granted action (1 action, manipulate) makes the mortar Loaded in one use | nothing — pf2e has no Load | Cloud, world pf: one Load made the mortar Loaded. | ✅ |
+| INA-18b | "Once the weapon is Loaded, trying to Load it further has no effect." | economy:requires | A Load of a Loaded mortar is refused, and spends no carry shot | nothing | Cloud, world pf: a second Load was refused "already Loaded", spending no carry shot (9 stayed 9). | ✅ |
+| INA-18c | "After the weapon has been Launched, it must be Loaded fully to be Launched again." | economy:requires | A Launch empties the mortar; the next Launch is refused until a Load | nothing | Cloud, world pf: after the Launch the mortar read not Loaded. | ✅ |
 
 ### INA-19 The light mortar: Launch
 
@@ -245,12 +245,12 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INA-19a | "Requirements The siege weapon is Loaded" | economy:requires | Launch is refused unless the mortar is Loaded | nothing — pf2e has no Launch |  | ☐ |
 | INA-19b | "A member of the crew adjacent to the siege weapon's release can use the Launch action" | economy:requires | Launch is refused unless the inventor is adjacent to the mortar | nothing |  | ☐ |
-| INA-19c | "2d6 bludgeoning, 10-foot burst" | reach:area/burst · effect:damage | A Launch (1 action) places a 10-foot burst centred on the Aim corner and rolls the mortar's bludgeoning damage once | nothing |  | ☐ |
-| INA-19d | "Burst Centered on the grid corner the weapon is Aimed at" | reach:area/burst | The burst is centred on the Aim marker, with no aiming at the Launch | nothing |  | ☐ |
-| INA-19e | "a single siege weapon can never be Launched more than once per round" | economy:once-per-round | A second Launch in the same round is refused, whatever Loaded it | nothing |  | ☐ |
-| INA-19f | "Each creature, unattended object, and structure the siege weapon is Aimed at or that is in the area takes the amount of damage listed in the Launch action" | effect:damage-rolled-once · reach:object | Every creature, unattended object and structure caught takes the one damage roll, allies included | nothing |  | ☐ |
-| INA-19g | "DC 15 basic Reflex" | check:basic-save | Each creature caught rolls a basic Reflex save from the card: half, full, double | nothing |  | ☐ |
-| INA-19h | "When you Launch your light mortar, the Reflex save is equal to your class DC." | check:class-dc | The save's DC is the inventor's class DC, not 15 | nothing |  | ☐ |
+| INA-19c | "2d6 bludgeoning, 10-foot burst" | reach:area/burst · effect:damage | A Launch (1 action) places a 10-foot burst centred on the Aim corner and rolls the mortar's bludgeoning damage once | nothing | Cloud, world pf: Launch (1 action) rolled 3d6 bludgeoning once (6) and caught every creature in a 10-foot burst at the Aim. | ✅ |
+| INA-19d | "Burst Centered on the grid corner the weapon is Aimed at" | reach:area/burst | The burst is centred on the Aim marker, with no aiming at the Launch | nothing | Cloud, world pf: the burst was centred on the Aim corner, nothing asked at the Launch. | ✅ |
+| INA-19e | "a single siege weapon can never be Launched more than once per round" | economy:once-per-round | A second Launch in the same round is refused, whatever Loaded it | nothing | Cloud, world pf: Loaded again in the same round, a second Launch was refused "can't be Launched more than once per round". | ✅ |
+| INA-19f | "Each creature, unattended object, and structure the siege weapon is Aimed at or that is in the area takes the amount of damage listed in the Launch action" | effect:damage-rolled-once · reach:object | Every creature, unattended object and structure caught takes the one damage roll, allies included | nothing | Cloud, world pf: D2, D3, D4 and party fixtures in the burst all rolled — friend or foe. | ✅ |
+| INA-19g | "DC 15 basic Reflex" | check:basic-save | Each creature caught rolls a basic Reflex save from the card: half, full, double | nothing | Cloud, world pf: each rolled Reflex; the critical failures took double (12 of 6). | ✅ |
+| INA-19h | "When you Launch your light mortar, the Reflex save is equal to your class DC." | check:class-dc | The save's DC is the inventor's class DC, not 15 | nothing | Cloud, world pf: the saves were against DC 22, the inventor's class DC, not 15. | ✅ |
 | INA-19i | "range increment 120 feet" | effect:range | The Aim point's distance from the mortar sets the range increments | nothing | **Ruling:** an Aim point beyond six range increments (720 feet) is refused, as for any ranged attack | ☐ |
 | INA-19j | "The weapon's range increment penalty applies to the Launch DC, as does your multiple attack penalty." | economy:attack-penalty | The DC drops 2 per range increment past the first, and by the inventor's multiple attack penalty | nothing |  | ☐ |
 | INA-19k | "Though a siege weapon doesn't require an attack roll, the Launch action still has the attack trait and therefore counts toward your multiple attack penalty." | economy:attack-penalty | After a Launch, the inventor's next Strike carries the multiple attack penalty | nothing |  | ☐ |
@@ -261,8 +261,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INA-20a | "The additional damage you deal from Overdrive applies to Launches made with your light mortar, as if they were Strikes." | effect:strike-damage | In Overdrive, a Launch's damage adds Overdrive's extra damage (half Int, Int on a critical, by the inventor's degree) | nothing — pf2e's Overdrive is a modifier on Strike damage, and a Launch is no Strike | **Ruling:** added once to the area's damage roll, before each save | ☐ |
 | INA-20b | "The offensive boost you choose applies to Launches made with your light mortar, as if they were Strikes." | effect:strike-damage · scaling:from-level | From 9th level, a Launch's damage adds the boost's 1d6 of its type | nothing — pf2e's boost reaches Strikes only |  | ☐ |
-| INA-20c | "When you use this ability, the emanation is centered on your innovation" | reach:area/emanation · area:from-target | A light-mortar inventor's Explode is measured from the mortar Dependent's token | nothing |  | ☐ |
-| INA-20d | "you can choose to exclude the square you are in from the emanation" | area:excluded-squares | At the use, the inventor may leave its own square out of the emanation, and is not caught | nothing |  | ☐ |
+| INA-20c | "When you use this ability, the emanation is centered on your innovation" | reach:area/emanation · area:from-target | A light-mortar inventor's Explode is measured from the mortar Dependent's token | module: Explode's origin resolver measures from the deployed mortar | Cloud, world pf: with the mortar deployed, Explode's review named the mortar as its origin ("you") and caught what stood beside it. Control: the class inventors' Explode centres on the inventor. | ✅ |
+| INA-20d | "you can choose to exclude the square you are in from the emanation" | area:excluded-squares | At the use, the inventor may leave its own square out of the emanation, and is not caught | nothing | Cloud, world pf: the emanation from the mortar caught the inventor too. **Gap:** nothing yet offers to leave the inventor's own square out. | ⚠️ |
 
 ## Rulings
 

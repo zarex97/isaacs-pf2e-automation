@@ -11,6 +11,7 @@ import { Usage } from "./economy/usage.mjs";
 import { InnovationItem } from "./vanilla/innovation-item.mjs";
 import { WhileEquipped } from "./riders/while-equipped.mjs";
 import { AttackLedger } from "./economy/attack-ledger.mjs";
+import { Mortar } from "./dependents/mortar.mjs";
 import { ArmsStrike } from "./vanilla/arms-strike.mjs";
 import { FrequencyGuard } from "./economy/frequency-guard.mjs";
 import { Recharge } from "./economy/recharge.mjs";
@@ -128,6 +129,7 @@ export const INIT = [
     ["an innovation's level and Price", () => InnovationItem.register()],
     ["an effect that lasts while an item is worn", () => WhileEquipped.registerHooks()],
     ["backswing and sweep, from this turn's attacks", () => { AttackLedger.register(); AttackLedger.registerHooks(); }],
+    ["the light mortar's actions", () => Mortar.register()],
     ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],
     ["recharging", () => Recharge.registerHooks()],
     ["spell frequency", () => SpellFrequency.registerHooks()],

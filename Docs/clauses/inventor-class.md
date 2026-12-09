@@ -31,8 +31,8 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 62 |
-| ✅ | 103 |
+| ☐ | 60 |
+| ✅ | 105 |
 | ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -305,11 +305,11 @@ Dedication's 2nd-level slot (INA-08b) and Overdrive, Offensive Boost and Explode
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INV-23a | "Instead of choosing an innovation from the options listed in the inventor class, you have the light mortar innovation" | effect:item-granted | Choosing it creates the light mortar **Dependent** in place of another innovation | nothing — pf2e has no light mortar; `innovationId` is never set for it |  | ☐ |
+| INV-23a | "Instead of choosing an innovation from the options listed in the inventor class, you have the light mortar innovation" | effect:item-granted | Choosing it creates the light mortar **Dependent** in place of another innovation | module: a light-mortar inventor gets the mortar Dependent (INA-15) | Cloud, world pf: an inventor built with Light Mortar Innovation got the Light Mortar hazard actor and its six actions, no weapon, armor or construct. | ✅ |
 | INV-23b | "Choose one initial light mortar modification to apply to your innovation" | effect:feature-granted | One initial mortar modification chosen at 1st | nothing |  | ☐ |
 | INV-23c | "When choosing a breakthrough innovation, choose from the following breakthrough light mortar modifications." | effect:feature-granted | At 7th, the breakthrough choice offers the mortar's | nothing — pf2e's ChoiceSet offers armor and weapon only |  | ☐ |
 | INV-23d | "As usual, you can choose an initial light mortar modification instead if you prefer." | effect:feature-granted | Initial mortar modifications offered too | nothing |  | ☐ |
-| INV-23e | "You gain this class feature at 7th level instead of 9th." | effect:class-profile · scaling:from-level | Inventive Expertise at 7th | pf2e: ActiveEffectLike upgrade of the inventor class DC rank (≥ 7 → expert) |  | ☐ |
+| INV-23e | "You gain this class feature at 7th level instead of 9th." | effect:class-profile · scaling:from-level | Inventive Expertise at 7th | pf2e: the Light Mortar Innovation raises the inventor class DC to expert at 7th | Cloud, world pf: the 7th-level mortar inventor had an expert inventor class DC (22). Control: the 7th-level weapon inventor, trained. | ✅ |
 | INV-23f | "When choosing a revolutionary innovation, choose from the following revolutionary light mortar modifications." | effect:feature-granted | At 15th, the revolutionary choice offers the mortar's | nothing |  | ☐ |
 | INV-23g | "You gain this class feature at 15th level instead of 17th." | effect:class-profile · scaling:from-level | Inventive Mastery at 15th | pf2e: the same ActiveEffectLike (≥ 15 → master) |  | ☐ |
 | INV-23h | "As usual, you can choose an initial or breakthrough light mortar modification instead if you prefer." | effect:feature-granted | Initial and breakthrough mortar modifications offered too | nothing |  | ☐ |

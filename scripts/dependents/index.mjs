@@ -6,6 +6,7 @@ import { CastPipeline } from "../cast-pipeline.mjs";
 import { configOf } from "../lib/config-of.mjs";
 import { AreaTargeting } from "../targeting/index.mjs";
 import { RiderExtensions } from "../riders/extensions.mjs";
+import { Mortar, mortarOf } from "./mortar.mjs";
 
 /**
  * Dependents (Docs/adr/0005): the creatures and objects this module creates for an owner and keeps in step with
@@ -204,6 +205,10 @@ export const Dependents = {
     /** Make sure an owner's Dependents exist and match it. Safe to call often; only the active GM acts. */
     async sync(owner) {
         if (!isActiveGM() || !owner?.isOfType?.("character")) return;
+        // The light mortar is the other Dependent an inventor may have (`mortar.mjs`).
+        if (hasSlug(owner, "light-mortar-innovation")) {
+            try { await Mortar.sync(owner); } catch (error) { console.error(`${LOG} could not bring ${owner.name}'s light mortar in step`, error); }
+        }
         if (!hasSlug(owner, "construct-innovation")) return;
         const before = running.get(owner.id);
         if (before) {
@@ -256,7 +261,8 @@ export const Dependents = {
             if (!configOf(item, "fromDependent")) return null;
             if (actor?.flags?.pf2e?.innovationId) return null;
             const construct = constructOf(actor);
-            return construct?.getActiveTokens?.(true, false)?.[0] ?? null;
+            // …or the deployed light mortar: "the emanation is centered on your innovation".
+            return construct?.getActiveTokens?.(true, false)?.[0] ?? mortarOf(actor)?.getActiveTokens?.(true, false)?.[0] ?? null;
         });
         // `strikes.apply.strike: "innovation"` — the weapon innovation's Strike, by pf2e's own `innovationId`. *Devastating
         // Weaponry*: "Make a Strike with your weapon innovation against each foe within 30 feet of you."
@@ -274,13 +280,13 @@ export const Dependents = {
             if (foundry.utils.hasProperty(changes, "system.details.level") || foundry.utils.hasProperty(changes, "name")) Dependents.schedule(actor);
         });
         const onItem = (item) => {
-            const slugs = ["construct-innovation", ...Object.values(TIER_FEATS)];
+            const slugs = ["construct-innovation", "light-mortar-innovation", "offensive-boost", "persistent-boost", ...Object.values(TIER_FEATS)];
             if (item.parent?.isOfType?.("character") && slugs.includes(item.slug)) Dependents.schedule(item.parent);
         };
         Hooks.on("createItem", onItem);
         Hooks.on("deleteItem", onItem);
         Hooks.once("ready", () => {
-            for (const actor of game.actors.filter((a) => a.isOfType("character") && hasSlug(a, "construct-innovation"))) Dependents.schedule(actor);
+            for (const actor of game.actors.filter((a) => a.isOfType("character") && (hasSlug(a, "construct-innovation") || hasSlug(a, "light-mortar-innovation")))) Dependents.schedule(actor);
         });
     },
 };

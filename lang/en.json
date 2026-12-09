@@ -1744,6 +1744,41 @@
             "None": "{actor} has no persistent {type} damage.",
             "Ended": "{name}: flat check DC {dc} — it ends.",
             "Stays": "{name}: flat check DC {dc} — it stays."
+        },
+        "Mortar": {
+            "Name": "{owner}'s Light Mortar",
+            "Item": "Light Mortar",
+            "Direction": "Which way?",
+            "AimLabel": "Aim",
+            "LaunchFlavor": "Light mortar Launch — basic Reflex DC {dc} ({distance} feet)",
+            "NoMortar": "{name}: there is no light mortar.",
+            "NotDeployed": "{name}: the light mortar is packed — Deploy it first.",
+            "Deployed": "{name}: the light mortar is already deployed.",
+            "NoToken": "{name}: place your token first.",
+            "AimTarget": "{name}: target the creature or point to Aim at.",
+            "TooClose": "{name}: the Aim must be at least 10 feet from the mortar.",
+            "Loaded": "{name}: the mortar is already Loaded.",
+            "NoShot": "{name}: you have no carry shot.",
+            "NotLoaded": "{name}: the mortar isn't Loaded.",
+            "NotAimed": "{name}: the mortar hasn't been Aimed.",
+            "NotAdjacent": "{name}: you must be adjacent to the mortar.",
+            "OncePerRound": "{name}: a siege weapon can't be Launched more than once per round.",
+            "Action": {
+                "deploy": "Deploy Light Mortar",
+                "pack": "Pack Light Mortar",
+                "move": "Move Siege Engine",
+                "aim": "Aim",
+                "load": "Load",
+                "launch": "Launch"
+            },
+            "Text": {
+                "deploy": "Interact to deploy the light mortar in an adjacent square.",
+                "pack": "Pack the light mortar up for transport.",
+                "move": "You Stride, moving the deployed mortar and its Aim with you (20 feet at most).",
+                "aim": "Aim the mortar at the grid corner nearest your target, at least 10 feet away.",
+                "load": "Load the mortar with one carry shot.",
+                "launch": "Launch: a 10-foot burst at the Aim, basic Reflex against your class DC."
+            }
         }
     }
 }

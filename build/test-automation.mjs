@@ -264,6 +264,15 @@ check("a slug another module counts itself is left alone", mayPost({ type: "feat
 }
 
 {
+    // The light mortar's statistics: dice, Hardness, saves and Hit Points by level; the Launch DC by range increment.
+    const { mortarStatistics, launchDC } = await import("../scripts/dependents/mortar.mjs");
+    const at = (level) => mortarStatistics({ level, int: 4, classDC: 20 });
+    check("the light mortar's statistics by level", [1, 5, 9, 10, 13, 15, 17].map((level) => [at(level).dice, at(level).hardness, at(level).save, at(level).hp, at(level).brokenThreshold]),
+        [[2, 5, 7, 16, 8], [3, 10, 11, 40, 20], [4, 10, 15, 64, 32], [4, 15, 18, 70, 35], [5, 15, 21, 88, 44], [5, 20, 25, 100, 50], [6, 20, 27, 112, 56]]);
+    check("a Launch's DC drops 2 per range increment past the first", [launchDC(25, 60), launchDC(25, 120), launchDC(25, 121), launchDC(25, 250)], [25, 25, 23, 21]);
+}
+
+{
     // Backswing after a miss with the same weapon; sweep after attacking a different target with it.
     const { earnedOptions } = await import("../scripts/economy/attack-ledger.mjs");
     const attacks = [{ item: "w", target: "A", outcome: "failure" }, { item: "x", target: "B", outcome: "success" }];
@@ -1870,7 +1879,7 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
         // Any quoted key, wherever it is chosen — a ternary picks between two, a map names three.
         for (const m of text.matchAll(groupKey)) used.add(`ISAACS_AUTOMATION.${m[1]}`);
         // A key spelled from a value: every key under that prefix is one the value can name.
-        for (const [spelled, prefix] of [["Frequency.Per.${per}", "Frequency.Per."], ["Outcome.${outcome}", "Outcome."], ["Indicator.Key.${key}", "Indicator.Key."], ["Dependents.Mod.${slug}", "Dependents.Mod."], ["Dependents.Slot.${slot}", "Dependents.Slot."], ["ConditionCounteract.Degree.${degree}", "ConditionCounteract.Degree."]]) {
+        for (const [spelled, prefix] of [["Frequency.Per.${per}", "Frequency.Per."], ["Outcome.${outcome}", "Outcome."], ["Indicator.Key.${key}", "Indicator.Key."], ["Dependents.Mod.${slug}", "Dependents.Mod."], ["Dependents.Slot.${slot}", "Dependents.Slot."], ["ConditionCounteract.Degree.${degree}", "ConditionCounteract.Degree."], ["Mortar.Action.${kind}", "Mortar.Action."], ["Mortar.Text.${kind}", "Mortar.Text."]]) {
             if (text.includes(spelled)) for (const k of defined) if (k.startsWith(`ISAACS_AUTOMATION.${prefix}`)) used.add(k);
         }
     }

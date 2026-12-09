@@ -142,7 +142,8 @@ mortar. Its identity matters: "while wearing your innovation" means that suit, n
 
 **Dependent**:
 A creature or object this module creates for an owner and keeps in step with the owner's level and choices:
-a construct companion, a light mortar.
+a construct companion (an NPC actor), a light mortar (a hazard actor — pf2e's object, with Hardness and a Broken
+Threshold — deployed, Aimed, Loaded and Launched through actions granted to its owner).
 _Avoid_: "minion" (a trait; the mortar has none), "companion" alone (the mortar is not one).
 
 **Unstable use**:
