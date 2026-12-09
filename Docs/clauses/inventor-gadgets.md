@@ -35,8 +35,8 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 132 |
-| ✅ | 49 |
+| ☐ | 126 |
+| ✅ | 55 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -421,12 +421,12 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| GAD-33a | "Activate 1 (manipulate)" | when:cast · economy:requires | The use costs 1 action with manipulate, refused unless held in one hand | partial: `consume()` posts the card — no action cost, no usage check |  | ☐ |
-| GAD-33b | "the cube floats above your head, creating a field of invisible electricity in a 10-foot type:emanation that lasts for 1 round" | reach:area/emanation · area:aura/region · ending:duration | A 10-foot emanation around the user, moving with it, for 1 round (every tier) | partial: `@Template[type:emanation;distance:10]` button — placed by hand, does not follow |  | ☐ |
-| GAD-33c | "You and creatures within the emanation are Concealed." | when:while-inside · effect:concealment · ending:leaves-area | The user and every creature inside are concealed while inside | partial: link to Concealed — nothing applies it |  | ☐ |
-| GAD-33d | "Creatures that enter or start their turn within the area must attempt a reflex save." | when:on-entering · when:turn-start · check:save | A creature entering or starting its turn inside rolls Reflex, DC 22 (lesser), 27 (moderate), 33 (greater), 38 (major) | partial: `@Check[reflex;dc:22/27/33/38]` button — by hand | **Ruling:** the user is not saved against its own field; it is concealed only | ☐ |
-| GAD-33e | "The target is Off-Guard for 1 round." | effect:condition · ending:duration | Failure: off-guard for 1 round | nothing |  | ☐ |
-| GAD-33f | "The target is Clumsy 1 and off-guard for 1 round." | effect:condition · ending:duration | Critical failure: clumsy 1 and off-guard for 1 round | nothing |  | ☐ |
+| GAD-33a | "Activate 1 (manipulate)" | when:cast · economy:requires | The use costs 1 action with manipulate, refused unless held in one hand | module: `api.usage` (a gadget held in one hand); pf2e: the item's own action cost and traits | Cloud, world pf, ZZ Inv — Weapon L7 with Vanishing Shocker (Lesser): stowed → "must be held in a hand to be used", no field, the gadget kept. Control: held in one hand → used and consumed. | ✅ |
+| GAD-33b | "the cube floats above your head, creating a field of invisible electricity in a 10-foot type:emanation that lasts for 1 round" | reach:area/emanation · area:aura/region · ending:duration | A 10-foot emanation around the user, moving with it, for 1 round (every tier) | module: `content/vanilla/vanishing-shocker-*.json` — a lingering emanation that follows its user (`followsCaster`), 1 round | Cloud, world pf, ZZ Inv — Weapon L7 with Vanishing Shocker (Lesser): a 10-foot emanation ("Vanishing Shocker's field") around the user; the user moved 30 feet and the field's base moved from x 2700 to 2100 with it; in an encounter it was there at the dummy's turn and gone at the next round. | ✅ |
+| GAD-33c | "You and creatures within the emanation are Concealed." | when:while-inside · effect:concealment · ending:leaves-area | The user and every creature inside are concealed while inside | module: `content/vanilla/vanishing-shocker-*.json` — a lingering emanation that follows its user (`followsCaster`) — `inside: concealed` | Cloud, world pf, ZZ Inv — Weapon L7 with Vanishing Shocker (Lesser): the user concealed inside; the dummy concealed after entering and not once the field had moved off it. Control: the dummy before entering, not concealed. | ✅ |
+| GAD-33d | "Creatures that enter or start their turn within the area must attempt a reflex save." | when:on-entering · when:turn-start · check:save | A creature entering or starting its turn inside rolls Reflex, DC 22 (lesser), 27 (moderate), 33 (greater), 38 (major) | module: `content/vanilla/vanishing-shocker-*.json` — a lingering emanation that follows its user (`followsCaster`) — `events: tokenMoveIn, tokenTurnStart`, Reflex DC 22 / 27 / 33 / 38 | Cloud, world pf, ZZ Inv — Weapon L7 with Vanishing Shocker (Lesser): entering → "Reflex … (DC 22)"; starting its turn inside → another Reflex save. Control: a creature outside rolled nothing; on a natural 20 at entry, no condition. | ✅ |
+| GAD-33e | "The target is Off-Guard for 1 round." | effect:condition · ending:duration | Failure: off-guard for 1 round | module: `content/vanilla/vanishing-shocker-*.json` — a lingering emanation that follows its user (`followsCaster`) | Cloud, world pf, ZZ Inv — Weapon L7 with Vanishing Shocker (Lesser): a 15 (failure by 7) → off-guard only. | ✅ |
+| GAD-33f | "The target is Clumsy 1 and off-guard for 1 round." | effect:condition · ending:duration | Critical failure: clumsy 1 and off-guard for 1 round | module: `content/vanilla/vanishing-shocker-*.json` — a lingering emanation that follows its user (`followsCaster`) | Cloud, world pf, ZZ Inv — Weapon L7 with Vanishing Shocker (Lesser): a 1 (critical failure) → off-guard and clumsy 1, both for 1 round. | ✅ |
 
 ### GAD-34 Wind-Up Cart
 

@@ -1336,6 +1336,10 @@
             "smoke-fan": {
                 "Smoke": "Smoke Fan: Smoke",
                 "Inside": "Concealed inside the smoke, and those outside are concealed to you."
+            },
+            "vanishing-shocker": {
+                "Field": "Vanishing Shocker's field",
+                "Inside": "Concealed inside the field of invisible electricity."
             }
         },
         "Conditions": {

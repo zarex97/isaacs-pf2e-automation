@@ -1,0 +1,63 @@
+{
+    "areaTargeting": {
+        "area": {
+            "type": "emanation",
+            "value": 10
+        },
+        "affects": "all",
+        "includesSelf": true,
+        "placeOnly": true
+    },
+    "lingering": {
+        "name": "ISAACS_AUTOMATION.Vanilla.vanishing-shocker.Field",
+        "duration": {
+            "value": 1,
+            "unit": "rounds"
+        },
+        "followsCaster": true,
+        "inside": {
+            "conditions": [
+                "concealed"
+            ],
+            "description": "ISAACS_AUTOMATION.Vanilla.vanishing-shocker.Inside"
+        },
+        "events": [
+            "tokenMoveIn",
+            "tokenTurnStart"
+        ],
+        "save": {
+            "statistic": "reflex",
+            "dc": 27,
+            "riders": [
+                {
+                    "outcomes": [
+                        "failure",
+                        "criticalFailure"
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "rounds"
+                    },
+                    "apply": {
+                        "type": "condition",
+                        "slug": "off-guard"
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalFailure"
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "rounds"
+                    },
+                    "apply": {
+                        "type": "condition",
+                        "slug": "clumsy",
+                        "value": 1
+                    }
+                }
+            ]
+        }
+    }
+}
