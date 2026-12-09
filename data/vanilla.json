@@ -7157,6 +7157,134 @@
                 ]
             }
         },
+        "incredible-resistance": {
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.incredible-resistance.Patch1",
+                        "rule": {
+                            "key": "ChoiceSet",
+                            "flag": "incredibleResistance",
+                            "rollOption": "incredible-resistance",
+                            "allowNoSelection": true,
+                            "prompt": "ISAACS_AUTOMATION.Vanilla.incredible-resistance.Prompt",
+                            "choices": [
+                                {
+                                    "value": "dense-plating",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.incredible-resistance.dense-plating",
+                                    "predicate": [
+                                        "feature:dense-plating"
+                                    ]
+                                },
+                                {
+                                    "value": "layered-mesh",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.incredible-resistance.layered-mesh",
+                                    "predicate": [
+                                        "feature:layered-mesh"
+                                    ]
+                                },
+                                {
+                                    "value": "tensile-absorption",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.incredible-resistance.tensile-absorption",
+                                    "predicate": [
+                                        "feature:tensile-absorption"
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "op": "replace",
+                        "note": "ISAACS_AUTOMATION.Vanilla.incredible-resistance.Patch2",
+                        "match": {
+                            "key": "Resistance",
+                            "type": "slashing"
+                        },
+                        "rule": {
+                            "key": "Resistance",
+                            "type": "slashing",
+                            "value": "@actor.level",
+                            "predicate": [
+                                "armor:id:{actor|flags.system.innovationId}",
+                                "feature:dense-plating",
+                                {
+                                    "or": [
+                                        "incredible-resistance:dense-plating",
+                                        {
+                                            "nor": [
+                                                "incredible-resistance:dense-plating",
+                                                "incredible-resistance:layered-mesh",
+                                                "incredible-resistance:tensile-absorption"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "op": "replace",
+                        "note": "ISAACS_AUTOMATION.Vanilla.incredible-resistance.Patch2",
+                        "match": {
+                            "key": "Resistance",
+                            "type": "piercing"
+                        },
+                        "rule": {
+                            "key": "Resistance",
+                            "type": "piercing",
+                            "value": "@actor.level",
+                            "predicate": [
+                                "armor:id:{actor|flags.system.innovationId}",
+                                "feature:layered-mesh",
+                                {
+                                    "or": [
+                                        "incredible-resistance:layered-mesh",
+                                        {
+                                            "nor": [
+                                                "incredible-resistance:dense-plating",
+                                                "incredible-resistance:layered-mesh",
+                                                "incredible-resistance:tensile-absorption"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "op": "replace",
+                        "note": "ISAACS_AUTOMATION.Vanilla.incredible-resistance.Patch2",
+                        "match": {
+                            "key": "Resistance",
+                            "type": "bludgeoning"
+                        },
+                        "rule": {
+                            "key": "Resistance",
+                            "type": "bludgeoning",
+                            "value": "@actor.level",
+                            "predicate": [
+                                "armor:id:{actor|flags.system.innovationId}",
+                                "feature:tensile-absorption",
+                                {
+                                    "or": [
+                                        "incredible-resistance:tensile-absorption",
+                                        {
+                                            "nor": [
+                                                "incredible-resistance:dense-plating",
+                                                "incredible-resistance:layered-mesh",
+                                                "incredible-resistance:tensile-absorption"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
         "infinite-invention": {
             "changesAtPreparations": true
         },

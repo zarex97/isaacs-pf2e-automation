@@ -173,6 +173,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Ill Omen | 1 |  | failure / crit. failure: spell-effect-ill-omen |  |
 | Impart Empathy | 2 |  | failure / crit. failure: impart empathy (1 days) |  |
 | impossible-alloy |  |  |  |  |
+| incredible-resistance |  |  |  |  |
 | infinite-invention |  |  |  |  |
 | Infuse Vitality | 1 |  | spell-effect-infuse-vitality |  |
 | innovation |  |  | flat-check (on you); flat-check (on you) |  |

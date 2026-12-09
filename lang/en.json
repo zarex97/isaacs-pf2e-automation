@@ -1452,6 +1452,14 @@
             },
             "dynamic-weighting": {
                 "Patch1": "A thrown innovation gains the tethered trait, as written; pf2e had no rule for it."
+            },
+            "incredible-resistance": {
+                "Patch1": "Asks which of your breakthrough modifications grows: pf2e raised every one you have.",
+                "Patch2": "The resistance grows only for the modification chosen (or, on a copy never asked, as pf2e had it).",
+                "Prompt": "Incredible Resistance: which of your breakthrough modifications grows?",
+                "dense-plating": "Dense Plating",
+                "layered-mesh": "Layered Mesh",
+                "tensile-absorption": "Tensile Absorption"
             }
         },
         "Conditions": {

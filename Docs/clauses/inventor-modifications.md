@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 27 |
-| ✅ | 141 |
+| ☐ | 26 |
+| ✅ | 142 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -465,7 +465,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-44a | "Choose one of the following breakthrough modifications your innovation has: dense plating, layered mesh, or tensile absorption." | effect:feature-granted | The choice is asked among those the inventor has, and only the chosen one grows | partial: pf2e asks nothing and raises every one the inventor has |  | ☐ |
+| INM-44a | "Choose one of the following breakthrough modifications your innovation has: dense plating, layered mesh, or tensile absorption." | effect:feature-granted | The choice is asked among those the inventor has, and only the chosen one grows | partial: pf2e asks nothing and raises every one the inventor has | A rules patch adds a choice among the three breakthrough modifications the inventor has, and each Resistance grows only for the one chosen (a copy never asked keeps pf2e's behaviour). Cloud, world pf, a clone of ZZ Inv — Armor L15 (15th) with Dense Plating and Layered Mesh: asked between those two (no Tensile Absorption), Layered Mesh chosen — piercing 7 → 15, slashing stayed 7. Control: the same with the patch switched off — no question, both raised to 15 | ✅ |
 | INM-44b | "Increase the resistance you gain from that modification to be equal to your level, instead of half your level." | effect:resistance · scaling:from-level | At 15th: 15 instead of 7 | pf2e: `Resistance` level on `feature:<slug>` | Cloud, world pf: Dense Plating slashing 7 on the 15th-level copy; with Incredible Resistance, 15. | ✅ |
 
 #### INM-45 Multisensory Mask
