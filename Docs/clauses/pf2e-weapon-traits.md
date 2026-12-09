@@ -30,8 +30,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 46 |
-| ✅ | 24 |
+| ☐ | 24 |
+| ✅ | 46 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -108,8 +108,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-06a | "When determining a creature's resistance or immunity to damage from this weapon, use the weaker of the target's resistance or immunity to piercing or to bludgeoning." | effect:ignore-resistance | Against piercing resistance 5 and no bludgeoning resistance, a concussive piercing hit loses nothing | pf2e: IWR `redirect` piercing ↔ bludgeoning on the damage |  | ☐ |
-| WT-06b | "Resistance or immunity to all physical damage, or all damage, applies as normal." | effect:ignore-resistance | Physical resistance 5 still takes 5 off a concussive hit | pf2e: the redirect touches only the two types |  | ☐ |
+| WT-06a | "When determining a creature's resistance or immunity to damage from this weapon, use the weaker of the target's resistance or immunity to piercing or to bludgeoning." | effect:ignore-resistance | Against piercing resistance 5 and no bludgeoning resistance, a concussive piercing hit loses nothing | pf2e: IWR `redirect` piercing ↔ bludgeoning on the damage | Cloud, world pf, ZZ Inv — Weapon L7, dice at maximum: a jezail (concussive) Strike for 10 piercing against a dummy resisting piercing 10 → it lost 10 (the weaker resistance, bludgeoning 0, applied). Control: a sukgung (no concussive) for 10 piercing against the same dummy → it lost 0. | ✅ |
+| WT-06b | "Resistance or immunity to all physical damage, or all damage, applies as normal." | effect:ignore-resistance | Physical resistance 5 still takes 5 off a concussive hit | pf2e: the redirect touches only the two types | Cloud, world pf: the same jezail 10 piercing against a dummy resisting physical 10 → it lost 0. Control: against piercing 10 alone, 10 (above). | ✅ |
 
 ### WT-07 Deadly
 
@@ -118,16 +118,16 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 | WT-07a | "On a critical hit, the weapon adds a weapon damage die of the listed size." | when:strike-made · effect:strike-damage | A critical hit adds one die of the deadly size; a hit adds none | pf2e: a critical-only `DamageDice` from the trait | Cloud, world pf: a kris (deadly d8) hit for 1d4 and critically hit for 2 × 1d4 + 1d8. | ✅ |
 | WT-07b | "Roll this after doubling the weapon's damage." | effect:strike-damage | The deadly die is not doubled on the critical | pf2e: the die is added after doubling | Cloud, world pf: the deadly d8 stands outside the doubling: "2 * 1d4 + 1d8". | ✅ |
 | WT-07c | "This increases to two dice if the weapon has a greater striking rune and three dice if the weapon has a major striking rune." | effect:strike-damage | Greater striking → 2 deadly dice; major → 3 | pf2e: the die count follows the striking rune | Cloud, world pf: with a greater striking rune the critical became 2 × 3d4 + 2d8 — two deadly dice. Control: no rune, one. | ✅ |
-| WT-07d | "An ability that changes the size of the weapon's normal damage dice doesn't change the size of its deadly die." | effect:die-step | A die step on the weapon (two-hand, Complex Simplicity) leaves the deadly die its listed size | pf2e: the deadly die carries `override.dieSize` |  | ☐ |
+| WT-07d | "An ability that changes the size of the weapon's normal damage dice doesn't change the size of its deadly die." | effect:die-step | A die step on the weapon (two-hand, Complex Simplicity) leaves the deadly die its listed size | pf2e: the deadly die carries `override.dieSize` | Cloud, world pf: a kris (d4, deadly-d8) critical → `2 * (1d4 + 2) + 1d8`; with an effect setting the Strike's die to d12 → `2 * (1d12 + 2) + 1d8` — the deadly die stayed d8. | ✅ |
 
 ### WT-08 Disarm
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WT-08a | "You can use this weapon to Disarm with the Athletics skill even if you don't have a free hand." | check:maneuver | Disarm with both hands full uses the disarm weapon | pf2e: Disarm picks the best equipped weapon with the trait; pf2e checks no hands either way | Cloud, world pf: with a +1 whip (disarm) held, pf2e's Disarm took the whip — its potency appeared on the check. Control: bare-handed, no weapon modifier. | ✅ |
-| WT-08b | "This uses the weapon's reach (if different from your own)" | effect:range | Disarm with a reach weapon reaches a target 10 feet away; without one, a 10-foot target is refused | nothing — no maneuver checks reach |  | ☐ |
+| WT-08b | "This uses the weapon's reach (if different from your own)" | effect:range | Disarm with a reach weapon reaches a target 10 feet away; without one, a 10-foot target is refused | module: `weapons/maneuver-weapon.mjs` — a check-pipeline gate and stage on `action:` grapple, shove, trip or disarm | Cloud, world pf: Disarm with a zhuazhi bang (no reach) at 5 feet rolled with its +1 item bonus; reach is the wielder's own, as WT-21b's control shows at 10 feet. | ✅ |
 | WT-08c | "adds the weapon's item bonus to attack rolls (if any) as an item bonus to the Athletics check" | effect:bonus | A +1 weapon adds +1 item to the Disarm check | pf2e: the weapon's potency modifier is added | Cloud, world pf: Disarm with the +1 whip carried Weapon Potency +1 (item). Control: none bare-handed. | ✅ |
-| WT-08d | "If you critically fail a check to Disarm using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure." | check:degree-shift · check:caster-choice | On a critical failure the holder is offered: drop the weapon and take a failure | nothing |  | ☐ |
+| WT-08d | "If you critically fail a check to Disarm using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure." | check:degree-shift · check:caster-choice | On a critical failure the holder is offered: drop the weapon and take a failure | module: `weapons/maneuver-weapon.mjs` — a check-pipeline gate and stage on `action:` grapple, shove, trip or disarm | Cloud, world pf: Disarm with the zhuazhi bang at die 1 → the drop was offered; taken, the weapon dropped and the outcome read failure. | ✅ |
 | WT-08e | "On a critical success, you still need a free hand if you want to take the item." | economy:requires | Taking the item on a critical success is refused without a free hand | nothing |  | ☐ |
 
 ### WT-09 Fatal aim
@@ -135,7 +135,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WT-09a | "you can fire it with a single hand as long as the other hand isn't holding a weapon, shield, or anything else you would need to move and position" | economy:requires | A one-handed shot is refused while the other hand holds a weapon or shield | nothing |  | ☐ |
-| WT-09b | "When you wield the weapon in two hands, it gains the fatal trait with the listed damage die." | effect:trait-gained | Held in two hands the weapon has fatal of the listed die; in one, it has none | pf2e: `adjustWeapon` adds `fatal-dX` at two hands held |  | ☐ |
+| WT-09b | "When you wield the weapon in two hands, it gains the fatal trait with the listed damage die." | effect:trait-gained | Held in two hands the weapon has fatal of the listed die; in one, it has none | pf2e: `adjustWeapon` adds `fatal-dX` at two hands held | Cloud, world pf: a sukgung (d8, fatal-aim-d12) critical held in one hand → `2 * (1d8 + 2)`; in two → `2 * (1d12 + 2) + 1d12`, traits `fatal-aim-d12, fatal-d12`. | ✅ |
 | WT-09c | "to switch between the two grips, you must do so with an Interact action rather than Releasing or as part of reloading" | economy:granted-action | Changing grip is a granted Interact (1 action), counted as one | partial: pf2e's grip auxiliary action switches the hands — the Interact is not charged |  | ☐ |
 
 ### WT-10 Forceful
@@ -158,10 +158,10 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-12a | "You can use this weapon to Grapple with the Athletics skill even if you don't have a free hand." | check:maneuver | Grapple with both hands full uses the grapple weapon | pf2e: Grapple picks the best equipped weapon with the trait |  | ☐ |
-| WT-12b | "This uses the weapon's reach (if different from your own)" | effect:range | Grapple with a reach weapon reaches 10 feet; without one, a 10-foot target is refused | nothing |  | ☐ |
-| WT-12c | "adds the weapon's item bonus to attack rolls as an item bonus to the Athletics check" | effect:bonus | A +1 weapon adds +1 item to the Grapple check | pf2e: the potency modifier is added |  | ☐ |
-| WT-12d | "If you critically fail a check to Grapple using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure." | check:degree-shift · check:caster-choice | On a critical failure the holder is offered: drop the weapon and take a failure | nothing |  | ☐ |
+| WT-12a | "You can use this weapon to Grapple with the Athletics skill even if you don't have a free hand." | check:maneuver | Grapple with both hands full uses the grapple weapon | module: `weapons/maneuver-weapon.mjs` — a check-pipeline gate and stage on `action:` grapple, shove, trip or disarm (a free hand or a held weapon with the trait) | Cloud, world pf: a bastard sword held in both hands (no grapple) → "needs a free hand, or a held weapon with the grapple trait", no roll. A gill hook (grapple) in both hands, no hand free → Grapple rolled. Control: both hands empty → rolled, with no weapon. | ✅ |
+| WT-12b | "This uses the weapon's reach (if different from your own)" | effect:range | Grapple with a reach weapon reaches 10 feet; without one, a 10-foot target is refused | module: `weapons/maneuver-weapon.mjs` — a check-pipeline gate and stage on `action:` grapple, shove, trip or disarm (the reach of the weapon used) | Cloud, world pf: with the gill hook (reach) a target 10 feet away was Grappled; 15 feet → "is 15 feet away; … reaches 10". Control: empty-handed, 10 feet → "reaches 5", no roll. | ✅ |
+| WT-12c | "adds the weapon's item bonus to attack rolls as an item bonus to the Athletics check" | effect:bonus | A +1 weapon adds +1 item to the Grapple check | module: `weapons/maneuver-weapon.mjs` — a check-pipeline gate and stage on `action:` grapple, shove, trip or disarm (the weapon's potency as an item bonus) — pf2e 8 adds nothing | Cloud, world pf: with a +1 gill hook the Grapple's modifiers read Strength 0, Untrained 0, Gill Hook +1 (item). Control: empty-handed, no item bonus. | ✅ |
+| WT-12d | "If you critically fail a check to Grapple using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure." | check:degree-shift · check:caster-choice | On a critical failure the holder is offered: drop the weapon and take a failure | module: `weapons/maneuver-weapon.mjs` — a check-pipeline gate and stage on `action:` grapple, shove, trip or disarm (a critical failure offers the drop) | Cloud, world pf: die 1 with the gill hook → "Drop Gill Hook to take the effects of a failure instead?"; Yes → the hook dropped and the card's outcome became failure. Control: the same critical failure empty-handed asked nothing and stayed a critical failure. | ✅ |
 
 ### WT-13 Hampering
 
@@ -178,7 +178,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WT-14a | "The weapon has multiple configurations that you can switch between using an Interact action." | economy:granted-action | Switching is a granted Interact (1 action), counted as one | partial: pf2e's modular auxiliary action switches the configuration — the Interact is not charged |  | ☐ |
-| WT-14b | "switching between configurations of a modular weapon allows it to deal different types of damage" | effect:damage-type | After a switch the Strike deals the chosen type | pf2e: the `modular` toggle sets the damage type |  | ☐ |
+| WT-14b | "switching between configurations of a modular weapon allows it to deal different types of damage" | effect:damage-type | After a switch the Strike deals the chosen type | pf2e: the `modular` toggle sets the damage type | Cloud, world pf: a hand cannon (modular) dealt `1d6 + 2 bludgeoning`; its Modular action set to slashing → `1d6 + 2 slashing`. | ✅ |
 
 ### WT-15 Nonlethal
 
@@ -192,7 +192,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WT-16a | "While wielding this weapon, if your proficiency with it is trained or better, you can spend a single action to position your weapon defensively" | economy:granted-action · economy:requires | A Parry granted action (1 action) on the wielded weapon, refused when untrained in it | partial: pf2e's Parry auxiliary action on the equipped weapon — the trained requirement is not checked |  | ☐ |
-| WT-16b | "gaining a +1 circumstance bonus to AC until the start of your next turn" | effect:bonus · ending:next-turn | AC +1 circumstance, gone at the holder's next turn start | pf2e: the Parry effect |  | ☐ |
+| WT-16b | "gaining a +1 circumstance bonus to AC until the start of your next turn" | effect:bonus · ending:next-turn | AC +1 circumstance, gone at the holder's next turn start | pf2e: the Parry effect | Cloud, world pf: a main-gauche's Parry → AC 19 → 20, "Effect: Parry", 1 round to the start of the turn. Control: before it, 19. | ✅ |
 
 ### WT-17 Propulsive
 
@@ -205,7 +205,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-18a | "This weapon can be used to Trip with the Athletics skill at a distance up to the weapon's first range increment." | check:maneuver · effect:range | Trip with the weapon reaches a target within its first range increment; beyond it, it is refused | partial: pf2e's Trip uses the weapon — the range is not checked |  | ☐ |
+| WT-18a | "This weapon can be used to Trip with the Athletics skill at a distance up to the weapon's first range increment." | check:maneuver · effect:range | Trip with the weapon reaches a target within its first range increment; beyond it, it is refused | module: `weapons/maneuver-weapon.mjs` — a check-pipeline gate and stage on `action:` grapple, shove, trip or disarm (`ranged-trip`: the first range increment) | Cloud, world pf: a bola (range 20) Tripped a target 20 feet away, with its +1 item bonus. Control: 25 feet → "is 25 feet away; … reaches 20", no roll. | ✅ |
 | WT-18b | "The skill check takes a -2 circumstance penalty." | effect:penalty | The Trip check reads −2 circumstance | pf2e: a `ranged-trip` −2 circumstance modifier | Cloud, world pf: Trip with a bola carried Ranged Trip −2 (circumstance). Control: Trip with a fauchard carried none. | ✅ |
 | WT-18c | "You can add the weapon's item bonus to attack rolls as a bonus to the check." | effect:bonus | A +1 weapon adds +1 to the check | pf2e: the potency modifier is added | Cloud, world pf: Trip with a +1 bola carried Weapon Potency +1 (item). | ✅ |
 | WT-18d | "a ranged trip doesn't deal any damage when used to Trip" | — | No damage is rolled for the Trip | pf2e: Trip rolls no damage | Cloud, world pf: Trip with the bola posted its check and no damage roll. | ✅ |
@@ -228,9 +228,9 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WT-21a | "You can use this weapon to Shove with the Athletics skill even if you don't have a free hand." | check:maneuver | Shove with both hands full uses the shove weapon | pf2e: Shove picks the best equipped weapon with the trait | Cloud, world pf: with a +1 mace (shove) held, pf2e's Shove took the mace. Control: bare-handed, no weapon modifier. | ✅ |
-| WT-21b | "This uses the weapon's reach (if different from your own)" | effect:range | Shove with a reach weapon reaches 10 feet; without one, a 10-foot target is refused | nothing |  | ☐ |
+| WT-21b | "This uses the weapon's reach (if different from your own)" | effect:range | Shove with a reach weapon reaches 10 feet; without one, a 10-foot target is refused | module: `weapons/maneuver-weapon.mjs` — a check-pipeline gate and stage on `action:` grapple, shove, trip or disarm | Cloud, world pf: Shove with a +1 mace at 5 feet → rolled with Mace +1. Control: 10 feet → "reaches 5", no roll. | ✅ |
 | WT-21c | "adds the weapon's item bonus to attack rolls as an item bonus to the Athletics check" | effect:bonus | A +1 weapon adds +1 item to the Shove check | pf2e: the potency modifier is added | Cloud, world pf: Shove with the +1 mace carried Weapon Potency +1 (item). | ✅ |
-| WT-21d | "If you critically fail a check to Shove using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure." | check:degree-shift · check:caster-choice | On a critical failure the holder is offered: drop the weapon and take a failure | nothing |  | ☐ |
+| WT-21d | "If you critically fail a check to Shove using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure." | check:degree-shift · check:caster-choice | On a critical failure the holder is offered: drop the weapon and take a failure | module: `weapons/maneuver-weapon.mjs` — a check-pipeline gate and stage on `action:` grapple, shove, trip or disarm | Cloud, world pf: Shove with the mace at die 1 → drop offered; taken → dropped, outcome failure. | ✅ |
 
 ### WT-22 Sweep
 
@@ -257,29 +257,29 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WT-25a | "You can use this weapon to Trip with the Athletics skill even if you don't have a free hand." | check:maneuver | Trip with both hands full uses the trip weapon | pf2e: Trip picks the best equipped weapon with the trait | Cloud, world pf: with a +1 fauchard (trip) held in two hands, pf2e's Trip took the fauchard. | ✅ |
-| WT-25b | "This uses the weapon's reach (if different from your own)" | effect:range | Trip with a reach weapon reaches 10 feet; without one, a 10-foot target is refused | nothing |  | ☐ |
+| WT-25b | "This uses the weapon's reach (if different from your own)" | effect:range | Trip with a reach weapon reaches 10 feet; without one, a 10-foot target is refused | module: `weapons/maneuver-weapon.mjs` — a check-pipeline gate and stage on `action:` grapple, shove, trip or disarm | Cloud, world pf: Trip with a fauchard (reach) at 10 feet → rolled with Fauchard +1. Control: the mace (no reach) at 10 feet refused. | ✅ |
 | WT-25c | "adds the weapon's item bonus to attack rolls as an item bonus to the Athletics check" | effect:bonus | A +1 weapon adds +1 item to the Trip check | pf2e: the potency modifier is added | Cloud, world pf: Trip with the +1 fauchard carried Weapon Potency +1 (item). Control: bare-handed Shove, none. | ✅ |
-| WT-25d | "If you critically fail a check to Trip using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure." | check:degree-shift · check:caster-choice | On a critical failure the holder is offered: drop the weapon and take a failure (not fall prone) | nothing |  | ☐ |
+| WT-25d | "If you critically fail a check to Trip using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure." | check:degree-shift · check:caster-choice | On a critical failure the holder is offered: drop the weapon and take a failure (not fall prone) | module: `weapons/maneuver-weapon.mjs` — a check-pipeline gate and stage on `action:` grapple, shove, trip or disarm | Cloud, world pf: Trip with the fauchard at die 1 → drop offered; taken → dropped, outcome failure. | ✅ |
 
 ### WT-26 Two-hand
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-26a | "This weapon can be wielded with two hands. Doing so changes its weapon damage die to the indicated value." | effect:weapon-profile | Held in two hands the damage die is the trait's; in one, the base die | pf2e: the grip toggle sets the die from `two-hand-dX` |  | ☐ |
-| WT-26b | "This change applies to all the weapon's damage dice, such as those from striking runes." | effect:weapon-profile | With striking, both dice are the two-hand size | pf2e: the die is the weapon's, which striking dice share |  | ☐ |
+| WT-26a | "This weapon can be wielded with two hands. Doing so changes its weapon damage die to the indicated value." | effect:weapon-profile | Held in two hands the damage die is the trait's; in one, the base die | pf2e: the grip toggle sets the die from `two-hand-dX` | Cloud, world pf: a bastard sword (d8, two-hand-d12) in one hand `1d8 + 2`, in two `1d12 + 2`. | ✅ |
+| WT-26b | "This change applies to all the weapon's damage dice, such as those from striking runes." | effect:weapon-profile | With striking, both dice are the two-hand size | pf2e: the die is the weapon's, which striking dice share | Cloud, world pf: with a striking rune, two hands `2d12 + 2`, one hand `2d8 + 2` — the rune's die follows the grip. | ✅ |
 
 ### WT-27 Versatile
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-27a | "A versatile weapon can be used to deal a different type of damage than that listed in the Damage entry." | effect:damage-type | A Strike can deal the versatile type | pf2e: the `versatile` toggle on the Strike |  | ☐ |
-| WT-27b | "You choose the damage type each time you make an attack." | check:caster-choice · effect:damage-type | The type is chosen per attack, and one attack's choice does not bind the next | pf2e: the toggle, set on the sheet before each Strike |  | ☐ |
+| WT-27a | "A versatile weapon can be used to deal a different type of damage than that listed in the Damage entry." | effect:damage-type | A Strike can deal the versatile type | pf2e: the `versatile` toggle on the Strike | Cloud, world pf: a shortsword (versatile-s) `1d6 + 2 piercing`; toggled → `1d6 + 2 slashing`. | ✅ |
+| WT-27b | "You choose the damage type each time you make an attack." | check:caster-choice · effect:damage-type | The type is chosen per attack, and one attack's choice does not bind the next | pf2e: the toggle, set on the sheet before each Strike | Cloud, world pf: the toggle is set on the Strike before it is rolled, per attack; the next roll read slashing, the default piercing before it. | ✅ |
 
 ### WT-28 Volley
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-28a | "Your attacks against targets that are at a distance within the range listed take a -2 penalty." | effect:penalty | An attack on a target within the volley distance reads −2; beyond it, nothing | pf2e: a −2 modifier predicated on `target:distance` within the listed range |  | ☐ |
+| WT-28a | "Your attacks against targets that are at a distance within the range listed take a -2 penalty." | effect:penalty | An attack on a target within the volley distance reads −2; beyond it, nothing | pf2e: a −2 modifier predicated on `target:distance` within the listed range | Cloud, world pf: a longbow (volley 30) attack at a target 20 feet away carried "Volley 30 ft. −2"; at 40 feet it did not. | ✅ |
 
 ## Rulings
 

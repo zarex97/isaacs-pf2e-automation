@@ -1835,6 +1835,12 @@
         },
         "TakenAgain": {
             "Refused": "{name} can be taken a second time only at {level}th level or higher."
+        },
+        "ManeuverWeapon": {
+            "NoHand": "{actor} needs a free hand, or a held weapon with the {trait} trait.",
+            "OutOfReach": "{target} is {feet} feet away; {actor} reaches {reach}.",
+            "Drop": "Drop {weapon} to take the effects of a failure instead of a critical failure?",
+            "Dropped": "{actor} drops {weapon}: the critical failure is a failure instead."
         }
     }
 }

@@ -1567,6 +1567,11 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("Levitate: 5 feet up, then 10 up or down a Sustain, never below the ground", [elevationAfter(0, { set: 5 }), elevationAfter(5, { by: 10 }), elevationAfter(5, { by: -10 })], [5, 15, 0]);
     check("a safe fall of up to 120 feet stops at the ground", [fallTo(60, 120), fallTo(200, 120), fallTo(0, 120)], [0, 80, 0]);
     // Explosive Leap: 30 feet in any direction, measured as pf2e measures a flight (every second diagonal 10 feet).
+    const { weaponReach, pickWeapon } = await import("../scripts/weapons/maneuver-weapon.mjs");
+    check("a maneuver weapon reaches as its trait says, else as its wielder", [weaponReach(["reach"], 5), weaponReach(["reach-15"], 5), weaponReach(["trip"], 5)], [10, 15, 5]);
+    check("a maneuver uses the held weapon with the trait and the best potency",
+        [pickWeapon([{ traits: ["grapple"], potency: 1, id: "a" }, { traits: ["grapple"], potency: 2, id: "b" }, { traits: ["trip"], potency: 3, id: "c" }], "grapple")?.id, pickWeapon([{ traits: ["ranged-trip"], potency: 0, id: "d" }], "trip")?.id, pickWeapon([{ traits: ["shove"], potency: 0 }], "grapple")],
+        ["b", "d", null]);
     const { mayTakeAgain } = await import("../scripts/vanilla/taken-again.mjs");
     check("Ubiquitous Gadgets: the first copy at any level, a second only from 14th",
         [mayTakeAgain({ copies: 0, level: 8, at: 14 }), mayTakeAgain({ copies: 1, level: 13, at: 14 }), mayTakeAgain({ copies: 1, level: 14, at: 14 })], [true, false, true]);
