@@ -31,8 +31,8 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 22 |
-| ✅ | 143 |
+| ☐ | 14 |
+| ✅ | 151 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -253,14 +253,14 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INV-18a | "Choose a breakthrough modification of your innovation's type to apply to your innovation." | effect:feature-granted | At 7th, a choice of the innovation's type's breakthrough modifications — armor, weapon, construct or light mortar | partial: pf2e ChoiceSet + GrantItem lists armor and weapon modifications only; a construct (or mortar) inventor is offered nothing — the construct modifications are description text |  | ☐ |
-| INV-18b | "You can choose an initial modification of your innovation's type instead if you prefer." | effect:feature-granted | Initial modifications of the same type, not already taken, are offered too | partial: pf2e lists the armor and weapon initials, gated on not already having them |  | ☐ |
+| INV-18a | "Choose a breakthrough modification of your innovation's type to apply to your innovation." | effect:feature-granted | At 7th, a choice of the innovation's type's breakthrough modifications — armor, weapon, construct or light mortar | partial: pf2e ChoiceSet + GrantItem lists armor and weapon modifications only; a construct (or mortar) inventor is offered nothing — the construct modifications are description text | At 7th, the breakthrough choice of the innovation's type: armor and weapon from pf2e's own ChoiceSet (a rules patch keeps it right, INV-19b); the construct's breakthrough slot (Dependents, `offeredFor`) — ZZ Inv — Construct L7 took Durable Construction there; the light mortar's (INV-23c) | ✅ |
+| INV-18b | "You can choose an initial modification of your innovation's type instead if you prefer." | effect:feature-granted | Initial modifications of the same type, not already taken, are offered too | partial: pf2e lists the armor and weapon initials, gated on not already having them | Initial modifications not yet taken are offered too: in pf2e's armor and weapon lists, gated on not having them; in the construct's breakthrough slot (`offeredFor` takes every lower tier); in the light mortar's (INV-23d). Control: a taken one (Spring-Loaded) was not offered again | ✅ |
 
 ### INV-19 Revolutionary Innovation
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INV-19a | "Choose a revolutionary modification to apply to your innovation." | effect:feature-granted | At 15th, a choice of the innovation's type's revolutionary modifications | partial: pf2e ChoiceSet + GrantItem for armor and weapon; nothing for a construct or mortar |  | ☐ |
+| INV-19a | "Choose a revolutionary modification to apply to your innovation." | effect:feature-granted | At 15th, a choice of the innovation's type's revolutionary modifications | partial: pf2e ChoiceSet + GrantItem for armor and weapon; nothing for a construct or mortar | At 15th, the revolutionary choice of the innovation's type: armor and weapon from pf2e's corrected ChoiceSet (INV-19b); the construct's revolutionary slot; the light mortar's (INV-23f) | ✅ |
 | INV-19b | "You can also choose an initial or breakthrough modification of the same type instead, if you prefer." | effect:feature-granted | Initial and breakthrough modifications of the type, not already taken, are offered — Hyper Boosters and Tangle Line among them when their requirements are met | partial: pf2e bug: the Hyper Boosters choice carries Speed Boosters' UUID, so Hyper Boosters is never offered; pf2e bug: Tangle Line's predicate requires `feature:tangle-line` instead of its absence, so it is offered only to an inventor who has it — a rules patch for both | A rules patch replaces pf2e's revolutionary ChoiceSet with a corrected copy: Hyper Boosters' entry carries its own UUID (it needs Speed Boosters), and Tangle Line is offered to a thrown-weapon inventor who does not have it. Cloud, world pf: Revolutionary Innovation added to a clone of ZZ Inv — Armor L15 holding Speed Boosters offered Hyper Boosters; added to a fresh inventor with a Javelin innovation offered Tangle Line (12 choices). Control: the same item with the patch switched off (`rulesPatch: false`) offered Speed Boosters again instead of Hyper Boosters, and no Tangle Line (11). Initial and breakthrough modifications not yet taken are in pf2e's own list; the construct's revolutionary slot offers every lower tier (`offeredFor`) | ✅ |
 
 ### INV-20 Armor Innovation
@@ -306,13 +306,13 @@ Dedication's 2nd-level slot (INA-08b) and Overdrive, Offensive Boost and Explode
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INV-23a | "Instead of choosing an innovation from the options listed in the inventor class, you have the light mortar innovation" | effect:item-granted | Choosing it creates the light mortar **Dependent** in place of another innovation | module: a light-mortar inventor gets the mortar Dependent (INA-15) | Cloud, world pf: an inventor built with Light Mortar Innovation got the Light Mortar hazard actor and its six actions, no weapon, armor or construct. | ✅ |
-| INV-23b | "Choose one initial light mortar modification to apply to your innovation" | effect:feature-granted | One initial mortar modification chosen at 1st | nothing |  | ☐ |
-| INV-23c | "When choosing a breakthrough innovation, choose from the following breakthrough light mortar modifications." | effect:feature-granted | At 7th, the breakthrough choice offers the mortar's | nothing — pf2e's ChoiceSet offers armor and weapon only |  | ☐ |
-| INV-23d | "As usual, you can choose an initial light mortar modification instead if you prefer." | effect:feature-granted | Initial mortar modifications offered too | nothing |  | ☐ |
+| INV-23b | "Choose one initial light mortar modification to apply to your innovation" | effect:feature-granted | One initial mortar modification chosen at 1st | nothing | `dependents/mortar-modifications.mjs`: the light mortar's modifications are slots on the mortar Dependent, asked as they open. Cloud, world pf, ZZ Inv — Mortar L7 with its slots cleared: the initial slot offered Contained Shrapnel, Enhanced Shrapnel and Spring-Loaded; Spring-Loaded was kept and Deploy became a free action. Control: before the slot was answered, Deploy was 1 action | ✅ |
+| INV-23c | "When choosing a breakthrough innovation, choose from the following breakthrough light mortar modifications." | effect:feature-granted | At 7th, the breakthrough choice offers the mortar's | nothing — pf2e's ChoiceSet offers armor and weapon only | The breakthrough slot (Breakthrough Innovation, granted at 7th) offered Blanching Chamber, Earthbreaker and Narrow Blast, and kept Narrow Blast. Control: without Revolutionary Innovation no revolutionary slot was asked | ✅ |
+| INV-23d | "As usual, you can choose an initial light mortar modification instead if you prefer." | effect:feature-granted | Initial mortar modifications offered too | nothing | The breakthrough slot also offered Contained Shrapnel and Enhanced Shrapnel, the initial modifications not taken — not Spring-Loaded, already the initial | ✅ |
 | INV-23e | "You gain this class feature at 7th level instead of 9th." | effect:class-profile · scaling:from-level | Inventive Expertise at 7th | pf2e: the Light Mortar Innovation raises the inventor class DC to expert at 7th | Cloud, world pf: the 7th-level mortar inventor had an expert inventor class DC (22). Control: the 7th-level weapon inventor, trained. | ✅ |
-| INV-23f | "When choosing a revolutionary innovation, choose from the following revolutionary light mortar modifications." | effect:feature-granted | At 15th, the revolutionary choice offers the mortar's | nothing |  | ☐ |
+| INV-23f | "When choosing a revolutionary innovation, choose from the following revolutionary light mortar modifications." | effect:feature-granted | At 15th, the revolutionary choice offers the mortar's | nothing | Revolutionary Innovation added to the inventor (Dependents now re-sync on it) opened the revolutionary slot: Enhanced Damage, Impossible Alloy and Precise Blast, and kept Precise Blast. Control: before it was added, no revolutionary slot | ✅ |
 | INV-23g | "You gain this class feature at 15th level instead of 17th." | effect:class-profile · scaling:from-level | Inventive Mastery at 15th | pf2e: the same ActiveEffectLike (≥ 15 → master) | Cloud, world pf: a copy of ZZ Inv — Mortar L7 created at 15th → inventor class DC master (3); at 14th → expert (2). pf2e's rule on Light Mortar Innovation. | ✅ |
-| INV-23h | "As usual, you can choose an initial or breakthrough light mortar modification instead if you prefer." | effect:feature-granted | Initial and breakthrough mortar modifications offered too | nothing |  | ☐ |
+| INV-23h | "As usual, you can choose an initial or breakthrough light mortar modification instead if you prefer." | effect:feature-granted | Initial and breakthrough mortar modifications offered too | nothing | The revolutionary slot also offered Contained Shrapnel, Enhanced Shrapnel, Blanching Chamber and Earthbreaker — every lower modification not yet taken (7 in all), without Spring-Loaded and Narrow Blast | ✅ |
 
 ### INV-24 The unstable trait
 

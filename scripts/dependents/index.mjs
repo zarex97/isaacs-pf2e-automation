@@ -318,7 +318,8 @@ export const Dependents = {
             if (foundry.utils.hasProperty(changes, "system.details.level") || foundry.utils.hasProperty(changes, "name")) Dependents.schedule(actor);
         });
         const onItem = (item) => {
-            const slugs = ["construct-innovation", "prototype-companion", "light-mortar-innovation", "offensive-boost", "persistent-boost", ...Object.values(TIER_FEATS)];
+            // The class features that open a modification slot, the construct's and the light mortar's.
+            const slugs = ["construct-innovation", "prototype-companion", "light-mortar-innovation", "offensive-boost", "persistent-boost", "breakthrough-innovation", "revolutionary-innovation", ...Object.values(TIER_FEATS)];
             // An action the construct may take instead, or a passive it carries, comes and goes with the owner's item.
             const shared = configOf(item, "minionUse") === true || configOf(item, "minionCarries") === true;
             if (item.parent?.isOfType?.("character") && (slugs.includes(item.slug) || shared)) Dependents.schedule(item.parent);

@@ -1035,7 +1035,12 @@
                 "excluded-squares": {
                     "meaning": "Squares chosen inside the area that catch nobody.",
                     "precedent": "INM-74a",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/dependents/mortar-modifications.mjs"
+                    ],
+                    "authored": [
+                        "the light mortar's Precise Blast (code)"
+                    ],
                     "phrases": [
                         "to exclude",
                         "exclude"

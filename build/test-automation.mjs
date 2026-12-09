@@ -1620,6 +1620,15 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
         [false, true, false, 1, 17]);
     const { mayGainCompanion } = await import("../scripts/vanilla/companion-kind.mjs");
     check("a construct companion, or an animal companion, never both", [mayGainCompanion("animal", ["construct"]), mayGainCompanion("construct", ["animal"]), mayGainCompanion("construct", ["construct"]), mayGainCompanion("construct", []), mayGainCompanion("animal", ["animal"])], [false, false, false, true, true]);
+    const { mortarOffered, inCone, coneFacing } = await import("../scripts/dependents/mortar-modifications.mjs");
+    const facing = coneFacing({ x: 0, y: 0 }, { x: 100, y: 0 });
+    check("the light mortar's slots and Narrow Blast's cone",
+        [mortarOffered("initial").length, mortarOffered("breakthrough", ["spring-loaded"]).length, mortarOffered("revolutionary", ["spring-loaded", "earthbreaker"]).includes("contained-shrapnel"),
+            inCone({ x: 150, y: 0 }, { x: 100, y: 0 }, facing, 80), inCone({ x: 150, y: 45 }, { x: 100, y: 0 }, facing, 80), inCone({ x: 150, y: 60 }, { x: 100, y: 0 }, facing, 80), inCone({ x: 50, y: 0 }, { x: 100, y: 0 }, facing, 80),
+            Math.round(coneFacing({ x: 0, y: 0 }, { x: 100, y: 0 }, 1) * 180 / Math.PI)],
+        [3, 5, true, true, true, false, false, 45]);
+    const { isNonlethal } = await import("../scripts/conditions/nonlethal.mjs");
+    check("nonlethal damage, unless made lethal", [isNonlethal(["item:trait:nonlethal"]), isNonlethal(new Set(["nonlethal"])), isNonlethal(["item:trait:nonlethal", "lethal"]), isNonlethal([])], [true, true, false, false]);
     const { constructMayRoll } = await import("../scripts/dependents/construct-limits.mjs");
     check("a construct may not Coerce, unless it has Miracle Gears", [constructMayRoll(["action:coerce"]), constructMayRoll(["action:demoralize"]), constructMayRoll(["action:coerce"], ["miracle-gears"])], [false, true, true]);
     const { refusesHealing } = await import("../scripts/vanilla/healing-immunity.mjs");
@@ -1960,7 +1969,7 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
         // Any quoted key, wherever it is chosen — a ternary picks between two, a map names three.
         for (const m of text.matchAll(groupKey)) used.add(`ISAACS_AUTOMATION.${m[1]}`);
         // A key spelled from a value: every key under that prefix is one the value can name.
-        for (const [spelled, prefix] of [["Frequency.Per.${per}", "Frequency.Per."], ["Outcome.${outcome}", "Outcome."], ["Indicator.Key.${key}", "Indicator.Key."], ["Dependents.Mod.${slug}", "Dependents.Mod."], ["Dependents.Slot.${slot}", "Dependents.Slot."], ["ConditionCounteract.Degree.${degree}", "ConditionCounteract.Degree."], ["Mortar.Action.${kind}", "Mortar.Action."], ["Mortar.Text.${kind}", "Mortar.Text."]]) {
+        for (const [spelled, prefix] of [["Frequency.Per.${per}", "Frequency.Per."], ["Outcome.${outcome}", "Outcome."], ["Indicator.Key.${key}", "Indicator.Key."], ["Dependents.Mod.${slug}", "Dependents.Mod."], ["Dependents.Slot.${slot}", "Dependents.Slot."], ["ConditionCounteract.Degree.${degree}", "ConditionCounteract.Degree."], ["Mortar.Action.${kind}", "Mortar.Action."], ["Mortar.Text.${kind}", "Mortar.Text."], ["MortarMod.${slug}.Name", "MortarMod."], ["MortarMod.Slot.${slot}", "MortarMod.Slot."]]) {
             if (text.includes(spelled)) for (const k of defined) if (k.startsWith(`ISAACS_AUTOMATION.${prefix}`)) used.add(k);
         }
     }

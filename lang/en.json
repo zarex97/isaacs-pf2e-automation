@@ -2060,6 +2060,69 @@
         },
         "CompanionKind": {
             "Refused": "{name} would give a second companion beside a construct companion: you can have a construct companion or an animal companion, but not both."
+        },
+        "Nonlethal": {
+            "KnockedOut": "{actor} is knocked out by nonlethal damage: unconscious, not dying."
+        },
+        "MortarMod": {
+            "contained-shrapnel": {
+                "Name": "Contained Shrapnel",
+                "Text": "nonlethal at your choice, each Launch"
+            },
+            "enhanced-shrapnel": {
+                "Name": "Enhanced Shrapnel",
+                "Text": "versatile P and S: each Launch can deal piercing or slashing"
+            },
+            "spring-loaded": {
+                "Name": "Spring-Loaded",
+                "Text": "deploy the light mortar as a free action"
+            },
+            "blanching-chamber": {
+                "Name": "Blanching Chamber",
+                "Text": "your ammunition counts as cold iron and silver"
+            },
+            "earthbreaker": {
+                "Name": "Earthbreaker",
+                "Text": "a Launch can deal half damage and leave difficult terrain in the blast"
+            },
+            "narrow-blast": {
+                "Name": "Narrow Blast",
+                "Text": "a Launch can make a 20-foot cone from the point of impact instead of the burst"
+            },
+            "enhanced-damage": {
+                "Name": "Enhanced Damage",
+                "Text": "the Launch's damage dice are d8s"
+            },
+            "impossible-alloy": {
+                "Name": "Impossible Alloy",
+                "Text": "the Launch counts as each of the seven skymetals"
+            },
+            "precise-blast": {
+                "Name": "Precise Blast",
+                "Text": "exclude up to your Intelligence modifier in squares from the blast"
+            },
+            "Slot": {
+                "initial": "initial",
+                "breakthrough": "breakthrough",
+                "revolutionary": "revolutionary"
+            },
+            "Ask": "Light mortar: {slot} modification",
+            "AskText": "Choose a {slot} modification for your light mortar (or one of a lower tier you don't have).",
+            "Choose": "Apply",
+            "LaunchTitle": "Launch",
+            "Lethal": "Lethal",
+            "Nonlethal": "Nonlethal",
+            "Bludgeoning": "Bludgeoning",
+            "Piercing": "Piercing",
+            "Slashing": "Slashing",
+            "Normal": "Full blast",
+            "Downward": "Brunt downward: half damage, difficult terrain",
+            "Burst": "10-foot burst",
+            "ConeAway": "20-foot cone, straight away from you",
+            "ConeLeft": "20-foot cone, 45° to the left",
+            "ConeRight": "20-foot cone, 45° to the right",
+            "PreciseAsk": "Exclude up to {limit} squares from the blast: whoever stands in them is not caught.",
+            "Exclude": "Exclude"
         }
     }
 }

@@ -2,6 +2,7 @@ import { LIB_ID } from "../id.mjs";
 import { t } from "../i18n.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
 import { configOf } from "../lib/config-of.mjs";
+import { coneFacing, excludeSquares, inCone, launchShape, leaveRubble, syncMortarSlots } from "./mortar-modifications.mjs";
 
 /**
  * The light mortar (1.8.0): a Dependent the module keeps for a light-mortar inventor (*Munitions Master*), as it keeps the
@@ -359,27 +360,44 @@ async function launch(item, opts = {}) {
     const { AttackLedger } = await import("../economy/attack-ledger.mjs");
     const dc = launchDC(stats.ac, distance, stats.rangeIncrement, AttackLedger.attacksThisTurn(owner));
     const { flat, boost } = launchExtras(owner);
+    // The modifications' choices and what they always do (`mortar-modifications.mjs`); closing the question calls it off.
+    const shape = await launchShape(mortar);
+    if (!shape) return;
     const DamageRoll = CONFIG.Dice.rolls.find((cls) => cls.name === "DamageRoll");
     const dice = stats.dice + (Number(opts.extraDice) || 0);
-    const formula = `(${dice}d6${flat.length ? ` + ${flat.join(" + ")}` : ""})[bludgeoning]${boost ? `, 1d6[${boost}]` : ""}`;
+    const flavor = [shape.damageType, ...shape.materials].join(",");
+    const formula = `(${dice}d${shape.die}${flat.length ? ` + ${flat.join(" + ")}` : ""})[${flavor}]${boost ? `, 1d6[${boost}]` : ""}`;
     const roll = await new DamageRoll(formula).evaluate();
     await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor: owner }), flavor: t("Mortar.LaunchFlavor", { dc, distance }) });
     const radius = (stats.burst / (canvas.scene.grid.distance || 5)) * canvas.grid.size;
     const inSquare = (token) => state.square && token.document._source.x <= state.square.x && state.square.x < token.document._source.x + canvas.grid.size * token.document.width
         && token.document._source.y <= state.square.y && state.square.y < token.document._source.y + canvas.grid.size * token.document.height;
-    const caught = canvas.tokens.placeables.filter((token) => token.actor && token.actor !== mortar && (opts.area === "square"
+    // *Narrow Blast*: a 20-foot cone from the point of impact, straight away from the inventor or 45° to either side.
+    const self = tokenOf(owner);
+    const coneLength = (20 / (canvas.scene.grid.distance || 5)) * canvas.grid.size;
+    const coneAngle = shape.cone !== null && self ? coneFacing(self.center, state.aim, shape.cone) : null;
+    const reach = (token) => (canvas.grid.size * (token.document.width - 1)) / 2;
+    let caught = canvas.tokens.placeables.filter((token) => token.actor && token.actor !== mortar && (opts.area === "square"
         ? inSquare(token)
-        : Math.hypot(token.center.x - state.aim.x, token.center.y - state.aim.y) <= radius + (canvas.grid.size * (token.document.width - 1)) / 2));
+        : coneAngle !== null
+            ? inCone(token.center, state.aim, coneAngle, coneLength + reach(token))
+            : Math.hypot(token.center.x - state.aim.x, token.center.y - state.aim.y) <= radius + reach(token)));
+    // *Precise Blast*: up to Intelligence-modifier squares left out of the blast.
+    if (shape.precise) caught = await excludeSquares(caught, owner.system.abilities?.int?.mod ?? 0);
+    const rollOptions = new Set(["item:trait:attack", ...(shape.nonlethal ? ["nonlethal"] : [])]);
     for (const token of caught) {
         const object = token.actor.isOfType?.("hazard", "vehicle", "loot") ?? false;
-        const scale = object ? Number(opts.objectDamage) || 1 : Number(opts.creatureDamage) || 1;
+        // *Earthbreaker*: "dealing half damage".
+        const scale = (object ? Number(opts.objectDamage) || 1 : Number(opts.creatureDamage) || 1) * (shape.downward ? 0.5 : 1);
         const statistic = object ? null : token.actor.getStatistic?.("reflex");
         const save = statistic ? await statistic.roll({ dc: { value: dc }, skipDialog: true, item, extraRollOptions: ["damaging-effect"] }) : null;
         const multiplier = [2, 1, 0.5, 0][save?.degreeOfSuccess ?? 1];
         if (!multiplier) continue;
-        const damage = await new DamageRoll(`(${Math.floor(roll.total * scale) * multiplier})[bludgeoning]`).evaluate();
-        await token.actor.applyDamage({ damage, token: token.document, item, rollOptions: new Set(["item:trait:attack"]) });
+        const damage = await new DamageRoll(`(${Math.floor(Math.floor(roll.total * scale) * multiplier)})[${flavor}]`).evaluate();
+        await token.actor.applyDamage({ damage, token: token.document, item, rollOptions });
     }
+    // *Earthbreaker*: "but creating difficult terrain in the blast area".
+    if (shape.downward) await leaveRubble(state.aim, radius, t("MortarMod.earthbreaker.Name"));
     await mortar.setFlag(LIB_ID, STATE, { ...stateOf(mortar), loaded: false, launched: roundKey() });
     // A Launch is an attack for the multiple attack penalty: the next one this turn counts it.
     AttackLedger.record(owner, { item: item.id });
@@ -423,6 +441,9 @@ export const Mortar = {
         await ensureMortar(owner);
         await grant(owner);
         await ensureCarryShot();
+        const mortar = mortarOf(owner);
+        const deploy = owner.itemTypes.action.find((item) => item.getFlag(LIB_ID, MORTAR_ACTION) === "deploy");
+        if (mortar) await syncMortarSlots(owner, mortar, deploy);
     },
 
     register() {

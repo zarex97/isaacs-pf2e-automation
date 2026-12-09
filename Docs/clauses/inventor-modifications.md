@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 75 |
-| ✅ | 93 |
+| ☐ | 62 |
+| ✅ | 106 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -638,21 +638,21 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-66a | "Your innovation gains the nonlethal trait." | effect:trait-gained · reach:object | The light mortar Dependent's Launch can be nonlethal | nothing — text only; pf2e has no light mortar |  | ☐ |
-| INM-66b | "You can choose whether to apply the nonlethal trait on each Launch." | check:caster-choice | Each Launch asks lethal or nonlethal at use | nothing |  | ☐ |
+| INM-66a | "Your innovation gains the nonlethal trait." | effect:trait-gained · reach:object | The light mortar Dependent's Launch can be nonlethal | nothing — text only; pf2e has no light mortar | Contained Shrapnel in the mortar's slot: each Launch asks lethal or nonlethal; nonlethal damage carries `nonlethal` (`conditions/nonlethal.mjs`). Cloud, world pf, fixed dice: ZZ Inv — Weapon L7 at 1 Hit Point, caught nonlethally — 0 Hit Points, unconscious, dying 0. Control: the same Launch lethal — dying 1 | ✅ |
+| INM-66b | "You can choose whether to apply the nonlethal trait on each Launch." | check:caster-choice | Each Launch asks lethal or nonlethal at use | nothing | The choice is asked at every Launch (the Launch's own question). A construct, immune to nonlethal attacks, took nothing from the nonlethal Launch (73 → 73) and 4 from the lethal one (73 → 69) | ✅ |
 
 #### INM-67 Enhanced Shrapnel
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-67a | "Your innovation gains the versatile P and versatile S traits." | effect:trait-gained · reach:object | The light mortar carries versatile P and versatile S | nothing — text only |  | ☐ |
-| INM-67b | "You can choose whether to apply one of these traits on each Launch with your innovation." | check:caster-choice · effect:damage-type | Each Launch asks bludgeoning, piercing or slashing, and the damage takes that type | nothing |  | ☐ |
+| INM-67a | "Your innovation gains the versatile P and versatile S traits." | effect:trait-gained · reach:object | The light mortar carries versatile P and versatile S | nothing — text only | Enhanced Shrapnel in the slot: the Launch can deal piercing or slashing as well as bludgeoning. Cloud, world pf: a fixture given resistance 5 to piercing took 13 from a piercing Launch. Control: 18 from bludgeoning and from slashing | ✅ |
+| INM-67b | "You can choose whether to apply one of these traits on each Launch with your innovation." | check:caster-choice · effect:damage-type | Each Launch asks bludgeoning, piercing or slashing, and the damage takes that type | nothing | Each Launch asks bludgeoning, piercing or slashing, and the damage roll takes that type (`3d6 piercing`, `3d6 slashing`). Control: with no Enhanced Shrapnel, no question and `3d6 bludgeoning` | ✅ |
 
 #### INM-68 Spring-Loaded
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-68a | "You can deploy your light mortar as a free action." | economy:action-cost · reach:object | Deploying the mortar costs no action instead of an Interact | nothing — text only |  | ☐ |
+| INM-68a | "You can deploy your light mortar as a free action." | economy:action-cost · reach:object | Deploying the mortar costs no action instead of an Interact | nothing — text only | Spring-Loaded in the initial slot made the owner's Deploy a free action (`actionType: free`). Control: without it, 1 action | ✅ |
 
 ### Light mortar modifications — breakthrough
 
@@ -660,21 +660,21 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-69a | "Your ammunition counts as cold iron and silver." | effect:strike-property · reach:object | A Launch's damage triggers cold-iron and silver weaknesses | nothing — text only |  | ☐ |
+| INM-69a | "Your ammunition counts as cold iron and silver." | effect:strike-property · reach:object | A Launch's damage triggers cold-iron and silver weaknesses | nothing — text only | Blanching Chamber: the Launch's damage carries cold iron and silver. Cloud, world pf: a fixture with weakness 5 to silver took 23 (18 + 5). Control: 18 from the same Launch without it | ✅ |
 
 #### INM-70 Earthbreaker
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-70a | "Each time you Launch, you can choose to alter the ammunition to direct the brunt of the explosion downward, dealing half damage" | check:caster-choice · effect:damage | Each Launch offers the choice; chosen, every creature caught takes half damage | nothing — text only |  | ☐ |
-| INM-70b | "but creating difficult terrain in the blast area." | effect:terrain · area:lingering · ending:permanent | The blast area stays behind as difficult terrain | nothing | **Ruling:** the text gives no duration, so the terrain is a lingering area with no expiry of its own, removed by the GM | ☐ |
+| INM-70a | "Each time you Launch, you can choose to alter the ammunition to direct the brunt of the explosion downward, dealing half damage" | check:caster-choice · effect:damage | Each Launch offers the choice; chosen, every creature caught takes half damage | nothing — text only | Earthbreaker: each Launch asks full blast or brunt downward; downward, every creature caught took half (Weapon L7 4, construct 2, fixtures 8). Control: full blast, 9, 4 and 18 | ✅ |
+| INM-70b | "but creating difficult terrain in the blast area." | effect:terrain · area:lingering · ending:permanent | The blast area stays behind as difficult terrain | nothing | Downward, a Region of difficult terrain (movement cost ×2 for walking, flying, swimming, burrowing and crawling) was left in the blast — an ellipse of 10 feet at the Aim point. Control: the full blast left none. **Ruling** as noted: it stays until removed | ✅ |
 
 #### INM-71 Narrow Blast
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-71a | "Each time you Launch you can choose to have the explosion form a 20-foot type:cone instead of a 10-foot type:burst." | area:shape-choice · reach:area/cone · reach:area/burst | Each Launch offers a 10-foot burst or a 20-foot cone | nothing — text only |  | ☐ |
-| INM-71b | "This cone must originate at the point of impact and can be directed either directly away from you or 45 degrees to either side of that." | reach:area/cone | The cone's apex is the impact point, and only three facings are accepted: straight away from the inventor, or 45° to either side | nothing |  | ☐ |
+| INM-71a | "Each time you Launch you can choose to have the explosion form a 20-foot type:cone instead of a 10-foot type:burst." | area:shape-choice · reach:area/cone · reach:area/burst | Each Launch offers a 10-foot burst or a 20-foot cone | nothing — text only | Narrow Blast: each Launch asks the 10-foot burst or a 20-foot cone. Cloud, world pf: the burst caught the four fixtures around the Aim; the cone straight away from the inventor caught none of them | ✅ |
+| INM-71b | "This cone must originate at the point of impact and can be directed either directly away from you or 45 degrees to either side of that." | reach:area/cone | The cone's apex is the impact point, and only three facings are accepted: straight away from the inventor, or 45° to either side | nothing | The cone's apex is the impact point and only three facings are offered — straight away, 45° left, 45° right (`coneFacing`, unit-tested). Cone 45° right caught only the Ghoul Soldier, 17.5 feet south-east of the impact. Control: the cone straight away caught nobody | ✅ |
 
 ### Light mortar modifications — revolutionary
 
@@ -682,19 +682,19 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-72a | "Enhanced Damage As the revolutionary weapon modification of the same name." | effect:die-step · reach:object | The Launch's damage dice are one size larger, not cumulative with any other step | nothing — text only |  | ☐ |
+| INM-72a | "Enhanced Damage As the revolutionary weapon modification of the same name." | effect:die-step · reach:object | The Launch's damage dice are one size larger, not cumulative with any other step | nothing — text only | Enhanced Damage: the Launch rolled 3d8 instead of 3d6 (12 against 9 with the same dice). Control: without it, 3d6 | ✅ |
 
 #### INM-73 Impossible Alloy (light mortar)
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-73a | "As the revolutionary weapon modification of the same name, except that the alloy is embedded in your ammunition on launch." | effect:strike-property · reach:object | A Launch triggers a weakness to any of the seven skymetals, as INM-23 | nothing — text only |  | ☐ |
+| INM-73a | "As the revolutionary weapon modification of the same name, except that the alloy is embedded in your ammunition on launch." | effect:strike-property · reach:object | A Launch triggers a weakness to any of the seven skymetals, as INM-23 | nothing — text only | Impossible Alloy: the Launch's damage carries the seven skymetals. Cloud, world pf: a fixture with weakness 7 to orichalcum took 25 (18 + 7). Control: 18 without it | ✅ |
 
 #### INM-74 Precise Blast
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-74a | "When you Launch, you can select a number of squares up to your Intelligence modifier to exclude from the blast area." | area:excluded-squares · scaling:from-level | At each Launch, up to Int-modifier squares are picked inside the blast and nobody standing in them is caught | nothing — text only |  | ☐ |
+| INM-74a | "When you Launch, you can select a number of squares up to your Intelligence modifier to exclude from the blast area." | area:excluded-squares · scaling:from-level | At each Launch, up to Int-modifier squares are picked inside the blast and nobody standing in them is caught | nothing — text only | Precise Blast: the Launch asks which caught creatures' squares to exclude, up to the Intelligence modifier (+1 here). Excluding ZZ WT Physical-Resistant (1 square), it took nothing while the other three were hit as usual. Control: the burst without it hit all four | ✅ |
 
 ## Rulings
 
