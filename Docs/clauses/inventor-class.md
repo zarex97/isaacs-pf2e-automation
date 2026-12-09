@@ -31,8 +31,8 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 23 |
-| ✅ | 142 |
+| ☐ | 22 |
+| ✅ | 143 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -261,7 +261,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INV-19a | "Choose a revolutionary modification to apply to your innovation." | effect:feature-granted | At 15th, a choice of the innovation's type's revolutionary modifications | partial: pf2e ChoiceSet + GrantItem for armor and weapon; nothing for a construct or mortar |  | ☐ |
-| INV-19b | "You can also choose an initial or breakthrough modification of the same type instead, if you prefer." | effect:feature-granted | Initial and breakthrough modifications of the type, not already taken, are offered — Hyper Boosters and Tangle Line among them when their requirements are met | partial: pf2e bug: the Hyper Boosters choice carries Speed Boosters' UUID, so Hyper Boosters is never offered; pf2e bug: Tangle Line's predicate requires `feature:tangle-line` instead of its absence, so it is offered only to an inventor who has it — a rules patch for both |  | ☐ |
+| INV-19b | "You can also choose an initial or breakthrough modification of the same type instead, if you prefer." | effect:feature-granted | Initial and breakthrough modifications of the type, not already taken, are offered — Hyper Boosters and Tangle Line among them when their requirements are met | partial: pf2e bug: the Hyper Boosters choice carries Speed Boosters' UUID, so Hyper Boosters is never offered; pf2e bug: Tangle Line's predicate requires `feature:tangle-line` instead of its absence, so it is offered only to an inventor who has it — a rules patch for both | A rules patch replaces pf2e's revolutionary ChoiceSet with a corrected copy: Hyper Boosters' entry carries its own UUID (it needs Speed Boosters), and Tangle Line is offered to a thrown-weapon inventor who does not have it. Cloud, world pf: Revolutionary Innovation added to a clone of ZZ Inv — Armor L15 holding Speed Boosters offered Hyper Boosters; added to a fresh inventor with a Javelin innovation offered Tangle Line (12 choices). Control: the same item with the patch switched off (`rulesPatch: false`) offered Speed Boosters again instead of Hyper Boosters, and no Tangle Line (11). Initial and breakthrough modifications not yet taken are in pf2e's own list; the construct's revolutionary slot offers every lower tier (`offeredFor`) | ✅ |
 
 ### INV-20 Armor Innovation
 

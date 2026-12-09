@@ -1432,6 +1432,11 @@
             },
             "weapon-innovation": {
                 "OverdriveFire": "Overdrive: change its additional damage to fire damage?"
+            },
+            "revolutionary-innovation": {
+                "Patch1": "Hyper Boosters is offered (pf2e's choice carried Speed Boosters' UUID), and Tangle Line is offered to an inventor who does not have it yet (pf2e's predicate asked for it).",
+                "Prompt": "Choose a revolutionary modification, or an initial or breakthrough one you don't have.",
+                "AllowedDrops": "an inventor modification"
             }
         },
         "Conditions": {

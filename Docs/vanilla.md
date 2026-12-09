@@ -254,6 +254,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Resist Energy | 2 | up to 1, +1 at rank 4, +3 at rank 7 | spell-effect-resist-energy |  |
 | Restyle | 1 |  | restyle (on you) |  |
 | Revealing Light | 2 | 10-ft burst (pf2e's), all | success: revealed (2 rounds); failure: revealed (1 minutes); crit. failure: revealed (10 minutes) |  |
+| revolutionary-innovation |  |  |  |  |
 | Ritual Obstruction | 5 | 60-ft burst (pf2e's), all, placed, no targets |  | 1 days |
 | Rope Trick | 4 |  | pocket (8 hours, on you) |  |
 | Runic Weapon | 1 |  | spell-effect-runic-weapon |  |
