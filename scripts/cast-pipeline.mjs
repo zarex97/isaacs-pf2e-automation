@@ -184,7 +184,12 @@ export const CastPipeline = {
             async function (wrapped, ...args) {
                 const use = { [DOOR]: "consumable" };
                 if (!(await CastPipeline.beforeCast(this, use))) return undefined;
-                const holdDelete = !!this.system?.uses?.autoDestroy && stages.after.some((stage) => stage.doors.includes("consumable"));
+                // pf2e deletes the item when it is the last use of the last one (`ConsumablePF2e#consume`): only then is
+                // the deletion held, and only when an after stage could want the item. A stack keeps pf2e's own logic.
+                const count = args[0] ?? 1;
+                const uses = this.uses ?? this.system?.uses ?? {};
+                const lastOne = !!this.system?.uses?.autoDestroy && (uses.value ?? 1) <= count && this.quantity - ((uses.max ?? 1) > 1 ? 1 : count) <= 0;
+                const holdDelete = lastOne && stages.after.some((stage) => stage.doors.includes("consumable"));
                 if (holdDelete) this.system.uses.autoDestroy = false;
                 let result;
                 try {
@@ -193,8 +198,7 @@ export const CastPipeline = {
                     if (holdDelete) this.system.uses.autoDestroy = true;
                 }
                 await CastPipeline.afterCast(this, this, use);
-                const spent = holdDelete && this.actor?.items.has(this.id) && this.quantity <= 0 && (this.system.rules?.length ?? 0) === 0;
-                if (spent) await this.delete();
+                if (holdDelete && this.actor?.items.has(this.id)) await this.delete();
                 return result;
             },
             { feature: "a consumable reaching the table", type: "MIXED" },

@@ -11,8 +11,11 @@ import { wrap } from "./lib/wrap.mjs";
  * The `after` stages for a feat run when its card lands: pf2e posts it on its own, after the replay.
  */
 
-/** Buttons being replayed after the stages let them through, so the listener steps aside once. */
-const replaying = new WeakSet();
+/**
+ * Clicks replayed after the stages let them through. The event is marked, not the button: a sheet re-rendered
+ * carries a listener on its window and another on its form, and both must let the same replayed click pass.
+ */
+const replayed = new WeakSet();
 
 /** Feats let through and not yet posted: item uuid → when, so a card that never comes is forgotten. */
 const awaitingCard = new Map();
@@ -38,19 +41,16 @@ function attach(sheet, root) {
     root.dataset.isaacsUseDoor = "1";
     root.addEventListener("click", (event) => {
         const button = event.target instanceof Element ? event.target.closest('[data-action="use-action"]') : null;
-        if (!button || !root.contains(button)) return;
-        if (replaying.has(button)) {
-            replaying.delete(button);
-            return;
-        }
+        if (!button || !root.contains(button) || replayed.has(event)) return;
         const item = usedItem(sheet, button);
         if (!item) return;
         event.stopImmediatePropagation();
         event.preventDefault();
         ask(item).then((allowed) => {
-            if (!allowed) return;
-            replaying.add(button);
-            button.click();
+            if (!allowed || !button.isConnected) return;
+            const replay = new MouseEvent("click", { bubbles: true, cancelable: true, view: window });
+            replayed.add(replay);
+            button.dispatchEvent(replay);
         });
     }, { capture: true });
 }
