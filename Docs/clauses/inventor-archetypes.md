@@ -31,8 +31,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 16 |
-| ✅ | 82 |
+| ☐ | 10 |
+| ✅ | 88 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -96,10 +96,10 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-04a | "You gain one inventor feat." | effect:feature-granted | A choice of inventor class feats opens and the one chosen is granted | nothing — the feat has no rules in pf2e |  | ☐ |
-| INA-04b | "For the purpose of meeting its prerequisites, your inventor level is equal to half your character level." | scaling:from-level | The choice offers inventor feats up to half the character's level only (an 8th-level character: 4th-level feats) | nothing | **Ruling:** half the level rounded down, pf2e's default rounding | ☐ |
-| INA-04c | "You can select this feat more than once." | — | The feat can be taken again at a later archetype slot | nothing — `maxTakable` unset |  | ☐ |
-| INA-04d | "Each time you select it, you gain another inventor feat." | effect:feature-granted | Each copy opens its own choice and grants its own feat | nothing |  | ☐ |
+| INA-04a | "You gain one inventor feat." | effect:feature-granted | A choice of inventor class feats opens and the one chosen is granted | nothing — the feat has no rules in pf2e | A rules patch adds a ChoiceSet and a GrantItem. On an 8th-level dedicant clone the choice opened with 18 inventor feats and granted Explosive Leap (`grantedBy` the feat). Control: before the patch was written into the created copy, the same add threw at pf2e's `ruleSource.flag` and granted nothing | ✅ |
+| INA-04b | "For the purpose of meeting its prerequisites, your inventor level is equal to half your character level." | scaling:from-level | The choice offers inventor feats up to half the character's level only (an 8th-level character: 4th-level feats) | nothing | Filter `{lte: [item:level, self:half-level]}` on the new `self:half-level:<n>` option. At 8th level the highest offered was 4th (18 offered); control at 6th level: highest 2nd, 12 offered — pf2e has no 3rd-level class feats | ✅ |
+| INA-04c | "You can select this feat more than once." | — | The feat can be taken again at a later archetype slot | nothing — `maxTakable` unset | pf2e ships `maxTakable: null`, which its own `prepareBaseData` makes Infinity; a second copy was created on the same clone. Control: Basic Breakthrough ships `maxTakable: 1` | ✅ |
+| INA-04d | "Each time you select it, you gain another inventor feat." | effect:feature-granted | Each copy opens its own choice and grants its own feat | nothing | The second copy opened its own choice: 17 offered, without Explosive Leap (already taken), and granted Haphazard Repair under the second copy's id. Control: the first copy's own grant was unchanged | ✅ |
 
 ### INA-05 Brilliant Crafter
 
@@ -122,8 +122,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-07a | "You gain a basic modification of your choice for your innovation." | effect:feature-granted | Taking the feat opens a choice of the innovation's initial modifications and grants the one chosen, with its rules | nothing — the feat has no rules, and the innovation's own modification choices are predicated `class:inventor`, so they never open for an archetype character | **Ruling:** a "basic modification" is an initial modification for the innovation's type (the remaster's word) | ☐ |
-| INA-07b | "Your innovation must meet any requirements for the modification you choose, as normal." | economy:requires | The choice filters by the innovation: a melee-only modification is absent for a ranged weapon, a power-suit one for a subterfuge suit | nothing |  | ☐ |
+| INA-07a | "You gain a basic modification of your choice for your innovation." | effect:feature-granted | Taking the feat opens a choice of the innovation's initial modifications and grants the one chosen, with its rules | nothing — the feat has no rules, and the innovation's own modification choices are predicated `class:inventor`, so they never open for an archetype character | A rules patch adds pf2e's own initial-modification ChoiceSets, predicated on the innovation type instead of `class:inventor`. Weapon dedicant: chose Razor Prongs, granted, and the Strike gained tearing and trip. Armor (subterfuge suit) dedicant: chose Speed Boosters, granted. Control: the unpatched copy on the fixture had `basicModification: null` and granted nothing | ✅ |
+| INA-07b | "Your innovation must meet any requirements for the modification you choose, as normal." | economy:requires | The choice filters by the innovation: a melee-only modification is absent for a ranged weapon, a power-suit one for a subterfuge suit | nothing | Spirit-weapon (martial, one-handed, melee) innovation: 9 offered, without Blunt Shot (ranged only) or Complex Simplicity (simple only). Subterfuge suit: 6 offered, with Subtle Dampeners and without Muscular Exoskeleton (power suit only) | ✅ |
 
 ### INA-08 Munitions Master Dedication
 

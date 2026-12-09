@@ -1410,6 +1410,17 @@
                 "Armor": "Quickened this turn — the extra action Steps, Strides or uses a movement action the innovation grants",
                 "Construct": "Quickened this turn — the extra action Commands the construct (or is one of a 2-action Command's)",
                 "Weapon": "Quickened this turn — the extra action Strikes with or Reloads the innovation"
+            },
+            "basic-modification": {
+                "Patch1": "Opens a choice of the innovation's initial modifications, filtered by what the innovation is; pf2e's own choice opens for an inventor only.",
+                "Patch2": "Grants the modification chosen.",
+                "Prompt": "Choose a basic modification for your innovation.",
+                "AllowedDrops": "a 1st-level inventor modification"
+            },
+            "advanced-breakthrough": {
+                "Patch1": "Opens a choice of inventor feats up to half the character's level.",
+                "Patch2": "Grants the feat chosen.",
+                "Prompt": "Choose an inventor feat (up to half your level)."
             }
         },
         "Conditions": {

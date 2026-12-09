@@ -13,6 +13,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | ablative-armor-plating-true |  |  | effect (on you) |  |
 | Acid Grip | 2 |  | success: pushed 5 ft in a direction you choose; failure / crit. failure: 1d6 (+1d6 per 2 ranks) persistent acid; failure / crit. failure: spell-effect-acid-grip; failure: pushed 10 ft in a direction you choose; crit. failure: pushed 20 ft in a direction you choose |  |
 | Acid Storm | 5 | 20-ft burst (pf2e's), all, placed, no targets |  | reflex on turn start — 3d8 (+1d8 per rank) acid, 1 minutes |
+| advanced-breakthrough |  |  |  |  |
 | advanced-design |  |  |  |  |
 | aetheric-irritant-greater |  | 20-ft emanation, all, placed, no targets |  | difficult terrain, Dismiss, will on entering / turn start — failure / crit. failure: Aetheric Irritant: the hum is difficult terrain (until its next turn); crit. success: Aetheric Irritant: immune for 24 hours (24 hours), 10 minutes |
 | aetheric-irritant-lesser |  | 10-ft emanation, all, placed, no targets |  | difficult terrain, Dismiss, will on entering / turn start — failure / crit. failure: Aetheric Irritant: the hum is difficult terrain (until its next turn); crit. success: Aetheric Irritant: immune for 24 hours (24 hours), 10 minutes |
@@ -30,6 +31,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | armor-expertise |  |  | origin.path:wornArmor.system.runes.potency piercing; origin.path:wornArmor.system.runes.potency piercing |  |
 | Augury | 2 |  | augury (on you) |  |
 | Banishment | 5 |  | crit. success: stunned 1 (on you); failure / crit. failure: banished for good (until it ends); crit. failure: GM note: “It can't return by any means to the plane it was banished from for 1 week.”; GM note: “Paid the extra action and an anathema cost? The target takes a –2 circumstance penalty to its save — apply it before rolling. The spell fails if you aren't on your home plane.” (on you) |  |
+| basic-modification |  |  |  |  |
 | Bind Undead | 3 |  | spell-effect-bind-undead |  |
 | Blazing Bolt | 2 |  | rays (on you) |  |
 | Blazing Fissure | 5 | 120-ft line (pf2e's), from you, all, filtered | rolled once: 4d6 bludgeoning + 6d6 fire, one basic reflex each |  |

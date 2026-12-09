@@ -208,7 +208,12 @@ A table or registered entry may carry `rulesPatch`: corrections to the rule elem
 applied whenever the item is prepared (`Docs/adr/0007`). `{ pf2e: "<version written against>", rules: [ … ] }`, each
 `{ op: "replace" | "remove" | "add", match: { key, … }, rule }` — `match` names the shipped rule by its keys. A patch
 whose `match` finds nothing is reported on the indicator, not applied to some other rule. An item's own flags never
-take a patch, and a GM can switch one off like any table key.
+take a patch, and a GM can switch one off like any table key. A patch that leaves a `ChoiceSet` or a `GrantItem` on the item is written into
+the copy being created (pf2e reads their source by position as the item is created), flagged `rulesPatched`, and not
+patched again.
+
+`self:half-level:<n>` *(1.8.0)* — half a character's level, rounded down, as a roll option, for an archetype's advanced
+feat ("your inventor level is equal to half your character level"): `{ "lte": ["item:level", "self:half-level"] }`.
 
 ## The condition gate — since 1.8.0
 

@@ -1598,6 +1598,10 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     const { mayTakeAgain } = await import("../scripts/vanilla/taken-again.mjs");
     check("Ubiquitous Gadgets: the first copy at any level, a second only from 14th",
         [mayTakeAgain({ copies: 0, level: 8, at: 14 }), mayTakeAgain({ copies: 1, level: 13, at: 14 }), mayTakeAgain({ copies: 1, level: 14, at: 14 })], [true, false, true]);
+    const { bakesAtCreation } = await import("../scripts/vanilla/rules-patch.mjs");
+    check("a patch leaving a choice or a grant is written into the created copy", [bakesAtCreation([{ key: "ChoiceSet" }]), bakesAtCreation([{ key: "FlatModifier" }]), bakesAtCreation([])], [true, false, false]);
+    const { halfLevelOption } = await import("../scripts/lib/half-level.mjs");
+    check("half the level, rounded down", [halfLevelOption(8), halfLevelOption(7), halfLevelOption(1)], ["self:half-level:4", "self:half-level:3", "self:half-level:0"]);
     const { formulasOwed } = await import("../scripts/vanilla/formula-grant.mjs");
     const gadgets = { count: 3, byRank: { 3: 3, 4: 3 } };
     check("Gadget Specialist owes 3 formulas, 6 at master, 9 at legendary", [formulasOwed(gadgets, 2), formulasOwed(gadgets, 3), formulasOwed(gadgets, 4)], [3, 6, 9]);

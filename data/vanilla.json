@@ -158,6 +158,44 @@
                 }
             }
         },
+        "advanced-breakthrough": {
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.advanced-breakthrough.Patch1",
+                        "rule": {
+                            "adjustName": false,
+                            "choices": {
+                                "filter": [
+                                    "item:category:class",
+                                    "item:trait:inventor",
+                                    {
+                                        "lte": [
+                                            "item:level",
+                                            "self:half-level"
+                                        ]
+                                    }
+                                ],
+                                "itemType": "feat"
+                            },
+                            "flag": "advancedBreakthrough",
+                            "key": "ChoiceSet",
+                            "prompt": "ISAACS_AUTOMATION.Vanilla.advanced-breakthrough.Prompt"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.advanced-breakthrough.Patch2",
+                        "rule": {
+                            "key": "GrantItem",
+                            "uuid": "{item|flags.system.rulesSelections.advancedBreakthrough}"
+                        }
+                    }
+                ]
+            }
+        },
         "advanced-design": {
             "rulesPatch": {
                 "pf2e": "8.4.1",
@@ -1032,6 +1070,178 @@
                     }
                 }
             ]
+        },
+        "basic-modification": {
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.basic-modification.Patch1",
+                        "rule": {
+                            "adjustName": false,
+                            "choices": {
+                                "filter": [
+                                    "item:level:1",
+                                    "item:type:feature",
+                                    "item:trait:inventor",
+                                    "item:tag:armor-innovation-modification",
+                                    {
+                                        "or": [
+                                            "armor-innovation:power-suit",
+                                            {
+                                                "not": "item:tag:power-suit-modification"
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "or": [
+                                            "armor-innovation:subterfuge-suit",
+                                            {
+                                                "not": "item:tag:subterfuge-suit-modification"
+                                            }
+                                        ]
+                                    }
+                                ]
+                            },
+                            "flag": "basicModification",
+                            "key": "ChoiceSet",
+                            "predicate": [
+                                "feature:armor-innovation"
+                            ],
+                            "prompt": "ISAACS_AUTOMATION.Vanilla.basic-modification.Prompt"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.basic-modification.Patch1",
+                        "rule": {
+                            "adjustName": false,
+                            "allowedDrops": {
+                                "label": "ISAACS_AUTOMATION.Vanilla.basic-modification.AllowedDrops",
+                                "predicate": [
+                                    "item:level:1",
+                                    "item:type:feature",
+                                    "item:trait:inventor"
+                                ]
+                            },
+                            "choices": [
+                                {
+                                    "value": "Compendium.pf2e.classfeatures.Item.U7CBdITws4Sg3e5C"
+                                },
+                                {
+                                    "predicate": [
+                                        "weapon-innovation:ranged",
+                                        {
+                                            "nor": [
+                                                "weapon-innovation:thrown",
+                                                "weapon-innovation:category:advanced"
+                                            ]
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.O3r84Uv6HytaSIbX"
+                                },
+                                {
+                                    "predicate": [
+                                        "weapon-innovation:category:simple"
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.qIOKqT93h6CX6V4k"
+                                },
+                                {
+                                    "predicate": [
+                                        "weapon-innovation:usage:hands:1",
+                                        "weapon-innovation:melee",
+                                        {
+                                            "nor": [
+                                                "weapon-innovation:trait:agile",
+                                                "weapon-innovation:trait:attached",
+                                                "weapon-innovation:trait:free-hand",
+                                                "weapon-innovation:category:advanced"
+                                            ]
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.O9wpXEKtKYJOMIlK"
+                                },
+                                {
+                                    "predicate": [
+                                        "weapon-innovation:melee",
+                                        {
+                                            "not": "weapon-innovation:category:advanced"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.Z1au5zxYcjZvdQpd"
+                                },
+                                {
+                                    "predicate": [
+                                        "weapon-innovation:melee",
+                                        {
+                                            "not": "weapon-innovation:category:advanced"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.R8cfRNPdaCkd2bud"
+                                },
+                                {
+                                    "predicate": [
+                                        "weapon-innovation:melee",
+                                        {
+                                            "not": "weapon-innovation:category:advanced"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.Nbg4ZllDI9uCowZL"
+                                },
+                                {
+                                    "predicate": [
+                                        {
+                                            "not": "weapon-innovation:category:advanced"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.qwhfPgE2tTW0hvPe"
+                                },
+                                {
+                                    "predicate": [
+                                        "weapon-innovation:melee",
+                                        {
+                                            "not": "weapon-innovation:category:advanced"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.pSXlZggdCCbkQqNr"
+                                },
+                                {
+                                    "predicate": [
+                                        "weapon-innovation:melee",
+                                        {
+                                            "not": "weapon-innovation:category:advanced"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.fOulT6iKVqIK4jJX"
+                                },
+                                {
+                                    "predicate": [
+                                        {
+                                            "not": "weapon-innovation:category:advanced"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.ZCfPjOn6JJ8Zrgvg"
+                                }
+                            ],
+                            "flag": "basicModification",
+                            "key": "ChoiceSet",
+                            "predicate": [
+                                "feature:weapon-innovation"
+                            ],
+                            "prompt": "ISAACS_AUTOMATION.Vanilla.basic-modification.Prompt"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.basic-modification.Patch2",
+                        "rule": {
+                            "key": "GrantItem",
+                            "uuid": "{item|flags.system.rulesSelections.basicModification}"
+                        }
+                    }
+                ]
+            }
         },
         "bind-undead": {
             "requires": {

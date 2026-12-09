@@ -9,6 +9,7 @@ import { TraitRequires } from "./vanilla/trait-requires.mjs";
 import { ConditionCounteract } from "./vanilla/condition-counteract.mjs";
 import { Usage } from "./economy/usage.mjs";
 import { InnovationItem } from "./vanilla/innovation-item.mjs";
+import { HalfLevel } from "./lib/half-level.mjs";
 import { WhileEquipped } from "./riders/while-equipped.mjs";
 import { AttackLedger } from "./economy/attack-ledger.mjs";
 import { Mortar } from "./dependents/mortar.mjs";
@@ -148,6 +149,7 @@ export const INIT = [
     ["a critical hit turned by fortification", () => Fortification.register()],
     ["a free action offered as its trigger comes", () => OfferedAt.registerHooks()],
     ["one flourish a round", () => Flourish.register()],
+    ["half the character's level, as a roll option", () => HalfLevel.register()],
     ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],
     ["recharging", () => Recharge.registerHooks()],
     ["spell frequency", () => SpellFrequency.registerHooks()],

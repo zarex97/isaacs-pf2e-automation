@@ -25,3 +25,10 @@ the GM can see exactly what was corrected and switch it off.
 - An item's own authored config is never patched — a patch corrects pf2e, not another module.
 - Refusals and patches never step aside for another automation module (the coexistence setting): another
   module applying an effect does not correct a wrong number or enforce a limit.
+- **A patch that leaves a choice or a grant is written into the copy being created.** pf2e runs a
+  `ChoiceSet`'s or a `GrantItem`'s creation step with the rule's source *by position*
+  (`itemSource.system.rules[i]`), so a rule that exists only in prepared data has no source and the creation
+  throws. When the patched list holds either key, the copy being created is given the patched rules in its
+  source and flagged `rulesPatched`, and it is never patched again. This is the one place a patch is written
+  to an item: switching the key off afterwards leaves a choice already made where it is (*Advanced
+  Breakthrough*, *Basic Modification*, which pf2e ships with no rules at all).

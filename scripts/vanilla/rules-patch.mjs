@@ -1,6 +1,7 @@
 import { sourceOf } from "../lib/config-of.mjs";
 import { wrap } from "../lib/wrap.mjs";
 import { Vanilla } from "./table.mjs";
+import { LIB_ID } from "../id.mjs";
 
 /**
  * Rules patches (1.8.0, Docs/adr/0007): corrections to the rule elements pf2e itself ships on an item, from a
@@ -21,6 +22,19 @@ import { Vanilla } from "./table.mjs";
  */
 
 const LOG = "Isaac's PF2e Automation |";
+
+/**
+ * Rule elements pf2e runs as the item is created. pf2e hands each one its source by position
+ * (`itemSource.system.rules[i]`), so a patch that leaves one of these on the item — an added choice, or a shipped
+ * one moved by a removal — has to be in the source of the copy being created. That copy is written once, flagged
+ * `rulesPatched`, and never patched again: a GM switching the key off later leaves a choice already made standing.
+ */
+export const CREATION_KEYS = new Set(["ChoiceSet", "GrantItem"]);
+
+/** Whether a patched rule list has to be written into the source of an item being created. */
+export function bakesAtCreation(patchedRules) {
+    return (patchedRules ?? []).some((rule) => CREATION_KEYS.has(rule?.key));
+}
 
 const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -77,7 +91,8 @@ export const RulesPatch = {
         wrap(
             "CONFIG.PF2E.Item.documentClasses.feat.prototype.prepareRuleElements",
             function (wrapped, ...args) {
-                const patch = this.actor ? patchFor(this) : null;
+                const baked = this._source?.flags?.[LIB_ID]?.rulesPatched;
+                const patch = this.actor && !baked ? patchFor(this) : null;
                 if (patch) {
                     const { rules, unmatched } = applyRulesPatch(this.system.rules, patch);
                     if (unmatched.length) warnOnce(this, `operation(s) ${unmatched.join(", ")} found no shipped rule — has pf2e changed it?`);
@@ -85,6 +100,12 @@ export const RulesPatch = {
                         warnOnce(this, `written against pf2e ${patch.pf2e}, running on ${game.system.version}`);
                     }
                     this.system.rules = rules;
+                    const creating = !this.id || !this.actor.items?.has?.(this.id);
+                    if (creating && patch.rules?.length && bakesAtCreation(rules) && this._source?.system) {
+                        this._source.system.rules = foundryClone(rules);
+                        this._source.flags ??= {};
+                        this._source.flags[LIB_ID] = { ...(this._source.flags[LIB_ID] ?? {}), rulesPatched: patch.pf2e ?? true };
+                    }
                 }
                 return wrapped(...args);
             },
