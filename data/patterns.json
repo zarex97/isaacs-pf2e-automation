@@ -3011,7 +3011,14 @@
                 "repair": {
                     "meaning": "An object or a construct regains Hit Points or stops being broken.",
                     "precedent": "INV-03c",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/riders/repair.mjs",
+                        "scripts/dependents/construct-dying.mjs",
+                        "scripts/vanilla/innovation-rebuild.mjs"
+                    ],
+                    "authored": [
+                        "riders[].apply.type: \"repair\""
+                    ],
                     "phrases": [
                         "Repair",
                         "fix your innovation"

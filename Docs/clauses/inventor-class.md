@@ -31,8 +31,8 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 36 |
-| ✅ | 129 |
+| ☐ | 34 |
+| ✅ | 131 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -111,7 +111,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INV-03a | "Choose one of the below innovations." | effect:feature-granted · check:caster-choice | One innovation chosen at 1st (armor, construct, weapon, or the light mortar); the chosen item or **Dependent** is the inventor's **Innovation**, known by identity, not by kind | partial: pf2e ChoiceSet (`item:tag:inventor-innovation`) + GrantItem; `flags.system.innovationId` points at the granted copy (null for a construct, never set for the mortar) — replacing the item silently breaks every "your innovation" predicate |  | ☐ |
 | INV-03b | "Your innovation's level is equal to your level." | effect:item-granted · scaling:from-level | The innovation's level follows the inventor's: the weapon or armor item's level, and the construct's or mortar's actor level, re-set on every level change | module: `vanilla/innovation-item.mjs`, an actor-preparation stage setting the innovation item's level to its owner's (prepared data only; inventors re-prepared at `ready`); the construct Dependent's actor level is its owner's (INV-21) | **Ruling:** an item innovation's own level is set to the inventor's (what reads item level sees it); a Dependent's actor level is the inventor's Cloud, world pf: the warhammer innovations read level 1 at 1st and 7 at 7th, the Power Suit 15 at 15th, each item's stored level still pf2e's 0. Control: the stored source — what pf2e alone gives — is 0 at every level. | ✅ |
-| INV-03c | "If your innovation is destroyed, you can spend 1 day of downtime and attempt a Crafting check with a high DC for your level; on a success, you rebuild it." | effect:repair · check:skill | A destroyed innovation offers a Rebuild: Crafting against the high level-based DC; success restores the same innovation (its modifications and runes kept) | nothing |  | ☐ |
+| INV-03c | "If your innovation is destroyed, you can spend 1 day of downtime and attempt a Crafting check with a high DC for your level; on a success, you rebuild it." | effect:repair · check:skill | A destroyed innovation offers a Rebuild: Crafting against the high level-based DC; success restores the same innovation (its modifications and runes kept) | nothing | `vanilla/innovation-rebuild.mjs`: an item innovation's inventor is given Rebuild the Innovation (the construct's own is INV-25d). ZZ Inv — Weapon L7's Warhammer at 0 Hit Points (pf2e `isDestroyed`): Crafting 29 against DC 25 (the high DC for 7th level), success — the same item back at 20/20, runes as they were, its two modifications still granted. Control: on the intact Warhammer it was refused "not destroyed". **Note:** pf2e gives armor no Hit Points (the Power Suit is 0/0), so an armor innovation is never broken or destroyed unless the GM gives it Hit Points | ✅ |
 | INV-03d | "An innovation only works due to your constant maintenance and tinkering, and therefore has no market Price." | effect:item-granted | The innovation's Price is 0; it cannot be sold for value | nothing — the granted weapon keeps its base Price | Cloud, world pf: each innovation's prepared Price reads 0 gp; the warhammer's stored Price is still pf2e's 1 gp (the control). | ✅ |
 
 ### INV-04 Peerless Inventor
@@ -212,7 +212,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INV-13a | "During your daily preparations, you automatically fix your innovation if it's destroyed or broken" | when:preparations · effect:repair | At daily preparations a broken or destroyed innovation is restored to full | nothing |  | ☐ |
+| INV-13a | "During your daily preparations, you automatically fix your innovation if it's destroyed or broken" | when:preparations · effect:repair | At daily preparations a broken or destroyed innovation is restored to full | nothing | At a night's rest (`pf2e.restForTheNight`, pf2e's daily preparations): the Warhammer broken at 5/20 came back to 20; ZZ Inv — Construct L7's destroyed construct came back whole (73 Hit Points, no dead overlay); ZZ Inv — Mortar L7's light mortar at 3/31 came back to 31; the Power Suit given 40 Hit Points and broken at 15 came back to 40. Control: the same suit at 30/40, not broken, stayed 30 | ✅ |
 | INV-13b | "and you can change to a different innovation (armor, construct, weapon, or other type you have access to)" | when:preparations · effect:feature-granted | Daily preparations offer the innovation choice again; the old innovation (item or Dependent) goes, the new one comes | nothing |  | ☐ |
 | INV-13c | "and change your modifications and offensive boost" | when:preparations · effect:feature-granted | Daily preparations reopen every modification and the offensive boost | nothing |  | ☐ |
 | INV-13d | "If you have any feats that had your previous innovation as a prerequisite, you can't use them until you retrain the feats as normal." | economy:requires | A feat whose prerequisite names the previous innovation is refused at use | nothing | **Ruling:** "can't use" refuses the feat's uses and suppresses its passive rules until retrained | ☐ |

@@ -2032,6 +2032,15 @@
             "RebuildRoll": "Rebuild: {name}",
             "RebuildFailed": "{name} is not rebuilt yet.",
             "Rebuilt": "{name} is rebuilt."
+        },
+        "InnovationRebuild": {
+            "Title": "Rebuild the Innovation",
+            "Text": "Downtime, 1 day. If your innovation is destroyed, attempt a Crafting check with a high DC for your level. On a success, you rebuild it, its modifications and runes as they were.",
+            "NotDestroyed": "{name} is not destroyed.",
+            "Roll": "Rebuild: {name}",
+            "Failed": "{name} is not rebuilt yet.",
+            "Rebuilt": "{name} is rebuilt.",
+            "Fixed": "Daily preparations: fixed {names}."
         }
     }
 }

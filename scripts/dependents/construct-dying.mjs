@@ -155,12 +155,23 @@ async function rebuild(owner) {
         await say(construct, "ConstructDying.RebuildFailed");
         return true;
     }
-    await setDying(construct, 0);
-    await construct.toggleStatusEffect?.("dead", { overlay: true, active: false });
-    await construct.update({ "system.attributes.hp.value": construct.system.attributes.hp.max });
-    await construct.setFlag(LIB_ID, STATE, { destroyed: false, broken: false, drops: [] });
+    await restoreConstruct(construct);
     await say(construct, "ConstructDying.Rebuilt");
     return true;
+}
+
+/** The construct whole again: full Hit Points, no dying, not broken, not destroyed. */
+export async function restoreConstruct(construct) {
+    await setDying(construct, 0);
+    if (construct.statuses?.has?.("dead")) await construct.toggleStatusEffect?.("dead", { overlay: true, active: false });
+    await construct.update({ "system.attributes.hp.value": construct.system.attributes.hp.max });
+    await construct.setFlag(LIB_ID, STATE, { destroyed: false, broken: false, drops: [] });
+}
+
+/** Whether the construct is broken (at 0 Hit Points since it last dropped) or destroyed. */
+export function needsFixing(construct) {
+    const state = stateOf(construct);
+    return !!state.destroyed || !!state.broken || (construct?.hitPoints?.value ?? 1) <= 0;
 }
 
 const ACTIONS = {
