@@ -262,6 +262,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Spiritual Armament | 2 |  | Spiritual Armament (1 minutes, while Sustained, on you) |  |
 | Spiritual Renewal | 4 |  | spell-effect-spiritual-renewal |  |
 | Spontaneous Cartography | 3 |  | map (on you) |  |
+| spring-loaded-net-launcher |  |  | contest |  |
 | Stabilize | 1 |  | dying (no end); unconscious (no end) |  |
 | static-muscular-relay |  |  | effect (carries strike-received expire, save-made expire, on you) |  |
 | Stonesense | 4 |  | stonesense (1 minutes, on you) |  |

@@ -297,7 +297,8 @@
             "CasterState": "{name} can't be used now: its requirement isn't met.",
             "TargetAlly": "{name} needs an ally targeted.",
             "Carries": "{name} needs the right tools on you.",
-            "InnovationAdjacent": "{name} needs your innovation adjacent to you, or held or worn."
+            "InnovationAdjacent": "{name} needs your innovation adjacent to you, or held or worn.",
+            "TargetMaxSize": "{name} needs one target no larger than {size}."
         },
         "Dismiss": {
             "Name": "Dismiss {name}",
@@ -1360,6 +1361,11 @@
             },
             "krasovnatype": {
                 "Bound": "Krasovnatype plate bound to its creature"
+            },
+            "spring-loaded-net-launcher": {
+                "Netted": "Netted (Escape DC 16)",
+                "Immobilized": "Netted and immobilized (Escape DC 16)",
+                "Attack": "Net launcher"
             }
         },
         "Conditions": {
@@ -1880,6 +1886,9 @@
             "Entry": "{name} — {kind}, {tradition}, highest rank {highest}",
             "None": "No spellcasting.",
             "CantripsOnly": "cantrips only"
+        },
+        "WeaponStatistic": {
+            "Label": "Attack ({category} weapon proficiency)"
         }
     }
 }

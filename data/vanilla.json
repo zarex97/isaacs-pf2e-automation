@@ -11825,6 +11825,84 @@
                 }
             ]
         },
+        "spring-loaded-net-launcher": {
+            "requires": {
+                "targetWithin": 60,
+                "targetMaxSize": "med"
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "contest",
+                        "statistic": "weapon:simple:ranged",
+                        "against": "ac",
+                        "label": "ISAACS_AUTOMATION.Vanilla.spring-loaded-net-launcher.Attack",
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "success"
+                                ],
+                                "apply": {
+                                    "type": "effect",
+                                    "slug": "net-launcher-netted",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.spring-loaded-net-launcher.Netted",
+                                    "escapeDc": 16,
+                                    "rules": [
+                                        {
+                                            "key": "FlatModifier",
+                                            "selector": "all-speeds",
+                                            "type": "circumstance",
+                                            "value": -10
+                                        },
+                                        {
+                                            "key": "GrantItem",
+                                            "uuid": "Compendium.pf2e.conditionitems.Item.AJh5ex99aV6VTggg",
+                                            "onDeleteActions": {
+                                                "grantee": "restrict"
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalSuccess"
+                                ],
+                                "apply": {
+                                    "type": "effect",
+                                    "slug": "net-launcher-netted-crit",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.spring-loaded-net-launcher.Immobilized",
+                                    "escapeDc": 16,
+                                    "rules": [
+                                        {
+                                            "key": "FlatModifier",
+                                            "selector": "all-speeds",
+                                            "type": "circumstance",
+                                            "value": -10
+                                        },
+                                        {
+                                            "key": "GrantItem",
+                                            "uuid": "Compendium.pf2e.conditionitems.Item.AJh5ex99aV6VTggg",
+                                            "onDeleteActions": {
+                                                "grantee": "restrict"
+                                            }
+                                        },
+                                        {
+                                            "key": "GrantItem",
+                                            "uuid": "Compendium.pf2e.conditionitems.Item.eIcWbB5o3pP6OIMe",
+                                            "onDeleteActions": {
+                                                "grantee": "restrict"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
         "stabilize": {
             "riders": [
                 {

@@ -101,6 +101,13 @@ export function unmetRequirement(spell, options = {}) {
         const item = spell?.actor?.items?.get?.(spell.actor.flags?.pf2e?.innovationId ?? "");
         if (!item?.isOfType?.("armor") || !item.isEquipped) return t("Requires.InnovationWorn", { name: spell.name });
     }
+    // `{ targetMaxSize: "med" }` (1.8.0): one target no larger than that — the *Net*'s "a Medium or smaller creature".
+    if (requires && typeof requires === "object" && requires.targetMaxSize) {
+        const order = ["tiny", "sm", "med", "lg", "huge", "grg"];
+        const targets = [...(globalThis.game?.user?.targets ?? [])];
+        const most = order.indexOf(requires.targetMaxSize);
+        if (targets.length !== 1 || targets.some((token) => order.indexOf(token.actor?.size ?? "med") > most)) return t("Requires.TargetMaxSize", { name: spell.name, size: game.i18n.localize(CONFIG.PF2E?.actorSizes?.[requires.targetMaxSize] ?? requires.targetMaxSize) });
+    }
     // `{ carries: [slug] }` (1.8.0): the user has one of these items on them — *Haphazard Repair*'s "having a repair kit as
     // normal". Dropped does not count.
     if (requires && typeof requires === "object" && Array.isArray(requires.carries)) {

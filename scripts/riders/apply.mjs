@@ -4,6 +4,7 @@ import { equippedTarget } from "./while-equipped.mjs";
 import { applyLeap } from "./leap.mjs";
 import { applyRepair } from "./repair.mjs";
 import { tellSpellcasting } from "./tell-spellcasting.mjs";
+import { weaponStatistic } from "./weapon-statistic.mjs";
 import { standardDC } from "../lib/level-dc.mjs";
 import { conditionsAutomated } from "../conditions/index.mjs";
 import { flagOf, mergedFlag } from "../lib/flags.mjs";
@@ -2992,7 +2993,9 @@ async function applyContest(rider, context) {
     const item = castItemOf(context);
     const statistic = rider.apply.statistic === "spell-attack" || !rider.apply.statistic
         ? (item?.spellcasting?.statistic ?? RiderExtensions.statistic(origin, "spellcasting"))
-        : origin.getStatistic?.(rider.apply.statistic);
+        : String(rider.apply.statistic).startsWith("weapon:")
+            ? weaponStatistic(origin, rider.apply.statistic)
+            : origin.getStatistic?.(rider.apply.statistic);
     // `dc: "level"` — a check against the standard DC for the roller's own level (*Overdrive*'s Crafting check), not a
     // target's defence.
     const dc = rider.apply.dc === "level" ? standardDC(origin.level) : target.getStatistic?.(rider.apply.against ?? "reflex")?.dc?.value;

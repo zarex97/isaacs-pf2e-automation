@@ -35,8 +35,8 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 93 |
-| ✅ | 88 |
+| ☐ | 90 |
+| ✅ | 91 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -395,9 +395,9 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | GAD-30a | "Activate 1 Interact" | when:cast · economy:requires | The use costs 1 action (Interact, manipulate), refused unless held in one hand | partial: `consume()` posts the card — no action cost, no usage check | Cloud, world pf, ZZ Inv — Weapon L7: Spring-Loaded Net Launcher worn on the belt and used → "Spring-Loaded Net Launcher must be held in a hand to be used", no card, the gadget kept. Control: carried as its usage says, the same gate (`api.usage.unmetUsage`) answered nothing. **Ruling:** the action count is the table's, as for every pf2e use; the module refuses only what the gadget's usage forbids. | ✅ |
-| GAD-30b | "it fires an unattached net requiring only a single hand, and at a greater distance" | economy:requires | One free hand is enough to fire it | nothing |  | ☐ |
-| GAD-30c | "you make a ranged attack roll against a Medium or smaller creature, but you can target a creature up to 60 feet away, instead of only 20 feet away" | check:attack · reach:single · reach:filtered · effect:range | The use rolls a ranged attack against one Medium or smaller target up to 60 feet away; a Large target or a farther one is refused | nothing |  | ☐ |
-| GAD-30d | "The net trap otherwise functions as an unattached Net." | effect:condition · effect:hold/condition | On a hit the target suffers what an unattached Net does (its conditions and its Escape, as pf2e's Net item says) | partial: link to the Net item — nothing applies it |  | ☐ |
+| GAD-30b | "it fires an unattached net requiring only a single hand, and at a greater distance" | economy:requires | One free hand is enough to fire it | nothing | Cloud, world pf, ZZ Inv — Weapon L7: the launcher held in one hand, the other hand free, fired (its usage, `held-in-one-hand`); stowed it was refused (GAD-30a). | ✅ |
+| GAD-30c | "you make a ranged attack roll against a Medium or smaller creature, but you can target a creature up to 60 feet away, instead of only 20 feet away" | check:attack · reach:single · reach:filtered · effect:range | The use rolls a ranged attack against one Medium or smaller target up to 60 feet away; a Large target or a farther one is refused | nothing | Cloud, world pf (`content/vanilla/spring-loaded-net-launcher.json`: `contest` with `statistic: weapon:simple:ranged` against AC; `requires` one target within 60 feet no larger than Medium): at a Medium dummy 30 feet away → "Net launcher DC 10 … Dexterity +0, Expert +11", a ranged attack with simple weapon proficiency. Controls: at 65 feet → "needs one creature within 60 feet targeted"; the dummy made Large → "needs one target no larger than Medium"; neither rolled. | ✅ |
+| GAD-30d | "The net trap otherwise functions as an unattached Net." | effect:condition · effect:hold/condition | On a hit the target suffers what an unattached Net does (its conditions and its Escape, as pf2e's Net item says) | partial: link to the Net item — nothing applies it | Cloud, world pf: a hit → "Netted (Escape DC 16)", off-guard, land Speed 25 → 15, and an "Escape Spring-Loaded Net Launcher" action; using it (a 20) removed the net, the off-guard and the penalty. A critical hit → also immobilized. A natural 1 (a miss) → nothing. | ✅ |
 
 ### GAD-31 Static Muscular Relay
 
