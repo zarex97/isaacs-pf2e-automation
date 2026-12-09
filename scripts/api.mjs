@@ -1,6 +1,7 @@
 import { CastPipeline } from "./cast-pipeline.mjs";
 import { buildRidersApi } from "./riders-api.mjs";
 import { FrequencyGuard, mayPost } from "./economy/frequency-guard.mjs";
+import { Usage, unmetUsage } from "./economy/usage.mjs";
 import { Recharge, intervalSeconds } from "./economy/recharge.mjs";
 import { SpellFrequency } from "./economy/spell-frequency.mjs";
 import { ActorPreparation } from "./lib/actor-preparation.mjs";
@@ -85,6 +86,7 @@ export function buildApi() {
         spellFrequency: SpellFrequency,
         frequencyGuard: FrequencyGuard,
         economy: { intervalSeconds, mayPost },
+        usage: { enforceTrait: (trait) => Usage.enforceTrait(trait), traits: () => Usage.traits(), unmetUsage },
 
         // Roll options, degrees and the encounter's damage mark.
         rollOptions: { testPredicate, targetingOptions, riderOptions, describeActor, describeDamage },

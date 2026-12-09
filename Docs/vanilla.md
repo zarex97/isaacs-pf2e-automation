@@ -6,6 +6,11 @@ vanilla spells** setting); its area and lingering ground still apply.
 
 | Spell | Rank | Area and targets | Riders | Lingering |
 | :-- | :-- | :-- | :-- | :-- |
+| ablative-armor-plating-greater |  |  | effect (on you) |  |
+| ablative-armor-plating-lesser |  |  | effect (on you) |  |
+| ablative-armor-plating-major |  |  | effect (on you) |  |
+| ablative-armor-plating-moderate |  |  | effect (on you) |  |
+| ablative-armor-plating-true |  |  | effect (on you) |  |
 | Acid Grip | 2 |  | success: pushed 5 ft in a direction you choose; failure / crit. failure: 1d6 (+1d6 per 2 ranks) persistent acid; failure / crit. failure: spell-effect-acid-grip; failure: pushed 10 ft in a direction you choose; crit. failure: pushed 20 ft in a direction you choose |  |
 | Acid Storm | 5 | 20-ft burst (pf2e's), all, placed, no targets |  | reflex on turn start — 3d8 (+1d8 per rank) acid, 1 minutes |
 | Air Bubble | 1 |  | air bubble (1 minutes) |  |
@@ -42,6 +47,9 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Claim Curse | 3 |  | claim-curse |  |
 | Cleanse Affliction | 2 |  | cleanse (on you) |  |
 | Cleanse Cuisine | 1 |  | victuals |  |
+| clockwork-goggles-greater |  |  | effect (on you) |  |
+| clockwork-goggles-major |  |  | effect (on you) |  |
+| clockwork-goggles |  |  | effect (on you) |  |
 | Command | 1 | up to 1, +9 at rank 5 | failure: GM note: “On its next turn, the target must spend its first action doing as commanded: approach, run away, release what it holds, drop prone, or stand in place.”; crit. failure: GM note: “On its next turn, the target must spend all its actions obeying the command.” |  |
 | Cone of Cold | 5 | 60-ft cone (pf2e's), from you, all |  |  |
 | Control Water | 5 | 50-ft square, all, filtered | success: slowed 1 (1 rounds); failure: slowed 1 (1 minutes); crit. failure: slowed 2 (1 minutes) |  |
@@ -98,6 +106,8 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Frostbite | 1 |  | crit. failure: spell-effect-frostbite |  |
 | Frozen Lungs | 2 |  | success: frozen lungs (1 minutes, carries holder-acts damage); failure: frozen lungs (1 minutes, carries holder-acts damage); crit. failure: frozen lungs (1 minutes, carries holder-acts damage) |  |
 | Gecko Grip | 2 |  | spell-effect-gecko-grip (below rank 5); spell-effect-gecko-grip (1 hours, from rank 5) |  |
+| gecko-pads-greater |  |  | Gecko Pads (1 hours, on you) |  |
+| gecko-pads |  |  | Gecko Pads (10 minutes, on you) |  |
 | Ghostly Weapon | 3 |  | spell-effect-ghostly-weapon |  |
 | Ghoulish Cravings | 2 |  | success: sickened 1; failure / crit. failure: sickened 2; failure: ghoulish hunger (until it ends); crit. failure: ghoulish hunger (until it ends) |  |
 | gigaton-strike |  |  | success / crit. success: save |  |
@@ -212,12 +222,16 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Spiritual Renewal | 4 |  | spell-effect-spiritual-renewal |  |
 | Spontaneous Cartography | 3 |  | map (on you) |  |
 | Stabilize | 1 |  | dying (no end); unconscious (no end) |  |
+| static-muscular-relay |  |  | effect (carries strike-received expire, save-made expire, on you) |  |
 | Stonesense | 4 |  | stonesense (1 minutes, on you) |  |
 | Summon Animal | 1 | 5-ft square, summons a common animal creature there, of the rank's summon level |  |  |
 | Sure Strike | 1 |  | spell-effect-sure-strike (on you); temporarily immune to sure strike (10 minutes, on you); GM note: “You are temporarily immune to sure strike: this casting has no effect.” (on you) |  |
 | Synesthesia | 5 | up to 1, +4 at rank 9 | success: spell-effect-synesthesia-success; failure: spell-effect-synesthesia-failure; crit. failure: spell-effect-synesthesia-failure; crit. failure: stunned 2 |  |
 | Take Root | 1 |  | spell-effect-take-root; GM note: “Take Root: the +1 circumstance bonus also applies to its saves against spells or effects that would take a held item from its grasp.” (on you) |  |
 | tamper |  |  | contest |  |
+| tangibility-resonator-lesser |  |  | save |  |
+| tangibility-resonator-major |  |  | save |  |
+| tangibility-resonator-moderate |  |  | save |  |
 | Tangle Vine | 1 |  | success / crit. success: spell-effect-tangle-vine (1 rounds, Escape, below rank 2); success / crit. success: spell-effect-tangle-vine (2 rounds, Escape, from rank 2, below rank 4); success / crit. success: spell-effect-tangle-vine (1 minutes, Escape, from rank 4) |  |
 | Tangling Creepers | 6 | 40-ft burst (pf2e's), all, placed, no targets |  | Sustain: a vine (15-ft reach) makes a melee spell attack — immobilized (1 rounds, Escape), while inside: its rules, 10 minutes |
 | Telekinetic Haul | 5 |  | moved 20 ft in a direction you choose; choice; telekinetic haul (1 minutes, while Sustained, on you) |  |

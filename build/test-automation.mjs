@@ -264,6 +264,22 @@ check("a slug another module counts itself is left alone", mayPost({ type: "feat
 }
 
 {
+    // A gadget's usage: in hand, in both hands, worn, on a shield held, on armor worn.
+    const { unmetUsage } = await import("../scripts/economy/usage.mjs");
+    const item = (usage, equipped, actor = {}) => ({ system: { usage: { value: usage }, equipped }, actor });
+    check("a consumable's usage is met or not", [
+        unmetUsage(item("held-in-one-hand", { carryType: "held", handsHeld: 1 })),
+        unmetUsage(item("held-in-one-hand", { carryType: "worn", handsHeld: 0 }))?.key,
+        unmetUsage(item("held-in-two-hands", { carryType: "held", handsHeld: 1 }))?.key,
+        unmetUsage(item("wornshoes", { carryType: "worn" })),
+        unmetUsage(item("worngloves", { carryType: "stowed" }))?.key,
+        unmetUsage(item("affixed-to-a-shield", {}, { heldShield: null }))?.key,
+        unmetUsage(item("affixed-to-armor-or-travelers-clothing", {}, { wornArmor: {} })),
+        unmetUsage(item("", {})),
+    ], [null, "Usage.HeldOne", "Usage.HeldTwo", null, "Usage.Worn", "Usage.Shield", null, null]);
+}
+
+{
     // Visual Fidelity: the effect counteracts the holder (rank half its level, rounded up) or the condition does not land.
     const { counteractsHolder, holderSide, effectSide } = await import("../scripts/vanilla/condition-counteract.mjs");
     check("an effect counteracts its holder by pf2e's table", [

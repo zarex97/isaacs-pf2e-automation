@@ -4,6 +4,66 @@
         "magic-missile": "force-barrage"
     },
     "entries": {
+        "ablative-armor-plating-greater": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.equipment-effects.Item.DlqcczhwjfaEf7G1"
+                    }
+                }
+            ]
+        },
+        "ablative-armor-plating-lesser": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.equipment-effects.Item.jlVYoiPVRRVGBj5G"
+                    }
+                }
+            ]
+        },
+        "ablative-armor-plating-major": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.equipment-effects.Item.OMW71UJzYCUr4ubh"
+                    }
+                }
+            ]
+        },
+        "ablative-armor-plating-moderate": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.equipment-effects.Item.mn39aML7EWKbttKT"
+                    }
+                }
+            ]
+        },
+        "ablative-armor-plating-true": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.equipment-effects.Item.yt8meGTS7wLa6Fg2"
+                    }
+                }
+            ]
+        },
         "acid-grip": {
             "riders": [
                 {
@@ -1711,6 +1771,51 @@
                         "flag": "item",
                         "cleanse": "cleanse",
                         "lasting": true
+                    }
+                }
+            ]
+        },
+        "clockwork-goggles-greater": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.equipment-effects.Item.oaR6YGiZKg8a2971",
+                        "preselect": {
+                            "clockwork-goggles": "Compendium.pf2e.equipment-srd.Item.6Frd3SmMZZ49DnUZ"
+                        }
+                    }
+                }
+            ]
+        },
+        "clockwork-goggles-major": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.equipment-effects.Item.oaR6YGiZKg8a2971",
+                        "preselect": {
+                            "clockwork-goggles": "Compendium.pf2e.equipment-srd.Item.MywpJQc2lVjWvAGA"
+                        }
+                    }
+                }
+            ]
+        },
+        "clockwork-goggles": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.equipment-effects.Item.oaR6YGiZKg8a2971",
+                        "preselect": {
+                            "clockwork-goggles": "Compendium.pf2e.equipment-srd.Item.jVJwCB5ztkXHD5ML"
+                        }
                     }
                 }
             ]
@@ -4033,6 +4138,60 @@
                     "apply": {
                         "type": "effect",
                         "uuid": "Compendium.pf2e.spell-effects.Item.qn7uO5Ih01yLJot7"
+                    }
+                }
+            ]
+        },
+        "gecko-pads-greater": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 1,
+                        "unit": "hours"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.gecko-pads.Effect",
+                        "slug": "gecko-pads",
+                        "rules": [
+                            {
+                                "key": "BaseSpeed",
+                                "selector": "climb",
+                                "value": "@actor.system.movement.speeds.land.value",
+                                "predicate": [
+                                    "hands-free:2"
+                                ]
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "gecko-pads": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 10,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.gecko-pads.Effect",
+                        "slug": "gecko-pads",
+                        "rules": [
+                            {
+                                "key": "BaseSpeed",
+                                "selector": "climb",
+                                "value": "@actor.system.movement.speeds.land.value",
+                                "predicate": [
+                                    "hands-free:2"
+                                ]
+                            }
+                        ]
                     }
                 }
             ]
@@ -9832,6 +9991,47 @@
                 }
             ]
         },
+        "static-muscular-relay": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.equipment-effects.Item.8YVHpRLCIUkf67OL",
+                        "carries": [
+                            {
+                                "event": "strike-received",
+                                "outcomes": [
+                                    "success",
+                                    "criticalSuccess"
+                                ],
+                                "self": true,
+                                "apply": {
+                                    "type": "expire",
+                                    "slug": "effect-static-muscular-relay"
+                                }
+                            },
+                            {
+                                "event": "save-made",
+                                "outcomes": [
+                                    "failure",
+                                    "criticalFailure"
+                                ],
+                                "self": true,
+                                "predicate": [
+                                    "rider:save:reflex"
+                                ],
+                                "apply": {
+                                    "type": "expire",
+                                    "slug": "effect-static-muscular-relay"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
         "stonesense": {
             "riders": [
                 {
@@ -10145,6 +10345,192 @@
                                     "type": "damage",
                                     "formula": "origin.level",
                                     "damageType": "fire"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "tangibility-resonator-lesser": {
+            "requires": {
+                "targetTraits": [
+                    "incorporeal"
+                ],
+                "targetWithin": 15
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "save",
+                        "statistic": "fortitude",
+                        "dc": 19,
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "failure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds",
+                                    "expiry": "turn-start"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "immobilized"
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds",
+                                    "expiry": "turn-start"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "immobilized"
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds",
+                                    "expiry": "turn-start"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "off-guard"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "tangibility-resonator-major": {
+            "requires": {
+                "targetTraits": [
+                    "incorporeal"
+                ],
+                "targetWithin": 15
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "save",
+                        "statistic": "fortitude",
+                        "dc": 35,
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "failure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds",
+                                    "expiry": "turn-start"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "immobilized"
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds",
+                                    "expiry": "turn-start"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "immobilized"
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds",
+                                    "expiry": "turn-start"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "off-guard"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "tangibility-resonator-moderate": {
+            "requires": {
+                "targetTraits": [
+                    "incorporeal"
+                ],
+                "targetWithin": 15
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "save",
+                        "statistic": "fortitude",
+                        "dc": 27,
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "failure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds",
+                                    "expiry": "turn-start"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "immobilized"
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds",
+                                    "expiry": "turn-start"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "immobilized"
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds",
+                                    "expiry": "turn-start"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "off-guard"
                                 }
                             }
                         ]

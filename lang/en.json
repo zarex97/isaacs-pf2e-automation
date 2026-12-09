@@ -291,7 +291,8 @@
             "CasterNotTraits": "{name} needs a caster with blood, not {traits}.",
             "TargetsHostile": "{name} needs two targets hostile toward each other.",
             "FreeHand": "{name} needs a free hand.",
-            "TargetEnemyInReach": "{name} needs one enemy within your reach ({feet} feet) targeted."
+            "TargetEnemyInReach": "{name} needs one enemy within your reach ({feet} feet) targeted.",
+            "Within": "{name} needs one creature within {feet} feet targeted."
         },
         "Dismiss": {
             "Name": "Dismiss {name}",
@@ -1274,6 +1275,9 @@
                 "Sixty": "60-foot line",
                 "Ninety": "90-foot line",
                 "OneTwenty": "120-foot line"
+            },
+            "gecko-pads": {
+                "Effect": "Gecko Pads"
             }
         },
         "Conditions": {
@@ -1690,6 +1694,13 @@
                 "failure": "failure",
                 "criticalFailure": "critical failure"
             }
+        },
+        "Usage": {
+            "HeldOne": "{name} must be held in a hand to be used.",
+            "HeldTwo": "{name} must be held in both hands to be used.",
+            "Worn": "{name} must be worn to be used.",
+            "Shield": "{name} is affixed to a shield: {actor} must be holding one.",
+            "Armor": "{name} is affixed to armor or clothing: {actor} must be wearing it."
         }
     }
 }

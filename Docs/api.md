@@ -91,6 +91,9 @@ each), at named character levels (`at: { level: gains }`), and — since 1.2.0 �
   `refillPeriod(per)` refills every item whose `flags[<scope>].recharge.per` is `per` — call it when a
   period of your own turns over.
 - `api.economy`: `intervalSeconds(per)`, `mayPost({ type, slug, frequency, justCounted })`.
+- `api.usage` *(1.8.0)* — a consumable's `system.usage` (held in one or two hands, worn, affixed to a shield or to
+  armor) is met before it is used, for consumables with the `gadget` trait. `enforceTrait(trait)` adds another trait;
+  `unmetUsage(item)` → `{ key }` or null; `traits()`.
 
 ## Smaller pieces
 

@@ -162,7 +162,7 @@ async function applyToTarget(target, candidates, context, payload) {
         // `eventItem` last: it is the only one that can belong to somebody else, so it fills in only when
         // the event named no item of the origin's own. See `resolveContext` for why the two are separate.
         item: castItemOf(context) ?? context.eventItem,
-        extra: [...(payload.damage ? describeDamage(payload.damage) : []), ...shapeOptions(context.message, context.item ?? context.messageItem), ...triggerSide(context), ...castChoiceOptions(context), ...usedOptions(payload.used)],
+        extra: [...(payload.damage ? describeDamage(payload.damage) : []), ...shapeOptions(context.message, context.item ?? context.messageItem), ...triggerSide(context), ...castChoiceOptions(context), ...usedOptions(payload.used), ...saveOptions(context.message)],
     });
 
     // Most riders are chosen against the snapshot. A `live` rider is chosen against the world as this pass
@@ -3634,6 +3634,17 @@ export function withCast(value, cast = {}, steps = 0) {
 }
 
 /** The cast's choices as roll options, for a rider to be predicated on: `rider:cast:<flag>:<value>` — *Protection*'s extent. */
+/**
+ * `rider:save:<fortitude|reflex|will>` when the event's message is a saving throw — *Static Muscular Relay*'s "until you
+ * … fail a Reflex saving throw", on a `save-made` rider. Read off the roll's own domains.
+ */
+export function saveOptions(message) {
+    const context = message?.flags?.pf2e?.context;
+    if (context?.type !== "saving-throw") return [];
+    const save = ["fortitude", "reflex", "will"].find((slug) => (context.domains ?? []).includes(slug));
+    return save ? [`rider:save:${save}`] : [];
+}
+
 export function castChoiceOptions(context) {
     return Object.entries(castChoicesOf(context)).map(([flag, value]) => `rider:cast:${flag}:${value}`);
 }

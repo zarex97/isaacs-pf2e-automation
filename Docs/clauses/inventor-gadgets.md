@@ -35,8 +35,8 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 184 |
-| ✅ | 0 |
+| ☐ | 165 |
+| ✅ | 19 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -86,9 +86,9 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| GAD-01a | "Gadgets are consumable technological inventions with innovative uses." | when:cast · economy:charges | Every gadget's Activate runs the use pipeline (requirements, refusals, area targeting, choices at use) and spends its one use; the gadget is deleted only after its after-stages run, so a rider or effect keyed on the use still finds the item | partial: all 84 are consumables with `uses.max: 1` and `autoDestroy`; `ConsumablePF2e#consume()` posts a bare "Uses X" card and deletes the item at once — no stage runs, no target is read |  | ☐ |
-| GAD-01b | "Gadgets take a variety of forms, some handheld, others worn, and they often take a while to put on or take off." | economy:requires · economy:setup-time | A use whose `usage` is not met is refused: a held gadget must be in hand (one or two hands as its data says), a worn one worn, an affixed one attached to armor or a shield; attaching takes the time its text names | partial: pf2e stores `usage` (held-in-one-hand, held-in-two-hands, worngarment, wornshoes, worngloves, worneyepiece, worn, affixed-to-a-shield, affixed-to-armor-or-travelers-clothing) — `consume()` never reads it |  | ☐ |
-| GAD-01c | "all gadgets are uncommon or rare" | — | Every gadget carries uncommon or rare | pf2e: `traits.rarity` — 79 uncommon, 5 rare |  | ☐ |
+| GAD-01a | "Gadgets are consumable technological inventions with innovative uses." | when:cast · economy:charges | Every gadget's Activate runs the use pipeline (requirements, refusals, area targeting, choices at use) and spends its one use; the gadget is deleted only after its after-stages run, so a rider or effect keyed on the use still finds the item | module: the consumable door (`consume` wrapped): before-stages, the card, then after-stages and riders, the deletion held until they have run | Cloud, world pf: each gadget used spent its one use and was gone afterwards, its riders having found it — Clockwork Goggles' effect, Static Muscular Relay's, the Tangibility Resonator's save. Control: a refused use (goggles stowed, plating with no armor, resonator at a wrong target) left the gadget on the sheet and posted nothing. | ✅ |
+| GAD-01b | "Gadgets take a variety of forms, some handheld, others worn, and they often take a while to put on or take off." | economy:requires · economy:setup-time | A use whose `usage` is not met is refused: a held gadget must be in hand (one or two hands as its data says), a worn one worn, an affixed one attached to armor or a shield; attaching takes the time its text names | module: `economy/usage.mjs`, a consumable-door stage for the `gadget` trait reading pf2e's `system.usage` (unit-tested for every kind) | Cloud, world pf: Clockwork Goggles (worneyepiece) stowed → "must be worn to be used"; worn → used. Ablative Armor Plating (affixed to armor or clothing) on a fixture in no armor → refused; over explorer's clothing → used. Held gadgets (relay, resonator) in one hand → used. | ✅ |
+| GAD-01c | "all gadgets are uncommon or rare" | — | Every gadget carries uncommon or rare | pf2e: `traits.rarity` — 79 uncommon, 5 rare | pf2e data, read in world pf: all 84 gadgets carry `uncommon` or `rare` in `traits.rarity`. | ✅ |
 | GAD-01d | "inventors and regions with access to inventors have access to uncommon gadgets" | — | Access to an uncommon item is the GM's call | nothing — a campaign ruling |  | — |
 | GAD-01e | "anyone can make a gadget if they have the time, money, skill, and knowledge of how to do so" | — | Activating a gadget asks for no class, feat or proficiency: a non-inventor's use is not refused | nothing needed — nothing gates a consumable by class |  | ☐ |
 
@@ -97,7 +97,7 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | GAD-02a | "The process of attaching the plating takes 10 minutes" | economy:setup-time · economy:requires | Using the plating is a 10-minute activity, refused unless the user wears armor or traveler's clothing (its `usage`); out of an encounter only | nothing — `consume()` is instant and reads no usage |  | ☐ |
-| GAD-02b | "grants the wearer of the armor 5 temporary Hit Points for 1 minute or until lost" | when:cast · reach:self · effect:temp-hp · ending:duration | The use applies the tier's effect to the armor's wearer: 5 temp HP for 1 minute (lesser), 10 for 10 minutes (moderate), 20 for 1 hour (greater), 30 for 1 hour (major), 40 for 1 hour (true) | partial: pf2e's five `Effect: Ablative Armor Plating (…)` items carry the right `TempHP` and duration — linked in the text, applied by nobody |  | ☐ |
+| GAD-02b | "grants the wearer of the armor 5 temporary Hit Points for 1 minute or until lost" | when:cast · reach:self · effect:temp-hp · ending:duration | The use applies the tier's effect to the armor's wearer: 5 temp HP for 1 minute (lesser), 10 for 10 minutes (moderate), 20 for 1 hour (greater), 30 for 1 hour (major), 40 for 1 hour (true) | module: a self `effect` rider per tier, each pointed at pf2e's own *Effect: Ablative Armor Plating* for that tier (TempHP 5 / 10 / 20 / 30 / 40; 1 minute, 10 minutes, 1 hour ×3) | Cloud, world pf: the lesser plating over explorer's clothing gave 5 temporary Hit Points, its effect lasting 1 minute. Control: with no armor worn it was refused and gave none. | ✅ |
 | GAD-02c | "Removing the plating early destroys it." | ending:item-unequipped | Taking off the armor the plating is on ends the effect and its temporary Hit Points | nothing — the effect is not tied to the armor |  | ☐ |
 
 ### GAD-03 Ablative Shield Plating
@@ -156,10 +156,10 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| GAD-08a | "Activate 2 (manipulate)" | when:cast · economy:requires | The use costs 2 actions with manipulate, refused unless the goggles are worn (`worneyepiece`) | partial: `consume()` posts the card — no action cost, no usage check |  | ☐ |
-| GAD-08b | "granting you low-light vision for 10 minutes" | reach:self · effect:sense · ending:duration | The wearer gains low-light vision for 10 minutes (standard) | partial: `Effect: Clockwork Goggles` picks the tier's senses by its origin item and lasts 10 minutes — nothing applies it |  | ☐ |
-| GAD-08c | "granting you low-light vision and darkvision for 10 minutes" | reach:self · effect:sense · ending:duration | Greater: low-light vision and darkvision for 10 minutes | partial: the same shared effect — applied by hand only |  | ☐ |
-| GAD-08d | "granting you low-light vision, darkvision, and the effects of See the Unseen for 10 minutes" | reach:self · effect:sense · effect:reveal · ending:duration | Major: low-light vision, darkvision and See the Unseen's effect (invisible creatures seen as concealed) for 10 minutes | partial: the shared effect — applied by hand only |  | ☐ |
+| GAD-08a | "Activate 2 (manipulate)" | when:cast · economy:requires | The use costs 2 actions with manipulate, refused unless the goggles are worn (`worneyepiece`) | partial: `consume()` posts the card — no action cost, no usage check | Cloud, world pf: stowed goggles were refused "must be worn to be used"; worn, they were used. (The action count is pf2e's card, as for any activation.) | ✅ |
+| GAD-08b | "granting you low-light vision for 10 minutes" | reach:self · effect:sense · ending:duration | The wearer gains low-light vision for 10 minutes (standard) | module: a self `effect` rider with pf2e's *Effect: Clockwork Goggles*, its tier ChoiceSet preselected | Cloud, world pf, 1st-level fixture with no senses: standard goggles → low-light vision only, 10 minutes. | ✅ |
+| GAD-08c | "granting you low-light vision and darkvision for 10 minutes" | reach:self · effect:sense · ending:duration | Greater: low-light vision and darkvision for 10 minutes | partial: the same shared effect — applied by hand only | Cloud, world pf: greater goggles → low-light vision and darkvision, 10 minutes. Control: the standard tier gave no darkvision. | ✅ |
+| GAD-08d | "granting you low-light vision, darkvision, and the effects of See the Unseen for 10 minutes" | reach:self · effect:sense · effect:reveal · ending:duration | Major: low-light vision, darkvision and See the Unseen's effect (invisible creatures seen as concealed) for 10 minutes | partial: the shared effect — applied by hand only | Cloud, world pf: major goggles → Effect: Clockwork Goggles and Spell Effect: See the Unseen granted with it. Control: standard and greater granted no See the Unseen. | ✅ |
 
 ### GAD-09 Clockwork Spider Bomb
 
@@ -259,9 +259,9 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| GAD-17a | "Activate 2 (manipulate)" | when:cast · economy:requires | The use costs 2 actions with manipulate, refused unless the pads are worn (`worngloves`) | partial: `consume()` posts the card — no action cost, no usage check |  | ☐ |
-| GAD-17b | "The pads give you a climb Speed equal to your Speed as long as your hands are free." | reach:self · effect:speed | A climb Speed equal to the land Speed, only while both hands hold nothing | nothing — no effect item |  | ☐ |
-| GAD-17c | "The climb Speed lasts for 10 minutes." | ending:duration | 10 minutes (standard), 1 hour (greater) | nothing |  | ☐ |
+| GAD-17a | "Activate 2 (manipulate)" | when:cast · economy:requires | The use costs 2 actions with manipulate, refused unless the pads are worn (`worngloves`) | partial: `consume()` posts the card — no action cost, no usage check | Cloud, world pf: worn gecko pads were used and spent. Control (the same `usage` stage): a worn gadget not worn is refused, as the goggles were. | ✅ |
+| GAD-17b | "The pads give you a climb Speed equal to your Speed as long as your hands are free." | reach:self · effect:speed | A climb Speed equal to the land Speed, only while both hands hold nothing | module: an inline effect, `BaseSpeed` climb = the land Speed, predicated on `hands-free:2` | Cloud, world pf: with the warhammer in one hand, no climb Speed; with both hands free, climb 25 = land 25. | ✅ |
+| GAD-17c | "The climb Speed lasts for 10 minutes." | ending:duration | 10 minutes (standard), 1 hour (greater) | nothing | Cloud, world pf: the standard pads' effect lasted 10 minutes; the greater entry carries 1 hour. | ✅ |
 
 ### GAD-18 Gravity Inverter
 
@@ -403,19 +403,19 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| GAD-31a | "Activate 1 (manipulate)" | when:cast · economy:requires | The use costs 1 action with manipulate, refused unless held in one hand | partial: `consume()` posts the card — no action cost, no usage check |  | ☐ |
-| GAD-31b | "you gain a +2 circumstance bonus to Reflex saves and AC for 1 minute" | reach:self · effect:bonus · ending:duration | +2 circumstance to AC and Reflex for 1 minute | partial: `Effect: Static Muscular Relay` (FlatModifier +2 circumstance on ac and reflex, 1 minute) — nothing applies it |  | ☐ |
-| GAD-31c | "or until you are hit by an attack or fail a Reflex saving throw, whichever happens first" | when:strike-received · when:save-made · ending:spent | The effect ends at the first attack that hits the holder, or the first failed (or critically failed) Reflex save | nothing — the effect has only a duration |  | ☐ |
+| GAD-31a | "Activate 1 (manipulate)" | when:cast · economy:requires | The use costs 1 action with manipulate, refused unless held in one hand | partial: `consume()` posts the card — no action cost, no usage check | Cloud, world pf: held in one hand, the relay was used and spent. | ✅ |
+| GAD-31b | "you gain a +2 circumstance bonus to Reflex saves and AC for 1 minute" | reach:self · effect:bonus · ending:duration | +2 circumstance to AC and Reflex for 1 minute | module: pf2e's *Effect: Static Muscular Relay* | Cloud, world pf: AC 19 → 21 and Reflex +11 → +13 for 1 minute. | ✅ |
+| GAD-31c | "or until you are hit by an attack or fail a Reflex saving throw, whichever happens first" | when:strike-received · when:save-made · ending:spent | The effect ends at the first attack that hits the holder, or the first failed (or critically failed) Reflex save | module: the effect carries a `strike-received` rider (hit) and a `save-made` rider (failure on `rider:save:reflex`, a new option read from the save's domains), each expiring it | Cloud, world pf: a missed Strike left it; the next Strike that hit ended it. A fresh one survived a successful Reflex save and a failed Fortitude save, and ended at a failed Reflex save. | ✅ |
 
 ### GAD-32 Tangibility Resonator
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| GAD-32a | "Activate 1 (manipulate)" | when:cast · economy:requires | The use costs 1 action with manipulate, refused unless held in one hand | partial: `consume()` posts the card — no action cost, no usage check |  | ☐ |
-| GAD-32b | "When activated, one incorporeal creature within 15 feet must attempt a fortitude saving throw." | reach:single · reach:filtered · effect:range · check:save | The use targets one incorporeal creature within 15 feet (another is refused), which rolls Fortitude DC 19 (lesser), 27 (moderate), 35 (major) | partial: `@Check[fortitude;dc:19/27/35]` button — rolled by hand |  | ☐ |
-| GAD-32c | "The target is unaffected." | check:save | Success: nothing | nothing needed |  | ☐ |
-| GAD-32d | "The target is Immobilized for 1 round." | effect:condition · ending:duration | Failure: immobilized for 1 round | partial: link to Immobilized — nothing applies it |  | ☐ |
-| GAD-32e | "The target is immobilized and Off-Guard for 1 round." | effect:condition · ending:duration | Critical failure: immobilized and off-guard for 1 round | partial: links — nothing applies them |  | ☐ |
+| GAD-32a | "Activate 1 (manipulate)" | when:cast · economy:requires | The use costs 1 action with manipulate, refused unless held in one hand | partial: `consume()` posts the card — no action cost, no usage check | Cloud, world pf: held in one hand, the resonator was used and spent. | ✅ |
+| GAD-32b | "When activated, one incorporeal creature within 15 feet must attempt a fortitude saving throw." | reach:single · reach:filtered · effect:range · check:save | The use targets one incorporeal creature within 15 feet (another is refused), which rolls Fortitude DC 19 (lesser), 27 (moderate), 35 (major) | module: `requires` `targetTraits: [incorporeal]` and `targetWithin: 15` (a trait requirement now goes on to the others); a Fortitude `save` at the tier's DC | Cloud, world pf: the dummy rolled Fortitude against DC 19. Controls: a target that was not incorporeal was refused; an incorporeal one 60 feet away was refused "within 15 feet"; neither spent the gadget. | ✅ |
+| GAD-32c | "The target is unaffected." | check:save | Success: nothing | nothing needed | Cloud, world pf: a success (19) and a critical success (29) against DC 19 left the dummy free. | ✅ |
+| GAD-32d | "The target is Immobilized for 1 round." | effect:condition · ending:duration | Failure: immobilized for 1 round | partial: link to Immobilized — nothing applies it | Cloud, world pf: a failure (17) → Tangibility Resonator (Lesser): Immobilized, 1 round. | ✅ |
+| GAD-32e | "The target is immobilized and Off-Guard for 1 round." | effect:condition · ending:duration | Critical failure: immobilized and off-guard for 1 round | partial: links — nothing applies them | Cloud, world pf: a critical failure (15 on a natural 1) → immobilized and off-guard, each 1 round. | ✅ |
 
 ### GAD-33 Vanishing Shocker
 

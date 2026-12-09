@@ -34,7 +34,7 @@ export function unmetRequirement(spell, options = {}) {
         if (targets.length === 0 || !targets.every((token) => traits.some((trait) => (token.actor?.system?.traits?.value ?? []).includes(trait)))) {
             return t("Requires.TargetTraits", { name: spell.name, traits: traits.join(", ") });
         }
-        return null;
+        // …and on to whatever else it asks: *Tangibility Resonator*'s "one incorporeal creature within 15 feet".
     }
     // `{ targetAllTraits, targetMaxLevelRank }`: every trait, and a level no greater than the rank — *Bind Undead*'s "1
     // mindless undead creature with a level no greater than bind undead's spell rank".
@@ -79,7 +79,7 @@ export function unmetRequirement(spell, options = {}) {
         const size = spell?.actor?.size;
         const ok = targets.length === 1 && targets.every((token) => (!requires.targetSameSize || token.actor?.size === size)
             && (!requires.targetWithin || (own && own.distanceTo(token) <= Number(requires.targetWithin))));
-        if (!ok) return t("Requires.SameSizeWithin", { name: spell.name, feet: requires.targetWithin ?? "" });
+        if (!ok) return t(requires.targetSameSize ? "Requires.SameSizeWithin" : "Requires.Within", { name: spell.name, feet: requires.targetWithin ?? "" });
     }
     // `{ freeHand }`: a hand not holding anything — *Tamper*'s "using a free hand". pf2e counts them (`handsFree`).
     if (requires && typeof requires === "object" && requires.freeHand) {
