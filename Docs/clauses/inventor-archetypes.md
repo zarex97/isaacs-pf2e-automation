@@ -31,8 +31,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 10 |
-| ✅ | 88 |
+| ☐ | 9 |
+| ✅ | 89 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -253,7 +253,7 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 | INA-19h | "When you Launch your light mortar, the Reflex save is equal to your class DC." | check:class-dc | The save's DC is the inventor's class DC, not 15 | nothing | Cloud, world pf: the saves were against DC 22, the inventor's class DC, not 15. | ✅ |
 | INA-19i | "range increment 120 feet" | effect:range | The Aim point's distance from the mortar sets the range increments | nothing | Cloud, world pf, ZZ Inv — Mortar L7 (class DC 22), in an encounter: an Aim 28 feet from the mortar → "basic Reflex DC 22 (28 feet)"; an Aim 128 feet away → "DC 20 (128 feet)" — one increment of 120 past the first. | ✅ |
 | INA-19j | "The weapon's range increment penalty applies to the Launch DC, as does your multiple attack penalty." | economy:attack-penalty | The DC drops 2 per range increment past the first, and by the inventor's multiple attack penalty | nothing | Cloud, world pf: at the 128-foot Aim (DC 20), after one unarmed Strike this turn → DC 15; after two → DC 10 (`launchDC` reads the attack ledger). Control: a round with no Strike first, DC 20. Each Launch is written down as an attack in turn. | ✅ |
-| INA-19k | "Though a siege weapon doesn't require an attack roll, the Launch action still has the attack trait and therefore counts toward your multiple attack penalty." | economy:attack-penalty | After a Launch, the inventor's next Strike carries the multiple attack penalty | nothing |  | ☐ |
+| INA-19k | "Though a siege weapon doesn't require an attack roll, the Launch action still has the attack trait and therefore counts toward your multiple attack penalty." | economy:attack-penalty | After a Launch, the inventor's next Strike carries the multiple attack penalty | nothing | A Launch is written to the attack ledger as an attack made without a roll, and an attack roll later that turn is raised to the step every attack this turn earns. ZZ Inv — Mortar L7 in a combat: a Strike (no MAP), a Launch (DC 17 — its own MAP applied), then a Strike at the first variant — rolled with `Multiple attack penalty` −8, the third attack's step for the agile fist. Control: the same Strike in the next round carried no MAP, and the Strike before the Launch carried none | ✅ |
 
 ### INA-20 The light mortar: Overdrive, Offensive Boost and Explode
 

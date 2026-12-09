@@ -1966,6 +1966,9 @@
         },
         "Flourish": {
             "Refused": "{actor} has already used a flourish action this round: {name} is refused."
+        },
+        "AttackLedger": {
+            "UnrolledMap": "Multiple attack penalty (counting an attack made without a roll)"
         }
     }
 }

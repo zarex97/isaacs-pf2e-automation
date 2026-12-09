@@ -1594,6 +1594,10 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     const { forbiddenRanks } = await import("../scripts/riders/forbids.mjs");
     check("Moritype: the highest rank, the two highest, or every rank", [forbiddenRanks([1, 3, 3, 5], 1), forbiddenRanks([1, 3, 5], 2), forbiddenRanks([], 1), forbiddenRanks([2], "all").length], [[5], [5, 3], [], 10]);
     const { forcefulBonus } = await import("../scripts/economy/attack-ledger.mjs");
+    const { mapAt, requiredStep } = await import("../scripts/economy/attack-ledger.mjs");
+    check("an attack without a roll raises the next one's multiple attack penalty",
+        [requiredStep([{ unrolled: false }]), requiredStep([{ unrolled: true }]), requiredStep([{}, { unrolled: true }, {}]), mapAt(1), mapAt(2, { agile: true }), mapAt(1, { penalties: [-3] })],
+        [null, 1, 2, -5, -8, -3]);
     check("forceful: nothing on the first attack, the dice on the second, double after", [forcefulBonus(1, 2), forcefulBonus(2, 2), forcefulBonus(3, 2), forcefulBonus(4, 1)], [0, 2, 4, 2]);
     const { mayTakeAgain } = await import("../scripts/vanilla/taken-again.mjs");
     check("Ubiquitous Gadgets: the first copy at any level, a second only from 14th",

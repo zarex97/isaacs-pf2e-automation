@@ -35,6 +35,26 @@ export function forcefulBonus(count, dice) {
     return n < 2 ? 0 : n === 2 ? d : 2 * d;
 }
 
+/**
+ * The multiple attack penalty at a step (0, 1, 2), as pf2e's own `calculateMAPs` builds it: −5/−10, −4/−8 agile, or the
+ * least of the creature's `multipleAttackPenalties` for the roll. Pure.
+ */
+export function mapAt(step, { agile = false, penalties = [] } = {}) {
+    const per = [agile ? -4 : -5, ...penalties].reduce((best, penalty) => (penalty > best ? penalty : best));
+    return step >= 2 ? per * 2 : step === 1 ? per : 0;
+}
+
+/**
+ * The step an attack must be rolled at once an attack without a roll has been made this turn: every attack this turn
+ * counts, capped at the third. An attack that rolls is left to the roller (pf2e asks which attack it is); only one that
+ * pf2e never saw — a light mortar's Launch — raises it. `null` when nothing unrolled happened. Pure.
+ */
+export function requiredStep(attacks) {
+    const list = attacks ?? [];
+    if (!list.some((attack) => attack.unrolled)) return null;
+    return Math.min(2, list.length);
+}
+
 /** The encounter turn the actor is in, or null outside one. */
 function turnOf(actor) {
     const combat = game.combats?.find((c) => c.started && c.combatants.some((combatant) => combatant.actor === actor || combatant.actor?.uuid === actor?.uuid));
@@ -62,7 +82,7 @@ export const AttackLedger = {
         if (!actor || !turn) return;
         const entry = ledger.get(actor.uuid);
         const attacks = entry?.turn === turn ? entry.attacks : [];
-        attacks.push({ item, target, outcome });
+        attacks.push({ item, target, outcome, unrolled: true });
         ledger.set(actor.uuid, { turn, attacks });
     },
 
@@ -83,6 +103,25 @@ export const AttackLedger = {
                 if (bonus <= 0) return null;
                 return new game.pf2e.Modifier({ slug: "forceful-counted", label: t("Forceful.Label"), modifier: bonus, type: "circumstance" });
             });
+        });
+        // *Light mortar*: "the Launch action still has the attack trait and therefore counts toward your multiple attack
+        // penalty." pf2e never saw the Launch, so the Strike after it would be rolled as the first attack.
+        CheckPipeline.before("an attack without a roll counts toward the multiple attack penalty", 37, (check, context) => {
+            if (context?.type !== "attack-roll" || typeof check?.push !== "function") return;
+            const actor = context.actor ?? check?.actor;
+            const step = requiredStep(attacksOf(actor).attacks);
+            if (!step) return;
+            const item = context.item;
+            const options = context.options instanceof Set ? context.options : new Set(context.options ?? []);
+            const penalties = (context.domains ?? [])
+                .flatMap((domain) => actor?.synthetics?.multipleAttackPenalties?.[domain] ?? [])
+                .filter((entry) => entry.predicate?.test?.(options) ?? true)
+                .map((entry) => entry.penalty);
+            const agile = !!item?.traits?.has?.("agile") || !!item?.system?.traits?.value?.includes?.("agile");
+            const value = mapAt(step, { agile, penalties });
+            const current = check.modifiers?.find?.((modifier) => modifier.slug === "multiple-attack-penalty" && modifier.enabled)?.modifier ?? 0;
+            if (value >= current) return;
+            check.push(new game.pf2e.Modifier({ slug: "multiple-attack-penalty", label: t("AttackLedger.UnrolledMap"), modifier: value, type: "untyped" }));
         });
         CheckPipeline.before("what this turn's earlier attacks earn", 36, (check, context) => {
             if (context?.type !== "attack-roll") return;
