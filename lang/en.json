@@ -454,7 +454,11 @@
             "Prompt": "Choose a creature."
         },
         "FlatCheck": {
-            "Flavor": "{label} — <strong>{result}</strong> against DC {dc}"
+            "Flavor": "{label} — <strong>{result}</strong> against DC {dc}",
+            "Waive": "Use {item} to succeed at the {label} without rolling?",
+            "Waived": "{item}: the {label} succeeds without a roll.",
+            "SetUp": "{item} is set up again for {actor}.",
+            "SetUpInEncounter": "{item}: setting it up takes 10 minutes — not during an encounter."
         },
         "Move": {
             "Refused": "{name} {refusal} — the movement is refused.",
@@ -605,7 +609,8 @@
                 "armsStrike": "Arms the next Strike",
                 "conditionCounteract": "A condition that must counteract its holder",
                 "minionUse": "Its construct may take it instead",
-                "minionCarries": "Its construct carries it too"
+                "minionCarries": "Its construct carries it too",
+                "waivesCheck": "Passes a check without rolling"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -627,7 +632,8 @@
             "ArmsStrike": "Its next Strike carries what it adds",
             "ConditionCounteract": "{conditions} must counteract its holder first (DC {dc})",
             "MinionUse": "A construct innovation may take this action, Commanded",
-            "MinionCarries": "A construct innovation's own uses carry this too"
+            "MinionCarries": "A construct innovation's own uses carry this too",
+            "WaivesCheck": "Once, passes a {check} flat check without rolling; set up again in 10 minutes"
         },
         "Vanilla": {
             "command": {

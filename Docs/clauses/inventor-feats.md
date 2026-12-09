@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 159 |
-| ✅ | 65 |
+| ☐ | 155 |
+| ✅ | 69 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -548,10 +548,10 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-46a | "Trigger You would attempt the flat check for an unstable action, but you haven't rolled the flat check yet." | when:check-rolled · economy:reaction | Before the automatic unstable check rolls, the inventor is offered the free action while it is set up | nothing — no check is rolled by itself to answer |  | ☐ |
-| INF-46b | "You automatically succeed at the triggering flat check." | check:flat-check · check:degree-shift | Taken: the check succeeds without a roll; no Lockout | nothing |  | ☐ |
-| INF-46c | "You can't rely on your Unstable Redundancies again until you spend 10 minutes setting them back up." | economy:charges · ending:activity | Spent once; refused until a 10-minute setup | nothing |  | ☐ |
-| INF-46d | "If you spend 10 minutes retuning your innovation so you can use unstable actions again, you can set up your Unstable Redundancies during the same time." | ending:activity | A Retune also sets it up again | nothing |  | ☐ |
+| INF-46a | "Trigger You would attempt the flat check for an unstable action, but you haven't rolled the flat check yet." | when:check-rolled · economy:reaction | Before the automatic unstable check rolls, the inventor is offered the free action while it is set up | module: `flat-check`'s `waivable: "unstable"` on the innovation's unstable check; the feat authors `waivesCheck: { check: "unstable" }` (`content/vanilla/unstable-redundancies.json`) | Cloud, world pf: ZZ Door Test with the feat used Explode → after the targets were confirmed, "Use Unstable Redundancies to succeed at the Unstable check without rolling?" was asked before any check rolled. Control: the next Explode, with the redundancies spent, asked nothing and rolled. | ✅ |
+| INF-46b | "You automatically succeed at the triggering flat check." | check:flat-check · check:degree-shift | Taken: the check succeeds without a roll; no Lockout | module: taken, the `flat-check` runs its `onSuccess` branch without a roll and posts "the Unstable check succeeds without a roll" | Cloud, world pf: answered Yes → no Unstable check roll on the chat (the only roll was Explode's damage), no Lockout. Control: the next Explode rolled a 5 → "Unstable check — critical failure", Lockout and 5 fire damage. | ✅ |
+| INF-46c | "You can't rely on your Unstable Redundancies again until you spend 10 minutes setting them back up." | economy:charges · ending:activity | Spent once; refused until a 10-minute setup | module: the feat's `waiverSpent` flag; its own use (the sheet's use button), out of an encounter, is the setup (`riders/waivers.mjs`) | Cloud, world pf: spent, the next Explode was not offered it (above). Using the feat out of an encounter → "Unstable Redundancies is set up again", flag cleared. Control: the same use inside a started encounter → "setting it up takes 10 minutes — not during an encounter", still spent. **Ruling:** the 10 minutes are the table's to pass, as Retune's. | ✅ |
+| INF-46d | "If you spend 10 minutes retuning your innovation so you can use unstable actions again, you can set up your Unstable Redundancies during the same time." | ending:activity | A Retune also sets it up again | module: the end of the `unstable-lockout` effect (Retune) clears `waiverSpent` (`riders/waivers.mjs`) | Cloud, world pf: spent and locked out, "Retune the innovation (10 minutes)" ended the Lockout and set the redundancies up again (flag false, notice posted). Control: before the Retune the flag read spent. | ✅ |
 
 ### INF-47 Just the Thing!
 

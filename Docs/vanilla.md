@@ -274,6 +274,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Tremorsense | 2 |  | spell-effect-tremorsense (10 minutes, on you); spell-effect-tremorsense (1 hours, from rank 3, on you); spell-effect-tremorsense (8 hours, from rank 5, on you) |  |
 | Umbral Journey | 5 | up to 10 | journey (on you); umbral journey (8 hours, on you); umbral journey (8 hours) |  |
 | Unfettered Movement | 4 |  | spell-effect-unfettered-movement |  |
+| unstable-redundancies |  |  |  |  |
 | Vampiric Feast | 3 |  | temp-hp (1 minutes, on you) |  |
 | Vapor Form | 4 |  | spell-effect-vapor-form |  |
 | Ventriloquism | 1 |  | ventriloquism (10 minutes, on you); ventriloquism (1 hours, from rank 2, on you) |  |

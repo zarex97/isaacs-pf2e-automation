@@ -71,6 +71,7 @@ const SUMMARIES = {
     fromDependent: () => [t("Indicator.FromDependent")],
     minionUse: () => [t("Indicator.MinionUse")],
     minionCarries: () => [t("Indicator.MinionCarries")],
+    waivesCheck: (spec) => [t("Indicator.WaivesCheck", { check: spec?.check ?? "" })],
     conditionCounteract: (spec) => [t("Indicator.ConditionCounteract", { conditions: (spec?.conditions ?? []).join(", "), dc: spec?.dc ?? "" })],
     traitRequires: (specs) => (Array.isArray(specs) ? specs : []).map((spec) => t("Indicator.TraitRequires", { trait: spec.trait })),
     rulesPatch: (patch) => (patch?.rules ?? []).map((step) => t("Indicator.RulesPatch", { op: step.op, rule: step.match?.key ?? step.rule?.key ?? "?", note: step.note ? game.i18n.localize(step.note) : "" }).trim()),

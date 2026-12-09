@@ -395,9 +395,31 @@ async function spendBadge(rider, context) {
  */
 async function applyFlatCheck(rider, context) {
     const dc = Number(rider.apply.dc) || 5;
+    const label = rider.apply.label ?? `DC ${dc} flat check`;
+    // `waivable`: a check an ability of its holder's may pass without a roll — *Unstable Redundancies*: "You automatically
+    // succeed at the triggering flat check" (1.8.0). The holder's item authoring `waivesCheck: { check }` for this kind,
+    // if it is set up, is offered before the roll; taken, the check succeeds and the item is spent until set up again.
+    if (rider.apply.waivable) {
+        const holder = context.originActor ?? context.actor;
+        const waiver = holder?.items?.find((item) => configOf(item, "waivesCheck")?.check === rider.apply.waivable && !item.getFlag(LIB_ID, "waiverSpent"));
+        if (waiver) {
+            const take = await foundry.applications.api.DialogV2.confirm({
+                window: { title: waiver.name },
+                content: `<p>${t("FlatCheck.Waive", { item: waiver.name, label: game.i18n.localize(label) })}</p>`,
+                rejectClose: false,
+            });
+            if (take) {
+                await waiver.setFlag(LIB_ID, "waiverSpent", true);
+                await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: holder }), flavor: t("FlatCheck.Waived", { item: waiver.name, label: game.i18n.localize(label) }) });
+                for (const [index, inner] of (rider.apply.onSuccess ?? []).entries()) {
+                    await applyOne(inner, { ...context, riderIndex: [context.riderIndex, "riders", index].flat() });
+                }
+                return;
+            }
+        }
+    }
     const roll = await new Roll(rider.apply.formula ?? "1d20").evaluate();
     const passed = roll.total >= dc;
-    const label = rider.apply.label ?? `DC ${dc} flat check`;
 
     // A critical failure with a branch of its own — the unstable check's "On a critical failure, you also take …
     // fire damage": judged by pf2e's degrees (10 under, or a natural 1). Without the branch it is a failure, as before.

@@ -5901,7 +5901,8 @@
                                     "damageTypeFrom": "flags.system.inventor.explode"
                                 }
                             }
-                        ]
+                        ],
+                        "waivable": "unstable"
                     }
                 },
                 {
@@ -5982,7 +5983,8 @@
                                     "damageTypeFrom": "flags.system.inventor.explode"
                                 }
                             }
-                        ]
+                        ],
+                        "waivable": "unstable"
                     }
                 }
             ]
@@ -6209,7 +6211,8 @@
                                     "damageTypeFrom": "flags.system.inventor.explode"
                                 }
                             }
-                        ]
+                        ],
+                        "waivable": "unstable"
                     }
                 },
                 {
@@ -6290,7 +6293,8 @@
                                     "damageTypeFrom": "flags.system.inventor.explode"
                                 }
                             }
-                        ]
+                        ],
+                        "waivable": "unstable"
                     }
                 }
             ]
@@ -12757,6 +12761,11 @@
                     }
                 }
             ]
+        },
+        "unstable-redundancies": {
+            "waivesCheck": {
+                "check": "unstable"
+            }
         },
         "vampiric-feast": {
             "riders": [

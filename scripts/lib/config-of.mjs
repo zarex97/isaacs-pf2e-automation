@@ -49,6 +49,8 @@ export const AUTHORED_KEYS = Object.freeze([
     // An action its construct may take instead of its owner (`dependents/minion-use.mjs`). Since 1.8.0.
     "minionUse",
     "minionCarries",
+    // A flat check of a kind its holder may pass without a roll, once until set up again (`riders/waivers.mjs`). Since 1.8.0.
+    "waivesCheck",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */
