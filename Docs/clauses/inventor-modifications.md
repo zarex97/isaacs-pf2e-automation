@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 25 |
-| ✅ | 143 |
+| ☐ | 24 |
+| ✅ | 144 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -311,7 +311,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-24a | "Your innovation gains the agile trait" | effect:trait-gained | The innovation's multiple attack penalty is −4/−8 | pf2e: `ItemAlteration` +agile | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: agile on the Strike; its variants read MAP −4 and −8. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
-| INM-24b | "if it had the reload ability, you can reload once per round as a free action." | economy:action-cost · economy:once-per-round · economy:granted-action | A reload innovation gets a granted free-action reload, refused a second time in the round | nothing |  | ☐ |
+| INM-24b | "if it had the reload ability, you can reload once per round as a free action." | economy:action-cost · economy:once-per-round · economy:granted-action | A reload innovation gets a granted free-action reload, refused a second time in the round | nothing | Table key `grantsAction` on Momentum Enhancer (`vanilla/grants-action.mjs`): a reloading innovation's inventor has Reload (Momentum Enhancer), a free action with pf2e's frequency 1 per round. Cloud, world pf: a fresh inventor with a Crossbow (reload 1) given Momentum Enhancer — the action granted; used through its item macro once (posted, uses 1 → 0), then refused ("no uses left (1 per round)"), nothing more posted. Control: a Longsword inventor (reload –) given Momentum Enhancer — no action | ✅ |
 
 #### INM-25 Omnirange Stabilizers
 

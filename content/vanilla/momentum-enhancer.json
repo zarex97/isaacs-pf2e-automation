@@ -1,0 +1,30 @@
+{
+    "grantsAction": {
+        "name": "ISAACS_AUTOMATION.Vanilla.momentum-enhancer.Reload",
+        "text": "ISAACS_AUTOMATION.Vanilla.momentum-enhancer.ReloadText",
+        "actionType": "free",
+        "traits": [
+            "manipulate"
+        ],
+        "frequency": {
+            "max": 1,
+            "per": "round"
+        },
+        "predicate": [
+            "feature:weapon-innovation",
+            {
+                "nor": [
+                    "weapon-innovation:reload:-",
+                    "weapon-innovation:reload:0",
+                    "weapon-innovation:reload:null"
+                ]
+            },
+            {
+                "or": [
+                    "weapon-innovation:ranged",
+                    "weapon-innovation:trait:thrown"
+                ]
+            }
+        ]
+    }
+}

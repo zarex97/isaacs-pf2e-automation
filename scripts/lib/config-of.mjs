@@ -79,6 +79,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "changesAtPreparations",
     // An effect taken at daily preparations, its weapon chosen then (`vanilla/prepares-effect.mjs`). Since 1.8.0.
     "preparesEffect",
+    // An action the item gives its holder while a predicate holds (`vanilla/grants-action.mjs`). Since 1.8.0.
+    "grantsAction",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

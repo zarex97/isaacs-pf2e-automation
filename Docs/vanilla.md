@@ -214,6 +214,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Mindlink | 1 |  | message |  |
 | Mirror Image | 2 |  | spell-effect-mirror-image (carries strike-received decoy, on you) |  |
 | Mist | 2 | 20-ft burst (pf2e's), all, placed, no targets |  | while inside: concealed, its rules, 1 minutes |
+| momentum-enhancer |  |  |  |  |
 | Moon Frenzy | 5 |  | spell-effect-moon-frenzy |  |
 | moritype-greater |  |  | tell-spellcasting; save |  |
 | moritype |  |  | tell-spellcasting; save |  |

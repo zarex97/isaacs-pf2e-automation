@@ -627,7 +627,8 @@
                 "asksToggle": "Asks for a toggle",
                 "reconfigures": "Reconfigures",
                 "changesAtPreparations": "Changes at daily preparations",
-                "preparesEffect": "An effect at daily preparations"
+                "preparesEffect": "An effect at daily preparations",
+                "grantsAction": "Gives an action"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -665,7 +666,8 @@
             "Reconfigures": "Gives Reconfigure: on a Crafting success, change one modification, the offensive boost or a modification feat",
             "ReconfiguresAll": "Reconfigure changes any number of modifications, the offensive boost and modification feats",
             "ChangesAtPreparations": "At daily preparations, asks whether to change the innovation, then each modification and the offensive boost",
-            "PreparesEffect": "At daily preparations, asks for a melee weapon and gives its effect"
+            "PreparesEffect": "At daily preparations, asks for a melee weapon and gives its effect",
+            "GrantsAction": "Gives {name}"
         },
         "Vanilla": {
             "command": {
@@ -1463,6 +1465,10 @@
             },
             "pacification-tools": {
                 "Ask": "Pacification Tools: make this attack nonlethal?"
+            },
+            "momentum-enhancer": {
+                "Reload": "Reload (Momentum Enhancer)",
+                "ReloadText": "Free action, once per round: reload your innovation."
             }
         },
         "Conditions": {
