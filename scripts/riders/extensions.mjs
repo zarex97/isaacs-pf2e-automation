@@ -117,6 +117,8 @@ export const RiderExtensions = {
         // spellcasting DC, else the origin's class DC, else the best DC among its spellcasting entries. A
         // wizard's Fear is against the arcane DC, not a class DC. An unknown word stays unresolved, and says so.
         // `"spell"` says the same thing out loud — "an Escape against your spell DC".
+        // `"class"`: the origin's class DC — *Explode*'s "basic Reflex save against your class DC". Since 1.8.0.
+        if (dc === "class") return context?.originActor?.classDC?.dc?.value ?? null;
         if (dc === undefined || dc === null || dc === "spell") {
             const item = context?.item ?? context?.riderItem;
             const spellDC = item?.type === "spell" ? item.spellcasting?.statistic?.dc?.value : null;

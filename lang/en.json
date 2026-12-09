@@ -1210,6 +1210,11 @@
                 "Check": "Unstable check",
                 "Lockout": "Unstable lockout",
                 "Retune": "Retune the innovation (10 minutes)"
+            },
+            "explode": {
+                "Five": "5-foot emanation",
+                "Ten": "10-foot emanation",
+                "Fifteen": "15-foot emanation"
             }
         },
         "Conditions": {

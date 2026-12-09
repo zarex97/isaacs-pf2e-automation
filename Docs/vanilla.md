@@ -75,6 +75,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Entangling Flora | 2 | 20-ft burst (pf2e's), all, placed, no targets |  | difficult terrain, reflex on turn start — failure / crit. failure: spell-effect-entangling-flora (Escape, ends on leaving); crit. failure: immobilized (1 rounds), 1 minutes |
 | Environmental Endurance | 2 |  | environmental endurance (until it ends); environmental endurance (until it ends); environmental endurance (until it ends, from rank 3); environmental endurance (until it ends, from rank 5) |  |
 | Evil Eye | 1 |  | failure: sickened 1; crit. failure: sickened 2; failure / crit. failure: evil eye (1 minutes, while Sustained) |  |
+| explode |  | choose: 5-ft emanation or 10-ft emanation or 15-ft emanation, 5-ft emanation, all | rolled once: (max(2, @origin.level))d6 fire, one basic reflex each |  |
 | Extract Poison | 2 |  | extract |  |
 | Falling Stars | 9 | choose: 4 × 40-ft burst or 4 × 40-ft burst or 4 × 40-ft burst or 4 × 40-ft burst, all | rolled once: 6d10 bludgeoning (centre only) + 14d6 (chosen energy), one basic reflex each |  |
 | False Vitality | 2 |  | spell-effect-false-vitality (on you) |  |

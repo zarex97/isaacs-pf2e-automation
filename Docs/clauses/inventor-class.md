@@ -31,8 +31,8 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 149 |
-| ✅ | 19 |
+| ☐ | 143 |
+| ✅ | 25 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -155,13 +155,13 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INV-07a | "all at least know how to make their innovation Explode" | effect:feature-granted | The Explode action is on the sheet at 1st | pf2e: GrantItem of the Explode action |  | ☐ |
-| INV-07b | "using special unstable actions" | check:flat-check | Explode is an **Unstable use**: the unstable lifecycle (INV-24) runs after its effects | partial: Explode carries the `unstable` trait; the class's ItemAlteration appends the unstable Note to its description |  | ☐ |
-| INV-07c | "The explosion deals max(2, @actor.level)d6[@actor.flags.system.inventor.explode]" | effect:damage | max(2, level)d6 of the explode type (fire, or Variable Core's) on the card | pf2e: the @Damage button |  | ☐ |
-| INV-07d | "damage with a reflex to all creatures in a 5-foot emanation around you (if you're wearing or holding the innovation)" | reach:area/emanation · check:basic-save | A 5-ft emanation from the inventor catches every creature in it, each with a basic Reflex save from the card | partial: only @Damage/@Check/@Template buttons, no area targeting (precedent VS-94b for the area) | **Ruling:** the save is a basic Reflex against the inventor class DC | ☐ |
+| INV-07a | "all at least know how to make their innovation Explode" | effect:feature-granted | The Explode action is on the sheet at 1st | pf2e: GrantItem of the Explode action | Cloud, world pf: fixtures built by pf2e's own Inventor class at 1st and 7th each held the Explode action. | ✅ |
+| INV-07b | "using special unstable actions" | check:flat-check | Explode is an **Unstable use**: the unstable lifecycle (INV-24) runs after its effects | module: Explode carries the unstable trait, so the innovation's unstable check (INV-24) follows it | Cloud, world pf: each Explode was followed by its own "Unstable check" (7th: 14, a failure → lockout; 1st: 2, a critical failure). Control: Overdrive beside it rolled none. | ✅ |
+| INV-07c | "The explosion deals max(2, @actor.level)d6[@actor.flags.system.inventor.explode]" | effect:damage | max(2, level)d6 of the explode type (fire, or Variable Core's) on the card | module: an `area-damage` rider (`content/vanilla/explode.json`), `(max(2, @origin.level))d6` of the explode type (`typeFrom`) | Cloud, world pf: 7th level rolled 7d6 fire once (25); 1st level rolled 2d6 (7). | ✅ |
+| INV-07d | "damage with a reflex to all creatures in a 5-foot emanation around you (if you're wearing or holding the innovation)" | reach:area/emanation · check:basic-save | A 5-ft emanation from the inventor catches every creature in it, each with a basic Reflex save from the card | module: `areaTargeting` 5-foot emanation, `affects: all`, the save basic Reflex against `dc: "class"` | **Ruling:** the save is a basic Reflex against the inventor class DC Cloud, world pf: a 5-foot emanation around the 1st-level inventor caught the adjacent dummy and left out the inventor itself and the other inventor 10 feet away; the dummy saved against class DC 14 (critical success, no damage). At 7th, DC 20, a success took half: 12 of 25 (the dummy 36 → 24). | ✅ |
 | INV-07e | "or around your innovation (if your innovation is a minion)" | reach:area/emanation · area:from-target | With a construct innovation the emanation is measured from the construct **Dependent** (an origin resolver), not the inventor | nothing (precedent VS-94b) |  | ☐ |
-| INV-07f | "At 3rd level, and every level thereafter, increase your explosion's damage by 1d6." | scaling:from-level | 2d6 at 1st–2nd, 3d6 at 3rd, +1d6 a level | pf2e: `max(2, @actor.level)d6` |  | ☐ |
-| INV-07g | "If you have the breakthrough innovation class feature, you can choose either a 5-foot or 10-foot emanation for the area when you use Explode" | area:shape-choice | From 7th, the use asks 5 or 10 feet | nothing |  | ☐ |
+| INV-07f | "At 3rd level, and every level thereafter, increase your explosion's damage by 1d6." | scaling:from-level | 2d6 at 1st–2nd, 3d6 at 3rd, +1d6 a level | pf2e: `max(2, @actor.level)d6` | Cloud, world pf: 2d6 at 1st, 7d6 at 7th. | ✅ |
+| INV-07g | "If you have the breakthrough innovation class feature, you can choose either a 5-foot or 10-foot emanation for the area when you use Explode" | area:shape-choice | From 7th, the use asks 5 or 10 feet | module: `areaTargetingShapes` — 10 feet predicated on `feature:breakthrough-innovation` | Cloud, world pf: the 7th-level inventor (Breakthrough Innovation) was asked "5-foot or 10-foot emanation" and the 10-foot area caught the dummy. Control: the 1st-level inventor was asked nothing and got 5 feet. | ✅ |
 | INV-07h | "if you have the revolutionary innovation class feature, you can choose a 5-foot, 10-foot, or 15-foot emanation" | area:shape-choice | From 15th, the use asks 5, 10 or 15 feet | nothing |  | ☐ |
 
 ### INV-08 Reconfigure, Complete Reconfiguration

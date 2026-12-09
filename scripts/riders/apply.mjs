@@ -3097,10 +3097,14 @@ async function applyAreaDamage(rider, context) {
             rolled.weapon = weapon;
             for (const part of rider.apply.parts ?? []) {
                 if (part.weaponDice && !weapon) continue;
+                // `typeFrom`: a type the origin carries — *Variable Core*'s explosion type. Since 1.8.0.
+                const carried = part.typeFrom ? foundry.utils.getProperty(context.originActor ?? {}, part.typeFrom) : null;
                 const type = part.weaponDice ? weapon.system.damage.damageType
-                    : (part.typeFromSpell && item?.system?.damage?.[part.typeFromSpell]?.type) || part.type || "untyped";
+                    : (part.typeFromSpell && item?.system?.damage?.[part.typeFromSpell]?.type) || (typeof carried === "string" && carried) || part.type || "untyped";
+                // `@origin.level` in a formula — *Explode*'s `(max(2, @origin.level))d6`. Since 1.8.0.
+                const own = String(part.formula ?? "").replace(/@origin\.level/g, String(context.originActor?.level ?? 0));
                 const formula = part.weaponDice ? `${Number(part.weaponDice) + (Number(part.perStepDice) || 0) * steps}${dieAsHeld(weapon)}`
-                    : part.perStep ? growByStep(part.formula, part.perStep, steps) : part.formula;
+                    : part.perStep ? growByStep(own, part.perStep, steps) : own;
                 const roll = await new DamageRoll(`(${formula})[${type}]`).evaluate();
                 await roll.toMessage({ flavor: t("AreaDamage.Flavor", { item: item?.name ?? t("Rider.Name"), type }), speaker: ChatMessage.getSpeaker({ actor: context.originActor }) });
                 rolled.push({ total: roll.total, type, zone: part.zone ?? null });
@@ -3112,7 +3116,8 @@ async function applyAreaDamage(rider, context) {
     const reaching = areaParts(rolled, context.message?.flags?.[LIB_ID]?.zones, token.id);
     if (reaching.length === 0) return;
     // A DC fixed when the rider was granted — an action spent from a spell's effect has no spellcasting of its own.
-    const dc = Number(rider.apply.dc) || RiderExtensions.resolveDC("spell", context);
+    // …or a DC word the resolvers answer: `"class"` — *Explode* (since 1.8.0).
+    const dc = Number(rider.apply.dc) || RiderExtensions.resolveDC(typeof rider.apply.dc === "string" ? rider.apply.dc : "spell", context);
     const statistic = actor.getStatistic?.(rider.apply.save ?? "reflex");
     const save = statistic && dc ? await statistic.roll({ dc: { value: dc }, skipDialog: true, item, extraRollOptions: ["damaging-effect"] }) : null;
     const multiplier = [2, 1, 0.5, 0][save?.degreeOfSuccess ?? 1];

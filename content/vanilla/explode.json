@@ -1,0 +1,54 @@
+{
+    "areaTargeting": {
+        "area": {
+            "type": "emanation",
+            "value": 5
+        },
+        "affects": "all"
+    },
+    "areaTargetingShapes": [
+        {
+            "type": "emanation",
+            "value": 5,
+            "label": "ISAACS_AUTOMATION.Vanilla.explode.Five"
+        },
+        {
+            "type": "emanation",
+            "value": 10,
+            "label": "ISAACS_AUTOMATION.Vanilla.explode.Ten",
+            "predicate": [
+                {
+                    "or": [
+                        "feature:breakthrough-innovation",
+                        "feature:revolutionary-innovation"
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "emanation",
+            "value": 15,
+            "label": "ISAACS_AUTOMATION.Vanilla.explode.Fifteen",
+            "predicate": [
+                "feature:revolutionary-innovation"
+            ]
+        }
+    ],
+    "riders": [
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "area-damage",
+                "save": "reflex",
+                "dc": "class",
+                "parts": [
+                    {
+                        "formula": "(max(2, @origin.level))d6",
+                        "type": "fire",
+                        "typeFrom": "flags.system.inventor.explode"
+                    }
+                ]
+            }
+        }
+    ]
+}
