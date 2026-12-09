@@ -180,6 +180,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Nettleskin | 1 |  | nettleskin (10 rounds, carries damage-received damage, damage-received shorten, on you) |  |
 | Noxious Vapors | 1 | 10-ft emanation (pf2e's), all | crit. failure: sickened 1 | until your next turn, while inside: concealed, its rules, 1 rounds |
 | Nudge Fate | 1 |  | nudge fate (1 minutes) |  |
+| offensive-boost |  |  |  |  |
 | overdrive |  |  | contest (on you) |  |
 | Pack Attack | 2 |  | pack attack (1 minutes, on you); pack attack (1 minutes) |  |
 | Paralyze | 3 |  | success: stunned 1; failure: paralyzed (1 rounds); crit. failure: paralyzed (4 rounds, carries turn-end will save) |  |

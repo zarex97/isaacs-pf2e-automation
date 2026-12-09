@@ -7852,6 +7852,49 @@
                 }
             ]
         },
+        "offensive-boost": {
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "replace",
+                        "note": "ISAACS_AUTOMATION.Vanilla.offensive-boost.Patch1",
+                        "match": {
+                            "key": "DamageDice",
+                            "dieSize": "d6"
+                        },
+                        "rule": {
+                            "key": "DamageDice",
+                            "selector": "strike-damage",
+                            "predicate": [
+                                {
+                                    "or": [
+                                        {
+                                            "and": [
+                                                "feature:weapon-innovation",
+                                                "item:id:{actor|flags.system.innovationId}"
+                                            ]
+                                        },
+                                        {
+                                            "and": [
+                                                "feature:armor-innovation",
+                                                "unarmed",
+                                                "armor:id:{actor|flags.system.innovationId}"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ],
+                            "damageType": "{actor|flags.system.inventor.offensiveBoost}",
+                            "dieSize": "d6",
+                            "diceNumber": 1,
+                            "label": "ISAACS_AUTOMATION.Vanilla.offensive-boost.Label",
+                            "hideIfDisabled": true
+                        }
+                    }
+                ]
+            }
+        },
         "overdrive": {
             "riders": [
                 {

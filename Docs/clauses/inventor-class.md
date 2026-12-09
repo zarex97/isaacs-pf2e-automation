@@ -31,8 +31,8 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 75 |
-| ✅ | 89 |
+| ☐ | 73 |
+| ✅ | 91 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -180,7 +180,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INV-09a | "Your improvements make any Strikes that rely on your innovation deal an additional 1d6 damage, with a type determined by the boost you choose." | effect:strike-damage · effect:damage-type | +1d6 of the chosen type on Strikes that rely on the innovation, and on no other | pf2e: Offensive Boost's `DamageDice` of the chosen type; the construct's from this module (INV-09d) | Cloud, world pf, 15th: the weapon inventor's warhammer innovation dealt (1d8 + 6) bludgeoning + 1d6 fire (its chosen boost). Control: its fist, 1d4 + 6 with no boost. | ✅ |
-| INV-09b | "If your innovation is armor, the boost applies to your melee unarmed Strikes" | effect:strike-damage · economy:requires | Armor: melee unarmed Strikes only, and only while wearing the innovation | partial: predicate `feature:armor-innovation` + `unarmed` — ranged unarmed Strikes too, and worn not checked | **Ruling:** only while the armor innovation is worn ("Strikes that rely on your innovation") | ☐ |
+| INV-09b | "If your innovation is armor, the boost applies to your melee unarmed Strikes" | effect:strike-damage · economy:requires | Armor: melee unarmed Strikes only, and only while wearing the innovation | module: a rules patch on Offensive Boost (`content/vanilla/offensive-boost.json`) adds `armor:id:{innovation}` to pf2e's armor branch | **Ruling:** only while the armor innovation is worn ("Strikes that rely on your innovation") Cloud, world pf, 15th-level armor inventor: wearing the Power Suit, the fist dealt (1d4 + 6) + 1d6 fire; with the suit taken off, 1d4 + 6; worn again, the fire was back. Control: with the patch taken out of the table, the fist kept its 1d6 fire with the suit off — pf2e's rule never asked. | ✅ |
 | INV-09c | "and to your melee Strikes with one weapon you choose during daily preparations" | when:preparations · reach:weapon · effect:strike-damage | Armor: at daily preparations one melee weapon is chosen and gets the boost for the day | partial: Effect: Offensive Boost's weapon ChoiceSet, dragged by hand; melee not checked, not re-asked at preparations |  | ☐ |
 | INV-09d | "if your innovation is a construct, the boost applies to your construct companion's Strikes" | reach:companion · effect:strike-damage | Construct: the construct Dependent's Strikes get the boost, the inventor's do not | module: the construct Dependent's Strikes carry a 1d6 roll of the owner's `flags.system.inventor.offensiveBoost` (pf2e's rule has no construct path) | Cloud, world pf: the 15th-level construct's fist, spike and launcher each dealt + 1d6 cold (its owner's Chill); the owner's own fist, 1d4 + 6 with none. Control: the 7th-level construct, whose owner has no Offensive Boost yet, carried none. | ✅ |
 | INV-09e | "and if your innovation is a weapon, the boost applies to your Strikes with your innovation" | effect:strike-damage | Weapon: Strikes with the innovation weapon only | pf2e: predicate `item:id:{innovationId}` (the granted copy) | Cloud, world pf: the weapon inventor's boost went on the warhammer innovation only; its fist carried none. | ✅ |
@@ -238,7 +238,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INV-16a | "You deal an additional 2 damage with weapons and unarmed attacks in which you are an expert." | effect:class-profile · scaling:from-proficiency | +2 damage at expert from 7th | pf2e: FlatModifier `weapon-specialization` 2 on rank ≥ 2 | Cloud, world pf, fixtures built by pf2e's own Inventor class (ZZ Inv — Weapon L1, L7): the innovation Warhammer's damage reads 1d8 + 2 at 7th (expert, Str +0) and 1d8 at 1st. | ✅ |
 | INV-16b | "This damage increases to 3 if you're a master, and 4 if you're legendary." | effect:class-profile · scaling:from-proficiency | +3 master, +4 legendary | pf2e: AdjustModifier upgrades |  | ☐ |
-| INV-16c | "Your damage from weapon specialization increases to 4 with weapons and unarmed attacks in which you're an expert, 6 if you're a master, and 8 if you're legendary." | effect:class-profile · scaling:from-proficiency | From 15th the bonus doubles: 4, 6, 8 | pf2e: AdjustModifier multiply 2 |  | ☐ |
+| INV-16c | "Your damage from weapon specialization increases to 4 with weapons and unarmed attacks in which you're an expert, 6 if you're a master, and 8 if you're legendary." | effect:class-profile · scaling:from-proficiency | From 15th the bonus doubles: 4, 6, 8 | pf2e: AdjustModifier multiply 2 | Cloud, world pf, Strength 0 throughout: the warhammer innovation dealt 1d8 + 2 at 7th (expert, weapon specialization) and 1d8 + 6 at 15th (master, greater weapon specialization). | ✅ |
 
 ### INV-17 Medium Armor Expertise, Medium Armor Mastery
 

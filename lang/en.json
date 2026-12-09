@@ -1286,6 +1286,10 @@
             "nap-gas-dispenser": {
                 "Groggy": "Nap Gas: Groggy",
                 "Drowsy": "Nap Gas: Falling Asleep"
+            },
+            "offensive-boost": {
+                "Patch1": "the armor's boost applies \"while wearing your innovation\": pf2e's rule did not ask whether the armor innovation is worn",
+                "Label": "Offensive Boost"
             }
         },
         "Conditions": {
