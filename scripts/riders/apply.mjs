@@ -1272,7 +1272,8 @@ async function applyHeal(rider, context) {
     const charged = rider.apply.byCharge ? await chargedFormula(rider.apply.byCharge, context) : null;
     if (typeof rider.apply.formula === "string" || charged) {
         const dice = charged ?? growByStep(rider.apply.formula, rider.apply.perStep ?? rider.apply.formula, riderSteps(rider, context));
-        const roll = await new Roll(String(dice)).evaluate();
+        // `@origin.level` in a formula — *Searing Restoration*'s `max(1,ceil(@actor.level/2))d10`, the healer's level (1.8.0).
+        const roll = await new Roll(String(dice).replace(/@origin\.level/g, String(context.originActor?.level ?? 0))).evaluate();
         const healed = Math.max(0, Math.min(roll.total, hp.max - hp.value));
         if (healed > 0) await actor.update({ "system.attributes.hp.value": hp.value + healed });
         // "You prevent the target from dying" — *Breath of Life*: dying, dead and defeated undone.
@@ -2490,7 +2491,8 @@ async function recoverPersistent(rider, context) {
         context.notes.push(t("Persistent.None", { actor: actor?.name ?? "", type: type ?? "" }));
         return;
     }
-    for (const condition of held) {
+    // `limit` — *Searing Restoration*: "a single source of persistent bleed damage".
+    for (const condition of held.slice(0, Number(rider.apply.limit) > 0 ? Number(rider.apply.limit) : held.length)) {
         const roll = await new Roll("1d20").evaluate();
         const ends = roll.total >= dc;
         await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: t(ends ? "Persistent.Ended" : "Persistent.Stays", { name: condition.name, dc }) });

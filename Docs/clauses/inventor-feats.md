@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 196 |
-| ✅ | 30 |
+| ☐ | 183 |
+| ✅ | 43 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -167,8 +167,8 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-07a | "When you choose this feat, select acid, cold, or electricity." | check:caster-choice | A choice of acid, cold or electricity when the feat is taken | pf2e: ChoiceSet `variableCore` |  | ☐ |
-| INF-07b | "When using the Explode action, or any time your innovation explodes on a critical failure and damages you, change the damage type from fire damage to the type you chose." | effect:damage-type | Explode, and every unstable critical failure's damage, deal the chosen type instead of fire | partial: pf2e sets `flags.pf2e.inventor.explode` for Explode — the unstable critical failure's damage is the module's and must read it |  | ☐ |
+| INF-07a | "When you choose this feat, select acid, cold, or electricity." | check:caster-choice | A choice of acid, cold or electricity when the feat is taken | pf2e: Variable Core's ChoiceSet writes `flags.system.inventor.explode` | Cloud, world pf: taking Variable Core asked acid, cold or electricity; acid set the 7th-level inventor's explosion type from fire to acid. | ✅ |
+| INF-07b | "When using the Explode action, or any time your innovation explodes on a critical failure and damages you, change the damage type from fire damage to the type you chose." | effect:damage-type | Explode, and every unstable critical failure's damage, deal the chosen type instead of fire | module: Explode's area damage and the unstable critical failure's damage read the type from `flags.system.inventor.explode` (`typeFrom`, `damageTypeFrom`) | Cloud, world pf, after choosing acid: Explode rolled 7d6 acid, and the unstable check's critical failure dealt 3 acid to the inventor. Control: before the feat, both were fire (INV-07, INV-24). | ✅ |
 | INF-07c | "If you have the offensive boost class feature and retrain Variable Core to a different damage type, you can also switch to a different offensive boost that deals the same damage type if you wish." | check:caster-choice | Changing the Variable Core choice reopens the offensive boost choice, offering the boost of the new type | nothing |  | ☐ |
 
 ### INF-08 Collapse Armor
@@ -192,13 +192,13 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-10a | "After an unstable action is used on an innovation, using another one is dangerous." | check:flat-check · effect:backlash | An unstable use: refused in Lockout or without the armor innovation worn; the flat check rolls by itself after the save's effects — failure → Lockout, critical failure → its damage | partial: pf2e's unstable Note on the inline persistent damage roll links the check — rolled by hand, no Lockout |  | ☐ |
-| INF-10b | "You have a foe Grabbed." | economy:requires | Refused unless the target is grabbed by the inventor | nothing |  | ☐ |
-| INF-10c | "The opponent must attempt a reflex save against your class DC." | check:save · check:class-dc · reach:single | The grabbed foe rolls Reflex against the class DC from the card, and its degree is applied by itself | partial: an inline save link — the results applied by hand |  | ☐ |
-| INF-10d | "Critical Success The grab ends." | effect:condition-removed | Critical success: the target's grabbed by the inventor ends | nothing |  | ☐ |
-| INF-10e | "Success The grab ends, and the target takes 1[persistent,fire] damage." | effect:condition-removed · effect:persistent | Success: the grab ends and 1 persistent fire lands | partial: an inline persistent damage link, applied by hand |  | ☐ |
-| INF-10f | "Failure The target takes (floor(@actor.level/2))[persistent,fire] damage equal to half your level." | effect:persistent · scaling:from-level | Failure: ⌊level/2⌋ persistent fire, the grab kept | partial: an inline link, applied by hand | **Ruling:** on a failure or critical failure the grab continues; the text ends it only on a success or better | ☐ |
-| INF-10g | "Critical Failure The target takes (@actor.level)[persistent,fire] damage equal to your level." | effect:persistent · scaling:from-level | Critical failure: persistent fire equal to the inventor's level, the grab kept | partial: an inline link, applied by hand |  | ☐ |
+| INF-10a | "After an unstable action is used on an innovation, using another one is dangerous." | check:flat-check · effect:backlash | An unstable use: refused in Lockout or without the armor innovation worn; the flat check rolls by itself after the save's effects — failure → Lockout, critical failure → its damage | partial: pf2e's unstable Note on the inline persistent damage roll links the check — rolled by hand, no Lockout | Cloud, world pf: each use was followed by its own unstable check (15 vs DC 15 passed, no Lockout; a lower roll in the first run locked the innovation out). The feat carries pf2e's unstable trait, so the innovation's refusals apply as for every unstable action (INV-24). | ✅ |
+| INF-10b | "You have a foe Grabbed." | economy:requires | Refused unless the target is grabbed by the inventor | module: `requires.targetCondition: grabbed` and `targetWithin: 5` | Cloud, world pf: at a dummy that was not grabbed, refused "needs a target that is grabbed", nothing posted. Control: grabbed, it went ahead. | ✅ |
+| INF-10c | "The opponent must attempt a reflex save against your class DC." | check:save · check:class-dc · reach:single | The grabbed foe rolls Reflex against the class DC from the card, and its degree is applied by itself | module: a Reflex `save` against `dc: "class"` | Cloud, world pf: the grabbed dummy rolled Reflex against class DC 20 — 30, 22, 16 and 15 — each degree applied by itself. | ✅ |
+| INF-10d | "Critical Success The grab ends." | effect:condition-removed | Critical success: the target's grabbed by the inventor ends | nothing | Cloud, world pf: a critical success (30) ended the grab, with no persistent fire. | ✅ |
+| INF-10e | "Success The grab ends, and the target takes 1[persistent,fire] damage." | effect:condition-removed · effect:persistent | Success: the grab ends and 1 persistent fire lands | partial: an inline persistent damage link, applied by hand | Cloud, world pf: a success (22) ended the grab and left 1 persistent fire. | ✅ |
+| INF-10f | "Failure The target takes (floor(@actor.level/2))[persistent,fire] damage equal to half your level." | effect:persistent · scaling:from-level | Failure: ⌊level/2⌋ persistent fire, the grab kept | partial: an inline link, applied by hand | **Ruling:** on a failure or critical failure the grab continues; the text ends it only on a success or better Cloud, world pf, 7th level: a failure (16) kept the grab and left 3 persistent fire (⌊7/2⌋). | ✅ |
+| INF-10g | "Critical Failure The target takes (@actor.level)[persistent,fire] damage equal to your level." | effect:persistent · scaling:from-level | Critical failure: persistent fire equal to the inventor's level, the grab kept | partial: an inline link, applied by hand | Cloud, world pf: a critical failure (15 on a natural 1) kept the grab and left 7 persistent fire. | ✅ |
 
 ### INF-11 Reverse Engineer
 
@@ -211,10 +211,10 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-12a | "After an unstable action is used on an innovation, using another one is dangerous." | check:flat-check · effect:backlash | An unstable use: refused in Lockout; the flat check rolls by itself after the healing — failure → Lockout, critical failure → its damage | partial: pf2e's unstable Note on the inline healing roll links the check — rolled by hand, no Lockout |  | ☐ |
-| INF-12b | "You or a living creature adjacent to you regains max(1,ceil(@actor.level/2))d10[healing] Hit Points." | effect:heal · reach:single · reach:filtered | One target, the inventor or an adjacent living creature (a construct refused), healed by the roll by itself | partial: an inline healing roll, applied by hand; nothing refuses a non-living or distant target |  | ☐ |
-| INF-12c | "the creature you heal can attempt an immediate flat check to recover from a single source of persistent bleed damage, with the DC reduction from appropriate assistance" | check:flat-check · effect:condition-removed | A healed creature with persistent bleed rolls its flat check at once at the assisted DC; a success ends one bleed | nothing |  | ☐ |
-| INF-12d | "At 3rd level, and every 2 levels thereafter, increase the healing by 1d10." | scaling:from-level | 1d10 at 2nd, 2d10 at 3rd, 3d10 at 5th… | pf2e: the inline formula `max(1,ceil(level/2))d10` |  | ☐ |
+| INF-12a | "After an unstable action is used on an innovation, using another one is dangerous." | check:flat-check · effect:backlash | An unstable use: refused in Lockout; the flat check rolls by itself after the healing — failure → Lockout, critical failure → its damage | partial: pf2e's unstable Note on the inline healing roll links the check — rolled by hand, no Lockout | Cloud, world pf: the use was followed by "Unstable check — success against DC 15". The feat carries pf2e's unstable trait (INV-24's refusals and Lockout). | ✅ |
+| INF-12b | "You or a living creature adjacent to you regains max(1,ceil(@actor.level/2))d10[healing] Hit Points." | effect:heal · reach:single · reach:filtered | One target, the inventor or an adjacent living creature (a construct refused), healed by the roll by itself | module: `requires` `targetWithin: 5` and `targetNotTraits: [construct, undead]`; a `heal` rider, `(max(1, ceil(@origin.level / 2)))d10` (the healer's level, new) | Cloud, world pf: on itself the inventor regained 20 (20 → 40 HP). Control: the adjacent construct was refused "can't target a creature that is construct, undead" and nothing was posted. | ✅ |
+| INF-12c | "the creature you heal can attempt an immediate flat check to recover from a single source of persistent bleed damage, with the DC reduction from appropriate assistance" | check:flat-check · effect:condition-removed | A healed creature with persistent bleed rolls its flat check at once at the assisted DC; a success ends one bleed | module: `recover-persistent` bleed at DC 10 with `limit: 1` | Cloud, world pf: with two persistent bleeds, one rolled its flat check (12 vs DC 10) and ended; the other was not rolled for and stayed. | ✅ |
+| INF-12d | "At 3rd level, and every 2 levels thereafter, increase the healing by 1d10." | scaling:from-level | 1d10 at 2nd, 2d10 at 3rd, 3d10 at 5th… | pf2e: the inline formula `max(1,ceil(level/2))d10` | Cloud, world pf: at 7th the healing rolled 4d10 (ceil(7/2)); the formula gives 1d10 at 1st–2nd, 2d10 at 3rd. | ✅ |
 | INF-12e | "If your innovation is a minion, it can take this action rather than you" | reach:minion · economy:minion-actions | The construct Dependent's sheet offers the use, spending one of its Commanded actions, measured from its space | nothing — pf2e has no construct companion |  | ☐ |
 | INF-12f | "because it's not a living creature, it can't use the ability on itself" | reach:filtered | The construct's use refuses itself as the target | nothing |  | ☐ |
 

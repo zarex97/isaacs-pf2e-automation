@@ -7895,6 +7895,65 @@
                 ]
             }
         },
+        "oil-fire": {
+            "requires": {
+                "targetCondition": "grabbed",
+                "targetWithin": 5
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "save",
+                        "statistic": "reflex",
+                        "dc": "class",
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "criticalSuccess",
+                                    "success"
+                                ],
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "grabbed",
+                                    "remove": true
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "success"
+                                ],
+                                "apply": {
+                                    "type": "persistent-damage",
+                                    "formula": "1",
+                                    "damageType": "fire"
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "failure"
+                                ],
+                                "apply": {
+                                    "type": "persistent-damage",
+                                    "formula": "origin.half-level",
+                                    "damageType": "fire"
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "apply": {
+                                    "type": "persistent-damage",
+                                    "formula": "origin.level",
+                                    "damageType": "fire"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
         "overdrive": {
             "riders": [
                 {
@@ -9233,6 +9292,33 @@
                                 }
                             }
                         ]
+                    }
+                }
+            ]
+        },
+        "searing-restoration": {
+            "requires": {
+                "targetWithin": 5,
+                "targetNotTraits": [
+                    "construct",
+                    "undead"
+                ]
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "heal",
+                        "formula": "(max(1, ceil(@origin.level / 2)))d10"
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "recover-persistent",
+                        "damageType": "bleed",
+                        "dc": 10,
+                        "limit": 1
                     }
                 }
             ]
