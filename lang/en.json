@@ -1345,6 +1345,13 @@
                 "Hum": "Aetheric Irritant's hum",
                 "Slowed": "Aetheric Irritant: the hum is difficult terrain",
                 "Immune": "Aetheric Irritant: immune for 24 hours"
+            },
+            "advanced-design": {
+                "Patch1": "Removes Advanced Design's own martial proficiency: added beside the weapon innovation's, it left the advanced innovation untrained. The weapon innovation's rule already treats it as martial."
+            },
+            "subtle-dampeners": {
+                "Patch1": "The +2 at master Crafting is a second circumstance bonus: pf2e's upgrade of the +1 never applied.",
+                "Patch2": "Removes the upgrade that never applied."
             }
         },
         "Conditions": {

@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 100 |
-| ✅ | 68 |
+| ☐ | 82 |
+| ✅ | 86 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -137,7 +137,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-01a | "Your weapon innovation uses the statistics of a level 0 advanced weapon of your choice." | effect:weapon-profile | The weapon-innovation choice offers level-0 advanced weapons; the granted weapon carries that weapon's statistics, and no other initial modification is granted beside it | pf2e: the weapon-innovation ChoiceSet admits `item:category:advanced`; the initial-modification GrantItem is predicated off for an advanced weapon |  | ☐ |
 | INM-01b | "It must be common or you must have access to it." | effect:weapon-profile · effect:gm-note | Only common advanced weapons are offered unless the GM has granted access; an uncommon or rare pick is whispered to the GM | nothing — pf2e's filter never tests rarity | **Ruling:** access is the GM's call, so the module offers common weapons and lets the GM add others rather than refusing them | ☐ |
-| INM-01c | "You treat this as a martial weapon for the purposes of proficiency." | effect:proficiency | The innovation's attack uses the inventor's martial proficiency, not advanced | pf2e: `MartialProficiency` sameAs martial on the tracked weapon |  | ☐ |
+| INM-01c | "You treat this as a martial weapon for the purposes of proficiency." | effect:proficiency | The innovation's attack uses the inventor's martial proficiency, not advanced | pf2e: `MartialProficiency` sameAs martial on the tracked weapon | Cloud, world pf, a copy of ZZ Inv — Weapon L7 with an advanced innovation (the weapon-innovation choice's `category:advanced` option): Expert 11 to hit. With pf2e's Advanced Design as shipped it read Untrained 0 — its own unslugged MartialProficiency beside the weapon innovation's; a rules patch (`content/vanilla/advanced-design.json`) removes it, and with the patch the same copy reads Expert 11. | ✅ |
 
 #### INM-02 Blunt Shot
 
@@ -159,7 +159,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-04a | "Dynamic Weighting (One-handed Melee Weapon Only; Can't Have the Agile, Attached, or Free-hand Trait)" | effect:feature-granted | Offered only for a one-handed melee innovation without agile, attached or free-hand | pf2e: each choice's own predicate on the innovation's options | Cloud, world pf: pf2e's initial-modification ChoiceSet, its predicates evaluated against the 1st-level warhammer inventor's own `weapon-innovation:*` options, offered advanced-design, dynamic-weighting, entangling-form, hampering-spikes, hefty-composition, modular-head, pacification-tools, razor-prongs, segmented-frame. Control: the same options as a ranged weapon offered advanced-design, blunt-shot, modular-head, segmented-frame. Dynamic Weighting was offered for the one-handed melee warhammer (no agile, attached or free-hand) and absent as ranged. | ✅ |
-| INM-04b | "Your innovation gains the two-hand trait, with a damage die one size higher than the weapon's normal weapon damage die size" | effect:trait-gained · effect:die-step | A longsword innovation carries two-hand d10, and wielded in two hands rolls d10; WT (two-hand) | pf2e: `ItemAlteration` two-hand-d6…d12 keyed on the base die faces |  | ☐ |
+| INM-04b | "Your innovation gains the two-hand trait, with a damage die one size higher than the weapon's normal weapon damage die size" | effect:trait-gained · effect:die-step | A longsword innovation carries two-hand d10, and wielded in two hands rolls d10; WT (two-hand) | pf2e: `ItemAlteration` two-hand-d6…d12 keyed on the base die faces | Cloud, world pf, a copy of ZZ Inv — Weapon L7 (Warhammer, d8) with only Dynamic Weighting: traits versatile-b and two-hand-d10; one hand `1d8 + 2`, two hands `1d10 + 2`. Control: without it, neither trait. | ✅ |
 | INM-04c | "Your innovation also gains the versatile B trait." | effect:trait-gained | Versatile B on the Strike | pf2e: `ItemAlteration` (written twice; harmless) | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: versatile B on the Strike (with two-hand-d10). Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 | INM-04d | "If it was a thrown weapon, it gains the tethered trait." | effect:trait-gained | A thrown innovation carries tethered; what tethered does is WT (tethered) | nothing — pf2e bug: no rule for the thrown → tethered clause — a rules patch; tethered itself does nothing in pf2e |  | ☐ |
 
@@ -221,8 +221,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-12a | "Ranged Only" | effect:feature-granted | Offered at 7th and 15th only for a ranged, non-thrown innovation | pf2e: breakthrough and revolutionary ChoiceSet predicates |  | ☐ |
-| INM-12b | "Your innovation gains the backstabber trait" | effect:trait-gained | Trait granted; WT (backstabber) | pf2e: `ItemAlteration` +backstabber |  | ☐ |
-| INM-12c | "increases its range increment by 20 feet." | effect:range | The Strike's range increment reads 20 feet more | pf2e: `ItemAlteration` range-increment +20 |  | ☐ |
+| INM-12b | "Your innovation gains the backstabber trait" | effect:trait-gained | Trait granted; WT (backstabber) | pf2e: `ItemAlteration` +backstabber | Cloud, world pf, the same copy with its innovation given a 30-foot range: Advanced Rangefinder added backstabber. Control: without it, no backstabber. | ✅ |
+| INM-12c | "increases its range increment by 20 feet." | effect:range | The Strike's range increment reads 20 feet more | pf2e: `ItemAlteration` range-increment +20 | Cloud, world pf: the 30-foot increment read 50 with Advanced Rangefinder. Control: 30 without it. | ✅ |
 
 #### INM-13 Aerodynamic Construction
 
@@ -237,7 +237,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-14a | "Melee Only" | effect:feature-granted | Offered only for a melee innovation | pf2e: ChoiceSet predicate `weapon-innovation:melee` |  | ☐ |
 | INM-14b | "It gains the backstabber and versatile P traits." | effect:trait-gained | Trait granted; WT (backstabber) | pf2e: `ItemAlteration` ×2 | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: backstabber and versatile P on the Strike. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
-| INM-14c | "If the weapon has light Bulk, it also gains the concealable trait." | effect:trait-gained | A light-Bulk innovation carries concealable, a heavier one does not; WT (concealable) | pf2e: `ItemAlteration` predicated `item:bulk:light`; concealable does nothing in pf2e |  | ☐ |
+| INM-14c | "If the weapon has light Bulk, it also gains the concealable trait." | effect:trait-gained | A light-Bulk innovation carries concealable, a heavier one does not; WT (concealable) | pf2e: `ItemAlteration` predicated `item:bulk:light`; concealable does nothing in pf2e | Cloud, world pf: with Inconspicuous Appearance the innovation at 1 Bulk carried no concealable; at light Bulk it did. | ✅ |
 
 #### INM-15 Integrated Gauntlet
 
@@ -252,22 +252,22 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-16a | "Your weapon innovation is cold iron and silver." | effect:strike-property | The innovation's Strikes carry both materials | pf2e: `AdjustStrike` materials cold iron and silver on the innovation's Strike | Cloud, world pf: the warhammer's damage roll carried `item:material:cold-iron` and `item:material:silver` with Manifold Alloy, neither without. | ✅ |
-| INM-16b | "This means you deal more damage to a variety of supernatural creatures, such as demons, devils, and fey." | effect:strike-property | A cold-iron weakness and a silver weakness both trigger on a hit | pf2e: IWR reads the Strike's materials |  | ☐ |
+| INM-16b | "This means you deal more damage to a variety of supernatural creatures, such as demons, devils, and fey." | effect:strike-property | A cold-iron weakness and a silver weakness both trigger on a hit | pf2e: IWR reads the Strike's materials | Cloud, world pf, a copy of Weapon L7, dice at their lowest: with Manifold Alloy a 3-damage Strike took 8 from a dummy weak to cold iron 5 and 8 from one weak to silver 5. Control: without it, 3 and 3. | ✅ |
 
 #### INM-17 Rope Shot
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-17a | "Ranged Only" | effect:feature-granted | Offered only for a ranged innovation, thrown ranged weapons included | partial: pf2e's choices exclude every thrown weapon, though the text grants tethered when thrown — a rules patch | **Ruling:** a ranged thrown weapon (a javelin) qualifies, so the thrown clause can be met | ☐ |
-| INM-17b | "Your weapon innovation gains the climbing and ranged trip traits" | effect:trait-gained | Trait granted; WT (climbing, ranged trip) | pf2e: `ItemAlteration` ×2; climbing does nothing in pf2e |  | ☐ |
-| INM-17c | "as well as the tethered trait if it is thrown" | effect:trait-gained | A thrown innovation carries tethered; WT (tethered) | pf2e: `ItemAlteration` predicated `item:trait:thrown` (unreachable through pf2e's choice, INM-17a); tethered does nothing in pf2e |  | ☐ |
+| INM-17b | "Your weapon innovation gains the climbing and ranged trip traits" | effect:trait-gained | Trait granted; WT (climbing, ranged trip) | pf2e: `ItemAlteration` ×2; climbing does nothing in pf2e | Cloud, world pf: Rope Shot on the ranged innovation added climbing and ranged-trip. Control: without it, neither. | ✅ |
+| INM-17c | "as well as the tethered trait if it is thrown" | effect:trait-gained | A thrown innovation carries tethered; WT (tethered) | pf2e: `ItemAlteration` predicated `item:trait:thrown` (unreachable through pf2e's choice, INM-17a); tethered does nothing in pf2e | Cloud, world pf: Rope Shot on a non-thrown innovation added no tethered; given thrown-20, it added tethered. | ✅ |
 
 #### INM-18 Tangle Line
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-18a | "Thrown Only" | effect:feature-granted | Offered at 7th and at 15th to a thrown innovation that lacks it | partial: breakthrough predicate right; pf2e bug: the revolutionary list offers it only to an inventor who already has it (`feature:tangle-line`, inverted) — a rules patch |  | ☐ |
-| INM-18b | "Your innovation gains the parry, ranged trip and tethered traits." | effect:trait-gained | Trait granted; WT (parry, ranged trip, tethered) | pf2e: `ItemAlteration` ×3; tethered does nothing in pf2e |  | ☐ |
+| INM-18b | "Your innovation gains the parry, ranged trip and tethered traits." | effect:trait-gained | Trait granted; WT (parry, ranged trip, tethered) | pf2e: `ItemAlteration` ×3; tethered does nothing in pf2e | Cloud, world pf: Tangle Line added parry, ranged-trip and tethered. Control: without it, none. | ✅ |
 
 ### Weapon modifications — revolutionary
 
@@ -348,7 +348,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-29a | "Muscular Exoskeleton (Power Suit Only)" | effect:feature-granted | Offered only with a power suit | pf2e: choice tag and predicate `armor-innovation:power-suit` (pf2e's own text omits the restriction) |  | ☐ |
+| INM-29a | "Muscular Exoskeleton (Power Suit Only)" | effect:feature-granted | Offered only with a power suit | pf2e: choice tag and predicate `armor-innovation:power-suit` (pf2e's own text omits the restriction) | Cloud, world pf: the initial-modification ChoiceSet asked for a power suit offers Muscular Exoskeleton; for a subterfuge suit it does not. | ✅ |
 | INM-29b | "When under the effects of Overdrive, you gain a +1 circumstance bonus to Athletics checks" | effect:bonus | In Overdrive, wearing the suit: +1 circumstance to Athletics; out of it, nothing | pf2e: a circumstance `FlatModifier` on Athletics, predicated on the worn power-suit innovation and Overdrive (success or critical success) | Cloud, world pf, 15th-level armor inventor: Athletics carried Muscular Exoskeleton in Overdrive with the suit worn. Controls: out of Overdrive, none; in Overdrive with the suit off, none. | ✅ |
 | INM-29c | "if you're a master in Crafting, this increases to a +2 circumstance bonus." | effect:bonus · scaling:from-proficiency | Master in Crafting: +2 | pf2e: `AdjustModifier` upgrade at Crafting rank 3 | Cloud, world pf: at legendary Crafting the bonus was +2 — Athletics −2 (the suit's check penalty) → 0 in Overdrive. | ✅ |
 
@@ -358,8 +358,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-30a | "You gain resistance equal to 3 + half your level to void damage, or to vitality damage if you have void healing (such as if you're a dhampir)." | effect:resistance · scaling:from-level | Void resistance 3 + half level; with void healing, vitality instead | pf2e: `Resistance` on `self:negative-healing` / not | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: void resistance 10 worn (3 + 7). Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
 | INM-30b | "You gain the same amount of resistance to spirit damage." | effect:resistance | Spirit resistance of the same amount | pf2e: `Resistance` spirit | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: spirit resistance 10 worn. Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
-| INM-30c | "If you are sanctified (such as by also being a champion or cleric dedicated to a deity who allows or enforces sanctification) this resistance applies to unholy damage (if you are sanctified holy) or holy damage (if you are sanctified unholy)" | effect:resistance | Sanctified holy: resistance to unholy damage; sanctified unholy: to holy | pf2e: `Resistance` on `sanctification:holy` / `:unholy` |  | ☐ |
-| INM-30d | "regardless of what other traits the damage has" | effect:resistance | Fire damage with the unholy trait is still reduced for a holy inventor | pf2e: holy/unholy resistance keyed on the trait — prove it |  | ☐ |
+| INM-30c | "If you are sanctified (such as by also being a champion or cleric dedicated to a deity who allows or enforces sanctification) this resistance applies to unholy damage (if you are sanctified holy) or holy damage (if you are sanctified unholy)" | effect:resistance | Sanctified holy: resistance to unholy damage; sanctified unholy: to holy | pf2e: `Resistance` on `sanctification:holy` / `:unholy` | Cloud, world pf, a copy of ZZ Inv — Armor L15 with Otherworldly Protection: void 10 and spirit 10; with `sanctification:holy` also unholy 10. Control: unsanctified, no unholy resistance. | ✅ |
+| INM-30d | "regardless of what other traits the damage has" | effect:resistance | Fire damage with the unholy trait is still reduced for a holy inventor | pf2e: holy/unholy resistance keyed on the trait — prove it | Cloud, world pf: the sanctified copy took 10 of 20 fire damage carrying the unholy trait, and all 20 of plain fire. | ✅ |
 
 #### INM-31 Phlogistonic Regulator
 
@@ -379,9 +379,9 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-33a | "Subtle Dampeners (Subterfuge Suit Only)" | effect:feature-granted | Offered only with a subterfuge suit | pf2e: choice tag and predicate `armor-innovation:subterfuge-suit` (pf2e's own text omits the restriction) |  | ☐ |
-| INM-33b | "When under the effects of Overdrive, you gain a +1 circumstance bonus to Stealth checks." | effect:bonus | In Overdrive, wearing the suit: +1 circumstance to Stealth | pf2e: `FlatModifier` on the Overdrive options — works once Effect: Overdrive is on |  | ☐ |
-| INM-33c | "If you're a master in Crafting, this increases to a +2 circumstance bonus." | effect:bonus · scaling:from-proficiency | Master in Crafting: +2 | pf2e: `AdjustModifier` upgrade at Crafting rank 3 |  | ☐ |
+| INM-33a | "Subtle Dampeners (Subterfuge Suit Only)" | effect:feature-granted | Offered only with a subterfuge suit | pf2e: choice tag and predicate `armor-innovation:subterfuge-suit` (pf2e's own text omits the restriction) | Cloud, world pf: the same ChoiceSet offers Subtle Dampeners for a subterfuge suit and not for a power suit. | ✅ |
+| INM-33b | "When under the effects of Overdrive, you gain a +1 circumstance bonus to Stealth checks." | effect:bonus | In Overdrive, wearing the suit: +1 circumstance to Stealth | pf2e: `FlatModifier` on the Overdrive options — works once Effect: Overdrive is on | Cloud, world pf, a copy of Armor L15 as a subterfuge suit with Subtle Dampeners, Crafting expert: in Overdrive, Stealth +1 circumstance. Control: out of Overdrive, none. | ✅ |
+| INM-33c | "If you're a master in Crafting, this increases to a +2 circumstance bonus." | effect:bonus · scaling:from-proficiency | Master in Crafting: +2 | pf2e: `AdjustModifier` upgrade at Crafting rank 3 | Cloud, world pf: the same copy at legendary Crafting, in Overdrive → +2. pf2e's AdjustModifier upgrade never applied (the +1 stayed); a rules patch (`content/vanilla/subtle-dampeners.json`) replaces it with a second circumstance modifier of +2 at master, slugged apart so pf2e keeps both and uses the higher. | ✅ |
 
 ### Armor modifications — breakthrough
 
@@ -411,8 +411,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-37a | "The resistance from your initial armor modification adds your full level, instead of half your level" | effect:resistance · scaling:from-level | At 8th: Harmonic Oscillator and Metallic Reactance 11 (13 in Overdrive), Phlogistonic Regulator 8 (10), Otherworldly Protection 11 | module: a rules patch (`content/vanilla/enhanced-resistance.json`) restores the 3 + to Harmonic Oscillator and Metallic Reactance | Cloud, world pf, ZZ Inv — Armor L15 (worn): Harmonic Oscillator force and sonic 18, Metallic Reactance acid and electricity 18 (3 + 15). Control: the patch switched off, 15 — pf2e's dropped 3. The gap: Phlogistonic Regulator and Otherworldly Protection, which the row also names, are not yet driven with Enhanced Resistance. | ⚠️ |
-| INM-37b | "(for instance, phlogistonic regulator's resistance would increase to your level)" | effect:resistance | Phlogistonic Regulator at 8th: 8, 10 in Overdrive | pf2e: `Resistance` level and level + 2 |  | ☐ |
-| INM-37c | "If you have more than one initial modification that gives resistance, choose which one this applies to." | effect:feature-granted | The choice is asked and only the chosen one grows | pf2e: `ChoiceSet` among the four the inventor has |  | ☐ |
+| INM-37b | "(for instance, phlogistonic regulator's resistance would increase to your level)" | effect:resistance | Phlogistonic Regulator at 8th: 8, 10 in Overdrive | pf2e: `Resistance` level and level + 2 | Cloud, world pf, a copy of Armor L15 (15th): Phlogistonic Regulator cold and fire 7; with Enhanced Resistance on it, 15, and 17 in Overdrive. | ✅ |
+| INM-37c | "If you have more than one initial modification that gives resistance, choose which one this applies to." | effect:feature-granted | The choice is asked and only the chosen one grows | pf2e: `ChoiceSet` among the four the inventor has | Cloud, world pf: beside Metallic Reactance, Enhanced Resistance chosen for Phlogistonic Regulator raised cold and fire 7 → 15 and left acid and electricity at 10. The choice is pf2e's ChoiceSet among the inventor's resistance modifications (given here as its answer). | ✅ |
 
 #### INM-38 Heavy Construction
 
@@ -466,7 +466,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-44a | "Choose one of the following breakthrough modifications your innovation has: dense plating, layered mesh, or tensile absorption." | effect:feature-granted | The choice is asked among those the inventor has, and only the chosen one grows | partial: pf2e asks nothing and raises every one the inventor has |  | ☐ |
-| INM-44b | "Increase the resistance you gain from that modification to be equal to your level, instead of half your level." | effect:resistance · scaling:from-level | At 15th: 15 instead of 7 | pf2e: `Resistance` level on `feature:<slug>` |  | ☐ |
+| INM-44b | "Increase the resistance you gain from that modification to be equal to your level, instead of half your level." | effect:resistance · scaling:from-level | At 15th: 15 instead of 7 | pf2e: `Resistance` level on `feature:<slug>` | Cloud, world pf: Dense Plating slashing 7 on the 15th-level copy; with Incredible Resistance, 15. | ✅ |
 
 #### INM-45 Multisensory Mask
 

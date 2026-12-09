@@ -31,8 +31,8 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 59 |
-| ✅ | 107 |
+| ☐ | 52 |
+| ✅ | 114 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -100,7 +100,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | INV-02c | "At 3rd level and every 4 levels thereafter, you gain a general feat." | effect:class-profile · scaling:from-level | General-feat slots at 3, 7, 11, 15, 19 | pf2e: `generalFeatLevels` | Cloud, world pf, fixtures built by pf2e's own Inventor class (ZZ Inv — Weapon L1, L7): general-feat slots at 3 and 7 at 7th. | ✅ |
 | INV-02d | "At 3rd level and every 2 levels thereafter, you gain a skill increase." | effect:class-profile · scaling:from-level | Skill increases at 3, 5 … 19 | pf2e: `skillIncreaseLevels` | pf2e data, read in world pf: the class's `skillIncreaseLevels` are 3, 5, 7, 9, 11, 13, 15, 17, 19. | ✅ |
 | INV-02e | "you gain an ancestry feat at 5th level and every 4 levels thereafter" | effect:class-profile · scaling:from-level | Ancestry-feat slots at 1, 5, 9, 13, 17 | pf2e: `ancestryFeatLevels` | Cloud, world pf, fixtures built by pf2e's own Inventor class (ZZ Inv — Weapon L1, L7): ancestry-feat slots at 1 and 5 at 7th. | ✅ |
-| INV-02f | "At 5th level and every 5 levels thereafter, you get four free boosts to different attribute modifiers." | effect:class-profile · scaling:from-level | Four boosts at 5, 10, 15, 20 | pf2e: the character's attribute-boost levels |  | ☐ |
+| INV-02f | "At 5th level and every 5 levels thereafter, you get four free boosts to different attribute modifiers." | effect:class-profile · scaling:from-level | Four boosts at 5, 10, 15, 20 | pf2e: the character's attribute-boost levels | Cloud, world pf: ZZ Inv — Weapon L15's build allows 4 boosts at 1st, 5th, 10th and 15th and none yet at 20th. Control: Weapon L1 allows them at 1st only. | ✅ |
 | INV-02g | "Your proficiency rank for Reflex saves increases to expert." | effect:class-profile · scaling:from-level | Reflex expert from 7th (Reflex Expertise) | partial: the class grants pf2e's shared Reflex Expertise at 7th; the item carries no rule — the rank is raised by hand on the sheet | Cloud, world pf: Reflex trained at 1st, expert at 7th and 15th. | ✅ |
 | INV-02h | "Your proficiency rank for Perception increases to expert." | effect:class-profile · scaling:from-level | Perception expert from 13th (Alertness) | partial: the class grants pf2e's shared Perception Expertise at 13th; the item carries no rule — the rank is raised by hand | Cloud, world pf: Perception trained at 1st and 7th, expert at 15th (Alertness at 13th). | ✅ |
 | INV-02i | "if you are deprived of your gear for some reason, you might lose access to many feats and features, subject to GM discretion" | effect:gm-note | The GM decides what a stripped inventor keeps | nothing — a GM ruling |  | — |
@@ -185,7 +185,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | INV-09d | "if your innovation is a construct, the boost applies to your construct companion's Strikes" | reach:companion · effect:strike-damage | Construct: the construct Dependent's Strikes get the boost, the inventor's do not | module: the construct Dependent's Strikes carry a 1d6 roll of the owner's `flags.system.inventor.offensiveBoost` (pf2e's rule has no construct path) | Cloud, world pf: the 15th-level construct's fist, spike and launcher each dealt + 1d6 cold (its owner's Chill); the owner's own fist, 1d4 + 6 with none. Control: the 7th-level construct, whose owner has no Offensive Boost yet, carried none. | ✅ |
 | INV-09e | "and if your innovation is a weapon, the boost applies to your Strikes with your innovation" | effect:strike-damage | Weapon: Strikes with the innovation weapon only | pf2e: predicate `item:id:{innovationId}` (the granted copy) | Cloud, world pf: the weapon inventor's boost went on the warhammer innovation only; its fist carried none. | ✅ |
 | INV-09f | "You can spend downtime to switch to a different boost in the same way as switching your modification." | effect:feature-granted | Reconfigure (INV-08) offers the boost as a swap | nothing |  | ☐ |
-| INV-09g | "Choose one of the following boosts, with the damage type in parentheses." | effect:feature-granted · effect:damage-type | Seven boosts offered at 9th: cold, fire, electricity, bludgeoning, slashing, piercing, acid | pf2e: ChoiceSet `offensiveBoostDamage` |  | ☐ |
+| INV-09g | "Choose one of the following boosts, with the damage type in parentheses." | effect:feature-granted · effect:damage-type | Seven boosts offered at 9th: cold, fire, electricity, bludgeoning, slashing, piercing, acid | pf2e: ChoiceSet `offensiveBoostDamage` | Cloud, world pf: Weapon L15's Offensive Boost ChoiceSet offers cold, fire, electricity, bludgeoning, slashing, piercing and acid — seven — with fire chosen. | ✅ |
 
 ### INV-10 Churning Mind (Resolve)
 
@@ -199,7 +199,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INV-11a | "Your proficiency rank for Fortitude saves increases to master." | effect:class-profile · scaling:from-level | Fortitude master at 17th | nothing — the feature carries no rank rule; raised by hand |  | ☐ |
-| INV-11b | "When you roll a success on a Fortitude save, you get a critical success instead." | check:degree-shift | A Fortitude success becomes a critical success | pf2e: AdjustDegreeOfSuccess on `fortitude` |  | ☐ |
+| INV-11b | "When you roll a success on a Fortitude save, you get a critical success instead." | check:degree-shift | A Fortitude success becomes a critical success | pf2e: AdjustDegreeOfSuccess on `fortitude` | Cloud, world pf: a copy of Weapon L15 at 17th with pf2e's Anvil's Hardness, Fortitude against a DC of its modifier + 10: a 12 (success) → critical success; a 9 (failure) stayed a failure. Control: Weapon L15 without it, the same 12 → success. | ✅ |
 
 ### INV-12 Inventive Expertise, Inventive Mastery
 
@@ -229,7 +229,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INV-15a | "Your proficiency ranks for simple and martial weapons and unarmed attacks increase to expert." | effect:class-profile · scaling:from-level | Simple, martial and unarmed expert at 5th | nothing — no rank rule; raised by hand | Cloud, world pf: simple, martial and unarmed trained at 1st, expert at 7th. | ✅ |
-| INV-15b | "If you have a Weapon Innovation, you gain access to the critical specialization effect with your innovation." | effect:strike-property | A critical hit with the innovation weapon applies its group's critical specialization | pf2e: CriticalSpecialization predicated `feature:weapon-innovation` and `item:id:{innovationId}` (the granted copy) |  | ☐ |
+| INV-15b | "If you have a Weapon Innovation, you gain access to the critical specialization effect with your innovation." | effect:strike-property | A critical hit with the innovation weapon applies its group's critical specialization | pf2e: CriticalSpecialization predicated `feature:weapon-innovation` and `item:id:{innovationId}` (the granted copy) | Cloud, world pf: Weapon L7's innovation critical carried `critical-specialization` and pf2e's Critical Specialization note. Control: Weapon L1, neither. | ✅ |
 | INV-15c | "Your proficiency ranks for simple and martial weapons and unarmed attacks increase to master." | effect:class-profile · scaling:from-level | Simple, martial and unarmed master at 13th | nothing — no rank rule | Cloud, world pf: simple, martial and unarmed master at 15th. | ✅ |
 
 ### INV-16 Weapon Specialization, Greater Weapon Specialization
@@ -237,7 +237,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INV-16a | "You deal an additional 2 damage with weapons and unarmed attacks in which you are an expert." | effect:class-profile · scaling:from-proficiency | +2 damage at expert from 7th | pf2e: FlatModifier `weapon-specialization` 2 on rank ≥ 2 | Cloud, world pf, fixtures built by pf2e's own Inventor class (ZZ Inv — Weapon L1, L7): the innovation Warhammer's damage reads 1d8 + 2 at 7th (expert, Str +0) and 1d8 at 1st. | ✅ |
-| INV-16b | "This damage increases to 3 if you're a master, and 4 if you're legendary." | effect:class-profile · scaling:from-proficiency | +3 master, +4 legendary | pf2e: AdjustModifier upgrades |  | ☐ |
+| INV-16b | "This damage increases to 3 if you're a master, and 4 if you're legendary." | effect:class-profile · scaling:from-proficiency | +3 master, +4 legendary | pf2e: AdjustModifier upgrades | Cloud, world pf: Weapon L7 (expert) Weapon Specialization +2; Weapon L15 (master) +6 — master's 3, doubled by Greater Weapon Specialization at 15th. | ✅ |
 | INV-16c | "Your damage from weapon specialization increases to 4 with weapons and unarmed attacks in which you're an expert, 6 if you're a master, and 8 if you're legendary." | effect:class-profile · scaling:from-proficiency | From 15th the bonus doubles: 4, 6, 8 | pf2e: AdjustModifier multiply 2 | Cloud, world pf, Strength 0 throughout: the warhammer innovation dealt 1d8 + 2 at 7th (expert, weapon specialization) and 1d8 + 6 at 15th (master, greater weapon specialization). | ✅ |
 
 ### INV-17 Medium Armor Expertise, Medium Armor Mastery
@@ -272,7 +272,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | INV-20c | "Subterfuge suit +2 +4 -1 — 0 1 composite" | effect:item-granted · effect:armor-profile | Subterfuge suit: AC +2, Dex cap +4, check −1, no Speed penalty, Str 0, Bulk 1, composite | pf2e: the subterfuge suit item is right (its journal table's +1/+4 is stale) | pf2e data, read in world pf: the Subterfuge Suit is medium composite armor, AC +2, Dex cap +4, check −1, no Speed penalty, Strength 0, Bulk 1. | ✅ |
 | INV-20d | "Your innovation armor can have fundamental and property runes added to it in the same way as ordinary armor." | effect:item-granted | Runes etch onto the innovation as onto any armor | pf2e: it is an ordinary armor item | Cloud, world pf: a +1 potency rune on the invested Power Suit took AC 34 → 35, and back at +0. Control: uninvested, the rune gave nothing — pf2e's investment rule for magic armor, as for any armor. | ✅ |
 | INV-20e | "Because of the unique features of your innovation, everyone except you is untrained in it, even if they would normally be trained (or better) in medium armor." | effect:proficiency | Any other creature wearing the suit is untrained in it | nothing |  | ☐ |
-| INV-20f | "Choose one initial armor modification to apply to your innovation, either from the following or from other initial armor modifications to which you have access." | effect:feature-granted | One initial armor modification chosen at 1st, suit-only ones offered only for their suit | pf2e: ChoiceSet `initialModification` (filtered by suit tags) + GrantItem |  | ☐ |
+| INV-20f | "Choose one initial armor modification to apply to your innovation, either from the following or from other initial armor modifications to which you have access." | effect:feature-granted | One initial armor modification chosen at 1st, suit-only ones offered only for their suit | pf2e: ChoiceSet `initialModification` (filtered by suit tags) + GrantItem | Cloud, world pf: pf2e's initial-modification ChoiceSet on Armor L15, asked under each suit: the power suit is offered Muscular Exoskeleton and not Subtle Dampeners, the subterfuge suit Subtle Dampeners and not Muscular Exoskeleton; the other five both. One chosen and granted (Armor L15's). | ✅ |
 
 ### INV-21 Construct Innovation
 
@@ -311,7 +311,7 @@ Dedication's 2nd-level slot (INA-08b) and Overdrive, Offensive Boost and Explode
 | INV-23d | "As usual, you can choose an initial light mortar modification instead if you prefer." | effect:feature-granted | Initial mortar modifications offered too | nothing |  | ☐ |
 | INV-23e | "You gain this class feature at 7th level instead of 9th." | effect:class-profile · scaling:from-level | Inventive Expertise at 7th | pf2e: the Light Mortar Innovation raises the inventor class DC to expert at 7th | Cloud, world pf: the 7th-level mortar inventor had an expert inventor class DC (22). Control: the 7th-level weapon inventor, trained. | ✅ |
 | INV-23f | "When choosing a revolutionary innovation, choose from the following revolutionary light mortar modifications." | effect:feature-granted | At 15th, the revolutionary choice offers the mortar's | nothing |  | ☐ |
-| INV-23g | "You gain this class feature at 15th level instead of 17th." | effect:class-profile · scaling:from-level | Inventive Mastery at 15th | pf2e: the same ActiveEffectLike (≥ 15 → master) |  | ☐ |
+| INV-23g | "You gain this class feature at 15th level instead of 17th." | effect:class-profile · scaling:from-level | Inventive Mastery at 15th | pf2e: the same ActiveEffectLike (≥ 15 → master) | Cloud, world pf: a copy of ZZ Inv — Mortar L7 created at 15th → inventor class DC master (3); at 14th → expert (2). pf2e's rule on Light Mortar Innovation. | ✅ |
 | INV-23h | "As usual, you can choose an initial or breakthrough light mortar modification instead if you prefer." | effect:feature-granted | Initial and breakthrough mortar modifications offered too | nothing |  | ☐ |
 
 ### INV-24 The unstable trait

@@ -158,6 +158,20 @@
                 }
             }
         },
+        "advanced-design": {
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "remove",
+                        "note": "ISAACS_AUTOMATION.Vanilla.advanced-design.Patch1",
+                        "match": {
+                            "key": "MartialProficiency"
+                        }
+                    }
+                ]
+            }
+        },
         "aetheric-irritant-greater": {
             "areaTargeting": {
                 "area": {
@@ -11682,6 +11696,47 @@
                     }
                 }
             ]
+        },
+        "subtle-dampeners": {
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "remove",
+                        "note": "ISAACS_AUTOMATION.Vanilla.subtle-dampeners.Patch2",
+                        "match": {
+                            "key": "AdjustModifier"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.subtle-dampeners.Patch1",
+                        "rule": {
+                            "key": "FlatModifier",
+                            "selector": "stealth",
+                            "type": "circumstance",
+                            "value": 2,
+                            "predicate": [
+                                "armor:id:{actor|flags.system.innovationId}",
+                                "armor-innovation:subterfuge-suit",
+                                {
+                                    "or": [
+                                        "self:effect:overdrive-success",
+                                        "self:effect:overdrive-critical-success"
+                                    ]
+                                },
+                                {
+                                    "gte": [
+                                        "skill:crafting:rank",
+                                        3
+                                    ]
+                                }
+                            ],
+                            "slug": "subtle-dampeners-master"
+                        }
+                    }
+                ]
+            }
         },
         "summon-animal": {
             "areaTargeting": {

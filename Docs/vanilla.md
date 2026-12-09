@@ -13,6 +13,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | ablative-armor-plating-true |  |  | effect (on you) |  |
 | Acid Grip | 2 |  | success: pushed 5 ft in a direction you choose; failure / crit. failure: 1d6 (+1d6 per 2 ranks) persistent acid; failure / crit. failure: spell-effect-acid-grip; failure: pushed 10 ft in a direction you choose; crit. failure: pushed 20 ft in a direction you choose |  |
 | Acid Storm | 5 | 20-ft burst (pf2e's), all, placed, no targets |  | reflex on turn start — 3d8 (+1d8 per rank) acid, 1 minutes |
+| advanced-design |  |  |  |  |
 | aetheric-irritant-greater |  | 20-ft emanation, all, placed, no targets |  | difficult terrain, Dismiss, will on entering / turn start — failure / crit. failure: Aetheric Irritant: the hum is difficult terrain (until its next turn); crit. success: Aetheric Irritant: immune for 24 hours (24 hours), 10 minutes |
 | aetheric-irritant-lesser |  | 10-ft emanation, all, placed, no targets |  | difficult terrain, Dismiss, will on entering / turn start — failure / crit. failure: Aetheric Irritant: the hum is difficult terrain (until its next turn); crit. success: Aetheric Irritant: immune for 24 hours (24 hours), 10 minutes |
 | aetheric-irritant-major |  | 30-ft emanation, all, placed, no targets |  | difficult terrain, Dismiss, will on entering / turn start — failure / crit. failure: Aetheric Irritant: the hum is difficult terrain (until its next turn); crit. success: Aetheric Irritant: immune for 24 hours (24 hours), 10 minutes |
@@ -261,6 +262,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Stabilize | 1 |  | dying (no end); unconscious (no end) |  |
 | static-muscular-relay |  |  | effect (carries strike-received expire, save-made expire, on you) |  |
 | Stonesense | 4 |  | stonesense (1 minutes, on you) |  |
+| subtle-dampeners |  |  |  |  |
 | Summon Animal | 1 | 5-ft square, summons a common animal creature there, of the rank's summon level |  |  |
 | Sure Strike | 1 |  | spell-effect-sure-strike (on you); temporarily immune to sure strike (10 minutes, on you); GM note: “You are temporarily immune to sure strike: this casting has no effect.” (on you) |  |
 | Synesthesia | 5 | up to 1, +4 at rank 9 | success: spell-effect-synesthesia-success; failure: spell-effect-synesthesia-failure; crit. failure: spell-effect-synesthesia-failure; crit. failure: stunned 2 |  |
