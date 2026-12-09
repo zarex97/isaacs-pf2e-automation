@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 130 |
-| ✅ | 40 |
+| ☐ | 126 |
+| ✅ | 44 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -575,7 +575,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-59a | "Your innovation gains expert proficiency in Intimidation, Stealth, and Survival." | effect:proficiency · reach:companion | The Dependent is expert in the three | nothing — text only | Cloud, world pf: with Wonder Gears and Marvelous Gears, Intimidation +11, Stealth +14, Survival +12 (expert). Control: Wonder Gears alone, trained (+9, +12, +10). | ✅ |
 | INM-59b | "For any of these skills in which it was already an expert (because of being an advanced construct companion, for example), it gains master proficiency instead." | effect:proficiency | A skill already at expert reads master | nothing |  | ☐ |
-| INM-59c | "If you have the revolutionary innovation class feature, these proficiencies improve to master, or legendary if your construct innovation was already an expert." | effect:proficiency · scaling:from-level | At 15th: master, or legendary where it was already expert | nothing |  | ☐ |
+| INM-59c | "If you have the revolutionary innovation class feature, these proficiencies improve to master, or legendary if your construct innovation was already an expert." | effect:proficiency · scaling:from-level | At 15th: master, or legendary where it was already expert | nothing | Cloud, world pf, 15th-level construct inventor (revolutionary), incredible companion with Wonder Gears (already expert from the advance) and Marvelous Gears: Intimidation +23, Stealth +29, Survival +27 — legendary (+23 at 15th). Control: neither gear, trained (+17, +23, +21). | ✅ |
 | INM-59d | "You must have the wonder gears modification to select this modification." | effect:feature-granted | Offered only with Wonder Gears | module: Dependents ask each open construct modification slot and fold the answer into the construct's statistics (`dependents/index.mjs`, `construct-statistics.mjs`) | Cloud, world pf, ZZ Inv — Construct L7: its construct Dependent asked for each open slot (initial; breakthrough, the inventor having Breakthrough Innovation) and folded the answers into its statistics: Marvelous Gears was not offered in the breakthrough slot without Wonder Gears (11 offered of the 12 free). | ✅ |
 
 #### INM-60 Turret Configuration
@@ -593,13 +593,13 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-61a | "Your innovation gains a fly Speed of 25 feet." | effect:speed · reach:companion | The Dependent has fly 25 | nothing — text only; pf2e's revolutionary prompt never offers construct modifications |  | ☐ |
+| INM-61a | "Your innovation gains a fly Speed of 25 feet." | effect:speed · reach:companion | The Dependent has fly 25 | nothing — text only; pf2e's revolutionary prompt never offers construct modifications | Cloud, world pf: the 15th-level construct inventor’s Dependent with Flight Chassis in its revolutionary slot reads fly 25. Control: the 7th-level construct, without it, has no fly Speed. | ✅ |
 
 #### INM-62 Miracle Gears
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-62a | "Its Intelligence modifier increases by 2" | effect:attribute · reach:companion | The Dependent's Intelligence modifier reads 2 higher, and its Intelligence-based statistics follow | nothing — text only |  | ☐ |
+| INM-62a | "Its Intelligence modifier increases by 2" | effect:attribute · reach:companion | The Dependent's Intelligence modifier reads 2 higher, and its Intelligence-based statistics follow | nothing — text only | Cloud, world pf: with Miracle Gears in the revolutionary slot, Intelligence −4 → −2. Control: Durable Construction there instead, −4. | ✅ |
 | INM-62b | "it learns a language of your choice from among the languages you know." | effect:language | One of the inventor's languages, chosen, on the Dependent | nothing |  | ☐ |
 | INM-62c | "Your construct gains the ability to use actions that require greater Intelligence, like Coerce and Decipher Writing." | effect:feature-granted | Coerce and Decipher Writing are not refused on the Dependent | nothing |  | ☐ |
 | INM-62d | "Finally, your construct becomes legendary in two Intelligence- or Charisma-based skills of your choice." | effect:proficiency | Two chosen Int or Cha skills read legendary on the Dependent | nothing |  | ☐ |
@@ -609,7 +609,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-63a | "It gains resistance 5 to all damage (except adamantine)." | effect:resistance · reach:companion | The Dependent resists 5 of all damage, but not from an adamantine weapon | nothing — text only |  | ☐ |
+| INM-63a | "It gains resistance 5 to all damage (except adamantine)." | effect:resistance · reach:companion | The Dependent resists 5 of all damage, but not from an adamantine weapon | nothing — text only | Cloud, world pf: with Resistant Coating, the Dependent's resistances read all-damage 5 except adamantine. Control: without it, none. | ✅ |
 
 #### INM-64 Runic Keystone
 

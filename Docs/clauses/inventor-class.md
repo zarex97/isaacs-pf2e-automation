@@ -31,8 +31,8 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 104 |
-| ✅ | 60 |
+| ☐ | 90 |
+| ✅ | 74 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -374,11 +374,11 @@ pf2e's trait text is a one-line summary; the clauses quote the remastered rule f
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INV-27a | "To advance a prototype construct companion to an advanced construct companion (usually a result of one of your class feat choices), make the following adjustments." | effect:companion · scaling:counts-higher | The feat that grants it moves the Dependent to the advanced tier | nothing |  | ☐ |
-| INV-27b | "Increase its Strength, Dexterity, Constitution, and Wisdom modifiers by 1." | effect:attribute | Str, Dex, Con, Wis each +1 | nothing |  | ☐ |
-| INV-27c | "Increase its unarmed attack damage from one die to two dice (for instance, 1d8 to 2d8)." | effect:weapon-profile | Both unarmed attacks roll two dice | nothing |  | ☐ |
-| INV-27d | "Increase its proficiency rank for Perception and all saving throws to expert." | effect:proficiency | Perception and saves expert | nothing |  | ☐ |
-| INV-27e | "Increase its proficiency ranks in Intimidation , Stealth , and Survival to trained." | effect:proficiency | Those three skills trained | nothing |  | ☐ |
+| INV-27a | "To advance a prototype construct companion to an advanced construct companion (usually a result of one of your class feat choices), make the following adjustments." | effect:companion · scaling:counts-higher | The feat that grants it moves the Dependent to the advanced tier | module: `tierOf` reads pf2e's Advanced Construct Companion, Incredible Construct Companion and Paragon Companion feats; the Dependent is re-derived on the next sync | Cloud, world pf, a 15th-level construct inventor built by pf2e's class: adding Advanced Construct Companion moved the Dependent from prototype to advanced. Control: removing it moved it back. | ✅ |
+| INV-27b | "Increase its Strength, Dexterity, Constitution, and Wisdom modifiers by 1." | effect:attribute | Str, Dex, Con, Wis each +1 | nothing | Cloud, world pf, 15th: Str/Dex/Con/Wis 3/3/2/1 → 4/4/3/2 at advanced; Int stayed −4. | ✅ |
+| INV-27c | "Increase its unarmed attack damage from one die to two dice (for instance, 1d8 to 2d8)." | effect:weapon-profile | Both unarmed attacks roll two dice | nothing | Cloud, world pf: fist 1d8 → 2d8, spike 1d6 → 2d6 (the launcher 1d4 → 2d4 with them). | ✅ |
+| INV-27d | "Increase its proficiency rank for Perception and all saving throws to expert." | effect:proficiency | Perception and saves expert | nothing | Cloud, world pf, 15th: Perception 18 → 21 and Fortitude 19 → 22 — expert (+19) where it was trained (+17), with the ability +1. | ✅ |
+| INV-27e | "Increase its proficiency ranks in Intimidation , Stealth , and Survival to trained." | effect:proficiency | Those three skills trained | nothing | Cloud, world pf: Intimidation +0 → +17, Stealth +3 → +21, Survival +1 → +19 — trained at 15th. | ✅ |
 | INV-27f | "If the construct is your innovation and it was already trained in those skills from a modification, increase its proficiency rank in those skills to expert." | effect:proficiency | With Wonder Gears, expert instead | nothing |  | ☐ |
 | INV-27g | "You can change your companion's Size, if you want, to either Small, Medium, or Large." | effect:size · check:caster-choice | The advance asks Small, Medium or Large | nothing |  | ☐ |
 
@@ -386,20 +386,20 @@ pf2e's trait text is a one-line summary; the clauses quote the remastered rule f
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INV-28a | "Increase its Strength, Dexterity, Constitution and Wisdom modifiers by 2." | effect:attribute | Str, Dex, Con, Wis each +2 | nothing |  | ☐ |
-| INV-28b | "It deals 2 additional damage with its unarmed attacks." | effect:strike-damage | +2 damage on its unarmed Strikes | nothing |  | ☐ |
-| INV-28c | "Its attacks become magical , allowing it to bypass resistances to non-magical attacks." | effect:strike-property | Its Strikes count as magical against resistance | nothing |  | ☐ |
-| INV-28d | "Increase its proficiency ranks in Athletics and Acrobatics to expert." | effect:proficiency | Athletics and Acrobatics expert | nothing |  | ☐ |
+| INV-28a | "Increase its Strength, Dexterity, Constitution and Wisdom modifiers by 2." | effect:attribute | Str, Dex, Con, Wis each +2 | nothing | Cloud, world pf: Str/Dex/Con/Wis 4/4/3/2 → 6/6/5/4 at incredible. | ✅ |
+| INV-28b | "It deals 2 additional damage with its unarmed attacks." | effect:strike-damage | +2 damage on its unarmed Strikes | nothing | Cloud, world pf: fist 2d8 + 4 → 2d8 + 8 — Strength +2 and 2 more. | ✅ |
+| INV-28c | "Its attacks become magical , allowing it to bypass resistances to non-magical attacks." | effect:strike-property | Its Strikes count as magical against resistance | nothing | Cloud, world pf: the fist, spike and launcher gained the magical trait at incredible. Control: advanced, none. | ✅ |
+| INV-28d | "Increase its proficiency ranks in Athletics and Acrobatics to expert." | effect:proficiency | Athletics and Acrobatics expert | nothing | Cloud, world pf, 15th: Athletics and Acrobatics 21 → 25 — expert (+19) with Strength/Dexterity 6. | ✅ |
 
 ### INV-29 Paragon construct companion
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INV-29a | "Increase its Strength, Dexterity, Constitution, and Wisdom modifiers by 1." | effect:attribute | Str, Dex, Con, Wis each +1 more | nothing |  | ☐ |
-| INV-29b | "Increase its proficiency rank for unarmed attacks and unarmored defense to expert." | effect:proficiency | Unarmed attacks and unarmored defense expert | nothing |  | ☐ |
-| INV-29c | "Increase its proficiency ranks for Athletics , Acrobatics , saving throws, and Perception to master." | effect:proficiency | Those master | nothing |  | ☐ |
-| INV-29d | "Increase its unarmed attack damage from two dice to three dice" | effect:weapon-profile | Both unarmed attacks roll three dice | nothing |  | ☐ |
-| INV-29e | "and its additional damage with unarmed attacks from 2 to 4" | effect:strike-damage | +4 damage on its unarmed Strikes, replacing +2 | nothing |  | ☐ |
+| INV-29a | "Increase its Strength, Dexterity, Constitution, and Wisdom modifiers by 1." | effect:attribute | Str, Dex, Con, Wis each +1 more | nothing | Cloud, world pf: Str/Dex/Con/Wis 6/6/5/4 → 7/7/6/5 at paragon. | ✅ |
+| INV-29b | "Increase its proficiency rank for unarmed attacks and unarmored defense to expert." | effect:proficiency | Unarmed attacks and unarmored defense expert | nothing | Cloud, world pf, 15th: attack 23 → 26 (expert unarmed, +19, with Str 7) and AC 33 → 36 (expert unarmored, with Dex 7). | ✅ |
+| INV-29c | "Increase its proficiency ranks for Athletics , Acrobatics , saving throws, and Perception to master." | effect:proficiency | Those master | nothing | Cloud, world pf, 15th: Perception 23 → 26, Fortitude 24 → 27, Athletics and Acrobatics 25 → 28 — master (+21). | ✅ |
+| INV-29d | "Increase its unarmed attack damage from two dice to three dice" | effect:weapon-profile | Both unarmed attacks roll three dice | nothing | Cloud, world pf: fist 2d8 → 3d8, spike 2d6 → 3d6. | ✅ |
+| INV-29e | "and its additional damage with unarmed attacks from 2 to 4" | effect:strike-damage | +4 damage on its unarmed Strikes, replacing +2 | nothing | Cloud, world pf: fist 3d8 + 11 — Strength 7 and 4, replacing the 2 (incredible's 2d8 + 8 was Strength 6 and 2). | ✅ |
 
 ## Rulings
 
