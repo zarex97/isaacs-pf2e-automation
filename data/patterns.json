@@ -3450,10 +3450,15 @@
                 "item-unequipped": {
                     "meaning": "Ends when the holder stops wearing or wielding the item it depends on.",
                     "precedent": "INF-33c",
-                    "proposed": true,
                     "phrases": [
                         "cease wearing",
                         "if you stop wielding"
+                    ],
+                    "modules": [
+                        "scripts/riders/while-equipped.mjs"
+                    ],
+                    "authored": [
+                        "riders[].apply.whileEquipped: \"innovation\" or an item id"
                     ]
                 },
                 "by-damage-type": {

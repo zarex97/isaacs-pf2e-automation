@@ -77,6 +77,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Dreaming Potential | 5 |  | dreaming potential (8 hours) |  |
 | Earthbind | 3 |  | success: fall; failure: fall; crit. failure: fall |  |
 | Electric Arc | 1 | up to 2 |  |  |
+| electrify-armor |  |  | Electrify Armor (1 rounds, carries strike-received damage, strike-received damage, on you); Electrify Armor (1 minutes, carries strike-received damage, strike-received damage, on you) |  |
 | electromuscular-stimulator |  |  | contest (on you) |  |
 | Endure | 1 |  | spell-effect-endure |  |
 | Enfeeble | 1 |  | success: enfeebled 1 (1 rounds); failure: enfeebled 2 (1 minutes); crit. failure: enfeebled 3 (1 minutes) |  |

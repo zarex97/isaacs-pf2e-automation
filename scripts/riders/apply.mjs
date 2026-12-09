@@ -1,5 +1,6 @@
 import { degreeOf } from "../lib/degree.mjs";
 import { ConditionGate, GATED } from "../lib/condition-gate.mjs";
+import { equippedTarget } from "./while-equipped.mjs";
 import { standardDC } from "../lib/level-dc.mjs";
 import { conditionsAutomated } from "../conditions/index.mjs";
 import { flagOf, mergedFlag } from "../lib/flags.mjs";
@@ -2170,6 +2171,11 @@ async function applyEffect(rider, context) {
         if (rider.apply.endsWithArea) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { endsWithArea: true } });
         if (rider.apply.together) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { together: true } });
         if (rider.apply.endNote) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { endNote: rider.apply.endNote } });
+        // "The effect ends if you cease wearing your armor innovation" — *Electrify Armor* (`while-equipped.mjs`, 1.8.0).
+        if (rider.apply.whileEquipped) {
+            const id = equippedTarget(context.actor, rider.apply.whileEquipped);
+            if (id) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { whileEquipped: id } });
+        }
         // What happens when it ends, as for a pf2e effect below — *Nap Gas Dispenser*: "At the end of their next turn, they
         // fall Prone and fall Unconscious for 1 minute" (`riders/on-end.mjs`).
         if (Array.isArray(rider.apply.onEnd)) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { onEnd: rider.apply.onEnd } });

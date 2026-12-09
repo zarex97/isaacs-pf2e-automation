@@ -81,6 +81,12 @@ export function unmetRequirement(spell, options = {}) {
             && (!requires.targetWithin || (own && own.distanceTo(token) <= Number(requires.targetWithin))));
         if (!ok) return t(requires.targetSameSize ? "Requires.SameSizeWithin" : "Requires.Within", { name: spell.name, feet: requires.targetWithin ?? "" });
     }
+    // `{ innovationWorn }`: the user wears the armor pf2e records as its innovation — *Electrify Armor*'s "You are wearing your
+    // armor innovation".
+    if (requires && typeof requires === "object" && requires.innovationWorn) {
+        const item = spell?.actor?.items?.get?.(spell.actor.flags?.pf2e?.innovationId ?? "");
+        if (!item?.isOfType?.("armor") || !item.isEquipped) return t("Requires.InnovationWorn", { name: spell.name });
+    }
     // `{ freeHand }`: a hand not holding anything — *Tamper*'s "using a free hand". pf2e counts them (`handsFree`).
     if (requires && typeof requires === "object" && requires.freeHand) {
         const free = Number(spell?.actor?.handsFree);

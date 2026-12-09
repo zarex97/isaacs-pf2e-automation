@@ -292,7 +292,8 @@
             "TargetsHostile": "{name} needs two targets hostile toward each other.",
             "FreeHand": "{name} needs a free hand.",
             "TargetEnemyInReach": "{name} needs one enemy within your reach ({feet} feet) targeted.",
-            "Within": "{name} needs one creature within {feet} feet targeted."
+            "Within": "{name} needs one creature within {feet} feet targeted.",
+            "InnovationWorn": "{name} needs your armor innovation worn."
         },
         "Dismiss": {
             "Name": "Dismiss {name}",
@@ -1293,6 +1294,12 @@
             },
             "persistent-boost": {
                 "Patch1": "the armor's persistent boost applies while the armor innovation is worn, as Offensive Boost's does"
+            },
+            "electrify-armor": {
+                "Effect": "Electrify Armor",
+                "Prompt": "Use Electrify Armor's Unstable Function? (1 minute, d12s)",
+                "With": "Unstable",
+                "Without": "Stable"
             }
         },
         "Conditions": {

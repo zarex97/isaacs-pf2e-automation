@@ -2939,6 +2939,209 @@
                 "maxTargets": 2
             }
         },
+        "electrify-armor": {
+            "requires": {
+                "innovationWorn": true
+            },
+            "traitChoice": {
+                "trait": "unstable",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.electrify-armor.Prompt",
+                "with": "ISAACS_AUTOMATION.Vanilla.electrify-armor.With",
+                "without": "ISAACS_AUTOMATION.Vanilla.electrify-armor.Without"
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "predicate": [
+                        {
+                            "not": "rider:cast:trait:with"
+                        }
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "rounds"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.electrify-armor.Effect",
+                        "slug": "electrify-armor",
+                        "rules": [],
+                        "whileEquipped": "innovation",
+                        "carries": [
+                            {
+                                "event": "strike-received",
+                                "outcomes": [
+                                    "success",
+                                    "criticalSuccess"
+                                ],
+                                "self": false,
+                                "predicate": [
+                                    {
+                                        "or": [
+                                            "item:category:unarmed",
+                                            "item:trait:unarmed",
+                                            {
+                                                "and": [
+                                                    "item:melee",
+                                                    {
+                                                        "nor": [
+                                                            "item:trait:reach",
+                                                            "item:trait:reach-10",
+                                                            "item:trait:reach-15",
+                                                            "item:trait:reach-20",
+                                                            "item:trait:reach-30"
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "not": "feature:revolutionary-innovation"
+                                    }
+                                ],
+                                "apply": {
+                                    "type": "damage",
+                                    "formula": "1d4",
+                                    "damageType": "electricity"
+                                }
+                            },
+                            {
+                                "event": "strike-received",
+                                "outcomes": [
+                                    "success",
+                                    "criticalSuccess"
+                                ],
+                                "self": false,
+                                "predicate": [
+                                    {
+                                        "or": [
+                                            "item:category:unarmed",
+                                            "item:trait:unarmed",
+                                            {
+                                                "and": [
+                                                    "item:melee",
+                                                    {
+                                                        "nor": [
+                                                            "item:trait:reach",
+                                                            "item:trait:reach-10",
+                                                            "item:trait:reach-15",
+                                                            "item:trait:reach-20",
+                                                            "item:trait:reach-30"
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "feature:revolutionary-innovation"
+                                ],
+                                "apply": {
+                                    "type": "damage",
+                                    "formula": "2d4",
+                                    "damageType": "electricity"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "predicate": [
+                        "rider:cast:trait:with"
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.electrify-armor.Effect",
+                        "slug": "electrify-armor",
+                        "rules": [],
+                        "whileEquipped": "innovation",
+                        "carries": [
+                            {
+                                "event": "strike-received",
+                                "outcomes": [
+                                    "success",
+                                    "criticalSuccess"
+                                ],
+                                "self": false,
+                                "predicate": [
+                                    {
+                                        "or": [
+                                            "item:category:unarmed",
+                                            "item:trait:unarmed",
+                                            {
+                                                "and": [
+                                                    "item:melee",
+                                                    {
+                                                        "nor": [
+                                                            "item:trait:reach",
+                                                            "item:trait:reach-10",
+                                                            "item:trait:reach-15",
+                                                            "item:trait:reach-20",
+                                                            "item:trait:reach-30"
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "not": "feature:revolutionary-innovation"
+                                    }
+                                ],
+                                "apply": {
+                                    "type": "damage",
+                                    "formula": "1d12",
+                                    "damageType": "electricity"
+                                }
+                            },
+                            {
+                                "event": "strike-received",
+                                "outcomes": [
+                                    "success",
+                                    "criticalSuccess"
+                                ],
+                                "self": false,
+                                "predicate": [
+                                    {
+                                        "or": [
+                                            "item:category:unarmed",
+                                            "item:trait:unarmed",
+                                            {
+                                                "and": [
+                                                    "item:melee",
+                                                    {
+                                                        "nor": [
+                                                            "item:trait:reach",
+                                                            "item:trait:reach-10",
+                                                            "item:trait:reach-15",
+                                                            "item:trait:reach-20",
+                                                            "item:trait:reach-30"
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        ]
+                                    },
+                                    "feature:revolutionary-innovation"
+                                ],
+                                "apply": {
+                                    "type": "damage",
+                                    "formula": "2d12",
+                                    "damageType": "electricity"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
         "electromuscular-stimulator": {
             "riders": [
                 {
