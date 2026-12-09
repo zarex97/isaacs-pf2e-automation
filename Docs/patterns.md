@@ -224,7 +224,7 @@ A clause that states a fact and makes no move — traits on an item, "nothing ha
 | `effect:companion-stowed` | A companion collapses into a carried item: it can't act, and it has a Bulk. | INF-09a *(proposed)* |  |  | “compact form”, “Collapse your Construct” |
 | `effect:breathing` | The holder can breathe where it otherwise couldn't — underwater. | INV-26q *(proposed)* |  |  | “breathe underwater” |
 | `effect:repair` | An object or a construct regains Hit Points or stops being broken. | INV-03c *(proposed)* |  |  | “Repair”, “fix your innovation” |
-| `effect:armor-profile` | Armor's statistics change: category, AC bonus, Dex cap, Strength, Bulk, group or traits. | INV-20b *(proposed)* |  |  | “becomes heavy armor”, “adjusted statistics” |
+| `effect:armor-profile` | Armor's statistics change: category, AC bonus, Dex cap, Strength, Bulk, group or traits. | INV-20b | `scripts/vanilla/innovation-item.mjs`, `scripts/vanilla/rules-patch.mjs` | `pf2e: the armor item's own statistics (acBonus, dexCap, strength, bulk, group, category); a rulesPatch for what changes them` | “becomes heavy armor”, “adjusted statistics” |
 | `effect:deferred-item` | A daily item left undeclared at preparations, chosen when it is drawn. | INF-39a *(proposed)* |  |  | “rather than declaring” |
 | `effect:placed-object` | An object the holder deploys on the board with its own AC, Hit Points and saves. | INF-25d *(proposed)* |  |  | “deploy it”, “Hit Points”, “Hardness” |
 | `effect:hp-max` | Maximum Hit Points raised. | INV-26j | `scripts/dependents/construct-statistics.mjs`, `scripts/dependents/npc-data.mjs`, `scripts/dependents/index.mjs` | `a Dependent's statistics, from its owner (Docs/adr/0005)` | “maximum Hit Points” |

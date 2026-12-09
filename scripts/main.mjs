@@ -8,6 +8,7 @@ import { OnEnd } from "./riders/on-end.mjs";
 import { TraitRequires } from "./vanilla/trait-requires.mjs";
 import { ConditionCounteract } from "./vanilla/condition-counteract.mjs";
 import { Usage } from "./economy/usage.mjs";
+import { InnovationItem } from "./vanilla/innovation-item.mjs";
 import { ArmsStrike } from "./vanilla/arms-strike.mjs";
 import { FrequencyGuard } from "./economy/frequency-guard.mjs";
 import { Recharge } from "./economy/recharge.mjs";
@@ -122,6 +123,7 @@ export const INIT = [
     ["what a trait needs of its holder", () => TraitRequires.register()],
     ["a condition that must counteract its holder", () => ConditionCounteract.register()],
     ["what a consumable's usage needs", () => Usage.register()],
+    ["an innovation's level and Price", () => InnovationItem.register()],
     ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],
     ["recharging", () => Recharge.registerHooks()],
     ["spell frequency", () => SpellFrequency.registerHooks()],

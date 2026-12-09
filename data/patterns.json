@@ -3002,10 +3002,16 @@
                 "armor-profile": {
                     "meaning": "Armor's statistics change: category, AC bonus, Dex cap, Strength, Bulk, group or traits.",
                     "precedent": "INV-20b",
-                    "proposed": true,
                     "phrases": [
                         "becomes heavy armor",
                         "adjusted statistics"
+                    ],
+                    "modules": [
+                        "scripts/vanilla/innovation-item.mjs",
+                        "scripts/vanilla/rules-patch.mjs"
+                    ],
+                    "authored": [
+                        "pf2e: the armor item's own statistics (acBonus, dexCap, strength, bulk, group, category); a rulesPatch for what changes them"
                     ]
                 },
                 "deferred-item": {
