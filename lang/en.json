@@ -615,7 +615,8 @@
                 "minionCarries": "Its construct carries it too",
                 "waivesCheck": "Passes a check without rolling",
                 "grantsFormulas": "Grants formulas",
-                "takenAgainAt": "Taken again from a level"
+                "takenAgainAt": "Taken again from a level",
+                "fortification": "Fortification"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -640,7 +641,8 @@
             "MinionCarries": "A construct innovation's own uses carry this too",
             "WaivesCheck": "Once, passes a {check} flat check without rolling; set up again in 10 minutes",
             "GrantsFormulas": "Asks for {count} {traits} formulas, and more as the rank rises",
-            "TakenAgainAt": "Another copy only from level {level}"
+            "TakenAgainAt": "Another copy only from level {level}",
+            "Fortification": "Critical hits against the wearer: a DC {dc} flat check turns them into hits"
         },
         "Vanilla": {
             "command": {
@@ -1911,6 +1913,10 @@
             "Unseen": "{name} can't see that space. Aim again.",
             "Landed": "{name} teleports {feet} feet.",
             "Line": "{item}: the line of electricity catches {names}."
+        },
+        "Fortification": {
+            "Turned": "{actor}'s fortification (DC {dc}): the critical hit becomes a hit.",
+            "Held": "{actor}'s fortification (DC {dc}) fails: the critical hit stands."
         }
     }
 }

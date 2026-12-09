@@ -209,6 +209,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Pack Attack | 2 |  | pack attack (1 minutes, on you); pack attack (1 minutes) |  |
 | Paralyze | 3 |  | success: stunned 1; failure: paralyzed (1 rounds); crit. failure: paralyzed (4 rounds, carries turn-end will save) |  |
 | Peaceful Rest | 2 |  | peaceful rest (until it ends); peaceful rest (until it ends, from rank 5) |  |
+| perfect-fortification |  |  |  |  |
 | persistent-boost |  |  |  |  |
 | Petrify | 6 |  | success: slowed 1 (1 rounds); failure: slowed 1; crit. failure: slowed 2; failure / crit. failure: petrifying (until it ends, carries turn-end fortitude save); failure / crit. failure: GM note: “Petrify's ongoing save has the incapacitation trait; a creature of a much higher level than the spell may improve its result by one step.” |  |
 | Phantasmal Calamity | 6 |  | crit. failure: save |  |

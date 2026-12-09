@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 82 |
-| ✅ | 86 |
+| ☐ | 79 |
+| ✅ | 89 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -483,9 +483,9 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-46a | "Power Suit only" | effect:feature-granted | Offered only with a power suit | pf2e: revolutionary predicate `armor-innovation:power-suit` |  | ☐ |
-| INM-46b | "Each time you're critically hit while wearing the armor, attempt a DC 13 flat check." | when:strike-received · check:flat-check | Each critical hit against the wearer rolls a DC 13 flat check by itself | nothing — and pf2e's item text drops the "DC 13" ("attempt a flat."); quoted from the revolutionary innovation's text | **Ruling:** "critically hit" is any attack roll's critical success, Strikes and spell attacks alike | ☐ |
-| INM-46c | "On a success, it becomes a normal hit." | check:degree-shift | On a success the damage is rolled as a hit, not doubled | nothing |  | ☐ |
-| INM-46d | "This isn't cumulative with fortification runes or other abilities that reduce critical hits with a flat check." | check:flat-check | With a fortification rune too, one flat check is rolled | nothing | **Ruling:** the one check uses the lowest DC among them | ☐ |
+| INM-46b | "Each time you're critically hit while wearing the armor, attempt a DC 13 flat check." | when:strike-received · check:flat-check | Each critical hit against the wearer rolls a DC 13 flat check by itself | nothing — and pf2e's item text drops the "DC 13" ("attempt a flat."); quoted from the revolutionary innovation's text | Cloud, world pf, a copy of ZZ Inv — Armor L15 (power suit worn) with Perfect Fortification (`fortification: { dc: 13 }`, `vanilla/fortification.mjs` — a damage-bus stage): a critical hit of 20 → "fortification (DC 13)" rolled by itself. Controls: an ordinary hit of 20 rolled nothing; without the modification, a critical rolled nothing. | ✅ |
+| INM-46c | "On a success, it becomes a normal hit." | check:degree-shift | On a success the damage is rolled as a hit, not doubled | nothing | Cloud, world pf: a 15 → "the critical hit becomes a hit", 20 → 10 taken; a 5 → "the critical hit stands", 20 taken. **Ruling:** "rolled as a hit" is the doubled damage halved, a critical's extra dice with it. | ✅ |
+| INM-46d | "This isn't cumulative with fortification runes or other abilities that reduce critical hits with a flat check." | check:flat-check | With a fortification rune too, one flat check is rolled | nothing | Cloud, world pf: with a +1 fortification rune on the suit as well, one check, at DC 13 (a 14 turned it). The rune alone: DC 17 — a 14 failed, a 17 turned it. pf2e rolls the rune's check nowhere; this stage now rolls it too. | ✅ |
 | INM-46e | "Additionally, you gain resistance 2 + half your level against precision damage." | effect:resistance · scaling:from-level | Worn at 15th: precision resistance 9 | pf2e: `Resistance` precision predicated `armor:id` | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: precision resistance 9 (2 + 7) worn. Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
 
 #### INM-47 Physical Protections

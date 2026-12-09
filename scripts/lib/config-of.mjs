@@ -55,6 +55,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "grantsFormulas",
     // Another copy of a feat refused below this level (`vanilla/taken-again.mjs`). Since 1.8.0.
     "takenAgainAt",
+    // A DC for a flat check that turns a critical hit into a hit (`vanilla/fortification.mjs`). Since 1.8.0.
+    "fortification",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

@@ -1584,6 +1584,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("a creature is on the line between two points when its centre is within half a square", [onLine({ x: 0, y: 0 }, { x: 400, y: 0 }, { x: 200, y: 40 }, 50), onLine({ x: 0, y: 0 }, { x: 400, y: 0 }, { x: 200, y: 80 }, 50), onLine({ x: 0, y: 0 }, { x: 400, y: 0 }, { x: 500, y: 0 }, 50)], [true, false, false]);
     const { proficiencyBonus } = await import("../scripts/riders/weapon-statistic.mjs");
     check("weapon proficiency without a weapon: untrained 0, else level plus twice the rank", [proficiencyBonus(0, 7), proficiencyBonus(1, 7), proficiencyBonus(2, 7)], [0, 9, 11]);
+    const { bestFortificationDC } = await import("../scripts/vanilla/fortification.mjs");
+    check("fortification: the better DC of rune and Perfect Fortification, rolled once", [bestFortificationDC([17, 13]), bestFortificationDC([14]), bestFortificationDC([])], [13, 14, null]);
     const { marksOn } = await import("../scripts/lib/target-marks.mjs");
     check("a TokenMark names its one token", [marksOn([{ key: "TokenMark", slug: "krasovnatype", uuid: "T.a" }, { key: "FlatModifier" }], "T.a"), marksOn([{ key: "TokenMark", slug: "krasovnatype", uuid: "T.a" }], "T.b")], [["target:mark:krasovnatype"], []]);
     const { forbiddenRanks } = await import("../scripts/riders/forbids.mjs");

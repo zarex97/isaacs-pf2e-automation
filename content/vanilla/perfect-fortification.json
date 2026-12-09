@@ -1,0 +1,8 @@
+{
+    "fortification": {
+        "dc": 13,
+        "predicate": [
+            "armor:id:{actor|flags.system.innovationId}"
+        ]
+    }
+}

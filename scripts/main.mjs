@@ -18,6 +18,7 @@ import { TakenAgain } from "./vanilla/taken-again.mjs";
 import { ManeuverWeapon } from "./weapons/maneuver-weapon.mjs";
 import { StrikeGates } from "./weapons/strike-gates.mjs";
 import { TargetMarks } from "./lib/target-marks.mjs";
+import { Fortification } from "./vanilla/fortification.mjs";
 import { ArmsStrike } from "./vanilla/arms-strike.mjs";
 import { FrequencyGuard } from "./economy/frequency-guard.mjs";
 import { Recharge } from "./economy/recharge.mjs";
@@ -142,6 +143,7 @@ export const INIT = [
     ["a maneuver made with a weapon", () => { ManeuverWeapon.register(); ManeuverWeapon.registerHooks(); }],
     ["a Strike within reach, with the hand it needs", () => { StrikeGates.register(); StrikeGates.registerHooks(); }],
     ["marks of the one creature targeted", () => TargetMarks.register()],
+    ["a critical hit turned by fortification", () => Fortification.register()],
     ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],
     ["recharging", () => Recharge.registerHooks()],
     ["spell frequency", () => SpellFrequency.registerHooks()],

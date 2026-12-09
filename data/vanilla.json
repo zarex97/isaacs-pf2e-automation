@@ -9652,6 +9652,14 @@
                 }
             ]
         },
+        "perfect-fortification": {
+            "fortification": {
+                "dc": 13,
+                "predicate": [
+                    "armor:id:{actor|flags.system.innovationId}"
+                ]
+            }
+        },
         "persistent-boost": {
             "rulesPatch": {
                 "pf2e": "8.4.1",
