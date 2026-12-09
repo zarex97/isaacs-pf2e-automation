@@ -111,6 +111,30 @@
    ],
    "text": "Ablative shield plating is an amalgam device that provides a layer of additional protection for a shield. Ablative shield plating is cobbled together from parts of other shields, wires, scraps, and bits of detritus, adding mass to a shield. The process of attaching ablative shield plating takes 10 minutes, and you can't attach ablative shield plating to a shield that has any other attached item, such as a shield boss or shield spikes. When the shield is damaged, this additional material crumples, breaks, and falls apart, absorbing some of the energy of the blow. Otherwise, the additional material slowly crumbles over time. Applying the plating grants the shield 40 temporary Hit Points that last for 1 hour or until lost. Removing the plating early destroys it."
   },
+  "action:explode": {
+   "name": "Explode",
+   "pack": "actionspf2e",
+   "type": "action",
+   "level": null,
+   "traits": [
+    "fire",
+    "inventor",
+    "manipulate",
+    "unstable"
+   ],
+   "text": "You intentionally take your innovation beyond normal safety limits, making it explode and damage nearby creatures without damaging the innovation... hopefully. The explosion deals max(2, @actor.level)d6[@actor.flags.system.inventor.explode]|options:area-damage damage with a reflex to all creatures in a 5-foot emanation around you (if you're wearing or holding the innovation) or around your innovation (if your innovation is a minion). At 3rd level, and every level thereafter, increase your explosion's damage by 1d6. If you have the breakthrough innovation class feature, you can choose either a 5-foot or 10-foot emanation for the area when you use Explode; if you have the revolutionary innovation class feature, you can choose a 5-foot, 10-foot, or 15-foot emanation."
+  },
+  "action:overdrive": {
+   "name": "Overdrive",
+   "pack": "actionspf2e",
+   "type": "action",
+   "level": null,
+   "traits": [
+    "inventor",
+    "manipulate"
+   ],
+   "text": "Frequency once per round Temporarily cranking the gizmos on your body into overdrive, you try to add greater power to your attacks. Attempt a crafting check that has a standard DC for your level. Effect: Overdrive Critical Success Your gizmos go into a state of incredible efficiency called critical overdrive, adding great power to your attacks. Your Strikes deal additional damage equal to your Intelligence modifier for 1 minute. After the Overdrive ends, your gizmos become unusable as they cool down or reset, and you can't use Overdrive for 1 minute. Success Your gizmos go into overdrive, adding power to your attacks. As critical success, except the additional damage is equal to half your Intelligence modifier. Failure Your gizmos whine concerningly and begin to smoke. Your Strikes deal 1 additional fire damage for 1 minute. Critical Failure Whoops! Something explodes. You take fire damage equal to half your level (rounded up), and you can't use Overdrive again for 1d4 rounds as your gizmos reset. Special When under the effects of Overdrive, you can still use the Overdrive action. You can't extend your Overdrive's duration this way, but you can turn an overdrive into a critical overdrive if you critically succeed. A failure has no effect on your current Overdrive, and you end your Overdrive on a critical failure."
+  },
   "advanced-breakthrough": {
    "name": "Advanced Breakthrough",
    "pack": "feats-srd",
@@ -887,16 +911,13 @@
   },
   "explode": {
    "name": "Explode",
-   "pack": "actionspf2e",
-   "type": "action",
-   "level": null,
+   "pack": "classfeatures",
+   "type": "feat",
+   "level": 1,
    "traits": [
-    "fire",
-    "inventor",
-    "manipulate",
-    "unstable"
+    "inventor"
    ],
-   "text": "You intentionally take your innovation beyond normal safety limits, making it explode and damage nearby creatures without damaging the innovation... hopefully. The explosion deals max(2, @actor.level)d6[@actor.flags.system.inventor.explode]|options:area-damage damage with a reflex to all creatures in a 5-foot emanation around you (if you're wearing or holding the innovation) or around your innovation (if your innovation is a minion). At 3rd level, and every level thereafter, increase your explosion's damage by 1d6. If you have the breakthrough innovation class feature, you can choose either a 5-foot or 10-foot emanation for the area when you use Explode; if you have the revolutionary innovation class feature, you can choose a 5-foot, 10-foot, or 15-foot emanation."
+   "text": "Your innovation is a creation barely held together by your own engineering, always on the edge of completely falling apart. Though this adds risk, it also means you can coax it to perform far beyond its design specifications using special unstable actions. See the definition of the unstable trait and how it affects your innovation. While inventors can learn various unstable actions over their career, all at least know how to make their innovation Explode."
   },
   "explosion": {
    "name": "Explosion",
@@ -1839,14 +1860,13 @@
   },
   "overdrive": {
    "name": "Overdrive",
-   "pack": "actionspf2e",
-   "type": "action",
-   "level": null,
+   "pack": "classfeatures",
+   "type": "feat",
+   "level": 1,
    "traits": [
-    "inventor",
-    "manipulate"
+    "inventor"
    ],
-   "text": "Frequency once per round Temporarily cranking the gizmos on your body into overdrive, you try to add greater power to your attacks. Attempt a crafting check that has a standard DC for your level. Effect: Overdrive Critical Success Your gizmos go into a state of incredible efficiency called critical overdrive, adding great power to your attacks. Your Strikes deal additional damage equal to your Intelligence modifier for 1 minute. After the Overdrive ends, your gizmos become unusable as they cool down or reset, and you can't use Overdrive for 1 minute. Success Your gizmos go into overdrive, adding power to your attacks. As critical success, except the additional damage is equal to half your Intelligence modifier. Failure Your gizmos whine concerningly and begin to smoke. Your Strikes deal 1 additional fire damage for 1 minute. Critical Failure Whoops! Something explodes. You take fire damage equal to half your level (rounded up), and you can't use Overdrive again for 1d4 rounds as your gizmos reset. Special When under the effects of Overdrive, you can still use the Overdrive action. You can't extend your Overdrive's duration this way, but you can turn an overdrive into a critical overdrive if you critically succeed. A failure has no effect on your current Overdrive, and you end your Overdrive on a critical failure."
+   "text": "You have a bevy of smaller devices of your own invention, from muscle stimulants to concussive pistons. When it's necessary, you can throw them into Overdrive."
   },
   "overdrive-ally": {
    "name": "Overdrive Ally",

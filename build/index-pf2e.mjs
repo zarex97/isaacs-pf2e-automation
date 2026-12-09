@@ -135,11 +135,17 @@ console.log(`pf2e ${index.pf2e}: ${Object.keys(index.spells).length} spells, ${O
     // A class item carries no slug of its own; its name, slugged, is what pf2e's roll options call it.
     const itemSlug = (doc) => slugOf(doc) ?? doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const itemText = { pf2e: system.version, items: {}, traits: {} };
-    for (const name of ["classes", "classfeatures", "feats-srd", "actionspf2e", "equipment-srd"]) {
+    // Slugs repeat across packs — the Overdrive feature and the Overdrive action, the Inventor class and the
+    // Inventor skill feat — so a slug already taken is keyed with its kind (`action:overdrive`), and a class
+    // always is (`class:inventor`). Packs are read in a fixed order, so the keys are stable.
+    const KIND = { classes: "class", classfeatures: "feature", "feats-srd": "feat", actionspf2e: "action", "equipment-srd": "equipment" };
+    for (const name of Object.keys(KIND)) {
         const { items: docs } = await itemsOf(name);
-        for (const doc of docs.filter((d) => itemSlug(d) && inScope(d, name))) {
-            // A class shares its slug with a feat of the same name (the Inventor skill feat), so it is keyed apart.
-            itemText.items[name === "classes" ? `class:${itemSlug(doc)}` : itemSlug(doc)] = {
+        for (const doc of docs.filter((d) => itemSlug(d) && inScope(d, name)).sort((a, b) => itemSlug(a).localeCompare(itemSlug(b)))) {
+            const slug = itemSlug(doc);
+            const key = name === "classes" || slug in itemText.items ? `${KIND[name]}:${slug}` : slug;
+            if (key in itemText.items) throw new Error(`two ${name} items share the slug "${slug}"`);
+            itemText.items[key] = {
                 name: doc.name,
                 pack: name,
                 type: doc.type,
