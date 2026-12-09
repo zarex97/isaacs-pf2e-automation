@@ -2169,6 +2169,14 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
 }
 
 {
+    const { pendingAmount, restoredTemp } = await import("../scripts/vanilla/would-take-damage.mjs");
+    check("damage about to land: a number, a roll's total, nothing for healing", [pendingAmount({ damage: 12 }), pendingAmount({ damage: { total: 30 } }), pendingAmount({ damage: -5 }), pendingAmount({})], [12, 30, 0, 0]);
+    // Negate Damage lends 15 temporary Hit Points: 10 damage on 4 temp leaves 9 (4 + 15 − 10) → back to 4; 30 leaves 0 → 0, as 30 − 15 = 15 eats the 4.
+    check("a reduction lent as temporary Hit Points gives back only what it did not absorb", [restoredTemp(4, 9), restoredTemp(4, 0), restoredTemp(0, 5), restoredTemp(4, 2)], [4, 0, 0, 2]);
+    check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
+}
+
+{
     const { orbRadii } = await import("../scripts/targeting/light-orb.mjs");
     const spec = { bright: 20, dim: 40, atRank: { 4: { bright: 60, dim: 120 } } };
     check("an orb's light by rank: 20/40, and 60/120 from 4th", [orbRadii(spec, 1), orbRadii(spec, 3), orbRadii(spec, 4), orbRadii(spec, 9)], [{ bright: 20, dim: 40 }, { bright: 20, dim: 40 }, { bright: 60, dim: 120 }, { bright: 60, dim: 120 }]);

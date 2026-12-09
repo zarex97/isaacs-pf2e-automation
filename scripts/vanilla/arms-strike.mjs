@@ -30,11 +30,19 @@ const ARMED = "armedStrike";
 /** Uses whose trait was chosen, waiting for their card: item uuid → traits. */
 const pending = new Map();
 
-async function forbiddenTrait(actor, trait) {
+export async function forbiddenTrait(actor, trait) {
     const { forbiddenBy } = await forbidsModule();
     if (forbiddenBy?.(actor, trait)) return true;
     const { unmetRequirement } = await traitRequiresModule();
     return !!unmetRequirement(actor, { system: { traits: { value: [trait] } } });
+}
+
+/** Answers given before the use reached the pipeline — a reaction asked while the damage waited: item uuid → choice. */
+const preAnswered = new Map();
+
+/** Answer the next trait choice for this item now, so its use card does not ask again (*Negate Damage*). */
+export function preAnswer(item, chosen) {
+    if (item?.uuid) preAnswered.set(item.uuid, chosen === "with" ? "with" : "without");
 }
 
 /** The trait choice: ask, or — if the trait is closed to the creature — proceed without it. */
@@ -42,6 +50,13 @@ export async function chooseTrait(item) {
     const spec = configOf(item, "traitChoice");
     if (!spec?.trait) return true;
     const key = `castChoices.${item.id}`;
+    if (preAnswered.has(item.uuid)) {
+        const chosen = preAnswered.get(item.uuid);
+        preAnswered.delete(item.uuid);
+        await item.actor.setFlag(LIB_ID, key, { trait: chosen });
+        if (chosen === "with") pending.set(item.uuid, [spec.trait]);
+        return true;
+    }
     if (await forbiddenTrait(item.actor, spec.trait)) {
         await item.actor.setFlag(LIB_ID, key, { trait: "without" });
         return true;

@@ -630,7 +630,8 @@
                 "preparesEffect": "An effect at daily preparations",
                 "grantsAction": "Gives an action",
                 "wornTerrain": "Terrain around the wearer",
-                "locksOn": "Locks on"
+                "locksOn": "Locks on",
+                "wouldTakeDamage": "A reaction before damage lands"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -671,7 +672,8 @@
             "PreparesEffect": "At daily preparations, asks for a melee weapon and gives its effect",
             "GrantsAction": "Gives {name}",
             "WornTerrain": "While the armor innovation is worn, the squares within {feet} feet are difficult terrain for enemies",
-            "LocksOn": "Designates a targeted enemy; a Command next gives the construct a circumstance bonus to attacks against it until the end of the turn"
+            "LocksOn": "Designates a targeted enemy; a Command next gives the construct a circumstance bonus to attacks against it until the end of the turn",
+            "WouldTakeDamage": "Offered as damage is about to land{reduce}"
         },
         "Vanilla": {
             "command": {
@@ -1501,6 +1503,13 @@
                 "Slowed5": "–5 feet to all Speeds",
                 "Slowed10": "–10 feet to all Speeds",
                 "Slowed15": "–15 feet to all Speeds"
+            },
+            "negate-damage": {
+                "Prompt": "Negate Damage: use its unstable function (reduce the damage by 50)?",
+                "With": "Unstable: reduce by 50",
+                "Without": "Stable: reduce by 15",
+                "Patch1": "the sheet's sticky Unstable Function toggle — asked as the reaction is taken instead",
+                "Patch2": "the unstable trait the toggle added — added only to the use that chose it"
             }
         },
         "Conditions": {
@@ -2250,6 +2259,12 @@
             "NeedsEnemy": "Lock On: target one enemy you can see.",
             "Effect": "Lock On (+{bonus})",
             "Label": "Lock On"
+        },
+        "WouldTakeDamage": {
+            "Question": "{actor} is about to take {amount} damage. Use {item}?",
+            "Take": "Use {item}",
+            "Decline": "Take the damage",
+            "Reduce": ", reducing it by {reduce}"
         }
     }
 }

@@ -149,6 +149,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Gecko Grip | 2 |  | spell-effect-gecko-grip (below rank 5); spell-effect-gecko-grip (1 hours, from rank 5) |  |
 | gecko-pads-greater |  |  | Gecko Pads (1 hours, on you) |  |
 | gecko-pads |  |  | Gecko Pads (10 minutes, on you) |  |
+| geobukseon-retaliation |  | 5-ft emanation, all | rolled once: 3d4 piercing, one basic reflex each |  |
 | Ghostly Weapon | 3 |  | spell-effect-ghostly-weapon |  |
 | Ghoulish Cravings | 2 |  | success: sickened 1; failure / crit. failure: sickened 2; failure: ghoulish hunger (until it ends); crit. failure: ghoulish hunger (until it ends) |  |
 | gigaton-strike |  |  | success / crit. success: save |  |
@@ -228,6 +229,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | munitions-master-dedication |  |  |  |  |
 | nap-gas-dispenser |  | 15-ft burst, all | save |  |
 | Nature's Pathway | 5 |  | pathway (on you) |  |
+| negate-damage |  |  |  |  |
 | Nettleskin | 1 |  | nettleskin (10 rounds, carries damage-received damage, damage-received shorten, on you) |  |
 | no-no-i-created-you |  |  |  |  |
 | Noxious Vapors | 1 | 10-ft emanation (pf2e's), all | crit. failure: sickened 1 | until your next turn, while inside: concealed, its rules, 1 rounds |
