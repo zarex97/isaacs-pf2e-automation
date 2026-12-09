@@ -49,6 +49,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Blur | 2 |  | concealed (1 minutes) |  |
 | Bracing Tendrils | 3 |  | bracing tendrils (1 minutes, on you) |  |
 | Breadcrumbs | 1 |  | breadcrumbs (1 hours); breadcrumbs (8 hours, from rank 2); breadcrumbs (until it ends, from rank 3) |  |
+| breakthrough-innovation |  |  |  |  |
 | Breath of Life | 5 |  | reaction (on you); heals 5d8 (+1d8 per rank) |  |
 | Breathe Fire | 1 | 15-ft cone (pf2e's), from you, all |  |  |
 | burrowing-shot |  |  |  |  |

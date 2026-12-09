@@ -287,7 +287,13 @@
                                 "feature:weapon-innovation",
                                 "weapon-innovation:usage:hands:1",
                                 {
-                                    "not": "weapon-innovation:trait:two-handed"
+                                    "nor": [
+                                        "weapon-innovation:trait:two-hand",
+                                        "weapon-innovation:trait:fatal-aim"
+                                    ]
+                                },
+                                {
+                                    "not": "feature:integrated-gauntlet"
                                 }
                             ],
                             "value": "Compendium.pf2e.classfeatures.Item.tPL4lrGLCB5XbgeV"
@@ -306,10 +312,7 @@
                                 "feature:weapon-innovation",
                                 "weapon-innovation:ranged",
                                 {
-                                    "nor": [
-                                        "feature:rope-shot",
-                                        "weapon-innovation:thrown"
-                                    ]
+                                    "not": "feature:rope-shot"
                                 }
                             ],
                             "value": "Compendium.pf2e.classfeatures.Item.ptBLVvRqn1fA3A4l"
