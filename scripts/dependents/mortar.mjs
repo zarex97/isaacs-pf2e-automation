@@ -114,12 +114,15 @@ async function ensureMortar(owner) {
 
 /** The 2-Bulk item the inventor carries, and the six actions. */
 async function grant(owner) {
-    if (!owner.items.some((item) => item.getFlag(LIB_ID, ITEM))) {
+    const carried = owner.items.find((item) => item.getFlag(LIB_ID, ITEM));
+    // A copy granted before 1.8.0's carrying rule said "held in one hand"; it is worn as a backpack.
+    if (carried && carried.system.usage?.value !== "wornbackpack") await carried.update({ "system.usage.value": "wornbackpack" });
+    if (!carried) {
         await owner.createEmbeddedDocuments("Item", [{
             type: "equipment",
             name: t("Mortar.Item"),
             img: "icons/weapons/guns/gun-blunderbuss-bronze.webp",
-            system: { bulk: { value: 2 }, usage: { value: "held-in-one-hand" }, equipped: { carryType: "worn" } },
+            system: { bulk: { value: 2 }, usage: { value: "wornbackpack" }, equipped: { carryType: "worn" } },
             flags: { [LIB_ID]: { [ITEM]: true } },
         }]);
     }
@@ -355,8 +358,34 @@ async function launch(item, opts = {}) {
     await offer(owner, "mortar-launch", `launch:${roundKey()}`);
 }
 
+/**
+ * *Light mortar*: "either worn as a backpack or carried in one hand while packed" (1.8.0). Worn (not in a container),
+ * held in one hand, or dropped — nothing else. Pure.
+ */
+export function mortarCarryAllowed({ carryType, handsHeld = 0, containerId = null }) {
+    if (carryType === "worn") return !containerId;
+    if (carryType === "held") return Number(handsHeld) === 1;
+    if (carryType === "dropped") return true;
+    return false;
+}
+
 export const Mortar = {
     mortarOf,
+
+    registerHooks() {
+        Hooks.on("preUpdateItem", (item, changes) => {
+            if (!item.getFlag?.(LIB_ID, ITEM)) return;
+            const equipped = item.system.equipped ?? {};
+            const next = {
+                carryType: foundry.utils.getProperty(changes, "system.equipped.carryType") ?? equipped.carryType,
+                handsHeld: foundry.utils.getProperty(changes, "system.equipped.handsHeld") ?? equipped.handsHeld,
+                containerId: foundry.utils.hasProperty(changes, "system.containerId") ? foundry.utils.getProperty(changes, "system.containerId") : item.system.containerId,
+            };
+            if (mortarCarryAllowed(next)) return;
+            ui.notifications?.warn(t("Mortar.CarryRefused"));
+            return false;
+        });
+    },
 
     /** Create and keep the mortar in step with its inventor; grant the item and the actions. Active GM only. */
     async sync(owner) {

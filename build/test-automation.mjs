@@ -1604,6 +1604,10 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
         [mayTakeAgain({ copies: 0, level: 8, at: 14 }), mayTakeAgain({ copies: 1, level: 13, at: 14 }), mayTakeAgain({ copies: 1, level: 14, at: 14 })], [true, false, true]);
     const { bakesAtCreation } = await import("../scripts/vanilla/rules-patch.mjs");
     check("a patch leaving a choice or a grant is written into the created copy", [bakesAtCreation([{ key: "ChoiceSet" }]), bakesAtCreation([{ key: "FlatModifier" }]), bakesAtCreation([])], [true, false, false]);
+    const { mortarCarryAllowed } = await import("../scripts/dependents/mortar.mjs");
+    check("a packed light mortar: worn, held in one hand, or dropped",
+        [{ carryType: "worn" }, { carryType: "worn", containerId: "bag" }, { carryType: "held", handsHeld: 1 }, { carryType: "held", handsHeld: 2 }, { carryType: "stowed" }, { carryType: "dropped" }].map(mortarCarryAllowed),
+        [true, false, true, false, false, true]);
     const { halfLevelOption } = await import("../scripts/lib/half-level.mjs");
     check("half the level, rounded down", [halfLevelOption(8), halfLevelOption(7), halfLevelOption(1)], ["self:half-level:4", "self:half-level:3", "self:half-level:0"]);
     const { formulasOwed } = await import("../scripts/vanilla/formula-grant.mjs");

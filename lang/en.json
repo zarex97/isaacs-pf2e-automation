@@ -1893,7 +1893,8 @@
             "EfficiencyAsk": "Aimed. Now Load or Launch?",
             "Load": "Load",
             "Launch": "Launch",
-            "OncePerTurn": "{name}: once per turn."
+            "OncePerTurn": "{name}: once per turn.",
+            "CarryRefused": "A packed light mortar is worn as a backpack or carried in one hand, and in no other way."
         },
         "MinionUse": {
             "NotCommanded": "{construct} can use {name} only when Commanded this turn with {cost} action(s) left.",

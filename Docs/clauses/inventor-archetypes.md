@@ -31,8 +31,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 9 |
-| ✅ | 89 |
+| ☐ | 8 |
+| ✅ | 90 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -215,7 +215,7 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INA-16a | "Your light mortar requires an Interact action to deploy it before you can Aim, Load, or Launch it" | economy:granted-action · economy:requires | A Deploy granted action (1 action, Interact) places the mortar token in an adjacent square; Aim, Load and Launch are refused while it is packed | module: a granted Deploy (1 action, manipulate) that asks the adjacent square; Aim, Load and Launch refused while packed | Cloud, world pf: Aim before Deploy was refused "packed — Deploy it first"; Deploy (west) put the mortar's token in the adjacent square; a second Deploy was refused. | ✅ |
 | INA-16b | "It can be packed back up for easy transport as a 2-action activity with the manipulate trait" | economy:granted-action | A Pack granted action (2 actions, manipulate) removes the token and returns the item to the inventor | nothing | **Ruling:** packing clears the mortar's Aim and its Load Cloud, world pf: Pack (2 actions) removed the mortar's token and its Aim marker; the state read packed. | ✅ |
-| INA-16c | "either worn as a backpack or carried in one hand while packed" | effect:item-granted | Packed, the item can be worn or held in one hand, and in no other way | nothing |  | ☐ |
+| INA-16c | "either worn as a backpack or carried in one hand while packed" | effect:item-granted | Packed, the item can be worn or held in one hand, and in no other way | nothing | The packed light mortar is `usage: wornbackpack` (a copy granted earlier is migrated on sync), and a `preUpdateItem` guard keeps it worn, held in one hand or dropped. ZZ Inv — Mortar L7 through `changeCarryType`, as the sheet does: held in two hands refused (stayed worn), held in one hand allowed, stowed refused (stayed held 1), worn allowed. Control: an ordinary 2-Bulk equipment item on the same inventor went to held in two hands | ✅ |
 | INA-16d | "Because of the light mortar's smaller size, the Move Siege Engine activity takes only 1 action when it is deployed." | economy:granted-action · economy:action-cost | A Move Siege Engine granted action costs 1 action while the mortar is deployed, and is refused while packed | nothing | Cloud, world pf: Move Siege Engine is a 1-action granted action; packed, it was refused "the light mortar is packed — Deploy it first". Control: deployed, it moved (INA-16e). | ✅ |
 | INA-16e | "You and the crew Stride, moving the mounted siege weapon with you." | effect:self-move · effect:object-moved | The inventor Strides and the mortar token moves with it, staying adjacent | nothing | Cloud, world pf: Move Siege Engine 10 feet north moved the inventor (2300,1700 → 2300,1500) and the mortar (2200,1700 → 2200,1500) together, staying adjacent. | ✅ |
 | INA-16f | "The maximum distance equals the slowest crew member's Speed, or the maximum Speed listed in the siege weapon's Move Siege Weapon entry, whichever is lower." | effect:self-move | The move is capped at the lower of the inventor's Speed and 20 feet | module: the distance offered is capped at the lower of the inventor's land Speed and 20 feet | Cloud, world pf: the inventor (Speed 25) was offered 5, 10, 15 or 20 feet — no more. | ✅ |
