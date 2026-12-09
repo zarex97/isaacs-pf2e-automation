@@ -9656,6 +9656,14 @@
                         }
                     }
                 ]
+            },
+            "preparesEffect": {
+                "uuid": "Compendium.pf2e.feat-effects.Item.ut5SVyCSXel69nnd",
+                "flag": "weapon",
+                "choose": "melee-weapon",
+                "predicate": [
+                    "feature:armor-innovation"
+                ]
             }
         },
         "oil-fire": {

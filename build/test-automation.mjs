@@ -1634,6 +1634,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("a feat's innovation prerequisite", [innovationsNamed("armor, construct, or weapon innovation"), innovationsNamed("light mortar innovation"), innovationsNamed("expert overdrive"),
         innovationPrerequisitesMet(["armor innovation"], ["weapon-innovation"]), innovationPrerequisitesMet(["expert overdrive", "weapon innovation"], ["weapon-innovation"])],
         [["armor-innovation", "construct-innovation", "weapon-innovation"], ["light-mortar-innovation"], [], false, true]);
+    const { preparedChoices } = await import("../scripts/vanilla/prepares-effect.mjs");
+    check("daily preparations offer melee weapons, not a fist or a bow", preparedChoices([{ id: "a", isMelee: true, category: "martial" }, { id: "b", isMelee: false, category: "martial" }, { id: "c", isMelee: true, category: "unarmed" }], "melee-weapon").map((w) => w.id), ["a"]);
     const { reconfigureMode } = await import("../scripts/economy/reconfigure.mjs");
     const { modificationKind } = await import("../scripts/economy/reconfigure.mjs");
     check("the innovation kind a modification was made for", [modificationKind(["melee", "weapon-innovation-modification"]), modificationKind(["armor-innovation-modification", "power-suit-modification"]), modificationKind([])], ["weapon-innovation", "armor-innovation", null]);

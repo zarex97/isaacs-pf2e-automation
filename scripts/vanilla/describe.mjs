@@ -78,6 +78,7 @@ const SUMMARIES = {
     companionKind: (kind) => [t("Indicator.CompanionKind", { kind })],
     asksToggle: (spec) => [t("Indicator.AsksToggle", { option: spec?.option ?? "" })],
     changesAtPreparations: () => [t("Indicator.ChangesAtPreparations")],
+    preparesEffect: () => [t("Indicator.PreparesEffect")],
     reconfigures: (mode) => [t(mode === "all" ? "Indicator.ReconfiguresAll" : "Indicator.Reconfigures")],
     offeredAt: () => [t("Indicator.OfferedAt")],
     mortarEfficiency: () => [t("Indicator.MortarEfficiency")],

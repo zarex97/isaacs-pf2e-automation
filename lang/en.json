@@ -626,7 +626,8 @@
                 "companionKind": "Gives a companion",
                 "asksToggle": "Asks for a toggle",
                 "reconfigures": "Reconfigures",
-                "changesAtPreparations": "Changes at daily preparations"
+                "changesAtPreparations": "Changes at daily preparations",
+                "preparesEffect": "An effect at daily preparations"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -663,7 +664,8 @@
             "AsksToggle": "Asks whether to switch on {option} when its moment comes",
             "Reconfigures": "Gives Reconfigure: on a Crafting success, change one modification, the offensive boost or a modification feat",
             "ReconfiguresAll": "Reconfigure changes any number of modifications, the offensive boost and modification feats",
-            "ChangesAtPreparations": "At daily preparations, asks whether to change the innovation, then each modification and the offensive boost"
+            "ChangesAtPreparations": "At daily preparations, asks whether to change the innovation, then each modification and the offensive boost",
+            "PreparesEffect": "At daily preparations, asks for a melee weapon and gives its effect"
         },
         "Vanilla": {
             "command": {
@@ -2152,6 +2154,10 @@
             "Keep": "Keep it",
             "Choose": "Choose",
             "Prerequisite": "{name} needs an innovation you no longer have: retrain it."
+        },
+        "PreparesEffect": {
+            "Ask": "Daily preparations — {name}: which melee weapon?",
+            "Choose": "Choose"
         }
     }
 }

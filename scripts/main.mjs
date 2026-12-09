@@ -22,6 +22,7 @@ import { AsksToggle } from "./vanilla/asks-toggle.mjs";
 import { Nonlethal } from "./conditions/nonlethal.mjs";
 import { Reconfigure } from "./economy/reconfigure.mjs";
 import { InfiniteInvention } from "./vanilla/infinite-invention.mjs";
+import { PreparesEffect } from "./vanilla/prepares-effect.mjs";
 import { WhileEquipped } from "./riders/while-equipped.mjs";
 import { AttackLedger } from "./economy/attack-ledger.mjs";
 import { Mortar } from "./dependents/mortar.mjs";
@@ -174,6 +175,7 @@ export const INIT = [
     ["nonlethal damage knocks out", () => Nonlethal.register()],
     ["Reconfigure: a choice made again", () => { Reconfigure.register(); Reconfigure.registerHooks(); }],
     ["Infinite Invention, and a feat whose innovation is gone", () => { InfiniteInvention.register(); InfiniteInvention.registerHooks(); }],
+    ["an effect taken at daily preparations", () => PreparesEffect.registerHooks()],
     ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],
     ["recharging", () => Recharge.registerHooks()],
     ["spell frequency", () => SpellFrequency.registerHooks()],

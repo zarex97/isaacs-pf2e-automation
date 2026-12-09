@@ -77,6 +77,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "reconfigures",
     // At daily preparations, the innovation and every modification may change (`vanilla/infinite-invention.mjs`). Since 1.8.0.
     "changesAtPreparations",
+    // An effect taken at daily preparations, its weapon chosen then (`vanilla/prepares-effect.mjs`). Since 1.8.0.
+    "preparesEffect",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */
