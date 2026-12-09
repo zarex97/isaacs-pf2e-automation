@@ -30,8 +30,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 70 |
-| ✅ | 0 |
+| ☐ | 49 |
+| ✅ | 21 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -75,15 +75,15 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-01a | "The multiple attack penalty you take with this weapon on the second attack on your turn is -4 instead of -5" | economy:attack-penalty | The second Strike of a turn with an agile weapon reads −4, with a non-agile one −5 | pf2e: the Strike's MAP variants are built from the `agile` trait |  | ☐ |
-| WT-01b | "-8 instead of -10 on the third and subsequent attacks in the turn" | economy:attack-penalty | The third Strike reads −8 with an agile weapon, −10 without | pf2e: the same |  | ☐ |
+| WT-01a | "The multiple attack penalty you take with this weapon on the second attack on your turn is -4 instead of -5" | economy:attack-penalty | The second Strike of a turn with an agile weapon reads −4, with a non-agile one −5 | pf2e: the Strike's MAP variants are built from the `agile` trait | Cloud, world pf: a shortsword (agile) offered +3 / −1 (MAP −4) / −5 (MAP −8). Control: a longsword beside it, −2 (MAP −5) / −7 (MAP −10). | ✅ |
+| WT-01b | "-8 instead of -10 on the third and subsequent attacks in the turn" | economy:attack-penalty | The third Strike reads −8 with an agile weapon, −10 without | pf2e: the same | Cloud, world pf: the third variant was MAP −8 for the agile shortsword, −10 for the longsword. | ✅ |
 
 ### WT-02 Backstabber
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-02a | "When you hit an off-guard creature, this weapon deals 1 precision damage in addition to its normal damage." | effect:strike-damage | A hit on an off-guard target adds 1 precision; on a target that is not off-guard, nothing | pf2e: a precision damage modifier when `target:condition:off-guard` |  | ☐ |
-| WT-02b | "The precision damage increases to 2 if the weapon is a +3 weapon." | effect:strike-damage | With a +3 potency rune the precision is 2; with +2, 1 | pf2e: the modifier is 2 above potency 2 |  | ☐ |
+| WT-02a | "When you hit an off-guard creature, this weapon deals 1 precision damage in addition to its normal damage." | effect:strike-damage | A hit on an off-guard target adds 1 precision; on a target that is not off-guard, nothing | pf2e: a precision damage modifier when `target:condition:off-guard` | Cloud, world pf: a war razor's damage against an off-guard dummy carried Backstabber +1 precision (1d4 + 1). Control: the same dummy unflanked and not off-guard, 1d4 with no Backstabber. (A first control was flanked by a second fixture and so off-guard — moved away.) | ✅ |
+| WT-02b | "The precision damage increases to 2 if the weapon is a +3 weapon." | effect:strike-damage | With a +3 potency rune the precision is 2; with +2, 1 | pf2e: the modifier is 2 above potency 2 | Cloud, world pf: the war razor at +3 potency → Backstabber +2 precision. Control: at +0, +1. | ✅ |
 
 ### WT-03 Backswing
 
@@ -115,18 +115,18 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-07a | "On a critical hit, the weapon adds a weapon damage die of the listed size." | when:strike-made · effect:strike-damage | A critical hit adds one die of the deadly size; a hit adds none | pf2e: a critical-only `DamageDice` from the trait |  | ☐ |
-| WT-07b | "Roll this after doubling the weapon's damage." | effect:strike-damage | The deadly die is not doubled on the critical | pf2e: the die is added after doubling |  | ☐ |
-| WT-07c | "This increases to two dice if the weapon has a greater striking rune and three dice if the weapon has a major striking rune." | effect:strike-damage | Greater striking → 2 deadly dice; major → 3 | pf2e: the die count follows the striking rune |  | ☐ |
+| WT-07a | "On a critical hit, the weapon adds a weapon damage die of the listed size." | when:strike-made · effect:strike-damage | A critical hit adds one die of the deadly size; a hit adds none | pf2e: a critical-only `DamageDice` from the trait | Cloud, world pf: a kris (deadly d8) hit for 1d4 and critically hit for 2 × 1d4 + 1d8. | ✅ |
+| WT-07b | "Roll this after doubling the weapon's damage." | effect:strike-damage | The deadly die is not doubled on the critical | pf2e: the die is added after doubling | Cloud, world pf: the deadly d8 stands outside the doubling: "2 * 1d4 + 1d8". | ✅ |
+| WT-07c | "This increases to two dice if the weapon has a greater striking rune and three dice if the weapon has a major striking rune." | effect:strike-damage | Greater striking → 2 deadly dice; major → 3 | pf2e: the die count follows the striking rune | Cloud, world pf: with a greater striking rune the critical became 2 × 3d4 + 2d8 — two deadly dice. Control: no rune, one. | ✅ |
 | WT-07d | "An ability that changes the size of the weapon's normal damage dice doesn't change the size of its deadly die." | effect:die-step | A die step on the weapon (two-hand, Complex Simplicity) leaves the deadly die its listed size | pf2e: the deadly die carries `override.dieSize` |  | ☐ |
 
 ### WT-08 Disarm
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-08a | "You can use this weapon to Disarm with the Athletics skill even if you don't have a free hand." | check:maneuver | Disarm with both hands full uses the disarm weapon | pf2e: Disarm picks the best equipped weapon with the trait; pf2e checks no hands either way |  | ☐ |
+| WT-08a | "You can use this weapon to Disarm with the Athletics skill even if you don't have a free hand." | check:maneuver | Disarm with both hands full uses the disarm weapon | pf2e: Disarm picks the best equipped weapon with the trait; pf2e checks no hands either way | Cloud, world pf: with a +1 whip (disarm) held, pf2e's Disarm took the whip — its potency appeared on the check. Control: bare-handed, no weapon modifier. | ✅ |
 | WT-08b | "This uses the weapon's reach (if different from your own)" | effect:range | Disarm with a reach weapon reaches a target 10 feet away; without one, a 10-foot target is refused | nothing — no maneuver checks reach |  | ☐ |
-| WT-08c | "adds the weapon's item bonus to attack rolls (if any) as an item bonus to the Athletics check" | effect:bonus | A +1 weapon adds +1 item to the Disarm check | pf2e: the weapon's potency modifier is added |  | ☐ |
+| WT-08c | "adds the weapon's item bonus to attack rolls (if any) as an item bonus to the Athletics check" | effect:bonus | A +1 weapon adds +1 item to the Disarm check | pf2e: the weapon's potency modifier is added | Cloud, world pf: Disarm with the +1 whip carried Weapon Potency +1 (item). Control: none bare-handed. | ✅ |
 | WT-08d | "If you critically fail a check to Disarm using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure." | check:degree-shift · check:caster-choice | On a critical failure the holder is offered: drop the weapon and take a failure | nothing |  | ☐ |
 | WT-08e | "On a critical success, you still need a free hand if you want to take the item." | economy:requires | Taking the item on a critical success is refused without a free hand | nothing |  | ☐ |
 
@@ -198,17 +198,17 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-17a | "You add half your Strength modifier (if positive) to damage rolls with a propulsive ranged weapon." | effect:strike-damage | Str +3 adds +1 to the damage | pf2e: half the Strength modifier, rounded down |  | ☐ |
-| WT-17b | "If you have a negative Strength modifier, you add your full Strength modifier instead." | effect:strike-damage | Str −1 adds −1 | pf2e: the full negative modifier |  | ☐ |
+| WT-17a | "You add half your Strength modifier (if positive) to damage rolls with a propulsive ranged weapon." | effect:strike-damage | Str +3 adds +1 to the damage | pf2e: half the Strength modifier, rounded down | Cloud, world pf: a sling (propulsive) with Strength +3 dealt 1d6 + 1 (half, rounded down). Control: at Strength 0, 1d6. | ✅ |
+| WT-17b | "If you have a negative Strength modifier, you add your full Strength modifier instead." | effect:strike-damage | Str −1 adds −1 | pf2e: the full negative modifier | Cloud, world pf: the same sling with Strength −2 dealt 1d6 − 2, the full modifier. | ✅ |
 
 ### WT-18 Ranged trip
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WT-18a | "This weapon can be used to Trip with the Athletics skill at a distance up to the weapon's first range increment." | check:maneuver · effect:range | Trip with the weapon reaches a target within its first range increment; beyond it, it is refused | partial: pf2e's Trip uses the weapon — the range is not checked |  | ☐ |
-| WT-18b | "The skill check takes a -2 circumstance penalty." | effect:penalty | The Trip check reads −2 circumstance | pf2e: a `ranged-trip` −2 circumstance modifier |  | ☐ |
-| WT-18c | "You can add the weapon's item bonus to attack rolls as a bonus to the check." | effect:bonus | A +1 weapon adds +1 to the check | pf2e: the potency modifier is added |  | ☐ |
-| WT-18d | "a ranged trip doesn't deal any damage when used to Trip" | — | No damage is rolled for the Trip | pf2e: Trip rolls no damage |  | ☐ |
+| WT-18b | "The skill check takes a -2 circumstance penalty." | effect:penalty | The Trip check reads −2 circumstance | pf2e: a `ranged-trip` −2 circumstance modifier | Cloud, world pf: Trip with a bola carried Ranged Trip −2 (circumstance). Control: Trip with a fauchard carried none. | ✅ |
+| WT-18c | "You can add the weapon's item bonus to attack rolls as a bonus to the check." | effect:bonus | A +1 weapon adds +1 to the check | pf2e: the potency modifier is added | Cloud, world pf: Trip with a +1 bola carried Weapon Potency +1 (item). | ✅ |
+| WT-18d | "a ranged trip doesn't deal any damage when used to Trip" | — | No damage is rolled for the Trip | pf2e: Trip rolls no damage | Cloud, world pf: Trip with the bola posted its check and no damage roll. | ✅ |
 
 ### WT-19 Razing
 
@@ -221,15 +221,15 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WT-20a | "Weapons with this trait are long and can be used to attack creatures up to 10 feet away instead of only adjacent creatures." | effect:range | A Strike with the weapon reaches 10 feet; a target 15 feet away is refused | partial: pf2e computes a 10-foot reach (flanking, reactions) — nothing refuses a Strike beyond it |  | ☐ |
-| WT-20b | "For creatures that already have reach with the limb or limbs that wield the weapon, the weapon increases their reach by 5 feet." | effect:range | A Large creature's reach 10 becomes 15 with the weapon | pf2e: reach + 5 for a `reach` weapon |  | ☐ |
+| WT-20b | "For creatures that already have reach with the limb or limbs that wield the weapon, the weapon increases their reach by 5 feet." | effect:range | A Large creature's reach 10 becomes 15 with the weapon | pf2e: reach + 5 for a `reach` weapon | Cloud, world pf: a fauchard (reach) gave reach 10 for a creature of base reach 5. Control: a shortsword, 5. | ✅ |
 
 ### WT-21 Shove
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-21a | "You can use this weapon to Shove with the Athletics skill even if you don't have a free hand." | check:maneuver | Shove with both hands full uses the shove weapon | pf2e: Shove picks the best equipped weapon with the trait |  | ☐ |
+| WT-21a | "You can use this weapon to Shove with the Athletics skill even if you don't have a free hand." | check:maneuver | Shove with both hands full uses the shove weapon | pf2e: Shove picks the best equipped weapon with the trait | Cloud, world pf: with a +1 mace (shove) held, pf2e's Shove took the mace. Control: bare-handed, no weapon modifier. | ✅ |
 | WT-21b | "This uses the weapon's reach (if different from your own)" | effect:range | Shove with a reach weapon reaches 10 feet; without one, a 10-foot target is refused | nothing |  | ☐ |
-| WT-21c | "adds the weapon's item bonus to attack rolls as an item bonus to the Athletics check" | effect:bonus | A +1 weapon adds +1 item to the Shove check | pf2e: the potency modifier is added |  | ☐ |
+| WT-21c | "adds the weapon's item bonus to attack rolls as an item bonus to the Athletics check" | effect:bonus | A +1 weapon adds +1 item to the Shove check | pf2e: the potency modifier is added | Cloud, world pf: Shove with the +1 mace carried Weapon Potency +1 (item). | ✅ |
 | WT-21d | "If you critically fail a check to Shove using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure." | check:degree-shift · check:caster-choice | On a critical failure the holder is offered: drop the weapon and take a failure | nothing |  | ☐ |
 
 ### WT-22 Sweep
@@ -242,8 +242,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-23a | "When you hit a creature with this weapon, it deals an additional 1 persistent bleed damage." | when:strike-made · effect:persistent | A hit adds 1 persistent bleed | pf2e: a persistent bleed damage modifier from the trait |  | ☐ |
-| WT-23b | "This increases to 2 persistent bleed damage if the weapon has a greater striking rune." | effect:persistent | With greater striking the bleed is 2 | pf2e: 2 above one striking die |  | ☐ |
+| WT-23a | "When you hit a creature with this weapon, it deals an additional 1 persistent bleed damage." | when:strike-made · effect:persistent | A hit adds 1 persistent bleed | pf2e: a persistent bleed damage modifier from the trait | Cloud, world pf: a macuahuitl (tearing) dealt 1d8 slashing + 1 persistent bleed (an instance marked persistent). | ✅ |
+| WT-23b | "This increases to 2 persistent bleed damage if the weapon has a greater striking rune." | effect:persistent | With greater striking the bleed is 2 | pf2e: 2 above one striking die | Cloud, world pf: with a greater striking rune, 3d8 + 2 persistent bleed. Control: no rune, 1. | ✅ |
 
 ### WT-24 Tethered
 
@@ -256,9 +256,9 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-25a | "You can use this weapon to Trip with the Athletics skill even if you don't have a free hand." | check:maneuver | Trip with both hands full uses the trip weapon | pf2e: Trip picks the best equipped weapon with the trait |  | ☐ |
+| WT-25a | "You can use this weapon to Trip with the Athletics skill even if you don't have a free hand." | check:maneuver | Trip with both hands full uses the trip weapon | pf2e: Trip picks the best equipped weapon with the trait | Cloud, world pf: with a +1 fauchard (trip) held in two hands, pf2e's Trip took the fauchard. | ✅ |
 | WT-25b | "This uses the weapon's reach (if different from your own)" | effect:range | Trip with a reach weapon reaches 10 feet; without one, a 10-foot target is refused | nothing |  | ☐ |
-| WT-25c | "adds the weapon's item bonus to attack rolls as an item bonus to the Athletics check" | effect:bonus | A +1 weapon adds +1 item to the Trip check | pf2e: the potency modifier is added |  | ☐ |
+| WT-25c | "adds the weapon's item bonus to attack rolls as an item bonus to the Athletics check" | effect:bonus | A +1 weapon adds +1 item to the Trip check | pf2e: the potency modifier is added | Cloud, world pf: Trip with the +1 fauchard carried Weapon Potency +1 (item). Control: bare-handed Shove, none. | ✅ |
 | WT-25d | "If you critically fail a check to Trip using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure." | check:degree-shift · check:caster-choice | On a critical failure the holder is offered: drop the weapon and take a failure (not fall prone) | nothing |  | ☐ |
 
 ### WT-26 Two-hand
