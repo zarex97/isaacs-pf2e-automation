@@ -7,6 +7,8 @@ clauses, from a closed list: `Docs/adr/0004-patterns-are-tagged-on-clauses-from-
 
 A tag is `facet:value`, or `facet:value/variant` where two variants are done by different code. A new value
 needs a precedent clause that is ✅ — here, or in the homebrew, cited `isaacsHBPF2e:<ID>` (as its modules are).
+A value marked *(proposed)* names the clause that will become its precedent before that clause is driven; it is
+promoted once the clause works (`Docs/adr/0008-a-pattern-value-may-be-proposed-before-it-is-driven.md`).
 A clause that states a fact and makes no move — traits on an item, "nothing happens" — has `—` for its patterns.
 
 ## `when` — What makes it fire?

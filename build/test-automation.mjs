@@ -748,7 +748,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
         Object.entries(vocabulary.facets).filter(([, f]) => !f.question || Object.keys(f.values ?? {}).length === 0).map(([k]) => k), []);
     check("no pattern goes without a precedent once tags are required",
         vocabulary.requireTags ? [...P.allowedTags(vocabulary)].filter(([, { entry }]) => !entry.precedent).map(([tag]) => tag) : [], []);
-    check("every pattern names where its code lives", [...P.allowedTags(vocabulary)].filter(([, { entry }]) => !entry.modules?.length).map(([tag]) => tag), []);
+    check("every pattern names where its code lives, unless it is still proposed",
+        [...P.allowedTags(vocabulary)].filter(([, { entry }]) => !entry.proposed && !entry.modules?.length).map(([tag]) => tag), []);
 
     // The parser reads a table by its header, so a column added or moved does not shift the others.
     const parsed = P.trackerRows([
@@ -786,6 +787,14 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     const noMove = P.trackerRows(["| ID | Clause | Patterns | Status |", "| :-- | :-- | :-- | :-- |", "| X-3 | \"nothing happens\" | — | ✅ |"].join("\n"))[0];
     check("a Patterns cell of — is a clause with no move: no tags, and answered", [noMove.noMove, noMove.tags, P.problems({ ...vocab, requireTags: true }, [...base, noMove])], [true, [], []]);
     check("…and never a precedent", P.rank([...base, noMove], ["when:cast"]).hits.some((h) => h.row.id === "X-3"), false);
+    // A proposed value names the clause that will become its precedent, at any mark (Docs/adr/0008).
+    const planned = { ...vocab, facets: { ...vocab.facets, economy: { question: "?", values: { cooldown: { meaning: "m", precedent: "X-4a", proposed: true } } } } };
+    check("a proposed value's precedent may be any mark but ✅", P.problems(planned, [...base, row("X-4a", ["economy:cooldown"], "☐")]), []);
+    check("…must still exist and carry it", [P.problems(planned, base), P.problems(planned, [...base, row("X-4a", [], "☐")])],
+        [["economy:cooldown's precedent X-4a is not a clause row"], ["economy:cooldown's precedent X-4a does not carry it"]]);
+    check("…and is to be promoted once it works", P.problems(planned, [...base, row("X-4a", ["economy:cooldown"])]), ["economy:cooldown is proposed, but its precedent X-4a is ✅: promote it"]);
+    check("a proposed value counts half in the lookup",
+        P.rank([row("A", ["economy:cooldown"]), row("B", ["when:cast"]), row("C", ["when:cast"])], ["economy:cooldown"], { proposed: P.proposedTags(planned) }).hits[0].score, 0.55);
     check("a tag written twice is caught", P.problems(vocab, [...base, row("X-2", ["when:cast", "when:cast"])]), ["X-2 carries a pattern twice"]);
     check("a pattern naming a missing module is caught",
         P.problems({ ...vocab, facets: { when: { question: "?", values: { cast: { meaning: "m", precedent: "X-1a", modules: ["scripts/nowhere.mjs"] } } } } }, [row("X-1a", ["when:cast"])]),

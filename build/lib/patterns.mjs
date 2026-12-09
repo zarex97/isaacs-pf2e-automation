@@ -35,6 +35,9 @@ export function allowedTags(vocabulary) {
     return tags;
 }
 
+/** The tags the vocabulary marks proposed (Docs/adr/0008). */
+export const proposedTags = (vocabulary) => new Set([...allowedTags(vocabulary)].filter(([, { entry }]) => entry.proposed).map(([tag]) => tag));
+
 /** The tags in one Patterns cell. */
 export const tagsOf = (cell) => (cell ?? "").split(SEPARATOR).map((t) => t.trim()).filter(Boolean);
 
@@ -124,7 +127,10 @@ export function problems(vocabulary, rows, { requireTags = vocabulary.requireTag
         const row = byId.get(key(repo, ref));
         if (!row) found.push(`${tag}'s precedent ${entry.precedent} is not a clause row`);
         else if (!row.tags.includes(tag)) found.push(`${tag}'s precedent ${entry.precedent} does not carry it`);
-        else if (markOf(row) !== "✅") found.push(`${tag}'s precedent ${entry.precedent} is ${markOf(row) || "unmarked"}, not ✅`);
+        // A proposed value names the clause that will become its precedent, at any mark; once that clause
+        // works, the value is promoted (Docs/adr/0008).
+        else if (entry.proposed && markOf(row) === "✅") found.push(`${tag} is proposed, but its precedent ${entry.precedent} is ✅: promote it`);
+        else if (!entry.proposed && markOf(row) !== "✅") found.push(`${tag}'s precedent ${entry.precedent} is ${markOf(row) || "unmarked"}, not ✅`);
     }
 
     for (const row of rows.filter((r) => r.tagged)) {
@@ -161,6 +167,8 @@ export function patternsDoc(vocabulary) {
         "",
         "A tag is `facet:value`, or `facet:value/variant` where two variants are done by different code. A new value",
         "needs a precedent clause that is ✅ — here, or in the homebrew, cited `isaacsHBPF2e:<ID>` (as its modules are).",
+        "A value marked *(proposed)* names the clause that will become its precedent before that clause is driven; it is",
+        "promoted once the clause works (`Docs/adr/0008-a-pattern-value-may-be-proposed-before-it-is-driven.md`).",
         "A clause that states a fact and makes no move — traits on an item, \"nothing happens\" — has `—` for its patterns.",
         "",
     ];
@@ -171,7 +179,8 @@ export function patternsDoc(vocabulary) {
                 ? Object.entries(entry.variants).map(([variant, sub]) => [`${facet}:${value}/${variant}`, `${entry.meaning} ${sub.meaning}`, sub])
                 : [[`${facet}:${value}`, entry.meaning, entry]];
             for (const [tag, meaning, e] of rows) {
-                lines.push(`| \`${tag}\` | ${cell(meaning)} | ${e.precedent ?? ""} | ${cell(list(e.modules))} | ${cell(list(e.authored))} | ${cell(quoted(e.phrases))} |`);
+                const precedent = `${e.precedent ?? ""}${e.proposed ? " *(proposed)*" : ""}`;
+                lines.push(`| \`${tag}\` | ${cell(meaning)} | ${precedent} | ${cell(list(e.modules))} | ${cell(list(e.authored))} | ${cell(quoted(e.phrases))} |`);
             }
         }
         lines.push("");
@@ -215,8 +224,10 @@ const siblingOf = (tag) => (tag.includes("/") ? tag.slice(0, tag.indexOf("/") + 
  * sibling variant (`effect:forced-move/push` for `/pull`) half the weight of the one the clause carries.
  * Ties go to the mark (✅ first), then to more patterns shared. `exclude` leaves out the clause asked about.
  */
-export function rank(rows, tags, { exclude = null, top = 10 } = {}) {
-    const w = weights(rows);
+export function rank(rows, tags, { exclude = null, top = 10, proposed = new Set() } = {}) {
+    const base = weights(rows);
+    // A proposed value counts half: a driven precedent outranks a planned one (Docs/adr/0008).
+    const w = { ...base, of: (tag) => base.of(tag) * (proposed.has(tag) ? 0.5 : 1) };
     const wanted = [...new Set(tags)];
     const scored = [];
     for (const row of rows) {
