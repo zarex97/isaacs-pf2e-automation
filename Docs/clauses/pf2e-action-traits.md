@@ -28,8 +28,8 @@ says what makes it happen today. *How a clause is driven — the rig, the traps 
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 1 |
-| ✅ | 0 |
+| ☐ | 0 |
+| ✅ | 1 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -46,7 +46,7 @@ says what makes it happen today. *How a clause is driven — the rig, the traps 
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| AT-01a | "You can use only one action with the flourish trait per round." | economy:flourish | A second flourish use in the same round is refused at use — across items (a flourish feat after a flourish action, or a spell, or a Strike from a flourish ability) — and the first flourish of the next round is allowed | nothing — pf2e only labels the trait (`CONFIG.PF2E.actionTraits.flourish`); no module stage counts it | **Ruling:** the round is the creature's own: it resets at the start of its turn, so a flourish reaction off-turn counts against the round it falls in | ☐ |
+| AT-01a | "You can use only one action with the flourish trait per round." | economy:flourish | A second flourish use in the same round is refused at use — across items (a flourish feat after a flourish action, or a spell, or a Strike from a flourish ability) — and the first flourish of the next round is allowed | nothing — pf2e only labels the trait (`CONFIG.PF2E.actionTraits.flourish`); no module stage counts it | Cloud, world pf, ZZ Inv — Mortar L7, in an encounter: a second flourish (Focused Fire after Recoiling Relocation, and the reverse) in the creature's round → refused, no card; the next round, allowed (`economy/flourish.mjs`, a use-pipeline stage keyed to the round the creature's turn began in). | ✅ |
 
 ## Rulings
 

@@ -17,23 +17,31 @@ export function answererOf(actor) {
 /** Offers already made, by turn and item: pf2e's start-of-turn hook can fire more than once for one turn. */
 const offered = new Set();
 
+/**
+ * Offer the actor's items whose trigger this is, each once per `key`; a taken one is used as from the sheet. Other
+ * triggers than the turn's start are named by whoever sees them happen — `mortar-launch` by the light mortar's Launch
+ * (*Recoiling Relocation*'s "Trigger You Launch your light mortar").
+ */
+export async function offer(actor, trigger, key) {
+    if (!actor || answererOf(actor)?.id !== game.user.id) return;
+    for (const item of actor.items.filter((owned) => configOf(owned, "offeredAt") === trigger)) {
+        const once = `${key}:${item.uuid}`;
+        if (offered.has(once)) continue;
+        offered.add(once);
+        const take = await foundry.applications.api.DialogV2.confirm({
+            window: { title: item.name },
+            content: `<p>${t(trigger === "turn-start" ? "OfferedAt.TurnStart" : "OfferedAt.Trigger", { actor: actor.name, item: item.name })}</p>`,
+            rejectClose: false,
+        });
+        if (take) await game.pf2e.rollItemMacro(item.uuid);
+    }
+}
+
 export const OfferedAt = {
     registerHooks() {
         Hooks.on("pf2e.startTurn", async (combatant) => {
-            const actor = combatant?.actor;
-            if (!actor || answererOf(actor)?.id !== game.user.id) return;
-            const combat = combatant.parent;
-            for (const item of actor.items.filter((owned) => configOf(owned, "offeredAt") === "turn-start")) {
-                const key = `${combat?.id}:${combat?.round}:${combat?.turn}:${item.uuid}`;
-                if (offered.has(key)) continue;
-                offered.add(key);
-                const take = await foundry.applications.api.DialogV2.confirm({
-                    window: { title: item.name },
-                    content: `<p>${t("OfferedAt.TurnStart", { actor: actor.name, item: item.name })}</p>`,
-                    rejectClose: false,
-                });
-                if (take) await game.pf2e.rollItemMacro(item.uuid);
-            }
+            const combat = combatant?.parent;
+            await offer(combatant?.actor, "turn-start", `${combat?.id}:${combat?.round}:${combat?.turn}`);
         });
     },
 };

@@ -156,6 +156,7 @@ async function askDirection(title, maxFeet = null) {
 /** What a use does to the mortar: a granted action's own kind, or a Launch for a feat that runs one (`launchesMortar`). */
 function kindOf(item) {
     if (configOf(item, "mortarEfficiency")) return "efficiency";
+    if (configOf(item, "mortarRecoil")) return "recoil";
     return item?.getFlag?.(LIB_ID, MORTAR_ACTION) ?? (configOf(item, "launchesMortar") ? "launch" : null);
 }
 
@@ -201,6 +202,19 @@ async function before(item, forced = null) {
         if (self) await self.document.update({ x: self.document._source.x + shift.x, y: self.document._source.y + shift.y });
         if (placed) await placed.document.update({ x: placed.document._source.x + shift.x, y: placed.document._source.y + shift.y });
         if (state.aim) await setAim(mortar, { x: state.aim.x + shift.x, y: state.aim.y + shift.y });
+        return true;
+    }
+    // *Recoiling Relocation* (1.8.0): "You and your light mortar move up to the light mortar's Speed in the direction of
+    // your choice. You must end this movement adjacent" — both by the same steps, so adjacency holds; the Aim stays.
+    if (kind === "recoil") {
+        if (!self || !placed || feetBetween(self.center, placed.center) > 5 * Math.max(1, self.document.width)) return refuse("Mortar.NotAdjacent");
+        const answer = await askDirection(item.name, mortarStatistics({ level: owner.level }).speed);
+        if (!answer?.point) return false;
+        const [dx, dy] = POINTS[answer.point];
+        const squares = Math.floor(answer.feet / (canvas.scene.grid.distance || 5));
+        const shift = { x: dx * squares * size, y: dy * squares * size };
+        await self.document.update({ x: self.document._source.x + shift.x, y: self.document._source.y + shift.y });
+        await placed.document.update({ x: placed.document._source.x + shift.x, y: placed.document._source.y + shift.y });
         return true;
     }
     if (kind === "aim") {
@@ -336,6 +350,9 @@ async function launch(item, opts = {}) {
     await mortar.setFlag(LIB_ID, STATE, { ...stateOf(mortar), loaded: false, launched: roundKey() });
     // A Launch is an attack for the multiple attack penalty: the next one this turn counts it.
     AttackLedger.record(owner, { item: item.id });
+    // What a Launch triggers — *Recoiling Relocation* (`economy/offered-at.mjs`).
+    const { offer } = await import("../economy/offered-at.mjs");
+    await offer(owner, "mortar-launch", `launch:${roundKey()}`);
 }
 
 export const Mortar = {

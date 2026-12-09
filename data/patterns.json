@@ -3890,7 +3890,12 @@
                 "flourish": {
                     "meaning": "Only one flourish action per round, across every item.",
                     "precedent": "AT-01a",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/economy/flourish.mjs"
+                    ],
+                    "authored": [
+                        "the flourish trait on an action or feat (one per the creature's round)"
+                    ],
                     "phrases": [
                         "flourish"
                     ]

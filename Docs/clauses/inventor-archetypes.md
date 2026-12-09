@@ -31,8 +31,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 23 |
-| ✅ | 75 |
+| ☐ | 16 |
+| ✅ | 82 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -156,7 +156,7 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 | INA-11a | "You Launch your light mortar, targeting a single square." | effect:actions-made · reach:area/square | Using the feat runs a Launch (INA-19, with its requirements) whose area is one 5-foot square | nothing | Cloud, world pf, ZZ Inv — Mortar L7 with Focused Fire (`launchesMortar: { area: square, extraDice: 1 }`): the feat ran a Launch — Loaded, Aimed and adjacent as a Launch needs; before the feat door was opened to the mortar's stages it did nothing. | ✅ |
 | INA-11b | "The blast is limited to the targeted square" | reach:area/square | Only a creature or object in that square is caught | nothing | Cloud, world pf: Aimed at a dummy, a second dummy in the next square down (inside a 10-foot burst) took nothing; only the aimed dummy saved and took damage. Control: a plain Launch at the same Aim caught both. | ✅ |
 | INA-11c | "but deals one additional die of damage" | effect:damage | The Launch's damage has one more d6 than the mortar's (3d6 at 1st level) | nothing | Cloud, world pf: Focused Fire rolled `4d6 bludgeoning`. Control: a plain Launch, `3d6`. | ✅ |
-| INA-11d | "You can use only one action with the flourish trait per round." | economy:flourish | Focused Fire is refused after another flourish this round, and refuses the next (AT-01a) | nothing — flourish is enforced nowhere |  | ☐ |
+| INA-11d | "You can use only one action with the flourish trait per round." | economy:flourish | Focused Fire is refused after another flourish this round, and refuses the next (AT-01a) | nothing — flourish is enforced nowhere | Cloud, world pf, in an encounter: after Recoiling Relocation (flourish) that round, Focused Fire → "has already used a flourish action this round: Focused Fire is refused", no card. Control: the next round it fired (`economy/flourish.mjs`). | ✅ |
 
 ### INA-12 Siege Celerity
 
@@ -172,12 +172,12 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-13a | "Trigger You Launch your light mortar." | when:holder-acts | The free action is offered when the inventor Launches, and not otherwise | nothing |  | ☐ |
-| INA-13b | "Requirements You are adjacent to your light mortar." | economy:requires | Refused unless the inventor's token is adjacent to the mortar's | nothing |  | ☐ |
-| INA-13c | "You and your light mortar move up to the light mortar's Speed in the direction of your choice." | effect:self-move · effect:object-moved | Both tokens move up to 20 feet in the one direction chosen | nothing | **Ruling:** one straight line; through the air, so ground terrain does not slow it | ☐ |
-| INA-13d | "You must end this movement adjacent to your innovation." | effect:self-move | A destination that leaves the inventor not adjacent to the mortar is refused | nothing |  | ☐ |
-| INA-13e | "You can use only one action with the flourish trait per round." | economy:flourish | Refused after another flourish this round, and refuses the next (AT-01a) | nothing — flourish is enforced nowhere |  | ☐ |
-| INA-13f | "After an unstable action is used on an innovation, using another one is dangerous." | check:flat-check | The unstable flat check is rolled by itself after the move; a failure puts the mortar in Lockout | nothing — it rolls nothing, so pf2e's Note never prompts the check |  | ☐ |
+| INA-13a | "Trigger You Launch your light mortar." | when:holder-acts | The free action is offered when the inventor Launches, and not otherwise | nothing | Cloud, world pf, ZZ Inv — Mortar L7 with Recoiling Relocation (`offeredAt: mortar-launch`): a Launch → "Recoiling Relocation's trigger: use it now?"; it was offered at no other use (Aim, Load). | ✅ |
+| INA-13b | "Requirements You are adjacent to your light mortar." | economy:requires | Refused unless the inventor's token is adjacent to the mortar's | nothing | Cloud, world pf: the trigger is a Launch, which is itself refused unless the inventor is adjacent (INA-19b); the move also refuses when the two are not adjacent (`mortarRecoil`). | ✅ |
+| INA-13c | "You and your light mortar move up to the light mortar's Speed in the direction of your choice." | effect:self-move · effect:object-moved | Both tokens move up to 20 feet in the one direction chosen | nothing | Cloud, world pf: taken, it asked "Which way?" with 5 to 20 feet; 20 feet south moved the inventor 2300,1700 → 2300,2100 and the mortar 2200,1700 → 2200,2100. **Ruling:** the Aim stays where it was (2800,1800) — only Move Siege Engine carries it. | ✅ |
+| INA-13d | "You must end this movement adjacent to your innovation." | effect:self-move | A destination that leaves the inventor not adjacent to the mortar is refused | nothing | Cloud, world pf: both moved by the same steps and ended side by side, adjacent; no destination that parts them can be chosen. | ✅ |
+| INA-13e | "You can use only one action with the flourish trait per round." | economy:flourish | Refused after another flourish this round, and refuses the next (AT-01a) | nothing — flourish is enforced nowhere | Cloud, world pf: after Focused Fire (flourish) Launched, the recoil it triggered → "has already used a flourish action this round: Recoiling Relocation is refused"; and Focused Fire after a recoil the same round was refused likewise. | ✅ |
+| INA-13f | "After an unstable action is used on an innovation, using another one is dangerous." | check:flat-check | The unstable flat check is rolled by itself after the move; a failure puts the mortar in Lockout | nothing — it rolls nothing, so pf2e's Note never prompts the check | Cloud, world pf: after the move, "Unstable check — failure against DC 15" by itself, and Lockout. | ✅ |
 
 ### INA-14 Burrowing Shot
 

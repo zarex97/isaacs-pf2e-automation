@@ -63,6 +63,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "mortarEfficiency",
     // A free action offered to its holder's owner as its trigger comes — `turn-start` (`economy/offered-at.mjs`). Since 1.8.0.
     "offeredAt",
+    // The inventor and the light mortar moved together up to its Speed (`dependents/mortar.mjs`). Since 1.8.0.
+    "mortarRecoil",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

@@ -619,7 +619,8 @@
                 "fortification": "Fortification",
                 "launchesMortar": "Launches the light mortar",
                 "mortarEfficiency": "Aim, then Load or Launch",
-                "offeredAt": "Offered as its trigger comes"
+                "offeredAt": "Offered as its trigger comes",
+                "mortarRecoil": "Moves with the light mortar"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -648,7 +649,8 @@
             "Fortification": "Critical hits against the wearer: a DC {dc} flat check turns them into hits",
             "LaunchesMortar": "Runs a Launch of the light mortar, shaped by the feat",
             "MortarEfficiency": "Aims the light mortar, then Loads or Launches it, in one action, once per turn",
-            "OfferedAt": "Offered at the start of the holder's turn"
+            "OfferedAt": "Offered at the start of the holder's turn",
+            "MortarRecoil": "Moves the inventor and the light mortar together, up to its Speed"
         },
         "Vanilla": {
             "command": {
@@ -1948,7 +1950,11 @@
             "Held": "{actor}'s fortification (DC {dc}) fails: the critical hit stands."
         },
         "OfferedAt": {
-            "TurnStart": "{actor}'s turn begins: use {item}?"
+            "TurnStart": "{actor}'s turn begins: use {item}?",
+            "Trigger": "{item}'s trigger: use it now ({actor})?"
+        },
+        "Flourish": {
+            "Refused": "{actor} has already used a flourish action this round: {name} is refused."
         }
     }
 }

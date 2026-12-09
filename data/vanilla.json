@@ -10509,6 +10509,10 @@
                 }
             ]
         },
+        "recoiling-relocation": {
+            "offeredAt": "mortar-launch",
+            "mortarRecoil": true
+        },
         "reflected-beauty": {
             "requires": {
                 "targetSameSize": true,

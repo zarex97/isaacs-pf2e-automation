@@ -1587,6 +1587,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("weapon proficiency without a weapon: untrained 0, else level plus twice the rank", [proficiencyBonus(0, 7), proficiencyBonus(1, 7), proficiencyBonus(2, 7)], [0, 9, 11]);
     const { bestFortificationDC } = await import("../scripts/vanilla/fortification.mjs");
     check("fortification: the better DC of rune and Perfect Fortification, rolled once", [bestFortificationDC([17, 13]), bestFortificationDC([14]), bestFortificationDC([])], [13, 14, null]);
+    const { ownRound } = await import("../scripts/economy/flourish.mjs");
+    check("a creature's round begins at its own turn", [ownRound({ round: 3, turn: 2, ownTurn: 1 }), ownRound({ round: 3, turn: 0, ownTurn: 1 }), ownRound({ round: 3, turn: 1, ownTurn: 1 })], [3, 2, 3]);
     const { marksOn } = await import("../scripts/lib/target-marks.mjs");
     check("a TokenMark names its one token", [marksOn([{ key: "TokenMark", slug: "krasovnatype", uuid: "T.a" }, { key: "FlatModifier" }], "T.a"), marksOn([{ key: "TokenMark", slug: "krasovnatype", uuid: "T.a" }], "T.b")], [["target:mark:krasovnatype"], []]);
     const { forbiddenRanks } = await import("../scripts/riders/forbids.mjs");
