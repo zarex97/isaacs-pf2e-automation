@@ -31,12 +31,12 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 46 |
-| ✅ | 120 |
+| ☐ | 43 |
+| ✅ | 122 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
-| — | 4 |
+| — | 5 |
 | **Total** | **173** |
 
 ## The items
@@ -364,9 +364,9 @@ pf2e's trait text is a one-line summary; the clauses quote the remastered rule f
 | INV-26n | "but a construct can be stabilized using the Administer First Aid action, using the Crafting skill instead of Medicine ." | effect:stabilize · check:skill-swap | Administer First Aid on the construct rolls Crafting and stabilizes it | nothing |  | ☐ |
 | INV-26o | "Second, instead of gaining and tracking the wounded condition, if your construct becomes broken in this way more than twice within a 10-minute period, it's destroyed, and you'll need to reconstruct it by spending a day of downtime." | effect:death · effect:condition-climbs | No wounded; a third drop to 0 within 10 minutes destroys the construct | nothing |  | ☐ |
 | INV-26p | "Because it’s a construct, your construct companion is immune to bleed, death effects, disease , doomed , drained , fatigued , healing , nonlethal attacks, paralyzed, poison , sickened , unconscious , vitality , and void ." | effect:resistance | Those immunities on the Dependent | module: Dependents (`scripts/dependents/`, Docs/adr/0005) — the statistics from `construct-statistics.mjs`, written in pf2e's NPC shape | Cloud, world pf: ZZ Inv — Construct L7, built by pf2e's Inventor class choosing Construct Innovation — the module created its construct by itself, an NPC Dependent linked both ways: all fourteen immunities the text lists. The gap: pf2e adds spirit, which the text does not list. | ⚠️ |
-| INV-26q | "It does not need to eat or breathe." | effect:breathing | The construct is never short of air | nothing |  | ☐ |
-| INV-26r | "Because the construct isn’t a living creature, effects that heal living creatures can’t help it recover Hit Points." | effect:heal-blocked | Healing aimed at living creatures restores nothing to it | nothing |  | ☐ |
-| INV-26s | "Restoring Hit Points to it requires using the Repair action or other means that can restore Hit Points to objects and nonliving creatures." | effect:repair | Repair restores the construct's Hit Points | nothing |  | ☐ |
+| INV-26q | "It does not need to eat or breathe." | effect:breathing | The construct is never short of air | nothing | Nothing to automate: pf2e tracks neither food nor air. The construct Dependent carries the `construct` trait, which is what a GM ruling on suffocation reads. | — |
+| INV-26r | "Because the construct isn’t a living creature, effects that heal living creatures can’t help it recover Hit Points." | effect:heal-blocked | Healing aimed at living creatures restores nothing to it | nothing | pf2e gives the construct immunity to healing and vitality, then applies every healing with its immunities skipped; a damage-bus stage (`vanilla/healing-immunity.mjs`) refuses healing received by a creature immune to it. Cloud, world pf: the 20 Hit Points a heal button passes left ZZ Inv — Construct L7's construct at 40. Control: the same 20 healed its living inventor 34 → 54, and 5 damage to the construct still landed (40 → 35); before the stage, the construct healed 40 → 60 | ✅ |
+| INV-26s | "Restoring Hit Points to it requires using the Repair action or other means that can restore Hit Points to objects and nonliving creatures." | effect:repair | Repair restores the construct's Hit Points | nothing | The construct's owner is given Repair the Construct (`dependents/index.mjs`), the `repair` rider Haphazard Repair uses, needing a repair toolkit as Repair does. Cloud, world pf: Crafting (master) 29 against DC 23 (the construct's level), success, restored 5 + 5 × 3 = 20 (40 → 60) — through the healing refusal above. Control: with the toolkit removed it was refused "needs the right tools" and the Hit Points stayed 60 | ✅ |
 | INV-26t | "Your construct companion has precise vision, imprecise hearing, and vague touch senses, but no sense of smell or taste." | effect:sense | Those senses on the Dependent, and no others | module: Dependents (`scripts/dependents/`, Docs/adr/0005) — the statistics from `construct-statistics.mjs`, written in pf2e's NPC shape | Cloud, world pf: ZZ Inv — Construct L7, built by pf2e's Inventor class choosing Construct Innovation — the module created its construct by itself, an NPC Dependent linked both ways: no special senses: pf2e's default precise vision, imprecise hearing and vague touch, which is what the rule describes. | ✅ |
 | INV-26u | "Your construct companion has a Speed of 25 feet." | effect:speed | Land Speed 25 feet | module: Dependents (`scripts/dependents/`, Docs/adr/0005) — the statistics from `construct-statistics.mjs`, written in pf2e's NPC shape | Cloud, world pf: ZZ Inv — Construct L7, built by pf2e's Inventor class choosing Construct Innovation — the module created its construct by itself, an NPC Dependent linked both ways: land Speed 25. | ✅ |
 

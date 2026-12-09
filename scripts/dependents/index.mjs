@@ -184,6 +184,34 @@ async function grantCommand(owner) {
     })));
 }
 
+export const REPAIR_FLAG = "repairConstruct";
+
+/**
+ * Repair for the construct (1.8.0): "Restoring Hit Points to it requires using the Repair action". pf2e's Repair takes an
+ * item and nothing else, so the owner is given a Repair of its own for the construct — Crafting against the standard DC of
+ * the construct's level, with Repair's own outcomes (the `repair` rider, as *Haphazard Repair* uses), a repair toolkit in
+ * hand as Repair needs.
+ */
+async function grantRepair(owner) {
+    if (owner.itemTypes.action.some((item) => item.getFlag(LIB_ID, REPAIR_FLAG))) return;
+    await owner.createEmbeddedDocuments("Item", [{
+        type: "action",
+        name: t("Dependents.Repair"),
+        img: "icons/tools/hand/hammer-and-nail.webp",
+        system: {
+            actionType: { value: "passive" },
+            actions: { value: null },
+            description: { value: `<p>${t("Dependents.RepairText")}</p>` },
+            traits: { value: ["exploration", "manipulate"], rarity: "common" },
+        },
+        flags: { [LIB_ID]: {
+            [REPAIR_FLAG]: true,
+            requires: { carries: ["repair-toolkit", "repair-toolkit-superb"] },
+            riders: [{ event: "action-used", self: true, apply: { type: "repair", dependent: true } }],
+        } },
+    }]);
+}
+
 /** The owner's Overdrive, mirrored onto its construct: "your construct gains the same Overdrive benefits you do". */
 async function mirrorOverdrive(effect, change) {
     const owner = effect?.parent;
@@ -233,6 +261,7 @@ export const Dependents = {
             const construct = constructOf(owner) ?? (await createConstruct(owner));
             await syncConstruct(owner, construct);
             await grantCommand(owner);
+            await grantRepair(owner);
         } catch (error) {
             console.error(`${LOG} could not bring ${owner.name}'s construct in step`, error);
         }

@@ -13,6 +13,7 @@ import { HalfLevel } from "./lib/half-level.mjs";
 import { FillsSlot } from "./vanilla/fills-slot.mjs";
 import { Invent } from "./economy/invent.mjs";
 import { ForeignInnovation } from "./vanilla/foreign-innovation.mjs";
+import { HealingImmunity } from "./vanilla/healing-immunity.mjs";
 import { WhileEquipped } from "./riders/while-equipped.mjs";
 import { AttackLedger } from "./economy/attack-ledger.mjs";
 import { Mortar } from "./dependents/mortar.mjs";
@@ -156,6 +157,7 @@ export const INIT = [
     ["a feat that must fill its slot", () => FillsSlot.registerHooks()],
     ["the Invent downtime activity", () => { Invent.register(); Invent.registerHooks(); }],
     ["someone else's innovation, used untrained", () => { ForeignInnovation.register(); ForeignInnovation.registerHooks(); }],
+    ["no healing for a creature immune to it", () => HealingImmunity.register()],
     ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],
     ["recharging", () => Recharge.registerHooks()],
     ["spell frequency", () => SpellFrequency.registerHooks()],

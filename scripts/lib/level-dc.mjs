@@ -9,3 +9,11 @@ export function standardDC(level) {
     const n = Math.max(0, Math.trunc(Number(level) || 0));
     return n < TABLE.length ? TABLE[n] : TABLE[TABLE.length - 1] + 2 * (n - (TABLE.length - 1));
 }
+
+const RARITY = { common: 0, uncommon: 2, rare: 5, unique: 10 };
+const DIFFICULTY = { "incredibly-easy": -10, "very-easy": -5, easy: -2, normal: 0, hard: 2, "very-hard": 5, "incredibly-hard": 10 };
+
+/** The standard DC for `level`, adjusted as pf2e adjusts it: by rarity (uncommon +2, rare +5, unique +10) and difficulty. */
+export function levelDC(level, { rarity = "common", difficulty = "normal" } = {}) {
+    return standardDC(level) + (RARITY[rarity] ?? 0) + (DIFFICULTY[difficulty] ?? 0);
+}

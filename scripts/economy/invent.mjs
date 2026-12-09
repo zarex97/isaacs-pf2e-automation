@@ -2,6 +2,7 @@ import { LIB_ID } from "../id.mjs";
 import { t } from "../i18n.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
 import { configOf } from "../lib/config-of.mjs";
+import { levelDC } from "../lib/level-dc.mjs";
 
 /**
  * Invent (1.8.0), the *Inventor* skill feat: "You can spend downtime to invent a common formula that you don't know. This
@@ -23,14 +24,9 @@ const STATE = "invention";
 
 const isActiveGM = () => game.user?.isGM && game.users.activeGM?.id === game.user.id;
 
-/** pf2e's DC by level (`calculateDC`), 0th to 25th. */
-const DC_BY_LEVEL = [14, 15, 16, 18, 19, 20, 22, 23, 24, 26, 27, 28, 30, 31, 32, 34, 35, 36, 38, 39, 40, 42, 44, 46, 48, 50];
-const RARITY_ADJUSTMENT = { common: 0, uncommon: 2, rare: 5, unique: 10 };
-
 /** The DC to invent a formula of this level and rarity. Pure. */
 export function inventDC(level, rarity = "common") {
-    const base = DC_BY_LEVEL[Math.max(0, Math.min(25, Number(level) || 0))];
-    return base + (RARITY_ADJUSTMENT[rarity] ?? 0);
+    return levelDC(level, { rarity });
 }
 
 /** pf2e's Income Earned on a success, in copper, by task level: trained, expert, master, legendary (a missing rank repeats the last). */

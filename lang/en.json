@@ -1812,7 +1812,9 @@
                 "resistant-coating": "Resistant Coating",
                 "runic-keystone": "Runic Keystone",
                 "wall-configuration": "Wall Configuration"
-            }
+            },
+            "Repair": "Repair the Construct",
+            "RepairText": "Exploration, 10 minutes. With a repair toolkit, attempt a Crafting check against the standard DC of your construct's level. Critical success: restore 10 Hit Points plus 10 per proficiency rank in Crafting. Success: 5 plus 5 per rank. Critical failure: the construct takes 2d6 damage."
         },
         "Cooldown": {
             "Label": "cooldown",
@@ -2008,6 +2010,9 @@
         },
         "ForeignInnovation": {
             "Untrained": "Untrained in someone else's innovation"
+        },
+        "HealingImmunity": {
+            "Refused": "{actor} is immune to healing: nothing restored."
         }
     }
 }

@@ -1614,6 +1614,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
             inventRefusal({ rarity: "uncommon" }), inventRefusal({ known: true }), inventRefusal({ alchemical: true }), inventRefusal({ alchemical: true, feats: ["alchemical-crafting"] }), inventRefusal({ magical: true }),
             afterDays(500, 2, 200), afterDays(500, 3, 200)],
         [18, 20, 200, 250, 4000, "Invent.NotCommon", "Invent.Known", "Invent.NeedsAlchemical", null, "Invent.NeedsMagical", 100, 0]);
+    const { refusesHealing } = await import("../scripts/vanilla/healing-immunity.mjs");
+    check("healing refused only to a creature immune to it", [refusesHealing({ amount: -20, immunities: ["healing"] }), refusesHealing({ amount: -20, immunities: [] }), refusesHealing({ amount: 20, immunities: ["healing"] })], [true, false, false]);
     const { isForeign } = await import("../scripts/vanilla/foreign-innovation.mjs");
     const { specializationOf } = await import("../scripts/vanilla/foreign-innovation.mjs");
     check("weapon specialization as pf2e adds it", [specializationOf({ rank: 1, specialization: true }), specializationOf({ rank: 2, specialization: true }), specializationOf({ rank: 3, specialization: true, greater: true }), specializationOf({ rank: 4 })], [0, 2, 6, 0]);
