@@ -7,6 +7,7 @@ import { configOf } from "../lib/config-of.mjs";
 import { AreaTargeting } from "../targeting/index.mjs";
 import { RiderExtensions } from "../riders/extensions.mjs";
 import { Mortar, mortarOf } from "./mortar.mjs";
+import { MinionUse, syncMinionUses } from "./minion-use.mjs";
 
 /**
  * Dependents (Docs/adr/0005): the creatures and objects this module creates for an owner and keeps in step with
@@ -129,6 +130,8 @@ async function syncConstruct(owner, construct) {
     }
     if (updates.length) await construct.updateEmbeddedDocuments("Item", updates);
     if (creates.length) await construct.createEmbeddedDocuments("Item", creates);
+    // The owner's actions it may take instead (`minion-use.mjs`).
+    await syncMinionUses(owner, construct);
 }
 
 /** Create an owner's construct the first time the owner has the Construct Innovation. */
@@ -256,6 +259,7 @@ export const Dependents = {
             await construct.setFlag(LIB_ID, "commanded", { turn: turnKey(), actions });
             ui.notifications?.info(t("Dependents.Commanded", { construct: construct.name, actions }));
         }, { doors: ["action"] });
+        MinionUse.register(turnKey);
         // "Around your innovation (if your innovation is a minion)" — an area an entry measures from the construct.
         AreaTargeting.registerOriginResolver("an area from the construct that is the innovation", 35, (actor, item) => {
             if (!configOf(item, "fromDependent")) return null;

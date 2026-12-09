@@ -15,7 +15,8 @@ import { t } from "../i18n.mjs";
  *
  * `armsStrike` — `{ rules, rulesWithTrait }`: the use arms its creature's next Strike with pf2e rule elements, landed as
  * an effect that the next Strike's damage roll — or its miss, or the end of the turn — takes off. *Megaton Strike*:
- * "You make a Strike, dealing an extra die of weapon damage."
+ * "You make a Strike, dealing an extra die of weapon damage." `toConstruct: true` arms the user's construct Dependent instead,
+ * when it has one — "Construct Your minion innovation Strikes".
  */
 
 export const ADDED_TRAITS = "addedTraits";
@@ -67,8 +68,12 @@ export async function arm(item) {
     // "When you succeed at your Strike while using an unstable Megaton Strike". With the trait, it says so.
     const trait = configOf(item, "traitChoice")?.trait;
     const slug = `armed-${item.slug ?? game.pf2e?.system?.sluggify?.(item.name) ?? item.id}${chose(item) && trait ? `-${trait}` : ""}`;
-    await disarm(item.actor);
-    await item.actor.createEmbeddedDocuments("Item", [{
+    // `toConstruct`: the inventor's construct makes the Strike — *Megaton Strike*'s "Construct Your minion innovation
+    // Strikes" — so its next Strike is the one armed, when the user has a construct Dependent.
+    const { constructOf } = spec.toConstruct ? await import("../dependents/index.mjs") : {};
+    const holder = (spec.toConstruct && constructOf?.(item.actor)) || item.actor;
+    await disarm(holder);
+    await holder.createEmbeddedDocuments("Item", [{
         type: "effect",
         name: t("ArmsStrike.Name", { name: item.name }),
         img: item.img,

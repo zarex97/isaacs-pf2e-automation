@@ -23,5 +23,6 @@
                 "limit": 1
             }
         }
-    ]
+    ],
+    "minionUse": true
 }

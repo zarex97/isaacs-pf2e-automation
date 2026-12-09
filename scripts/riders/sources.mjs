@@ -404,6 +404,15 @@ export const Sources = {
      */
     async onHolderActs(message) {
         const actor = message?.actor;
+        // A construct's use of its owner's action is heard by the owner's innovation too — the construct *is* the
+        // innovation, and the unstable check, its Lockout and its damage are the inventor's (1.8.0, `minion-use.mjs`).
+        const ownerUuid = actor?.getFlag?.(LIB_ID, "dependent")?.owner;
+        if (ownerUuid && message.item?.getFlag?.(LIB_ID, "fromOwner")) {
+            const owner = fromUuidSync(ownerUuid);
+            const own = owner?.getActiveTokens?.(true, true)?.at(0);
+            const traits = [...(message.item.system?.traits?.value ?? []), ...(message.flags?.[LIB_ID]?.addedTraits ?? [])];
+            if (own?.uuid) await Relay.request({ action: "applyRiders", event: "holder-acts", messageId: message.id, originUuid: owner.uuid, targetUuid: own.uuid, used: { type: message.item.type, traits: [...new Set(traits)], slug: message.item.slug ?? null } });
+        }
         if (!actor || !actor.items.some((owned) => ridersOn(owned).some((rider) => rider.event === "holder-acts"))) return;
         const context = message.flags?.pf2e?.context;
         const traits = (context?.traits ?? []).map((trait) => trait?.name ?? trait).filter((trait) => typeof trait === "string");

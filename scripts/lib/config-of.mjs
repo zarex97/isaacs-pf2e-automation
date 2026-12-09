@@ -46,6 +46,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "armsStrike",
     // A condition that has to counteract its holder first — *Visual Fidelity*'s Blinded (`vanilla/condition-counteract.mjs`). Since 1.8.0.
     "conditionCounteract",
+    // An action its construct may take instead of its owner (`dependents/minion-use.mjs`). Since 1.8.0.
+    "minionUse",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

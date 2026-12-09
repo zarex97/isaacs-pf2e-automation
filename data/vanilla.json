@@ -3900,7 +3900,8 @@
                     }
                 }
             ],
-            "fromDependent": true
+            "fromDependent": true,
+            "minionUse": true
         },
         "extensible-weapon": {
             "rulesPatch": {
@@ -7221,6 +7222,16 @@
                                 ]
                             }
                         ]
+                    },
+                    {
+                        "diceNumber": "ternary(gte(@actor.level, 18), 3, ternary(gte(@actor.level, 10), 2, 1))",
+                        "key": "DamageDice",
+                        "selector": "strike-damage",
+                        "slug": "megaton-strike-construct",
+                        "predicate": [
+                            "self:trait:construct",
+                            "self:trait:minion"
+                        ]
                     }
                 ],
                 "rulesWithTrait": [
@@ -7247,8 +7258,19 @@
                                 ]
                             }
                         ]
+                    },
+                    {
+                        "key": "DamageDice",
+                        "selector": "strike-damage",
+                        "slug": "megaton-strike-unstable-construct",
+                        "diceNumber": 1,
+                        "predicate": [
+                            "self:trait:construct",
+                            "self:trait:minion"
+                        ]
                     }
-                ]
+                ],
+                "toConstruct": true
             },
             "rulesPatch": {
                 "pf2e": "8.4.1",
@@ -7304,7 +7326,8 @@
                         }
                     }
                 ]
-            }
+            },
+            "minionUse": true
         },
         "megavolt": {
             "traitChoice": {
@@ -7401,7 +7424,8 @@
                     }
                 }
             ],
-            "fromDependent": true
+            "fromDependent": true,
+            "minionUse": true
         },
         "message-rune": {
             "castChoice": {
@@ -9696,7 +9720,8 @@
                         "limit": 1
                     }
                 }
-            ]
+            ],
+            "minionUse": true
         },
         "secret-chest": {
             "castChoice": {

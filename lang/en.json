@@ -603,7 +603,8 @@
                 "fromDependent": "Measured from the construct",
                 "traitChoice": "A trait chosen at use",
                 "armsStrike": "Arms the next Strike",
-                "conditionCounteract": "A condition that must counteract its holder"
+                "conditionCounteract": "A condition that must counteract its holder",
+                "minionUse": "Its construct may take it instead"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -623,7 +624,8 @@
             "FromDependent": "Its area is measured from the construct when the innovation is one",
             "TraitChoice": "Asks at use whether to add the {trait} trait",
             "ArmsStrike": "Its next Strike carries what it adds",
-            "ConditionCounteract": "{conditions} must counteract its holder first (DC {dc})"
+            "ConditionCounteract": "{conditions} must counteract its holder first (DC {dc})",
+            "MinionUse": "A construct innovation may take this action, Commanded"
         },
         "Vanilla": {
             "command": {
@@ -1779,6 +1781,11 @@
                 "load": "Load the mortar with one carry shot.",
                 "launch": "Launch: a 10-foot burst at the Aim, basic Reflex against your class DC."
             }
+        },
+        "MinionUse": {
+            "NotCommanded": "{construct} can use {name} only when Commanded this turn with {cost} action(s) left.",
+            "LockedOut": "{construct} can't use {name}: the innovation is locked out.",
+            "Strike": "a Strike"
         }
     }
 }

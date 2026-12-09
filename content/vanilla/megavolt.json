@@ -93,5 +93,6 @@
             }
         }
     ],
-    "fromDependent": true
+    "fromDependent": true,
+    "minionUse": true
 }
