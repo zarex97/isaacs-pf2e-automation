@@ -151,6 +151,12 @@ best spellcasting.
 **A rider is not only a thing done to a target.** `heal`, `toggle` and `strikes` act on the origin when the
 rider is `self`; `prompt`, `choice`, `pick` and `readout` produce chat output without touching a sheet.
 
+**Substitutions** (`apply.substitutions`, a list of `{ path, value }`) set a path on an effect's source to what the
+origin answers — `origin.level`, `origin.half-level`, `origin.item.steps`, `{ at: … }` — as it is made. *(1.8.0)*
+`origin.highest-feature:a|b|c` answers how far along that list of feature slugs the origin is (0 with none, 3 with the
+third), and `template` writes the answer into a formula: `"@actor.flags.system.overdriveBaseDamage+{value}"` keys
+*Overdrive*'s increase to the Expert, Master and Legendary Overdrive features held rather than to level.
+
 ### Areas
 
 A `turn-start` or `turn-end` rider can carry an `area`, and then it fans out from the origin's token

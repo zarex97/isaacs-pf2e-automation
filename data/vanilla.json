@@ -7944,6 +7944,13 @@
                                                 "label": "ISAACS_AUTOMATION.Vanilla.overdrive.Overdrive"
                                             }
                                         }
+                                    ],
+                                    "substitutions": [
+                                        {
+                                            "path": "system.rules.3.value",
+                                            "value": "origin.highest-feature:expert-overdrive|master-overdrive|legendary-overdrive",
+                                            "template": "@actor.flags.system.overdriveBaseDamage+{value}"
+                                        }
                                     ]
                                 }
                             },
@@ -7961,7 +7968,14 @@
                                     "preselect": {
                                         "baseDamage": "$outcome"
                                     },
-                                    "upgrade": true
+                                    "upgrade": true,
+                                    "substitutions": [
+                                        {
+                                            "path": "system.rules.3.value",
+                                            "value": "origin.highest-feature:expert-overdrive|master-overdrive|legendary-overdrive",
+                                            "template": "@actor.flags.system.overdriveBaseDamage+{value}"
+                                        }
+                                    ]
                                 }
                             },
                             {
@@ -7983,7 +7997,14 @@
                                     "preselect": {
                                         "baseDamage": "$outcome"
                                     },
-                                    "replace": true
+                                    "replace": true,
+                                    "substitutions": [
+                                        {
+                                            "path": "system.rules.3.value",
+                                            "value": "origin.highest-feature:expert-overdrive|master-overdrive|legendary-overdrive",
+                                            "template": "@actor.flags.system.overdriveBaseDamage+{value}"
+                                        }
+                                    ]
                                 }
                             },
                             {

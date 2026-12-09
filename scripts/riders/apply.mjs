@@ -3362,13 +3362,14 @@ function applySubstitutions(source, substitutions, context) {
         ? substitutions
         : Object.entries(substitutions ?? {}).map(([path, value]) => ({ path, value }));
 
-    for (const { path, value: expression } of list) {
+    for (const { path, value: expression, template } of list) {
         const value = resolveFromOrigin(expression, context);
         if (value === null) {
             console.warn(`Isaac's PF2e Automation | could not resolve "${expression}" for ${path}`);
             continue;
         }
-        foundry.utils.setProperty(source, path, value);
+        // `template` writes the answer into a formula — *Overdrive*'s "@actor.flags.system.overdriveBaseDamage+{value}" (1.8.0).
+        foundry.utils.setProperty(source, path, typeof template === "string" ? template.replaceAll("{value}", String(value)) : value);
     }
 }
 
@@ -3415,6 +3416,14 @@ function resolveFromOrigin(expression, context) {
         // reaches twelve steps, and the guide stops the ladder there rather than letting it run.
         const ceiling = Number(expression.max);
         return Number.isFinite(ceiling) && Number.isFinite(Number(grown)) ? Math.min(Number(grown), ceiling) : grown;
+    }
+    // How far along a ladder of features the origin is: 0 with none, 1 with the first, … the last held — *Overdrive*'s
+    // "on a successful use … increase the additional damage by 1 … by a total of 2, replacing … by a total of 3", granted
+    // by the Expert, Master and Legendary Overdrive features rather than by level (1.8.0).
+    if (typeof expression === "string" && expression.startsWith("origin.highest-feature:")) {
+        const ladder = expression.slice("origin.highest-feature:".length).split("|").filter(Boolean);
+        const held = new Set((originActor?.items ?? []).map((item) => item.slug));
+        return ladder.reduce((best, slug, i) => (held.has(slug) ? i + 1 : best), 0);
     }
     // A value another module answers — a class's own ladder (`registerOriginValue`).
     const registered = RiderExtensions.originValue(expression, context);

@@ -31,9 +31,9 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 73 |
-| ✅ | 91 |
-| ⚠️ | 5 |
+| ☐ | 69 |
+| ✅ | 96 |
+| ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 4 |
@@ -125,7 +125,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INV-05a | "When it's necessary, you can throw them into Overdrive." | effect:feature-granted | The Overdrive action is on the sheet at 1st | pf2e: GrantItem of the Overdrive action | Cloud, world pf, fixtures built by pf2e's own Inventor class (ZZ Inv — Weapon L1, L7): the Overdrive action on the sheet at 1st. | ✅ |
-| INV-05b | "Frequency once per round" | economy:once-per-round · economy:frequency | A second Overdrive in the same round is refused at use | partial: pf2e counts `frequency: 1/round` from the sheet's use button; `frequency-guard` refuses the card at 0 |  | ☐ |
+| INV-05b | "Frequency once per round" | economy:once-per-round · economy:frequency | A second Overdrive in the same round is refused at use | pf2e: the Overdrive action's `frequency` 1 per round, spent by its use; module: the frequency guard refuses at 0 | Cloud, world pf, in combat: the first Overdrive posted and left 0 uses; a second in the same round was refused "Overdrive: no uses left (1 per round)" and posted nothing. Control: in round 2 the use was back (1) and Overdrive posted again. | ✅ |
 | INV-05c | "Attempt a crafting check that has a standard DC for your level." | check:skill | The use rolls Crafting against the standard DC for the inventor's level by itself, and its degree decides the rest | module: `content/vanilla/overdrive.json` — a `contest` rider, Crafting against `dc: "level"` (`lib/level-dc.mjs`), rolled at use | Cloud, world pf, 2026-12-09: 10th-level fixture, Crafting +15, d20 fixed per use — each use rolled Crafting by itself against DC 27 (pf2e's standard DC for 10th): 15→30 success, 20→35 critical success, 5→20 failure, 1→16 critical failure. Control: before the table entry was loaded, the same use posted its card and rolled nothing. | ✅ |
 | INV-05d | "Effect: Overdrive" | effect:strike-damage | The degree's effect lands on the inventor by itself, its degree preselected | module: the contest's nested `effect` riders, pf2e's Effect: Overdrive with `preselect: { baseDamage: "$outcome" }` | Cloud, world pf: each degree landed pf2e's own Effect: Overdrive answered by itself (baseDamage success / critical-success / failure), origin the inventor. Control: no effect before the use. | ✅ |
 | INV-05e | "Your Strikes deal additional damage equal to your Intelligence modifier for 1 minute." | effect:strike-damage · ending:duration | Critical success: every Strike +Int damage for 1 minute | pf2e: Effect: Overdrive's FlatModifier on `strike-damage`, landed by the module's rider | Cloud, world pf, Int +4, 10th level: a dagger's damage read 1d4+6 under a critical-success Overdrive (4 + the +2 at 10th). Control: 1d4 with none. | ✅ |
@@ -145,11 +145,11 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INV-06a | "You become an expert in Crafting" | effect:proficiency · scaling:from-level | Crafting expert at 3rd | pf2e: ActiveEffectLike upgrade `system.skills.crafting.rank` → 2 | Cloud, world pf: Crafting trained at 1st, master at 7th (expert from 3rd, then master at 7th), legendary at 15th. | ✅ |
-| INV-06b | "on a successful use of Overdrive, you increase the additional damage by 1" | effect:strike-damage | A success or critical success adds +1 more, with the feature on the sheet | partial: Effect: Overdrive adds +1/+2/+3 keyed to the inventor's **level** (3/7/15), not to the feature | **Ruling:** the increase is keyed to the feature held, as the text grants it | ☐ |
+| INV-06b | "on a successful use of Overdrive, you increase the additional damage by 1" | effect:strike-damage | A success or critical success adds +1 more, with the feature on the sheet | module: Overdrive's effect riders bake `origin.highest-feature:expert-overdrive\|master-overdrive\|legendary-overdrive` into pf2e's modifier (a substitution with a `template`), so the increase follows the features held (Ruling INV-06b), not pf2e's level ternary | **Ruling:** the increase is keyed to the feature held, as the text grants it Cloud, world pf: with Expert Overdrive alone (Master taken off the 7th-level fixture), a success added 1 (1d8 + 2 → 1d8 + 3, Intelligence 1 halved to 0). Control: pf2e's own rule, keyed to level, gave the same fixture +2. | ✅ |
 | INV-06c | "You become a master in Crafting" | effect:proficiency · scaling:from-level | Crafting master at 7th | pf2e: ActiveEffectLike upgrade → 3 | Cloud, world pf, fixtures built by pf2e's own Inventor class (ZZ Inv — Weapon L1, L7): Crafting master at 7th; trained at 1st. | ✅ |
-| INV-06d | "on a successful Overdrive, you increase the additional damage by a total of 2, replacing the increase from expert overdrive" | effect:strike-damage | +2 in all, not +3 | partial: level-keyed (≥ 7 → 2) | Cloud, world pf, 10th level: +2 on top of the Intelligence share (1d4+4 at success, Int +4). The gap: the fixture holds no Master Overdrive feature and still gets +2 — pf2e keys it to level, Ruling INV-06b keys it to the feature; same answer for a class inventor, not for anyone else. | ⚠️ |
+| INV-06d | "on a successful Overdrive, you increase the additional damage by a total of 2, replacing the increase from expert overdrive" | effect:strike-damage | +2 in all, not +3 | partial: level-keyed (≥ 7 → 2) | Cloud, world pf, 7th with Expert and Master Overdrive: a success added 2 (1d8 + 2 → 1d8 + 4), the effect's modifier reading `overdriveBaseDamage+2` — not 3. Control: Expert alone, +1. | ✅ |
 | INV-06e | "You become legendary in Crafting" | effect:proficiency · scaling:from-level | Crafting legendary at 15th | pf2e: ActiveEffectLike upgrade → 4 | Cloud, world pf: Crafting legendary (rank 4) at 15th. Control: master at 7th. | ✅ |
-| INV-06f | "on a successful Overdrive, you increase the additional damage by a total of 3, replacing the increase from master overdrive" | effect:strike-damage | +3 in all | partial: level-keyed (≥ 15 → 3) |  | ☐ |
+| INV-06f | "on a successful Overdrive, you increase the additional damage by a total of 3, replacing the increase from master overdrive" | effect:strike-damage | +3 in all | partial: level-keyed (≥ 15 → 3) | Cloud, world pf, 15th with Legendary Overdrive: a success added 3 ((1d8 + 6) → (1d8 + 9)), `overdriveBaseDamage+3`. Control: at 7th with Master, +2. | ✅ |
 
 ### INV-07 Explode
 
@@ -162,7 +162,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | INV-07e | "or around your innovation (if your innovation is a minion)" | reach:area/emanation · area:from-target | With a construct innovation the emanation is measured from the construct **Dependent** (an origin resolver), not the inventor | module: `fromDependent` on Explode — an origin resolver measures the area from the construct when the innovation is one | Cloud, world pf, ZZ Inv — Construct L7 and its construct Dependent: the inventor 40 feet from a dummy, its construct 5 feet from it: Explode's 5-foot emanation was centred on the construct and caught the dummy (24 → 0) and the two fixtures beside it. Control: every item inventor's Explode centred on the inventor. | ✅ |
 | INV-07f | "At 3rd level, and every level thereafter, increase your explosion's damage by 1d6." | scaling:from-level | 2d6 at 1st–2nd, 3d6 at 3rd, +1d6 a level | pf2e: `max(2, @actor.level)d6` | Cloud, world pf: 2d6 at 1st, 7d6 at 7th. | ✅ |
 | INV-07g | "If you have the breakthrough innovation class feature, you can choose either a 5-foot or 10-foot emanation for the area when you use Explode" | area:shape-choice | From 7th, the use asks 5 or 10 feet | module: `areaTargetingShapes` — 10 feet predicated on `feature:breakthrough-innovation` | Cloud, world pf: the 7th-level inventor (Breakthrough Innovation) was asked "5-foot or 10-foot emanation" and the 10-foot area caught the dummy. Control: the 1st-level inventor was asked nothing and got 5 feet. | ✅ |
-| INV-07h | "if you have the revolutionary innovation class feature, you can choose a 5-foot, 10-foot, or 15-foot emanation" | area:shape-choice | From 15th, the use asks 5, 10 or 15 feet | nothing |  | ☐ |
+| INV-07h | "if you have the revolutionary innovation class feature, you can choose a 5-foot, 10-foot, or 15-foot emanation" | area:shape-choice | From 15th, the use asks 5, 10 or 15 feet | nothing | Cloud, world pf: the 15th-level inventor (revolutionary) was offered 5-, 10- and 15-foot emanations for Explode. Control: at 7th (breakthrough) 5 or 10; at 1st nothing was asked (INV-07g). | ✅ |
 
 ### INV-08 Reconfigure, Complete Reconfiguration
 
