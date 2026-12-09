@@ -27,6 +27,7 @@ import { VersatileRechoice } from "./vanilla/versatile-rechoice.mjs";
 import { GrantsAction } from "./vanilla/grants-action.mjs";
 import { Concealable } from "./weapons/concealable.mjs";
 import { WornTerrain } from "./vanilla/worn-terrain.mjs";
+import { LockOn } from "./dependents/lock-on.mjs";
 import { WhileEquipped } from "./riders/while-equipped.mjs";
 import { AttackLedger } from "./economy/attack-ledger.mjs";
 import { Mortar } from "./dependents/mortar.mjs";
@@ -184,6 +185,7 @@ export const INIT = [
     ["an action an item gives its holder", () => { GrantsAction.register(); GrantsAction.registerHooks(); }],
     ["a concealable weapon", () => Concealable.register()],
     ["difficult terrain around a worn innovation", () => WornTerrain.registerHooks()],
+    ["Lock On", () => { LockOn.register(); LockOn.registerHooks(); }],
     ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],
     ["recharging", () => Recharge.registerHooks()],
     ["spell frequency", () => SpellFrequency.registerHooks()],

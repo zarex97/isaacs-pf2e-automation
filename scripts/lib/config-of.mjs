@@ -83,6 +83,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "grantsAction",
     // Enemies-only difficult terrain around the holder while it wears its armor innovation (`vanilla/worn-terrain.mjs`). Since 1.8.0.
     "wornTerrain",
+    // Lock On: an enemy designated, and the construct's bonus against it after a Command (`dependents/lock-on.mjs`). Since 1.8.0.
+    "locksOn",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

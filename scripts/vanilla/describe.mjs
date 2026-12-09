@@ -79,6 +79,7 @@ const SUMMARIES = {
     asksToggle: (spec) => [t("Indicator.AsksToggle", { option: spec?.option ?? "" })],
     changesAtPreparations: () => [t("Indicator.ChangesAtPreparations")],
     preparesEffect: () => [t("Indicator.PreparesEffect")],
+    locksOn: () => [t("Indicator.LocksOn")],
     wornTerrain: (spec) => [t("Indicator.WornTerrain", { feet: spec?.feet ?? 5 })],
     grantsAction: (spec) => [t("Indicator.GrantsAction", { name: game.i18n.localize(spec?.name ?? "") })],
     reconfigures: (mode) => [t(mode === "all" ? "Indicator.ReconfiguresAll" : "Indicator.Reconfigures")],

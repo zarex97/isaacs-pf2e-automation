@@ -1653,6 +1653,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("concealable: +2 to Conceal an Object", [concealableBonus(["action:conceal-an-object"], [["concealable"]]), concealableBonus(["action:hide"], [["concealable"]]), concealableBonus(["action:conceal-an-object"], [["agile"]])], [2, 0, 0]);
     const { offeredFor: offered2 } = await import("../scripts/dependents/index.mjs");
     check("Manifold Modifications' slot offers the initial tier, less what is taken", [offered2("manifold", ["wonder-gears"]).includes("wonder-gears"), offered2("manifold", []).includes("advanced-weaponry"), offered2("manifold", []).length], [false, false, 7]);
+    const { lockOnBonus } = await import("../scripts/dependents/lock-on.mjs");
+    check("Lock On's bonus", [lockOnBonus(1, 3), lockOnBonus(2, 3), lockOnBonus(2, 4)], [2, 3, 4]);
     const { mayRide } = await import("../scripts/dependents/construct-limits.mjs");
     const CM = await import("../scripts/dependents/construct-modifications.mjs");
     check("construct modifications: traits granted, the attack's options, the rules, the limbs",

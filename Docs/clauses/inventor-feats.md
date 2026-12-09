@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 100 |
-| ✅ | 124 |
+| ☐ | 97 |
+| ✅ | 127 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -460,9 +460,9 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-36a | "When you Lock On, designate an enemy you can see." | reach:single · reach:enemies | One seen enemy targeted and marked | partial: Effect: Lock On carries a TokenMark — dragged by hand |  | ☐ |
-| INF-36b | "If your next action is to Command your construct, the construct gains a +2 circumstance bonus to attack rolls against the designated enemy until the end of the turn." | when:next-action · effect:bonus · ending:duration | The bonus reaches the construct Dependent's attacks on the marked enemy only if the inventor's next action is Command, and ends with the turn | partial: Effect: Lock On's FlatModifier on `target:mark:lock-on` — no next-action check, and it lasts to the next turn's start |  | ☐ |
-| INF-36c | "If you use 2 actions for the Command, the bonus is instead a +3 circumstance bonus, or a +4 circumstance bonus if you're legendary in Crafting." | scaling:from-proficiency · economy:minion-actions | A 2-action Command → +3, or +4 at legendary Crafting | partial: the effect's ChoiceSet, picked by hand |  | ☐ |
+| INF-36a | "When you Lock On, designate an enemy you can see." | reach:single · reach:enemies | One seen enemy targeted and marked | partial: Effect: Lock On carries a TokenMark — dragged by hand | Table key `locksOn` on Lock On (`dependents/lock-on.mjs`): the use needs exactly one targeted enemy and records it. Cloud, world pf, ZZ Inv — Construct L7 given Lock On, the Ghoul Soldier targeted: used through its item macro — the Ghoul recorded. Control: unit and gate — no single enemy targeted, refused | ✅ |
+| INF-36b | "If your next action is to Command your construct, the construct gains a +2 circumstance bonus to attack rolls against the designated enemy until the end of the turn." | when:next-action · effect:bonus · ending:duration | The bonus reaches the construct Dependent's attacks on the marked enemy only if the inventor's next action is Command, and ends with the turn | partial: Effect: Lock On's FlatModifier on `target:mark:lock-on` — no next-action check, and it lasts to the next turn's start | If the very next use is Command a Construct, the construct gets an effect marking that enemy (TokenMark) with +2 circumstance to attack rolls against it, ending with the inventor's turn. Cloud, world pf: Lock On then Command — the construct's Projectile Launcher Strike at the Ghoul carried Lock On +2, at another creature nothing; in a combat the effect was gone once the inventor's turn ended. Control: Lock On, then Overdrive, then Command — no effect | ✅ |
+| INF-36c | "If you use 2 actions for the Command, the bonus is instead a +3 circumstance bonus, or a +4 circumstance bonus if you're legendary in Crafting." | scaling:from-proficiency · economy:minion-actions | A 2-action Command → +3, or +4 at legendary Crafting | partial: the effect's ChoiceSet, picked by hand | Lock On then a 2-action Command — Lock On (+3); +4 at legendary Crafting (unit-tested). Control: a 1-action Command — +2 | ✅ |
 
 ### INF-37 Boost Modulation
 

@@ -194,6 +194,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Lightning Storm | 5 | choose: 20-ft burst or 2 × 20-ft burst, all, placed, no targets |  | bolt: 4d12 electricity on a creature in the storm (basic reflex), at the cast and on each Sustain, ends if not Sustained, 1 minutes |
 | Liminal Doorway | 4 |  | pocket (8 hours, on you) |  |
 | Live Wire | 1 |  | rays (on you) |  |
+| lock-on |  |  |  |  |
 | maelstromic-destabilizer-lesser |  |  | Maelstromic Destabilizer (1 minutes, on you) |  |
 | maelstromic-destabilizer-major |  |  | Maelstromic Destabilizer (1 minutes, on you) |  |
 | maelstromic-destabilizer-moderate |  |  | Maelstromic Destabilizer (1 minutes, on you) |  |
