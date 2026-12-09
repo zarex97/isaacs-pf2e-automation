@@ -31,8 +31,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 60 |
-| ✅ | 38 |
+| ☐ | 54 |
+| ✅ | 44 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -216,9 +216,9 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 | INA-16a | "Your light mortar requires an Interact action to deploy it before you can Aim, Load, or Launch it" | economy:granted-action · economy:requires | A Deploy granted action (1 action, Interact) places the mortar token in an adjacent square; Aim, Load and Launch are refused while it is packed | module: a granted Deploy (1 action, manipulate) that asks the adjacent square; Aim, Load and Launch refused while packed | Cloud, world pf: Aim before Deploy was refused "packed — Deploy it first"; Deploy (west) put the mortar's token in the adjacent square; a second Deploy was refused. | ✅ |
 | INA-16b | "It can be packed back up for easy transport as a 2-action activity with the manipulate trait" | economy:granted-action | A Pack granted action (2 actions, manipulate) removes the token and returns the item to the inventor | nothing | **Ruling:** packing clears the mortar's Aim and its Load Cloud, world pf: Pack (2 actions) removed the mortar's token and its Aim marker; the state read packed. | ✅ |
 | INA-16c | "either worn as a backpack or carried in one hand while packed" | effect:item-granted | Packed, the item can be worn or held in one hand, and in no other way | nothing |  | ☐ |
-| INA-16d | "Because of the light mortar's smaller size, the Move Siege Engine activity takes only 1 action when it is deployed." | economy:granted-action · economy:action-cost | A Move Siege Engine granted action costs 1 action while the mortar is deployed, and is refused while packed | nothing |  | ☐ |
+| INA-16d | "Because of the light mortar's smaller size, the Move Siege Engine activity takes only 1 action when it is deployed." | economy:granted-action · economy:action-cost | A Move Siege Engine granted action costs 1 action while the mortar is deployed, and is refused while packed | nothing | Cloud, world pf: Move Siege Engine is a 1-action granted action; packed, it was refused "the light mortar is packed — Deploy it first". Control: deployed, it moved (INA-16e). | ✅ |
 | INA-16e | "You and the crew Stride, moving the mounted siege weapon with you." | effect:self-move · effect:object-moved | The inventor Strides and the mortar token moves with it, staying adjacent | nothing | Cloud, world pf: Move Siege Engine 10 feet north moved the inventor (2300,1700 → 2300,1500) and the mortar (2200,1700 → 2200,1500) together, staying adjacent. | ✅ |
-| INA-16f | "The maximum distance equals the slowest crew member's Speed, or the maximum Speed listed in the siege weapon's Move Siege Weapon entry, whichever is lower." | effect:self-move | The move is capped at the lower of the inventor's Speed and 20 feet | nothing |  | ☐ |
+| INA-16f | "The maximum distance equals the slowest crew member's Speed, or the maximum Speed listed in the siege weapon's Move Siege Weapon entry, whichever is lower." | effect:self-move | The move is capped at the lower of the inventor's Speed and 20 feet | module: the distance offered is capped at the lower of the inventor's land Speed and 20 feet | Cloud, world pf: the inventor (Speed 25) was offered 5, 10, 15 or 20 feet — no more. | ✅ |
 | INA-16g | "The siege weapon's aim moves the same distance and direction the siege weapon moved." | area:placed-only | The Aim marker moves by the same offset as the mortar | nothing | Cloud, world pf: the Aim moved by the same 10 feet north (2200,2200 → 2200,2000). | ✅ |
 
 ### INA-17 The light mortar: Aim
@@ -226,10 +226,10 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INA-17a | "Aim [one-action] unlimited" | economy:granted-action · area:placed-only | An Aim granted action (1 action) places the Aim marker anywhere, however far it was before | nothing — pf2e has no Aim | Cloud, world pf: Aim (1 action) took the corner nearest the targeted creature, with no range limit asked. | ✅ |
-| INA-17b | "minimum distance 10 feet" | economy:requires | An Aim point nearer than 10 feet to the mortar is refused | nothing |  | ☐ |
+| INA-17b | "minimum distance 10 feet" | economy:requires | An Aim point nearer than 10 feet to the mortar is refused | nothing | Cloud, world pf: an Aim at the inventor beside the mortar was refused "at least 10 feet from the mortar". Control: an Aim at D3, 22 feet off, was taken. | ✅ |
 | INA-17c | "Burst : Aimed at one grid corner (that will be the center of the burst)" | reach:area/burst · area:placed-only | The Aim marker snaps to a grid corner | nothing | Cloud, world pf: the Aim at D3 (centre 2150,2150) snapped to the grid corner 2200,2200. | ✅ |
 | INA-17d | "The aim remains where it was, and the weapon needs to be Aimed again only if the crew wishes to change the aim." | area:placed-only | After a Launch the Aim marker stays, and the next Launch uses it without a new Aim | nothing | Cloud, world pf: after the Launch the Aim was still 2200,2200. | ✅ |
-| INA-17e | "It doesn't matter in what order the siege weapon is Aimed and Loaded" | — | Load then Aim and Aim then Load both leave the mortar ready to Launch | nothing |  | ☐ |
+| INA-17e | "It doesn't matter in what order the siege weapon is Aimed and Loaded" | — | Load then Aim and Aim then Load both leave the mortar ready to Launch | nothing | Cloud, world pf: Load then Aim, and the Launch went ahead; the first drive was Aim then Load, and it did too. | ✅ |
 
 ### INA-18 The light mortar: Load
 
@@ -243,8 +243,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-19a | "Requirements The siege weapon is Loaded" | economy:requires | Launch is refused unless the mortar is Loaded | nothing — pf2e has no Launch |  | ☐ |
-| INA-19b | "A member of the crew adjacent to the siege weapon's release can use the Launch action" | economy:requires | Launch is refused unless the inventor is adjacent to the mortar | nothing |  | ☐ |
+| INA-19a | "Requirements The siege weapon is Loaded" | economy:requires | Launch is refused unless the mortar is Loaded | nothing — pf2e has no Launch | Cloud, world pf: with the mortar not Loaded, Launch was refused "isn't Loaded". Control: Loaded, it Launched. | ✅ |
+| INA-19b | "A member of the crew adjacent to the siege weapon's release can use the Launch action" | economy:requires | Launch is refused unless the inventor is adjacent to the mortar | nothing | Cloud, world pf: with the inventor stepped 10 feet off, Launch was refused "you must be adjacent to the mortar". Control: adjacent, it Launched. | ✅ |
 | INA-19c | "2d6 bludgeoning, 10-foot burst" | reach:area/burst · effect:damage | A Launch (1 action) places a 10-foot burst centred on the Aim corner and rolls the mortar's bludgeoning damage once | nothing | Cloud, world pf: Launch (1 action) rolled 3d6 bludgeoning once (6) and caught every creature in a 10-foot burst at the Aim. | ✅ |
 | INA-19d | "Burst Centered on the grid corner the weapon is Aimed at" | reach:area/burst | The burst is centred on the Aim marker, with no aiming at the Launch | nothing | Cloud, world pf: the burst was centred on the Aim corner, nothing asked at the Launch. | ✅ |
 | INA-19e | "a single siege weapon can never be Launched more than once per round" | economy:once-per-round | A second Launch in the same round is refused, whatever Loaded it | nothing | Cloud, world pf: Loaded again in the same round, a second Launch was refused "can't be Launched more than once per round". | ✅ |
