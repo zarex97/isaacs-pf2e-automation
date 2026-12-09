@@ -9,6 +9,7 @@ import { RiderExtensions } from "../riders/extensions.mjs";
 import { Mortar, mortarOf } from "./mortar.mjs";
 import { MinionUse, syncMinionUses } from "./minion-use.mjs";
 import { grantCare } from "./construct-dying.mjs";
+import { askConstructChoices, syncModificationItems, ConstructModifications } from "./construct-modifications.mjs";
 
 /**
  * Dependents (Docs/adr/0005): the creatures and objects this module creates for an owner and keeps in step with
@@ -70,7 +71,9 @@ export function offeredFor(slot, chosen) {
 
 /** Ask the GM for an unfilled slot's modification. */
 async function askModification(construct, slot, chosen) {
-    const offered = offeredFor(slot, chosen);
+    // Increased Size given up at the advance is "a different initial modification": not offered back.
+    const swapped = construct.getFlag(LIB_ID, DEPENDENT_FLAG)?.increasedSizeSwapped;
+    const offered = offeredFor(slot, chosen).filter((slug) => !(swapped && slug === "increased-size"));
     if (offered.length === 0) return null;
     const picked = await foundry.applications.api.DialogV2.wait({
         window: { title: t("Dependents.ModificationTitle", { construct: construct.name }) },
@@ -115,13 +118,20 @@ async function syncConstruct(owner, construct) {
     // A Large size chosen at advanced falls back to Medium if the tier is lost.
     const size = choices.size === "lg" && tier === "prototype" ? "med" : (choices.size ?? "med");
     // Modifications are the innovation's: a Prototype Companion's construct has none and is asked for none.
-    const modifications = hasSlug(owner, "construct-innovation") ? await fillSlots(owner, construct) : [];
+    let modifications = hasSlug(owner, "construct-innovation") ? await fillSlots(owner, construct) : [];
+    // What its modifications leave to the inventor (`construct-modifications.mjs`); Increased Size swapped at the advance
+    // empties its slot, which is filled again.
+    const askStrikes = [{ slug: "fist", ranged: false, traits: [], label: t("Dependents.Fist") }, { slug: "spike", ranged: false, traits: ["agile", "finesse"], label: t("Dependents.Spike") },
+        ...(modifications.includes("projectile-launcher") ? [{ slug: "launcher", ranged: true, traits: ["propulsive"], label: t("Dependents.Launcher") }] : [])];
+    choices = await askConstructChoices(owner, construct, modifications, tier, askStrikes);
+    if (hasSlug(owner, "construct-innovation") && Object.values(choices.slots ?? {}).length < modifications.length) modifications = await fillSlots(owner, construct);
     const stats = constructStatistics({ level: owner.level, tier, size, secondDamage: choices.secondDamage ?? "piercing", modifications,
         launcherDamage: choices.launcherDamage ?? "bludgeoning", revolutionary: hasSlug(owner, "revolutionary-innovation"),
         // The type pf2e's Offensive Boost feature records on its owner (its ChoiceSet's answer).
         // The boosts are the innovation's: a Prototype Companion's construct is a companion, not the innovation.
         offensiveBoost: hasSlug(owner, "construct-innovation") && hasSlug(owner, "offensive-boost") ? (owner.flags?.system?.inventor?.offensiveBoost ?? null) : null,
-        persistentBoost: hasSlug(owner, "construct-innovation") && hasSlug(owner, "persistent-boost") });
+        persistentBoost: hasSlug(owner, "construct-innovation") && hasSlug(owner, "persistent-boost"),
+        miracleSkills: choices.miracle?.skills ?? [], language: choices.miracle?.language ?? null, weaponry: choices.weaponry ?? null, turret: !!choices.turret });
     const system = npcSystem(stats);
     const hp = construct.system.attributes.hp;
     // A skill it no longer has is taken away: an update merges, and a Wonder Gears swapped out left its skills behind.
@@ -148,6 +158,8 @@ async function syncConstruct(owner, construct) {
     if (creates.length) await construct.createEmbeddedDocuments("Item", creates);
     // The owner's actions it may take instead (`minion-use.mjs`).
     await syncMinionUses(owner, construct, hasSlug(owner, "construct-innovation"));
+    // Its modifications' effect and its own Transform.
+    await syncModificationItems(construct, modifications);
 }
 
 /** Create an owner's construct the first time the owner has the Construct Innovation. */
@@ -322,6 +334,10 @@ export const Dependents = {
             ui.notifications?.info(t("Dependents.Commanded", { construct: construct.name, actions }));
         }, { doors: ["action"] });
         MinionUse.register(turnKey);
+        ConstructModifications.register(async (construct) => {
+            const owner = ownerOf(construct);
+            if (owner) await Dependents.sync(owner);
+        });
         // "Around your innovation (if your innovation is a minion)" — an area an entry measures from the construct.
         AreaTargeting.registerOriginResolver("an area from the construct that is the innovation", 35, (actor, item) => {
             if (!configOf(item, "fromDependent")) return null;
@@ -339,6 +355,7 @@ export const Dependents = {
     },
 
     registerHooks() {
+        ConstructModifications.registerHooks();
         Hooks.on("createItem", (item) => mirrorOverdrive(item, "create"));
         Hooks.on("updateItem", (item) => mirrorOverdrive(item, "update"));
         Hooks.on("deleteItem", (item) => mirrorOverdrive(item, "delete"));

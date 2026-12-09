@@ -1648,6 +1648,19 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("nonlethal damage, unless made lethal", [isNonlethal(["item:trait:nonlethal"]), isNonlethal(new Set(["nonlethal"])), isNonlethal(["item:trait:nonlethal", "lethal"]), isNonlethal([])], [true, true, false, false]);
     const { constructMayRoll } = await import("../scripts/dependents/construct-limits.mjs");
     const { mayRide } = await import("../scripts/dependents/construct-limits.mjs");
+    const CM = await import("../scripts/dependents/construct-modifications.mjs");
+    check("construct modifications: traits granted, the attack's options, the rules, the limbs",
+        [CM.traitsGranted([{ key: "ItemAlteration", property: "traits", value: "trip" }, { key: "ItemAlteration", property: "traits", value: "two-hand-d8", predicate: ["x"] }, { key: "ItemAlteration", property: "traits", value: "{item|x}" }]),
+            CM.attackOptions({ ranged: true, traits: ["propulsive"] }).includes("weapon-innovation:ranged"),
+            CM.modificationRules(["antimagic-construction"]).length, CM.modificationRules([]).length,
+            CM.constructMayAct({ traits: ["manipulate"] }), CM.constructMayAct({ traits: ["manipulate"], mods: ["manual-dexterity"] }), CM.constructMayAct({ traits: ["manipulate"], granted: true }),
+            CM.constructMayHold({ type: "weapon", traits: [] }), CM.constructMayHold({ type: "weapon", traits: ["companion"] }), CM.constructMayHold({ type: "effect" })],
+        [["trip"], true, 2, 0, false, true, true, false, true, true]);
+    const { constructStatistics: cs2 } = await import("../scripts/dependents/construct-statistics.mjs");
+    const turret = cs2({ level: 15, tier: "advanced", modifications: ["projectile-launcher", "turret-configuration", "marvelous-gears", "wonder-gears", "miracle-gears", "advanced-weaponry"], turret: true, miracleSkills: ["arcana", "diplomacy"], language: "draconic", weaponry: { strike: "fist", traits: ["trip"] } });
+    check("turret, Miracle Gears and Advanced Weaponry in the construct's statistics",
+        [turret.strikes.find((s) => s.slug === "launcher").damage, turret.strikes.find((s) => s.slug === "launcher").range.increment, "arcana" in turret.skills, "diplomacy" in turret.skills, turret.languages, turret.strikes.find((s) => s.slug === "fist").traits.includes("trip")],
+        ["2d6", 60, true, true, ["draconic"], true]);
     check("a construct is ridden only by something smaller", [mayRide("med", "med"), mayRide("med", "lg"), mayRide("sm", "med")], [false, true, true]);
     check("a construct may not Coerce, unless it has Miracle Gears", [constructMayRoll(["action:coerce"]), constructMayRoll(["action:demoralize"]), constructMayRoll(["action:coerce"], ["miracle-gears"])], [false, true, true]);
     const { refusesHealing } = await import("../scripts/vanilla/healing-immunity.mjs");

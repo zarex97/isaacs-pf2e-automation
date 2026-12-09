@@ -29,6 +29,7 @@ export function npcSystem(stats) {
         saves,
         skills: Object.fromEntries(Object.entries(stats.skills).map(([skill, base]) => [skill, { base }])),
         "traits.size.value": SIZES[stats.size] ?? "med",
+        ...(stats.languages?.length ? { "details.languages.value": [...stats.languages] } : {}),
         "traits.value": [...stats.traits],
     };
 }

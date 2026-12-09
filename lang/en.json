@@ -2177,6 +2177,20 @@
         },
         "InnovationItem": {
             "Access": "{actor}'s innovation is {name}, which is {rarity}: it needs the GM's access."
+        },
+        "ConstructMod": {
+            "Choose": "Choose",
+            "Language": "Miracle Gears: a language your construct learns, from those you know.",
+            "Skill": "Miracle Gears: a skill it becomes legendary in ({n} of 2).",
+            "Attack": "Advanced Weaponry: which of its unarmed attacks gains an initial weapon modification?",
+            "WeaponMod": "Advanced Weaponry: the initial weapon modification for its {attack}.",
+            "IncreasedSize": "Your construct is advanced and can be Large on its own: change Increased Size for a different initial modification?",
+            "Antimagic": "Antimagic Construction",
+            "EffectName": "Construct modifications",
+            "Transform": "Transform (Turret Configuration)",
+            "TransformText": "Transform into a turret or back. As a turret your construct is immobilized, and its projectile launcher deals 1d6 with a range increment of 60 feet.",
+            "NoHands": "{name} cannot {action}: a construct without Manual Dexterity takes no manipulate actions.",
+            "NoCompanionTrait": "{name} lacks the companion trait: a construct companion can't wield or hold it."
         }
     }
 }

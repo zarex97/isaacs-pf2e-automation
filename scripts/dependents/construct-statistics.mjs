@@ -23,7 +23,11 @@ const IMMUNITIES = ["bleed", "death-effects", "disease", "doomed", "drained", "f
  * @param {"sm"|"med"|"lg"} [owner.size]          Small or Medium; Large from advanced on.
  * @param {"slashing"|"piercing"} [owner.secondDamage]  The agile attack's type, chosen when gained.
  */
-export function constructStatistics({ level, tier = "prototype", size = "med", secondDamage = "piercing", modifications = [], launcherDamage = "bludgeoning", revolutionary = false, offensiveBoost = null, persistentBoost = false }) {
+/** Miracle Gears' skills and the attribute each is based on. */
+const MIRACLE_SKILLS = { arcana: "int", crafting: "int", occultism: "int", society: "int", deception: "cha", diplomacy: "cha", intimidation: "cha", performance: "cha" };
+
+export function constructStatistics({ level, tier = "prototype", size = "med", secondDamage = "piercing", modifications = [], launcherDamage = "bludgeoning", revolutionary = false, offensiveBoost = null, persistentBoost = false,
+    miracleSkills = [], language = null, weaponry = null, turret = false }) {
     const step = TIERS.indexOf(tier);
     if (step < 0) throw new Error(`"${tier}" is not a construct companion tier (${TIERS.join(", ")})`);
     const has = (slug) => modifications.includes(slug);
@@ -71,8 +75,16 @@ export function constructStatistics({ level, tier = "prototype", size = "med", s
 
     // Projectile Launcher: "a ranged unarmed attack that deals 1d4 bludgeoning or piercing damage … propulsive … range
     // increment of 30 feet" — propulsive adds half Strength, rounded down, when it is positive.
+    // *Turret Configuration*: as a turret, "the damage die from its projectile launcher increases to 1d6 and the range
+    // increment increases to 60 feet".
+    const asTurret = turret && has("turret-configuration");
     if (has("projectile-launcher")) {
-        strikes.push({ slug: "launcher", damage: `${dice}d4`, type: launcherDamage, bonus: attack("dex"), damageBonus: Math.max(0, Math.floor(abilities.str / 2)) + extra, traits: ["propulsive", ...traits], range: { increment: 30 } });
+        strikes.push({ slug: "launcher", damage: `${dice}d${asTurret ? 6 : 4}`, type: launcherDamage, bonus: attack("dex"), damageBonus: Math.max(0, Math.floor(abilities.str / 2)) + extra, traits: ["propulsive", ...traits], range: { increment: asTurret ? 60 : 30 } });
+    }
+    // *Advanced Weaponry*: the chosen attack gains the chosen initial weapon modification's traits.
+    if (weaponry && has("advanced-weaponry")) {
+        const strike = strikes.find((s) => s.slug === weaponry.strike);
+        if (strike) strike.traits = [...new Set([...strike.traits, ...(weaponry.traits ?? [])])];
     }
     // Offensive Boost: "if your innovation is a construct, the boost applies to your construct companion's Strikes" — an
     // additional 1d6 of the type the inventor chose, on every Strike the construct has.
@@ -101,11 +113,14 @@ export function constructStatistics({ level, tier = "prototype", size = "med", s
         ac: 10 + abilities.dex + p(ranks.unarmored),
         perception: abilities.wis + p(ranks.perception),
         saves: { fortitude: abilities.con + p(ranks.saves), reflex: abilities.dex + p(ranks.saves), will: abilities.wis + p(ranks.saves) },
-        skills: Object.fromEntries(
-            [["acrobatics", "dex"], ["athletics", "str"], ["intimidation", "cha"], ["stealth", "dex"], ["survival", "wis"]]
+        skills: Object.fromEntries([
+            ...[["acrobatics", "dex"], ["athletics", "str"], ["intimidation", "cha"], ["stealth", "dex"], ["survival", "wis"]]
                 .filter(([skill]) => ranks[skill] > 0)
                 .map(([skill, ability]) => [skill, abilities[ability] + p(ranks[skill])]),
-        ),
+            // *Miracle Gears*: "your construct becomes legendary in two Intelligence- or Charisma-based skills of your choice".
+            ...(has("miracle-gears") ? miracleSkills : []).map((skill) => [skill, abilities[MIRACLE_SKILLS[skill] ?? "int"] + p(4)]),
+        ]),
+        languages: has("miracle-gears") && language ? [language] : [],
         strikes,
         speed,
         senses: { vision: "precise", hearing: "imprecise", touch: "vague" },

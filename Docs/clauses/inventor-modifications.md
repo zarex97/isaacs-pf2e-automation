@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 41 |
-| ✅ | 127 |
+| ☐ | 27 |
+| ✅ | 141 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -514,14 +514,14 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-50a | "Your construct is Large." | effect:size · reach:companion | The construct Dependent and its token are Large | nothing — text only | Cloud, world pf: with Increased Size, the Dependent read size `lg` and its token became 2 × 2. Control: without it, `med` and 1 × 1. | ✅ |
-| INM-50b | "If you have this modification and your construct innovation becomes an advanced construct companion or otherwise gains the ability to become Large, you can immediately change increased size to a different initial construct modification." | effect:feature-granted · scaling:from-level | When the Dependent becomes advanced, the inventor is offered another initial construct modification in its place | nothing — text only |  | ☐ |
+| INM-50b | "If you have this modification and your construct innovation becomes an advanced construct companion or otherwise gains the ability to become Large, you can immediately change increased size to a different initial construct modification." | effect:feature-granted · scaling:from-level | When the Dependent becomes advanced, the inventor is offered another initial construct modification in its place | nothing — text only | `dependents/construct-modifications.mjs`: when a construct holding Increased Size reaches the advanced tier, the inventor is asked once whether to change it; yes empties its slot, which is asked again without Increased Size. Cloud, world pf, a clone of ZZ Inv — Construct L15 whose construct took Increased Size: asked, yes — the initial slot asked again offering six (no Increased Size), Amphibious kept. Control: answered no on another clone, Increased Size stayed | ✅ |
 
 #### INM-51 Manual Dexterity
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-51a | "It can perform manipulate actions with up to two of its limbs." | effect:feature-granted · reach:companion | The Dependent's manipulate actions are not refused | nothing — text only |  | ☐ |
-| INM-51b | "As normal for a companion, it still can't wield weapons or held items that don't have the companion trait, and it can't activate items." | effect:forbid · reach:companion | Equipping a non-companion weapon or activating an item on the Dependent is refused | nothing |  | ☐ |
+| INM-51a | "It can perform manipulate actions with up to two of its limbs." | effect:feature-granted · reach:companion | The Dependent's manipulate actions are not refused | nothing — text only | Without Manual Dexterity the construct's manipulate actions are refused, but the ones its own modifications grant (Transform). Cloud, world pf: a manipulate action on a clone's construct — refused ("takes no manipulate actions"), nothing posted. Control: the same construct given Manual Dexterity — posted | ✅ |
+| INM-51b | "As normal for a companion, it still can't wield weapons or held items that don't have the companion trait, and it can't activate items." | effect:forbid · reach:companion | Equipping a non-companion weapon or activating an item on the Dependent is refused | nothing | An item without the companion trait cannot be given to the construct (weapons, shields, equipment, consumables). Cloud, world pf: a longsword given to a clone's construct — refused ("lacks the companion trait"), not created. Control: unit-tested — the same weapon with the companion trait is allowed, and an effect is never refused | ✅ |
 
 #### INM-52 Projectile Launcher
 
@@ -548,14 +548,14 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-55a | "Choose one of your construct's unarmed attacks to gain your choice of one initial weapon modification, chosen from the list on page 18 or from other initial weapon modifications to which you have access." | effect:feature-granted · effect:trait-gained · reach:companion | At 7th the inventor picks one Dependent attack and one initial weapon modification; its traits arrive on that attack | nothing — pf2e's breakthrough prompt never offers construct modifications |  | ☐ |
-| INM-55b | "The unarmed attack must meet any requirements for the chosen traits (such as being a melee attack for entangling form), and since it's an unarmed attack, it can never meet certain requirements, such as being a simple weapon for complex simplicity." | effect:feature-granted | Only modifications the attack qualifies for are offered: Complex Simplicity never; Entangling Form only for a melee attack | nothing |  | ☐ |
+| INM-55a | "Choose one of your construct's unarmed attacks to gain your choice of one initial weapon modification, chosen from the list on page 18 or from other initial weapon modifications to which you have access." | effect:feature-granted · effect:trait-gained · reach:companion | At 7th the inventor picks one Dependent attack and one initial weapon modification; its traits arrive on that attack | nothing — pf2e's breakthrough prompt never offers construct modifications | Advanced Weaponry asks which unarmed attack, then which initial weapon modification; the attack gains the traits it grants. Cloud, world pf: a clone's construct — the Fist with Razor Prongs: the Fist carried tearing, trip and versatile S. Control: the Spike, not chosen, kept agile and finesse only | ✅ |
+| INM-55b | "The unarmed attack must meet any requirements for the chosen traits (such as being a melee attack for entangling form), and since it's an unarmed attack, it can never meet certain requirements, such as being a simple weapon for complex simplicity." | effect:feature-granted | Only modifications the attack qualifies for are offered: Complex Simplicity never; Entangling Form only for a melee attack | nothing | The modifications offered are pf2e's own initial weapon modifications whose predicates the attack meets: the Fist eight (Dynamic Weighting among them), the agile Spike seven (no Dynamic Weighting), the launcher three (Blunt Shot, Modular Head, Segmented Frame — no melee one). Complex Simplicity (simple weapons) never, Advanced Design never | ✅ |
 
 #### INM-56 Antimagic Construction
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-56a | "Your construct innovation gains a +2 circumstance bonus to all saving throws and AC against spells." | effect:bonus · reach:companion | The Dependent's saves and AC against a spell read +2 circumstance | nothing — text only |  | ☐ |
+| INM-56a | "Your construct innovation gains a +2 circumstance bonus to all saving throws and AC against spells." | effect:bonus · reach:companion | The Dependent's saves and AC against a spell read +2 circumstance | nothing — text only | Antimagic Construction puts an effect on the construct: +2 circumstance to saves and to AC with `item:type:spell`. Cloud, world pf: a clone's construct rolled Reflex against a spell with Antimagic Construction +2; its AC against a spell (pf2e's contextual clone) 35. Control: the plain Reflex roll had no such modifier, and its AC was 33 | ✅ |
 
 #### INM-57 Climbing Limbs
 
@@ -574,7 +574,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-59a | "Your innovation gains expert proficiency in Intimidation, Stealth, and Survival." | effect:proficiency · reach:companion | The Dependent is expert in the three | nothing — text only | Cloud, world pf: with Wonder Gears and Marvelous Gears, Intimidation +11, Stealth +14, Survival +12 (expert). Control: Wonder Gears alone, trained (+9, +12, +10). | ✅ |
-| INM-59b | "For any of these skills in which it was already an expert (because of being an advanced construct companion, for example), it gains master proficiency instead." | effect:proficiency | A skill already at expert reads master | nothing |  | ☐ |
+| INM-59b | "For any of these skills in which it was already an expert (because of being an advanced construct companion, for example), it gains master proficiency instead." | effect:proficiency | A skill already at expert reads master | nothing | `constructStatistics`: Marvelous Gears raises a skill already expert one step. Cloud, world pf, a clone of ZZ Inv — Construct L15 (incredible) with Wonder Gears and Marvelous Gears: Intimidation, Stealth and Survival, expert from Wonder Gears at the advanced tier, read master — and legendary with Revolutionary Innovation's further step (INM-59d): Intimidation +23 at 15th. Control: without Marvelous Gears they read expert (INV-27f) | ✅ |
 | INM-59c | "If you have the revolutionary innovation class feature, these proficiencies improve to master, or legendary if your construct innovation was already an expert." | effect:proficiency · scaling:from-level | At 15th: master, or legendary where it was already expert | nothing | Cloud, world pf, 15th-level construct inventor (revolutionary), incredible companion with Wonder Gears (already expert from the advance) and Marvelous Gears: Intimidation +23, Stealth +29, Survival +27 — legendary (+23 at 15th). Control: neither gear, trained (+17, +23, +21). | ✅ |
 | INM-59d | "You must have the wonder gears modification to select this modification." | effect:feature-granted | Offered only with Wonder Gears | module: Dependents ask each open construct modification slot and fold the answer into the construct's statistics (`dependents/index.mjs`, `construct-statistics.mjs`) | Cloud, world pf, ZZ Inv — Construct L7: its construct Dependent asked for each open slot (initial; breakthrough, the inventor having Breakthrough Innovation) and folded the answers into its statistics: Marvelous Gears was not offered in the breakthrough slot without Wonder Gears (11 offered of the 12 free). | ✅ |
 
@@ -582,9 +582,9 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-60a | "Your construct companion can transform as a single action, which has the manipulate trait, turning into a turret in its space (or transforming back from a turret into its normal configuration)." | economy:granted-action · reach:companion | The Dependent has a granted 1-action manipulate toggle, turret / mobile | nothing — text only |  | ☐ |
-| INM-60b | "While it's a turret, your innovation is Immobilized" | effect:condition | As a turret the Dependent is immobilized; transformed back, it is not | nothing |  | ☐ |
-| INM-60c | "but the damage die from its projectile launcher increases to 1d6 and the range increment increases to 60 feet." | effect:die-step · effect:range | As a turret the launcher rolls 1d6 at range increment 60 | nothing |  | ☐ |
+| INM-60a | "Your construct companion can transform as a single action, which has the manipulate trait, turning into a turret in its space (or transforming back from a turret into its normal configuration)." | economy:granted-action · reach:companion | The Dependent has a granted 1-action manipulate toggle, turret / mobile | nothing — text only | Turret Configuration gives the construct a Transform action (1 action, manipulate). Cloud, world pf: a clone's construct with Projectile Launcher and Turret Configuration — Transform toggled turret and back | ✅ |
+| INM-60b | "While it's a turret, your innovation is Immobilized" | effect:condition | As a turret the Dependent is immobilized; transformed back, it is not | nothing | As a turret the construct was immobilized; transformed back, immobilized was removed. Control: before the first Transform, not immobilized | ✅ |
+| INM-60c | "but the damage die from its projectile launcher increases to 1d6 and the range increment increases to 60 feet." | effect:die-step · effect:range | As a turret the launcher rolls 1d6 at range increment 60 | nothing | As a turret the launcher rolled 2d6 + 5 at a 60-foot increment; transformed back, 2d4 + 5 at 30 feet. Control: before the Transform, 2d4 + 5 at 30 | ✅ |
 | INM-60d | "You must have the projectile launcher modification to select this modification." | effect:feature-granted | Offered only with Projectile Launcher | module: Dependents ask each open construct modification slot and fold the answer into the construct's statistics (`dependents/index.mjs`, `construct-statistics.mjs`) | Cloud, world pf, ZZ Inv — Construct L7: its construct Dependent asked for each open slot (initial; breakthrough, the inventor having Breakthrough Innovation) and folded the answers into its statistics: Turret Configuration was offered in the breakthrough slot because Projectile Launcher was held. | ✅ |
 
 ### Construct modifications — revolutionary
@@ -600,10 +600,10 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-62a | "Its Intelligence modifier increases by 2" | effect:attribute · reach:companion | The Dependent's Intelligence modifier reads 2 higher, and its Intelligence-based statistics follow | nothing — text only | Cloud, world pf: with Miracle Gears in the revolutionary slot, Intelligence −4 → −2. Control: Durable Construction there instead, −4. | ✅ |
-| INM-62b | "it learns a language of your choice from among the languages you know." | effect:language | One of the inventor's languages, chosen, on the Dependent | nothing |  | ☐ |
-| INM-62c | "Your construct gains the ability to use actions that require greater Intelligence, like Coerce and Decipher Writing." | effect:feature-granted | Coerce and Decipher Writing are not refused on the Dependent | nothing |  | ☐ |
-| INM-62d | "Finally, your construct becomes legendary in two Intelligence- or Charisma-based skills of your choice." | effect:proficiency | Two chosen Int or Cha skills read legendary on the Dependent | nothing |  | ☐ |
-| INM-62e | "You must have the marvelous gears modification to select this modification." | effect:feature-granted | Offered only with Marvelous Gears | nothing |  | ☐ |
+| INM-62b | "it learns a language of your choice from among the languages you know." | effect:language | One of the inventor's languages, chosen, on the Dependent | nothing | Miracle Gears asks a language from the inventor's own once; the construct learns it. Cloud, world pf: the clone's inventor knew Common — asked, Common — the construct's languages read Common. Control: the construct without Miracle Gears has no languages | ✅ |
+| INM-62c | "Your construct gains the ability to use actions that require greater Intelligence, like Coerce and Decipher Writing." | effect:feature-granted | Coerce and Decipher Writing are not refused on the Dependent | nothing | With Miracle Gears the construct's Coerce is not refused (`construct-limits.mjs`): Cloud, world pf — Coerce rolled for the clone's construct. Control: without it, refused (INV-26e) | ✅ |
+| INM-62d | "Finally, your construct becomes legendary in two Intelligence- or Charisma-based skills of your choice." | effect:proficiency | Two chosen Int or Cha skills read legendary on the Dependent | nothing | Miracle Gears asks two Intelligence or Charisma skills; the construct is legendary in them. Cloud, world pf: Arcana and Diplomacy chosen — Arcana +21 (15 + 8 legendary, Intelligence −2), Diplomacy +23. Control: Crafting, not chosen, 0 | ✅ |
+| INM-62e | "You must have the marvelous gears modification to select this modification." | effect:feature-granted | Offered only with Marvelous Gears | nothing | The construct's revolutionary slot offers Miracle Gears only after Marvelous Gears (`offeredFor`'s prerequisites). Cloud, world pf: the clone with Marvelous Gears was offered Miracle Gears at the revolutionary slot. Control: the clone with Turret Configuration instead was not | ✅ |
 
 #### INM-63 Resistant Coating
 
