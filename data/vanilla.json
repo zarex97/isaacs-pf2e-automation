@@ -5318,6 +5318,26 @@
                 }
             }
         },
+        "haphazard-repair": {
+            "requires": {
+                "innovationAdjacent": true,
+                "carries": [
+                    "repair-toolkit",
+                    "repair-toolkit-superb"
+                ]
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "repair",
+                        "itemAt": "flags.pf2e.innovationId",
+                        "dependent": true
+                    }
+                }
+            ]
+        },
         "haste": {
             "areaTargeting": {
                 "maxTargets": 1,

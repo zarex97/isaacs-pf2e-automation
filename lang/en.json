@@ -295,7 +295,9 @@
             "Within": "{name} needs one creature within {feet} feet targeted.",
             "InnovationWorn": "{name} needs your armor innovation worn.",
             "CasterState": "{name} can't be used now: its requirement isn't met.",
-            "TargetAlly": "{name} needs an ally targeted."
+            "TargetAlly": "{name} needs an ally targeted.",
+            "Carries": "{name} needs the right tools on you.",
+            "InnovationAdjacent": "{name} needs your innovation adjacent to you, or held or worn."
         },
         "Dismiss": {
             "Name": "Dismiss {name}",
@@ -1811,6 +1813,13 @@
             "TooFar": "{name} can leap {feet} feet; that square is {measured} feet away. Aim again.",
             "Landed": "{name} leaps {feet} feet and lands {elevation} feet up.",
             "Aloft": "Aloft (falls after the next action)"
+        },
+        "Repair": {
+            "Nothing": "{name}: there is nothing to repair.",
+            "DC": "Repair {name} (level {level})",
+            "Restored": "{name} is repaired: {from} → {to} Hit Points.",
+            "Damaged": "{name} is damaged by the botched repair: {from} → {to} Hit Points.",
+            "Failed": "{name}: the repair fails; it stays at {from} Hit Points."
         }
     }
 }

@@ -1,3 +1,4 @@
+import { constructOf } from "../dependents/index.mjs";
 import { testPredicate } from "../lib/roll-options.mjs";
 import { configOf } from "../lib/config-of.mjs";
 import { t } from "../i18n.mjs";
@@ -99,6 +100,27 @@ export function unmetRequirement(spell, options = {}) {
     if (requires && typeof requires === "object" && requires.innovationWorn) {
         const item = spell?.actor?.items?.get?.(spell.actor.flags?.pf2e?.innovationId ?? "");
         if (!item?.isOfType?.("armor") || !item.isEquipped) return t("Requires.InnovationWorn", { name: spell.name });
+    }
+    // `{ carries: [slug] }` (1.8.0): the user has one of these items on them — *Haphazard Repair*'s "having a repair kit as
+    // normal". Dropped does not count.
+    if (requires && typeof requires === "object" && Array.isArray(requires.carries)) {
+        const has = (spell?.actor?.items ?? []).some((item) => requires.carries.includes(item.slug) && item.system?.equipped?.carryType !== "dropped");
+        if (!has) return t("Requires.Carries", { name: spell.name });
+    }
+    // `{ innovationAdjacent }` (1.8.0): the item pf2e records as the innovation is on the user (held, worn or carried), or
+    // its construct stands within 5 feet — *Haphazard Repair*'s "you do need to be adjacent to it (including holding or
+    // wearing it)".
+    if (requires && typeof requires === "object" && requires.innovationAdjacent) {
+        const actor = spell?.actor;
+        const item = actor?.items?.get?.(actor.flags?.pf2e?.innovationId ?? "");
+        const near = item?.isOfType?.("physical") ? item.system?.equipped?.carryType !== "dropped"
+            : (() => {
+                const construct = constructOf(actor);
+                const own = actor?.getActiveTokens?.(true, false)?.[0];
+                const its = construct?.getActiveTokens?.(true, false)?.[0];
+                return !!(own && its && own.distanceTo(its) <= 5);
+            })();
+        if (!near) return t("Requires.InnovationAdjacent", { name: spell.name });
     }
     // `{ freeHand }`: a hand not holding anything — *Tamper*'s "using a free hand". pf2e counts them (`handsFree`).
     if (requires && typeof requires === "object" && requires.freeHand) {

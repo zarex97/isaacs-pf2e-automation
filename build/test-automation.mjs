@@ -1567,6 +1567,9 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("Levitate: 5 feet up, then 10 up or down a Sustain, never below the ground", [elevationAfter(0, { set: 5 }), elevationAfter(5, { by: 10 }), elevationAfter(5, { by: -10 })], [5, 15, 0]);
     check("a safe fall of up to 120 feet stops at the ground", [fallTo(60, 120), fallTo(200, 120), fallTo(0, 120)], [0, 80, 0]);
     // Explosive Leap: 30 feet in any direction, measured as pf2e measures a flight (every second diagonal 10 feet).
+    const { repairAmount } = await import("../scripts/riders/repair.mjs");
+    check("Haphazard Repair restores as Repair does: 5 + 5 per rank, 10 + 10 on a critical success, nothing otherwise",
+        [repairAmount("success", 2), repairAmount("criticalSuccess", 2), repairAmount("failure", 4), repairAmount("criticalFailure", 1)], [15, 30, 0, 0]);
     const { highestWithin } = await import("../scripts/riders/leap.mjs");
     const flight = (a, b) => { const d = [Math.abs(b.x - a.x) / 20, Math.abs(b.y - a.y) / 20, Math.abs((b.elevation ?? 0) - (a.elevation ?? 0)) / 5].sort((p, q) => q - p);
         return 5 * (d[0] + Math.floor(d[1] / 2) + Math.floor(d[2] / 2)); };

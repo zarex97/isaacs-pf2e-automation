@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 150 |
-| ✅ | 74 |
+| ☐ | 147 |
+| ✅ | 77 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -132,9 +132,9 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-03a | "After an unstable action is used on an innovation, using another one is dangerous." | check:flat-check · effect:backlash | An unstable use: refused in Lockout; the flat check rolls by itself after the Repair — failure → Lockout, critical failure → its damage | nothing — the feat rolls nothing, so pf2e's unstable Note never fires |  | ☐ |
-| INF-03b | "You Repair your innovation almost immediately." | effect:repair · economy:action-cost | One action: a Crafting check to Repair the innovation (the item, or the construct Dependent), its Hit Points restored by degree, in place of Repair's 10 minutes | nothing — pf2e's Repair is its own 10-minute action, unconnected to this feat |  | ☐ |
-| INF-03c | "You don't have to place the innovation on a flat surface, but you do need to be adjacent to it (including holding or wearing it), as well as having a repair kit as normal." | economy:requires | Refused unless the innovation is held, worn or adjacent, and the inventor carries a repair kit | nothing |  | ☐ |
+| INF-03a | "After an unstable action is used on an innovation, using another one is dangerous." | check:flat-check · effect:backlash | An unstable use: refused in Lockout; the flat check rolls by itself after the Repair — failure → Lockout, critical failure → its damage | module: the innovation's `holder-acted` unstable check hears the feat's unstable trait | Cloud, world pf, ZZ Inv — Weapon L7: every Haphazard Repair was followed, after its Crafting check, by its own "Unstable check". Control: refused uses (no kit, innovation dropped) rolled nothing. | ✅ |
+| INF-03b | "You Repair your innovation almost immediately." | effect:repair · economy:action-cost | One action: a Crafting check to Repair the innovation (the item, or the construct Dependent), its Hit Points restored by degree, in place of Repair's 10 minutes | module: `repair` (`riders/repair.mjs`, `content/vanilla/haphazard-repair.json`) — Crafting against the standard DC of the thing's level; restored or damaged at once | Cloud, world pf: the Warhammer innovation (level 7, DC 23, Crafting master) at 25/60 → success 45 (+5+5×3), critical success 60 (+40, capped); at 15 → failure 15 ("the repair fails"), critical failure 8 (2d6 = 12, less Hardness 5). The construct form: ZZ Inv — Construct L7's construct at 10/73 → success 30. One action, no 10 minutes. | ✅ |
+| INF-03c | "You don't have to place the innovation on a flat surface, but you do need to be adjacent to it (including holding or wearing it), as well as having a repair kit as normal." | economy:requires | Refused unless the innovation is held, worn or adjacent, and the inventor carries a repair kit | module: `requires: { innovationAdjacent, carries: [repair-toolkit, …] }` (`vanilla/requires.mjs`) | Cloud, world pf: with no repair toolkit → "needs the right tools on you", no card; the Warhammer dropped → "needs your innovation adjacent to you, or held or worn", no card; the construct 35 feet away → the same refusal. Control: kit carried and the Warhammer held, or the construct adjacent → the repair went ahead. **Ruling:** an innovation carried on the inventor's person counts as adjacent; only a dropped one does not. | ✅ |
 
 ### INF-04 No! No! I Created You!
 
