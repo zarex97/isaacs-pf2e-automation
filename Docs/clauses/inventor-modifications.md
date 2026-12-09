@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 173 |
-| ✅ | 0 |
+| ☐ | 145 |
+| ✅ | 28 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -144,15 +144,15 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-02a | "Ranged Only" | effect:feature-granted | Offered only for a ranged innovation | pf2e: initial ChoiceSet predicate `weapon-innovation:ranged`, not thrown, not advanced |  | ☐ |
-| INM-02b | "Your innovation gains the concussive and ranged trip traits." | effect:trait-gained | Trait granted: the innovation's Strike carries concussive and ranged trip; what they do is WT (concussive, ranged trip) | pf2e: `ItemAlteration` traits +concussive, +ranged-trip |  | ☐ |
+| INM-02b | "Your innovation gains the concussive and ranged trip traits." | effect:trait-gained | Trait granted: the innovation's Strike carries concussive and ranged trip; what they do is WT (concussive, ranged trip) | pf2e: `ItemAlteration` traits +concussive, +ranged-trip | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: concussive and ranged-trip on the Strike. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 
 #### INM-03 Complex Simplicity
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-03a | "Complex Simplicity (Simple Weapon Only)" | effect:feature-granted | Offered only for a simple innovation | pf2e: initial ChoiceSet predicate `weapon-innovation:category:simple` |  | ☐ |
-| INM-03b | "Increase your innovation's weapon damage die by one step (d4 to d6, d6 to d8, d8 to d10, d10 to d12)." | effect:die-step | The innovation's Strike rolls one die size larger | pf2e: `ItemAlteration` damage-dice-faces upgrade (latched, so nothing else can step it again) |  | ☐ |
-| INM-03c | "it gains two of the following traits of your choice: versatile B, versatile P, versatile S, or razing." | effect:trait-gained | Two different traits chosen at build arrive on the Strike; razing's behaviour is WT (razing) | pf2e: two `ChoiceSet`s + `ItemAlteration`; razing does nothing in pf2e |  | ☐ |
+| INM-03b | "Increase your innovation's weapon damage die by one step (d4 to d6, d6 to d8, d8 to d10, d10 to d12)." | effect:die-step | The innovation's Strike rolls one die size larger | pf2e: `ItemAlteration` damage-dice-faces upgrade (latched, so nothing else can step it again) | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: the damage die went d8 → d10. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
+| INM-03c | "it gains two of the following traits of your choice: versatile B, versatile P, versatile S, or razing." | effect:trait-gained | Two different traits chosen at build arrive on the Strike; razing's behaviour is WT (razing) | pf2e: two `ChoiceSet`s + `ItemAlteration`; razing does nothing in pf2e | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: the two traits chosen (razing, versatile P) on the Strike. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 
 #### INM-04 Dynamic Weighting
 
@@ -160,7 +160,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-04a | "Dynamic Weighting (One-handed Melee Weapon Only; Can't Have the Agile, Attached, or Free-hand Trait)" | effect:feature-granted | Offered only for a one-handed melee innovation without agile, attached or free-hand | pf2e: initial ChoiceSet predicate (hands 1, melee, nor agile/attached/free-hand/advanced) |  | ☐ |
 | INM-04b | "Your innovation gains the two-hand trait, with a damage die one size higher than the weapon's normal weapon damage die size" | effect:trait-gained · effect:die-step | A longsword innovation carries two-hand d10, and wielded in two hands rolls d10; WT (two-hand) | pf2e: `ItemAlteration` two-hand-d6…d12 keyed on the base die faces |  | ☐ |
-| INM-04c | "Your innovation also gains the versatile B trait." | effect:trait-gained | Versatile B on the Strike | pf2e: `ItemAlteration` (written twice; harmless) |  | ☐ |
+| INM-04c | "Your innovation also gains the versatile B trait." | effect:trait-gained | Versatile B on the Strike | pf2e: `ItemAlteration` (written twice; harmless) | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: versatile B on the Strike (with two-hand-d10). Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 | INM-04d | "If it was a thrown weapon, it gains the tethered trait." | effect:trait-gained | A thrown innovation carries tethered; what tethered does is WT (tethered) | nothing — pf2e bug: no rule for the thrown → tethered clause — a rules patch; tethered itself does nothing in pf2e |  | ☐ |
 
 #### INM-05 Entangling Form
@@ -168,21 +168,21 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-05a | "Entangling Form (Melee Only)" | effect:feature-granted | Offered only for a melee innovation | pf2e: initial ChoiceSet predicate `weapon-innovation:melee` |  | ☐ |
-| INM-05b | "Your innovation gains the disarm, grapple, and trip traits." | effect:trait-gained | Trait granted: disarm, grapple and trip on the Strike, the maneuvers using the innovation's item bonus; WT (disarm, grapple, trip) | pf2e: `ItemAlteration` ×3 |  | ☐ |
+| INM-05b | "Your innovation gains the disarm, grapple, and trip traits." | effect:trait-gained | Trait granted: disarm, grapple and trip on the Strike, the maneuvers using the innovation's item bonus; WT (disarm, grapple, trip) | pf2e: `ItemAlteration` ×3 | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: disarm, grapple and trip on the Strike. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 
 #### INM-06 Hampering Spikes
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-06a | "Hampering Spikes (Melee Only)" | effect:feature-granted | Offered only for a melee innovation | pf2e: initial ChoiceSet predicate `weapon-innovation:melee` |  | ☐ |
-| INM-06b | "Your innovation gains the hampering, trip, and versatile P traits." | effect:trait-gained | Trait granted: hampering, trip and versatile P on the Strike; what hampering does is WT (hampering) | pf2e: `ItemAlteration` ×3; hampering does nothing in pf2e |  | ☐ |
+| INM-06b | "Your innovation gains the hampering, trip, and versatile P traits." | effect:trait-gained | Trait granted: hampering, trip and versatile P on the Strike; what hampering does is WT (hampering) | pf2e: `ItemAlteration` ×3; hampering does nothing in pf2e | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: hampering, trip and versatile P on the Strike. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 
 #### INM-07 Hefty Composition
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-07a | "Hefty Composition (Melee Only)" | effect:feature-granted | Offered only for a melee innovation | pf2e: initial ChoiceSet predicate `weapon-innovation:melee` |  | ☐ |
-| INM-07b | "Your innovation gains the shove, razing, and versatile B traits." | effect:trait-gained | Trait granted: shove, razing and versatile B on the Strike; WT (shove, razing) | pf2e: `ItemAlteration` ×3; razing does nothing in pf2e |  | ☐ |
+| INM-07b | "Your innovation gains the shove, razing, and versatile B traits." | effect:trait-gained | Trait granted: shove, razing and versatile B on the Strike; WT (shove, razing) | pf2e: `ItemAlteration` ×3; razing does nothing in pf2e | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: shove, razing and versatile B on the Strike. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 
 #### INM-08 Modular Head
 
@@ -204,7 +204,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-10a | "Razor Prongs (Melee Only)" | effect:feature-granted | Offered only for a melee innovation | pf2e: initial ChoiceSet predicate `weapon-innovation:melee` |  | ☐ |
-| INM-10b | "Your innovation gains the tearing, trip, and versatile S traits." | effect:trait-gained | Trait granted: tearing, trip and versatile S on the Strike; WT (tearing) | pf2e: `ItemAlteration` ×3 |  | ☐ |
+| INM-10b | "Your innovation gains the tearing, trip, and versatile S traits." | effect:trait-gained | Trait granted: tearing, trip and versatile S on the Strike; WT (tearing) | pf2e: `ItemAlteration` ×3 | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: tearing, trip and versatile S on the Strike, the damage reading + 1 bleed. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 
 #### INM-11 Segmented Frame
 
@@ -236,7 +236,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-14a | "Melee Only" | effect:feature-granted | Offered only for a melee innovation | pf2e: ChoiceSet predicate `weapon-innovation:melee` |  | ☐ |
-| INM-14b | "It gains the backstabber and versatile P traits." | effect:trait-gained | Trait granted; WT (backstabber) | pf2e: `ItemAlteration` ×2 |  | ☐ |
+| INM-14b | "It gains the backstabber and versatile P traits." | effect:trait-gained | Trait granted; WT (backstabber) | pf2e: `ItemAlteration` ×2 | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: backstabber and versatile P on the Strike. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 | INM-14c | "If the weapon has light Bulk, it also gains the concealable trait." | effect:trait-gained | A light-Bulk innovation carries concealable, a heavier one does not; WT (concealable) | pf2e: `ItemAlteration` predicated `item:bulk:light`; concealable does nothing in pf2e |  | ☐ |
 
 #### INM-15 Integrated Gauntlet
@@ -281,14 +281,14 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-20a | "Your innovation gains the deadly d8 trait." | effect:trait-gained | A non-deadly innovation's critical hits add a d8 | pf2e: `ChoiceSet` + `ItemAlteration` deadly-d8 |  | ☐ |
+| INM-20a | "Your innovation gains the deadly d8 trait." | effect:trait-gained | A non-deadly innovation's critical hits add a d8 | pf2e: `ChoiceSet` + `ItemAlteration` deadly-d8 | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: deadly d8 on the Strike. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 | INM-20b | "If your innovation was already deadly, increase the die by up to two die sizes (d6 to d10, d8 to d12), to a maximum of deadly d12." | effect:die-step · effect:trait-gained | A deadly d6 innovation rolls deadly d10 on a critical hit, d8 rolls d12, never above d12 | partial: the larger deadly trait is added beside the base one, not in its place — prove which die pf2e rolls |  | ☐ |
 
 #### INM-21 Enhanced Damage
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-21a | "Increase your innovation's weapon damage die by one step (d4 to d6, d6 to d8, d8 to d10, d10 to d12)." | effect:die-step | The Strike rolls one die size larger | pf2e: `ItemAlteration` damage-dice-faces upgrade |  | ☐ |
+| INM-21a | "Increase your innovation's weapon damage die by one step (d4 to d6, d6 to d8, d8 to d10, d10 to d12)." | effect:die-step | The Strike rolls one die size larger | pf2e: `ItemAlteration` damage-dice-faces upgrade | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: the damage die went d8 → d10. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 | INM-21b | "As normal, you can't increase your die by more than one size, so this modification isn't cumulative with complex simplicity." | effect:die-step | With Complex Simplicity too, the die is still only one step up | pf2e: the upgrade latches (`damageFacesUpgraded`), so a second step is a no-op |  | ☐ |
 
 #### INM-22 Extensible Weapon
@@ -310,7 +310,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-24a | "Your innovation gains the agile trait" | effect:trait-gained | The innovation's multiple attack penalty is −4/−8 | pf2e: `ItemAlteration` +agile |  | ☐ |
+| INM-24a | "Your innovation gains the agile trait" | effect:trait-gained | The innovation's multiple attack penalty is −4/−8 | pf2e: `ItemAlteration` +agile | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: agile on the Strike; its variants read MAP −4 and −8. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
 | INM-24b | "if it had the reload ability, you can reload once per round as a free action." | economy:action-cost · economy:once-per-round · economy:granted-action | A reload innovation gets a granted free-action reload, refused a second time in the round | nothing |  | ☐ |
 
 #### INM-25 Omnirange Stabilizers
@@ -334,15 +334,15 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-27a | "You gain resistance equal to 3 + half your level to force and sonic damage." | effect:resistance · scaling:from-level | Wearing the innovation at 7th: force and sonic resistance 6; not worn, none | pf2e: `Resistance` predicated `armor:id` |  | ☐ |
-| INM-27b | "When under the effects of Overdrive, the resistance increases by 2." | effect:resistance | In Overdrive (success or critical success): 8 at 7th; after a failed Overdrive: 6 | pf2e: a second `Resistance` on `self:effect:overdrive-success` / `-critical-success` — works once Effect: Overdrive is on |  | ☐ |
+| INM-27a | "You gain resistance equal to 3 + half your level to force and sonic damage." | effect:resistance · scaling:from-level | Wearing the innovation at 7th: force and sonic resistance 6; not worn, none | pf2e: `Resistance` predicated `armor:id` | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: force and sonic resistance 10 worn (3 + ⌊15/2⌋, the row's 6 at 7th). Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
+| INM-27b | "When under the effects of Overdrive, the resistance increases by 2." | effect:resistance | In Overdrive (success or critical success): 8 at 7th; after a failed Overdrive: 6 | pf2e: a second `Resistance` on `self:effect:overdrive-success` / `-critical-success` — works once Effect: Overdrive is on | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: 12 with a success Overdrive on (+2). Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
 
 #### INM-28 Metallic Reactance
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-28a | "You gain resistance equal to 3 + half your level to acid and electricity damage." | effect:resistance · scaling:from-level | Wearing the innovation at 7th: acid and electricity resistance 6 | pf2e: `Resistance` predicated `armor:id` |  | ☐ |
-| INM-28b | "When under the effects of Overdrive, the resistance increases by 2." | effect:resistance | In Overdrive: 8 at 7th | pf2e: second `Resistance` on the Overdrive options — works once Effect: Overdrive is on |  | ☐ |
+| INM-28a | "You gain resistance equal to 3 + half your level to acid and electricity damage." | effect:resistance · scaling:from-level | Wearing the innovation at 7th: acid and electricity resistance 6 | pf2e: `Resistance` predicated `armor:id` | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: acid and electricity resistance 10 worn. Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
+| INM-28b | "When under the effects of Overdrive, the resistance increases by 2." | effect:resistance | In Overdrive: 8 at 7th | pf2e: second `Resistance` on the Overdrive options — works once Effect: Overdrive is on | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: 12 in Overdrive. Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
 
 #### INM-29 Muscular Exoskeleton
 
@@ -356,8 +356,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-30a | "You gain resistance equal to 3 + half your level to void damage, or to vitality damage if you have void healing (such as if you're a dhampir)." | effect:resistance · scaling:from-level | Void resistance 3 + half level; with void healing, vitality instead | pf2e: `Resistance` on `self:negative-healing` / not |  | ☐ |
-| INM-30b | "You gain the same amount of resistance to spirit damage." | effect:resistance | Spirit resistance of the same amount | pf2e: `Resistance` spirit |  | ☐ |
+| INM-30a | "You gain resistance equal to 3 + half your level to void damage, or to vitality damage if you have void healing (such as if you're a dhampir)." | effect:resistance · scaling:from-level | Void resistance 3 + half level; with void healing, vitality instead | pf2e: `Resistance` on `self:negative-healing` / not | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: void resistance 10 worn (3 + 7). Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
+| INM-30b | "You gain the same amount of resistance to spirit damage." | effect:resistance | Spirit resistance of the same amount | pf2e: `Resistance` spirit | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: spirit resistance 10 worn. Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
 | INM-30c | "If you are sanctified (such as by also being a champion or cleric dedicated to a deity who allows or enforces sanctification) this resistance applies to unholy damage (if you are sanctified holy) or holy damage (if you are sanctified unholy)" | effect:resistance | Sanctified holy: resistance to unholy damage; sanctified unholy: to holy | pf2e: `Resistance` on `sanctification:holy` / `:unholy` |  | ☐ |
 | INM-30d | "regardless of what other traits the damage has" | effect:resistance | Fire damage with the unholy trait is still reduced for a holy inventor | pf2e: holy/unholy resistance keyed on the trait — prove it |  | ☐ |
 
@@ -365,15 +365,15 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-31a | "You gain resistance equal to half your level to cold and fire damage." | effect:resistance · scaling:from-level | Wearing the innovation at 7th: cold and fire resistance 3 | pf2e: `Resistance` predicated `armor:id` |  | ☐ |
-| INM-31b | "When under the effects of Overdrive, the resistance increases by 2." | effect:resistance | In Overdrive: 5 at 7th | pf2e: second `Resistance` on the Overdrive options — works once Effect: Overdrive is on |  | ☐ |
+| INM-31a | "You gain resistance equal to half your level to cold and fire damage." | effect:resistance · scaling:from-level | Wearing the innovation at 7th: cold and fire resistance 3 | pf2e: `Resistance` predicated `armor:id` | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: cold and fire resistance 7 worn (⌊15/2⌋). Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
+| INM-31b | "When under the effects of Overdrive, the resistance increases by 2." | effect:resistance | In Overdrive: 5 at 7th | pf2e: second `Resistance` on the Overdrive options — works once Effect: Overdrive is on | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: 9 in Overdrive. Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
 
 #### INM-32 Speed Boosters
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-32a | "You gain a +5-foot status bonus to your Speed" | effect:speed | Wearing the innovation: land Speed +5 status | pf2e: `FlatModifier` land-speed predicated `armor:id` |  | ☐ |
-| INM-32b | "which increases to a +10-foot status bonus when under the effects of Overdrive." | effect:speed | In Overdrive: +10 | pf2e: `AdjustModifier` upgrade on the Overdrive options — works once Effect: Overdrive is on |  | ☐ |
+| INM-32a | "You gain a +5-foot status bonus to your Speed" | effect:speed | Wearing the innovation: land Speed +5 status | pf2e: `FlatModifier` land-speed predicated `armor:id` | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: land Speed 20 → 25 worn (+5 status over the suit's −5). Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
+| INM-32b | "which increases to a +10-foot status bonus when under the effects of Overdrive." | effect:speed | In Overdrive: +10 | pf2e: `AdjustModifier` upgrade on the Overdrive options — works once Effect: Overdrive is on | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: 30 in Overdrive (+10). Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
 
 #### INM-33 Subtle Dampeners
 
@@ -404,7 +404,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-36a | "While wearing your armor, you gain resistance to slashing damage equal to half your level." | effect:resistance · scaling:from-level | Worn at 8th: slashing resistance 4 | pf2e: `Resistance` predicated `armor:id` |  | ☐ |
+| INM-36a | "While wearing your armor, you gain resistance to slashing damage equal to half your level." | effect:resistance · scaling:from-level | Worn at 8th: slashing resistance 4 | pf2e: `Resistance` predicated `armor:id` | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: slashing resistance 7 worn (⌊15/2⌋; the row's 4 at 8th). Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
 
 #### INM-37 Enhanced Resistance
 
@@ -431,20 +431,20 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-39a | "You gain a +10-foot status bonus to your Speed, which increases to a +20-foot status bonus when you're in Overdrive." | effect:speed | Worn: land Speed +10 status, +20 in Overdrive, not stacking with Speed Boosters | pf2e: `FlatModifier` + `AdjustModifier` upgrade on the Overdrive options — works once Effect: Overdrive is on |  | ☐ |
-| INM-39b | "If you're legendary in Crafting, it instead increases to a +30-foot status bonus when you're in Overdrive." | effect:speed · scaling:from-proficiency | Legendary in Crafting, in Overdrive: +30 | pf2e: `AdjustModifier` upgrade at Crafting rank 4 |  | ☐ |
+| INM-39b | "If you're legendary in Crafting, it instead increases to a +30-foot status bonus when you're in Overdrive." | effect:speed · scaling:from-proficiency | Legendary in Crafting, in Overdrive: +30 | pf2e: `AdjustModifier` upgrade at Crafting rank 4 | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: legendary Crafting, Overdrive on: land Speed 50 (20 + 30); worn without Overdrive, 30 (+10). Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
 | INM-39c | "You must have the speed boosters modification to select this modification." | effect:feature-granted | Offered at 7th and at 15th only with Speed Boosters | partial: breakthrough predicate right; pf2e bug: the revolutionary list offers Speed Boosters' item in its place, so Hyper Boosters is never offered at 15th — a rules patch |  | ☐ |
 
 #### INM-40 Layered Mesh
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-40a | "While wearing your armor, you gain resistance to piercing damage equal to half your level." | effect:resistance · scaling:from-level | Worn at 8th: piercing resistance 4 | pf2e: `Resistance` predicated `armor:id` |  | ☐ |
+| INM-40a | "While wearing your armor, you gain resistance to piercing damage equal to half your level." | effect:resistance · scaling:from-level | Worn at 8th: piercing resistance 4 | pf2e: `Resistance` predicated `armor:id` | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: piercing resistance 7 worn. Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
 
 #### INM-41 Tensile Absorption
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-41a | "While wearing your armor, you gain resistance to bludgeoning damage equal to half your level." | effect:resistance · scaling:from-level | Worn at 8th: bludgeoning resistance 4 | pf2e: `Resistance` predicated `armor:id` |  | ☐ |
+| INM-41a | "While wearing your armor, you gain resistance to bludgeoning damage equal to half your level." | effect:resistance · scaling:from-level | Worn at 8th: bludgeoning resistance 4 | pf2e: `Resistance` predicated `armor:id` | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: bludgeoning resistance 7 worn. Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
 
 ### Armor modifications — revolutionary
 
@@ -458,7 +458,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-43a | "While wearing your armor, you gain resistance to all energy damage (acid, cold, electricity, fire, force, sonic, vitality, and void damage) equal to 2 + half your level." | effect:resistance · scaling:from-level | Worn at 15th: resistance 9 to each of the eight | pf2e: `Resistance` ×8 predicated `armor:id` |  | ☐ |
+| INM-43a | "While wearing your armor, you gain resistance to all energy damage (acid, cold, electricity, fire, force, sonic, vitality, and void damage) equal to 2 + half your level." | effect:resistance · scaling:from-level | Worn at 15th: resistance 9 to each of the eight | pf2e: `Resistance` ×8 predicated `armor:id` | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: resistance 9 (2 + 7) to acid, cold, electricity, fire, force, void, vitality and sonic, worn. Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
 | INM-43b | "You must have the harmonic oscillator, metallic reactance, or phlogistonic regulator modification to select this modification." | effect:feature-granted | Offered only with one of the three | pf2e: revolutionary ChoiceSet predicate |  | ☐ |
 
 #### INM-44 Incredible Resistance
@@ -486,7 +486,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | INM-46b | "Each time you're critically hit while wearing the armor, attempt a DC 13 flat check." | when:strike-received · check:flat-check | Each critical hit against the wearer rolls a DC 13 flat check by itself | nothing — and pf2e's item text drops the "DC 13" ("attempt a flat."); quoted from the revolutionary innovation's text | **Ruling:** "critically hit" is any attack roll's critical success, Strikes and spell attacks alike | ☐ |
 | INM-46c | "On a success, it becomes a normal hit." | check:degree-shift | On a success the damage is rolled as a hit, not doubled | nothing |  | ☐ |
 | INM-46d | "This isn't cumulative with fortification runes or other abilities that reduce critical hits with a flat check." | check:flat-check | With a fortification rune too, one flat check is rolled | nothing | **Ruling:** the one check uses the lowest DC among them | ☐ |
-| INM-46e | "Additionally, you gain resistance 2 + half your level against precision damage." | effect:resistance · scaling:from-level | Worn at 15th: precision resistance 9 | pf2e: `Resistance` precision predicated `armor:id` |  | ☐ |
+| INM-46e | "Additionally, you gain resistance 2 + half your level against precision damage." | effect:resistance · scaling:from-level | Worn at 15th: precision resistance 9 | pf2e: `Resistance` precision predicated `armor:id` | Cloud, world pf, ZZ Inv — Armor L15 (power suit; its own modifications removed), the modification added alone: precision resistance 9 (2 + 7) worn. Control: the suit unworn, the resistance gone (Speed back to the unarmoured 25). | ✅ |
 
 #### INM-47 Physical Protections
 
