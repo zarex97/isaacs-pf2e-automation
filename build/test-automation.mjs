@@ -1572,6 +1572,12 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("a maneuver uses the held weapon with the trait and the best potency",
         [pickWeapon([{ traits: ["grapple"], potency: 1, id: "a" }, { traits: ["grapple"], potency: 2, id: "b" }, { traits: ["trip"], potency: 3, id: "c" }], "grapple")?.id, pickWeapon([{ traits: ["ranged-trip"], potency: 0, id: "d" }], "trip")?.id, pickWeapon([{ traits: ["shove"], potency: 0 }], "grapple")],
         ["b", "d", null]);
+    const { strikeRefusal } = await import("../scripts/weapons/strike-gates.mjs");
+    check("a Strike is refused beyond reach, a free-hand weapon with no hand free, fatal aim one-handed with the other hand full",
+        [strikeRefusal({ melee: true, feet: 10, reach: 5 }), strikeRefusal({ melee: true, feet: 10, reach: 10 }), strikeRefusal({ melee: false, feet: 60, reach: NaN }),
+         strikeRefusal({ melee: true, feet: 5, reach: 5, traits: ["free-hand"], handsFree: 0 }), strikeRefusal({ melee: false, feet: 30, traits: ["fatal-aim-d12"], handsHeld: 1, handsFree: 0 }),
+         strikeRefusal({ melee: false, feet: 30, traits: ["fatal-aim-d12"], handsHeld: 2, handsFree: 0 })],
+        ["reach", null, null, "free-hand", "fatal-aim", null]);
     const { forcefulBonus } = await import("../scripts/economy/attack-ledger.mjs");
     check("forceful: nothing on the first attack, the dice on the second, double after", [forcefulBonus(1, 2), forcefulBonus(2, 2), forcefulBonus(3, 2), forcefulBonus(4, 1)], [0, 2, 4, 2]);
     const { mayTakeAgain } = await import("../scripts/vanilla/taken-again.mjs");

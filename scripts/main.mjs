@@ -16,6 +16,7 @@ import { Waivers } from "./riders/waivers.mjs";
 import { FormulaGrant } from "./vanilla/formula-grant.mjs";
 import { TakenAgain } from "./vanilla/taken-again.mjs";
 import { ManeuverWeapon } from "./weapons/maneuver-weapon.mjs";
+import { StrikeGates } from "./weapons/strike-gates.mjs";
 import { ArmsStrike } from "./vanilla/arms-strike.mjs";
 import { FrequencyGuard } from "./economy/frequency-guard.mjs";
 import { Recharge } from "./economy/recharge.mjs";
@@ -138,6 +139,7 @@ export const INIT = [
     ["formulas an item grants", () => FormulaGrant.registerHooks()],
     ["a feat taken again only from a level", () => TakenAgain.registerHooks()],
     ["a maneuver made with a weapon", () => { ManeuverWeapon.register(); ManeuverWeapon.registerHooks(); }],
+    ["a Strike within reach, with the hand it needs", () => { StrikeGates.register(); StrikeGates.registerHooks(); }],
     ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],
     ["recharging", () => Recharge.registerHooks()],
     ["spell frequency", () => SpellFrequency.registerHooks()],

@@ -30,8 +30,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 22 |
-| ✅ | 48 |
+| ☐ | 17 |
+| ✅ | 53 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -134,7 +134,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-09a | "you can fire it with a single hand as long as the other hand isn't holding a weapon, shield, or anything else you would need to move and position" | economy:requires | A one-handed shot is refused while the other hand holds a weapon or shield | nothing |  | ☐ |
+| WT-09a | "you can fire it with a single hand as long as the other hand isn't holding a weapon, shield, or anything else you would need to move and position" | economy:requires | A one-handed shot is refused while the other hand holds a weapon or shield | module: a check-pipeline gate on attack rolls (`weapons/strike-gates.mjs`) — held in one hand with no hand free, refused | Cloud, world pf: a sukgung (fatal-aim-d12) in one hand with a shortsword in the other → "fires in one hand only while the other hand holds nothing", no roll. Control: the shortsword put away → rolled; in two hands → rolled. Driven through `Check.roll` with the sukgung's own Strike statistic: pf2e's reload plumbing refused the sheet's Strike for want of loaded bolts before the gate was reached. | ✅ |
 | WT-09b | "When you wield the weapon in two hands, it gains the fatal trait with the listed damage die." | effect:trait-gained | Held in two hands the weapon has fatal of the listed die; in one, it has none | pf2e: `adjustWeapon` adds `fatal-dX` at two hands held | Cloud, world pf: a sukgung (d8, fatal-aim-d12) critical held in one hand → `2 * (1d8 + 2)`; in two → `2 * (1d12 + 2) + 1d12`, traits `fatal-aim-d12, fatal-d12`. | ✅ |
 | WT-09c | "to switch between the two grips, you must do so with an Interact action rather than Releasing or as part of reloading" | economy:granted-action | Changing grip is a granted Interact (1 action), counted as one | partial: pf2e's grip auxiliary action switches the hands — the Interact is not charged |  | ☐ |
 
@@ -149,10 +149,10 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-11a | "This weapon doesn't take up your hand" | economy:requires | Wielding the weapon leaves the hand free for other items and manipulate actions | partial: pf2e's hand count skips free-hand weapons; nothing else asks |  | ☐ |
+| WT-11a | "This weapon doesn't take up your hand" | economy:requires | Wielding the weapon leaves the hand free for other items and manipulate actions | module: a check-pipeline gate on attack rolls (`weapons/strike-gates.mjs`); pf2e's hand count skips free-hand weapons | Cloud, world pf: a held gauntlet (free-hand) left both hands free in pf2e's count — its Strike rolled with nothing else held. Control: with the warhammer in both hands, handsFree read 0 and the gauntlet was refused (WT-11c). | ✅ |
 | WT-11b | "A free-hand weapon can't be Disarmed." | effect:held-fast | A Disarm against the weapon is refused | nothing |  | ☐ |
-| WT-11c | "You can't attack with a free-hand weapon if you're wielding anything in that hand or otherwise using that hand." | economy:requires | A Strike with it is refused while the hand holds something | nothing |  | ☐ |
-| WT-11d | "Each of your hands can have only one free-hand weapon on it." | economy:requires | Equipping a second free-hand weapon on the same hand is refused | nothing |  | ☐ |
+| WT-11c | "You can't attack with a free-hand weapon if you're wielding anything in that hand or otherwise using that hand." | economy:requires | A Strike with it is refused while the hand holds something | module: a check-pipeline gate on attack rolls (`weapons/strike-gates.mjs`) — a free-hand weapon with no hand free, refused | Cloud, world pf: the gauntlet with the warhammer held in both hands → "has no hand free to attack with Gauntlet", no roll. Control: the warhammer put away → the gauntlet's Strike rolled. | ✅ |
+| WT-11d | "Each of your hands can have only one free-hand weapon on it." | economy:requires | Equipping a second free-hand weapon on the same hand is refused | module: `preUpdateItem` refuses a third equipped free-hand weapon (`weapons/strike-gates.mjs`) | Cloud, world pf: two gauntlets held, a third equipped → "Each hand can have only one free-hand weapon on it: Gauntlet stays off", it stayed unequipped. Control: with one of the two put away, the third equipped. | ✅ |
 
 ### WT-12 Grapple
 
@@ -220,7 +220,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-20a | "Weapons with this trait are long and can be used to attack creatures up to 10 feet away instead of only adjacent creatures." | effect:range | A Strike with the weapon reaches 10 feet; a target 15 feet away is refused | partial: pf2e computes a 10-foot reach (flanking, reactions) — nothing refuses a Strike beyond it |  | ☐ |
+| WT-20a | "Weapons with this trait are long and can be used to attack creatures up to 10 feet away instead of only adjacent creatures." | effect:range | A Strike with the weapon reaches 10 feet; a target 15 feet away is refused | module: a check-pipeline gate on attack rolls (`weapons/strike-gates.mjs`) — a melee Strike beyond pf2e's `getReach` for the weapon, refused | Cloud, world pf: the warhammer (no reach) at a target 10 feet away → "is 10 feet away; … reaches 5 with Warhammer", no roll; at 5 feet it rolled. A fauchard (reach) rolled at 10 feet and was refused at 15 ("reaches 10"). | ✅ |
 | WT-20b | "For creatures that already have reach with the limb or limbs that wield the weapon, the weapon increases their reach by 5 feet." | effect:range | A Large creature's reach 10 becomes 15 with the weapon | pf2e: reach + 5 for a `reach` weapon | Cloud, world pf: a fauchard (reach) gave reach 10 for a creature of base reach 5. Control: a shortsword, 5. | ✅ |
 
 ### WT-21 Shove

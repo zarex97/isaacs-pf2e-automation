@@ -1844,6 +1844,12 @@
         },
         "Forceful": {
             "Label": "Forceful"
+        },
+        "StrikeGates": {
+            "Reach": "{target} is {feet} feet away; {actor} reaches {reach} with {item}.",
+            "FreeHand": "{actor} has no hand free to attack with {item}.",
+            "FatalAim": "{item} fires in one hand only while the other hand holds nothing.",
+            "FreeHandCount": "Each hand can have only one free-hand weapon on it: {item} stays off."
         }
     }
 }
