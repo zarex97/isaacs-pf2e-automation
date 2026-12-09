@@ -15,7 +15,7 @@ import { t } from "../i18n.mjs";
  *
  * `armsStrike` — `{ rules, rulesWithTrait }`: the use arms its creature's next Strike with pf2e rule elements, landed as
  * an effect that the next Strike's damage roll — or its miss, or the end of the turn — takes off. *Megaton Strike*:
- * "You make a Strike, dealing an extra die of weapon damage." `toConstruct: true` arms the user's construct Dependent instead,
+ * "You make a Strike, dealing an extra die of weapon damage." `riders` rides on the armed effect, heard by that Strike alone (*Silk Bracelet*). `toConstruct: true` arms the user's construct Dependent instead,
  * when it has one — "Construct Your minion innovation Strikes".
  */
 
@@ -78,7 +78,9 @@ export async function arm(item) {
         name: t("ArmsStrike.Name", { name: item.name }),
         img: item.img,
         system: { slug, rules, duration: { value: 1, unit: "rounds", expiry: "turn-end", sustained: false }, tokenIcon: { show: true } },
-        flags: { [LIB_ID]: { [ARMED]: { itemId: item.id } } },
+        // `riders` (1.8.0): what the armed Strike sets off — *Silk Bracelet*'s "If it hits, the target … must attempt a
+        // Fortitude save" — carried by the effect, so only that Strike hears them.
+        flags: { [LIB_ID]: { [ARMED]: { itemId: item.id }, ...(Array.isArray(spec.riders) ? { riders: foundry.utils.deepClone(spec.riders) } : {}) } },
     }]);
 }
 

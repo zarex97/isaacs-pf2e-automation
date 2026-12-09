@@ -1,0 +1,115 @@
+{
+    "armsStrike": {
+        "rules": [],
+        "toConstruct": true,
+        "riders": [
+            {
+                "event": "strike-resolved",
+                "outcomes": [
+                    "success",
+                    "criticalSuccess"
+                ],
+                "predicate": [
+                    "item:melee"
+                ],
+                "apply": {
+                    "type": "save",
+                    "statistic": "fortitude",
+                    "dc": "class",
+                    "riders": [
+                        {
+                            "outcomes": [
+                                "success",
+                                "failure",
+                                "criticalFailure"
+                            ],
+                            "apply": {
+                                "type": "effect",
+                                "uuid": "Compendium.pf2e.feat-effects.Item.RmJ5qosNpE8DUX2a"
+                            }
+                        },
+                        {
+                            "outcomes": [
+                                "failure",
+                                "criticalFailure"
+                            ],
+                            "predicate": [
+                                {
+                                    "lt": [
+                                        "self:level",
+                                        12
+                                    ]
+                                }
+                            ],
+                            "apply": {
+                                "type": "persistent-damage",
+                                "formula": "1d4",
+                                "damageType": "poison"
+                            }
+                        },
+                        {
+                            "outcomes": [
+                                "failure",
+                                "criticalFailure"
+                            ],
+                            "predicate": [
+                                {
+                                    "gte": [
+                                        "self:level",
+                                        12
+                                    ]
+                                },
+                                {
+                                    "lt": [
+                                        "self:level",
+                                        18
+                                    ]
+                                }
+                            ],
+                            "apply": {
+                                "type": "persistent-damage",
+                                "formula": "2d4",
+                                "damageType": "poison"
+                            }
+                        },
+                        {
+                            "outcomes": [
+                                "failure",
+                                "criticalFailure"
+                            ],
+                            "predicate": [
+                                {
+                                    "gte": [
+                                        "self:level",
+                                        18
+                                    ]
+                                }
+                            ],
+                            "apply": {
+                                "type": "persistent-damage",
+                                "formula": "3d4",
+                                "damageType": "poison"
+                            }
+                        },
+                        {
+                            "outcomes": [
+                                "criticalFailure"
+                            ],
+                            "duration": {
+                                "value": 1,
+                                "unit": "rounds",
+                                "expiry": "turn-end",
+                                "of": "target"
+                            },
+                            "apply": {
+                                "type": "condition",
+                                "slug": "immobilized"
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    },
+    "minionUse": true
+}

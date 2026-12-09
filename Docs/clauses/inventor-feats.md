@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 129 |
-| ✅ | 95 |
+| ☐ | 123 |
+| ✅ | 101 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -323,13 +323,13 @@ Three things recur and are written once here:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INF-23a | "Access Tian Xia origin" | — | Nothing to automate: access, a build-time fact | nothing |  | — |
-| INF-23b | "Make a melee Strike." | effect:strikes-made | The use arms the next melee Strike with the bracelet's follow-up | nothing |  | ☐ |
-| INF-23c | "If it hits, the target takes damage from the Strike as normal and must attempt a fortitude save against your class DC with the following effects." | check:attack-then-save · check:class-dc | A hit (or critical hit) gives the target a Fortitude save against the class DC, its degree applied by itself; a miss, none | nothing |  | ☐ |
-| INF-23d | "Critical Success The target is unaffected." | check:save | Nothing applied | nothing |  | ☐ |
-| INF-23e | "Success The silk imposes a –10 foot status penalty to all the target's Speeds for 1 round." | effect:speed · ending:duration | −10 status to all Speeds for 1 round | partial: Effect: Silk Bracelet (−10 status `all-speeds`, 1 round) — dragged by hand |  | ☐ |
-| INF-23f | "Failure As success, and the target takes an additional (floor(@actor.level/6))d4[persistent,poison] damage." | effect:persistent | Failure: the Speed penalty and the persistent poison | partial: an inline link, applied by hand |  | ☐ |
+| INF-23b | "Make a melee Strike." | effect:strikes-made | The use arms the next melee Strike with the bracelet's follow-up | nothing | Cloud, world pf, ZZ Inv — Weapon L7 with Silk Bracelet (`content/vanilla/silk-bracelet.json`: `armsStrike` whose `riders` ride on the armed effect): the use armed the next Strike ("Silk Bracelet: your next Strike"). Control: without the use, a hit set off no save. | ✅ |
+| INF-23c | "If it hits, the target takes damage from the Strike as normal and must attempt a fortitude save against your class DC with the following effects." | check:attack-then-save · check:class-dc | A hit (or critical hit) gives the target a Fortitude save against the class DC, its degree applied by itself; a miss, none | nothing | Cloud, world pf: the armed warhammer's hit on an adjacent dummy → "Fortitude … (DC 20)" against the inventor's class DC, its degree applied by itself. Control: a miss (a natural 1) → no save. | ✅ |
+| INF-23d | "Critical Success The target is unaffected." | check:save | Nothing applied | nothing | Cloud, world pf: a critical success on the save → no effect, no condition, Speed 25. | ✅ |
+| INF-23e | "Success The silk imposes a –10 foot status penalty to all the target's Speeds for 1 round." | effect:speed · ending:duration | −10 status to all Speeds for 1 round | partial: Effect: Silk Bracelet (−10 status `all-speeds`, 1 round) — dragged by hand | Cloud, world pf: a success (the dummy given +10 Fortitude) → pf2e's Effect: Silk Bracelet, land Speed 25 → 15, no poison. | ✅ |
+| INF-23f | "Failure As success, and the target takes an additional (floor(@actor.level/6))d4[persistent,poison] damage." | effect:persistent | Failure: the Speed penalty and the persistent poison | partial: an inline link, applied by hand | Cloud, world pf: a failure → Effect: Silk Bracelet (Speed 15) and persistent 1d4 poison at 7th. | ✅ |
 | INF-23g | "The poison damage increases to 2d4 at 12th level and 3d4 at 18th level." | scaling:from-level | 1d4, 2d4 at 12th, 3d4 at 18th | pf2e: the inline formula `floor(level/6)d4` | Cloud, world pf: Silk Bracelet enriched on copies of ZZ Inv — Weapon L15 at 11th, 12th, 17th and 18th → persistent poison 1d4, 2d4, 2d4, 3d4. | ✅ |
-| INF-23h | "Critical Failure As failure, and the target is Immobilized until the end of their next turn." | effect:condition · ending:next-turn | Critical failure: all of failure, and immobilized until the end of the target's next turn | nothing |  | ☐ |
+| INF-23h | "Critical Failure As failure, and the target is Immobilized until the end of their next turn." | effect:condition · ending:next-turn | Critical failure: all of failure, and immobilized until the end of the target's next turn | nothing | Cloud, world pf: a critical failure → the Speed penalty, the persistent poison, and immobilized until the end of the target's next turn. | ✅ |
 | INF-23i | "If your innovation is a minion, it can take this action rather than you" | reach:minion · economy:minion-actions | The construct Dependent's sheet offers the use, arming its own next Strike | nothing — pf2e has no construct companion |  | ☐ |
 
 ### INF-24 Visual Fidelity
