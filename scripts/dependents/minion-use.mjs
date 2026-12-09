@@ -21,6 +21,22 @@ export async function syncMinionUses(owner, construct) {
     const copies = construct.items.filter((item) => item.getFlag(LIB_ID, FROM_OWNER));
     const stale = copies.filter((copy) => !allowed.some((item) => item.id === copy.getFlag(LIB_ID, FROM_OWNER)));
     if (stale.length) await construct.deleteEmbeddedDocuments("Item", stale.map((copy) => copy.id));
+    // `minionCarries`: a passive ability that "applies on its" uses too — *Gigaton Strike* — rides on the construct as an
+    // effect carrying the owner's riders, so its own Strikes hear them.
+    const carried = owner.items.filter((item) => configOf(item, "minionCarries") === true);
+    const carriers = construct.itemTypes.effect.filter((effect) => effect.getFlag(LIB_ID, "carriesFor"));
+    const gone = carriers.filter((effect) => !carried.some((item) => item.id === effect.getFlag(LIB_ID, "carriesFor")));
+    if (gone.length) await construct.deleteEmbeddedDocuments("Item", gone.map((effect) => effect.id));
+    const toCarry = carried.filter((item) => !carriers.some((effect) => effect.getFlag(LIB_ID, "carriesFor") === item.id));
+    if (toCarry.length) {
+        await construct.createEmbeddedDocuments("Item", toCarry.map((item) => ({
+            type: "effect",
+            name: item.name,
+            img: item.img,
+            system: { duration: { value: -1, unit: "unlimited", expiry: null, sustained: false }, rules: [] },
+            flags: { [LIB_ID]: { carriesFor: item.id, riders: configOf(item, "riders") ?? [] } },
+        })));
+    }
     const missing = allowed.filter((item) => !copies.some((copy) => copy.getFlag(LIB_ID, FROM_OWNER) === item.id));
     if (missing.length === 0) return;
     await construct.createEmbeddedDocuments("Item", missing.map((item) => ({

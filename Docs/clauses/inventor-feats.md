@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 165 |
-| ✅ | 59 |
+| ☐ | 164 |
+| ✅ | 60 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -369,7 +369,7 @@ Three things recur and are written once here:
 | INF-26c | "Success The creature is pushed back 5 feet." | effect:forced-move/push | Pushed 5 feet directly away | module: `teleport` 5/10/20 feet away, stopping at walls — the push Hydraulic Push uses | Cloud, world pf: a success (30 vs DC 30) pushed the dummy 5 feet directly away, (2600, 1500) → (2700, 1500). | ✅ |
 | INF-26d | "Failure The creature is pushed back 10 feet." | effect:forced-move/push | Pushed 10 feet | nothing | Cloud, world pf: a failure (24) pushed it 10 feet, (2600, 1500) → (2800, 1500). Control: pushed diagonally, it stopped after one square and said so ("something stopped the 10-foot push"). | ✅ |
 | INF-26e | "Critical Failure The creature is pushed back 20 feet." | effect:forced-move/push | Pushed 20 feet | nothing | Cloud, world pf: a critical failure (16) pushed it 20 feet, (2600, 1500) → (3000, 1500). | ✅ |
-| INF-26f | "If your innovation is a minion, this benefit applies on its unstable Megaton Strikes." | reach:minion | The construct Dependent's unstable Megaton Strike pushes the same way | nothing — pf2e has no construct companion |  | ☐ |
+| INF-26f | "If your innovation is a minion, this benefit applies on its unstable Megaton Strikes." | reach:minion | The construct Dependent's unstable Megaton Strike pushes the same way | module: `minionCarries` on Gigaton Strike — the construct carries an effect with its owner's Gigaton riders, so its own Strikes hear them | Cloud, world pf, 7th-level construct inventor with Gigaton Strike: the construct's unstable Megaton Strike, then its fist's hit, made the dummy roll Fortitude; the failure pushed it 10 feet (1700 → 1500). Control: a stable Megaton Strike's hit forced no save and the dummy stayed. | ✅ |
 
 ### INF-27 Guardian Lion Roar
 

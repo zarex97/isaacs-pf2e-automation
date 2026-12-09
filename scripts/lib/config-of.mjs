@@ -48,6 +48,7 @@ export const AUTHORED_KEYS = Object.freeze([
     "conditionCounteract",
     // An action its construct may take instead of its owner (`dependents/minion-use.mjs`). Since 1.8.0.
     "minionUse",
+    "minionCarries",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

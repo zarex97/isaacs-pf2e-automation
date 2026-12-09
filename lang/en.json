@@ -604,7 +604,8 @@
                 "traitChoice": "A trait chosen at use",
                 "armsStrike": "Arms the next Strike",
                 "conditionCounteract": "A condition that must counteract its holder",
-                "minionUse": "Its construct may take it instead"
+                "minionUse": "Its construct may take it instead",
+                "minionCarries": "Its construct carries it too"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -625,7 +626,8 @@
             "TraitChoice": "Asks at use whether to add the {trait} trait",
             "ArmsStrike": "Its next Strike carries what it adds",
             "ConditionCounteract": "{conditions} must counteract its holder first (DC {dc})",
-            "MinionUse": "A construct innovation may take this action, Commanded"
+            "MinionUse": "A construct innovation may take this action, Commanded",
+            "MinionCarries": "A construct innovation's own uses carry this too"
         },
         "Vanilla": {
             "command": {
