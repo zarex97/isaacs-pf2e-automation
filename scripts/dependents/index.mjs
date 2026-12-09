@@ -103,8 +103,11 @@ async function syncConstruct(owner, construct) {
         launcherDamage: choices.launcherDamage ?? "bludgeoning", revolutionary: hasSlug(owner, "revolutionary-innovation") });
     const system = npcSystem(stats);
     const hp = construct.system.attributes.hp;
+    // A skill it no longer has is taken away: an update merges, and a Wonder Gears swapped out left its skills behind.
+    const gone = Object.keys(construct._source.system?.skills ?? {}).filter((skill) => !(skill in (system.skills ?? {})));
     await construct.update({
         system: { ...foundry.utils.expandObject(system), attributes: { ...foundry.utils.expandObject(system).attributes, hp: { max: stats.hp, value: Math.min(hp?.value ?? stats.hp, stats.hp) } } },
+        ...Object.fromEntries(gone.map((skill) => [`system.skills.-=${skill}`, null])),
         [`flags.${LIB_ID}.${DEPENDENT_FLAG}.tier`]: tier,
     });
 

@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 137 |
-| ✅ | 33 |
+| ☐ | 130 |
+| ✅ | 40 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -501,19 +501,19 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-48a | "Your innovation's Speed increases to 40 feet." | effect:speed · reach:companion | The construct Dependent's land Speed reads 40 | nothing — text only; pf2e has no construct companion |  | ☐ |
+| INM-48a | "Your innovation's Speed increases to 40 feet." | effect:speed · reach:companion | The construct Dependent's land Speed reads 40 | nothing — text only; pf2e has no construct companion | Cloud, world pf, the 7th-level construct inventor's Dependent with Accelerated Mobility: land Speed 40. Control: with Projectile Launcher in the slot instead, 25. | ✅ |
 
 #### INM-49 Amphibious Construction
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-49a | "Your innovation gains a swim Speed of 25 feet." | effect:speed · reach:companion | The construct Dependent has swim 25 | nothing — text only |  | ☐ |
+| INM-49a | "Your innovation gains a swim Speed of 25 feet." | effect:speed · reach:companion | The construct Dependent has swim 25 | nothing — text only | Cloud, world pf: with Amphibious Construction, swim 25. Control: without it, no swim Speed. | ✅ |
 
 #### INM-50 Increased Size
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-50a | "Your construct is Large." | effect:size · reach:companion | The construct Dependent and its token are Large | nothing — text only |  | ☐ |
+| INM-50a | "Your construct is Large." | effect:size · reach:companion | The construct Dependent and its token are Large | nothing — text only | Cloud, world pf: with Increased Size, the Dependent read size `lg` and its token became 2 × 2. Control: without it, `med` and 1 × 1. | ✅ |
 | INM-50b | "If you have this modification and your construct innovation becomes an advanced construct companion or otherwise gains the ability to become Large, you can immediately change increased size to a different initial construct modification." | effect:feature-granted · scaling:from-level | When the Dependent becomes advanced, the inventor is offered another initial construct modification in its place | nothing — text only |  | ☐ |
 
 #### INM-51 Manual Dexterity
@@ -534,13 +534,13 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-53a | "Additional sensory devices give your innovation low-light vision and darkvision, as well as imprecise tremorsense out to a range of 30 feet." | effect:sense · reach:companion | The Dependent's senses read low-light vision, darkvision and tremorsense (imprecise) 30, and its token sees by them | nothing — text only |  | ☐ |
+| INM-53a | "Additional sensory devices give your innovation low-light vision and darkvision, as well as imprecise tremorsense out to a range of 30 feet." | effect:sense · reach:companion | The Dependent's senses read low-light vision, darkvision and tremorsense (imprecise) 30, and its token sees by them | nothing — text only | Cloud, world pf: with Sensory Array, senses low-light vision, darkvision and tremorsense 30 (imprecise). Control: without it, none. | ✅ |
 
 #### INM-54 Wonder Gears
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-54a | "Your innovation becomes trained in Intimidation, Stealth, and Survival." | effect:proficiency · reach:companion | The Dependent is trained in the three | nothing — text only |  | ☐ |
+| INM-54a | "Your innovation becomes trained in Intimidation, Stealth, and Survival." | effect:proficiency · reach:companion | The Dependent is trained in the three | nothing — text only | Cloud, world pf, prototype tier at 7th: with Wonder Gears, Intimidation +9, Stealth +12, Survival +10 (trained). Control: without it, untrained (+0, +3, +1) — once the sync was made to take away skills it no longer grants; it had been leaving the last ones behind. | ✅ |
 
 ### Construct modifications — breakthrough
 
@@ -561,7 +561,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-57a | "Your innovation gains a climb Speed equal to half its land Speed." | effect:speed · reach:companion | The Dependent's climb Speed is half its land Speed, following it when that changes | nothing — text only |  | ☐ |
+| INM-57a | "Your innovation gains a climb Speed equal to half its land Speed." | effect:speed · reach:companion | The Dependent's climb Speed is half its land Speed, following it when that changes | nothing — text only | Cloud, world pf: with Climbing Limbs and Accelerated Mobility, climb 20 — half of land 40, following it. Control: no Climbing Limbs, no climb Speed. | ✅ |
 
 #### INM-58 Durable Construction
 
@@ -573,7 +573,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-59a | "Your innovation gains expert proficiency in Intimidation, Stealth, and Survival." | effect:proficiency · reach:companion | The Dependent is expert in the three | nothing — text only |  | ☐ |
+| INM-59a | "Your innovation gains expert proficiency in Intimidation, Stealth, and Survival." | effect:proficiency · reach:companion | The Dependent is expert in the three | nothing — text only | Cloud, world pf: with Wonder Gears and Marvelous Gears, Intimidation +11, Stealth +14, Survival +12 (expert). Control: Wonder Gears alone, trained (+9, +12, +10). | ✅ |
 | INM-59b | "For any of these skills in which it was already an expert (because of being an advanced construct companion, for example), it gains master proficiency instead." | effect:proficiency | A skill already at expert reads master | nothing |  | ☐ |
 | INM-59c | "If you have the revolutionary innovation class feature, these proficiencies improve to master, or legendary if your construct innovation was already an expert." | effect:proficiency · scaling:from-level | At 15th: master, or legendary where it was already expert | nothing |  | ☐ |
 | INM-59d | "You must have the wonder gears modification to select this modification." | effect:feature-granted | Offered only with Wonder Gears | module: Dependents ask each open construct modification slot and fold the answer into the construct's statistics (`dependents/index.mjs`, `construct-statistics.mjs`) | Cloud, world pf, ZZ Inv — Construct L7: its construct Dependent asked for each open slot (initial; breakthrough, the inventor having Breakthrough Innovation) and folded the answers into its statistics: Marvelous Gears was not offered in the breakthrough slot without Wonder Gears (11 offered of the 12 free). | ✅ |
