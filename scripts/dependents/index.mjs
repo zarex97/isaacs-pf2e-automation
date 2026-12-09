@@ -2,6 +2,9 @@ import { LIB_ID } from "../id.mjs";
 import { t } from "../i18n.mjs";
 import { constructStatistics, TIERS } from "./construct-statistics.mjs";
 import { meleeItem, npcSystem } from "./npc-data.mjs";
+import { CastPipeline } from "../cast-pipeline.mjs";
+import { configOf } from "../lib/config-of.mjs";
+import { AreaTargeting } from "../targeting/index.mjs";
 
 /**
  * Dependents (Docs/adr/0005): the creatures and objects this module creates for an owner and keeps in step with
@@ -84,6 +87,57 @@ async function createConstruct(owner) {
     return construct;
 }
 
+/** The flag on an owner's granted Command a Construct action, holding how many actions it costs. */
+export const COMMAND_FLAG = "command";
+
+/** This turn, as a key: the encounter's round and turn, or — out of combat — the six-second round of world time. */
+export function turnKey() {
+    const combat = game.combat;
+    return combat?.started ? `${combat.id}:${combat.round}:${combat.turn}` : `t${Math.floor(game.time.worldTime / 6)}`;
+}
+
+/** Whether the construct was Commanded this turn — what a minion's unstable action needs (INV-24h). */
+export function isCommanded(construct) {
+    return construct?.getFlag(LIB_ID, "commanded")?.turn === turnKey();
+}
+
+/** Grant the owner Command a Construct, for 1 action and for 2 (the construct innovation's "spend 2 actions"). */
+async function grantCommand(owner) {
+    const have = owner.itemTypes.action.filter((item) => item.getFlag(LIB_ID, COMMAND_FLAG));
+    const wanted = [1, 2].filter((cost) => !have.some((item) => item.getFlag(LIB_ID, COMMAND_FLAG) === cost));
+    if (wanted.length === 0) return;
+    await owner.createEmbeddedDocuments("Item", wanted.map((cost) => ({
+        type: "action",
+        name: t(cost === 1 ? "Dependents.Command" : "Dependents.CommandTwo"),
+        img: "icons/environment/settlement/watchtower-cliff.webp",
+        system: {
+            actionType: { value: "action" },
+            actions: { value: cost },
+            description: { value: `<p>${t(cost === 1 ? "Dependents.CommandText" : "Dependents.CommandTwoText")}</p>` },
+            traits: { value: ["auditory", "concentrate"], rarity: "common" },
+        },
+        flags: { [LIB_ID]: { [COMMAND_FLAG]: cost } },
+    })));
+}
+
+/** The owner's Overdrive, mirrored onto its construct: "your construct gains the same Overdrive benefits you do". */
+async function mirrorOverdrive(effect, change) {
+    const owner = effect?.parent;
+    if (!owner || effect.slug !== "effect-overdrive" || !isActiveGM()) return;
+    const construct = constructOf(owner);
+    if (!construct) return;
+    const mirror = construct.itemTypes.effect.find((e) => e.getFlag(LIB_ID, "mirrorOf") === effect.id);
+    if (change === "delete") {
+        if (mirror) await mirror.delete();
+        return;
+    }
+    const source = effect.toObject();
+    delete source._id;
+    source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { mirrorOf: effect.id, onEnd: null } });
+    if (mirror) await mirror.update({ "system.rules": source.system.rules, "system.start": source.system.start });
+    else await construct.createEmbeddedDocuments("Item", [source]);
+}
+
 const pending = new Map();
 
 export const Dependents = {
@@ -94,6 +148,7 @@ export const Dependents = {
         try {
             const construct = constructOf(owner) ?? (await createConstruct(owner));
             await syncConstruct(owner, construct);
+            await grantCommand(owner);
         } catch (error) {
             console.error(`${LOG} could not bring ${owner.name}'s construct in step`, error);
         }
@@ -109,7 +164,33 @@ export const Dependents = {
         }, 250));
     },
 
+    constructOf,
+    isCommanded,
+
+    /** The use pipeline's after stage: a Command marks the construct Commanded this turn, with its actions. */
+    register() {
+        CastPipeline.after("a construct Commanded", 70, async (cast, item) => {
+            const cost = item?.getFlag?.(LIB_ID, COMMAND_FLAG);
+            if (!cost) return;
+            const construct = constructOf(item.actor);
+            if (!construct) return;
+            const actions = cost === 2 ? 3 : 2;
+            await construct.setFlag(LIB_ID, "commanded", { turn: turnKey(), actions });
+            ui.notifications?.info(t("Dependents.Commanded", { construct: construct.name, actions }));
+        }, { doors: ["action"] });
+        // "Around your innovation (if your innovation is a minion)" — an area an entry measures from the construct.
+        AreaTargeting.registerOriginResolver("an area from the construct that is the innovation", 35, (actor, item) => {
+            if (!configOf(item, "fromDependent")) return null;
+            if (actor?.flags?.pf2e?.innovationId) return null;
+            const construct = constructOf(actor);
+            return construct?.getActiveTokens?.(true, false)?.[0] ?? null;
+        });
+    },
+
     registerHooks() {
+        Hooks.on("createItem", (item) => mirrorOverdrive(item, "create"));
+        Hooks.on("updateItem", (item) => mirrorOverdrive(item, "update"));
+        Hooks.on("deleteItem", (item) => mirrorOverdrive(item, "delete"));
         Hooks.on("updateActor", (actor, changes) => {
             if (foundry.utils.hasProperty(changes, "system.details.level") || foundry.utils.hasProperty(changes, "name")) Dependents.schedule(actor);
         });

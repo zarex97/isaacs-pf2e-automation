@@ -7,57 +7,135 @@
                 "type": "contest",
                 "statistic": "crafting",
                 "dc": "level",
-                "traits": ["manipulate"],
+                "traits": [
+                    "manipulate"
+                ],
                 "action": "overdrive",
                 "riders": [
                     {
-                        "outcomes": ["criticalSuccess", "success"],
+                        "outcomes": [
+                            "criticalSuccess",
+                            "success"
+                        ],
                         "toOrigin": true,
-                        "predicate": [{ "nor": ["rider:target:effect:effect-overdrive:baseDamage:success", "rider:target:effect:effect-overdrive:baseDamage:critical-success"] }],
+                        "predicate": [
+                            {
+                                "nor": [
+                                    "rider:target:effect:effect-overdrive:baseDamage:success",
+                                    "rider:target:effect:effect-overdrive:baseDamage:critical-success"
+                                ]
+                            }
+                        ],
                         "apply": {
                             "type": "effect",
                             "uuid": "Compendium.pf2e.feat-effects.Item.1XlJ9xLzL19GHoOL",
-                            "preselect": { "baseDamage": "$outcome" },
+                            "preselect": {
+                                "baseDamage": "$outcome"
+                            },
                             "replace": true,
-                            "onEnd": [{ "apply": { "type": "cooldown", "duration": { "value": 1, "unit": "minutes" }, "refuses": ["overdrive"], "label": "ISAACS_AUTOMATION.Vanilla.overdrive.Overdrive" } }]
+                            "onEnd": [
+                                {
+                                    "apply": {
+                                        "type": "cooldown",
+                                        "duration": {
+                                            "value": 1,
+                                            "unit": "minutes"
+                                        },
+                                        "refuses": [
+                                            "overdrive"
+                                        ],
+                                        "label": "ISAACS_AUTOMATION.Vanilla.overdrive.Overdrive"
+                                    }
+                                }
+                            ]
                         }
                     },
                     {
-                        "outcomes": ["criticalSuccess"],
+                        "outcomes": [
+                            "criticalSuccess"
+                        ],
                         "toOrigin": true,
-                        "predicate": ["rider:target:effect:effect-overdrive:baseDamage:success"],
+                        "predicate": [
+                            "rider:target:effect:effect-overdrive:baseDamage:success"
+                        ],
                         "apply": {
                             "type": "effect",
                             "uuid": "Compendium.pf2e.feat-effects.Item.1XlJ9xLzL19GHoOL",
-                            "preselect": { "baseDamage": "$outcome" },
+                            "preselect": {
+                                "baseDamage": "$outcome"
+                            },
                             "upgrade": true
                         }
                     },
                     {
-                        "outcomes": ["failure"],
+                        "outcomes": [
+                            "failure"
+                        ],
                         "toOrigin": true,
-                        "predicate": [{ "nor": ["rider:target:effect:effect-overdrive:baseDamage:success", "rider:target:effect:effect-overdrive:baseDamage:critical-success"] }],
+                        "predicate": [
+                            {
+                                "nor": [
+                                    "rider:target:effect:effect-overdrive:baseDamage:success",
+                                    "rider:target:effect:effect-overdrive:baseDamage:critical-success"
+                                ]
+                            }
+                        ],
                         "apply": {
                             "type": "effect",
                             "uuid": "Compendium.pf2e.feat-effects.Item.1XlJ9xLzL19GHoOL",
-                            "preselect": { "baseDamage": "$outcome" },
+                            "preselect": {
+                                "baseDamage": "$outcome"
+                            },
                             "replace": true
                         }
                     },
                     {
-                        "outcomes": ["criticalFailure"],
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
                         "toOrigin": true,
-                        "apply": { "type": "damage", "formula": "origin.half-level-up", "damageType": "fire", "damageTypeFrom": "flags.system.inventor.explode" }
+                        "apply": {
+                            "type": "damage",
+                            "formula": "origin.half-level-up",
+                            "damageType": "fire",
+                            "damageTypeFrom": "flags.system.inventor.explode"
+                        }
                     },
                     {
-                        "outcomes": ["criticalFailure"],
-                        "toOrigin": true,
-                        "apply": { "type": "expire", "slug": "effect-overdrive" }
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "toDependent": "construct",
+                        "apply": {
+                            "type": "damage",
+                            "formula": "origin.half-level-up",
+                            "damageType": "fire",
+                            "damageTypeFrom": "flags.system.inventor.explode"
+                        }
                     },
                     {
-                        "outcomes": ["criticalFailure"],
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
                         "toOrigin": true,
-                        "apply": { "type": "cooldown", "rounds": "1d4", "refuses": ["overdrive"], "label": "ISAACS_AUTOMATION.Vanilla.overdrive.Overdrive" }
+                        "apply": {
+                            "type": "expire",
+                            "slug": "effect-overdrive"
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "toOrigin": true,
+                        "apply": {
+                            "type": "cooldown",
+                            "rounds": "1d4",
+                            "refuses": [
+                                "overdrive"
+                            ],
+                            "label": "ISAACS_AUTOMATION.Vanilla.overdrive.Overdrive"
+                        }
                     }
                 ]
             }

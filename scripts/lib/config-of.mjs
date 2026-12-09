@@ -39,6 +39,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "rulesPatch",
     // What an ability of a trait needs of its holder — the unstable trait's innovation in use (`vanilla/trait-requires.mjs`). Since 1.8.0.
     "traitRequires",
+    // An area measured from the construct when it is the innovation — *Explode*'s "around your innovation (if your innovation is a minion)" (`dependents/index.mjs`). Since 1.8.0.
+    "fromDependent",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

@@ -3399,7 +3399,8 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "fromDependent": true
         },
         "extensible-weapon": {
             "rulesPatch": {
@@ -7035,6 +7036,18 @@
                                     "criticalFailure"
                                 ],
                                 "toOrigin": true,
+                                "apply": {
+                                    "type": "damage",
+                                    "formula": "origin.half-level-up",
+                                    "damageType": "fire",
+                                    "damageTypeFrom": "flags.system.inventor.explode"
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "toDependent": "construct",
                                 "apply": {
                                     "type": "damage",
                                     "formula": "origin.half-level-up",

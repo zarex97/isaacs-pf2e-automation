@@ -3835,10 +3835,15 @@
                 "minion-actions": {
                     "meaning": "Commanding a minion spends the owner's actions and gives the minion its own; a 2-action Command gives one more.",
                     "precedent": "INV-21e",
-                    "proposed": true,
                     "phrases": [
                         "Command",
                         "can then use an additional action"
+                    ],
+                    "modules": [
+                        "scripts/dependents/index.mjs"
+                    ],
+                    "authored": [
+                        "the Dependent's granted Command a Construct (1 or 2 actions)"
                     ]
                 },
                 "flourish": {

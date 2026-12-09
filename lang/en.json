@@ -591,7 +591,8 @@
                 "castCost": "Cost to cast",
                 "saveOrSkill": "Save, or a skill",
                 "rulesPatch": "pf2e's own rules, corrected",
-                "traitRequires": "What a trait needs of its holder"
+                "traitRequires": "What a trait needs of its holder",
+                "fromDependent": "Measured from the construct"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -607,7 +608,8 @@
             "CastCost": "{gp} gp to cast from rank {rank}",
             "SaveOrSkill": "The save, or {skill} if better",
             "RulesPatch": "pf2e's {rule} rule: {op} — {note}",
-            "TraitRequires": "A {trait} ability needs the item it relies on in use"
+            "TraitRequires": "A {trait} ability needs the item it relies on in use",
+            "FromDependent": "Its area is measured from the construct when the innovation is one"
         },
         "Vanilla": {
             "command": {
@@ -1588,7 +1590,12 @@
         "Dependents": {
             "ConstructName": "{owner}'s Construct",
             "Fist": "Fist",
-            "Spike": "Spike"
+            "Spike": "Spike",
+            "Command": "Command a Construct",
+            "CommandTwo": "Command a Construct (2 actions)",
+            "CommandText": "You instruct your construct companion to act as you instruct it, and according to its programming. Your construct companion gains 2 actions during this turn.",
+            "CommandTwoText": "Spending 2 actions to Command, your construct companion can use an additional action: 3 actions during this turn.",
+            "Commanded": "{construct} is Commanded: {actions} actions this turn."
         },
         "Cooldown": {
             "Label": "cooldown",

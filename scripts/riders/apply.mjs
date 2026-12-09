@@ -420,6 +420,14 @@ export async function applyRiderList(riders, context) {
 
 async function applyOne(rider, context) {
     const apply = rider.apply ?? {};
+    // `toDependent: "construct"` — the rider lands on the origin's construct (Docs/adr/0005): *Construct Innovation*'s
+    // "it also takes the same amount of fire damage on a critical failure". No construct, nothing happens. Since 1.8.0.
+    if (rider.toDependent) {
+        const { constructOf } = await import("../dependents/index.mjs");
+        const dependent = constructOf(context.originActor);
+        if (!dependent) return;
+        context = { ...context, actor: dependent, target: dependent.getActiveTokens?.(true, true)?.[0] ?? null };
+    }
     // A **nested** rider may name the creature the event was about, rather than the one the outer rider
     // landed on.
     //
@@ -2545,7 +2553,10 @@ async function applyDamageRider(rider, context) {
         },
         { rollMode: game.settings.get("core", "rollMode") },
     );
-    await context.actor.applyDamage({ damage: roll, token: context.target });
+    // A creature with no token on this scene — a construct Dependent off the board — still takes the damage: pf2e's
+    // applyDamage reads only its token's name and combatant, which the prototype token answers (since 1.8.0).
+    const token = context.target ?? context.actor.getActiveTokens?.(true, true)?.[0] ?? context.actor.prototypeToken ?? null;
+    await context.actor.applyDamage({ damage: roll, token });
 }
 
 /**

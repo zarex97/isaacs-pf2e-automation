@@ -66,6 +66,7 @@ const SUMMARIES = {
     circumstanceAcLess: (by) => [t("Indicator.CircumstanceAcLess", { by })],
     saveOrSkill: (skill) => [t("Indicator.SaveOrSkill", { skill })],
     castCost: (spec) => [t("Indicator.CastCost", { gp: spec?.gp ?? 0, rank: spec?.fromRank ?? 1 })],
+    fromDependent: () => [t("Indicator.FromDependent")],
     traitRequires: (specs) => (Array.isArray(specs) ? specs : []).map((spec) => t("Indicator.TraitRequires", { trait: spec.trait })),
     rulesPatch: (patch) => (patch?.rules ?? []).map((step) => t("Indicator.RulesPatch", { op: step.op, rule: step.match?.key ?? step.rule?.key ?? "?", note: step.note ? game.i18n.localize(step.note) : "" }).trim()),
     saveModifier: (spec) => [spec].flat().filter(Boolean).map((s) => t("Indicator.SaveModifier", { value: s.value, type: s.type ?? "untyped" })),
