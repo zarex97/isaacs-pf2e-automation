@@ -217,6 +217,10 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Protection | 1 |  | spell-effect-protection; protection emanation (1 minutes) |  |
 | Protector Tree | 1 | choose: 5-ft line, all, placed, no targets |  | a wall of squares, in 5-ft sections: AC 10, Hardness 0, 10 HP (+10 per rank), takes a Strike first for your allies beside it, 1 minutes |
 | Puff of Poison | 1 |  | failure: 1d4 (+1d4 per 2 ranks) persistent poison; crit. failure: 2d4 (+2d4 per 2 ranks) persistent poison |  |
+| quartz-coil-rail-transport-greater |  |  | blink (on you) |  |
+| quartz-coil-rail-transport-lesser |  |  | blink (on you) |  |
+| quartz-coil-rail-transport-major |  |  | blink (on you) |  |
+| quartz-coil-rail-transport-moderate |  |  | blink (on you) |  |
 | Quick Sort | 1 |  | sort-items |  |
 | Read Omens | 4 |  | message (on you) |  |
 | Reflected Beauty | 4 |  | spell-effect-illusory-disguise (1 hours, on you) |  |

@@ -35,8 +35,8 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 90 |
-| ✅ | 91 |
+| ☐ | 88 |
+| ✅ | 93 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -377,9 +377,9 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | GAD-28a | "Activate 2 (manipulate)" | when:cast · economy:requires | The use costs 2 actions with manipulate, refused unless held in one hand | partial: `consume()` posts the card — no action cost, no usage check; `category: other` | Cloud, world pf, ZZ Inv — Weapon L7: Quartz-Coil Rail Transport (Lesser) worn on the belt and used → "Quartz-Coil Rail Transport (Lesser) must be held in a hand to be used", no card, the gadget kept. Control: carried as its usage says, the same gate (`api.usage.unmetUsage`) answered nothing. **Ruling:** the action count is the table's, as for every pf2e use; the module refuses only what the gadget's usage forbids. | ✅ |
-| GAD-28b | "You instantly transport yourself and any items you're wearing and holding from your current space to an unoccupied space up to 20 feet away that you can see." | reach:self · effect:teleport · effect:range | The user teleports to an unoccupied space it can see up to 20 feet (lesser), 40 (moderate), 60 (greater), 80 (major) away; an occupied, unseen or farther space is refused | nothing |  | ☐ |
+| GAD-28b | "You instantly transport yourself and any items you're wearing and holding from your current space to an unoccupied space up to 20 feet away that you can see." | reach:self · effect:teleport · effect:range | The user teleports to an unoccupied space it can see up to 20 feet (lesser), 40 (moderate), 60 (greater), 80 (major) away; an occupied, unseen or farther space is refused | nothing | Cloud, world pf, ZZ Inv — Weapon L7 with Quartz-Coil Rail Transport (Lesser) (`blink`, `content/vanilla/quartz-coil-rail-transport-*.json`): a space 30 feet away → "can teleport 20 feet; that space is 30 feet away. Aim again."; a dummy's square → "can't teleport into an occupied space"; a free square behind a wall → "can't see that space"; a free square 10 feet away in sight → teleported there, unanimated. | ✅ |
 | GAD-28c | "If this would bring another creature with you—even if you're carrying it in an extradimensional container—the teleportation fails." | economy:requires · effect:tether | A user carrying another creature (in hand, worn, or in an extradimensional container) stays put | nothing |  | ☐ |
-| GAD-28d | "You and all creatures in a line between your original location and your destination take 2[electricity]" | reach:area/line · effect:damage | A line from the start space to the destination catches the user and every creature in it, each taking electricity damage with no save: 2 (lesser), 4 (moderate), 6 (greater), 8 (major) | partial: `@Damage[2/4/6/8[electricity]]` button — applied by hand |  | ☐ |
+| GAD-28d | "You and all creatures in a line between your original location and your destination take 2[electricity]" | reach:area/line · effect:damage | A line from the start space to the destination catches the user and every creature in it, each taking electricity damage with no save: 2 (lesser), 4 (moderate), 6 (greater), 8 (major) | partial: `@Damage[2/4/6/8[electricity]]` button — applied by hand | Cloud, world pf: the line from the start to the destination caught the user and the dummy standing on it — 2 electricity each, no save; a dummy 10 feet off the line took nothing. On a diagonal path the dummy it crossed took 2 and the one it passed did not. | ✅ |
 
 ### GAD-29 Smoke Fan
 

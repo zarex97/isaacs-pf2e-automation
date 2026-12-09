@@ -1,0 +1,16 @@
+{
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "apply": {
+                "type": "blink",
+                "distance": 60,
+                "line": {
+                    "formula": 6,
+                    "damageType": "electricity"
+                }
+            }
+        }
+    ]
+}

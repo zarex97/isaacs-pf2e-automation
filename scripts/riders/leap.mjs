@@ -86,3 +86,65 @@ export async function applyLeap(rider, context, applyRiderList) {
     }];
     await applyRiderList(aloft, context);
 }
+
+/**
+ * A teleport to a space the user picks (1.8.0). *Quartz-Coil Rail Transport*: "you teleport to an unoccupied space you can
+ * see within 20 feet … Each creature in a line between your starting point and your destination, including you, takes 2
+ * electricity damage." `blink`: `distance` (feet); the destination is placed, and refused if it is farther, occupied or
+ * out of sight (a wall that blocks sight between the two); `line: { formula, damageType }` damages every creature whose
+ * space the line between the two centres crosses, the user included.
+ */
+
+/** Whether a segment comes within `half` of a point: the line's width is a square. Pure. */
+export function onLine(a, b, p, half) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const length2 = dx * dx + dy * dy;
+    const t = length2 === 0 ? 0 : Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / length2));
+    const x = a.x + t * dx, y = a.y + t * dy;
+    return Math.hypot(p.x - x, p.y - y) < half;
+}
+
+export async function applyBlink(rider, context) {
+    const token = context.target?.document ?? context.target ?? context.originToken?.document ?? context.originToken;
+    const object = token?.object;
+    const scene = token?.parent;
+    if (!object || !scene || scene !== canvas.scene) return;
+    const feet = Number(rider.apply.distance) || 20;
+    const grid = canvas.grid;
+    const size = grid.size;
+    const here = { x: token._source.x, y: token._source.y };
+    const centreOf = (at) => ({ x: at.x + (token.width * size) / 2, y: at.y + (token.height * size) / 2 });
+    const item = context.item ?? { name: t("Leap.Title") };
+
+    let landing = null;
+    for (let tries = 0; tries < 5 && !landing; tries++) {
+        const regions = await placeArea({ item, area: { type: "square", value: 5 * (token.width || 1) } }, object);
+        if (!regions?.length) return;
+        const shape = regions[0].shapes[0];
+        await discardArea(regions);
+        const at = grid.getSnappedPoint({ x: shape.x, y: shape.y }, { mode: CONST.GRID_SNAPPING_MODES.TOP_LEFT_CORNER });
+        const measured = grid.measurePath([here, at]).distance;
+        const occupied = canvas.tokens.placeables.some((other) => other.document !== token && other.document.x === at.x && other.document.y === at.y);
+        const blocked = CONFIG.Canvas.polygonBackends.sight.testCollision(centreOf(here), centreOf(at), { type: "sight", mode: "any" });
+        const why = measured > feet ? "Blink.TooFar" : occupied ? "Blink.Occupied" : blocked ? "Blink.Unseen" : null;
+        if (why === "Blink.TooFar") ui.notifications.warn(t("Blink.TooFar", { name: token.name, feet, measured: Math.round(measured) }));
+        else if (why === "Blink.Occupied") ui.notifications.warn(t("Blink.Occupied", { name: token.name }));
+        else if (why === "Blink.Unseen") ui.notifications.warn(t("Blink.Unseen", { name: token.name }));
+        else landing = at;
+    }
+    if (!landing) return;
+
+    const from = centreOf(here), to = centreOf(landing);
+    const caught = rider.apply.line
+        ? canvas.tokens.placeables.filter((other) => other.actor && (other.document === token || onLine(from, to, other.center, size / 2)))
+        : [];
+    await token.update({ x: landing.x, y: landing.y }, { animate: false, teleport: true });
+    context.moves?.push({ tokenUuid: token.uuid, x: here.x, y: here.y });
+    context.notes.push(t("Blink.Landed", { name: token.name, feet: Math.round(grid.measurePath([here, landing]).distance) }));
+    if (!caught.length) return;
+    const DamageRoll = CONFIG.Dice.rolls.find((roll) => roll.name === "DamageRoll");
+    const type = rider.apply.line.damageType ?? "electricity";
+    const roll = await new DamageRoll(`{${rider.apply.line.formula ?? 2}[${type}]}`).evaluate();
+    await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor: context.originActor }), flavor: t("Blink.Line", { item: item.name, names: caught.map((c) => c.name).join(", ") }) });
+    for (const other of caught) await other.actor.applyDamage({ damage: roll, token: other.document });
+}

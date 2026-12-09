@@ -9918,6 +9918,70 @@
                 }
             ]
         },
+        "quartz-coil-rail-transport-greater": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "blink",
+                        "distance": 60,
+                        "line": {
+                            "formula": 6,
+                            "damageType": "electricity"
+                        }
+                    }
+                }
+            ]
+        },
+        "quartz-coil-rail-transport-lesser": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "blink",
+                        "distance": 20,
+                        "line": {
+                            "formula": 2,
+                            "damageType": "electricity"
+                        }
+                    }
+                }
+            ]
+        },
+        "quartz-coil-rail-transport-major": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "blink",
+                        "distance": 80,
+                        "line": {
+                            "formula": 8,
+                            "damageType": "electricity"
+                        }
+                    }
+                }
+            ]
+        },
+        "quartz-coil-rail-transport-moderate": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "blink",
+                        "distance": 40,
+                        "line": {
+                            "formula": 4,
+                            "damageType": "electricity"
+                        }
+                    }
+                }
+            ]
+        },
         "quick-sort": {
             "castChoice": {
                 "flag": "by",

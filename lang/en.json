@@ -1889,6 +1889,13 @@
         },
         "WeaponStatistic": {
             "Label": "Attack ({category} weapon proficiency)"
+        },
+        "Blink": {
+            "TooFar": "{name} can teleport {feet} feet; that space is {measured} feet away. Aim again.",
+            "Occupied": "{name} can't teleport into an occupied space. Aim again.",
+            "Unseen": "{name} can't see that space. Aim again.",
+            "Landed": "{name} teleports {feet} feet.",
+            "Line": "{item}: the line of electricity catches {names}."
         }
     }
 }
