@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 136 |
-| ✅ | 88 |
+| ☐ | 129 |
+| ✅ | 95 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -328,7 +328,7 @@ Three things recur and are written once here:
 | INF-23d | "Critical Success The target is unaffected." | check:save | Nothing applied | nothing |  | ☐ |
 | INF-23e | "Success The silk imposes a –10 foot status penalty to all the target's Speeds for 1 round." | effect:speed · ending:duration | −10 status to all Speeds for 1 round | partial: Effect: Silk Bracelet (−10 status `all-speeds`, 1 round) — dragged by hand |  | ☐ |
 | INF-23f | "Failure As success, and the target takes an additional (floor(@actor.level/6))d4[persistent,poison] damage." | effect:persistent | Failure: the Speed penalty and the persistent poison | partial: an inline link, applied by hand |  | ☐ |
-| INF-23g | "The poison damage increases to 2d4 at 12th level and 3d4 at 18th level." | scaling:from-level | 1d4, 2d4 at 12th, 3d4 at 18th | pf2e: the inline formula `floor(level/6)d4` |  | ☐ |
+| INF-23g | "The poison damage increases to 2d4 at 12th level and 3d4 at 18th level." | scaling:from-level | 1d4, 2d4 at 12th, 3d4 at 18th | pf2e: the inline formula `floor(level/6)d4` | Cloud, world pf: Silk Bracelet enriched on copies of ZZ Inv — Weapon L15 at 11th, 12th, 17th and 18th → persistent poison 1d4, 2d4, 2d4, 3d4. | ✅ |
 | INF-23h | "Critical Failure As failure, and the target is Immobilized until the end of their next turn." | effect:condition · ending:next-turn | Critical failure: all of failure, and immobilized until the end of the target's next turn | nothing |  | ☐ |
 | INF-23i | "If your innovation is a minion, it can take this action rather than you" | reach:minion · economy:minion-actions | The construct Dependent's sheet offers the use, arming its own next Strike | nothing — pf2e has no construct companion |  | ☐ |
 
@@ -378,7 +378,7 @@ Three things recur and are written once here:
 | INF-27a | "All creatures in a 20-foot type:line from your innovation" | reach:area/line · area:from-target | A 20-foot line aimed from the innovation (the Dependent's space for a construct), everyone caught targeted | nothing — a feat's use card bypasses area targeting |  | ☐ |
 | INF-27b | "take (max(2,(floor(@actor.level/2)-2)))d8[sonic]\|options:area-damage damage with a fortitude against your class DC" | effect:damage · check:basic-save · check:class-dc | Each caught creature saves basic Fortitude against the class DC from the card | partial: inline damage and save links, applied by hand |  | ☐ |
 | INF-27c | "Creatures that fail this save become Off-Guard for 1 round." | effect:condition · ending:duration | A failure or critical failure → off-guard for 1 round | nothing |  | ☐ |
-| INF-27d | "The damage from this effect increases by 1d8 at 10th level and every 2 levels thereafter." | scaling:from-level | 2d8 at 8th, 3d8 at 10th… | pf2e: the inline formula |  | ☐ |
+| INF-27d | "The damage from this effect increases by 1d8 at 10th level and every 2 levels thereafter." | scaling:from-level | 2d8 at 8th, 3d8 at 10th… | pf2e: the inline formula | Cloud, world pf: Guardian Lion Roar enriched at 9th, 10th and 12th → 2d8, 3d8, 4d8 sonic. | ✅ |
 | INF-27e | "Add the unstable trait to Guardian Lion Roar." | check:caster-choice · check:flat-check | Stable or unstable chosen at use, for this use only; unstable refused in Lockout; the flat check after the damage | partial: pf2e's shared, sticky toggle `unstable-state`, which it withholds from a construct innovation although the construct may take the action |  | ☐ |
 | INF-27f | "The range of your roar increases to a 60-foot type:line." | reach:area/line | Unstable: a 60-foot line | nothing |  | ☐ |
 | INF-27g | "Creatures that succeed (but not critically succeed) at their save also become off-guard for 1 round." | effect:condition | Unstable: a success also → off-guard 1 round; a critical success never | nothing |  | ☐ |
@@ -450,7 +450,7 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-35a | "Frequency once per 10 minutes" | economy:frequency | Once per 10 minutes, refused at zero, refilled by world time | pf2e: `frequency` 1 per `PT10M`, counted on the use button; this module refuses at zero and refills |  | ☐ |
+| INF-35a | "Frequency once per 10 minutes" | economy:frequency | Once per 10 minutes, refused at zero, refilled by world time | pf2e: `frequency` 1 per `PT10M`, counted on the use button; this module refuses at zero and refills | Cloud, world pf, ZZ Inv — Weapon L15 through an item macro: the first use posted and spent the frequency (1 → 0); the second → "Helpful Tinkering: no uses left (1 per 10 minutes)", no card; 595 s of world time later still 0, 605 s → 1. | ✅ |
 | INF-35b | "Choose an ally in your reach and one of their weapons." | reach:single · reach:allies · reach:weapon | One ally in reach targeted, one of its weapons chosen at use | nothing |  | ☐ |
 | INF-35c | "Attempt a crafting check against a high DC for your level." | check:skill | Crafting against the high DC for the inventor's level, rolled at use, degree applied | nothing | **Ruling:** a critical success is a success — the text gives none | ☐ |
 | INF-35d | "Success For 1 minute, the chosen ally's Strikes with the chosen weapon gain the same offensive boost your innovation has." | effect:strike-damage · ending:duration | For 1 minute the chosen weapon's Strikes deal the innovation's current offensive boost, its type and dice | partial: Effect: Helpful Tinkering — 1d6 of the boost's type on a weapon chosen again on the ally's sheet, dragged by hand |  | ☐ |
@@ -468,7 +468,7 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-37a | "Choose two additional offensive boosts." | check:caster-choice | Two more offensive boosts chosen when the feat is taken | pf2e: two ChoiceSets excluding the class's boost |  | ☐ |
+| INF-37a | "Choose two additional offensive boosts." | check:caster-choice | Two more offensive boosts chosen when the feat is taken | pf2e: two ChoiceSets excluding the class's boost | Cloud, world pf: Boost Modulation taken on a copy of Weapon L15 (offensive boost fire) — pf2e's first prompt offered the six other boosts, not fire; after Chill, the second offered five, neither fire nor cold; Jolt chosen. The copy's options read offensive-boost:fire, :cold and :electricity. | ✅ |
 | INF-37b | "You can use an Interact action to change the offensive boost currently affecting your weapon, choosing between the one you chose for the class feature and the two you chose for this modification." | economy:granted-action · effect:damage-type | A granted Interact switches the active boost among the three | partial: a sheet suboption on the roll option `boost-modulation` — free, instant, no action spent |  | ☐ |
 | INF-37c | "If your weapon has the modular trait, you can swap the offensive boost as part of the Interact action you take to use that trait." | economy:action-cost | With a modular weapon, the modular switch's Interact may also switch the boost, for no further action | nothing |  | ☐ |
 
@@ -479,7 +479,7 @@ Three things recur and are written once here:
 | INF-38a | "Access Tian Xia origin" | — | Nothing to automate: access, a build-time fact | nothing |  | — |
 | INF-38b | "All creatures in a 15-foot type:cone extending from your innovation" | reach:area/cone | A 15-foot cone aimed from the inventor, everyone caught targeted | nothing — a feat's use card bypasses area targeting |  | ☐ |
 | INF-38c | "take (max(3,(floor(@actor.level / 2) - 3)))d4[fire],(max(3,(floor(@actor.level / 2) - 3)))d4[sonic]\|options:area-damage damage with a fortitude save against your class DC" | effect:damage · check:basic-save · check:class-dc | Each caught creature saves basic Fortitude against the class DC from the card | partial: inline damage and save links, applied by hand |  | ☐ |
-| INF-38d | "both the fire and sonic damage increase by 1d4 at 14th level and every 2 levels thereafter" | scaling:from-level | 3d4 + 3d4 at 12th, 4d4 + 4d4 at 14th… | pf2e: the inline formula |  | ☐ |
+| INF-38d | "both the fire and sonic damage increase by 1d4 at 14th level and every 2 levels thereafter" | scaling:from-level | 3d4 + 3d4 at 12th, 4d4 + 4d4 at 14th… | pf2e: the inline formula | Cloud, world pf: Celestial Cacophony enriched at 13th, 14th and 16th → 3d4, 4d4, 5d4 each of fire and sonic. | ✅ |
 | INF-38e | "The area affected by the cone becomes difficult terrain until the start of your next turn." | area:lingering · effect:terrain · ending:next-turn | The cone stays as a difficult-terrain Region until the start of the inventor's next turn | nothing |  | ☐ |
 | INF-38f | "Creatures moving through this area must succeed at a reflex save against your class DC or take 2d4[persistent,fire] damage." | when:on-moving · check:save · effect:persistent | Each move in the Region → a Reflex save against the class DC; a failure → 2d4 persistent fire | nothing |  | ☐ |
 | INF-38g | "Add the unstable trait to Celestial Cacophony." | check:caster-choice · check:flat-check | Stable or unstable chosen at use, for this use only; unstable refused in Lockout or without the weapon innovation wielded; the flat check after the damage | partial: pf2e's shared, sticky toggle `unstable-state`; the check is the Note's link on the inline damage |  | ☐ |
@@ -557,7 +557,7 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-47a | "Frequency once per hour" | economy:frequency | Once per hour, refused at zero, refilled by world time | pf2e: `frequency` 1 per `PT1H`, counted on the use button; this module refuses at zero and refills |  | ☐ |
+| INF-47a | "Frequency once per hour" | economy:frequency | Once per hour, refused at zero, refilled by world time | pf2e: `frequency` 1 per `PT1H`, counted on the use button; this module refuses at zero and refills | Cloud, world pf, the same way: first use spent (1 → 0); the second → "Just the Thing!: no uses left (1 per hour)", no card; 3595 s later 0, 3605 s → 1. | ✅ |
 | INF-47b | "You attempt a skill action that takes 1 minute or less to complete, using the same number of actions or amount of time as normal." | check:skill · check:caster-choice | The use asks for a skill action and rolls it | nothing |  | ☐ |
 | INF-47c | "Instead of the normal skill modifier associated with that skill action, you use your Crafting modifier." | check:skill-swap | That skill action rolls with Crafting | nothing |  | ☐ |
 | INF-47d | "describe a device you pull out and use to accomplish the skill" | — | Nothing to automate: roleplay | nothing |  | — |
@@ -608,7 +608,7 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-53a | "You're permanently Quickened." | effect:condition · economy:extra-action · ending:permanent | The inventor is always quickened | pf2e: GrantItem quickened, in memory |  | ☐ |
+| INF-53a | "You're permanently Quickened." | effect:condition · economy:extra-action · ending:permanent | The inventor is always quickened | pf2e: GrantItem quickened, in memory | Cloud, world pf: a copy of Weapon L15 was not quickened; with Full Automation it was. | ✅ |
 | INF-53b | "Armor Your armor responds to the most subtle stimuli to move you in the right direction as long as you are wearing it." | economy:requires | Armor: the extra action only while the armor innovation is worn | nothing |  | ☐ |
 | INF-53c | "You can use the extra action to Stride, Step, or use a form of movement provided by your innovation (such as Fly or Swim)." | economy:extra-action | Armor: the condition names Stride, Step or an innovation's movement | partial: an ItemAlteration writes the limit into quickened's description; nothing enforces it |  | ☐ |
 | INF-53d | "You can use the extra action to Command your construct innovation (or to provide 1 of the actions if you choose to spend 2 actions to Command your construct)." | economy:extra-action · economy:minion-actions | Construct: the condition names Command | partial: as INF-53c |  | ☐ |

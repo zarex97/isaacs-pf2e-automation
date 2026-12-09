@@ -31,8 +31,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 54 |
-| ✅ | 44 |
+| ☐ | 51 |
+| ✅ | 47 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -107,8 +107,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INA-05a | "You become an expert in Crafting." | effect:proficiency | Crafting reads expert from the feat | pf2e: `ActiveEffectLike` upgrade on `system.skills.crafting.rank` (2 below 7th) | Cloud, world pf: Brilliant Crafter took the dedicant's Crafting from trained to — at 7th — master (INA-05b), past expert. | ✅ |
 | INA-05b | "At 7th level you become a master in Crafting" | effect:proficiency · scaling:from-level | At 7th level Crafting reads master; at 6th, expert | pf2e: the same rule's `ternary` on `@actor.level` | Cloud, world pf: at 7th the dedicant's Crafting reads master (rank 3). Control: trained before the feat. | ✅ |
-| INA-05c | "at 15th level, you become legendary in Crafting" | effect:proficiency · scaling:from-level | At 15th level Crafting reads legendary — and the unstable flat check drops to DC 13 | pf2e: the same rule (4 at 15th) |  | ☐ |
-| INA-05d | "you become an expert in your inventor class DC" | effect:proficiency · check:class-dc · scaling:from-level | At 15th level the inventor class DC reads expert; at 14th, trained | pf2e: `ActiveEffectLike` upgrade `classDCs.inventor.rank` 2, predicated level ≥ 15 |  | ☐ |
+| INA-05c | "at 15th level, you become legendary in Crafting" | effect:proficiency · scaling:from-level | At 15th level Crafting reads legendary — and the unstable flat check drops to DC 13 | pf2e: the same rule (4 at 15th) | Cloud, world pf: copies of ZZ Inv — Dedicant L7 (a Fighter with Inventor Dedication) with Brilliant Crafter — at 14th Crafting master, at 15th legendary. | ✅ |
+| INA-05d | "you become an expert in your inventor class DC" | effect:proficiency · check:class-dc · scaling:from-level | At 15th level the inventor class DC reads expert; at 14th, trained | pf2e: `ActiveEffectLike` upgrade `classDCs.inventor.rank` 2, predicated level ≥ 15 | Cloud, world pf: the same copies — inventor class DC trained at 14th, expert at 15th. | ✅ |
 
 ### INA-06 Explosion
 
@@ -129,7 +129,7 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-08a | "You gain the Engineer's Efficiency action." | effect:feature-granted | Engineer's Efficiency (INA-09) is on the sheet | pf2e: `GrantItem` of the action |  | ☐ |
+| INA-08a | "You gain the Engineer's Efficiency action." | effect:feature-granted | Engineer's Efficiency (INA-09) is on the sheet | pf2e: `GrantItem` of the action | Cloud, world pf: a copy of ZZ Inv — Weapon L7 had no Engineer's Efficiency; taking Munitions Master Dedication granted the action. | ✅ |
 | INA-08b | "You must select Munitions Master Dedication as your 2nd-level class feat." | economy:requires | A light-mortar inventor's 2nd-level class feat slot holds Munitions Master Dedication, and no other feat can take that slot | partial: pf2e's Light Mortar Innovation grants the dedication at level ≥ 2 by `GrantItem` — outside the feat slot, which stays free for another feat |  | ☐ |
 
 ### INA-09 Engineer's Efficiency
