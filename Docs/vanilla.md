@@ -140,6 +140,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Malediction | 1 | 10-ft emanation (pf2e's), enemies | failure / crit. failure: spell-effect-malediction (ends on leaving) | moves with you, Sustain: +10 ft, newcomers save, will on a Sustain — failure / crit. failure: spell-effect-malediction (ends on leaving), 1 minutes |
 | Massacre | 9 | 60-ft line (pf2e's), from you | aftermath (on you); success: 9d6 void (below rank 10); success: 10d6 void (from rank 10); failure: 100 void (below rank 10); failure: 115 void (from rank 10); success / failure: death; crit. failure: death; aftermath-mark |  |
 | megaton-strike |  |  |  |  |
+| megavolt |  | choose: 20-ft line or 60-ft line or 90-ft line or 120-ft line, 20-ft line, all | rolled once: (max(3, floor(@origin.level / 2)))d4 electricity, one basic reflex each; rolled once: (max(3, floor(@origin.level / 2)))d12 electricity, one basic reflex each |  |
 | Message Rune | 1 |  | message rune (1 days, on you); message rune (7 days, from rank 3, on you); message rune (30 days, from rank 5, on you); message rune (365 days, from rank 7, on you); message rune (until it ends, from rank 9, on you) |  |
 | Metal Merged | 1 |  | metal merged (1 minutes, on you) |  |
 | Mind Games | 2 |  | success / failure / crit. failure: expire; success / failure / crit. failure: mind games (1 minutes, while Sustained); failure: stunned 1; crit. failure: stunned 2; crit. success: stunned 1; crit. success: expire |  |

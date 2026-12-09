@@ -1265,6 +1265,15 @@
                 "Patch1": "the feat ships with no rules; \"You gain darkvision\"",
                 "Patch2": "\"and low-light vision\"",
                 "Patch3": "\"you can see Invisible creatures and objects as translucent shapes\""
+            },
+            "megavolt": {
+                "Prompt": "Use Megavolt's Unstable Function? (60-foot line, d12s)",
+                "With": "Unstable",
+                "Without": "Stable",
+                "Twenty": "20-foot line",
+                "Sixty": "60-foot line",
+                "Ninety": "90-foot line",
+                "OneTwenty": "120-foot line"
             }
         },
         "Conditions": {

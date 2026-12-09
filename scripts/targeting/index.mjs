@@ -265,9 +265,13 @@ async function chooseShape(item) {
      * not a question — it is simply the shape, which is how the two cone sizes stay a size rather than
      * becoming a prompt nobody wants.
      */
+    // …and at what was chosen as it was used, which runs first: *Megavolt*'s Unstable Function, "The area increases to a
+    // 60-foot line", is `cast:trait:with` (`castChoice`, `traitChoice`).
+    const chosen = item.actor?.flags?.[LIB_ID]?.castChoices?.[(item.original ?? item).id] ?? {};
     const options = new Set([
         ...(item.getRollOptions?.("item") ?? []),
         ...(item.actor?.getRollOptions?.() ?? []),
+        ...Object.entries(chosen).map(([flag, value]) => `cast:${flag}:${value}`),
     ]);
     const choices = declared.filter((choice) => testPredicate(choice.predicate, options));
     if (choices.length === 0) return null;

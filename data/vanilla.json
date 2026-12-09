@@ -6447,6 +6447,103 @@
                 ]
             }
         },
+        "megavolt": {
+            "traitChoice": {
+                "trait": "unstable",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.megavolt.Prompt",
+                "with": "ISAACS_AUTOMATION.Vanilla.megavolt.With",
+                "without": "ISAACS_AUTOMATION.Vanilla.megavolt.Without"
+            },
+            "areaTargeting": {
+                "area": {
+                    "type": "line",
+                    "value": 20
+                },
+                "affects": "all"
+            },
+            "areaTargetingShapes": [
+                {
+                    "type": "line",
+                    "value": 20,
+                    "label": "ISAACS_AUTOMATION.Vanilla.megavolt.Twenty",
+                    "predicate": [
+                        {
+                            "not": "cast:trait:with"
+                        }
+                    ]
+                },
+                {
+                    "type": "line",
+                    "value": 60,
+                    "label": "ISAACS_AUTOMATION.Vanilla.megavolt.Sixty",
+                    "predicate": [
+                        "cast:trait:with"
+                    ]
+                },
+                {
+                    "type": "line",
+                    "value": 90,
+                    "label": "ISAACS_AUTOMATION.Vanilla.megavolt.Ninety",
+                    "predicate": [
+                        "cast:trait:with",
+                        {
+                            "or": [
+                                "feature:breakthrough-innovation",
+                                "feature:revolutionary-innovation"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "type": "line",
+                    "value": 120,
+                    "label": "ISAACS_AUTOMATION.Vanilla.megavolt.OneTwenty",
+                    "predicate": [
+                        "cast:trait:with",
+                        "feature:revolutionary-innovation"
+                    ]
+                }
+            ],
+            "riders": [
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        {
+                            "not": "rider:cast:trait:with"
+                        }
+                    ],
+                    "apply": {
+                        "type": "area-damage",
+                        "save": "reflex",
+                        "dc": "class",
+                        "parts": [
+                            {
+                                "formula": "(max(3, floor(@origin.level / 2)))d4",
+                                "type": "electricity"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        "rider:cast:trait:with"
+                    ],
+                    "apply": {
+                        "type": "area-damage",
+                        "save": "reflex",
+                        "dc": "class",
+                        "parts": [
+                            {
+                                "formula": "(max(3, floor(@origin.level / 2)))d12",
+                                "type": "electricity"
+                            }
+                        ]
+                    }
+                }
+            ],
+            "fromDependent": true
+        },
         "message-rune": {
             "castChoice": {
                 "prompt": "ISAACS_AUTOMATION.Vanilla.message-rune.Prompt",
