@@ -51,6 +51,21 @@ function attacksOf(actor) {
 const itemOf = (context) => context?.item?.id ?? [...(context?.options ?? [])].find((option) => option.startsWith("item:id:"))?.slice(8) ?? null;
 
 export const AttackLedger = {
+    /** How many attacks the actor made this turn, with anything (1.8.0) — a Launch's multiple attack penalty. */
+    attacksThisTurn(actor) {
+        return attacksOf(actor).attacks.length;
+    },
+
+    /** Write down an attack that rolled no attack roll — a light mortar's Launch is "an attack for MAP". */
+    record(actor, { item = null, target = null, outcome = null } = {}) {
+        const turn = turnOf(actor);
+        if (!actor || !turn) return;
+        const entry = ledger.get(actor.uuid);
+        const attacks = entry?.turn === turn ? entry.attacks : [];
+        attacks.push({ item, target, outcome });
+        ledger.set(actor.uuid, { turn, attacks });
+    },
+
     /** How many attack rolls the actor made this turn with the item. */
     attacksWith(actor, itemId) {
         return attacksOf(actor).attacks.filter((attack) => attack.item === itemId).length;

@@ -39,9 +39,11 @@ export function mortarStatistics({ level, int = 0, classDC = 10 }) {
 }
 
 /** The Launch's DC: the class DC, 2 lower for each range increment past the first. Pure. */
-export function launchDC(classDC, distanceFeet, increment = 120) {
+export function launchDC(classDC, distanceFeet, increment = 120, attacksBefore = 0) {
     const increments = Math.max(0, Math.ceil((Number(distanceFeet) || 0) / increment) - 1);
-    return (Number(classDC) || 10) - 2 * increments;
+    // "and your multiple attack penalty" (1.8.0): this turn's earlier attacks, 5 for the second, 10 after.
+    const map = attacksBefore >= 2 ? 10 : attacksBefore === 1 ? 5 : 0;
+    return (Number(classDC) || 10) - 2 * increments - map;
 }
 
 /** The actions an owner is granted: kind → [actions, traits]. */
@@ -268,7 +270,8 @@ async function launch(item) {
     if (!mortar || !placed || !state.aim) return;
     const stats = mortarStatistics({ level: owner.level, int: owner.system.abilities?.int?.mod ?? 0, classDC: owner.classDCs?.inventor?.dc?.value ?? owner.classDC?.dc?.value });
     const distance = feetBetween(placed.center, state.aim);
-    const dc = launchDC(stats.ac, distance, stats.rangeIncrement);
+    const { AttackLedger } = await import("../economy/attack-ledger.mjs");
+    const dc = launchDC(stats.ac, distance, stats.rangeIncrement, AttackLedger.attacksThisTurn(owner));
     const { flat, boost } = launchExtras(owner);
     const DamageRoll = CONFIG.Dice.rolls.find((cls) => cls.name === "DamageRoll");
     const formula = `(${stats.dice}d6${flat.length ? ` + ${flat.join(" + ")}` : ""})[bludgeoning]${boost ? `, 1d6[${boost}]` : ""}`;
@@ -285,6 +288,8 @@ async function launch(item) {
         await token.actor.applyDamage({ damage, token: token.document, item, rollOptions: new Set(["item:trait:attack"]) });
     }
     await mortar.setFlag(LIB_ID, STATE, { ...stateOf(mortar), loaded: false, launched: roundKey() });
+    // A Launch is an attack for the multiple attack penalty: the next one this turn counts it.
+    AttackLedger.record(owner, { item: item.id });
 }
 
 export const Mortar = {

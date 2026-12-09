@@ -31,8 +31,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 45 |
-| ✅ | 53 |
+| ☐ | 41 |
+| ✅ | 57 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -251,16 +251,16 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 | INA-19f | "Each creature, unattended object, and structure the siege weapon is Aimed at or that is in the area takes the amount of damage listed in the Launch action" | effect:damage-rolled-once · reach:object | Every creature, unattended object and structure caught takes the one damage roll, allies included | nothing | Cloud, world pf: D2, D3, D4 and party fixtures in the burst all rolled — friend or foe. | ✅ |
 | INA-19g | "DC 15 basic Reflex" | check:basic-save | Each creature caught rolls a basic Reflex save from the card: half, full, double | nothing | Cloud, world pf: each rolled Reflex; the critical failures took double (12 of 6). | ✅ |
 | INA-19h | "When you Launch your light mortar, the Reflex save is equal to your class DC." | check:class-dc | The save's DC is the inventor's class DC, not 15 | nothing | Cloud, world pf: the saves were against DC 22, the inventor's class DC, not 15. | ✅ |
-| INA-19i | "range increment 120 feet" | effect:range | The Aim point's distance from the mortar sets the range increments | nothing | **Ruling:** an Aim point beyond six range increments (720 feet) is refused, as for any ranged attack | ☐ |
-| INA-19j | "The weapon's range increment penalty applies to the Launch DC, as does your multiple attack penalty." | economy:attack-penalty | The DC drops 2 per range increment past the first, and by the inventor's multiple attack penalty | nothing |  | ☐ |
+| INA-19i | "range increment 120 feet" | effect:range | The Aim point's distance from the mortar sets the range increments | nothing | Cloud, world pf, ZZ Inv — Mortar L7 (class DC 22), in an encounter: an Aim 28 feet from the mortar → "basic Reflex DC 22 (28 feet)"; an Aim 128 feet away → "DC 20 (128 feet)" — one increment of 120 past the first. | ✅ |
+| INA-19j | "The weapon's range increment penalty applies to the Launch DC, as does your multiple attack penalty." | economy:attack-penalty | The DC drops 2 per range increment past the first, and by the inventor's multiple attack penalty | nothing | Cloud, world pf: at the 128-foot Aim (DC 20), after one unarmed Strike this turn → DC 15; after two → DC 10 (`launchDC` reads the attack ledger). Control: a round with no Strike first, DC 20. Each Launch is written down as an attack in turn. | ✅ |
 | INA-19k | "Though a siege weapon doesn't require an attack roll, the Launch action still has the attack trait and therefore counts toward your multiple attack penalty." | economy:attack-penalty | After a Launch, the inventor's next Strike carries the multiple attack penalty | nothing |  | ☐ |
 
 ### INA-20 The light mortar: Overdrive, Offensive Boost and Explode
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-20a | "The additional damage you deal from Overdrive applies to Launches made with your light mortar, as if they were Strikes." | effect:strike-damage | In Overdrive, a Launch's damage adds Overdrive's extra damage (half Int, Int on a critical, by the inventor's degree) | nothing — pf2e's Overdrive is a modifier on Strike damage, and a Launch is no Strike | **Ruling:** added once to the area's damage roll, before each save | ☐ |
-| INA-20b | "The offensive boost you choose applies to Launches made with your light mortar, as if they were Strikes." | effect:strike-damage · scaling:from-level | From 9th level, a Launch's damage adds the boost's 1d6 of its type | nothing — pf2e's boost reaches Strikes only |  | ☐ |
+| INA-20a | "The additional damage you deal from Overdrive applies to Launches made with your light mortar, as if they were Strikes." | effect:strike-damage | In Overdrive, a Launch's damage adds Overdrive's extra damage (half Int, Int on a critical, by the inventor's degree) | nothing — pf2e's Overdrive is a modifier on Strike damage, and a Launch is no Strike | Cloud, world pf: Overdrive critically succeeded (Int +1, Expert and Master Overdrive) → the next Launch rolled `3d6 + 3 bludgeoning`. Control: the Launch before it, `3d6 bludgeoning`. | ✅ |
+| INA-20b | "The offensive boost you choose applies to Launches made with your light mortar, as if they were Strikes." | effect:strike-damage · scaling:from-level | From 9th level, a Launch's damage adds the boost's 1d6 of its type | nothing — pf2e's boost reaches Strikes only | Cloud, world pf: with Offensive Boost chosen as fire → the Launch rolled `3d6 bludgeoning + 1d6 fire`. Control: without it, no fire. | ✅ |
 | INA-20c | "When you use this ability, the emanation is centered on your innovation" | reach:area/emanation · area:from-target | A light-mortar inventor's Explode is measured from the mortar Dependent's token | module: Explode's origin resolver measures from the deployed mortar | Cloud, world pf: with the mortar deployed, Explode's review named the mortar as its origin ("you") and caught what stood beside it. Control: the class inventors' Explode centres on the inventor. | ✅ |
 | INA-20d | "you can choose to exclude the square you are in from the emanation" | area:excluded-squares | At the use, the inventor may leave its own square out of the emanation, and is not caught | nothing | Cloud, world pf: the emanation from the mortar caught the inventor too. **Gap:** nothing yet offers to leave the inventor's own square out. | ⚠️ |
 

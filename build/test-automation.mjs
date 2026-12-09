@@ -270,6 +270,7 @@ check("a slug another module counts itself is left alone", mayPost({ type: "feat
     check("the light mortar's statistics by level", [1, 5, 9, 10, 13, 15, 17].map((level) => [at(level).dice, at(level).hardness, at(level).save, at(level).hp, at(level).brokenThreshold]),
         [[2, 5, 7, 16, 8], [3, 10, 11, 40, 20], [4, 10, 15, 64, 32], [4, 15, 18, 70, 35], [5, 15, 21, 88, 44], [5, 20, 25, 100, 50], [6, 20, 27, 112, 56]]);
     check("a Launch's DC drops 2 per range increment past the first", [launchDC(25, 60), launchDC(25, 120), launchDC(25, 121), launchDC(25, 250)], [25, 25, 23, 21]);
+    check("…and by the multiple attack penalty of this turn's earlier attacks", [launchDC(25, 60, 120, 0), launchDC(25, 60, 120, 1), launchDC(25, 60, 120, 2), launchDC(25, 250, 120, 1)], [25, 20, 15, 16]);
 }
 
 {
