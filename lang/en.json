@@ -1475,6 +1475,12 @@
                 "CollapseText": "Interact: collapse your innovation to light Bulk, or return it to its normal form. Collapsed, it is concealable.",
                 "Collapsed": "Innovation collapsed",
                 "Patch1": "Collapsed is an Interact (the granted action's effect), not a free tick on the sheet."
+            },
+            "multisensory-mask": {
+                "Restore": "Restore the Mask (Multisensory Mask)",
+                "RestoreText": "Manipulate: restore your mask's concealment after a hostile action ended it (or lower it).",
+                "Down": "Mask down",
+                "Patch1": "The mask is up while the suit is worn, without a hand toggle; a hostile action lowers it until restored."
             }
         },
         "Conditions": {

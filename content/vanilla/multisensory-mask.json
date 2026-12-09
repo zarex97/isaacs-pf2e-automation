@@ -1,0 +1,43 @@
+{
+    "grantsAction": {
+        "name": "ISAACS_AUTOMATION.Vanilla.multisensory-mask.Restore",
+        "text": "ISAACS_AUTOMATION.Vanilla.multisensory-mask.RestoreText",
+        "actionType": "action",
+        "actions": 1,
+        "traits": [
+            "manipulate"
+        ],
+        "predicate": [
+            "feature:armor-innovation"
+        ],
+        "togglesEffect": {
+            "slug": "mask-down",
+            "name": "ISAACS_AUTOMATION.Vanilla.multisensory-mask.Down",
+            "onHostile": true
+        }
+    },
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "replace",
+                "note": "ISAACS_AUTOMATION.Vanilla.multisensory-mask.Patch1",
+                "match": {
+                    "key": "RollOption",
+                    "option": "multisensory-mask"
+                },
+                "rule": {
+                    "key": "RollOption",
+                    "domain": "all",
+                    "option": "multisensory-mask",
+                    "predicate": [
+                        "armor:id:{actor|flags.system.innovationId}",
+                        {
+                            "not": "self:effect:mask-down"
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}

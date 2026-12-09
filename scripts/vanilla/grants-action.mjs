@@ -13,6 +13,8 @@ import { CastPipeline } from "../cast-pipeline.mjs";
  *
  * `togglesEffect: { slug, name }`: using the action puts an effect of that slug on its holder, or takes it off — *Segmented
  * Frame*'s "You can Interact to collapse the item down to light Bulk or to return it to your normal form".
+ * `togglesEffect.onHostile: true` also puts the effect on when the holder takes a hostile action (an attack or a damage roll
+ * against a creature) — *Multisensory Mask*: "If you use a hostile action, the concealment ends until you restore the mask".
  */
 const FLAG = "grantedActionOf";
 const isActiveGM = () => game.user?.isGM && game.users.activeGM?.id === game.user.id;
@@ -80,6 +82,18 @@ export const GrantsAction = {
     },
 
     registerHooks() {
+        Hooks.on("createChatMessage", async (message) => {
+            if (!isActiveGM()) return;
+            const type = message.flags?.pf2e?.context?.type;
+            if (!["attack-roll", "damage-roll", "spell-attack-roll"].includes(type)) return;
+            const actor = message.actor;
+            for (const item of actor?.items ?? []) {
+                const effect = configOf(item, "grantsAction")?.togglesEffect;
+                if (!effect?.onHostile || actor.itemTypes.effect.some((e) => e.slug === effect.slug)) continue;
+                await actor.createEmbeddedDocuments("Item", [{ type: "effect", name: game.i18n.localize(effect.name ?? ""), img: item.img,
+                    system: { slug: effect.slug, rules: [], duration: { value: -1, unit: "unlimited", expiry: null, sustained: false } } }]);
+            }
+        });
         Hooks.on("createItem", (item) => {
             if (!item.getFlag?.(LIB_ID, FLAG)) sync(item.parent);
         });

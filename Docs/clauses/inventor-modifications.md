@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 22 |
-| ✅ | 146 |
+| ☐ | 19 |
+| ✅ | 149 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -473,10 +473,10 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-45a | "Subterfuge Suit only" | effect:feature-granted | Offered only with a subterfuge suit | pf2e: revolutionary predicate `armor-innovation:subterfuge-suit` | Cloud, world pf, fresh inventors given pf2e's class, then Breakthrough and Revolutionary Innovation, each prompt's list recorded (Longsword, Longbow, Javelin, Bastard Sword, Piercing Wind; Power Suit with Speed Boosters then Dense Plating; Subterfuge Suit with Harmonic Oscillator then Camouflage Pigmentation): Multisensory Mask offered at 15th to the Subterfuge Suit; not to the Power Suit | ✅ |
-| INM-45b | "While wearing the armor, you gain concealment against all creatures, even if they are using a nonvisual precise sense, such as a bat's echolocation." | effect:concealment | While worn and the mask is up, the inventor is concealed to every observer, echolocation included | partial: a hand toggle `multisensory-mask` grants Concealed — nothing raises it by itself |  | ☐ |
+| INM-45b | "While wearing the armor, you gain concealment against all creatures, even if they are using a nonvisual precise sense, such as a bat's echolocation." | effect:concealment | While worn and the mask is up, the inventor is concealed to every observer, echolocation included | partial: a hand toggle `multisensory-mask` grants Concealed — nothing raises it by itself | A rules patch makes pf2e's `multisensory-mask` option hold while the suit is worn and no Mask down effect is on, instead of a hand toggle; pf2e's own grant then gives Concealed. Cloud, world pf, a fresh Subterfuge Suit inventor with Multisensory Mask: worn — concealed, untouched. Control: unworn — not concealed. **Note:** pf2e's Concealed condition is the same against every observer, echolocation included | ✅ |
 | INM-45c | "you can't use this concealment to Hide or Sneak." | effect:concealment | This concealment never lets the inventor Hide or Sneak | nothing |  | ☐ |
-| INM-45d | "If you use a hostile action, the concealment ends" | ending:hostile-action | The first hostile action drops the mask's concealment | nothing — the toggle stays on | **Ruling:** a hostile action is read as invisibility reads it: an attack, a harmful area, or a use that targets an enemy | ☐ |
-| INM-45e | "until you restore the mask as a single action, which has the manipulate trait." | economy:granted-action | A granted 1-action manipulate restores it; until then it stays down | nothing |  | ☐ |
+| INM-45d | "If you use a hostile action, the concealment ends" | ending:hostile-action | The first hostile action drops the mask's concealment | nothing — the toggle stays on | A hostile action by the wearer (an attack or a damage roll) puts Mask down on (`grantsAction`'s `onHostile`). Cloud, world pf: the same inventor Struck — Mask down, Concealed gone. Control: before the Strike, concealed | ✅ |
+| INM-45e | "until you restore the mask as a single action, which has the manipulate trait." | economy:granted-action | A granted 1-action manipulate restores it; until then it stays down | nothing | A granted Restore the Mask (1 action, manipulate) takes Mask down off. Cloud, world pf: used after the Strike — concealed again. Control: until then it stayed down | ✅ |
 
 #### INM-46 Perfect Fortification
 
