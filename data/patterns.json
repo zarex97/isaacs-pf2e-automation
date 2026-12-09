@@ -377,7 +377,13 @@
                 "next-action": {
                     "meaning": "Depends on what the holder's next action is, or happens after it.",
                     "precedent": "INF-02c",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/riders/leap.mjs",
+                        "scripts/riders/sources.mjs"
+                    ],
+                    "authored": [
+                        "riders[].event: holder-acted, on an effect's `carries` (heard after the next use's own riders)"
+                    ],
                     "phrases": [
                         "your next action",
                         "after using your next action"

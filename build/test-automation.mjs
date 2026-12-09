@@ -1566,6 +1566,13 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     const { fallTo, elevationAfter } = await import("../scripts/riders/fall.mjs");
     check("Levitate: 5 feet up, then 10 up or down a Sustain, never below the ground", [elevationAfter(0, { set: 5 }), elevationAfter(5, { by: 10 }), elevationAfter(5, { by: -10 })], [5, 15, 0]);
     check("a safe fall of up to 120 feet stops at the ground", [fallTo(60, 120), fallTo(200, 120), fallTo(0, 120)], [0, 80, 0]);
+    // Explosive Leap: 30 feet in any direction, measured as pf2e measures a flight (every second diagonal 10 feet).
+    const { highestWithin } = await import("../scripts/riders/leap.mjs");
+    const flight = (a, b) => { const d = [Math.abs(b.x - a.x) / 20, Math.abs(b.y - a.y) / 20, Math.abs((b.elevation ?? 0) - (a.elevation ?? 0)) / 5].sort((p, q) => q - p);
+        return 5 * (d[0] + Math.floor(d[1] / 2) + Math.floor(d[2] / 2)); };
+    check("Explosive Leap: straight up 30, 15 up after 20 across, nothing 35 away",
+        [highestWithin(flight, { x: 0, y: 0 }, { x: 0, y: 0 }, 30), highestWithin(flight, { x: 0, y: 0 }, { x: 80, y: 0 }, 30), highestWithin(flight, { x: 0, y: 0 }, { x: 140, y: 0 }, 30)],
+        [30, 20, null]);
     check("Cleanse Affliction counteracts nothing at 2, a disease or poison at 3, a curse too at 4", [counteractKinds(2), counteractKinds(3), counteractKinds(4)], [[], ["disease", "poison"], ["disease", "poison", "curse"]]);
     check("an affliction is this module's, or an effect with the curse, disease or poison trait", [isAffliction({ type: "effect", flags: { [LIB_ID]: { affliction: {} } }, system: { traits: { value: [] } } }), isAffliction({ type: "effect", flags: {}, system: { traits: { value: ["curse"] } } }), isAffliction({ type: "effect", flags: {}, system: { traits: { value: ["fire"] } } })], [true, true, false]);
     const { resumedStart } = await import("../scripts/riders/set-aside.mjs");

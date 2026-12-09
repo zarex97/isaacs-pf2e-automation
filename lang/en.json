@@ -1801,6 +1801,16 @@
             "NotCommanded": "{construct} can use {name} only when Commanded this turn with {cost} action(s) left.",
             "LockedOut": "{construct} can't use {name}: the innovation is locked out.",
             "Strike": "a Strike"
+        },
+        "Leap": {
+            "Title": "Leap",
+            "Ask": "{name} lands up to {max} feet above the ground there.",
+            "Height": "Height above the ground (feet)",
+            "Surface": "There is solid ground to land on at that height",
+            "Land": "Land",
+            "TooFar": "{name} can leap {feet} feet; that square is {measured} feet away. Aim again.",
+            "Landed": "{name} leaps {feet} feet and lands {elevation} feet up.",
+            "Aloft": "Aloft (falls after the next action)"
         }
     }
 }

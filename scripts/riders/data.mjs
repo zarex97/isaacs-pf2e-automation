@@ -24,6 +24,7 @@ export const EVENTS = [
     "save-made", // this actor rolled a save against someone else's effect
     "creature-dying", // a creature within the rider's range would die
     "holder-acts", // this actor used an action or Cast a Spell, for what it carries (`rider:used:*`)
+    "holder-acted", // the same, heard after the use's own riders (1.8.0)
 ];
 
 export const DEFAULT_EVENT = "save-rolled";

@@ -1,6 +1,7 @@
 import { degreeOf } from "../lib/degree.mjs";
 import { ConditionGate, GATED } from "../lib/condition-gate.mjs";
 import { equippedTarget } from "./while-equipped.mjs";
+import { applyLeap } from "./leap.mjs";
 import { standardDC } from "../lib/level-dc.mjs";
 import { conditionsAutomated } from "../conditions/index.mjs";
 import { flagOf, mergedFlag } from "../lib/flags.mjs";
@@ -640,7 +641,9 @@ async function applyOne(rider, context) {
         case "unobserve":
             return Unobserved.apply(rider, context);
         case "fall":
-            return Fall.apply(rider, context);
+            return Fall.apply(rider, context, applyRiderList);
+        case "leap":
+            return applyLeap(rider, context, applyRiderList);
         case "elevation":
             return elevate(rider, context);
         case "cleanse":

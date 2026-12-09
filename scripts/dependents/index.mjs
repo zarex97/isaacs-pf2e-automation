@@ -288,7 +288,9 @@ export const Dependents = {
         });
         const onItem = (item) => {
             const slugs = ["construct-innovation", "prototype-companion", "light-mortar-innovation", "offensive-boost", "persistent-boost", ...Object.values(TIER_FEATS)];
-            if (item.parent?.isOfType?.("character") && slugs.includes(item.slug)) Dependents.schedule(item.parent);
+            // An action the construct may take instead, or a passive it carries, comes and goes with the owner's item.
+            const shared = configOf(item, "minionUse") === true || configOf(item, "minionCarries") === true;
+            if (item.parent?.isOfType?.("character") && (slugs.includes(item.slug) || shared)) Dependents.schedule(item.parent);
         };
         Hooks.on("createItem", onItem);
         Hooks.on("deleteItem", onItem);

@@ -7,7 +7,7 @@
     ],
     "riders": [
         {
-            "event": "holder-acts",
+            "event": "holder-acted",
             "self": true,
             "predicate": [
                 "rider:used:trait:unstable",
@@ -91,7 +91,7 @@
             }
         },
         {
-            "event": "holder-acts",
+            "event": "holder-acted",
             "self": true,
             "predicate": [
                 "rider:used:trait:unstable",
