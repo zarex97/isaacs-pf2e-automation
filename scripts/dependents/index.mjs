@@ -100,7 +100,9 @@ async function syncConstruct(owner, construct) {
     const size = choices.size === "lg" && tier === "prototype" ? "med" : (choices.size ?? "med");
     const modifications = await fillSlots(owner, construct);
     const stats = constructStatistics({ level: owner.level, tier, size, secondDamage: choices.secondDamage ?? "piercing", modifications,
-        launcherDamage: choices.launcherDamage ?? "bludgeoning", revolutionary: hasSlug(owner, "revolutionary-innovation") });
+        launcherDamage: choices.launcherDamage ?? "bludgeoning", revolutionary: hasSlug(owner, "revolutionary-innovation"),
+        // The type pf2e's Offensive Boost feature records on its owner (its ChoiceSet's answer).
+        offensiveBoost: hasSlug(owner, "offensive-boost") ? (owner.flags?.system?.inventor?.offensiveBoost ?? null) : null });
     const system = npcSystem(stats);
     const hp = construct.system.attributes.hp;
     // A skill it no longer has is taken away: an update merges, and a Wonder Gears swapped out left its skills behind.
@@ -118,7 +120,9 @@ async function syncConstruct(owner, construct) {
     const creates = [];
     for (const source of wanted) {
         const current = owned.find((item) => item.getFlag(LIB_ID, "dependentStrike") === source.system.slug);
-        if (current) updates.push({ _id: current.id, system: source.system });
+        // A damage roll it no longer has goes, as a skill does: an update merges.
+        const stale = Object.keys(current?._source.system?.damageRolls ?? {}).filter((key) => !(key in source.system.damageRolls));
+        if (current) updates.push({ _id: current.id, system: source.system, ...Object.fromEntries(stale.map((key) => [`system.damageRolls.-=${key}`, null])) });
         else creates.push({ ...source, flags: { [LIB_ID]: { dependentStrike: source.system.slug } } });
     }
     if (updates.length) await construct.updateEmbeddedDocuments("Item", updates);

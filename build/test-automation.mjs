@@ -878,6 +878,9 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
         [18, 16, 6, "1d8", 3, 5, 4]);
     check("…its agile attack is finesse, of the chosen type, and its senses and Speed are the rules'",
         [constructStatistics({ level: 1, secondDamage: "slashing" }).strikes[1].type, proto.strikes[1].traits, proto.speed.land, proto.senses.hearing], ["slashing", ["agile", "finesse"], 25, "imprecise"]);
+    const boosted = constructStatistics({ level: 9, offensiveBoost: "cold" });
+    check("a construct's Strikes carry the offensive boost, a second damage roll", [boosted.strikes.map((st) => st.extra?.[0]), proto.strikes[0].extra ?? null, Object.values((await import("../scripts/dependents/npc-data.mjs")).meleeItem(boosted.strikes[0], "Fist").system.damageRolls)],
+        [[{ damage: "1d6", type: "cold" }, { damage: "1d6", type: "cold" }], null, [{ damage: "1d8+3", damageType: "bludgeoning" }, { damage: "1d6", damageType: "cold" }]]);
     const advanced = constructStatistics({ level: 4, tier: "advanced" });
     check("advanced at 4th: +1 to Str, Dex, Con, Wis, two dice, expert saves, trained Stealth",
         [advanced.abilities.str, advanced.strikes[0].damage, advanced.saves.reflex, advanced.skills.stealth], [4, "2d8", 4 + proficiency(2, 4), 4 + proficiency(1, 4)]);

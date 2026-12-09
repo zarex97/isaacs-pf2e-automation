@@ -43,7 +43,7 @@ export function meleeItem(strike, name) {
         system: {
             slug: strike.slug,
             bonus: { value: strike.bonus },
-            damageRolls: { 0: { damage, damageType: strike.type } },
+            damageRolls: Object.fromEntries([{ damage, damageType: strike.type }, ...(strike.extra ?? []).map((part) => ({ damage: part.damage, damageType: part.type }))].map((roll, i) => [i, roll])),
             traits: { value: ["unarmed", ...strike.traits], rarity: "common" },
             range: strike.range ?? null,
             ...(strike.range ? { attack: { value: "" } } : {}),
