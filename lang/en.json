@@ -2041,6 +2041,9 @@
             "Failed": "{name} is not rebuilt yet.",
             "Rebuilt": "{name} is rebuilt.",
             "Fixed": "Daily preparations: fixed {names}."
+        },
+        "ConstructLimits": {
+            "Intelligence": "{name} cannot use an ability that needs greater Intelligence."
         }
     }
 }
