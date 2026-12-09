@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 164 |
-| ✅ | 60 |
+| ☐ | 159 |
+| ✅ | 65 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -148,7 +148,7 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-05a | "You gain a prototype construct companion." | effect:companion · effect:summon | Taking the feat creates the construct Dependent (an NPC actor the module keeps in step with the inventor) at prototype tier, with the base statistics of INV-26, and grants Command a Construct (INV-25) | nothing — pf2e has no construct companion | **Ruling:** a companion that is not the innovation is the same Dependent as the construct innovation's, minus the modifications | ☐ |
+| INF-05a | "You gain a prototype construct companion." | effect:companion · effect:summon | Taking the feat creates the construct Dependent (an NPC actor the module keeps in step with the inventor) at prototype tier, with the base statistics of INV-26, and grants Command a Construct (INV-25) | module: an owner with Prototype Companion gets a construct Dependent as a construct inventor does — prototype tier, Command — but not the innovation's modifications, boosts or actions | **Ruling:** a companion that is not the innovation is the same Dependent as the construct innovation's, minus the modifications Cloud, world pf: the 7th-level weapon inventor took Prototype Companion and got "ZZ Inv — Weapon L7's Construct" (prototype) and the two Command a Construct actions; it was asked for no modification and given none of its owner's actions. Control: without the feat, no construct. | ✅ |
 
 ### INF-06 Tamper
 
@@ -230,8 +230,8 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-14a | "It becomes an advanced construct companion." | effect:companion | Taking the feat moves the construct Dependent to advanced tier, with INV-27's adjustments | nothing — pf2e has no construct companion |  | ☐ |
-| INF-14b | "During an encounter, even if you don't use the Command a Construct action, your construct companion can still use 1 action on your turn that round to Stride or Strike." | economy:minion-actions · economy:granted-action | Uncommanded in an encounter, the Dependent has 1 action on the inventor's turn, for Stride or Strike only | nothing |  | ☐ |
+| INF-14a | "It becomes an advanced construct companion." | effect:companion | Taking the feat moves the construct Dependent to advanced tier, with INV-27's adjustments | nothing — pf2e has no construct companion | Cloud, world pf, 15th-level construct inventor: taking Advanced Construct Companion moved the Dependent prototype → advanced with INV-27's adjustments (Str/Dex/Con/Wis +1, two dice, expert Perception and saves). | ✅ |
+| INF-14b | "During an encounter, even if you don't use the Command a Construct action, your construct companion can still use 1 action on your turn that round to Stride or Strike." | economy:minion-actions · economy:granted-action | Uncommanded in an encounter, the Dependent has 1 action on the inventor's turn, for Stride or Strike only | module: the construct's Strike gate lets an advanced-or-better construct make one un-Commanded Strike a turn | Cloud, world pf: the incredible construct, never Commanded this turn, made one Strike; a second was refused. Control: a prototype construct's un-Commanded Strike was refused (INV-25c). | ✅ |
 
 ### INF-15 Diving Armor
 
@@ -389,7 +389,7 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-28a | "Your construct companion becomes an incredible construct companion." | effect:companion | Taking the feat moves the construct Dependent to incredible tier, with INV-28's adjustments | nothing — pf2e has no construct companion |  | ☐ |
+| INF-28a | "Your construct companion becomes an incredible construct companion." | effect:companion | Taking the feat moves the construct Dependent to incredible tier, with INV-28's adjustments | nothing — pf2e has no construct companion | Cloud, world pf: taking Incredible Construct Companion moved the Dependent advanced → incredible with INV-28's adjustments (+2 abilities, +2 damage, magical, expert Athletics and Acrobatics). | ✅ |
 
 ### INF-29 Manifold Modifications
 
@@ -536,7 +536,7 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-44a | "Your construct companion becomes a paragon construct companion." | effect:companion | Taking the feat moves the construct Dependent to paragon tier, with INV-29's adjustments | nothing — pf2e has no construct companion |  | ☐ |
+| INF-44a | "Your construct companion becomes a paragon construct companion." | effect:companion | Taking the feat moves the construct Dependent to paragon tier, with INV-29's adjustments | nothing — pf2e has no construct companion | Cloud, world pf: taking Paragon Companion moved the Dependent incredible → paragon with INV-29's adjustments (three dice, +4 damage, expert attacks and defense, master saves). | ✅ |
 
 ### INF-45 Soaring Armor
 

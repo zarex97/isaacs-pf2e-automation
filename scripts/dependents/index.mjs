@@ -100,12 +100,14 @@ async function syncConstruct(owner, construct) {
     const tier = tierOf(owner);
     // A Large size chosen at advanced falls back to Medium if the tier is lost.
     const size = choices.size === "lg" && tier === "prototype" ? "med" : (choices.size ?? "med");
-    const modifications = await fillSlots(owner, construct);
+    // Modifications are the innovation's: a Prototype Companion's construct has none and is asked for none.
+    const modifications = hasSlug(owner, "construct-innovation") ? await fillSlots(owner, construct) : [];
     const stats = constructStatistics({ level: owner.level, tier, size, secondDamage: choices.secondDamage ?? "piercing", modifications,
         launcherDamage: choices.launcherDamage ?? "bludgeoning", revolutionary: hasSlug(owner, "revolutionary-innovation"),
         // The type pf2e's Offensive Boost feature records on its owner (its ChoiceSet's answer).
-        offensiveBoost: hasSlug(owner, "offensive-boost") ? (owner.flags?.system?.inventor?.offensiveBoost ?? null) : null,
-        persistentBoost: hasSlug(owner, "persistent-boost") });
+        // The boosts are the innovation's: a Prototype Companion's construct is a companion, not the innovation.
+        offensiveBoost: hasSlug(owner, "construct-innovation") && hasSlug(owner, "offensive-boost") ? (owner.flags?.system?.inventor?.offensiveBoost ?? null) : null,
+        persistentBoost: hasSlug(owner, "construct-innovation") && hasSlug(owner, "persistent-boost") });
     const system = npcSystem(stats);
     const hp = construct.system.attributes.hp;
     // A skill it no longer has is taken away: an update merges, and a Wonder Gears swapped out left its skills behind.
@@ -131,7 +133,7 @@ async function syncConstruct(owner, construct) {
     if (updates.length) await construct.updateEmbeddedDocuments("Item", updates);
     if (creates.length) await construct.createEmbeddedDocuments("Item", creates);
     // The owner's actions it may take instead (`minion-use.mjs`).
-    await syncMinionUses(owner, construct);
+    await syncMinionUses(owner, construct, hasSlug(owner, "construct-innovation"));
 }
 
 /** Create an owner's construct the first time the owner has the Construct Innovation. */
@@ -212,7 +214,8 @@ export const Dependents = {
         if (hasSlug(owner, "light-mortar-innovation")) {
             try { await Mortar.sync(owner); } catch (error) { console.error(`${LOG} could not bring ${owner.name}'s light mortar in step`, error); }
         }
-        if (!hasSlug(owner, "construct-innovation")) return;
+        // *Prototype Companion*: "You gain a prototype construct companion" — a weapon or armor inventor's own construct.
+        if (!hasSlug(owner, "construct-innovation") && !hasSlug(owner, "prototype-companion")) return;
         const before = running.get(owner.id);
         if (before) {
             if (before.again) return before.promise;
@@ -284,13 +287,13 @@ export const Dependents = {
             if (foundry.utils.hasProperty(changes, "system.details.level") || foundry.utils.hasProperty(changes, "name")) Dependents.schedule(actor);
         });
         const onItem = (item) => {
-            const slugs = ["construct-innovation", "light-mortar-innovation", "offensive-boost", "persistent-boost", ...Object.values(TIER_FEATS)];
+            const slugs = ["construct-innovation", "prototype-companion", "light-mortar-innovation", "offensive-boost", "persistent-boost", ...Object.values(TIER_FEATS)];
             if (item.parent?.isOfType?.("character") && slugs.includes(item.slug)) Dependents.schedule(item.parent);
         };
         Hooks.on("createItem", onItem);
         Hooks.on("deleteItem", onItem);
         Hooks.once("ready", () => {
-            for (const actor of game.actors.filter((a) => a.isOfType("character") && (hasSlug(a, "construct-innovation") || hasSlug(a, "light-mortar-innovation")))) Dependents.schedule(actor);
+            for (const actor of game.actors.filter((a) => a.isOfType("character") && (hasSlug(a, "construct-innovation") || hasSlug(a, "prototype-companion") || hasSlug(a, "light-mortar-innovation")))) Dependents.schedule(actor);
         });
     },
 };

@@ -15,15 +15,16 @@ import { CheckPipeline } from "../lib/check-pipeline.mjs";
 export const FROM_OWNER = "fromOwner";
 
 /** The construct's copies kept in step with the owner's items that allow it. */
-export async function syncMinionUses(owner, construct) {
+export async function syncMinionUses(owner, construct, isInnovation = true) {
     // The action itself, not a class feature that only grants it (pf2e's *Explode* is both a passive feature and an action).
-    const allowed = owner.items.filter((item) => configOf(item, "minionUse") === true && item.isOfType?.("action", "feat") && item.system.actionType?.value !== "passive");
+    // Only the innovation takes its owner's actions; a Prototype Companion's construct does not.
+    const allowed = isInnovation ? owner.items.filter((item) => configOf(item, "minionUse") === true && item.isOfType?.("action", "feat") && item.system.actionType?.value !== "passive") : [];
     const copies = construct.items.filter((item) => item.getFlag(LIB_ID, FROM_OWNER));
     const stale = copies.filter((copy) => !allowed.some((item) => item.id === copy.getFlag(LIB_ID, FROM_OWNER)));
     if (stale.length) await construct.deleteEmbeddedDocuments("Item", stale.map((copy) => copy.id));
     // `minionCarries`: a passive ability that "applies on its" uses too — *Gigaton Strike* — rides on the construct as an
     // effect carrying the owner's riders, so its own Strikes hear them.
-    const carried = owner.items.filter((item) => configOf(item, "minionCarries") === true);
+    const carried = isInnovation ? owner.items.filter((item) => configOf(item, "minionCarries") === true) : [];
     const carriers = construct.itemTypes.effect.filter((effect) => effect.getFlag(LIB_ID, "carriesFor"));
     const gone = carriers.filter((effect) => !carried.some((item) => item.id === effect.getFlag(LIB_ID, "carriesFor")));
     if (gone.length) await construct.deleteEmbeddedDocuments("Item", gone.map((effect) => effect.id));
@@ -97,6 +98,14 @@ export const MinionUse = {
             if (construct?.getFlag?.(LIB_ID, "dependent")?.kind !== "construct") return true;
             const commanded = construct.getFlag(LIB_ID, "commanded");
             if (!commanded || commanded.turn !== turnKey() || (Number(commanded.actions) || 0) < 1) {
+                // *Advanced Construct Companion*: "even if you don't use the Command a Construct action, your construct
+                // companion can still use 1 action on your turn that round to Stride or Strike" — once, from the advanced tier.
+                const tier = construct.getFlag(LIB_ID, "dependent")?.tier;
+                const own = construct.getFlag(LIB_ID, "unCommanded");
+                if (tier && tier !== "prototype" && (!commanded || commanded.turn !== turnKey()) && own?.turn !== turnKey()) {
+                    await construct.setFlag(LIB_ID, "unCommanded", { turn: turnKey() });
+                    return true;
+                }
                 ui.notifications?.warn(t("MinionUse.NotCommanded", { construct: construct.name, name: t("MinionUse.Strike"), cost: 1 }));
                 return false;
             }
