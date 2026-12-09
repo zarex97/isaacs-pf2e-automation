@@ -621,7 +621,8 @@
                 "mortarEfficiency": "Aim, then Load or Launch",
                 "offeredAt": "Offered as its trigger comes",
                 "mortarRecoil": "Moves with the light mortar",
-                "fillsSlot": "Fills its own feat slot"
+                "fillsSlot": "Fills its own feat slot",
+                "invents": "Invents formulas"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -652,7 +653,8 @@
             "MortarEfficiency": "Aims the light mortar, then Loads or Launches it, in one action, once per turn",
             "OfferedAt": "Offered at the start of the holder's turn",
             "MortarRecoil": "Moves the inventor and the light mortar together, up to its Speed",
-            "FillsSlot": "Fills the {slot} feat slot, and no other feat can take it"
+            "FillsSlot": "Fills the {slot} feat slot, and no other feat can take it",
+            "Invents": "Gives the Invent downtime activity: half the Price, a Crafting check, then pay the rest or keep working"
         },
         "Vanilla": {
             "command": {
@@ -1977,6 +1979,32 @@
         },
         "FillsSlot": {
             "Refused": "{name} must fill its own feat slot, and no other feat can take that slot."
+        },
+        "Invent": {
+            "Title": "Invent",
+            "Text": "Downtime. Invent a common formula you don't know: pay half its Price, attempt a Crafting check against its DC, and on a success pay the rest or keep working to lower it. Alchemical formulas need Alchemical Crafting; magical ones, Magical Crafting.",
+            "Ask": "Which formula? Its name as in pf2e's equipment, or a UUID.",
+            "Start": "Start inventing",
+            "NotFound": "No item named \"{name}\" to invent.",
+            "NotCommon": "{name} is not common: only a common formula can be invented (the GM may allow otherwise).",
+            "Known": "You already know the formula for {name}.",
+            "NeedsAlchemical": "Inventing {name}, an alchemical formula, needs the Alchemical Crafting feat.",
+            "NeedsMagical": "Inventing {name}, a magical formula, needs the Magical Crafting feat.",
+            "CannotPay": "You cannot pay {price}.",
+            "Started": "Inventing {name}: {half} paid up front; Crafting against DC {dc}.",
+            "Roll": "Invent: {name}",
+            "SuccessAsk": "The formula for {name} works. Pay the remaining {rest} now, or keep working: each further day lowers it by {perDay}.",
+            "PayRest": "Pay {rest}",
+            "KeepWorking": "Keep working",
+            "Working": "Still inventing {name}: {rest} left, {perDay} less for each further day.",
+            "ContinueAsk": "Inventing {name}: {rest} left, {perDay} less for each further day of work.",
+            "WorkDays": "Work these days",
+            "Abandon": "Abandon it",
+            "Abandoned": "Stopped inventing {name}.",
+            "Worked": "Inventing {name}: {days} more days, {rest} left.",
+            "Failure": "The formula for {name} does not work yet. The materials are kept for another attempt.",
+            "CriticalFailure": "The formula for {name} fails badly: {lost} of the materials are lost.",
+            "Finished": "Invented {name}: the formula is in the formula book."
         }
     }
 }

@@ -1608,6 +1608,12 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("a packed light mortar: worn, held in one hand, or dropped",
         [{ carryType: "worn" }, { carryType: "worn", containerId: "bag" }, { carryType: "held", handsHeld: 1 }, { carryType: "held", handsHeld: 2 }, { carryType: "stowed" }, { carryType: "dropped" }].map(mortarCarryAllowed),
         [true, false, true, false, false, true]);
+    const { inventDC, incomePerDay, inventRefusal, afterDays } = await import("../scripts/economy/invent.mjs");
+    check("Invent: the DC by level and rarity, a day's income, the refusals, the days worked",
+        [inventDC(3), inventDC(3, "uncommon"), incomePerDay(7, 1), incomePerDay(7, 3), incomePerDay(16, 4),
+            inventRefusal({ rarity: "uncommon" }), inventRefusal({ known: true }), inventRefusal({ alchemical: true }), inventRefusal({ alchemical: true, feats: ["alchemical-crafting"] }), inventRefusal({ magical: true }),
+            afterDays(500, 2, 200), afterDays(500, 3, 200)],
+        [18, 20, 200, 250, 4000, "Invent.NotCommon", "Invent.Known", "Invent.NeedsAlchemical", null, "Invent.NeedsMagical", 100, 0]);
     const { mayOccupy } = await import("../scripts/vanilla/fills-slot.mjs");
     const fillers = [{ id: "mmd", slot: "class-2" }];
     check("a slot filler stays, and its slot is refused to any other feat",

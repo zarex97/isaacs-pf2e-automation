@@ -67,6 +67,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "mortarRecoil",
     // A feat that must fill one feat slot, and no other feat that slot (`vanilla/fills-slot.mjs`). Since 1.8.0.
     "fillsSlot",
+    // Its holder may invent formulas: the Invent downtime action (`economy/invent.mjs`). Since 1.8.0.
+    "invents",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

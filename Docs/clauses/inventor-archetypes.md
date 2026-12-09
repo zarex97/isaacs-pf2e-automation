@@ -31,8 +31,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 6 |
-| ✅ | 92 |
+| ☐ | 0 |
+| ✅ | 98 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -78,13 +78,13 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-02a | "You can spend downtime to invent a common formula that you don't know." | economy:granted-action | An Invent downtime activity is offered on the sheet for a common formula the character lacks | nothing — the feat has no rules |  | ☐ |
-| INA-02b | "you spend half the Price of the formula up front, attempt a Crafting check" | check:skill | Starting Invent takes half the formula's Price from the coins and rolls Crafting against the formula's DC | nothing |  | ☐ |
-| INA-02c | "on a success either finish the formula by paying the difference or work for longer to decrease the Price" | check:skill · check:caster-choice | On a success the inventor chooses: pay the rest now, or keep working to lower it — as Craft does | nothing |  | ☐ |
-| INA-02d | "Once it's complete, you add the new formula you invented to your formula book." | effect:feature-granted | The formula is added to the actor's known formulas when Invent finishes | nothing |  | ☐ |
+| INA-02a | "You can spend downtime to invent a common formula that you don't know." | economy:granted-action | An Invent downtime activity is offered on the sheet for a common formula the character lacks | nothing — the feat has no rules | Table key `invents` on the `inventor` feat (an entry `type: feat`, since the class shares the slug). After a reload, all 8 characters holding the feat had an Invent downtime action and none of the 85 others did. On a clone of ZZ Inv — Weapon L7: an uncommon formula (Day Goggles) refused "not common"; an already-known common one (Artisan's Toolkit (Sterling), after inventing it) refused "You already know". Control: Artisan's Toolkit, common and unknown, was accepted | ✅ |
+| INA-02b | "you spend half the Price of the formula up front, attempt a Crafting check" | check:skill | Starting Invent takes half the formula's Price from the coins and rolls Crafting against the formula's DC | nothing | Artisan's Toolkit (Sterling), 50 gp, level 3: 25 gp left the coins (100 → 75) and Crafting was rolled against DC 18 (pf2e's level-3 DC), die 5, total 19, success. Control: each refusal took no coins (100 gp throughout) | ✅ |
+| INA-02c | "on a success either finish the formula by paying the difference or work for longer to decrease the Price" | check:skill · check:caster-choice | On a success the inventor chooses: pay the rest now, or keep working to lower it — as Craft does | nothing | On the success the inventor was asked: pay the remaining 25 gp, or keep working at 2 gp 5 sp a day (Income Earned at 7th level, master). Kept working; a later use worked 2 days (25 → 20 gp left), and the next paid the rest (75 → 55 gp). **Ruling:** a failure keeps the materials and a critical failure loses a tenth, as Craft: on a 1st-level clone, Puzzle Box (Challenging) (Hollow), die 1, total 5 — 1 gp of the 10 gp lost, and the retry paid only that 1 gp (20 → 19), then failed and kept the materials | ✅ |
+| INA-02d | "Once it's complete, you add the new formula you invented to your formula book." | effect:feature-granted | The formula is added to the actor's known formulas when Invent finishes | nothing | Paying the rest added Artisan's Toolkit (Sterling) to `system.crafting.formulas` (9 → 10) and cleared the work in progress. Control: while still working, the formula count was unchanged | ✅ |
 | INA-02e | "The GM might allow you to invent uncommon or rare formulas, typically with an increased DC." | effect:gm-note | — (the GM's call) | nothing |  | — |
-| INA-02f | "You need the Alchemical Crafting feat to invent alchemical formulas" | economy:requires | Invent refuses an alchemical formula without Alchemical Crafting | nothing |  | ☐ |
-| INA-02g | "the Magical Crafting feat to invent magical formulas" | economy:requires | Invent refuses a magical formula without Magical Crafting | nothing |  | ☐ |
+| INA-02f | "You need the Alchemical Crafting feat to invent alchemical formulas" | economy:requires | Invent refuses an alchemical formula without Alchemical Crafting | nothing | Skunk Bomb (Lesser), alchemical, refused "needs the Alchemical Crafting feat" with no coins taken. Control: the same clone with Alchemical Crafting added started it (2 gp paid, rolled, succeeded) | ✅ |
+| INA-02g | "the Magical Crafting feat to invent magical formulas" | economy:requires | Invent refuses a magical formula without Magical Crafting | nothing | Feather Step Stone, magical, refused "needs the Magical Crafting feat" with no coins taken. Control: Artisan's Toolkit, with no magical trait, went through | ✅ |
 
 ### INA-03 Basic Breakthrough
 

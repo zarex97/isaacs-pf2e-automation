@@ -145,6 +145,10 @@ export function problemsWith(slug, entry, ctx) {
     const keysOf = (where, object) => {
         for (const key of Object.keys(object)) {
             if (key === "variants" && where === "") continue;
+            if (key === "type" && where === "") {
+                if (!["feat", "action", "spell", "equipment", "weapon", "armor", "consumable", "shield", "effect", "class"].includes(object.type)) at(where, `"type" ${object.type} is not an item type`);
+                continue;
+            }
             if (!ctx.authoredKeys.includes(key)) at(where, `"${key}" is not an authored key`);
         }
     };

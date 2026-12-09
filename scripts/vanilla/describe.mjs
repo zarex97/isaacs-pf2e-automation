@@ -74,6 +74,7 @@ const SUMMARIES = {
     grantsFormulas: (spec) => [t("Indicator.GrantsFormulas", { count: spec?.count ?? 0, traits: (spec?.traits ?? []).join(", ") })],
     mortarRecoil: () => [t("Indicator.MortarRecoil")],
     fillsSlot: (slot) => [t("Indicator.FillsSlot", { slot })],
+    invents: () => [t("Indicator.Invents")],
     offeredAt: () => [t("Indicator.OfferedAt")],
     mortarEfficiency: () => [t("Indicator.MortarEfficiency")],
     launchesMortar: () => [t("Indicator.LaunchesMortar")],

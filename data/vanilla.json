@@ -7342,6 +7342,10 @@
                 }
             ]
         },
+        "inventor": {
+            "type": "feat",
+            "invents": true
+        },
         "invisibility": {
             "riders": [
                 {

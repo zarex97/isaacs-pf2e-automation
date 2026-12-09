@@ -88,6 +88,8 @@ export const Vanilla = {
      * `{ entry, source: "registered" | "table", module, slug }`. Asked per key: a registered entry that says
      * nothing about `lingering` leaves the table's `lingering` standing.
      *
+     * An entry with a `type` matches items of that type only (1.8.0).
+     *
      * An item from another module's compendium never matches: a homebrew spell that happens to share a
      * vanilla slug is that module's content, authored (or not) on purpose. A registering module's own pack
      * items may match its own entries.
@@ -105,6 +107,7 @@ export const Vanilla = {
 
         const canonical = table.entries[slug] ? slug : table.aliases[slug];
         if (canonical) found.push({ entry: table.entries[canonical], source: "table", module: LIB_ID, slug: canonical });
-        return found;
+        // An entry may name the item type it is for (1.8.0): `inventor` is a class and a skill feat.
+        return found.filter(({ entry }) => !entry?.type || !item?.type || entry.type === item.type);
     },
 };
