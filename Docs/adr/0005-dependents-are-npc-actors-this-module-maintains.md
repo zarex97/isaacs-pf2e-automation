@@ -28,3 +28,10 @@ and the module owns the numbers on it.
 - Range, line of effect and an area "from your innovation" are measured from the Dependent through an
   origin resolver.
 - Command is a granted action that spends the owner's actions and gives the Dependent its own.
+
+## Amendment (built, 1.8.0)
+
+The light mortar is a pf2e **hazard** actor, not an NPC. Driven, an NPC would have needed Hardness, a Broken Threshold and
+object immunities written in by hand; a hazard is pf2e's object and has the first two as fields and takes
+`object-immunities`, while it shares the NPC's AC, Hit Points and Fortitude and Reflex. It still has no crew and no
+piloting, which is what ruled the vehicle out. The construct stays an NPC: it is a creature with Strikes and skills.
