@@ -126,7 +126,10 @@ export function coverage(listed, texts) {
     const counted = new Map();
     for (const slug of listed) counted.set(slug, (counted.get(slug) ?? 0) + 1);
     for (const [slug, n] of counted) if (n > 1) problems.push(`${slug} is listed ${n} times`);
-    for (const slug of Object.keys(texts.items)) if (!counted.has(slug)) problems.push(`${slug} (${texts.items[slug].name}) is in no Inventor tracker`);
+    const missing = Object.keys(texts.items).filter((slug) => !counted.has(slug));
+    // A long list is one line: a tracker still being written leaves out hundreds.
+    if (missing.length > 10) problems.push(`${missing.length} Inventor items are in no tracker, among them ${missing.slice(0, 5).join(", ")}`);
+    else for (const slug of missing) problems.push(`${slug} (${texts.items[slug].name}) is in no Inventor tracker`);
     return problems;
 }
 

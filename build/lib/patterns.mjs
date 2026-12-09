@@ -55,7 +55,8 @@ export function trackerRows(markdown, source = "") {
             header = null;
             continue;
         }
-        const cells = line.split("|").slice(1, -1).map((c) => c.trim());
+        // A `|` inside a cell is written `\|` (a clause quoting pf2e's `@Damage[2d6[fire]|…]`); only a bare one divides.
+        const cells = line.split(/(?<!\\)\|/).slice(1, -1).map((c) => c.trim());
         if (cells[0] === "ID") {
             header = cells;
             continue;

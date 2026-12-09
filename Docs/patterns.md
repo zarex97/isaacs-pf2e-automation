@@ -36,6 +36,12 @@ A clause that states a fact and makes no move — traits on an item, "nothing ha
 | `when:spell-received` | When a named spell targets the holder or catches it in its area, before the spell's card is posted. | VS-159c | `scripts/riders/spell-immunity.mjs` | `riders[].apply.immuneTo` | “is the target of the named spell”, “in that spell's area” |
 | `when:holder-acts` | Each time the holder uses an action or Casts a Spell, read by the action's traits. | VS-206d | `scripts/riders/sources.mjs` | `riders[].event: holder-acts`, `rider:used:spell`, `rider:used:trait:<trait>` | “whenever it performs an auditory action”, “or Casts a Spell”, “if you speak” |
 | `when:at-time` | At a moment of the world clock chosen at the cast, not on a turn or an event. | VS-203b | `scripts/riders/reminder.mjs` | `riders[].apply.reminder`, `castChoice.fields` | “At the chosen moment”, “a date and time”, “delivered at a delayed time” |
+| `when:condition-received` | Before a condition lands on the holder, while it can still be prevented. | TBD *(proposed)* |  |  | “would become”, “If an effect would give you the” |
+| `when:attack-declared` | When a creature targets the holder with an attack, before the attack is rolled. | TBD *(proposed)* |  |  | “targets you with an attack” |
+| `when:next-action` | Depends on what the holder's next action is, or happens after it. | TBD *(proposed)* |  |  | “your next action”, “after using your next action” |
+| `when:earlier-attack` | Depends on attacks the holder already made this turn with the weapon: a miss, a second attack, another target. | TBD *(proposed)* |  |  | “already attempted an attack”, “After missing”, “attack with it more than once” |
+| `when:mounted` | While the holder rides its mount or its construct. | TBD *(proposed)* |  |  | “when mounted on”, “riding” |
+| `when:falls` | When the holder falls a distance. | TBD *(proposed)* |  |  | “whenever you fall”, “fall at least” |
 
 ## `reach` — Who or what does it touch?
 
@@ -49,6 +55,7 @@ A clause that states a fact and makes no move — traits on an item, "nothing ha
 | `reach:area/line` | Everyone a placed area catches. The variant is its shape, because each shape aims differently. A line from the caster, aimed in two clicks. | VS-01 | `scripts/targeting/place.mjs` | `system.area.type: line`, `areaTargeting.anchor: caster` | “-foot line”, “strikes outward”, “vertical line” |
 | `reach:area/ring` | Everyone a placed area catches. The variant is its shape, because each shape aims differently. A ring whose band is the area and whose middle is not. | VS-06 | `scripts/targeting/barrier.mjs`, `scripts/targeting/cast-shape.mjs` | `areaTargetingShapes[].area.type: ring` | “-foot-radius ring”, “ring” |
 | `reach:area/square` | Everyone a placed area catches. The variant is its shape, because each shape aims differently. One or more 5-foot squares. | VS-41a | `scripts/targeting/place.mjs` | `system.area.type: square` | “square”, “contiguous squares” |
+| `reach:area/cylinder` | Everyone a placed area catches. The variant is its shape, because each shape aims differently. A cylinder, placed at a point in range: a burst with a height. | TBD *(proposed)* |  |  | “-foot cylinder”, “cylinder” |
 | `reach:chain` | A first target, then each next one within a distance of the last. | VS-04 | `scripts/targeting/chain.mjs` | `areaTargeting.chain` | “arcs to another creature”, “within 30 feet of the first target”, “jumps” |
 | `reach:self` | The caster. | VS-29 | `scripts/riders/sources.mjs` | `riders[].self: true` | “you gain”, “yourself”, “grants you” |
 | `reach:allies` | The area or effect counts only the caster's allies. | VS-13 | `scripts/targeting/catch.mjs` | `areaTargeting.affects: allies` | “you and your allies”, “allies in the area”, “your allies” |
@@ -82,6 +89,8 @@ A clause that states a fact and makes no move — traits on an item, "nothing ha
 | `area:swept` | A moving area reaches everyone whose space it passed over, not only where it stops. | VS-41c | `scripts/targeting/lingering.mjs` | `lingering.sustain.move` | “whose space it shared”, “during its flight” |
 | `area:strikes-from` | A lingering area the caster aims a further, smaller strike from — a bolt, a vine. | VS-43a | `scripts/targeting/lingering.mjs` | `lingering.sustain.bolt`, `lingering.sustain.vine` | “call down”, “lash out from any square”, “within the spell's area” |
 | `area:trail` | An area laid along the path its holder moves, each stretch fading on its own clock. | VS-189a | `scripts/riders/trail.mjs` | `riders[].apply.trail` | “Your movements leave”, “glowing path behind you”, “The path fades” |
+| `area:bounced` | A line that bounces off a barrier and continues for the length it has left. | TBD *(proposed)* |  |  | “bounces off” |
+| `area:excluded-squares` | Squares chosen inside the area that catch nobody. | TBD *(proposed)* |  |  | “to exclude”, “exclude” |
 
 ## `check` — What decides the outcome?
 
@@ -210,6 +219,19 @@ A clause that states a fact and makes no move — traits on an item, "nothing ha
 | `effect:message` | Words passed from one creature to another, whispered to the recipient's players, with a reply when the spell allows one. | VS-134a | `scripts/riders/message.mjs` | `riders[].apply.type: message`, `riders[].apply.telepathy` | “mentally impart”, “mental message”, “communicate telepathically” |
 | `effect:text-changed` | A written text shown as something else, with a way to change it back. | VS-141a | `scripts/riders/secret-page.mjs` | `riders[].apply.type: secret-page` | “change the target's text”, “different text entirely” |
 | `effect:item-changed` | Items changed in place — reshaped, renamed or sorted — keeping what they are worth. | VS-153a | `scripts/riders/handiwork.mjs` | `riders[].apply.type: reshape`, `riders[].apply.type: sort-items` | “You shape the wood”, “sort a group of objects”, “into neat stacks” |
+| `effect:disrupt` | The triggering action is disrupted: it fails, and the actions spent on it are lost. | TBD *(proposed)* |  |  | “you disrupt”, “is disrupted” |
+| `effect:damage-combined` | Two creatures' damage counted as one instance against resistances and weaknesses. | TBD *(proposed)* |  |  | “combine their damage” |
+| `effect:companion-stowed` | A companion collapses into a carried item: it can't act, and it has a Bulk. | TBD *(proposed)* |  |  | “compact form”, “Collapse your Construct” |
+| `effect:breathing` | The holder can breathe where it otherwise couldn't — underwater. | TBD *(proposed)* |  |  | “breathe underwater” |
+| `effect:repair` | An object or a construct regains Hit Points or stops being broken. | TBD *(proposed)* |  |  | “Repair”, “fix your innovation” |
+| `effect:armor-profile` | Armor's statistics change: category, AC bonus, Dex cap, Strength, Bulk, group or traits. | TBD *(proposed)* |  |  | “becomes heavy armor”, “adjusted statistics” |
+| `effect:deferred-item` | A daily item left undeclared at preparations, chosen when it is drawn. | TBD *(proposed)* |  |  | “rather than declaring” |
+| `effect:placed-object` | An object the holder deploys on the board with its own AC, Hit Points and saves. | TBD *(proposed)* |  |  | “deploy it”, “Hit Points”, “Hardness” |
+| `effect:hp-max` | Maximum Hit Points raised. | TBD *(proposed)* |  |  | “maximum Hit Points” |
+| `effect:attribute` | An attribute modifier raised. | TBD *(proposed)* |  |  | “Intelligence modifier increases” |
+| `effect:hide-anywhere` | Hide is allowed without cover or concealment. | TBD *(proposed)* |  |  | “Hide even without cover”, “Hide without needing cover” |
+| `effect:shield-temp-hp` | Temporary Hit Points on a shield, spent before its own. | TBD *(proposed)* |  |  | “grants the shield” |
+| `effect:actions-made` | The use performs other named actions in turn — Aim, then Load or Launch. | TBD *(proposed)* |  |  | “and then either” |
 
 ## `ending` — What stops it?
 
@@ -237,6 +259,11 @@ A clause that states a fact and makes no move — traits on an item, "nothing ha
 | `ending:encounter` | Lasts until the encounter ends, and is removed or reset then. | isaacsHBPF2e:MO-3a | `isaacsHBPF2e:scripts/assimilator/mutations.mjs` | `pf2e effect `system.duration.unit: encounter``, ``flags.isaacs-hb-pf2e.assimilator.untilEncounterEnds`, swept on `deleteCombat`` | “until the encounter ends”, “for the rest of the encounter”, “when the encounter ends”, “until the end of the encounter”, “lost when the encounter ends” |
 | `ending:on-speaking` | Ends, or shortens, when the holder speaks, Casts a Spell or uses an auditory or linguistic action. | VS-144b | `scripts/riders/sources.mjs` | `carries: event holder-acts, apply shorten` | “if you speak”, “including to Cast a Spell” |
 | `ending:crossed` | An area that ends when a creature moves across its edge. | VS-188c | `scripts/targeting/lingering.mjs` | `lingering.endsOnCrossing` | “passes through it”, “is automatically dispersed” |
+| `ending:activity` | Ends when its owner spends an activity on it — ten minutes retuning. | TBD *(proposed)* |  |  | “spend 10 minutes retuning” |
+| `ending:interact` | Ends when the affected creature Interacts to remove it. | TBD *(proposed)* |  |  | “Interacts to remove it” |
+| `ending:item-unequipped` | Ends when the holder stops wearing or wielding the item it depends on. | TBD *(proposed)* |  |  | “cease wearing”, “if you stop wielding” |
+| `ending:by-damage-type` | Ends when the area or the effect takes damage of a named type. | TBD *(proposed)* |  |  | “takes fire damage” |
+| `ending:target-moves` | Ends when the affected creature takes a move action. | TBD *(proposed)* |  |  | “takes a move action” |
 
 ## `scaling` — What grows with rank or with actions?
 
@@ -250,6 +277,7 @@ A clause that states a fact and makes no move — traits on an item, "nothing ha
 | `scaling:level-cap` | The level of creature it can affect rises with rank. | VS-60g | `scripts/riders/apply.mjs` | `death.maxLevel`, `maxLevelPerStep`, `item:rank predicates` | “maximum level of creature”, “up to 19th level” |
 | `scaling:from-level` | Keyed to the holder's character level rather than a spell rank: something is added or steps up at a named level (a proficiency, a pool, a count, a range, a tier), or a number is the level itself, a multiple or fraction of it, or a rank of half the level rounded up. | isaacsHBPF2e:C-19 | `scripts/targeting/heightening.mjs`, `scripts/riders/apply.mjs`, `isaacsHBPF2e:scripts/soulbound/reiatsu.mjs`, `isaacsHBPF2e:scripts/soulbound/release.mjs` | `pf2e `@actor.level` in a rule's value`, `pf2e predicate `{gte: [self:level, N]}` / `bracketValue` on level`, ``areaTargeting.heightening.at` (named-level thresholds)`, `rider value `{ base, at }` (`valueAtLevel`)` | “equal to your level”, “half your level”, “half your level rounded up”, “at 11th level”, “increasing to 2 at 5th level” |
 | `scaling:counts-higher` | One of the holder's own tiered things counts as a higher rank, level, tier or step than was paid for — or as another kind (a colour, a Bond's part) for whatever counts that kind — usually capped. | isaacsHBPF2e:I-2a | `isaacsHBPF2e:scripts/assimilator/engine.mjs`, `scripts/targeting/heightening.mjs`, `isaacsHBPF2e:scripts/sky/steps.mjs` | ``api.registerStepProvider(name, options => steps)` (heighten as though N levels higher)`, `an effect `effect-depth-4-for-this-strike` carrying `flags.isaacs-hb-pf2e.assimilator.depthFour``, `pf2e `ItemAlteration` on `runes-potency` / `runes-striking`` | “counts as one Depth higher”, “heighten as though you were 4 levels higher”, “counts as one tier higher”, “regardless of the Mass you actually paid”, “treat the result as though you had spent”, “counts as a”, “may stand in for” |
+| `scaling:from-proficiency` | Grows with a proficiency rank — more at master or legendary. | TBD *(proposed)* |  |  | “If you're legendary in”, “if you're a master in” |
 
 ## `economy` — What does it cost, limit or need?
 
@@ -266,3 +294,8 @@ A clause that states a fact and makes no move — traits on an item, "nothing ha
 | `economy:cost-waived` | A use's price — a resource point, or a use of a limited allowance — waived or reduced by an allowance or while a state holds: the first use free, free once a round, free while a form lasts, refunded on a critical success. | isaacsHBPF2e:S-65e | `isaacsHBPF2e:scripts/economy/free-cast.mjs`, `scripts/riders/apply.mjs` | `freeCast on the granting item, its own frequency the allowance`, `riders[].apply.type: pool with oncePerEncounter`, `pf2e ItemAlteration on frequency-max` | “without spending a Focus Point”, “costs no”, “is free”, “without spending its frequency”, “for 1 fewer” |
 | `economy:action-cost` | An existing action or activity costs fewer actions or less time than it says — one action instead of two, a free action, 1 minute instead of 10 — or none at all. | isaacsHBPF2e:F-39 | `isaacsHBPF2e:scripts/soulbound/action-cost.mjs` | `flags.isaacs-hb-pf2e.actionCost: [{ slug, value }] on the granting item`, `the feat's slug, read by the module that runs the activity` | “takes 1 action instead of 2”, “as a free action”, “instead of 10”, “is free and requires no action”, “becomes 1 action” |
 | `economy:extra-action` | An extra action or reaction each round (quickened, or a second reaction), often usable only for named actions. | isaacsHBPF2e:SF-25a | `isaacsHBPF2e:scripts/stargazer/threads.mjs` | `pf2e quickened condition (GrantItem)`, `pf2e ItemAlteration frequency-max on the reaction`, `the feat's slug, read by the reaction count` | “second reaction”, “one additional reaction each round”, “usable only for”, “quickened 1”, “extra action each turn” |
+| `economy:cooldown` | A use refused for a span of time after the ability ends or goes wrong. | TBD *(proposed)* |  |  | “can't use Overdrive for”, “can't use Overdrive again” |
+| `economy:minion-actions` | Commanding a minion spends the owner's actions and gives the minion its own; a 2-action Command gives one more. | TBD *(proposed)* |  |  | “Command”, “can then use an additional action” |
+| `economy:flourish` | Only one flourish action per round, across every item. | TBD *(proposed)* |  |  | “flourish” |
+| `economy:setup-time` | A use that takes minutes of preparation before it is ready — attaching, inserting. | TBD *(proposed)* |  |  | “takes 10 minutes”, “1 minute to” |
+| `economy:last-action` | Refused unless the holder's previous action was of a named kind. | TBD *(proposed)* |  |  | “Your last action was” |

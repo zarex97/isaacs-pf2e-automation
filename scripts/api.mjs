@@ -16,6 +16,7 @@ import { rowsFor } from "./vanilla/describe.mjs";
 import { Indicator } from "./vanilla/indicator.mjs";
 import { Vanilla } from "./vanilla/table.mjs";
 import { RerollPipeline } from "./lib/reroll-pipeline.mjs";
+import { ConditionGate } from "./lib/condition-gate.mjs";
 import { describeActor, describeDamage, riderOptions, targetingOptions, testPredicate } from "./lib/roll-options.mjs";
 import { catchTokens } from "./targeting/catch.mjs";
 import { canRotate, configFor, feetOf, originTokenFor } from "./targeting/config.mjs";
@@ -50,6 +51,7 @@ export function buildApi() {
         actorPreparation: ActorPreparation,
         detectionModes: DetectionModes,
         rerollPipeline: RerollPipeline,
+        conditionGate: ConditionGate,
 
         // Area targeting and its registries (`registerPreAim`, `registerAfterAim`, …).
         targeting: AreaTargeting,

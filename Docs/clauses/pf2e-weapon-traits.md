@@ -1,0 +1,286 @@
+# Clauses — pf2e weapon traits
+
+*Generic: what each weapon trait an Inventor's weapon innovation can gain does, for **any** weapon that carries it — not
+the Inventor's alone. An Inventor row that grants a trait says "trait granted" and cites the row here for what the trait
+then does. Each trait is one item, quoted from pf2e's own trait description. Some pf2e does in full (agile, deadly,
+tearing…); some it builds and leaves switched off, waiting on a roll option nothing sets (sweep, backswing) or ignored
+outright (forceful); some are only a label (hampering, tethered, concealable, razing, climbing). Every clause starts ☐:
+nothing here is driven yet.*
+
+**Tracker issue:** #TBD · **Source:** pf2e 8.4.1's own text (`build/data/pf2e-item-text.json`), and Archives of
+Nethys' remastered text where pf2e ships none (`build/data/aon-text.json`).
+
+## How a row is marked
+
+| Mark | Meaning |
+| :-- | :-- |
+| ☐ | Not yet driven |
+| ✅ | Driven live; the clause happened by itself |
+| ⚠️ | Driven live; partially happens — the gap is named in **Evidence** |
+| ❌ | Driven live; does not happen |
+| 🔧 | Was ❌ or ⚠️, a fix has landed, awaiting re-drive |
+| — | Nothing to automate (pure roleplaying / GM ruling) |
+
+**Clause** is a verbatim fragment of the trait's description; `node build/check-item-trackers.mjs` asserts it still is
+one. **Patterns** tags the clause from `Docs/patterns.md`. **Must happen** is what a drive has to see. **Static check**
+says what makes it happen today — pf2e's code (`systems/pf2e/pf2e.mjs`), this module, or nothing. *How a clause is
+driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
+
+## Progress
+
+| Mark | Clauses |
+| :-- | --: |
+| ☐ | 70 |
+| ✅ | 0 |
+| ⚠️ | 0 |
+| ❌ | 0 |
+| 🔧 | 0 |
+| — | 0 |
+| **Total** | **70** |
+
+## The items
+
+| ID | Item | Name | Source |
+| :-- | :-- | :-- | :-- |
+| WT-01 | — | Agile | trait:agile |
+| WT-02 | — | Backstabber | trait:backstabber |
+| WT-03 | — | Backswing | trait:backswing |
+| WT-04 | — | Climbing | trait:climbing |
+| WT-05 | — | Concealable | trait:concealable |
+| WT-06 | — | Concussive | trait:concussive |
+| WT-07 | — | Deadly | trait:deadly |
+| WT-08 | — | Disarm | trait:disarm |
+| WT-09 | — | Fatal aim | trait:fatal-aim |
+| WT-10 | — | Forceful | trait:forceful |
+| WT-11 | — | Free-hand | trait:free-hand |
+| WT-12 | — | Grapple | trait:grapple |
+| WT-13 | — | Hampering | trait:hampering |
+| WT-14 | — | Modular | trait:modular |
+| WT-15 | — | Nonlethal | trait:nonlethal |
+| WT-16 | — | Parry | trait:parry |
+| WT-17 | — | Propulsive | trait:propulsive |
+| WT-18 | — | Ranged trip | trait:ranged-trip |
+| WT-19 | — | Razing | trait:razing |
+| WT-20 | — | Reach | trait:reach |
+| WT-21 | — | Shove | trait:shove |
+| WT-22 | — | Sweep | trait:sweep |
+| WT-23 | — | Tearing | trait:tearing |
+| WT-24 | — | Tethered | trait:tethered |
+| WT-25 | — | Trip | trait:trip |
+| WT-26 | — | Two-hand | trait:two-hand |
+| WT-27 | — | Versatile | trait:versatile |
+| WT-28 | — | Volley | trait:volley |
+
+### WT-01 Agile
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-01a | "The multiple attack penalty you take with this weapon on the second attack on your turn is -4 instead of -5" | economy:attack-penalty | The second Strike of a turn with an agile weapon reads −4, with a non-agile one −5 | pf2e: the Strike's MAP variants are built from the `agile` trait |  | ☐ |
+| WT-01b | "-8 instead of -10 on the third and subsequent attacks in the turn" | economy:attack-penalty | The third Strike reads −8 with an agile weapon, −10 without | pf2e: the same |  | ☐ |
+
+### WT-02 Backstabber
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-02a | "When you hit an off-guard creature, this weapon deals 1 precision damage in addition to its normal damage." | effect:strike-damage | A hit on an off-guard target adds 1 precision; on a target that is not off-guard, nothing | pf2e: a precision damage modifier when `target:condition:off-guard` |  | ☐ |
+| WT-02b | "The precision damage increases to 2 if the weapon is a +3 weapon." | effect:strike-damage | With a +3 potency rune the precision is 2; with +2, 1 | pf2e: the modifier is 2 above potency 2 |  | ☐ |
+
+### WT-03 Backswing
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-03a | "After missing with this weapon on your turn" | when:earlier-attack | A miss with the weapon in the holder's turn arms the bonus; a hit, or a miss with another weapon, does not | partial: pf2e builds the +1 predicated on `backswing-bonus`, a roll option nothing sets — a manual tick in the roll dialog |  | ☐ |
+| WT-03b | "you gain a +1 circumstance bonus to your next attack with this weapon before the end of your turn" | effect:bonus · ending:spent | The next attack with the weapon this turn has +1 circumstance; the attack after it, or the next turn, has none | partial: the same unset roll option |  | ☐ |
+
+### WT-04 Climbing
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-04a | "The hand wielding the weapon is available to Climb." | economy:requires | Wherever Climb asks for free hands, the hand holding a climbing weapon counts as free | nothing — a label only; pf2e checks no hands for Climb |  | ☐ |
+
+### WT-05 Concealable
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-05a | "You gain a +2 circumstance bonus to Stealth checks and DCs to hide or conceal a weapon with this trait." | effect:bonus | A Stealth check to conceal the weapon, and the Stealth DC another rolls against to find it, carry +2 circumstance | nothing — a label only |  | ☐ |
+
+### WT-06 Concussive
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-06a | "When determining a creature's resistance or immunity to damage from this weapon, use the weaker of the target's resistance or immunity to piercing or to bludgeoning." | effect:ignore-resistance | Against piercing resistance 5 and no bludgeoning resistance, a concussive piercing hit loses nothing | pf2e: IWR `redirect` piercing ↔ bludgeoning on the damage |  | ☐ |
+| WT-06b | "Resistance or immunity to all physical damage, or all damage, applies as normal." | effect:ignore-resistance | Physical resistance 5 still takes 5 off a concussive hit | pf2e: the redirect touches only the two types |  | ☐ |
+
+### WT-07 Deadly
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-07a | "On a critical hit, the weapon adds a weapon damage die of the listed size." | when:strike-made · effect:strike-damage | A critical hit adds one die of the deadly size; a hit adds none | pf2e: a critical-only `DamageDice` from the trait |  | ☐ |
+| WT-07b | "Roll this after doubling the weapon's damage." | effect:strike-damage | The deadly die is not doubled on the critical | pf2e: the die is added after doubling |  | ☐ |
+| WT-07c | "This increases to two dice if the weapon has a greater striking rune and three dice if the weapon has a major striking rune." | effect:strike-damage | Greater striking → 2 deadly dice; major → 3 | pf2e: the die count follows the striking rune |  | ☐ |
+| WT-07d | "An ability that changes the size of the weapon's normal damage dice doesn't change the size of its deadly die." | effect:die-step | A die step on the weapon (two-hand, Complex Simplicity) leaves the deadly die its listed size | pf2e: the deadly die carries `override.dieSize` |  | ☐ |
+
+### WT-08 Disarm
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-08a | "You can use this weapon to Disarm with the Athletics skill even if you don't have a free hand." | check:maneuver | Disarm with both hands full uses the disarm weapon | pf2e: Disarm picks the best equipped weapon with the trait; pf2e checks no hands either way |  | ☐ |
+| WT-08b | "This uses the weapon's reach (if different from your own)" | effect:range | Disarm with a reach weapon reaches a target 10 feet away; without one, a 10-foot target is refused | nothing — no maneuver checks reach |  | ☐ |
+| WT-08c | "adds the weapon's item bonus to attack rolls (if any) as an item bonus to the Athletics check" | effect:bonus | A +1 weapon adds +1 item to the Disarm check | pf2e: the weapon's potency modifier is added |  | ☐ |
+| WT-08d | "If you critically fail a check to Disarm using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure." | check:degree-shift · check:caster-choice | On a critical failure the holder is offered: drop the weapon and take a failure | nothing |  | ☐ |
+| WT-08e | "On a critical success, you still need a free hand if you want to take the item." | economy:requires | Taking the item on a critical success is refused without a free hand | nothing |  | ☐ |
+
+### WT-09 Fatal aim
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-09a | "you can fire it with a single hand as long as the other hand isn't holding a weapon, shield, or anything else you would need to move and position" | economy:requires | A one-handed shot is refused while the other hand holds a weapon or shield | nothing |  | ☐ |
+| WT-09b | "When you wield the weapon in two hands, it gains the fatal trait with the listed damage die." | effect:trait-gained | Held in two hands the weapon has fatal of the listed die; in one, it has none | pf2e: `adjustWeapon` adds `fatal-dX` at two hands held |  | ☐ |
+| WT-09c | "to switch between the two grips, you must do so with an Interact action rather than Releasing or as part of reloading" | economy:granted-action | Changing grip is a granted Interact (1 action), counted as one | partial: pf2e's grip auxiliary action switches the hands — the Interact is not charged |  | ☐ |
+
+### WT-10 Forceful
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-10a | "When you attack with it more than once on your turn, the second attack gains a circumstance bonus to damage equal to the number of weapon damage dice" | when:earlier-attack · effect:strike-damage | The second attack this turn with the weapon adds its dice count as circumstance damage; the first adds nothing | partial: pf2e builds `forceful-second` with `ignored: true` — the roller must switch it on |  | ☐ |
+| WT-10b | "each subsequent attack gains a circumstance bonus to damage equal to double the number of weapon damage dice" | when:earlier-attack · effect:strike-damage | The third and later attacks add double | partial: `forceful-third`, built ignored |  | ☐ |
+
+### WT-11 Free-hand
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-11a | "This weapon doesn't take up your hand" | economy:requires | Wielding the weapon leaves the hand free for other items and manipulate actions | partial: pf2e's hand count skips free-hand weapons; nothing else asks |  | ☐ |
+| WT-11b | "A free-hand weapon can't be Disarmed." | effect:held-fast | A Disarm against the weapon is refused | nothing |  | ☐ |
+| WT-11c | "You can't attack with a free-hand weapon if you're wielding anything in that hand or otherwise using that hand." | economy:requires | A Strike with it is refused while the hand holds something | nothing |  | ☐ |
+| WT-11d | "Each of your hands can have only one free-hand weapon on it." | economy:requires | Equipping a second free-hand weapon on the same hand is refused | nothing |  | ☐ |
+
+### WT-12 Grapple
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-12a | "You can use this weapon to Grapple with the Athletics skill even if you don't have a free hand." | check:maneuver | Grapple with both hands full uses the grapple weapon | pf2e: Grapple picks the best equipped weapon with the trait |  | ☐ |
+| WT-12b | "This uses the weapon's reach (if different from your own)" | effect:range | Grapple with a reach weapon reaches 10 feet; without one, a 10-foot target is refused | nothing |  | ☐ |
+| WT-12c | "adds the weapon's item bonus to attack rolls as an item bonus to the Athletics check" | effect:bonus | A +1 weapon adds +1 item to the Grapple check | pf2e: the potency modifier is added |  | ☐ |
+| WT-12d | "If you critically fail a check to Grapple using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure." | check:degree-shift · check:caster-choice | On a critical failure the holder is offered: drop the weapon and take a failure | nothing |  | ☐ |
+
+### WT-13 Hampering
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-13a | "After you hit with the weapon, you can use an Interact action to give the target a –10-foot circumstance penalty to all Speeds." | when:strike-made · economy:granted-action · effect:speed · effect:penalty | A hit offers a granted Interact (1 action); spent, the target's Speeds read −10 circumstance | nothing — a label only |  | ☐ |
+| WT-13b | "The penalty ends after the target takes a move action" | ending:target-moves | The penalty is gone once the target has Strode or Stepped | nothing |  | ☐ |
+| WT-13c | "at the start of your next turn" | ending:next-turn | The penalty is gone at the start of the attacker's next turn | nothing |  | ☐ |
+| WT-13d | "if you attack with the weapon" | when:strike-made | The attacker's next attack with the weapon ends the penalty | nothing |  | ☐ |
+| WT-13e | "if you move out of reach of the target" | ending:out-of-range | The penalty ends when the attacker stands beyond the weapon's reach from the target | nothing |  | ☐ |
+
+### WT-14 Modular
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-14a | "The weapon has multiple configurations that you can switch between using an Interact action." | economy:granted-action | Switching is a granted Interact (1 action), counted as one | partial: pf2e's modular auxiliary action switches the configuration — the Interact is not charged |  | ☐ |
+| WT-14b | "switching between configurations of a modular weapon allows it to deal different types of damage" | effect:damage-type | After a switch the Strike deals the chosen type | pf2e: the `modular` toggle sets the damage type |  | ☐ |
+
+### WT-15 Nonlethal
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-15a | "Attacks with this weapon are nonlethal, and are used to knock creatures unconscious instead of kill them." | effect:damage | A target brought to 0 HP by the weapon is unconscious, not dying | partial: pf2e carries the `nonlethal` trait onto the damage — its 0-HP handling is to be proven |  | ☐ |
+| WT-15b | "You can use a nonlethal weapon to make a lethal attack with a -2 circumstance penalty." | check:caster-choice · effect:penalty | The holder can choose a lethal attack; it takes −2 circumstance and its damage is not nonlethal | nothing |  | ☐ |
+
+### WT-16 Parry
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-16a | "While wielding this weapon, if your proficiency with it is trained or better, you can spend a single action to position your weapon defensively" | economy:granted-action · economy:requires | A Parry granted action (1 action) on the wielded weapon, refused when untrained in it | partial: pf2e's Parry auxiliary action on the equipped weapon — the trained requirement is not checked |  | ☐ |
+| WT-16b | "gaining a +1 circumstance bonus to AC until the start of your next turn" | effect:bonus · ending:next-turn | AC +1 circumstance, gone at the holder's next turn start | pf2e: the Parry effect |  | ☐ |
+
+### WT-17 Propulsive
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-17a | "You add half your Strength modifier (if positive) to damage rolls with a propulsive ranged weapon." | effect:strike-damage | Str +3 adds +1 to the damage | pf2e: half the Strength modifier, rounded down |  | ☐ |
+| WT-17b | "If you have a negative Strength modifier, you add your full Strength modifier instead." | effect:strike-damage | Str −1 adds −1 | pf2e: the full negative modifier |  | ☐ |
+
+### WT-18 Ranged trip
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-18a | "This weapon can be used to Trip with the Athletics skill at a distance up to the weapon's first range increment." | check:maneuver · effect:range | Trip with the weapon reaches a target within its first range increment; beyond it, it is refused | partial: pf2e's Trip uses the weapon — the range is not checked |  | ☐ |
+| WT-18b | "The skill check takes a -2 circumstance penalty." | effect:penalty | The Trip check reads −2 circumstance | pf2e: a `ranged-trip` −2 circumstance modifier |  | ☐ |
+| WT-18c | "You can add the weapon's item bonus to attack rolls as a bonus to the check." | effect:bonus | A +1 weapon adds +1 to the check | pf2e: the potency modifier is added |  | ☐ |
+| WT-18d | "a ranged trip doesn't deal any damage when used to Trip" | — | No damage is rolled for the Trip | pf2e: Trip rolls no damage |  | ☐ |
+
+### WT-19 Razing
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-19a | "Whenever you deal damage to an object (including shields and animated objects), structure, or vehicle with a razing weapon, the object takes an amount of additional damage equal to double the number of weapon damage dice." | effect:strike-damage · reach:object | A hit on an object, an animated object, a shield (Shield Block included) or a vehicle adds 2 × the weapon's dice; a creature gets nothing extra | nothing — a label only |  | ☐ |
+
+### WT-20 Reach
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-20a | "Weapons with this trait are long and can be used to attack creatures up to 10 feet away instead of only adjacent creatures." | effect:range | A Strike with the weapon reaches 10 feet; a target 15 feet away is refused | partial: pf2e computes a 10-foot reach (flanking, reactions) — nothing refuses a Strike beyond it |  | ☐ |
+| WT-20b | "For creatures that already have reach with the limb or limbs that wield the weapon, the weapon increases their reach by 5 feet." | effect:range | A Large creature's reach 10 becomes 15 with the weapon | pf2e: reach + 5 for a `reach` weapon |  | ☐ |
+
+### WT-21 Shove
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-21a | "You can use this weapon to Shove with the Athletics skill even if you don't have a free hand." | check:maneuver | Shove with both hands full uses the shove weapon | pf2e: Shove picks the best equipped weapon with the trait |  | ☐ |
+| WT-21b | "This uses the weapon's reach (if different from your own)" | effect:range | Shove with a reach weapon reaches 10 feet; without one, a 10-foot target is refused | nothing |  | ☐ |
+| WT-21c | "adds the weapon's item bonus to attack rolls as an item bonus to the Athletics check" | effect:bonus | A +1 weapon adds +1 item to the Shove check | pf2e: the potency modifier is added |  | ☐ |
+| WT-21d | "If you critically fail a check to Shove using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure." | check:degree-shift · check:caster-choice | On a critical failure the holder is offered: drop the weapon and take a failure | nothing |  | ☐ |
+
+### WT-22 Sweep
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-22a | "you gain a +1 circumstance bonus to your attack roll if you already attempted to attack a different target this turn using this weapon" | when:earlier-attack · effect:bonus | An attack on a second target this turn with the weapon has +1 circumstance; a second attack on the same target has none | partial: pf2e builds the +1 predicated on `sweep-bonus`, a roll option nothing sets — a manual tick |  | ☐ |
+
+### WT-23 Tearing
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-23a | "When you hit a creature with this weapon, it deals an additional 1 persistent bleed damage." | when:strike-made · effect:persistent | A hit adds 1 persistent bleed | pf2e: a persistent bleed damage modifier from the trait |  | ☐ |
+| WT-23b | "This increases to 2 persistent bleed damage if the weapon has a greater striking rune." | effect:persistent | With greater striking the bleed is 2 | pf2e: 2 above one striking die |  | ☐ |
+
+### WT-24 Tethered
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-24a | "If you have a free hand (including if you've just thrown a two-handed tethered weapon and have a hand holding nothing but the weapon's tether)" | economy:requires | The pull-back is refused without a free hand | nothing — a label only |  | ☐ |
+| WT-24b | "you can use an Interact action to pull the weapon back into your grasp after you have thrown it as a ranged attack or after it has been disarmed (unless it's being held by another creature)" | economy:granted-action | After a throw or a Disarm, a granted Interact (1 action) puts the weapon back in hand; refused while another creature holds it | nothing |  | ☐ |
+
+### WT-25 Trip
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-25a | "You can use this weapon to Trip with the Athletics skill even if you don't have a free hand." | check:maneuver | Trip with both hands full uses the trip weapon | pf2e: Trip picks the best equipped weapon with the trait |  | ☐ |
+| WT-25b | "This uses the weapon's reach (if different from your own)" | effect:range | Trip with a reach weapon reaches 10 feet; without one, a 10-foot target is refused | nothing |  | ☐ |
+| WT-25c | "adds the weapon's item bonus to attack rolls as an item bonus to the Athletics check" | effect:bonus | A +1 weapon adds +1 item to the Trip check | pf2e: the potency modifier is added |  | ☐ |
+| WT-25d | "If you critically fail a check to Trip using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure." | check:degree-shift · check:caster-choice | On a critical failure the holder is offered: drop the weapon and take a failure (not fall prone) | nothing |  | ☐ |
+
+### WT-26 Two-hand
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-26a | "This weapon can be wielded with two hands. Doing so changes its weapon damage die to the indicated value." | effect:weapon-profile | Held in two hands the damage die is the trait's; in one, the base die | pf2e: the grip toggle sets the die from `two-hand-dX` |  | ☐ |
+| WT-26b | "This change applies to all the weapon's damage dice, such as those from striking runes." | effect:weapon-profile | With striking, both dice are the two-hand size | pf2e: the die is the weapon's, which striking dice share |  | ☐ |
+
+### WT-27 Versatile
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-27a | "A versatile weapon can be used to deal a different type of damage than that listed in the Damage entry." | effect:damage-type | A Strike can deal the versatile type | pf2e: the `versatile` toggle on the Strike |  | ☐ |
+| WT-27b | "You choose the damage type each time you make an attack." | check:caster-choice · effect:damage-type | The type is chosen per attack, and one attack's choice does not bind the next | pf2e: the toggle, set on the sheet before each Strike |  | ☐ |
+
+### WT-28 Volley
+
+| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| WT-28a | "Your attacks against targets that are at a distance within the range listed take a -2 penalty." | effect:penalty | An attack on a target within the volley distance reads −2; beyond it, nothing | pf2e: a −2 modifier predicated on `target:distance` within the listed range |  | ☐ |
+
+## Rulings
+
+None: every trait's text decides its rows.

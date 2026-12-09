@@ -589,7 +589,8 @@
                 "circumstanceAcLess": "Circumstance bonus to AC",
                 "saveModifier": "Save modifier for some",
                 "castCost": "Cost to cast",
-                "saveOrSkill": "Save, or a skill"
+                "saveOrSkill": "Save, or a skill",
+                "rulesPatch": "pf2e's own rules, corrected"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -603,7 +604,8 @@
             "CircumstanceAcLess": "A circumstance bonus to AC counts {by} less",
             "SaveModifier": "A {value} {type} modifier to some creatures' saves",
             "CastCost": "{gp} gp to cast from rank {rank}",
-            "SaveOrSkill": "The save, or {skill} if better"
+            "SaveOrSkill": "The save, or {skill} if better",
+            "RulesPatch": "pf2e's {rule} rule: {op} — {note}"
         },
         "Vanilla": {
             "command": {
@@ -1549,6 +1551,11 @@
             "Claimed": "{actor} takes {curse} from {from}, for now.",
             "Ended": "{curse} ran its course.",
             "Back": "{curse} returns to {name}."
+        },
+        "Dependents": {
+            "ConstructName": "{owner}'s Construct",
+            "Fist": "Fist",
+            "Spike": "Spike"
         }
     }
 }

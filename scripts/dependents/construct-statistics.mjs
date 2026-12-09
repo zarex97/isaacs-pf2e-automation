@@ -1,0 +1,80 @@
+/**
+ * A construct companion's statistics, worked out from its owner — the numbers a Dependent's NPC actor is kept at
+ * (Docs/adr/0005). Pure: no Foundry, so the rules are tested offline against the text they come from
+ * (Archives of Nethys' remastered Guns & Gears, `build/data/aon-text.json`).
+ *
+ *   - A companion "has the same level you do", and "calculate[s] their modifiers and DCs just as you do": a
+ *     proficiency bonus is the rank's bonus plus the level once trained.
+ *   - Prototype → advanced → incredible → paragon, each step adding to the one before (the tier feats).
+ */
+
+export const TIERS = ["prototype", "advanced", "incredible", "paragon"];
+const RANK_BONUS = [0, 2, 4, 6, 8];
+
+/** The proficiency bonus at a rank (0 untrained … 4 legendary) and level. */
+export const proficiency = (rank, level) => (rank > 0 ? RANK_BONUS[rank] + level : 0);
+
+const IMMUNITIES = ["bleed", "death-effects", "disease", "doomed", "drained", "fatigued", "healing", "nonlethal-attacks", "paralyzed", "poison", "sickened", "unconscious", "vitality", "void"];
+
+/**
+ * @param {object} owner
+ * @param {number} owner.level
+ * @param {"prototype"|"advanced"|"incredible"|"paragon"} [owner.tier]
+ * @param {"sm"|"med"|"lg"} [owner.size]          Small or Medium; Large from advanced on.
+ * @param {"slashing"|"piercing"} [owner.secondDamage]  The agile attack's type, chosen when gained.
+ */
+export function constructStatistics({ level, tier = "prototype", size = "med", secondDamage = "piercing" }) {
+    const step = TIERS.indexOf(tier);
+    if (step < 0) throw new Error(`"${tier}" is not a construct companion tier (${TIERS.join(", ")})`);
+    if (size === "lg" && step < 1) throw new Error("a construct companion can be Large only from advanced on");
+    const at = (from) => step >= TIERS.indexOf(from);
+
+    // Str +3, Dex +3, Con +2, Int –4, Wis +1, Cha +0; +1, +2, +1 to the four physical-and-Wisdom at each tier.
+    const boost = (at("advanced") ? 1 : 0) + (at("incredible") ? 2 : 0) + (at("paragon") ? 1 : 0);
+    const abilities = { str: 3 + boost, dex: 3 + boost, con: 2 + boost, int: -4, wis: 1 + boost, cha: 0 };
+
+    const ranks = {
+        unarmed: at("paragon") ? 2 : 1,
+        unarmored: at("paragon") ? 2 : 1,
+        saves: at("paragon") ? 3 : at("advanced") ? 2 : 1,
+        perception: at("paragon") ? 3 : at("advanced") ? 2 : 1,
+        acrobatics: at("paragon") ? 3 : at("incredible") ? 2 : 1,
+        athletics: at("paragon") ? 3 : at("incredible") ? 2 : 1,
+        intimidation: at("advanced") ? 1 : 0,
+        stealth: at("advanced") ? 1 : 0,
+        survival: at("advanced") ? 1 : 0,
+    };
+    const p = (rank) => proficiency(rank, level);
+
+    const dice = at("paragon") ? 3 : at("advanced") ? 2 : 1;
+    const extra = at("paragon") ? 4 : at("incredible") ? 2 : 0;
+    const attack = (ability) => abilities[ability] + p(ranks.unarmed);
+    const traits = at("incredible") ? ["magical"] : [];
+    const strikes = [
+        { slug: "fist", damage: `${dice}d8`, type: "bludgeoning", bonus: attack("str"), damageBonus: abilities.str + extra, traits: [...traits] },
+        // Agile and finesse: the better of Strength and Dexterity to hit.
+        { slug: "spike", damage: `${dice}d6`, type: secondDamage, bonus: Math.max(attack("str"), attack("dex")), damageBonus: abilities.str + extra, traits: ["agile", "finesse", ...traits] },
+    ];
+
+    return {
+        level,
+        tier,
+        size,
+        traits: ["construct", "minion"],
+        abilities,
+        ranks,
+        hp: 10 + (6 + abilities.con) * level,
+        ac: 10 + abilities.dex + p(ranks.unarmored),
+        perception: abilities.wis + p(ranks.perception),
+        saves: { fortitude: abilities.con + p(ranks.saves), reflex: abilities.dex + p(ranks.saves), will: abilities.wis + p(ranks.saves) },
+        skills: Object.fromEntries(
+            [["acrobatics", "dex"], ["athletics", "str"], ["intimidation", "cha"], ["stealth", "dex"], ["survival", "wis"]]
+                .filter(([skill]) => ranks[skill] > 0)
+                .map(([skill, ability]) => [skill, abilities[ability] + p(ranks[skill])]),
+        ),
+        strikes,
+        speed: { land: 25 },
+        senses: { vision: "precise", hearing: "imprecise", touch: "vague" },
+        immunities: [...IMMUNITIES],
+    };
+}

@@ -1,4 +1,8 @@
 import { CastPipeline } from "./cast-pipeline.mjs";
+import { UseDoor } from "./use-door.mjs";
+import { ConditionGate } from "./lib/condition-gate.mjs";
+import { Dependents } from "./dependents/index.mjs";
+import { RulesPatch } from "./vanilla/rules-patch.mjs";
 import { FrequencyGuard } from "./economy/frequency-guard.mjs";
 import { Recharge } from "./economy/recharge.mjs";
 import { SpellFrequency } from "./economy/spell-frequency.mjs";
@@ -105,6 +109,8 @@ import { Vanilla } from "./vanilla/table.mjs";
 export const INIT = [
     ["area targeting's settings", () => AreaTargeting.registerSettings()],
     ["the cast pipeline's own stages", () => CastPipeline.registerDefaults()],
+    ["the use door: an action or a feat used from the sheet", () => UseDoor.registerHooks()],
+    ["Dependents: a construct companion kept in step with its inventor", () => Dependents.registerHooks()],
     ["recharging", () => Recharge.registerHooks()],
     ["spell frequency", () => SpellFrequency.registerHooks()],
     ["feat and action frequency", () => FrequencyGuard.registerHooks()],
@@ -211,11 +217,13 @@ export const SETUP = [
     ["the damage bus", () => DamageBus.install()],
     ["the check pipeline", () => CheckPipeline.install()],
     ["the cast pipeline", () => CastPipeline.install()],
+    ["the use door: an item macro", () => UseDoor.install()],
+    ["the condition gate", () => ConditionGate.install()],
+    ["rules patches on pf2e's own rule elements", () => RulesPatch.install()],
     ["character preparation", () => ActorPreparation.install()],
     ["detection modes", () => DetectionModes.install()],
     ["movement cost", () => MovementCost.install()],
     ["the reroll pipeline", () => RerollPipeline.install()],
-    ["what sickened refuses", () => Conditions.install()],
 ];
 
 export const RIDER_SETUP = [

@@ -199,7 +199,7 @@ check("a slug another module counts itself is left alone", mayPost({ type: "feat
     check(
         "the cast pipeline's own stages sit at their priorities, others between",
         CastPipeline.stages().before.map((s) => `${s.priority} ${s.name}`),
-        [`${CAST_PRIORITY.forbids} what a form forbids`, `${CAST_PRIORITY.requires} what a spell needs`, `${CAST_PRIORITY.sacrifice} a minion sacrificed`, `${CAST_PRIORITY.weaponVariant} a variant from the weapon in hand`, `${CAST_PRIORITY.actionVariant} the actions spent`, `${CAST_PRIORITY.castChoice} a choice made as it is cast`, `${CAST_PRIORITY.aim} area targeting`, "30 a refusal", `${CAST_PRIORITY.castCost} a cost paid as it is cast`, `${CAST_PRIORITY.spellFrequency} spell frequency`, "60 a price"],
+        [`${CAST_PRIORITY.conditions} an ability a condition refuses`, `${CAST_PRIORITY.forbids} what a form forbids`, `${CAST_PRIORITY.requires} what a spell needs`, `${CAST_PRIORITY.sacrifice} a minion sacrificed`, `${CAST_PRIORITY.weaponVariant} a variant from the weapon in hand`, `${CAST_PRIORITY.actionVariant} the actions spent`, `${CAST_PRIORITY.castChoice} a choice made as it is cast`, `${CAST_PRIORITY.aim} area targeting`, "30 a refusal", `${CAST_PRIORITY.castCost} a cost paid as it is cast`, `${CAST_PRIORITY.spellFrequency} spell frequency`, "60 a price"],
     );
 
     const seen = [];
@@ -223,10 +223,54 @@ check("a slug another module counts itself is left alone", mayPost({ type: "feat
     check("a null answer refuses the cast", await Fresh.beforeCast({}, {}), false);
 }
 
+{
+    // Four doors (1.8.0, Docs/adr/0006): a stage serves the doors it names, spells alone by default.
+    const { CastPipeline: Doors, DOOR, doorOfItem } = await import(`../scripts/cast-pipeline.mjs?doors`);
+    const ran = [];
+    Doors.before("a spell's stage", 10, (item) => ran.push(["spell's", item.type]) > 0);
+    Doors.before("every ability's stage", 20, (item) => ran.push(["every", item.type]) > 0, { doors: ["spell", "action", "feat", "consumable"] });
+    Doors.before("a feat's refusal", 30, (item) => !item.refuse, { doors: ["feat"] });
+    Doors.after("after a consumable", 10, (cast, item) => ran.push(["after", item.type]), { doors: ["consumable"] });
+    await Doors.beforeCast({ type: "spell" }, {});
+    await Doors.beforeCast({ type: "action" }, {});
+    await Doors.afterCast({ type: "consumable" }, { type: "consumable" }, { [DOOR]: "consumable" });
+    await Doors.afterCast({ type: "spell" });
+    check("a stage registered without doors serves spells alone; one naming doors serves those",
+        ran, [["spell's", "spell"], ["every", "spell"], ["every", "action"], ["after", "consumable"]]);
+    check("a feat's stage refuses a feat, and only a feat",
+        [await Doors.beforeCast({ type: "feat", refuse: true }, {}), await Doors.beforeCast({ type: "action", refuse: true }, {})], [false, true]);
+    const options = {};
+    await Doors.beforeCast({ type: "consumable" }, options);
+    check("the door a use came through is left on its options", [Doors.doorOf(options), Doors.doorOf({})], ["consumable", null]);
+    check("an item's type names its door, and anything else is a spell", ["spell", "action", "feat", "consumable", "weapon"].map((type) => doorOfItem({ type })),
+        ["spell", "action", "feat", "consumable", "spell"]);
+    check("a door that does not exist is refused", throws(() => Doors.before("x", 1, () => true, { doors: ["weapon"] })), true);
+    check("stages() says which doors each serves", Doors.stages().before.map((s) => s.doors.join("+")), ["spell", "spell+action+feat+consumable", "feat"]);
+}
+
+{
+    // The condition gate: awaited, a falsy answer prevents the condition, a throw is no objection.
+    const { ConditionGate } = await import("../scripts/lib/condition-gate.mjs");
+    const seen = [];
+    ConditionGate.before("a crash", 5, () => {
+        throw new Error("boom");
+    });
+    ConditionGate.before("blinded is countered", 10, async (actor, { slug }) => (seen.push(slug), slug !== "blinded"));
+    const quiet = console.error;
+    console.error = () => {};
+    const answers = [await ConditionGate.allows({}, { slug: "frightened" }), await ConditionGate.allows({}, { slug: "blinded" })];
+    console.error = quiet;
+    check("the condition gate lets a condition through, prevents what a stage refuses, and shrugs off a crash", [answers, seen], [[true, false], ["frightened", "blinded"]]);
+}
+
 for (const [label, pipeline, register] of [
     ["the damage bus", DamageBus, (n, p) => DamageBus.after(n, p, () => {})],
     ["the check pipeline", CheckPipeline, (n, p) => CheckPipeline.before(n, p, () => {})],
     ["the reroll pipeline", RerollPipeline, (n, p) => RerollPipeline.before(n, p, () => true)],
+    ...await (async () => {
+        const { ConditionGate: Gate } = await import("../scripts/lib/condition-gate.mjs?order");
+        return [["the condition gate", Gate, (n, p) => Gate.before(n, p, () => true)]];
+    })(),
     ["character preparation", ActorPreparation, (n, p) => ActorPreparation.after(n, p, () => {})],
     ["detection modes", DetectionModes, (n, p) => DetectionModes.after(n, p, () => {})],
 ]) {
@@ -732,6 +776,106 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
 }
 
 /* -------------------------------------------------------------------------------------------- */
+/*  Rules patches: pf2e's own rule elements, corrected (Docs/adr/0007)                            */
+/* -------------------------------------------------------------------------------------------- */
+
+{
+    const { applyRulesPatch, matches } = await import("../scripts/vanilla/rules-patch.mjs");
+    const shipped = [
+        { key: "ChoiceSet", flag: "revolutionaryModification", choices: [{ value: "speed-boosters" }] },
+        { key: "FlatModifier", selector: "speed", value: -10 },
+    ];
+    const patch = { pf2e: "8.4.1", rules: [
+        { op: "replace", match: { key: "ChoiceSet", flag: "revolutionaryModification" }, rule: { key: "ChoiceSet", flag: "revolutionaryModification", choices: [{ value: "hyper-boosters" }] } },
+        { op: "replace", match: { key: "FlatModifier", selector: "speed" }, rule: { key: "FlatModifier", selector: "all-speeds", value: -10 } },
+        { op: "add", rule: { key: "Sense", selector: "darkvision" } },
+        { op: "remove", match: { key: "RollOption", option: "unstable-state" } },
+    ] };
+    const { rules, unmatched } = applyRulesPatch(shipped, patch);
+    check("a rules patch replaces what it names, adds what it brings, and reports what it could not find",
+        [rules.map((r) => r.choices?.[0]?.value ?? r.selector), unmatched], [["hyper-boosters", "all-speeds", "darkvision"], [3]]);
+    check("…and leaves the shipped rules as they were", shipped[1].selector, "speed");
+    check("a match names a rule by every key it gives", [matches(shipped[0], { key: "ChoiceSet" }), matches(shipped[0], { key: "ChoiceSet", flag: "x" }), matches(shipped[0], null)], [true, false, false]);
+}
+
+/* -------------------------------------------------------------------------------------------- */
+/*  Dependents: a construct companion's statistics, from its owner (Docs/adr/0005)               */
+/* -------------------------------------------------------------------------------------------- */
+
+{
+    const { constructStatistics, proficiency } = await import("../scripts/dependents/construct-statistics.mjs");
+    const aon = JSON.parse(fs.readFileSync(path.join(ROOT, "build", "data", "aon-text.json"), "utf8")).pages;
+    const says = (key, words) => aon[key].text.includes(words);
+    check("the rules quoted here are still Archives of Nethys' words", [
+        says("prototype-construct-companions", "Str +3, Dex +3, Con +2, Int –4, Wis +1, Cha +0"),
+        says("prototype-construct-companions", "10 Hit Points, plus a number of Hit Points equal to 6 plus its Constitution modifier for each level"),
+        says("prototype-construct-companions", "Its first unarmed attack deals 1d8 bludgeoning damage"),
+        says("prototype-construct-companions", "Speed of 25 feet"),
+        says("advanced-construct-companions", "Increase its Strength, Dexterity, Constitution, and Wisdom modifiers by 1"),
+        says("incredible-construct-companions", "It deals 2 additional damage with its unarmed attacks"),
+        says("paragon-construct-companions", "its additional damage with unarmed attacks from 2 to 4"),
+    ], [true, true, true, true, true, true, true]);
+
+    const proto = constructStatistics({ level: 1 });
+    check("a 1st-level prototype: 18 Hit Points, AC 16, +6 fist for 1d8+3, Fortitude +5, Perception +4",
+        [proto.hp, proto.ac, proto.strikes[0].bonus, proto.strikes[0].damage, proto.strikes[0].damageBonus, proto.saves.fortitude, proto.perception],
+        [18, 16, 6, "1d8", 3, 5, 4]);
+    check("…its agile attack is finesse, of the chosen type, and its senses and Speed are the rules'",
+        [constructStatistics({ level: 1, secondDamage: "slashing" }).strikes[1].type, proto.strikes[1].traits, proto.speed.land, proto.senses.hearing], ["slashing", ["agile", "finesse"], 25, "imprecise"]);
+    const advanced = constructStatistics({ level: 4, tier: "advanced" });
+    check("advanced at 4th: +1 to Str, Dex, Con, Wis, two dice, expert saves, trained Stealth",
+        [advanced.abilities.str, advanced.strikes[0].damage, advanced.saves.reflex, advanced.skills.stealth], [4, "2d8", 4 + proficiency(2, 4), 4 + proficiency(1, 4)]);
+    const incredible = constructStatistics({ level: 8, tier: "incredible" });
+    check("incredible at 8th: +2 more, 2 extra damage, magical, expert Athletics",
+        [incredible.abilities.str, incredible.strikes[0].damageBonus, incredible.strikes[0].traits, incredible.ranks.athletics], [6, 8, ["magical"], 2]);
+    const paragon = constructStatistics({ level: 14, tier: "paragon" });
+    check("paragon at 14th: three dice, 4 extra damage, expert unarmed and unarmored, master saves",
+        [paragon.strikes[0].damage, paragon.strikes[0].damageBonus, paragon.ranks.unarmed, paragon.ranks.unarmored, paragon.ranks.saves, paragon.hp], ["3d8", 11, 2, 2, 3, 10 + (6 + 6) * 14]);
+    check("a companion is Large only from advanced on", [throws(() => constructStatistics({ level: 1, size: "lg" })), constructStatistics({ level: 4, tier: "advanced", size: "lg" }).size], [true, "lg"]);
+
+    // …written in pf2e's NPC shape.
+    const { npcSystem, meleeItem } = await import("../scripts/dependents/npc-data.mjs");
+    const system = npcSystem(proto);
+    check("a Dependent's NPC fields are pf2e's own", [system["attributes.ac.value"], system["attributes.hp.max"], system["perception.mod"], system.saves.reflex, system.skills.athletics, system.abilities.str, system["traits.value"], system["attributes.immunities"][0]],
+        [16, 18, 4, { value: 6, saveDetail: "" }, { base: 6 }, { mod: 3 }, ["construct", "minion"], { type: "bleed" }]);
+    const fist = meleeItem(proto.strikes[0], "Fist");
+    check("…and a Strike is a melee item", [fist.type, fist.system.bonus.value, fist.system.damageRolls[0], fist.system.traits.value],
+        ["melee", 6, { damage: "1d8+3", damageType: "bludgeoning" }, ["unarmed"]]);
+}
+
+/* -------------------------------------------------------------------------------------------- */
+/*  Item trackers: the Inventor's and the generic ones, every clause in its sources' own words    */
+/* -------------------------------------------------------------------------------------------- */
+
+{
+    const IT = await import("./lib/item-trackers.mjs");
+    const { problems } = IT.checkAll({ requireAll: true });
+    check("the item trackers list every Inventor item, quote their sources verbatim, and count their clauses", problems, []);
+
+    // The checker itself, on a tracker small enough to read.
+    const texts = { items: { overdrive: { name: "Overdrive", text: "You attempt a Crafting check." } }, traits: { flourish: "You can use only one action with the flourish trait per round." }, aon: { x: { text: "Hit Points 8" } } };
+    const tracker = (rows, total = rows.length) => [
+        "| ID | Item | Name | Source |", "| :-- | :-- | :-- | :-- |",
+        "| AT-01 | `overdrive` | Overdrive | pf2e · trait:flourish |", "| AT-02 | — | X | aon:x |", "",
+        "| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |", "| :-- | :-- | :-- | :-- | :-- | :-- | :-- |",
+        ...rows, "", "| Mark | Clauses |", "| :-- | --: |",
+        `| ☐ | ${rows.filter((r) => r.endsWith("☐ |")).length} |`, "| ✅ | 0 |", "| ⚠️ | 0 |", "| ❌ | 0 |", "| 🔧 | 0 |",
+        `| — | ${rows.filter((r) => r.endsWith("— |")).length} |`, `| **Total** | **${total}** |`,
+    ].join("\n");
+    const good = ["| AT-01a | \"attempt a Crafting check\" | — |  |  |  | ☐ |", "| AT-01b | \"only one action with the flourish trait\" | — |  |  |  | ☐ |", "| AT-02a | \"Hit Points 8\" | — |  |  |  | ☐ |"];
+    check("a clean item tracker has no problems", IT.checkTracker("pf2e-action-traits.md", tracker(good), texts).problems, []);
+    check("a clause not in its sources is caught",
+        IT.checkTracker("pf2e-action-traits.md", tracker([...good.slice(0, 2), "| AT-02a | \"Hit Points 9\" | — |  |  |  | ☐ |"]), texts).problems,
+        ["AT-02a is not a verbatim fragment of its sources: \"Hit Points 9\""]);
+    check("…and so is a miscounted progress table", IT.checkTracker("pf2e-action-traits.md", tracker(good, 4), texts).problems, ["the progress table totals 4, but there are 3 clauses"]);
+    check("…an item with no clauses", IT.checkTracker("pf2e-action-traits.md", tracker(good.slice(0, 2)), texts).problems, ["AT-02 has no clauses"]);
+    check("…and a clause of no listed item", IT.checkTracker("pf2e-action-traits.md", tracker([...good, "| AT-03a | \"x\" | — |  |  |  | ☐ |"]), texts).problems,
+        ["AT-03a belongs to no listed item"]);
+    check("an Inventor item in no tracker is caught, and one listed twice", IT.coverage(["overdrive", "overdrive"], { items: { overdrive: {}, explode: { name: "Explode" } } }),
+        ["overdrive is listed 2 times", "explode (Explode) is in no Inventor tracker"]);
+}
+
+/* -------------------------------------------------------------------------------------------- */
 /*  Patterns: every tag is from the closed list, and every pattern has a precedent that works    */
 /* -------------------------------------------------------------------------------------------- */
 
@@ -757,6 +901,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
         "| X-1a | \"one\" | when:cast · effect:damage | ✅ |", "| X-1b | \"two\" |  | ☐ |", "",
         "| ID | Spell | Gist |", "| :-- | :-- | :-- |", "| X-1 | `x` | a thing |",
     ].join("\n"), "t.md");
+    check("an escaped pipe stays inside its cell", P.trackerRows(["| ID | Clause | Status |", "| :-- | :-- | :-- |", "| X-9a | \"2d6[fire]\\|options\" | ☐ |"].join("\n")).map((r) => [r.cells.Clause, P.markOf(r)]),
+        [["\"2d6[fire]\\|options\"", "☐"]]);
     check("rows are read by header", parsed.map((r) => [r.id, r.tagged, r.tags, P.markOf(r)]),
         [["X-1a", true, ["when:cast", "effect:damage"], "✅"], ["X-1b", true, [], "☐"], ["X-1", false, [], ""]]);
 
@@ -1532,7 +1678,7 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
 
 {
     const api = buildApi();
-    check("the API names every pipeline", ["castPipeline", "damageBus", "checkPipeline", "actorPreparation", "detectionModes", "rerollPipeline"].every((k) => api[k]?.stages), true);
+    check("the API names every pipeline", ["castPipeline", "damageBus", "checkPipeline", "actorPreparation", "detectionModes", "rerollPipeline", "conditionGate"].every((k) => api[k]?.stages), true);
     check("the API offers the targeting registries", ["registerPreAim", "registerAimed", "registerAfterAim", "registerOriginResolver", "registerScopePredicate", "registerAreaCount"].every((k) => typeof api.targeting[k] === "function"), true);
     check("the API offers flag scopes, step providers and exemptions", [typeof api.flags.registerFlagScope, typeof api.heightening.registerStepProvider, typeof api.frequencyGuard.exempt], ["function", "function", "function"]);
 
@@ -1561,14 +1707,17 @@ const sources = mjsUnder(SCRIPTS).map((file) => ({ file, rel: path.relative(ROOT
     check("no method is wrapped twice", targets.filter((t, i) => targets.indexOf(t) !== i), []);
     check("every wrap the module owns is there", [...targets].sort(), [
         "CONFIG.PF2E.Actor.documentClasses.character.prototype.applyDamage",
+        "CONFIG.PF2E.Actor.documentClasses.character.prototype.increaseCondition",
         "CONFIG.PF2E.Actor.documentClasses.character.prototype.prepareDerivedData",
         "CONFIG.PF2E.Item.documentClasses.action.prototype.toMessage",
         "CONFIG.PF2E.Item.documentClasses.consumable.prototype.consume",
+        "CONFIG.PF2E.Item.documentClasses.feat.prototype.prepareRuleElements",
         "CONFIG.PF2E.Item.documentClasses.spellcastingEntry.prototype.cast",
         "CONFIG.Token.documentClass.prototype._prepareDetectionModes",
         "CONFIG.Token.objectClass.prototype._getMovementCostFunction",
         "game.pf2e.Check.rerollFromMessage",
         "game.pf2e.Check.roll",
+        "game.pf2e.rollItemMacro",
     ]);
 }
 

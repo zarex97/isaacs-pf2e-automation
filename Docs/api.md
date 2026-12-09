@@ -15,6 +15,7 @@ shape only in a major version. A change starts here, then in `scripts/api.mjs`.
 | 1.2.0 | The vanilla table and `api.vanilla` — marked where they appear |
 | 1.3.0 | `checkPipeline.gate` — marked where it appears |
 | 1.4.0 | The `requires` key and its cast stage — marked where they appear |
+| 1.8.0 | The use pipeline's four doors, rules patches, the condition gate — marked where they appear |
 
 ## Pipelines
 
@@ -24,12 +25,16 @@ stages by ascending `priority` (leave gaps), refuses a second stage with the sam
 
 | Key | Wraps | Register | A stage is |
 | --- | --- | --- | --- |
-| `castPipeline` | `SpellcastingEntryPF2e#cast`, an action's `toMessage` | `before(name, priority, fn)` · `after(name, priority, fn)` | `before(spell, options)` → **truthy** to continue; anything falsy refuses (a closed dialog's `null` refuses). `options` reaches the system, so a stage may leave something on it. `after(cast, spell)` once the spell reached the table: `cast` is what was posted (a chosen variant), `spell` what the caster owns. A throw stops the cast |
+| `castPipeline` | `SpellcastingEntryPF2e#cast`, an action's `toMessage`; *(1.8.0)* an action's or feat's use from the sheet or a macro, a consumable's `consume` | `before(name, priority, fn, { doors })` · `after(name, priority, fn, { doors })` | `before(item, options)` → **truthy** to continue; anything falsy refuses (a closed dialog's `null` refuses). `options` reaches the system, so a stage may leave something on it. `after(cast, item)` once the use reached the table: `cast` is what was posted (a chosen variant), `item` what the user owns. A throw stops the use. *(1.8.0)* `doors` — which uses a stage runs on: `"spell"`, `"action"`, `"feat"`, `"consumable"`; default `["spell"]`, so a stage registered before 1.8.0 still sees spells only. `doorOf(options)` says which door a use came through |
 | `damageBus` | `ActorPF2e#applyDamage` | `before(name, priority, fn)` · `after(name, priority, fn)` | `before(actor, params)` → may return an **undo**, called in a `finally`. `after(actor, params, hpBefore)`. Isolated: a throw is logged and the rest run |
 | `checkPipeline` | `game.pf2e.Check.roll` | `before(name, priority, fn)` · `gate(name, priority, fn)` *(1.3.0)* | `before(check, context)` → a new context, or mutate the one given. Isolated. `gate(check, context)`, awaited before every stage → falsy refuses the roll (it returns `null`, as a closed dialog does); a throw counts as no objection. `gates()` lists them |
 | `rerollPipeline` | `game.pf2e.Check.rerollFromMessage` | `before(name, priority, fn)` | `(message, options)` → truthy to allow; falsy refuses (say why yourself). A throw counts as no objection |
 | `actorPreparation` | character `prepareDerivedData` | `after(name, priority, fn)` | `(actor)`, synchronous, after the system's own preparation. Isolated |
 | `detectionModes` | `TokenDocument#_prepareDetectionModes` | `after(name, priority, fn)` | `(tokenDocument)`, synchronous; edit `detectionModes` in place. Isolated |
+
+One pipeline, four doors (*1.8.0*, `Docs/adr/0006`): a spell cast, an action posted, an action or feat **used** (the
+sheet's use button or an item macro — gated before pf2e spends its frequency), a consumable **consumed** (deleted
+only after the `after` stages have run, so a rider resolved against it finds it).
 
 The cast pipeline's own stages: **what a form forbids** at `4` *(1.4.0)*, **what a spell needs** at `5` *(1.4.0)*, **a minion sacrificed** at `6` *(1.4.0)*, **a variant from the weapon in hand** at `7` *(1.4.0)*, **the actions spent** at `8` *(1.4.0)*, **a choice made as it is cast** at `9` *(1.4.0)*, **area targeting** at `10`, **spell frequency** at `50`
 (`api.castPipeline` exports them as `CAST_PRIORITY` in the source; the numbers are the contract).
@@ -160,7 +165,7 @@ Ordered registries run in ascending priority; a name is taken once and a second 
 
 Content nobody authored for this module, by slug: pf2e's own spells first. The config is the same an item's
 flags carry; where it comes from, for each **authored key** (`AUTHORED_KEYS`: `areaTargeting`,
-`areaTargetingShapes`, `riders`, `lingering`, `overlap`, `bypass`, `counterThresholds`, and since 1.4.0 `requires`, `variantFromWeapon`, `actionVariants`, `targetsPerAction`, `sameAttackPenalty`, `castChoice` — whose `fields` ask for words or numbers — `sacrifice`, `circumstanceAcLess` and `saveModifier`), in order:
+`areaTargetingShapes`, `riders`, `lingering`, `overlap`, `bypass`, `counterThresholds`, and since 1.4.0 `requires`, `variantFromWeapon`, `actionVariants`, `targetsPerAction`, `sameAttackPenalty`, `castChoice` — whose `fields` ask for words or numbers — `sacrifice`, `circumstanceAcLess` and `saveModifier`; since 1.8.0 `rulesPatch`), in order:
 
 1. the item's own flags, in any flag scope — `false` switches that key off, table and all;
 2. an entry another module registered for the item's slug;
@@ -192,6 +197,21 @@ is dropped when the spell is already covered by another active automation module
 Since 1.2.0, a save rider with no `dc` on a spell is against that spell's own spellcasting DC; a substitution
 may ask for `origin.item.rank`, the rank the ability was cast at (a pf2e spell effect's `@item.level`); and a
 lingering area's flat `damage.formula` grows by a flat `perStep`.
+
+### Rules patches — since 1.8.0
+
+A table or registered entry may carry `rulesPatch`: corrections to the rule elements pf2e itself ships on that item,
+applied whenever the item is prepared (`Docs/adr/0007`). `{ pf2e: "<version written against>", rules: [ … ] }`, each
+`{ op: "replace" | "remove" | "add", match: { key, … }, rule }` — `match` names the shipped rule by its keys. A patch
+whose `match` finds nothing is reported on the indicator, not applied to some other rule. An item's own flags never
+take a patch, and a GM can switch one off like any table key.
+
+## The condition gate — since 1.8.0
+
+`api.conditionGate` — `before(name, priority, fn)`, `(actor, { slug, value, origin })` awaited before a condition
+lands on a creature through pf2e's `increaseCondition` (the token HUD, the sheet, this module's riders); falsy
+prevents it (say why yourself). For "If an effect would give you the Blinded condition…". A throw counts as no
+objection. A condition granted by an effect's own rule element is not gated. `stages()` lists them.
 
 ## Hooks this module fires
 

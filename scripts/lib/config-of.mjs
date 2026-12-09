@@ -35,6 +35,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "castCost",
     // A skill a save may be rolled with instead — *Shape Stone* (`vanilla/save-modifier.mjs`).
     "saveOrSkill",
+    // A correction to pf2e's own rule elements on the item (`vanilla/rules-patch.mjs`, Docs/adr/0007). Since 1.8.0.
+    "rulesPatch",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

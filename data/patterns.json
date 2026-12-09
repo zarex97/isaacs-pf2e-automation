@@ -356,6 +356,60 @@
                         "a date and time",
                         "delivered at a delayed time"
                     ]
+                },
+                "condition-received": {
+                    "meaning": "Before a condition lands on the holder, while it can still be prevented.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "would become",
+                        "If an effect would give you the"
+                    ]
+                },
+                "attack-declared": {
+                    "meaning": "When a creature targets the holder with an attack, before the attack is rolled.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "targets you with an attack"
+                    ]
+                },
+                "next-action": {
+                    "meaning": "Depends on what the holder's next action is, or happens after it.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "your next action",
+                        "after using your next action"
+                    ]
+                },
+                "earlier-attack": {
+                    "meaning": "Depends on attacks the holder already made this turn with the weapon: a miss, a second attack, another target.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "already attempted an attack",
+                        "After missing",
+                        "attack with it more than once"
+                    ]
+                },
+                "mounted": {
+                    "meaning": "While the holder rides its mount or its construct.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "when mounted on",
+                        "riding"
+                    ]
+                },
+                "falls": {
+                    "meaning": "When the holder falls a distance.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "whenever you fall",
+                        "fall at least"
+                    ]
                 }
             }
         },
@@ -491,6 +545,15 @@
                             "phrases": [
                                 "square",
                                 "contiguous squares"
+                            ]
+                        },
+                        "cylinder": {
+                            "meaning": "A cylinder, placed at a point in range: a burst with a height.",
+                            "precedent": "TBD",
+                            "proposed": true,
+                            "phrases": [
+                                "-foot cylinder",
+                                "cylinder"
                             ]
                         }
                     }
@@ -941,6 +1004,23 @@
                         "Your movements leave",
                         "glowing path behind you",
                         "The path fades"
+                    ]
+                },
+                "bounced": {
+                    "meaning": "A line that bounces off a barrier and continues for the length it has left.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "bounces off"
+                    ]
+                },
+                "excluded-squares": {
+                    "meaning": "Squares chosen inside the area that catch nobody.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "to exclude",
+                        "exclude"
                     ]
                 }
             }
@@ -2875,6 +2955,117 @@
                         "sort a group of objects",
                         "into neat stacks"
                     ]
+                },
+                "disrupt": {
+                    "meaning": "The triggering action is disrupted: it fails, and the actions spent on it are lost.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "you disrupt",
+                        "is disrupted"
+                    ]
+                },
+                "damage-combined": {
+                    "meaning": "Two creatures' damage counted as one instance against resistances and weaknesses.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "combine their damage"
+                    ]
+                },
+                "companion-stowed": {
+                    "meaning": "A companion collapses into a carried item: it can't act, and it has a Bulk.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "compact form",
+                        "Collapse your Construct"
+                    ]
+                },
+                "breathing": {
+                    "meaning": "The holder can breathe where it otherwise couldn't — underwater.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "breathe underwater"
+                    ]
+                },
+                "repair": {
+                    "meaning": "An object or a construct regains Hit Points or stops being broken.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "Repair",
+                        "fix your innovation"
+                    ]
+                },
+                "armor-profile": {
+                    "meaning": "Armor's statistics change: category, AC bonus, Dex cap, Strength, Bulk, group or traits.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "becomes heavy armor",
+                        "adjusted statistics"
+                    ]
+                },
+                "deferred-item": {
+                    "meaning": "A daily item left undeclared at preparations, chosen when it is drawn.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "rather than declaring"
+                    ]
+                },
+                "placed-object": {
+                    "meaning": "An object the holder deploys on the board with its own AC, Hit Points and saves.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "deploy it",
+                        "Hit Points",
+                        "Hardness"
+                    ]
+                },
+                "hp-max": {
+                    "meaning": "Maximum Hit Points raised.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "maximum Hit Points"
+                    ]
+                },
+                "attribute": {
+                    "meaning": "An attribute modifier raised.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "Intelligence modifier increases"
+                    ]
+                },
+                "hide-anywhere": {
+                    "meaning": "Hide is allowed without cover or concealment.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "Hide even without cover",
+                        "Hide without needing cover"
+                    ]
+                },
+                "shield-temp-hp": {
+                    "meaning": "Temporary Hit Points on a shield, spent before its own.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "grants the shield"
+                    ]
+                },
+                "actions-made": {
+                    "meaning": "The use performs other named actions in turn — Aim, then Load or Launch.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "and then either"
+                    ]
                 }
             }
         },
@@ -3207,6 +3398,47 @@
                         "passes through it",
                         "is automatically dispersed"
                     ]
+                },
+                "activity": {
+                    "meaning": "Ends when its owner spends an activity on it — ten minutes retuning.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "spend 10 minutes retuning"
+                    ]
+                },
+                "interact": {
+                    "meaning": "Ends when the affected creature Interacts to remove it.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "Interacts to remove it"
+                    ]
+                },
+                "item-unequipped": {
+                    "meaning": "Ends when the holder stops wearing or wielding the item it depends on.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "cease wearing",
+                        "if you stop wielding"
+                    ]
+                },
+                "by-damage-type": {
+                    "meaning": "Ends when the area or the effect takes damage of a named type.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "takes fire damage"
+                    ]
+                },
+                "target-moves": {
+                    "meaning": "Ends when the affected creature takes a move action.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "takes a move action"
+                    ]
                 }
             }
         },
@@ -3356,6 +3588,15 @@
                         "treat the result as though you had spent",
                         "counts as a",
                         "may stand in for"
+                    ]
+                },
+                "from-proficiency": {
+                    "meaning": "Grows with a proficiency rank — more at master or legendary.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "If you're legendary in",
+                        "if you're a master in"
                     ]
                 }
             }
@@ -3546,6 +3787,49 @@
                         "usable only for",
                         "quickened 1",
                         "extra action each turn"
+                    ]
+                },
+                "cooldown": {
+                    "meaning": "A use refused for a span of time after the ability ends or goes wrong.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "can't use Overdrive for",
+                        "can't use Overdrive again"
+                    ]
+                },
+                "minion-actions": {
+                    "meaning": "Commanding a minion spends the owner's actions and gives the minion its own; a 2-action Command gives one more.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "Command",
+                        "can then use an additional action"
+                    ]
+                },
+                "flourish": {
+                    "meaning": "Only one flourish action per round, across every item.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "flourish"
+                    ]
+                },
+                "setup-time": {
+                    "meaning": "A use that takes minutes of preparation before it is ready — attaching, inserting.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "takes 10 minutes",
+                        "1 minute to"
+                    ]
+                },
+                "last-action": {
+                    "meaning": "Refused unless the holder's previous action was of a named kind.",
+                    "precedent": "TBD",
+                    "proposed": true,
+                    "phrases": [
+                        "Your last action was"
                     ]
                 }
             }
