@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 19 |
-| ✅ | 149 |
+| ☐ | 18 |
+| ✅ | 150 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -452,7 +452,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-42a | "While wearing your armor, all spaces adjacent to you are difficult terrain for your enemies." | effect:terrain · area:aura/region · reach:enemies | A Region of enemy terrain follows the inventor while the suit is worn: an enemy stepping beside it pays double, an ally does not; unequipped, it goes | nothing — pf2e bug: the item has no rules — a rules patch; `api.enemyTerrain` is the precedent |  | ☐ |
+| INM-42a | "While wearing your armor, all spaces adjacent to you are difficult terrain for your enemies." | effect:terrain · area:aura/region · reach:enemies | A Region of enemy terrain follows the inventor while the suit is worn: an enemy stepping beside it pays double, an ally does not; unequipped, it goes | nothing — pf2e bug: the item has no rules — a rules patch; `api.enemyTerrain` is the precedent | Table key `wornTerrain` on Automated Impediments (`vanilla/worn-terrain.mjs`): while the armor innovation is worn, an enemies-only difficult-terrain area covering the adjacent squares follows the wearer (a lingering area with `followsCaster`, `enemy-terrain.mjs`). Cloud, world pf, ZZ Inv — Armor L15 on a token, suit worn, Automated Impediments added: two squares into the square beside it cost the Ghoul Soldier (opposition) 15 and ZZ Inv — Weapon L7 (party) 10; the suit taken off — the area gone, 10 and 10; worn again — back; the item removed — gone. Control: before the item, 10 and 10. Following the wearer as it moves is `followsCaster`'s own (not re-driven here) | ✅ |
 
 #### INM-43 Energy Barrier
 

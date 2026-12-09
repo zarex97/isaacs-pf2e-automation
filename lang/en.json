@@ -628,7 +628,8 @@
                 "reconfigures": "Reconfigures",
                 "changesAtPreparations": "Changes at daily preparations",
                 "preparesEffect": "An effect at daily preparations",
-                "grantsAction": "Gives an action"
+                "grantsAction": "Gives an action",
+                "wornTerrain": "Terrain around the wearer"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -667,7 +668,8 @@
             "ReconfiguresAll": "Reconfigure changes any number of modifications, the offensive boost and modification feats",
             "ChangesAtPreparations": "At daily preparations, asks whether to change the innovation, then each modification and the offensive boost",
             "PreparesEffect": "At daily preparations, asks for a melee weapon and gives its effect",
-            "GrantsAction": "Gives {name}"
+            "GrantsAction": "Gives {name}",
+            "WornTerrain": "While the armor innovation is worn, the squares within {feet} feet are difficult terrain for enemies"
         },
         "Vanilla": {
             "command": {

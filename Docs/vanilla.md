@@ -33,6 +33,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Approximate | 1 |  | approximate |  |
 | armor-expertise |  |  | origin.path:wornArmor.system.runes.potency piercing; origin.path:wornArmor.system.runes.potency piercing |  |
 | Augury | 2 |  | augury (on you) |  |
+| automated-impediments |  |  |  |  |
 | Banishment | 5 |  | crit. success: stunned 1 (on you); failure / crit. failure: banished for good (until it ends); crit. failure: GM note: “It can't return by any means to the plane it was banished from for 1 week.”; GM note: “Paid the extra action and an anathema cost? The target takes a –2 circumstance penalty to its save — apply it before rolling. The spell fails if you aren't on your home plane.” (on you) |  |
 | basic-modification |  |  |  |  |
 | beastmaster-dedication |  |  |  |  |

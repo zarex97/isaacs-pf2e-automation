@@ -81,6 +81,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "preparesEffect",
     // An action the item gives its holder while a predicate holds (`vanilla/grants-action.mjs`). Since 1.8.0.
     "grantsAction",
+    // Enemies-only difficult terrain around the holder while it wears its armor innovation (`vanilla/worn-terrain.mjs`). Since 1.8.0.
+    "wornTerrain",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

@@ -1647,6 +1647,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     const { isNonlethal } = await import("../scripts/conditions/nonlethal.mjs");
     check("nonlethal damage, unless made lethal", [isNonlethal(["item:trait:nonlethal"]), isNonlethal(new Set(["nonlethal"])), isNonlethal(["item:trait:nonlethal", "lethal"]), isNonlethal([])], [true, true, false, false]);
     const { constructMayRoll } = await import("../scripts/dependents/construct-limits.mjs");
+    const { aroundRadius } = await import("../scripts/vanilla/worn-terrain.mjs");
+    check("the adjacent squares, and none further", [aroundRadius(1, 5, 100, 5), aroundRadius(2, 5, 100, 5)], [150, 200]);
     const { concealableBonus } = await import("../scripts/weapons/concealable.mjs");
     check("concealable: +2 to Conceal an Object", [concealableBonus(["action:conceal-an-object"], [["concealable"]]), concealableBonus(["action:hide"], [["concealable"]]), concealableBonus(["action:conceal-an-object"], [["agile"]])], [2, 0, 0]);
     const { mayRide } = await import("../scripts/dependents/construct-limits.mjs");

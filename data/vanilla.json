@@ -1035,6 +1035,11 @@
                 }
             ]
         },
+        "automated-impediments": {
+            "wornTerrain": {
+                "feet": 5
+            }
+        },
         "banishment": {
             "riders": [
                 {
