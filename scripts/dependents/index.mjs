@@ -59,13 +59,15 @@ const NEEDS = { "marvelous-gears": "wonder-gears", "turret-configuration": "proj
 
 /** The slots an owner's tier opens: initial always, breakthrough and revolutionary with their class features. */
 export function openSlots(owner) {
-    return ["initial", hasSlug(owner, "breakthrough-innovation") && "breakthrough", hasSlug(owner, "revolutionary-innovation") && "revolutionary"].filter(Boolean);
+    // *Manifold Modifications*: "Your innovation gains an additional initial modification" — a second initial slot.
+    return ["initial", hasSlug(owner, "manifold-modifications") && "manifold", hasSlug(owner, "breakthrough-innovation") && "breakthrough", hasSlug(owner, "revolutionary-innovation") && "revolutionary"].filter(Boolean);
 }
 
 /** What a slot may take: its own tier and every lower one, less what is taken and what lacks its prerequisite. */
 export function offeredFor(slot, chosen) {
     const tiers = ["initial", "breakthrough", "revolutionary"];
-    const pool = tiers.slice(0, tiers.indexOf(slot) + 1).flatMap((tier) => CONSTRUCT_MODIFICATIONS[tier]);
+    const tier = slot === "manifold" ? "initial" : slot;
+    const pool = tiers.slice(0, tiers.indexOf(tier) + 1).flatMap((each) => CONSTRUCT_MODIFICATIONS[each]);
     return pool.filter((slug) => !chosen.includes(slug) && (!NEEDS[slug] || chosen.includes(NEEDS[slug])));
 }
 

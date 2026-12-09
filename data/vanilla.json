@@ -8434,6 +8434,229 @@
         "mammoth-lord-dedication": {
             "companionKind": "animal"
         },
+        "manifold-modifications": {
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "replace",
+                        "note": "ISAACS_AUTOMATION.Vanilla.manifold-modifications.Patch1",
+                        "match": {
+                            "key": "ChoiceSet",
+                            "flag": "modification"
+                        },
+                        "rule": {
+                            "adjustName": false,
+                            "allowedDrops": {
+                                "label": "ISAACS_AUTOMATION.Vanilla.manifold-modifications.AllowedDrops",
+                                "predicate": [
+                                    "item:level:1",
+                                    "item:type:feature",
+                                    "item:trait:inventor"
+                                ]
+                            },
+                            "choices": [
+                                {
+                                    "predicate": [
+                                        "feature:armor-innovation",
+                                        {
+                                            "not": "feature:harmonic-oscillator"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.dsy2w4LfjMIWgy5D"
+                                },
+                                {
+                                    "predicate": [
+                                        "feature:armor-innovation",
+                                        {
+                                            "not": "feature:metallic-reactance"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.xndlv9T3JgYYUtf8"
+                                },
+                                {
+                                    "predicate": [
+                                        "armor-innovation:power-suit",
+                                        {
+                                            "not": "feature:muscular-exoskeleton"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.OkxoJWrOXhM25mhi"
+                                },
+                                {
+                                    "predicate": [
+                                        "feature:armor-innovation",
+                                        {
+                                            "not": "feature:otherworldly-protection"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.jHE4fPwU0sSIAjMo"
+                                },
+                                {
+                                    "predicate": [
+                                        "feature:armor-innovation",
+                                        {
+                                            "not": "feature:phlogistonic-regulator"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.5Xj38QeMKcFdrzqH"
+                                },
+                                {
+                                    "predicate": [
+                                        "feature:armor-innovation",
+                                        {
+                                            "not": "feature:speed-boosters"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.sTWY6PLqr1X7icgZ"
+                                },
+                                {
+                                    "predicate": [
+                                        "armor-innovation:subterfuge-suit",
+                                        {
+                                            "not": "feature:subtle-dampeners"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.X3TtVdNhrydeQ3SX"
+                                },
+                                {
+                                    "predicate": [
+                                        "weapon-innovation:ranged",
+                                        {
+                                            "nor": [
+                                                "weapon-innovation:thrown",
+                                                "feature:blunt-shot"
+                                            ]
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.O3r84Uv6HytaSIbX"
+                                },
+                                {
+                                    "predicate": [
+                                        "weapon-innovation:category:simple",
+                                        {
+                                            "not": "feature:complex-simplicity"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.qIOKqT93h6CX6V4k"
+                                },
+                                {
+                                    "predicate": [
+                                        "weapon-innovation:usage:hands:1",
+                                        "weapon-innovation:melee",
+                                        {
+                                            "nor": [
+                                                "weapon-innovation:trait:agile",
+                                                "weapon-innovation:trait:attached",
+                                                "weapon-innovation:trait:free-hand",
+                                                "feature:dynamic-weighting"
+                                            ]
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.O9wpXEKtKYJOMIlK"
+                                },
+                                {
+                                    "predicate": [
+                                        "weapon-innovation:melee",
+                                        {
+                                            "not": "feature:entangling-form"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.Z1au5zxYcjZvdQpd"
+                                },
+                                {
+                                    "predicate": [
+                                        "weapon-innovation:melee",
+                                        {
+                                            "not": "feature:hampering-spikes"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.R8cfRNPdaCkd2bud"
+                                },
+                                {
+                                    "predicate": [
+                                        "weapon-innovation:melee",
+                                        {
+                                            "not": "feature:hefty-composition"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.Nbg4ZllDI9uCowZL"
+                                },
+                                {
+                                    "predicate": [
+                                        "feature:weapon-innovation",
+                                        {
+                                            "not": "feature:modular-head"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.qwhfPgE2tTW0hvPe"
+                                },
+                                {
+                                    "predicate": [
+                                        "weapon-innovation:melee",
+                                        {
+                                            "not": "feature:pacification-tools"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.pSXlZggdCCbkQqNr"
+                                },
+                                {
+                                    "predicate": [
+                                        "weapon-innovation:melee",
+                                        {
+                                            "not": "feature:razor-prongs"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.fOulT6iKVqIK4jJX"
+                                },
+                                {
+                                    "predicate": [
+                                        "feature:weapon-innovation",
+                                        {
+                                            "not": "feature:segmented-frame"
+                                        }
+                                    ],
+                                    "value": "Compendium.pf2e.classfeatures.Item.ZCfPjOn6JJ8Zrgvg"
+                                }
+                            ],
+                            "flag": "modification",
+                            "key": "ChoiceSet",
+                            "prompt": "ISAACS_AUTOMATION.Vanilla.manifold-modifications.Prompt",
+                            "predicate": [
+                                {
+                                    "or": [
+                                        "feature:armor-innovation",
+                                        "feature:weapon-innovation"
+                                    ]
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "op": "replace",
+                        "note": "ISAACS_AUTOMATION.Vanilla.manifold-modifications.Patch2",
+                        "match": {
+                            "key": "GrantItem",
+                            "flag": "armorInnovation"
+                        },
+                        "rule": {
+                            "allowDuplicate": false,
+                            "flag": "armorInnovation",
+                            "key": "GrantItem",
+                            "uuid": "{item|flags.system.rulesSelections.modification}",
+                            "predicate": [
+                                {
+                                    "or": [
+                                        "feature:armor-innovation",
+                                        "feature:weapon-innovation"
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
         "massacre": {
             "areaTargeting": {
                 "anchor": "caster"

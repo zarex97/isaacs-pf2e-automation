@@ -24,7 +24,9 @@ const SKYMETALS = ["abysium", "adamantine", "djezet", "inubrix", "noqual", "oric
 /** What a slot may take: its own tier and every lower one, less what is taken. Pure. */
 export function mortarOffered(slot, chosen = []) {
     const tiers = ["initial", "breakthrough", "revolutionary"];
-    return tiers.slice(0, tiers.indexOf(slot) + 1).flatMap((tier) => MORTAR_MODIFICATIONS[tier]).filter((slug) => !chosen.includes(slug));
+    // *Manifold Modifications*' additional slot is an initial one.
+    const tier = slot === "manifold" ? "initial" : slot;
+    return tiers.slice(0, tiers.indexOf(tier) + 1).flatMap((tier) => MORTAR_MODIFICATIONS[tier]).filter((slug) => !chosen.includes(slug));
 }
 
 export const mortarModificationsOf = (mortar) => Object.values(mortar?.getFlag?.(LIB_ID, SLOTS) ?? {});

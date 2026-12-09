@@ -201,6 +201,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Magnetize | 4 |  | magnetized (1 minutes) |  |
 | Malediction | 1 | 10-ft emanation (pf2e's), enemies | failure / crit. failure: spell-effect-malediction (ends on leaving) | moves with you, Sustain: +10 ft, newcomers save, will on a Sustain — failure / crit. failure: spell-effect-malediction (ends on leaving), 1 minutes |
 | mammoth-lord-dedication |  |  |  |  |
+| manifold-modifications |  |  |  |  |
 | Massacre | 9 | 60-ft line (pf2e's), from you | aftermath (on you); success: 9d6 void (below rank 10); success: 10d6 void (from rank 10); failure: 100 void (below rank 10); failure: 115 void (from rank 10); success / failure: death; crit. failure: death; aftermath-mark |  |
 | material-essence-disruptor-greater |  |  | counteract (on you) |  |
 | material-essence-disruptor-lesser |  |  | counteract (on you) |  |

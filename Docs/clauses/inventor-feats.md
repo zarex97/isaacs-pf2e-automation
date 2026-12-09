@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 101 |
-| ✅ | 123 |
+| ☐ | 100 |
+| ✅ | 124 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -395,7 +395,7 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-29a | "Your innovation gains an additional initial modification from the list for innovations of its type." | effect:feature-granted | A choice of one more initial modification of the innovation's type — armor, weapon or construct — granted and applied | partial: ChoiceSet + GrantItem for armor and weapon modifications; pf2e bug: no construct choices — a rules patch adds them, the choice reaching the Dependent |  | ☐ |
+| INF-29a | "Your innovation gains an additional initial modification from the list for innovations of its type." | effect:feature-granted | A choice of one more initial modification of the innovation's type — armor, weapon or construct — granted and applied | partial: ChoiceSet + GrantItem for armor and weapon modifications; pf2e bug: no construct choices — a rules patch adds them, the choice reaching the Dependent | Armor and weapon: pf2e's own choice, which a rules patch now asks of those innovations only; the construct and the light mortar: an additional initial slot their Dependent asks (`manifold`, offering the initial tier less what is taken). Cloud, world pf: a fresh Longsword inventor with Hampering Spikes given Manifold Modifications — offered seven (no Hampering Spikes), Pacification Tools granted beside it; an armor inventor — pf2e's five armor modifications; a clone of ZZ Inv — Construct L7 — no pf2e prompt, and its construct asked its additional initial modification from six (Accelerated Mobility kept). Control: the construct inventor with the patch switched off — pf2e's prompt opened with no choices at all | ✅ |
 
 ### INF-30 Overdrive Ally
 

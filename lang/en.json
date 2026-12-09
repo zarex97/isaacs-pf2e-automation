@@ -1483,6 +1483,12 @@
                 "RestoreText": "Manipulate: restore your mask's concealment after a hostile action ended it (or lower it).",
                 "Down": "Mask down",
                 "Patch1": "The mask is up while the suit is worn, without a hand toggle; a hostile action lowers it until restored."
+            },
+            "manifold-modifications": {
+                "Patch1": "pf2e's choice is asked of an armor or weapon innovation only; a construct's or a light mortar's additional slot is asked by its Dependent.",
+                "Patch2": "Grants the modification chosen, for an armor or weapon innovation.",
+                "Prompt": "Manifold Modifications: an additional initial modification for your innovation.",
+                "AllowedDrops": "a 1st-level inventor modification"
             }
         },
         "Conditions": {
@@ -1849,7 +1855,8 @@
             "Slot": {
                 "initial": "Choose its initial construct modification.",
                 "breakthrough": "Choose its breakthrough construct modification (or an initial one).",
-                "revolutionary": "Choose its revolutionary construct modification (or a lower one)."
+                "revolutionary": "Choose its revolutionary construct modification (or a lower one).",
+                "manifold": "Choose its additional initial construct modification (Manifold Modifications)."
             },
             "Mod": {
                 "accelerated-mobility": "Accelerated Mobility",
@@ -2154,7 +2161,8 @@
             "Slot": {
                 "initial": "initial",
                 "breakthrough": "breakthrough",
-                "revolutionary": "revolutionary"
+                "revolutionary": "revolutionary",
+                "manifold": "additional initial (Manifold Modifications)"
             },
             "Ask": "Light mortar: {slot} modification",
             "AskText": "Choose a {slot} modification for your light mortar (or one of a lower tier you don't have).",
