@@ -1614,6 +1614,10 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
             inventRefusal({ rarity: "uncommon" }), inventRefusal({ known: true }), inventRefusal({ alchemical: true }), inventRefusal({ alchemical: true, feats: ["alchemical-crafting"] }), inventRefusal({ magical: true }),
             afterDays(500, 2, 200), afterDays(500, 3, 200)],
         [18, 20, 200, 250, 4000, "Invent.NotCommon", "Invent.Known", "Invent.NeedsAlchemical", null, "Invent.NeedsMagical", 100, 0]);
+    const { isForeign } = await import("../scripts/vanilla/foreign-innovation.mjs");
+    const { specializationOf } = await import("../scripts/vanilla/foreign-innovation.mjs");
+    check("weapon specialization as pf2e adds it", [specializationOf({ rank: 1, specialization: true }), specializationOf({ rank: 2, specialization: true }), specializationOf({ rank: 3, specialization: true, greater: true }), specializationOf({ rank: 4 })], [0, 2, 6, 0]);
+    check("an innovation is foreign only to someone other than its inventor", [isForeign("Actor.a", "Actor.a"), isForeign("Actor.a", "Actor.b"), isForeign(undefined, "Actor.b")], [false, true, false]);
     const { mayOccupy } = await import("../scripts/vanilla/fills-slot.mjs");
     const fillers = [{ id: "mmd", slot: "class-2" }];
     check("a slot filler stays, and its slot is refused to any other feat",

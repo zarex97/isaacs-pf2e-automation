@@ -2005,6 +2005,9 @@
             "Failure": "The formula for {name} does not work yet. The materials are kept for another attempt.",
             "CriticalFailure": "The formula for {name} fails badly: {lost} of the materials are lost.",
             "Finished": "Invented {name}: the formula is in the formula book."
+        },
+        "ForeignInnovation": {
+            "Untrained": "Untrained in someone else's innovation"
         }
     }
 }

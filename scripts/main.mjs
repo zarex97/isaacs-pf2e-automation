@@ -12,6 +12,7 @@ import { InnovationItem } from "./vanilla/innovation-item.mjs";
 import { HalfLevel } from "./lib/half-level.mjs";
 import { FillsSlot } from "./vanilla/fills-slot.mjs";
 import { Invent } from "./economy/invent.mjs";
+import { ForeignInnovation } from "./vanilla/foreign-innovation.mjs";
 import { WhileEquipped } from "./riders/while-equipped.mjs";
 import { AttackLedger } from "./economy/attack-ledger.mjs";
 import { Mortar } from "./dependents/mortar.mjs";
@@ -154,6 +155,7 @@ export const INIT = [
     ["half the character's level, as a roll option", () => HalfLevel.register()],
     ["a feat that must fill its slot", () => FillsSlot.registerHooks()],
     ["the Invent downtime activity", () => { Invent.register(); Invent.registerHooks(); }],
+    ["someone else's innovation, used untrained", () => { ForeignInnovation.register(); ForeignInnovation.registerHooks(); }],
     ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],
     ["recharging", () => Recharge.registerHooks()],
     ["spell frequency", () => SpellFrequency.registerHooks()],
