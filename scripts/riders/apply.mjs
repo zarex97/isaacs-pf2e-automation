@@ -1111,7 +1111,8 @@ async function applyStrikes(rider, context) {
             // four. They are dealt round-robin so a single target takes all of them.
             const token = targets[index % targets.length];
             lastToken = token;
-            const options = [`${slug}:strike:${index + 1}`];
+            // `rider:volley`: the ability chose these targets, so the reach gate leaves them alone (`weapons/strike-gates.mjs`).
+            const options = [`${slug}:strike:${index + 1}`, "rider:volley"];
             const variant = thisStrike.variants[mapIndex] ?? thisStrike.variants[0];
             await variant.roll({ target: token.object ?? null, options, createMessage: true });
 

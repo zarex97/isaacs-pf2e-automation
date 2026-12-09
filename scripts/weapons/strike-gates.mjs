@@ -32,7 +32,9 @@ export const StrikeGates = {
             if (!actor || !["weapon", "melee"].includes(item?.type)) return true;
             const own = placeable(context.token ?? context.origin?.token ?? actor.getActiveTokens?.(true, false)?.[0]);
             const target = placeable(context.target?.token);
-            const melee = !!item.isMelee;
+            // A volley's Strikes go where its ability sent them (`rider:volley`, `riders/apply.mjs`).
+            const options = context.options instanceof Set ? context.options : new Set(context.options ?? []);
+            const melee = !!item.isMelee && !options.has("rider:volley");
             const feet = own && target ? own.distanceTo(target) : NaN;
             const reach = melee && typeof actor.getReach === "function" ? Number(actor.getReach({ action: "attack", weapon: item })) : NaN;
             const why = strikeRefusal({
