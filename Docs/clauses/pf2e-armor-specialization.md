@@ -30,8 +30,8 @@ with access to armor specialization wearing armor of that group. **Static check*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 14 |
-| ✅ | 1 |
+| ☐ | 13 |
+| ✅ | 2 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -77,7 +77,7 @@ with access to armor specialization wearing armor of that group. **Static check*
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | AS-04a | "You gain resistance to slashing damage equal to 1 + the value of the armor’s potency rune for medium armor" | effect:resistance | Wearing +1 medium plate armor: slashing resistance 2 | nothing |  | ☐ |
-| AS-04b | "or 2 + the value of the armor’s potency rune for heavy armor" | effect:resistance | Wearing +1 heavy plate armor (an Inventor's Heavy Construction power suit): slashing resistance 3 | nothing |  | ☐ |
+| AS-04b | "or 2 + the value of the armor’s potency rune for heavy armor" | effect:resistance | Wearing +1 heavy plate armor (an Inventor's Heavy Construction power suit): slashing resistance 3 | module: for a heavy plate armor innovation (Heavy Construction), a rules patch on Medium Armor Expertise adds slashing resistance `2+@actor.wornArmor.system.runes.potency` | Cloud, world pf, 15th-level armor inventor with Heavy Construction: slashing resistance 2 at +0, 3 at +1. Control: without the modification (medium composite), piercing 1 instead. | ✅ |
 
 ### AS-05 Cloth
 

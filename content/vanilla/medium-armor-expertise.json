@@ -29,6 +29,20 @@
                         "armor:category:heavy"
                     ]
                 }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.medium-armor-expertise.Patch3",
+                "rule": {
+                    "key": "Resistance",
+                    "type": "slashing",
+                    "value": "2+@actor.wornArmor.system.runes.potency",
+                    "predicate": [
+                        "armor:id:{actor|flags.system.innovationId}",
+                        "armor:group:plate",
+                        "armor:category:heavy"
+                    ]
+                }
             }
         ]
     }

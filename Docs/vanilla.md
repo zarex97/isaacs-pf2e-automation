@@ -128,6 +128,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Gust of Wind | 1 | 60-ft line (pf2e's), from you, all, filtered | success: GM note: “The creature can't move against the wind.”; failure: prone (no end); failure: GM note: “If the creature was flying, it takes the effects of a critical failure instead (pushed 30 feet in the wind's direction, prone, 2d6 bludgeoning).”; crit. failure: pushed 30 ft away; crit. failure: prone (no end); crit. failure: 2d6 bludgeoning | until your next turn, fortitude on entering — success: GM note: “The creature can't move against the wind.”; failure: prone (no end); failure: GM note: “If the creature was flying, it takes the effects of a critical failure instead (pushed 30 feet in the wind's direction, prone, 2d6 bludgeoning).”; crit. failure: pushed 30 ft away; crit. failure: prone (no end); crit. failure: 2d6 bludgeoning, 1 rounds |
 | Haste | 3 | up to 1, +5 at rank 7 | spell-effect-haste |  |
 | Heal | 1 | variant — 30-ft emanation version: all, includes you |  |  |
+| heavy-construction |  |  |  |  |
 | Heroism | 3 |  | spell-effect-heroism |  |
 | Holy Light | 3 |  | success: 5d6 spirit; crit. success: 10d6 spirit; counteract-area (on you) |  |
 | Hydraulic Push | 1 |  | success: pushed 5 ft away; crit. success: pushed 10 ft away |  |

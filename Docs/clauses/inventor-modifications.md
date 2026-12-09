@@ -40,9 +40,9 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 126 |
-| ✅ | 44 |
-| ⚠️ | 3 |
+| ☐ | 120 |
+| ✅ | 49 |
+| ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 0 |
@@ -419,12 +419,12 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-38a | "Power Suit only" | effect:feature-granted | Offered only with a power suit | pf2e: breakthrough predicate `armor-innovation:power-suit` |  | ☐ |
-| INM-38b | "Your innovation becomes heavy armor" | effect:armor-profile | The suit's category reads heavy; heavy-armor rules (and armor specialization, AS-) follow | pf2e: `ItemAlteration` category heavy |  | ☐ |
-| INM-38c | "your proficiency in your innovation armor (but no other heavy armor) advances to be equal to your proficiency in medium armor." | effect:proficiency | The suit's AC uses the medium-armor rank; another heavy armor is still untrained | pf2e: `MartialProficiency` kind defense sameAs medium on the innovation |  | ☐ |
-| INM-38d | "If your Strength modifier is at least +3, you remove the Speed penalty entirely instead of reducing it to –5 feet." | effect:armor-profile · effect:speed | Str +3: no Speed penalty; Str +2: −10 feet | partial: pf2e overrides the penalty to −10 only below Str +3 and leaves the suit's −5 for pf2e's Strength rule to cancel — prove both readings |  | ☐ |
-| INM-38e | "The armor's adjusted statistics are: AC Bonus +5; Dex Cap +1; Check Penalty –2; Speed Penalty –10 feet; Strength +3; Bulk 3" | effect:armor-profile | The sheet reads AC +5, Dex cap +1, check −2, Strength 3, Bulk 3 | pf2e: AC, Dex cap and check penalty are already the power suit's; `ItemAlteration` Strength 3, Bulk 3 |  | ☐ |
-| INM-38f | "Group plate" | effect:armor-profile | The suit's group reads plate | nothing — pf2e's own text says "Group composite" and leaves the power suit's composite group | **Ruling:** the remastered text (Archives of Nethys) says group plate; it is followed over pf2e's composite, which only matters for armor specialization (AS-) | ☐ |
-| INM-38g | "Armor Traits bulwark, entrench melee and ranged" | effect:armor-profile · effect:trait-gained | The suit carries bulwark, entrench melee and entrench ranged, and each does what it says | pf2e: `ItemAlteration` traits ×3 — prove bulwark's Reflex bonus and both entrench traits |  | ☐ |
+| INM-38b | "Your innovation becomes heavy armor" | effect:armor-profile | The suit's category reads heavy; heavy-armor rules (and armor specialization, AS-) follow | pf2e: an `ItemAlteration` to category heavy | Cloud, world pf, 15th-level armor inventor: with Heavy Construction the Power Suit read heavy, and the heavy specialization followed (INM-38f). Control: without it, medium. | ✅ |
+| INM-38c | "your proficiency in your innovation armor (but no other heavy armor) advances to be equal to your proficiency in medium armor." | effect:proficiency | The suit's AC uses the medium-armor rank; another heavy armor is still untrained | pf2e: a `MartialProficiency` for the innovation, the same as medium | Cloud, world pf: AC stayed 34 with the suit heavy though heavy armor is untrained (rank 0) — the suit used the medium rank (expert). | ✅ |
+| INM-38d | "If your Strength modifier is at least +3, you remove the Speed penalty entirely instead of reducing it to –5 feet." | effect:armor-profile · effect:speed | Str +3: no Speed penalty; Str +2: −10 feet | module: pf2e's Speed-penalty alteration never fires (it reads Strength before there is one) — a rules patch replaces it with −5 to all Speeds below Strength +3 | Cloud, world pf: Strength +0 → land 15 (−10) and fly 15; Strength +3 → land 25, no penalty. Control: without the modification, land 20 (the medium suit's −5). | ✅ |
+| INM-38e | "The armor's adjusted statistics are: AC Bonus +5; Dex Cap +1; Check Penalty –2; Speed Penalty –10 feet; Strength +3; Bulk 3" | effect:armor-profile | The sheet reads AC +5, Dex cap +1, check −2, Strength 3, Bulk 3 | pf2e: AC, Dex cap and check penalty are already the power suit's; `ItemAlteration` Strength 3, Bulk 3 | Cloud, world pf: with Heavy Construction the suit read AC +5, Dex cap +1, check −2, Strength 3, Bulk 3 (Bulk 2 without). | ✅ |
+| INM-38f | "Group plate" | effect:armor-profile | The suit's group reads plate | module: a rules patch adds an `ItemAlteration` group plate (pf2e left it composite) | **Ruling:** the remastered text (Archives of Nethys) says group plate; it is followed over pf2e's composite, which only matters for armor specialization (AS-) Cloud, world pf: the suit's group read plate with the modification, composite without; its specialization became plate's — slashing 2, not piercing. | ✅ |
+| INM-38g | "Armor Traits bulwark, entrench melee and ranged" | effect:armor-profile · effect:trait-gained | The suit carries bulwark, entrench melee and entrench ranged, and each does what it says | pf2e: `ItemAlteration` traits ×3 — prove bulwark's Reflex bonus and both entrench traits | Cloud, world pf: the suit carried bulwark, entrench-melee and entrench-ranged. **Gap:** what each trait does has not been driven. | ⚠️ |
 
 #### INM-39 Hyper Boosters
 
