@@ -30,8 +30,8 @@ with access to armor specialization wearing armor of that group. **Static check*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 15 |
-| ✅ | 0 |
+| ☐ | 14 |
+| ✅ | 1 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -62,7 +62,7 @@ with access to armor specialization wearing armor of that group. **Static check*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| AS-02a | "You gain resistance to piercing damage equal to 1 + the value of the armor’s potency rune for medium armor" | effect:resistance | Wearing +1 medium composite armor (an Inventor's power suit or subterfuge suit): piercing resistance 2 | nothing |  | ☐ |
+| AS-02a | "You gain resistance to piercing damage equal to 1 + the value of the armor’s potency rune for medium armor" | effect:resistance | Wearing +1 medium composite armor (an Inventor's power suit or subterfuge suit): piercing resistance 2 | module: for the inventor's armor innovation, a rules patch on Medium Armor Expertise adds pf2e `Resistance` piercing `1+@actor.wornArmor.system.runes.potency` for worn medium composite innovation armor (INV-17b) | Cloud, world pf, 15th-level armor inventor in the Power Suit (medium composite): piercing resistance 1 at +0 potency, 3 at +2. Control: the suit taken off, none; the weapon inventor, none. **Ruling:** only the inventor's grant is built — other classes' armor specialization is not yet granted to anyone. | ✅ |
 | AS-02b | "or 2 + the value of the armor’s potency rune for heavy armor" | effect:resistance | Wearing +1 heavy composite armor: piercing resistance 3 | nothing |  | ☐ |
 
 ### AS-03 Leather

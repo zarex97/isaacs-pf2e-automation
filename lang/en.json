@@ -1302,6 +1302,10 @@
                 "Prompt": "Use Electrify Armor's Unstable Function? (1 minute, d12s)",
                 "With": "Unstable",
                 "Without": "Stable"
+            },
+            "medium-armor-expertise": {
+                "Patch1": "\"you gain access to the critical specialization effect with your armor innovation\": composite, piercing resistance 1 + potency (medium) — pf2e has no armor specialization",
+                "Patch2": "the same, 2 + potency, for a heavy armor innovation"
             }
         },
         "Conditions": {

@@ -31,8 +31,8 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 63 |
-| ✅ | 102 |
+| ☐ | 62 |
+| ✅ | 103 |
 | ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -245,7 +245,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INV-17a | "Your proficiency ranks for light armor, medium armor, and unarmored defense increase to expert." | effect:class-profile · scaling:from-level | Light, medium, unarmored expert at 11th | nothing — pf2e's shared item has no rule; raised by hand | Cloud, world pf: light, medium and unarmored expert at 15th. Control: trained at 7th. | ✅ |
-| INV-17b | "If you have a medium or heavy armor innovation, you gain access to the critical specialization effect with your armor innovation." | effect:resistance | While wearing a medium or heavy armor innovation, its group's armor specialization applies (composite; `pf2e-armor-specialization.md`, AS-) | nothing — pf2e has no armor specialization for any class (AS-) | **Ruling:** "critical specialization effect" with armor is read as the armor specialization effect | ☐ |
+| INV-17b | "If you have a medium or heavy armor innovation, you gain access to the critical specialization effect with your armor innovation." | effect:resistance | While wearing a medium or heavy armor innovation, its group's armor specialization applies (composite; `pf2e-armor-specialization.md`, AS-) | module: a rules patch on Medium Armor Expertise (`content/vanilla/medium-armor-expertise.json`): composite specialization — piercing resistance 1 + potency (medium), 2 + potency (heavy) — while the armor innovation is worn; pf2e has no armor specialization | **Ruling:** "critical specialization effect" with armor is read as the armor specialization effect Cloud, world pf, 15th: wearing the Power Suit, piercing 1; with a +2 potency rune, 3. Control: the suit off, none; the 15th-level weapon inventor, none. | ✅ |
 | INV-17c | "Your proficiency ranks for light and medium armor, as well as for unarmored defense, increase to master." | effect:class-profile · scaling:from-level | Light, medium, unarmored master at 19th | nothing — no rule; raised by hand |  | ☐ |
 | INV-17d | "Medium Armor Mastery Level 19" | effect:class-profile · scaling:from-level | Medium Armor Mastery arrives at 19th, not 17th | partial: the class grants it at 19th (right); the shared feature item's own level is 17 — the inventor's grant level is the one to trust |  | ☐ |
 
