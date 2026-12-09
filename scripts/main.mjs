@@ -14,6 +14,7 @@ import { FillsSlot } from "./vanilla/fills-slot.mjs";
 import { Invent } from "./economy/invent.mjs";
 import { ForeignInnovation } from "./vanilla/foreign-innovation.mjs";
 import { HealingImmunity } from "./vanilla/healing-immunity.mjs";
+import { ConstructDying } from "./dependents/construct-dying.mjs";
 import { WhileEquipped } from "./riders/while-equipped.mjs";
 import { AttackLedger } from "./economy/attack-ledger.mjs";
 import { Mortar } from "./dependents/mortar.mjs";
@@ -158,6 +159,7 @@ export const INIT = [
     ["the Invent downtime activity", () => { Invent.register(); Invent.registerHooks(); }],
     ["someone else's innovation, used untrained", () => { ForeignInnovation.register(); ForeignInnovation.registerHooks(); }],
     ["no healing for a creature immune to it", () => HealingImmunity.register()],
+    ["a construct at 0 Hit Points: broken, dying, destroyed, rebuilt", () => { ConstructDying.register(); ConstructDying.registerHooks(); }],
     ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],
     ["recharging", () => Recharge.registerHooks()],
     ["spell frequency", () => SpellFrequency.registerHooks()],

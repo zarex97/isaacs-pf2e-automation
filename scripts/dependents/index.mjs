@@ -8,6 +8,7 @@ import { AreaTargeting } from "../targeting/index.mjs";
 import { RiderExtensions } from "../riders/extensions.mjs";
 import { Mortar, mortarOf } from "./mortar.mjs";
 import { MinionUse, syncMinionUses } from "./minion-use.mjs";
+import { grantCare } from "./construct-dying.mjs";
 
 /**
  * Dependents (Docs/adr/0005): the creatures and objects this module creates for an owner and keeps in step with
@@ -262,6 +263,7 @@ export const Dependents = {
             await syncConstruct(owner, construct);
             await grantCommand(owner);
             await grantRepair(owner);
+            await grantCare(owner);
         } catch (error) {
             console.error(`${LOG} could not bring ${owner.name}'s construct in step`, error);
         }

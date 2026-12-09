@@ -2013,6 +2013,25 @@
         },
         "HealingImmunity": {
             "Refused": "{actor} is immune to healing: nothing restored."
+        },
+        "ConstructDying": {
+            "Broken": "{name} is broken and sparking: dying {dying}.",
+            "Worse": "{name} sparks worse: dying {dying}.",
+            "ThirdDrop": "{name} broke for the third time in 10 minutes and is destroyed.",
+            "Destroyed": "{name} is destroyed.",
+            "Recovery": "{name}: recovery check, DC {dc}",
+            "Stable": "{name} is stable, still broken at 0 Hit Points until it is Repaired.",
+            "Guarded": "{name}'s dying can only be ended by Repair, a recovery check or Administer First Aid with Crafting.",
+            "NotDying": "Your construct is not dying.",
+            "NotDestroyed": "Your construct is not destroyed.",
+            "Stabilize": "Stabilize the Construct",
+            "StabilizeText": "Administer First Aid on your dying construct with Crafting instead of Medicine: DC 5 + its recovery DC. Success: it is no longer dying. Critical failure: its dying value increases by 1.",
+            "StabilizeRoll": "Administer First Aid (Crafting): {name}",
+            "Rebuild": "Rebuild the Construct",
+            "RebuildText": "Downtime, 1 day. If your construct is destroyed, attempt a Crafting check with a high DC for your level. On a success, you rebuild it at full Hit Points.",
+            "RebuildRoll": "Rebuild: {name}",
+            "RebuildFailed": "{name} is not rebuilt yet.",
+            "Rebuilt": "{name} is rebuilt."
         }
     }
 }
