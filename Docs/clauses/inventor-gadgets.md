@@ -35,8 +35,8 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 97 |
-| ✅ | 84 |
+| ☐ | 93 |
+| ✅ | 88 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -303,10 +303,10 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | GAD-21a | "Activate 1 (manipulate)" | when:cast · economy:requires | The use costs 1 action with manipulate, refused unless held in two hands | partial: `consume()` posts the card — no action cost, no usage check | Cloud, world pf, ZZ Inv — Weapon L7: Krasovnatype worn on the belt; and held in one hand → the two-hand refusal and used → "Krasovnatype must be held in both hands to be used", no card, the gadget kept. Control: carried as its usage says, the same gate (`api.usage.unmetUsage`) answered nothing. **Ruling:** the action count is the table's, as for every pf2e use; the module refuses only what the gadget's usage forbids. | ✅ |
-| GAD-21b | "When you touch the front of the glass or hold it near a living creature within your reach, an image of that creature's aura is imprinted on the glass." | reach:single · reach:filtered · effect:range | The use takes one living creature within reach; a non-living one is refused | nothing |  | ☐ |
-| GAD-21c | "Once a krasovnatype has an image on it, you can't use the glass plate on another creature." | — | The plate is bound to that one creature | nothing needed — the plate is spent by the use |  | ☐ |
-| GAD-21d | "If you are trained in Occultism, you can look at the image and learn if the associated creature has innate, prepared, or spontaneous spellcasting, along with the tradition of that casting and the highest rank of spells they can cast." | effect:info · economy:requires | A user trained in Occultism is whispered the target's spellcasting entries — their kind, tradition and highest rank; an untrained user learns nothing | nothing |  | ☐ |
-| GAD-21e | "Referencing the image grants a +1 item bonus to any Recall Knowledge check regarding the creature." | effect:bonus | +1 item bonus to the user's Recall Knowledge checks about that creature | nothing |  | ☐ |
+| GAD-21b | "When you touch the front of the glass or hold it near a living creature within your reach, an image of that creature's aura is imprinted on the glass." | reach:single · reach:filtered · effect:range | The use takes one living creature within reach; a non-living one is refused | nothing | Cloud, world pf, ZZ Inv — Weapon L7 with Krasovnatype (`content/vanilla/krasovnatype.json`, `requires` one target within 5 feet, not a construct or undead): the adjacent living copy of ZZ Conditions Fixture → used and bound; the construct companion → "can't target a creature that is construct, undead", the gadget kept. | ✅ |
+| GAD-21c | "Once a krasovnatype has an image on it, you can't use the glass plate on another creature." | — | The plate is bound to that one creature | nothing needed — the plate is spent by the use | Cloud, world pf: the use left "Krasovnatype plate bound to its creature" on the user, carrying pf2e's TokenMark on that one creature's token (`marksTarget`). | ✅ |
+| GAD-21d | "If you are trained in Occultism, you can look at the image and learn if the associated creature has innate, prepared, or spontaneous spellcasting, along with the tradition of that casting and the highest rank of spells they can cast." | effect:info · economy:requires | A user trained in Occultism is whispered the target's spellcasting entries — their kind, tradition and highest rank; an untrained user learns nothing | nothing | Cloud, world pf: trained in Occultism, the user was whispered "what ZZ Moritype Target can cast: ZZ Innate — innate, occult, highest rank 5" (`tell-spellcasting`). Control: untrained, nothing (as for Moritype). | ✅ |
+| GAD-21e | "Referencing the image grants a +1 item bonus to any Recall Knowledge check regarding the creature." | effect:bonus | +1 item bonus to the user's Recall Knowledge checks about that creature | nothing | Cloud, world pf: pf2e's Recall Knowledge (Occultism) with the bound creature targeted carried "Krasovnatype plate bound to its creature +1" (item); with another creature targeted, nothing; before the use, nothing. pf2e's Recall Knowledge names no target, so a check stage (`lib/target-marks.mjs`) adds the roller's marks on the one creature targeted. | ✅ |
 
 ### GAD-22 Maelstromic Destabilizer
 

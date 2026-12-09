@@ -160,6 +160,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Invisibility | 2 |  | invisible (10 minutes, ends on a hostile action, below rank 4); invisible (1 minutes, from rank 4) |  |
 | King's Castle | 5 |  | swap |  |
 | Know the Way | 1 |  | know-way (on you) |  |
+| krasovnatype |  |  | tell-spellcasting; Krasovnatype plate bound to its creature |  |
 | Laughing Fit | 2 |  | success / failure / crit. failure: laughing: can't use reactions (1 minutes, while Sustained); failure / crit. failure: slowed 1 (1 minutes, while Sustained); crit. failure: prone (no end); crit. failure: helpless with laughter: can't use actions or reactions (1 rounds, while Sustained) |  |
 | Levitate | 3 |  | elevation; spell-effect-levitate (carries turn-end toggle) |  |
 | Liberating Command | 1 |  | liberate |  |

@@ -1580,6 +1580,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
         ["reach", null, null, "free-hand", "fatal-aim", null]);
     const { spellcastingSummary } = await import("../scripts/riders/tell-spellcasting.mjs");
     check("a creature's spellcasting summed up per entry", spellcastingSummary([{ name: "Occult Innate", kind: "innate", tradition: "occult", ranks: [1, 4, 2] }, { name: "Cantrips", ranks: [] }]).map((e) => e.highest), [4, 0]);
+    const { marksOn } = await import("../scripts/lib/target-marks.mjs");
+    check("a TokenMark names its one token", [marksOn([{ key: "TokenMark", slug: "krasovnatype", uuid: "T.a" }, { key: "FlatModifier" }], "T.a"), marksOn([{ key: "TokenMark", slug: "krasovnatype", uuid: "T.a" }], "T.b")], [["target:mark:krasovnatype"], []]);
     const { forbiddenRanks } = await import("../scripts/riders/forbids.mjs");
     check("Moritype: the highest rank, the two highest, or every rank", [forbiddenRanks([1, 3, 3, 5], 1), forbiddenRanks([1, 3, 5], 2), forbiddenRanks([], 1), forbiddenRanks([2], "all").length], [[5], [5, 3], [], 10]);
     const { forcefulBonus } = await import("../scripts/economy/attack-ledger.mjs");

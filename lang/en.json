@@ -1357,6 +1357,9 @@
                 "Highest": "its highest spell rank",
                 "TwoHighest": "its two highest spell ranks",
                 "All": "no spells but cantrips and focus spells"
+            },
+            "krasovnatype": {
+                "Bound": "Krasovnatype plate bound to its creature"
             }
         },
         "Conditions": {

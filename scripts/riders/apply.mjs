@@ -2240,7 +2240,12 @@ async function applyEffect(rider, context) {
         if (badge > 0) source.system.badge = { type: "counter", value: badge };
         // "If you cast nudge fate while a previous casting of this hex is still in effect, the previous effect ends."
         if (rider.apply.endsPrevious && rider.apply.slug) await endPreviousEffects(rider.apply.slug, context.originActor);
-        const [created] = await context.actor.createEmbeddedDocuments("Item", [source]);
+        // *Krasovnatype* (1.8.0): `marksTarget: <slug>` — the effect lands on the origin and marks the creature it was aimed
+        // at with pf2e's TokenMark, so `target:mark:<slug>` names that one creature in the origin's own rolls.
+        const markedToken = rider.apply.marksTarget ? (context.target?.document ?? context.target) : null;
+        if (markedToken?.uuid) source.system.rules = [...(source.system.rules ?? []), { key: "TokenMark", slug: rider.apply.marksTarget, uuid: markedToken.uuid }];
+        const recipient = markedToken?.uuid && context.originActor ? context.originActor : context.actor;
+        const [created] = await recipient.createEmbeddedDocuments("Item", [source]);
         record(context, created);
         // *Creation*: the object asked for as the spell was cast, gone when the effect goes (`conjure.mjs`).
         if (created && rider.apply.conjures) await Conjure.make(created, castChoicesOf(context)[rider.apply.conjures.flag ?? "object"]);
