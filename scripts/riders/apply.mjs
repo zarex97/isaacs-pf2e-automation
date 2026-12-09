@@ -3428,6 +3428,12 @@ function resolveFromOrigin(expression, context) {
     // How far along a ladder of features the origin is: 0 with none, 1 with the first, … the last held — *Overdrive*'s
     // "on a successful use … increase the additional damage by 1 … by a total of 2, replacing … by a total of 3", granted
     // by the Expert, Master and Legendary Overdrive features rather than by level (1.8.0).
+    // A property of the origin, by path — *Overdrive Ally*'s `flags.system.inventor.overdriveAlly.damage`, baked in where an
+    // effect timed on its target's turns no longer carries its origin to ask (1.8.0).
+    if (typeof expression === "string" && expression.startsWith("origin.path:")) {
+        const value = foundry.utils.getProperty(originActor ?? {}, expression.slice("origin.path:".length));
+        return value === undefined ? null : value;
+    }
     if (typeof expression === "string" && expression.startsWith("origin.highest-feature:")) {
         const ladder = expression.slice("origin.highest-feature:".length).split("|").filter(Boolean);
         const held = new Set((originActor?.items ?? []).map((item) => item.slug));

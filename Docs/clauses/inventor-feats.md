@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 173 |
-| ✅ | 51 |
+| ☐ | 169 |
+| ✅ | 55 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -401,10 +401,10 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-30a | "You are currently in overdrive." | economy:requires | Refused unless the inventor is in Overdrive (a success or critical success; never after a failure) | nothing — nothing refuses the use |  | ☐ |
-| INF-30b | "Choose an ally within 30 feet." | reach:single · reach:allies | One ally within 30 feet targeted; an enemy or a farther ally refused | nothing |  | ☐ |
-| INF-30c | "Until the end of their next turn, that ally's Strikes deal additional damage equal to half your Intelligence modifier, or your full Intelligence modifier if you were in critical overdrive." | effect:strike-damage · ending:next-turn | The ally's Strikes deal +½ Int (+Int in critical Overdrive) until the end of its next turn, applied by itself | partial: Effect: Overdrive Ally reads the inventor's computed damage — dragged by hand, and its 1 round expires at a turn's start, not at the end of the ally's next turn |  | ☐ |
-| INF-30d | "The ally doesn't gain the increased damage from expert, master, or legendary overdrive." | effect:strike-damage | Only the Intelligence amount, whatever the inventor's Crafting | pf2e: only Intelligence is read |  | ☐ |
+| INF-30a | "You are currently in overdrive." | economy:requires | Refused unless the inventor is in Overdrive (a success or critical success; never after a failure) | module: `requires.casterPredicate` (new) on `self:effect:overdrive-success` or `-critical-success` | Cloud, world pf: out of Overdrive, refused ("its requirement isn't met") and nothing posted. Control: after a critical Overdrive, it went ahead. | ✅ |
+| INF-30b | "Choose an ally within 30 feet." | reach:single · reach:allies | One ally within 30 feet targeted; an enemy or a farther ally refused | module: `requires.targetAlly` (new) and `targetWithin: 30` | Cloud, world pf: the dummy (an enemy) targeted → refused "needs an ally targeted"; the 1st-level fixture 10 feet away → used. (The range half is `targetWithin`, driven on the Tangibility Resonator.) | ✅ |
+| INF-30c | "Until the end of their next turn, that ally's Strikes deal additional damage equal to half your Intelligence modifier, or your full Intelligence modifier if you were in critical overdrive." | effect:strike-damage · ending:next-turn | The ally's Strikes deal +½ Int (+Int in critical Overdrive) until the end of its next turn, applied by itself | pf2e's *Effect: Overdrive Ally*, its value baked from the inventor's `flags.system.inventor.overdriveAlly.damage` (`origin.path:`, new), timed to the ally's next turn end | Cloud, world pf: after a critical Overdrive (Intelligence 1), the ally's Strike went 1d4 → 1d4 + 1, the effect lasting 1 round to the end of its turn. (A first try read +0: timing the effect on the ally's turn had dropped its origin; the value is now written in.) | ✅ |
+| INF-30d | "The ally doesn't gain the increased damage from expert, master, or legendary overdrive." | effect:strike-damage | Only the Intelligence amount, whatever the inventor's Crafting | pf2e: only Intelligence is read | Cloud, world pf: the 7th-level inventor (Expert and Master Overdrive) gave the ally +1, its Intelligence alone — not the +2 its own Overdrive adds. | ✅ |
 
 ### INF-31 Ubiquitous Gadgets
 

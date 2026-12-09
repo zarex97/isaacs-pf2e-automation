@@ -1,3 +1,4 @@
+import { testPredicate } from "../lib/roll-options.mjs";
 import { configOf } from "../lib/config-of.mjs";
 import { t } from "../i18n.mjs";
 import { chooseHeldWeapon, heldWeapons, weaponDamageTypes } from "../riders/weapon.mjs";
@@ -80,6 +81,18 @@ export function unmetRequirement(spell, options = {}) {
         const ok = targets.length === 1 && targets.every((token) => (!requires.targetSameSize || token.actor?.size === size)
             && (!requires.targetWithin || (own && own.distanceTo(token) <= Number(requires.targetWithin))));
         if (!ok) return t(requires.targetSameSize ? "Requires.SameSizeWithin" : "Requires.Within", { name: spell.name, feet: requires.targetWithin ?? "" });
+    }
+    // `{ casterPredicate }`: the user's own roll options satisfy it — *Overdrive Ally*'s "You are currently in overdrive" (a
+    // success or a critical success, never a failure's).
+    if (requires && typeof requires === "object" && Array.isArray(requires.casterPredicate)) {
+        const options = new Set(spell?.actor?.getRollOptions?.() ?? []);
+        if (!testPredicate(requires.casterPredicate, options)) return t("Requires.CasterState", { name: spell.name });
+    }
+    // `{ targetAlly }`: every target is an ally of the user, not the user — *Overdrive Ally*'s "Choose an ally".
+    if (requires && typeof requires === "object" && requires.targetAlly) {
+        const targets = [...(globalThis.game?.user?.targets ?? [])];
+        const actor = spell?.actor;
+        if (targets.length === 0 || targets.some((token) => !token.actor || token.actor === actor || !token.actor.isAllyOf?.(actor))) return t("Requires.TargetAlly", { name: spell.name });
     }
     // `{ innovationWorn }`: the user wears the armor pf2e records as its innovation — *Electrify Armor*'s "You are wearing your
     // armor innovation".

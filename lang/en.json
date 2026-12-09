@@ -293,7 +293,9 @@
             "FreeHand": "{name} needs a free hand.",
             "TargetEnemyInReach": "{name} needs one enemy within your reach ({feet} feet) targeted.",
             "Within": "{name} needs one creature within {feet} feet targeted.",
-            "InnovationWorn": "{name} needs your armor innovation worn."
+            "InnovationWorn": "{name} needs your armor innovation worn.",
+            "CasterState": "{name} can't be used now: its requirement isn't met.",
+            "TargetAlly": "{name} needs an ally targeted."
         },
         "Dismiss": {
             "Name": "Dismiss {name}",

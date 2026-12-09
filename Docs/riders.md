@@ -153,6 +153,7 @@ rider is `self`; `prompt`, `choice`, `pick` and `readout` produce chat output wi
 
 **Substitutions** (`apply.substitutions`, a list of `{ path, value }`) set a path on an effect's source to what the
 origin answers — `origin.level`, `origin.half-level`, `origin.item.steps`, `{ at: … }` — as it is made. *(1.8.0)*
+`origin.path:<property path>` answers a property of the origin (*Overdrive Ally*'s `flags.system.inventor.overdriveAlly.damage`), and
 `origin.highest-feature:a|b|c` answers how far along that list of feature slugs the origin is (0 with none, 3 with the
 third), and `template` writes the answer into a formula: `"@actor.flags.system.overdriveBaseDamage+{value}"` keys
 *Overdrive*'s increase to the Expert, Master and Legendary Overdrive features held rather than to level.
