@@ -359,7 +359,7 @@
                 },
                 "condition-received": {
                     "meaning": "Before a condition lands on the holder, while it can still be prevented.",
-                    "precedent": "TBD",
+                    "precedent": "INF-04b",
                     "proposed": true,
                     "phrases": [
                         "would become",
@@ -368,7 +368,7 @@
                 },
                 "attack-declared": {
                     "meaning": "When a creature targets the holder with an attack, before the attack is rolled.",
-                    "precedent": "TBD",
+                    "precedent": "INF-49a",
                     "proposed": true,
                     "phrases": [
                         "targets you with an attack"
@@ -376,7 +376,7 @@
                 },
                 "next-action": {
                     "meaning": "Depends on what the holder's next action is, or happens after it.",
-                    "precedent": "TBD",
+                    "precedent": "INF-02c",
                     "proposed": true,
                     "phrases": [
                         "your next action",
@@ -385,7 +385,7 @@
                 },
                 "earlier-attack": {
                     "meaning": "Depends on attacks the holder already made this turn with the weapon: a miss, a second attack, another target.",
-                    "precedent": "TBD",
+                    "precedent": "WT-03a",
                     "proposed": true,
                     "phrases": [
                         "already attempted an attack",
@@ -395,7 +395,7 @@
                 },
                 "mounted": {
                     "meaning": "While the holder rides its mount or its construct.",
-                    "precedent": "TBD",
+                    "precedent": "INV-25g",
                     "proposed": true,
                     "phrases": [
                         "when mounted on",
@@ -404,7 +404,7 @@
                 },
                 "falls": {
                     "meaning": "When the holder falls a distance.",
-                    "precedent": "TBD",
+                    "precedent": "GAD-19a",
                     "proposed": true,
                     "phrases": [
                         "whenever you fall",
@@ -549,7 +549,7 @@
                         },
                         "cylinder": {
                             "meaning": "A cylinder, placed at a point in range: a burst with a height.",
-                            "precedent": "TBD",
+                            "precedent": "GAD-18c",
                             "proposed": true,
                             "phrases": [
                                 "-foot cylinder",
@@ -1008,7 +1008,7 @@
                 },
                 "bounced": {
                     "meaning": "A line that bounces off a barrier and continues for the length it has left.",
-                    "precedent": "TBD",
+                    "precedent": "INF-41a",
                     "proposed": true,
                     "phrases": [
                         "bounces off"
@@ -1016,7 +1016,7 @@
                 },
                 "excluded-squares": {
                     "meaning": "Squares chosen inside the area that catch nobody.",
-                    "precedent": "TBD",
+                    "precedent": "INM-74a",
                     "proposed": true,
                     "phrases": [
                         "to exclude",
@@ -2958,7 +2958,7 @@
                 },
                 "disrupt": {
                     "meaning": "The triggering action is disrupted: it fails, and the actions spent on it are lost.",
-                    "precedent": "TBD",
+                    "precedent": "INF-32e",
                     "proposed": true,
                     "phrases": [
                         "you disrupt",
@@ -2967,7 +2967,7 @@
                 },
                 "damage-combined": {
                     "meaning": "Two creatures' damage counted as one instance against resistances and weaknesses.",
-                    "precedent": "TBD",
+                    "precedent": "INF-17d",
                     "proposed": true,
                     "phrases": [
                         "combine their damage"
@@ -2975,7 +2975,7 @@
                 },
                 "companion-stowed": {
                     "meaning": "A companion collapses into a carried item: it can't act, and it has a Bulk.",
-                    "precedent": "TBD",
+                    "precedent": "INF-09a",
                     "proposed": true,
                     "phrases": [
                         "compact form",
@@ -2984,7 +2984,7 @@
                 },
                 "breathing": {
                     "meaning": "The holder can breathe where it otherwise couldn't — underwater.",
-                    "precedent": "TBD",
+                    "precedent": "INV-26q",
                     "proposed": true,
                     "phrases": [
                         "breathe underwater"
@@ -2992,7 +2992,7 @@
                 },
                 "repair": {
                     "meaning": "An object or a construct regains Hit Points or stops being broken.",
-                    "precedent": "TBD",
+                    "precedent": "INV-03c",
                     "proposed": true,
                     "phrases": [
                         "Repair",
@@ -3001,7 +3001,7 @@
                 },
                 "armor-profile": {
                     "meaning": "Armor's statistics change: category, AC bonus, Dex cap, Strength, Bulk, group or traits.",
-                    "precedent": "TBD",
+                    "precedent": "INV-20b",
                     "proposed": true,
                     "phrases": [
                         "becomes heavy armor",
@@ -3010,7 +3010,7 @@
                 },
                 "deferred-item": {
                     "meaning": "A daily item left undeclared at preparations, chosen when it is drawn.",
-                    "precedent": "TBD",
+                    "precedent": "INF-39a",
                     "proposed": true,
                     "phrases": [
                         "rather than declaring"
@@ -3018,7 +3018,7 @@
                 },
                 "placed-object": {
                     "meaning": "An object the holder deploys on the board with its own AC, Hit Points and saves.",
-                    "precedent": "TBD",
+                    "precedent": "INF-25d",
                     "proposed": true,
                     "phrases": [
                         "deploy it",
@@ -3028,7 +3028,7 @@
                 },
                 "hp-max": {
                     "meaning": "Maximum Hit Points raised.",
-                    "precedent": "TBD",
+                    "precedent": "INV-26j",
                     "proposed": true,
                     "phrases": [
                         "maximum Hit Points"
@@ -3036,7 +3036,7 @@
                 },
                 "attribute": {
                     "meaning": "An attribute modifier raised.",
-                    "precedent": "TBD",
+                    "precedent": "INV-26i",
                     "proposed": true,
                     "phrases": [
                         "Intelligence modifier increases"
@@ -3044,7 +3044,7 @@
                 },
                 "hide-anywhere": {
                     "meaning": "Hide is allowed without cover or concealment.",
-                    "precedent": "TBD",
+                    "precedent": "INM-35b",
                     "proposed": true,
                     "phrases": [
                         "Hide even without cover",
@@ -3053,7 +3053,7 @@
                 },
                 "shield-temp-hp": {
                     "meaning": "Temporary Hit Points on a shield, spent before its own.",
-                    "precedent": "TBD",
+                    "precedent": "GAD-03c",
                     "proposed": true,
                     "phrases": [
                         "grants the shield"
@@ -3061,7 +3061,7 @@
                 },
                 "actions-made": {
                     "meaning": "The use performs other named actions in turn — Aim, then Load or Launch.",
-                    "precedent": "TBD",
+                    "precedent": "INA-09c",
                     "proposed": true,
                     "phrases": [
                         "and then either"
@@ -3401,7 +3401,7 @@
                 },
                 "activity": {
                     "meaning": "Ends when its owner spends an activity on it — ten minutes retuning.",
-                    "precedent": "TBD",
+                    "precedent": "INV-24e",
                     "proposed": true,
                     "phrases": [
                         "spend 10 minutes retuning"
@@ -3409,7 +3409,7 @@
                 },
                 "interact": {
                     "meaning": "Ends when the affected creature Interacts to remove it.",
-                    "precedent": "TBD",
+                    "precedent": "INF-06f",
                     "proposed": true,
                     "phrases": [
                         "Interacts to remove it"
@@ -3417,7 +3417,7 @@
                 },
                 "item-unequipped": {
                     "meaning": "Ends when the holder stops wearing or wielding the item it depends on.",
-                    "precedent": "TBD",
+                    "precedent": "INF-33c",
                     "proposed": true,
                     "phrases": [
                         "cease wearing",
@@ -3426,7 +3426,7 @@
                 },
                 "by-damage-type": {
                     "meaning": "Ends when the area or the effect takes damage of a named type.",
-                    "precedent": "TBD",
+                    "precedent": "GAD-10e",
                     "proposed": true,
                     "phrases": [
                         "takes fire damage"
@@ -3434,7 +3434,7 @@
                 },
                 "target-moves": {
                     "meaning": "Ends when the affected creature takes a move action.",
-                    "precedent": "TBD",
+                    "precedent": "GAD-07d",
                     "proposed": true,
                     "phrases": [
                         "takes a move action"
@@ -3592,7 +3592,7 @@
                 },
                 "from-proficiency": {
                     "meaning": "Grows with a proficiency rank — more at master or legendary.",
-                    "precedent": "TBD",
+                    "precedent": "INV-16a",
                     "proposed": true,
                     "phrases": [
                         "If you're legendary in",
@@ -3791,7 +3791,7 @@
                 },
                 "cooldown": {
                     "meaning": "A use refused for a span of time after the ability ends or goes wrong.",
-                    "precedent": "TBD",
+                    "precedent": "INV-05f",
                     "proposed": true,
                     "phrases": [
                         "can't use Overdrive for",
@@ -3800,7 +3800,7 @@
                 },
                 "minion-actions": {
                     "meaning": "Commanding a minion spends the owner's actions and gives the minion its own; a 2-action Command gives one more.",
-                    "precedent": "TBD",
+                    "precedent": "INV-21e",
                     "proposed": true,
                     "phrases": [
                         "Command",
@@ -3809,7 +3809,7 @@
                 },
                 "flourish": {
                     "meaning": "Only one flourish action per round, across every item.",
-                    "precedent": "TBD",
+                    "precedent": "AT-01a",
                     "proposed": true,
                     "phrases": [
                         "flourish"
@@ -3817,7 +3817,7 @@
                 },
                 "setup-time": {
                     "meaning": "A use that takes minutes of preparation before it is ready — attaching, inserting.",
-                    "precedent": "TBD",
+                    "precedent": "INV-08a",
                     "proposed": true,
                     "phrases": [
                         "takes 10 minutes",
@@ -3826,7 +3826,7 @@
                 },
                 "last-action": {
                     "meaning": "Refused unless the holder's previous action was of a named kind.",
-                    "precedent": "TBD",
+                    "precedent": "INF-43a",
                     "proposed": true,
                     "phrases": [
                         "Your last action was"
