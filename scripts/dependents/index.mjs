@@ -97,8 +97,21 @@ async function fillSlots(owner, construct) {
 
 /** Bring one construct in line with its owner: its statistics and its Strikes. */
 async function syncConstruct(owner, construct) {
-    const choices = construct.getFlag(LIB_ID, DEPENDENT_FLAG) ?? {};
+    let choices = construct.getFlag(LIB_ID, DEPENDENT_FLAG) ?? {};
     const tier = tierOf(owner);
+    // *Advanced construct companion*: "You can change your companion's Size, if you want, to either Small, Medium, or Large."
+    // Asked once, when it first reaches the advanced tier.
+    if (tier !== "prototype" && !choices.sizeAsked) {
+        const sizes = ["sm", "med", "lg"].map((s) => `<option value="${s}" ${s === (choices.size ?? "med") ? "selected" : ""}>${game.i18n.localize(CONFIG.PF2E.actorSizes?.[s] ?? s)}</option>`).join("");
+        const picked = await foundry.applications.api.DialogV2.prompt({
+            window: { title: t("Dependents.SizeTitle", { name: construct.name }) },
+            content: `<p>${t("Dependents.SizeAsk")}</p><select name="size">${sizes}</select>`,
+            ok: { label: t("Dependents.SizeChoose"), callback: (_event, button) => button.form.elements.size.value },
+            rejectClose: false,
+        });
+        await construct.setFlag(LIB_ID, DEPENDENT_FLAG, { ...choices, size: picked ?? choices.size ?? "med", sizeAsked: true });
+        choices = construct.getFlag(LIB_ID, DEPENDENT_FLAG) ?? {};
+    }
     // A Large size chosen at advanced falls back to Medium if the tier is lost.
     const size = choices.size === "lg" && tier === "prototype" ? "med" : (choices.size ?? "med");
     // Modifications are the innovation's: a Prototype Companion's construct has none and is asked for none.

@@ -31,8 +31,8 @@ and makes no move). **Must happen** is what a drive has to see. **Static check**
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 3 |
-| ✅ | 162 |
+| ☐ | 1 |
+| ✅ | 164 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -379,8 +379,8 @@ pf2e's trait text is a one-line summary; the clauses quote the remastered rule f
 | INV-27c | "Increase its unarmed attack damage from one die to two dice (for instance, 1d8 to 2d8)." | effect:weapon-profile | Both unarmed attacks roll two dice | nothing | Cloud, world pf: fist 1d8 → 2d8, spike 1d6 → 2d6 (the launcher 1d4 → 2d4 with them). | ✅ |
 | INV-27d | "Increase its proficiency rank for Perception and all saving throws to expert." | effect:proficiency | Perception and saves expert | nothing | Cloud, world pf, 15th: Perception 18 → 21 and Fortitude 19 → 22 — expert (+19) where it was trained (+17), with the ability +1. | ✅ |
 | INV-27e | "Increase its proficiency ranks in Intimidation , Stealth , and Survival to trained." | effect:proficiency | Those three skills trained | nothing | Cloud, world pf: Intimidation +0 → +17, Stealth +3 → +21, Survival +1 → +19 — trained at 15th. | ✅ |
-| INV-27f | "If the construct is your innovation and it was already trained in those skills from a modification, increase its proficiency rank in those skills to expert." | effect:proficiency | With Wonder Gears, expert instead | nothing |  | ☐ |
-| INV-27g | "You can change your companion's Size, if you want, to either Small, Medium, or Large." | effect:size · check:caster-choice | The advance asks Small, Medium or Large | nothing |  | ☐ |
+| INV-27f | "If the construct is your innovation and it was already trained in those skills from a modification, increase its proficiency rank in those skills to expert." | effect:proficiency | With Wonder Gears, expert instead | nothing | `constructStatistics`: Wonder Gears trains Intimidation, Stealth and Survival, and an advanced construct that has it is expert in them. Cloud, world pf, a clone of ZZ Inv — Construct L7 whose construct took Wonder Gears: at prototype, Intimidation/Stealth/Survival +9/+12/+10 (trained); after Advanced Construct Companion, +11/+15/+13 — Intimidation's +2 with no attribute change is the step to expert. Control: the prototype tier, trained | ✅ |
+| INV-27g | "You can change your companion's Size, if you want, to either Small, Medium, or Large." | effect:size · check:caster-choice | The advance asks Small, Medium or Large | nothing | `dependents/index.mjs`: when the construct first reaches the advanced tier it asks Small, Medium or Large, once (`sizeAsked`). Cloud, world pf, the same clone: Advanced Construct Companion added — asked, answered Large — the construct's size Large. Control: at prototype it was Medium and nothing was asked | ✅ |
 
 ### INV-28 Incredible construct companion
 

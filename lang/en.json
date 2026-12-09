@@ -1833,7 +1833,10 @@
                 "wall-configuration": "Wall Configuration"
             },
             "Repair": "Repair the Construct",
-            "RepairText": "Exploration, 10 minutes. With a repair toolkit, attempt a Crafting check against the standard DC of your construct's level. Critical success: restore 10 Hit Points plus 10 per proficiency rank in Crafting. Success: 5 plus 5 per rank. Critical failure: the construct takes 2d6 damage."
+            "RepairText": "Exploration, 10 minutes. With a repair toolkit, attempt a Crafting check against the standard DC of your construct's level. Critical success: restore 10 Hit Points plus 10 per proficiency rank in Crafting. Success: 5 plus 5 per rank. Critical failure: the construct takes 2d6 damage.",
+            "SizeTitle": "{name}: advanced",
+            "SizeAsk": "Your construct companion is advanced: you can change its size to Small, Medium or Large.",
+            "SizeChoose": "Choose"
         },
         "Cooldown": {
             "Label": "cooldown",
