@@ -35,8 +35,8 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 104 |
-| ✅ | 77 |
+| ☐ | 97 |
+| ✅ | 84 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -329,13 +329,13 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | GAD-24a | "Activate 1 (manipulate)" | when:cast · economy:requires | The use costs 1 action with manipulate, refused unless held in one hand | partial: `consume()` posts the card — no action cost, no usage check; the greater is `category: other` | Cloud, world pf, ZZ Inv — Weapon L7: Moritype worn on the belt and used → "Moritype must be held in a hand to be used", no card, the gadget kept. Control: carried as its usage says, the same gate (`api.usage.unmetUsage`) answered nothing. **Ruling:** the action count is the table's, as for every pf2e use; the module refuses only what the gadget's usage forbids. | ✅ |
-| GAD-24b | "The moritype creates an image in the same way as a krasovnatype" | reach:single · effect:info | As GAD-21b and GAD-21d: one creature within reach, and its spellcasting told to a user trained in Occultism | nothing |  | ☐ |
-| GAD-24c | "If used on a living creature, that creature must attempt a will save." | reach:filtered · check:save | A living target rolls Will, DC 27 (standard) or 35 (greater) | partial: `@Check[will;dc:27/35]` button — rolled by hand |  | ☐ |
-| GAD-24d | "The creature is unaffected." | check:save | Critical success: nothing | nothing needed |  | ☐ |
-| GAD-24e | "If the creature has any innate, prepared, or spontaneous spells, they're unable to Cast a Spell of their highest-ranked slot for 1 round." | effect:forbid · ending:duration | Success: for 1 round the target's casts of its highest spell rank are refused | nothing |  | ☐ |
-| GAD-24f | "Cantrips and focus spells are unaffected." | effect:forbid | Cantrips and focus spells are never refused by this effect | nothing |  | ☐ |
-| GAD-24g | "As success, except they can't cast the 2 highest ranks they have available." | effect:forbid · ending:duration | Failure: its two highest ranks are refused for 1 round | nothing |  | ☐ |
-| GAD-24h | "As success, except they can't cast any spells other than cantrips and focus spells." | effect:forbid · ending:duration | Critical failure: every spell but cantrips and focus spells is refused for 1 round | nothing |  | ☐ |
+| GAD-24b | "The moritype creates an image in the same way as a krasovnatype" | reach:single · effect:info | As GAD-21b and GAD-21d: one creature within reach, and its spellcasting told to a user trained in Occultism | nothing | Cloud, world pf, ZZ Inv — Weapon L7 with Moritype (`content/vanilla/moritype*.json`: `requires` one target within 5 feet, not a construct or undead; a `tell-spellcasting` rider predicated on Occultism trained): at a target 10 feet away → "needs one creature within 5 feet targeted", kept; at the construct companion → "can't target a creature that is construct, undead", kept. Trained in Occultism, the user was whispered "ZZ Innate — innate, occult, highest rank 5". Control: untrained, nothing whispered. | ✅ |
+| GAD-24c | "If used on a living creature, that creature must attempt a will save." | reach:filtered · check:save | A living target rolls Will, DC 27 (standard) or 35 (greater) | partial: `@Check[will;dc:27/35]` button — rolled by hand | Cloud, world pf: an adjacent copy of ZZ Conditions Fixture rolled "Will … (DC 27)" on each use. | ✅ |
+| GAD-24d | "The creature is unaffected." | check:save | Critical success: nothing | nothing needed | Cloud, world pf: given +20 Will, a natural 20 → critical success → no effect, nothing refused. | ✅ |
+| GAD-24e | "If the creature has any innate, prepared, or spontaneous spells, they're unable to Cast a Spell of their highest-ranked slot for 1 round." | effect:forbid · ending:duration | Success: for 1 round the target's casts of its highest spell rank are refused | nothing | Cloud, world pf: success → "Moritype: its highest spell rank" forbidding rank 5; casting its rank-5 Breath of Life → "can't use Breath of Life: … forbids it"; ranks 3 and 4 allowed through the same stage. | ✅ |
+| GAD-24f | "Cantrips and focus spells are unaffected." | effect:forbid | Cantrips and focus spells are never refused by this effect | nothing | Cloud, world pf: under each of the three effects, a cantrip passed the cast stage (`forbidsRanks` never refuses a cantrip or a focus spell). | ✅ |
+| GAD-24g | "As success, except they can't cast the 2 highest ranks they have available." | effect:forbid · ending:duration | Failure: its two highest ranks are refused for 1 round | nothing | Cloud, world pf: failure → ranks 5 and 4 refused, 3 allowed. | ✅ |
+| GAD-24h | "As success, except they can't cast any spells other than cantrips and focus spells." | effect:forbid · ending:duration | Critical failure: every spell but cantrips and focus spells is refused for 1 round | nothing | Cloud, world pf: critical failure → every rank refused (3, 4 and 5 all), the cantrip allowed. | ✅ |
 
 ### GAD-25 Nap Gas Dispenser
 

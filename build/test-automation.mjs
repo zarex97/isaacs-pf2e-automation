@@ -1578,6 +1578,10 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
          strikeRefusal({ melee: true, feet: 5, reach: 5, traits: ["free-hand"], handsFree: 0 }), strikeRefusal({ melee: false, feet: 30, traits: ["fatal-aim-d12"], handsHeld: 1, handsFree: 0 }),
          strikeRefusal({ melee: false, feet: 30, traits: ["fatal-aim-d12"], handsHeld: 2, handsFree: 0 })],
         ["reach", null, null, "free-hand", "fatal-aim", null]);
+    const { spellcastingSummary } = await import("../scripts/riders/tell-spellcasting.mjs");
+    check("a creature's spellcasting summed up per entry", spellcastingSummary([{ name: "Occult Innate", kind: "innate", tradition: "occult", ranks: [1, 4, 2] }, { name: "Cantrips", ranks: [] }]).map((e) => e.highest), [4, 0]);
+    const { forbiddenRanks } = await import("../scripts/riders/forbids.mjs");
+    check("Moritype: the highest rank, the two highest, or every rank", [forbiddenRanks([1, 3, 3, 5], 1), forbiddenRanks([1, 3, 5], 2), forbiddenRanks([], 1), forbiddenRanks([2], "all").length], [[5], [5, 3], [], 10]);
     const { forcefulBonus } = await import("../scripts/economy/attack-ledger.mjs");
     check("forceful: nothing on the first attack, the dice on the second, double after", [forcefulBonus(1, 2), forcefulBonus(2, 2), forcefulBonus(3, 2), forcefulBonus(4, 1)], [0, 2, 4, 2]);
     const { mayTakeAgain } = await import("../scripts/vanilla/taken-again.mjs");

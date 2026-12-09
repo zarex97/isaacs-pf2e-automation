@@ -3,6 +3,7 @@ import { ConditionGate, GATED } from "../lib/condition-gate.mjs";
 import { equippedTarget } from "./while-equipped.mjs";
 import { applyLeap } from "./leap.mjs";
 import { applyRepair } from "./repair.mjs";
+import { tellSpellcasting } from "./tell-spellcasting.mjs";
 import { standardDC } from "../lib/level-dc.mjs";
 import { conditionsAutomated } from "../conditions/index.mjs";
 import { flagOf, mergedFlag } from "../lib/flags.mjs";
@@ -647,6 +648,8 @@ async function applyOne(rider, context) {
             return applyLeap(rider, context, applyRiderList);
         case "repair":
             return applyRepair(rider, context);
+        case "tell-spellcasting":
+            return tellSpellcasting(rider, context);
         case "elevation":
             return elevate(rider, context);
         case "cleanse":
@@ -2191,6 +2194,11 @@ async function applyEffect(rider, context) {
         // What it forbids its holder — the unstable **Lockout**'s "incapable of being used for further unstable actions"
         // (`forbids.mjs`), as a pf2e effect's does below.
         if (Array.isArray(rider.apply.forbids)) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { forbids: rider.apply.forbids } });
+        // *Moritype* (1.8.0): its holder's highest one or two spell ranks, or all, taken as the effect lands (`forbids.mjs`).
+        if (rider.apply.forbidsRanks !== undefined) {
+            const { forbiddenRanks, ranksHeld } = await import("./forbids.mjs");
+            source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { forbidsRanks: forbiddenRanks(ranksHeld(context.actor ?? context.target?.actor), rider.apply.forbidsRanks) } });
+        }
         // *Glimpse Weakness*: the mark an ally's first hit cashes, at the cast's rank (`glimpse.mjs`). *Air Walk* (`airwalk.mjs`).
         if (rider.apply.glimpse) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { glimpse: { rank: Number(castItemOf(context)?.rank) || 1 } } });
         if (rider.apply.airWalk) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { airWalk: true } });

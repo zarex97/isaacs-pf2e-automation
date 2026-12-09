@@ -115,9 +115,9 @@ export const CastPipeline = {
         const ABILITIES = { doors: ["action", "feat", "consumable"] };
         // What a spell needs in hand, before anything is asked or aimed.
         // A form that can't cast — *Vapor Form* — or can't take an action of a trait it forbids.
-        CastPipeline.before("what a form forbids", CAST_PRIORITY.forbids, async (item) => {
+        CastPipeline.before("what a form forbids", CAST_PRIORITY.forbids, async (item, options) => {
             const forbids = await import("./riders/forbids.mjs");
-            return item?.type === "spell" ? forbids.Forbids.castAllowed(item) : !forbids.actionForbidden(item);
+            return item?.type === "spell" ? forbids.Forbids.castAllowed(item, options) : !forbids.actionForbidden(item);
         }, { doors: DOORS });
         // An ability its holder's condition refuses, or the flat check a condition asks first. Spells have their
         // own two stages, registered by the conditions themselves.

@@ -1,0 +1,83 @@
+{
+    "requires": {
+        "targetWithin": 5,
+        "targetNotTraits": [
+            "construct",
+            "undead"
+        ]
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "predicate": [
+                {
+                    "gte": [
+                        "skill:occultism:rank",
+                        1
+                    ]
+                }
+            ],
+            "apply": {
+                "type": "tell-spellcasting"
+            }
+        },
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "save",
+                "statistic": "will",
+                "dc": 35,
+                "riders": [
+                    {
+                        "outcomes": [
+                            "success"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "moritype-1",
+                            "label": "ISAACS_AUTOMATION.Vanilla.moritype.Highest",
+                            "rules": [],
+                            "forbidsRanks": 1
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "failure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "moritype-2",
+                            "label": "ISAACS_AUTOMATION.Vanilla.moritype.TwoHighest",
+                            "rules": [],
+                            "forbidsRanks": 2
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "moritype-all",
+                            "label": "ISAACS_AUTOMATION.Vanilla.moritype.All",
+                            "rules": [],
+                            "forbidsRanks": "all"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -189,6 +189,8 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Mirror Image | 2 |  | spell-effect-mirror-image (carries strike-received decoy, on you) |  |
 | Mist | 2 | 20-ft burst (pf2e's), all, placed, no targets |  | while inside: concealed, its rules, 1 minutes |
 | Moon Frenzy | 5 |  | spell-effect-moon-frenzy |  |
+| moritype-greater |  |  | tell-spellcasting; save |  |
+| moritype |  |  | tell-spellcasting; save |  |
 | Mountain Resilience | 4 |  | spell-effect-mountain-resilience (carries damage-received shorten) |  |
 | Mud Pit | 1 | 15-ft burst (pf2e's), all, placed, no targets |  | difficult terrain, 1 minutes |
 | nap-gas-dispenser |  | 15-ft burst, all | save |  |

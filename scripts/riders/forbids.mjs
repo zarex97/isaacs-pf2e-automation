@@ -65,6 +65,22 @@ export function actionForbidden(action) {
     return false;
 }
 
+/**
+ * The spell ranks a creature's highest one or two are, or every rank, for an effect's `forbidsRanks` (1.8.0). *Moritype*:
+ * "the target can't cast spells of its highest spell rank … its two highest spell ranks … can't cast any spells (except
+ * cantrips and focus spells)". The ranks it holds spells of, outside cantrips and focus spells. Pure over plain data.
+ */
+export function forbiddenRanks(ranksHeld, which) {
+    const ranks = [...new Set((ranksHeld ?? []).map(Number).filter((rank) => rank >= 1))].sort((a, b) => b - a);
+    if (which === "all") return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+    return ranks.slice(0, Math.max(0, Number(which) || 0));
+}
+
+/** The ranks of an actor's spells that are neither cantrips nor focus spells. */
+export function ranksHeld(actor) {
+    return (actor?.itemTypes?.spell ?? []).filter((spell) => !spell.isCantrip && !spell.isFocusSpell && !spell.isRitual).map((spell) => Number(spell.rank) || 0);
+}
+
 /** A ritual with secondary casters, or a spell from a coven's entry: casting it takes others. */
 export function needsOthers(spell) {
     return (!!spell?.system?.ritual && Number(spell.system.ritual.secondary?.casters) > 0) || /coven/i.test(spell?.spellcasting?.name ?? "");
@@ -72,7 +88,16 @@ export function needsOthers(spell) {
 
 export const Forbids = {
     /** A cast refused. The cast pipeline's stage. */
-    castAllowed(spell) {
+    castAllowed(spell, options = {}) {
+        // *Moritype*: ranks its holder cannot cast, never a cantrip or a focus spell (1.8.0).
+        if (!spell?.isCantrip && !spell?.isFocusSpell) {
+            const rank = Number(options?.rank ?? spell?.rank) || 0;
+            const ranked = (spell?.actor?.itemTypes?.effect ?? []).find((e) => (e.flags?.[LIB_ID]?.forbidsRanks ?? []).includes(rank));
+            if (ranked) {
+                ui.notifications?.warn(t("Forbids.Refused", { actor: spell.actor.name, name: spell.name, effect: ranked.name }));
+                return false;
+            }
+        }
         // A spell with the concentrate trait, under a form that forbids concentrate actions.
         const concentrate = (spell?.system?.traits?.value ?? []).includes("concentrate") ? forbiddenBy(spell?.actor, "concentrate") : null;
         const cast = forbiddenBy(spell?.actor, "cast");

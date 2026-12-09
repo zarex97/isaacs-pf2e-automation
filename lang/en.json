@@ -1352,6 +1352,11 @@
             "subtle-dampeners": {
                 "Patch1": "The +2 at master Crafting is a second circumstance bonus: pf2e's upgrade of the +1 never applied.",
                 "Patch2": "Removes the upgrade that never applied."
+            },
+            "moritype": {
+                "Highest": "its highest spell rank",
+                "TwoHighest": "its two highest spell ranks",
+                "All": "no spells but cantrips and focus spells"
             }
         },
         "Conditions": {
@@ -1866,6 +1871,12 @@
             "FreeHand": "{actor} has no hand free to attack with {item}.",
             "FatalAim": "{item} fires in one hand only while the other hand holds nothing.",
             "FreeHandCount": "Each hand can have only one free-hand weapon on it: {item} stays off."
+        },
+        "TellSpellcasting": {
+            "Title": "{item}: what {target} can cast",
+            "Entry": "{name} — {kind}, {tradition}, highest rank {highest}",
+            "None": "No spellcasting.",
+            "CantripsOnly": "cantrips only"
         }
     }
 }
