@@ -511,7 +511,8 @@
             "FailedCheck": "failed check",
             "NearMiss": "{effect} is not counteracted, but suppressed until the start of {actor}'s next turn; its duration does not run meanwhile.",
             "Back": "{effect} returns to {actor}.",
-            "Against": "Counteract: {effect}"
+            "Against": "Counteract: {effect}",
+            "Fixed": "{item}: counteract against {effect}, DC {dc} — {outcome}"
         },
         "Readout": {
             "Title": "What the senses tell",

@@ -3429,6 +3429,94 @@
                 }
             ]
         },
+        "etheric-essence-disruptor-greater": {
+            "requires": {
+                "targetWithin": 60
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "counteract",
+                        "spellEffects": true,
+                        "traditions": [
+                            "divine",
+                            "occult"
+                        ],
+                        "modifier": 18,
+                        "rank": 6,
+                        "dcFrom": "effect"
+                    }
+                }
+            ]
+        },
+        "etheric-essence-disruptor-lesser": {
+            "requires": {
+                "targetWithin": 30
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "counteract",
+                        "spellEffects": true,
+                        "traditions": [
+                            "divine",
+                            "occult"
+                        ],
+                        "modifier": 7,
+                        "rank": 2,
+                        "dcFrom": "effect"
+                    }
+                }
+            ]
+        },
+        "etheric-essence-disruptor-major": {
+            "requires": {
+                "targetWithin": 90
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "counteract",
+                        "spellEffects": true,
+                        "traditions": [
+                            "divine",
+                            "occult"
+                        ],
+                        "modifier": 24,
+                        "rank": 8,
+                        "dcFrom": "effect"
+                    }
+                }
+            ]
+        },
+        "etheric-essence-disruptor-moderate": {
+            "requires": {
+                "targetWithin": 40
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "counteract",
+                        "spellEffects": true,
+                        "traditions": [
+                            "divine",
+                            "occult"
+                        ],
+                        "modifier": 13,
+                        "rank": 4,
+                        "dcFrom": "effect"
+                    }
+                }
+            ]
+        },
         "evil-eye": {
             "riders": [
                 {
@@ -6557,6 +6645,94 @@
                     ],
                     "apply": {
                         "type": "aftermath-mark"
+                    }
+                }
+            ]
+        },
+        "material-essence-disruptor-greater": {
+            "requires": {
+                "targetWithin": 60
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "counteract",
+                        "spellEffects": true,
+                        "traditions": [
+                            "arcane",
+                            "primal"
+                        ],
+                        "modifier": 18,
+                        "rank": 6,
+                        "dcFrom": "effect"
+                    }
+                }
+            ]
+        },
+        "material-essence-disruptor-lesser": {
+            "requires": {
+                "targetWithin": 30
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "counteract",
+                        "spellEffects": true,
+                        "traditions": [
+                            "arcane",
+                            "primal"
+                        ],
+                        "modifier": 7,
+                        "rank": 2,
+                        "dcFrom": "effect"
+                    }
+                }
+            ]
+        },
+        "material-essence-disruptor-major": {
+            "requires": {
+                "targetWithin": 90
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "counteract",
+                        "spellEffects": true,
+                        "traditions": [
+                            "arcane",
+                            "primal"
+                        ],
+                        "modifier": 24,
+                        "rank": 8,
+                        "dcFrom": "effect"
+                    }
+                }
+            ]
+        },
+        "material-essence-disruptor-moderate": {
+            "requires": {
+                "targetWithin": 40
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "counteract",
+                        "spellEffects": true,
+                        "traditions": [
+                            "arcane",
+                            "primal"
+                        ],
+                        "modifier": 13,
+                        "rank": 4,
+                        "dcFrom": "effect"
                     }
                 }
             ]

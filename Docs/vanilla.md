@@ -84,6 +84,10 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Enlarge | 2 | up to 1, +9 at rank 6 | spell-effect-enlarge (below rank 4); spell-effect-enlarge (from rank 4) |  |
 | Entangling Flora | 2 | 20-ft burst (pf2e's), all, placed, no targets |  | difficult terrain, reflex on turn start — failure / crit. failure: spell-effect-entangling-flora (Escape, ends on leaving); crit. failure: immobilized (1 rounds), 1 minutes |
 | Environmental Endurance | 2 |  | environmental endurance (until it ends); environmental endurance (until it ends); environmental endurance (until it ends, from rank 3); environmental endurance (until it ends, from rank 5) |  |
+| etheric-essence-disruptor-greater |  |  | counteract (on you) |  |
+| etheric-essence-disruptor-lesser |  |  | counteract (on you) |  |
+| etheric-essence-disruptor-major |  |  | counteract (on you) |  |
+| etheric-essence-disruptor-moderate |  |  | counteract (on you) |  |
 | Evil Eye | 1 |  | failure: sickened 1; crit. failure: sickened 2; failure / crit. failure: evil eye (1 minutes, while Sustained) |  |
 | explode |  | choose: 5-ft emanation or 10-ft emanation or 15-ft emanation, 5-ft emanation, all | rolled once: (max(2, @origin.level))d6 fire, one basic reflex each |  |
 | extensible-weapon |  |  |  |  |
@@ -151,6 +155,10 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Magnetize | 4 |  | magnetized (1 minutes) |  |
 | Malediction | 1 | 10-ft emanation (pf2e's), enemies | failure / crit. failure: spell-effect-malediction (ends on leaving) | moves with you, Sustain: +10 ft, newcomers save, will on a Sustain — failure / crit. failure: spell-effect-malediction (ends on leaving), 1 minutes |
 | Massacre | 9 | 60-ft line (pf2e's), from you | aftermath (on you); success: 9d6 void (below rank 10); success: 10d6 void (from rank 10); failure: 100 void (below rank 10); failure: 115 void (from rank 10); success / failure: death; crit. failure: death; aftermath-mark |  |
+| material-essence-disruptor-greater |  |  | counteract (on you) |  |
+| material-essence-disruptor-lesser |  |  | counteract (on you) |  |
+| material-essence-disruptor-major |  |  | counteract (on you) |  |
+| material-essence-disruptor-moderate |  |  | counteract (on you) |  |
 | megaton-strike |  |  |  |  |
 | megavolt |  | choose: 20-ft line or 60-ft line or 90-ft line or 120-ft line, 20-ft line, all | rolled once: (max(3, floor(@origin.level / 2)))d4 electricity, one basic reflex each; rolled once: (max(3, floor(@origin.level / 2)))d12 electricity, one basic reflex each |  |
 | Message Rune | 1 |  | message rune (1 days, on you); message rune (7 days, from rank 3, on you); message rune (30 days, from rank 5, on you); message rune (365 days, from rank 7, on you); message rune (until it ends, from rank 9, on you) |  |

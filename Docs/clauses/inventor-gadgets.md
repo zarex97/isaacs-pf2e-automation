@@ -35,8 +35,8 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 165 |
-| ✅ | 19 |
+| ☐ | 159 |
+| ✅ | 25 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -203,9 +203,9 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| GAD-12a | "Activate 2 (manipulate)" | when:cast · economy:requires | The use costs 2 actions with manipulate, refused unless held in one hand | partial: `consume()` posts the card — no action cost, no usage check |  | ☐ |
-| GAD-12b | "attempt to counteract an active divine or occult spell within 30 feet" | reach:single · reach:filtered · effect:range | The use targets one active spell effect (on a creature in range, or an area within it) of the divine or occult tradition, within 30 feet (lesser), 40 (moderate), 60 (greater), 90 (major); an arcane or primal spell is refused | nothing |  | ☐ |
-| GAD-12c | "with a +7 counteract modifier and a counteract rank of 2" | check:counteract | A counteract check with a fixed modifier and rank, not the user's: +7 rank 2 (lesser), +13 rank 4 (moderate), +18 rank 6 (greater), +24 rank 8 (major); the effect ends on a counteract | nothing |  | ☐ |
+| GAD-12a | "Activate 2 (manipulate)" | when:cast · economy:requires | The use costs 2 actions with manipulate, refused unless held in one hand | partial: `consume()` posts the card — no action cost, no usage check | Cloud, world pf: held in one hand, the etheric essence disruptor was used and spent (the `usage` stage, GAD-01b). | ✅ |
+| GAD-12b | "attempt to counteract an active divine or occult spell within 30 feet" | reach:single · reach:filtered · effect:range | The use targets one active spell effect (on a creature in range, or an area within it) of the divine or occult tradition, within 30 feet (lesser), 40 (moderate), 60 (greater), 90 (major); an arcane or primal spell is refused | module: a `counteract` rider with `spellEffects` and `traditions: [divine, occult]` (new); `requires.targetWithin` by tier | Cloud, world pf: on a dummy carrying Spell Effect: Heroism (divine, occult) and Spell Effect: Ant Haul (arcane, primal), the card offered Heroism only. Control: the material disruptor offered Ant Haul only. | ✅ |
+| GAD-12c | "with a +7 counteract modifier and a counteract rank of 2" | check:counteract | A counteract check with a fixed modifier and rank, not the user's: +7 rank 2 (lesser), +13 rank 4 (moderate), +18 rank 6 (greater), +24 rank 8 (major); the effect ends on a counteract | module: `modifier` and `rank` on the rider — a plain d20 + the device's modifier at its own rank, no statistic of the user's (new) | Cloud, world pf: lesser, +7 rank 2 against the spell's DC 15 on a rank-3 Heroism: a 10 (17, success; rank 2 + 1 reaches 3) ended it. Control: a 3 (10, failure) left it. | ✅ |
 
 ### GAD-13 Explosive Mine
 
@@ -320,9 +320,9 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| GAD-23a | "Activate 2 (manipulate)" | when:cast · economy:requires | The use costs 2 actions with manipulate, refused unless held in one hand | partial: `consume()` posts the card — no action cost, no usage check |  | ☐ |
-| GAD-23b | "Attempt to counteract an active arcane or primal spell within 30 feet" | reach:single · reach:filtered · effect:range | The use targets one active arcane or primal spell effect within 30 feet (lesser), 40 (moderate), 60 (greater), 90 (major); a divine or occult spell is refused | nothing |  | ☐ |
-| GAD-23c | "with a +7 counteract modifier and a counteract rank of 2" | check:counteract | A counteract check at +7 rank 2 (lesser), +13 rank 4 (moderate), +18 rank 6 (greater), +24 rank 8 (major); the effect ends on a counteract | nothing |  | ☐ |
+| GAD-23a | "Activate 2 (manipulate)" | when:cast · economy:requires | The use costs 2 actions with manipulate, refused unless held in one hand | partial: `consume()` posts the card — no action cost, no usage check | Cloud, world pf: held in one hand, the material essence disruptor was used and spent. | ✅ |
+| GAD-23b | "Attempt to counteract an active arcane or primal spell within 30 feet" | reach:single · reach:filtered · effect:range | The use targets one active arcane or primal spell effect within 30 feet (lesser), 40 (moderate), 60 (greater), 90 (major); a divine or occult spell is refused | module: as GAD-12b with `traditions: [arcane, primal]` | Cloud, world pf: the card offered Spell Effect: Ant Haul and not Heroism, beside it on the same creature. | ✅ |
+| GAD-23c | "with a +7 counteract modifier and a counteract rank of 2" | check:counteract | A counteract check at +7 rank 2 (lesser), +13 rank 4 (moderate), +18 rank 6 (greater), +24 rank 8 (major); the effect ends on a counteract | nothing | Cloud, world pf: +7 rank 2 rolled 17 against DC 15 (success) and ended the rank-3 Ant Haul. Control: GAD-12c's failure left its effect. | ✅ |
 
 ### GAD-24 Moritype
 

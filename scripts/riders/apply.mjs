@@ -1469,7 +1469,11 @@ async function applyCounteract(rider, context) {
             if (conditions) {
                 if (!imposesListed(item, actor, conditions)) continue;
             } else if (spellEffects) {
-                if (!isSpellEffect(item, originItemOf(item)?.type)) continue;
+                const origin = originItemOf(item);
+                if (!isSpellEffect(item, origin?.type)) continue;
+                // `traditions` — *Etheric Essence Disruptor*'s "an active divine or occult spell" (1.8.0). A spell with none
+                // of them, or whose spell is gone and cannot say, is not offered.
+                if (Array.isArray(rider.apply.traditions) && !rider.apply.traditions.some((tr) => (origin?.system?.traits?.traditions ?? []).includes(tr))) continue;
             } else {
                 const itemTraits = item.system?.traits?.value ?? [];
                 if (!traits.some((trait) => itemTraits.includes(trait))) continue;
@@ -1493,7 +1497,8 @@ async function applyCounteract(rider, context) {
         for (const uuid of buttons.map((b) => /data-effect="([^"]+)"/.exec(b)?.[1]).filter(Boolean)) {
             await resolveCounteract({ originUuid: context.originActor?.uuid ?? null, effectUuid: uuid,
                 itemUuid: (context.item ?? context.riderItem)?.uuid ?? null, statistic, suppress: rider.apply.suppress ?? false, dcFrom: rider.apply.dcFrom ?? null,
-                rank: castItemOf(context)?.rank ?? null, nearMiss: rider.apply.nearMiss ?? null });
+                rank: rider.apply.rank ?? castItemOf(context)?.rank ?? null, nearMiss: rider.apply.nearMiss ?? null,
+                modifier: Number.isFinite(Number(rider.apply.modifier)) && rider.apply.modifier !== null ? Number(rider.apply.modifier) : null, fixedRank: Number(rider.apply.rank) > 0 });
         }
         return;
     }
@@ -1514,8 +1519,12 @@ async function applyCounteract(rider, context) {
                     statistic: rider.apply.statistic ?? RiderExtensions.defaultStatistic(context.originActor),
                     suppress: rider.apply.suppress ?? false,
                     dcFrom: rider.apply.dcFrom ?? null,
-                    // The rank it was cast at: the item named above is the sheet's, at its own rank.
-                    rank: castItemOf(context)?.rank ?? null,
+                    // The rank it was cast at: the item named above is the sheet's, at its own rank. A fixed `rank`
+                    // and `modifier` are a device's own — *Etheric Essence Disruptor*'s "+7 counteract modifier and a
+                    // counteract rank of 2" (1.8.0) — not its user's.
+                    rank: rider.apply.rank ?? castItemOf(context)?.rank ?? null,
+                    modifier: Number.isFinite(Number(rider.apply.modifier)) && rider.apply.modifier !== null ? Number(rider.apply.modifier) : null,
+                    fixedRank: Number(rider.apply.rank) > 0,
                     // "If you didn't counteract the effect, but you would have if its counteract rank were 2 lower" — *Sound Body*.
                     nearMiss: rider.apply.nearMiss ?? null,
                 },
@@ -1649,10 +1658,12 @@ export async function resolveCounteract(payload) {
     const actor = origin?.actor ?? origin;
     if (!actor || !effect) return;
 
+    // A device's own modifier rolls a plain d20 and no statistic of its user's (1.8.0).
+    const fixed = typeof payload.modifier === "number" && Number.isFinite(payload.modifier);
     const slug = payload.statistic ?? RiderExtensions.defaultStatistic(actor);
     // Registered resolvers first — a borrowed class counteracts with its lender's statistic.
-    const statistic = RiderExtensions.statistic(actor, slug);
-    if (!statistic) {
+    const statistic = fixed ? null : RiderExtensions.statistic(actor, slug);
+    if (!statistic && !fixed) {
         ui.notifications.warn(t("Counteract.NoStatistic", { actor: actor.name, slug }));
         return;
     }
@@ -1667,16 +1678,24 @@ export async function resolveCounteract(payload) {
             content: `<p>${t("Counteract.Floor", { effect: effect.name, floor, rank: counteractRank(actor, item, payload.rank) })}</p>` });
         return;
     }
-    const roll = await statistic.roll({
-        // An affliction's own DC when it has one (`cleanse.mjs`).
-        dc: { value: Number(payload.dc) || ((payload.dcFrom === "effect" ? spellDcOf(effect) : null) ?? dcByLevel(effect.system?.level?.value ?? actor.level)) },
-        skipDialog: true,
-        label: `Counteract — ${effect.name}`,
-        extraRollOptions: [`${LIB_ID}:counteract`],
-    });
-    const outcome = DEGREES[roll?.degreeOfSuccess ?? -1];
+    // An affliction's own DC when it has one (`cleanse.mjs`).
+    const dcValue = Number(payload.dc) || ((payload.dcFrom === "effect" ? spellDcOf(effect) : null) ?? dcByLevel(effect.system?.level?.value ?? actor.level));
+    let outcome;
+    if (fixed) {
+        const plain = await new Roll(`1d20 + ${payload.modifier}`).evaluate();
+        outcome = degreeOf({ dieValue: plain.dice[0]?.total, total: plain.total, dc: dcValue }).key;
+        await plain.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: t("Counteract.Fixed", { item: item?.name ?? t("Counteract.Title"), effect: effect.name, dc: dcValue, outcome: t(`Outcome.${outcome}`) }) });
+    } else {
+        const roll = await statistic.roll({
+            dc: { value: dcValue },
+            skipDialog: true,
+            label: `Counteract — ${effect.name}`,
+            extraRollOptions: [`${LIB_ID}:counteract`],
+        });
+        outcome = DEGREES[roll?.degreeOfSuccess ?? -1];
+    }
 
-    const ourRank = counteractRank(actor, item, payload.rank);
+    const ourRank = payload.fixedRank ? Math.max(1, Number(payload.rank) || 1) : counteractRank(actor, item, payload.rank);
     const reach = { criticalSuccess: 3, success: 1, failure: -1, criticalFailure: -Infinity }[outcome] ?? -Infinity;
     const counteracted = targetRank <= ourRank + reach;
     // Anything that answers a counteract hears it here: `(actor, { effect, counteracted, outcome })`.

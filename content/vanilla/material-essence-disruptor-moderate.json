@@ -1,0 +1,22 @@
+{
+    "requires": {
+        "targetWithin": 40
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "apply": {
+                "type": "counteract",
+                "spellEffects": true,
+                "traditions": [
+                    "arcane",
+                    "primal"
+                ],
+                "modifier": 13,
+                "rank": 4,
+                "dcFrom": "effect"
+            }
+        }
+    ]
+}
