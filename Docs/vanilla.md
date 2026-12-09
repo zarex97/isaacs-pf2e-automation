@@ -202,6 +202,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | moritype |  |  | tell-spellcasting; save |  |
 | Mountain Resilience | 4 |  | spell-effect-mountain-resilience (carries damage-received shorten) |  |
 | Mud Pit | 1 | 15-ft burst (pf2e's), all, placed, no targets |  | difficult terrain, 1 minutes |
+| munitions-master-dedication |  |  |  |  |
 | nap-gas-dispenser |  | 15-ft burst, all | save |  |
 | Nature's Pathway | 5 |  | pathway (on you) |  |
 | Nettleskin | 1 |  | nettleskin (10 rounds, carries damage-received damage, damage-received shorten, on you) |  |

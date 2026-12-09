@@ -31,8 +31,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 7 |
-| ✅ | 91 |
+| ☐ | 6 |
+| ✅ | 92 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -130,7 +130,7 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INA-08a | "You gain the Engineer's Efficiency action." | effect:feature-granted | Engineer's Efficiency (INA-09) is on the sheet | pf2e: `GrantItem` of the action | Cloud, world pf: a copy of ZZ Inv — Weapon L7 had no Engineer's Efficiency; taking Munitions Master Dedication granted the action. | ✅ |
-| INA-08b | "You must select Munitions Master Dedication as your 2nd-level class feat." | economy:requires | A light-mortar inventor's 2nd-level class feat slot holds Munitions Master Dedication, and no other feat can take that slot | partial: pf2e's Light Mortar Innovation grants the dedication at level ≥ 2 by `GrantItem` — outside the feat slot, which stays free for another feat |  | ☐ |
+| INA-08b | "You must select Munitions Master Dedication as your 2nd-level class feat." | economy:requires | A light-mortar inventor's 2nd-level class feat slot holds Munitions Master Dedication, and no other feat can take that slot | partial: pf2e's Light Mortar Innovation grants the dedication at level ≥ 2 by `GrantItem` — outside the feat slot, which stays free for another feat | Table key `fillsSlot: "class-2"` (`vanilla/fills-slot.mjs`). A clone of ZZ Inv — Mortar L7 through pf2e's own `insertFeat`, as the sheet's drop does: Focused Fire into class-2 refused (the dedication stayed, Focused Fire unslotted); into class-4 allowed; with the dedication removed and Focused Fire in class-2, pf2e's GrantItem granting the dedication again put it in class-2 and moved Focused Fire out. Control: the same `insertFeat` before the key existed put Focused Fire in class-2 and the dedication out of it | ✅ |
 
 ### INA-09 Engineer's Efficiency
 

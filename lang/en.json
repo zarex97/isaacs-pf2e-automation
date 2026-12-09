@@ -620,7 +620,8 @@
                 "launchesMortar": "Launches the light mortar",
                 "mortarEfficiency": "Aim, then Load or Launch",
                 "offeredAt": "Offered as its trigger comes",
-                "mortarRecoil": "Moves with the light mortar"
+                "mortarRecoil": "Moves with the light mortar",
+                "fillsSlot": "Fills its own feat slot"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -650,7 +651,8 @@
             "LaunchesMortar": "Runs a Launch of the light mortar, shaped by the feat",
             "MortarEfficiency": "Aims the light mortar, then Loads or Launches it, in one action, once per turn",
             "OfferedAt": "Offered at the start of the holder's turn",
-            "MortarRecoil": "Moves the inventor and the light mortar together, up to its Speed"
+            "MortarRecoil": "Moves the inventor and the light mortar together, up to its Speed",
+            "FillsSlot": "Fills the {slot} feat slot, and no other feat can take it"
         },
         "Vanilla": {
             "command": {
@@ -1972,6 +1974,9 @@
         },
         "AttackLedger": {
             "UnrolledMap": "Multiple attack penalty (counting an attack made without a roll)"
+        },
+        "FillsSlot": {
+            "Refused": "{name} must fill its own feat slot, and no other feat can take that slot."
         }
     }
 }

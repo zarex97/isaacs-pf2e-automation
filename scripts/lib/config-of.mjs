@@ -65,6 +65,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "offeredAt",
     // The inventor and the light mortar moved together up to its Speed (`dependents/mortar.mjs`). Since 1.8.0.
     "mortarRecoil",
+    // A feat that must fill one feat slot, and no other feat that slot (`vanilla/fills-slot.mjs`). Since 1.8.0.
+    "fillsSlot",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

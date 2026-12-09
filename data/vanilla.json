@@ -9268,6 +9268,9 @@
                 "difficultTerrain": 2
             }
         },
+        "munitions-master-dedication": {
+            "fillsSlot": "class-2"
+        },
         "nap-gas-dispenser": {
             "areaTargeting": {
                 "area": {
