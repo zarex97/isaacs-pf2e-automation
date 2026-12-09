@@ -99,6 +99,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Gecko Grip | 2 |  | spell-effect-gecko-grip (below rank 5); spell-effect-gecko-grip (1 hours, from rank 5) |  |
 | Ghostly Weapon | 3 |  | spell-effect-ghostly-weapon |  |
 | Ghoulish Cravings | 2 |  | success: sickened 1; failure / crit. failure: sickened 2; failure: ghoulish hunger (until it ends); crit. failure: ghoulish hunger (until it ends) |  |
+| gigaton-strike |  |  | success / crit. success: save |  |
 | Glamorize | 1 |  | glamorize (1 hours, on you) |  |
 | Glimpse Weakness | 1 |  | glimpse weakness (1 minutes) |  |
 | Glowing Trail | 1 |  | glowing trail (1 hours, on you) |  |

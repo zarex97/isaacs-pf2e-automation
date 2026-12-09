@@ -63,12 +63,16 @@ export async function arm(item) {
     const spec = configOf(item, "armsStrike");
     if (!spec || !item?.actor) return;
     const rules = [...(spec.rules ?? []), ...(chose(item) ? spec.rulesWithTrait ?? [] : [])];
+    // A slug a rider can be predicated on, from its own creature's options (`self:effect:<slug>`) — *Gigaton Strike*:
+    // "When you succeed at your Strike while using an unstable Megaton Strike". With the trait, it says so.
+    const trait = configOf(item, "traitChoice")?.trait;
+    const slug = `armed-${item.slug ?? game.pf2e?.system?.sluggify?.(item.name) ?? item.id}${chose(item) && trait ? `-${trait}` : ""}`;
     await disarm(item.actor);
     await item.actor.createEmbeddedDocuments("Item", [{
         type: "effect",
         name: t("ArmsStrike.Name", { name: item.name }),
         img: item.img,
-        system: { rules, duration: { value: 1, unit: "rounds", expiry: "turn-end", sustained: false }, tokenIcon: { show: true } },
+        system: { slug, rules, duration: { value: 1, unit: "rounds", expiry: "turn-end", sustained: false }, tokenIcon: { show: true } },
         flags: { [LIB_ID]: { [ARMED]: { itemId: item.id } } },
     }]);
 }
