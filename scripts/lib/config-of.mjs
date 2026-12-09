@@ -73,6 +73,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "companionKind",
     // A toggle of the item asked for when an effect arrives on its holder (`vanilla/asks-toggle.mjs`). Since 1.8.0.
     "asksToggle",
+    // Reconfigure: a downtime action that changes one choice, or all of them (`economy/reconfigure.mjs`). Since 1.8.0.
+    "reconfigures",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

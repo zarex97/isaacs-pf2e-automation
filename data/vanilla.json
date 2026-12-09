@@ -2694,6 +2694,9 @@
         "commanders-companion": {
             "companionKind": "animal"
         },
+        "complete-reconfiguration": {
+            "reconfigures": "all"
+        },
         "cone-of-cold": {
             "areaTargeting": {
                 "affects": "all",
@@ -10773,6 +10776,9 @@
         "recoiling-relocation": {
             "offeredAt": "mortar-launch",
             "mortarRecoil": true
+        },
+        "reconfigure": {
+            "reconfigures": "one"
         },
         "reflected-beauty": {
             "requires": {

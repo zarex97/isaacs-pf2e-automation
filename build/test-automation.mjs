@@ -1630,6 +1630,10 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
             inCone({ x: 150, y: 0 }, { x: 100, y: 0 }, facing, 80), inCone({ x: 150, y: 45 }, { x: 100, y: 0 }, facing, 80), inCone({ x: 150, y: 60 }, { x: 100, y: 0 }, facing, 80), inCone({ x: 50, y: 0 }, { x: 100, y: 0 }, facing, 80),
             Math.round(coneFacing({ x: 0, y: 0 }, { x: 100, y: 0 }, 1) * 180 / Math.PI)],
         [3, 5, true, true, true, false, false, 45]);
+    const { reconfigureMode } = await import("../scripts/economy/reconfigure.mjs");
+    const { withSelection } = await import("../scripts/lib/regrant.mjs");
+    check("Reconfigure's mode, and a choice answered again", [reconfigureMode(["one"]), reconfigureMode(["one", "all"]), reconfigureMode([]), withSelection([{ key: "ChoiceSet", flag: "f", selection: "a" }, { key: "GrantItem" }], "f", "b")[0].selection],
+        ["one", "all", null, "b"]);
     const { isNonlethal } = await import("../scripts/conditions/nonlethal.mjs");
     check("nonlethal damage, unless made lethal", [isNonlethal(["item:trait:nonlethal"]), isNonlethal(new Set(["nonlethal"])), isNonlethal(["item:trait:nonlethal", "lethal"]), isNonlethal([])], [true, true, false, false]);
     const { constructMayRoll } = await import("../scripts/dependents/construct-limits.mjs");
@@ -1972,7 +1976,7 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
         // Any quoted key, wherever it is chosen — a ternary picks between two, a map names three.
         for (const m of text.matchAll(groupKey)) used.add(`ISAACS_AUTOMATION.${m[1]}`);
         // A key spelled from a value: every key under that prefix is one the value can name.
-        for (const [spelled, prefix] of [["Frequency.Per.${per}", "Frequency.Per."], ["Outcome.${outcome}", "Outcome."], ["Indicator.Key.${key}", "Indicator.Key."], ["Dependents.Mod.${slug}", "Dependents.Mod."], ["Dependents.Slot.${slot}", "Dependents.Slot."], ["ConditionCounteract.Degree.${degree}", "ConditionCounteract.Degree."], ["Mortar.Action.${kind}", "Mortar.Action."], ["Mortar.Text.${kind}", "Mortar.Text."], ["MortarMod.${slug}.Name", "MortarMod."], ["MortarMod.Slot.${slot}", "MortarMod.Slot."]]) {
+        for (const [spelled, prefix] of [["Frequency.Per.${per}", "Frequency.Per."], ["Outcome.${outcome}", "Outcome."], ["Indicator.Key.${key}", "Indicator.Key."], ["Dependents.Mod.${slug}", "Dependents.Mod."], ["Dependents.Slot.${slot}", "Dependents.Slot."], ["ConditionCounteract.Degree.${degree}", "ConditionCounteract.Degree."], ["Mortar.Action.${kind}", "Mortar.Action."], ["Mortar.Text.${kind}", "Mortar.Text."], ["MortarMod.${slug}.Name", "MortarMod."], ["MortarMod.Slot.${slot}", "MortarMod.Slot."], ["Reconfigure.${kind}", "Reconfigure."]]) {
             if (text.includes(spelled)) for (const k of defined) if (k.startsWith(`ISAACS_AUTOMATION.${prefix}`)) used.add(k);
         }
     }

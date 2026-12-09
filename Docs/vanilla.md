@@ -69,6 +69,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | clockwork-goggles |  |  | effect (on you) |  |
 | Command | 1 | up to 1, +9 at rank 5 | failure: GM note: “On its next turn, the target must spend its first action doing as commanded: approach, run away, release what it holds, drop prone, or stand in place.”; crit. failure: GM note: “On its next turn, the target must spend all its actions obeying the command.” |  |
 | commanders-companion |  |  |  |  |
+| complete-reconfiguration |  |  |  |  |
 | Cone of Cold | 5 | 60-ft cone (pf2e's), from you, all |  |  |
 | construct-innovation |  |  |  |  |
 | Control Water | 5 | 50-ft square, all, filtered | success: slowed 1 (1 rounds); failure: slowed 1 (1 minutes); crit. failure: slowed 2 (1 minutes) |  |
@@ -248,6 +249,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Quick Sort | 1 |  | sort-items |  |
 | Read Omens | 4 |  | message (on you) |  |
 | recoiling-relocation |  |  |  |  |
+| reconfigure |  |  |  |  |
 | Reflected Beauty | 4 |  | spell-effect-illusory-disguise (1 hours, on you) |  |
 | Regenerate | 7 |  | spell-effect-regenerate |  |
 | Repulsion | 6 | choose: 5-ft emanation or 10-ft emanation or 15-ft emanation or 20-ft emanation or 25-ft emanation or 30-ft emanation or 35-ft emanation or 40-ft emanation, all, placed, no targets |  | moves with you, repels: a will save on being inside at the cast or entering, once — success: difficult terrain closing in, failure: can't close in, 1 minutes |
