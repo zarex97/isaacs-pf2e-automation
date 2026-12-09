@@ -1392,6 +1392,10 @@
                 "Patch1": "Replaces the flat +50: the increment grows by 50 feet or the weapon's own increment, whichever is more.",
                 "Patch2": "+50 feet for an increment of 50 feet or less.",
                 "Patch3": "An increment above 50 feet doubles (it grows by itself) — applied first, so the +50 cannot then match too."
+            },
+            "wrapped-in-smoke": {
+                "Smoke": "Wrapped In Smoke",
+                "Inside": "Concealed in the smoke around the light mortar; creatures outside are concealed to you."
             }
         },
         "Conditions": {

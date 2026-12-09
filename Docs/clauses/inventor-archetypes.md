@@ -31,8 +31,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 35 |
-| ✅ | 63 |
+| ☐ | 31 |
+| ✅ | 67 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -144,10 +144,10 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INA-10a | "You create a cloud of smoke in a 5-foot type:emanation centered on your innovation" | reach:area/emanation · area:lingering · area:from-target | A 5-foot emanation Region is laid around the light mortar Dependent's token, not the inventor's | nothing — the feat has no rules | **Ruling:** the cloud stays where it was made; it does not follow a mortar moved later | ☐ |
-| INA-10b | "which lasts for 1 minute" | ending:duration | The Region expires after 10 rounds of world time | nothing |  | ☐ |
-| INA-10c | "All creatures and objects within the smoke become Concealed" | effect:concealment · when:while-inside | A token inside the cloud is concealed while it stays there, and loses it on leaving | nothing |  | ☐ |
-| INA-10d | "those outside the smoke become concealed to those within" | effect:concealment · when:while-inside | A creature inside treats one outside as concealed (a DC 5 flat check on its attacks); one outside is not concealed to another outside | nothing |  | ☐ |
+| INA-10a | "You create a cloud of smoke in a 5-foot type:emanation centered on your innovation" | reach:area/emanation · area:lingering · area:from-target | A 5-foot emanation Region is laid around the light mortar Dependent's token, not the inventor's | nothing — the feat has no rules | Cloud, world pf, ZZ Inv — Mortar L7 with Wrapped In Smoke (`fromDependent` + a lingering 5-foot emanation, `content/vanilla/wrapped-in-smoke.json`): the Region's base was the deployed mortar's square (2200,1700), radius 5 feet — not the inventor's. | ✅ |
+| INA-10b | "which lasts for 1 minute" | ending:duration | The Region expires after 10 rounds of world time | nothing | Cloud, world pf: the smoke was there 55 s of world time later and gone at 65 s. | ✅ |
+| INA-10c | "All creatures and objects within the smoke become Concealed" | effect:concealment · when:while-inside | A token inside the cloud is concealed while it stays there, and loses it on leaving | nothing | Cloud, world pf: the inventor and a dummy inside were concealed, a dummy 25 feet off was not; the dummy stepping out lost it. **Ruling:** the mortar, a hazard actor, carries no conditions — its concealment is the table's. | ✅ |
+| INA-10d | "those outside the smoke become concealed to those within" | effect:concealment · when:while-inside | A creature inside treats one outside as concealed (a DC 5 flat check on its attacks); one outside is not concealed to another outside | nothing | Cloud, world pf: the inventor inside shot a dummy outside — the attack carried `target:condition:concealed` and its flat check. Control: the inventor stepped out of the smoke and shot again — no concealment, no flat check. | ✅ |
 
 ### INA-11 Focused Fire
 
