@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 144 |
-| ✅ | 80 |
+| ☐ | 136 |
+| ✅ | 88 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -266,12 +266,12 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-18a | "You gain the formulas for three common or uncommon gadgets." | effect:feature-granted · check:caster-choice | Taking the feat asks for three common or uncommon gadget formulas and adds them to the formula book | nothing — the player adds formulas by hand |  | ☐ |
-| INF-18b | "Each day during your daily preparations, you can create two temporary gadgets from your formula book." | when:preparations · effect:item-granted | Two gadget slots at daily preparations, filled from known gadget formulas | pf2e: CraftingAbility `gadget-specialist`, daily, `maxSlots: max(2, Crafting rank)` |  | ☐ |
-| INF-18c | "Gadgets prepared in this way don't cost you any resources to Craft and don't have any sale value." | economy:cost-waived | The day's gadgets cost nothing and sell for nothing | pf2e: daily crafting is free and its items temporary |  | ☐ |
-| INF-18d | "They are temporary items and fall apart the next time you make your daily preparations if you haven't already used them." | ending:preparations | Unused gadgets are removed at the next preparations | pf2e: daily crafting's temporary items expire at the next preparations |  | ☐ |
-| INF-18e | "If you're a master in Crafting, you can create three gadgets per day, and you gain three additional common or uncommon gadget formulas." | scaling:from-proficiency | Master: three slots, and three more formulas asked for | partial: `max(2, rank)` gives 3 at master; the formulas are not asked for |  | ☐ |
-| INF-18f | "If you're legendary in Crafting, you can create four gadgets per day, and you gain another additional three common or uncommon gadget formulas, for a total of nine." | scaling:from-proficiency | Legendary: four slots, and three more formulas (nine) | partial: 4 slots at legendary; the formulas are not asked for |  | ☐ |
+| INF-18a | "You gain the formulas for three common or uncommon gadgets." | effect:feature-granted · check:caster-choice | Taking the feat asks for three common or uncommon gadget formulas and adds them to the formula book | module: `grantsFormulas` (`vanilla/formula-grant.mjs`, `content/vanilla/gadget-specialist.json`) — asked when the feat arrives, written to the formula book, remembered on the feat | Cloud, world pf, ZZ Inv — Weapon L7 (master Crafting): taking the feat asked "choose 6 formula(s)" (3, and the master's 3) from 79 gadgets — the 5 rare ones left out; 7 ticked, 6 learned and remembered. Below master the same spec owes 3 (`formulasOwed`, unit-tested). Control: before the feat the formula book was empty and nothing was asked. | ✅ |
+| INF-18b | "Each day during your daily preparations, you can create two temporary gadgets from your formula book." | when:preparations · effect:item-granted | Two gadget slots at daily preparations, filled from known gadget formulas | pf2e: CraftingAbility `gadget-specialist`, daily | Cloud, world pf: three formulas prepared into Gadget Specialist (a fourth refused — "allowed slots are full"), `performDailyCrafting` made all three. | ✅ |
+| INF-18c | "Gadgets prepared in this way don't cost you any resources to Craft and don't have any sale value." | economy:cost-waived | The day's gadgets cost nothing and sell for nothing | pf2e: daily crafting is free and its items temporary | Cloud, world pf: crafted with 0 coins on hand, coins still 0; each gadget temporary with a price of 0 and an asset value of 0. | ✅ |
+| INF-18d | "They are temporary items and fall apart the next time you make your daily preparations if you haven't already used them." | ending:preparations | Unused gadgets are removed at the next preparations | pf2e: daily crafting's temporary items expire at the next preparations | Cloud, world pf: Rest for the Night removed all three gadgets; the repair toolkit (not temporary) stayed; the next daily crafting made them again. | ✅ |
+| INF-18e | "If you're a master in Crafting, you can create three gadgets per day, and you gain three additional common or uncommon gadget formulas." | scaling:from-proficiency | Master: three slots, and three more formulas asked for | pf2e: `max(2, rank)`; module: `grantsFormulas`' `byRank: { 3: 3 }` | Cloud, world pf: at master the slots read 3 and the first ask was for 6 formulas (3 + 3). | ✅ |
+| INF-18f | "If you're legendary in Crafting, you can create four gadgets per day, and you gain another additional three common or uncommon gadget formulas, for a total of nine." | scaling:from-proficiency | Legendary: four slots, and three more formulas (nine) | pf2e: `max(2, rank)`; module: `grantsFormulas`' `byRank: { 4: 3 }`, asked when the rank rises | Cloud, world pf: Crafting raised to legendary → slots 4 and "choose 3 formula(s)", nine in the book. Control: back to master → slots 3, nothing asked, the nine kept. | ✅ |
 
 ### INF-19 Megaton Strike
 
@@ -410,8 +410,8 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-31a | "Increase the number of temporary gadgets you can create each day by 2." | effect:resource-max | Two more Gadget Specialist slots at preparations | pf2e: ActiveEffectLike +2 on `gadgetSpecialist.maxSlots` |  | ☐ |
-| INF-31b | "You can select this feat a second time if you are 14th level or higher." | — | A second copy is allowed from 14th, and adds two more slots | pf2e: each copy adds its own +2 |  | ☐ |
+| INF-31a | "Increase the number of temporary gadgets you can create each day by 2." | effect:resource-max | Two more Gadget Specialist slots at preparations | pf2e: ActiveEffectLike +2 on `gadgetSpecialist.maxSlots` | Cloud, world pf: Weapon L7's slots 3 → 5 with Ubiquitous Gadgets. Control: without it, 3. | ✅ |
+| INF-31b | "You can select this feat a second time if you are 14th level or higher." | — | A second copy is allowed from 14th, and adds two more slots | module: `takenAgainAt: 14` (`vanilla/taken-again.mjs`) | Cloud, world pf: a second copy for the level-7 inventor → "can be taken a second time only at 14th level or higher", one copy, 5 slots. Control: Weapon L15 (legendary) took both → 4 + 2 + 2 = 8 slots. | ✅ |
 
 ### INF-32 Distracting Explosion
 

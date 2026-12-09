@@ -612,7 +612,9 @@
                 "conditionCounteract": "A condition that must counteract its holder",
                 "minionUse": "Its construct may take it instead",
                 "minionCarries": "Its construct carries it too",
-                "waivesCheck": "Passes a check without rolling"
+                "waivesCheck": "Passes a check without rolling",
+                "grantsFormulas": "Grants formulas",
+                "takenAgainAt": "Taken again from a level"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -635,7 +637,9 @@
             "ConditionCounteract": "{conditions} must counteract its holder first (DC {dc})",
             "MinionUse": "A construct innovation may take this action, Commanded",
             "MinionCarries": "A construct innovation's own uses carry this too",
-            "WaivesCheck": "Once, passes a {check} flat check without rolling; set up again in 10 minutes"
+            "WaivesCheck": "Once, passes a {check} flat check without rolling; set up again in 10 minutes",
+            "GrantsFormulas": "Asks for {count} {traits} formulas, and more as the rank rises",
+            "TakenAgainAt": "Another copy only from level {level}"
         },
         "Vanilla": {
             "command": {
@@ -1823,6 +1827,14 @@
             "Restored": "{name} is repaired: {from} → {to} Hit Points.",
             "Damaged": "{name} is damaged by the botched repair: {from} → {to} Hit Points.",
             "Failed": "{name}: the repair fails; it stays at {from} Hit Points."
+        },
+        "FormulaGrant": {
+            "Ask": "{item}: choose {count} formula(s) to learn.",
+            "Learn": "Learn",
+            "Learned": "{actor} learns {count} formula(s) from {item}."
+        },
+        "TakenAgain": {
+            "Refused": "{name} can be taken a second time only at {level}th level or higher."
         }
     }
 }

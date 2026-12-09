@@ -13,6 +13,8 @@ import { WhileEquipped } from "./riders/while-equipped.mjs";
 import { AttackLedger } from "./economy/attack-ledger.mjs";
 import { Mortar } from "./dependents/mortar.mjs";
 import { Waivers } from "./riders/waivers.mjs";
+import { FormulaGrant } from "./vanilla/formula-grant.mjs";
+import { TakenAgain } from "./vanilla/taken-again.mjs";
 import { ArmsStrike } from "./vanilla/arms-strike.mjs";
 import { FrequencyGuard } from "./economy/frequency-guard.mjs";
 import { Recharge } from "./economy/recharge.mjs";
@@ -132,6 +134,8 @@ export const INIT = [
     ["backswing and sweep, from this turn's attacks", () => { AttackLedger.register(); AttackLedger.registerHooks(); }],
     ["the light mortar's actions", () => Mortar.register()],
     ["a check waiver set up again", () => { Waivers.register(); Waivers.registerHooks(); }],
+    ["formulas an item grants", () => FormulaGrant.registerHooks()],
+    ["a feat taken again only from a level", () => TakenAgain.registerHooks()],
     ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],
     ["recharging", () => Recharge.registerHooks()],
     ["spell frequency", () => SpellFrequency.registerHooks()],

@@ -71,6 +71,8 @@ const SUMMARIES = {
     fromDependent: () => [t("Indicator.FromDependent")],
     minionUse: () => [t("Indicator.MinionUse")],
     minionCarries: () => [t("Indicator.MinionCarries")],
+    grantsFormulas: (spec) => [t("Indicator.GrantsFormulas", { count: spec?.count ?? 0, traits: (spec?.traits ?? []).join(", ") })],
+    takenAgainAt: (level) => [t("Indicator.TakenAgainAt", { level })],
     waivesCheck: (spec) => [t("Indicator.WaivesCheck", { check: spec?.check ?? "" })],
     conditionCounteract: (spec) => [t("Indicator.ConditionCounteract", { conditions: (spec?.conditions ?? []).join(", "), dc: spec?.dc ?? "" })],
     traitRequires: (specs) => (Array.isArray(specs) ? specs : []).map((spec) => t("Indicator.TraitRequires", { trait: spec.trait })),

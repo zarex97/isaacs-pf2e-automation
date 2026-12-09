@@ -1567,6 +1567,12 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("Levitate: 5 feet up, then 10 up or down a Sustain, never below the ground", [elevationAfter(0, { set: 5 }), elevationAfter(5, { by: 10 }), elevationAfter(5, { by: -10 })], [5, 15, 0]);
     check("a safe fall of up to 120 feet stops at the ground", [fallTo(60, 120), fallTo(200, 120), fallTo(0, 120)], [0, 80, 0]);
     // Explosive Leap: 30 feet in any direction, measured as pf2e measures a flight (every second diagonal 10 feet).
+    const { mayTakeAgain } = await import("../scripts/vanilla/taken-again.mjs");
+    check("Ubiquitous Gadgets: the first copy at any level, a second only from 14th",
+        [mayTakeAgain({ copies: 0, level: 8, at: 14 }), mayTakeAgain({ copies: 1, level: 13, at: 14 }), mayTakeAgain({ copies: 1, level: 14, at: 14 })], [true, false, true]);
+    const { formulasOwed } = await import("../scripts/vanilla/formula-grant.mjs");
+    const gadgets = { count: 3, byRank: { 3: 3, 4: 3 } };
+    check("Gadget Specialist owes 3 formulas, 6 at master, 9 at legendary", [formulasOwed(gadgets, 2), formulasOwed(gadgets, 3), formulasOwed(gadgets, 4)], [3, 6, 9]);
     const { repairAmount } = await import("../scripts/riders/repair.mjs");
     check("Haphazard Repair restores as Repair does: 5 + 5 per rank, 10 + 10 on a critical success, nothing otherwise",
         [repairAmount("success", 2), repairAmount("criticalSuccess", 2), repairAmount("failure", 4), repairAmount("criticalFailure", 1)], [15, 30, 0, 0]);
