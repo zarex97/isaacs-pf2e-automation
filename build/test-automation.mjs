@@ -264,6 +264,18 @@ check("a slug another module counts itself is left alone", mayPost({ type: "feat
 }
 
 {
+    // Backswing after a miss with the same weapon; sweep after attacking a different target with it.
+    const { earnedOptions } = await import("../scripts/economy/attack-ledger.mjs");
+    const attacks = [{ item: "w", target: "A", outcome: "failure" }, { item: "x", target: "B", outcome: "success" }];
+    check("this turn's attacks earn backswing and sweep", [
+        earnedOptions(attacks, { item: "w", target: "A" }),
+        earnedOptions(attacks, { item: "w", target: "B" }),
+        earnedOptions(attacks, { item: "x", target: "B" }),
+        earnedOptions([], { item: "w", target: "A" }),
+    ], [["backswing-bonus"], ["backswing-bonus", "sweep-bonus"], [], []]);
+}
+
+{
     // A gadget's usage: in hand, in both hands, worn, on a shield held, on armor worn.
     const { unmetUsage } = await import("../scripts/economy/usage.mjs");
     const item = (usage, equipped, actor = {}) => ({ system: { usage: { value: usage }, equipped }, actor });

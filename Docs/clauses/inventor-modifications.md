@@ -41,8 +41,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 100 |
-| ✅ | 67 |
-| ⚠️ | 6 |
+| ✅ | 68 |
+| ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 0 |
@@ -229,7 +229,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-13a | "Melee Only" | effect:feature-granted | Offered only for a melee innovation | pf2e: ChoiceSet predicate `weapon-innovation:melee` |  | ☐ |
-| INM-13b | "Your innovation gains the sweep trait and the versatile S trait." | effect:trait-gained | Trait granted; sweep's bonus applies by itself on a second target; WT (sweep) | partial: `ItemAlteration` +sweep, +versatile-s — sweep needs a manual tick | Cloud, world pf: with Aerodynamic Construction the warhammer carried sweep and versatile S. **Gap:** sweep's +1 on a second target is pf2e's unset roll option, not applied by itself (WT-22). | ⚠️ |
+| INM-13b | "Your innovation gains the sweep trait and the versatile S trait." | effect:trait-gained | Trait granted; sweep's bonus applies by itself on a second target; WT (sweep) | partial: `ItemAlteration` +sweep, +versatile-s — sweep needs a manual tick | Cloud, world pf: with Aerodynamic Construction the warhammer carried sweep and versatile S, and in combat its attack at a second target carried Sweep +1 by itself (the attack ledger, WT-22a). Control: its attacks at the first target, none. | ✅ |
 
 #### INM-14 Inconspicuous Appearance
 

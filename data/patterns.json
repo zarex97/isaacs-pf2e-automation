@@ -386,11 +386,16 @@
                 "earlier-attack": {
                     "meaning": "Depends on attacks the holder already made this turn with the weapon: a miss, a second attack, another target.",
                     "precedent": "WT-03a",
-                    "proposed": true,
                     "phrases": [
                         "already attempted an attack",
                         "After missing",
                         "attack with it more than once"
+                    ],
+                    "modules": [
+                        "scripts/economy/attack-ledger.mjs"
+                    ],
+                    "authored": [
+                        "nothing — the ledger sets pf2e's own roll options (backswing-bonus, sweep-bonus) from this turn's attacks"
                     ]
                 },
                 "mounted": {

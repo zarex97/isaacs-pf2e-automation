@@ -1,0 +1,67 @@
+import { CheckPipeline } from "../lib/check-pipeline.mjs";
+
+/**
+ * The attacks a creature has made this turn, and the weapon traits that count them (1.8.0). pf2e builds *backswing*'s
+ * and *sweep*'s +1 circumstance on roll options it never sets (`backswing-bonus`, `sweep-bonus`), so they wait for a tick
+ * in the roll dialog. *Backswing*: "After missing with this weapon on your turn, you gain a +1 circumstance bonus to your
+ * next attack with this weapon before the end of your turn." *Sweep*: "+1 circumstance bonus to your attack roll if you
+ * already attempted to attack a different target this turn using this weapon." Each attack roll is written down — the
+ * weapon, the target, the degree — for the turn of the encounter it was made in, and a later attack roll of the same turn
+ * is given the options its record earns. Outside an encounter there are no turns, and nothing is counted.
+ */
+
+/** In memory, on the client that rolls: actor uuid → { turn, attacks: [{ item, target, outcome }] }. */
+const ledger = new Map();
+
+/** The options a new attack earns from this turn's earlier ones. Pure. */
+export function earnedOptions(attacks, { item, target }) {
+    const same = (attacks ?? []).filter((attack) => attack.item && attack.item === item);
+    const options = [];
+    if (same.some((attack) => attack.outcome === "failure" || attack.outcome === "criticalFailure")) options.push("backswing-bonus");
+    if (target && same.some((attack) => attack.target && attack.target !== target)) options.push("sweep-bonus");
+    return options;
+}
+
+/** The encounter turn the actor is in, or null outside one. */
+function turnOf(actor) {
+    const combat = game.combats?.find((c) => c.started && c.combatants.some((combatant) => combatant.actor === actor || combatant.actor?.uuid === actor?.uuid));
+    return combat ? `${combat.id}:${combat.round}:${combat.turn}` : null;
+}
+
+function attacksOf(actor) {
+    const turn = turnOf(actor);
+    const entry = ledger.get(actor?.uuid);
+    if (!turn || !entry || entry.turn !== turn) return { turn, attacks: [] };
+    return entry;
+}
+
+const itemOf = (context) => context?.item?.id ?? [...(context?.options ?? [])].find((option) => option.startsWith("item:id:"))?.slice(8) ?? null;
+
+export const AttackLedger = {
+    register() {
+        CheckPipeline.before("what this turn's earlier attacks earn", 36, (check, context) => {
+            if (context?.type !== "attack-roll") return;
+            const actor = context.actor ?? check?.actor;
+            const { attacks } = attacksOf(actor);
+            const earned = earnedOptions(attacks, { item: itemOf(context), target: context.target?.token?.uuid ?? context.target?.token ?? null });
+            if (earned.length === 0) return;
+            const options = context.options instanceof Set ? new Set(context.options) : new Set(context.options ?? []);
+            for (const option of earned) options.add(option);
+            return { ...context, options: context.options instanceof Set ? options : [...options] };
+        });
+    },
+
+    registerHooks() {
+        Hooks.on("createChatMessage", (message) => {
+            const context = message.flags?.pf2e?.context;
+            if (context?.type !== "attack-roll" || message.author?.id !== game.user.id) return;
+            const actor = message.actor;
+            const turn = turnOf(actor);
+            if (!actor || !turn) return;
+            const entry = ledger.get(actor.uuid);
+            const attacks = entry?.turn === turn ? entry.attacks : [];
+            attacks.push({ item: message.item?.id ?? itemOf(context), target: context.target?.token ?? null, outcome: context.outcome ?? null });
+            ledger.set(actor.uuid, { turn, attacks });
+        });
+    },
+};

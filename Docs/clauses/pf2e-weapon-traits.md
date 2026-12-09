@@ -30,8 +30,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 49 |
-| ✅ | 21 |
+| ☐ | 46 |
+| ✅ | 24 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -89,8 +89,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-03a | "After missing with this weapon on your turn" | when:earlier-attack | A miss with the weapon in the holder's turn arms the bonus; a hit, or a miss with another weapon, does not | partial: pf2e builds the +1 predicated on `backswing-bonus`, a roll option nothing sets — a manual tick in the roll dialog |  | ☐ |
-| WT-03b | "you gain a +1 circumstance bonus to your next attack with this weapon before the end of your turn" | effect:bonus · ending:spent | The next attack with the weapon this turn has +1 circumstance; the attack after it, or the next turn, has none | partial: the same unset roll option |  | ☐ |
+| WT-03a | "After missing with this weapon on your turn" | when:earlier-attack | A miss with the weapon in the holder's turn arms the bonus; a hit, or a miss with another weapon, does not | module: `economy/attack-ledger.mjs` (new) — each attack roll in an encounter is written down for its turn; a later one with the same weapon after a miss is given `backswing-bonus`, the option pf2e's +1 waits on | Cloud, world pf, in combat: a warhammer with backswing (Attack Refiner) missed (22), and its next attack carried Backswing +1. Control: the first attack carried none; the fist after it carried none. | ✅ |
+| WT-03b | "you gain a +1 circumstance bonus to your next attack with this weapon before the end of your turn" | effect:bonus · ending:spent | The next attack with the weapon this turn has +1 circumstance; the attack after it, or the next turn, has none | partial: the same unset roll option | Cloud, world pf: the second warhammer attack after the miss rolled 10 + 21 + 1 = 32, Backswing +1 circumstance. Control: the fist on the same die, 31. | ✅ |
 
 ### WT-04 Climbing
 
@@ -236,7 +236,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-22a | "you gain a +1 circumstance bonus to your attack roll if you already attempted to attack a different target this turn using this weapon" | when:earlier-attack · effect:bonus | An attack on a second target this turn with the weapon has +1 circumstance; a second attack on the same target has none | partial: pf2e builds the +1 predicated on `sweep-bonus`, a roll option nothing sets — a manual tick |  | ☐ |
+| WT-22a | "you gain a +1 circumstance bonus to your attack roll if you already attempted to attack a different target this turn using this weapon" | when:earlier-attack · effect:bonus | An attack on a second target this turn with the weapon has +1 circumstance; a second attack on the same target has none | module: the attack ledger gives `sweep-bonus` to a weapon's attack after it attacked a different target this turn | Cloud, world pf, in combat: the sweep warhammer, having attacked the dummy, attacked the construct with Sweep +1. Control: its attacks at the dummy carried no sweep; the fist none. (Backswing was earned too and not added — circumstance bonuses do not stack.) | ✅ |
 
 ### WT-23 Tearing
 
