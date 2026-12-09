@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 42 |
-| ✅ | 126 |
+| ☐ | 41 |
+| ✅ | 127 |
 | ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -282,7 +282,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-20a | "Your innovation gains the deadly d8 trait." | effect:trait-gained | A non-deadly innovation's critical hits add a d8 | pf2e: `ChoiceSet` + `ItemAlteration` deadly-d8 | Cloud, world pf, ZZ Inv — Weapon L15 (Warhammer innovation; its own modifications removed), the modification added alone and read off the innovation Strike: deadly d8 on the Strike. Control: the bare Strike carried only shove, a d8 and MAP −5/−10. | ✅ |
-| INM-20b | "If your innovation was already deadly, increase the die by up to two die sizes (d6 to d10, d8 to d12), to a maximum of deadly d12." | effect:die-step · effect:trait-gained | A deadly d6 innovation rolls deadly d10 on a critical hit, d8 rolls d12, never above d12 | partial: the larger deadly trait is added beside the base one, not in its place — prove which die pf2e rolls |  | ☐ |
+| INM-20b | "If your innovation was already deadly, increase the die by up to two die sizes (d6 to d10, d8 to d12), to a maximum of deadly d12." | effect:die-step · effect:trait-gained | A deadly d6 innovation rolls deadly d10 on a critical hit, d8 rolls d12, never above d12 | partial: the larger deadly trait is added beside the base one, not in its place — prove which die pf2e rolls | pf2e's own: Deadly Strike replaces a deadly trait with the one two sizes larger. Cloud, world pf: a fresh inventor with a Rapier (deadly d8) — its critical hit rolled 2 × 1d6 + 1d8; with Deadly Strike added, the trait read deadly d12 (no deadly d8 beside it) and the critical rolled 2 × 1d6 + 1d12. Control: the first critical, before Deadly Strike | ✅ |
 
 #### INM-21 Enhanced Damage
 
