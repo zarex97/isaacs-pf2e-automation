@@ -40,9 +40,9 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 107 |
-| ✅ | 62 |
-| ⚠️ | 4 |
+| ☐ | 100 |
+| ✅ | 67 |
+| ⚠️ | 6 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 0 |
@@ -188,7 +188,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-08a | "Your innovation gains the modular trait for bludgeoning, piercing, and slashing." | effect:trait-gained · economy:granted-action | Trait granted; switching the damage type is a granted Interact that costs 1 action; WT (modular) | partial: `ItemAlteration` +modular — pf2e switches the type for free from the Strike |  | ☐ |
+| INM-08a | "Your innovation gains the modular trait for bludgeoning, piercing, and slashing." | effect:trait-gained · economy:granted-action | Trait granted; switching the damage type is a granted Interact that costs 1 action; WT (modular) | pf2e: the modification adds modular; pf2e's Modular auxiliary action switches the type | Cloud, world pf, 15th-level warhammer inventor: with Modular Head the warhammer carried modular and its Strike gained a Modular action. Control: without it, neither (shove only; Change Grip, Sheathe, Drop). | ✅ |
 | INM-08b | "When you Interact to use the modular trait, you can also choose to give the weapon the nonlethal trait if it doesn't currently have it, or to remove that trait if it's currently nonlethal." | effect:trait-gained · economy:granted-action | The same Interact offers nonlethal on / off; nonlethal changes only through it | partial: a free sheet toggle `nonlethal-modular-head` — no Interact, no action spent |  | ☐ |
 
 #### INM-09 Pacification Tools
@@ -196,7 +196,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-09a | "Pacification Tools (Melee Only)" | effect:feature-granted | Offered only for a melee innovation | pf2e: each choice's own predicate on the innovation's options | Cloud, world pf: pf2e's initial-modification ChoiceSet, its predicates evaluated against the 1st-level warhammer inventor's own `weapon-innovation:*` options, offered advanced-design, dynamic-weighting, entangling-form, hampering-spikes, hefty-composition, modular-head, pacification-tools, razor-prongs, segmented-frame. Control: the same options as a ranged weapon offered advanced-design, blunt-shot, modular-head, segmented-frame. Pacification Tools offered for melee, absent as ranged. | ✅ |
-| INM-09b | "Your innovation gains the disarm, hampering, and nonlethal traits." | effect:trait-gained | Trait granted: disarm and hampering always, nonlethal as chosen; WT (disarm, hampering) | pf2e: `ItemAlteration` +disarm, +hampering, +nonlethal behind a toggle; hampering does nothing in pf2e |  | ☐ |
+| INM-09b | "Your innovation gains the disarm, hampering, and nonlethal traits." | effect:trait-gained | Trait granted: disarm and hampering always, nonlethal as chosen; WT (disarm, hampering) | pf2e: `ItemAlteration` +disarm, +hampering, +nonlethal behind a toggle; hampering does nothing in pf2e | Cloud, world pf: with Pacification Tools the warhammer gained disarm and hampering; nonlethal was not added — it is the wielder's choice (INM-09c). Control: without it, shove alone. | ✅ |
 | INM-09c | "You can choose whether to apply the nonlethal trait on each attack with your innovation." | check:caster-choice | Each Strike with the innovation asks lethal or nonlethal at use | partial: one sticky sheet toggle `nonlethal-pacification-tools`, never asked |  | ☐ |
 
 #### INM-10 Razor Prongs
@@ -210,7 +210,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-11a | "It gains the modular trait for bludgeoning, piercing, and slashing." | effect:trait-gained · economy:granted-action | Trait granted; switching costs a granted 1-action Interact; WT (modular) | partial: `ItemAlteration` +modular — switched for free |  | ☐ |
+| INM-11a | "It gains the modular trait for bludgeoning, piercing, and slashing." | effect:trait-gained · economy:granted-action | Trait granted; switching costs a granted 1-action Interact; WT (modular) | partial: `ItemAlteration` +modular — switched for free | Cloud, world pf: with Segmented Frame the warhammer carried modular and gained the Modular action. Control: without it, neither. | ✅ |
 | INM-11b | "You can Interact to collapse the item down to light Bulk or to return it to your normal form." | economy:granted-action · effect:item-changed | A granted 1-action Interact collapses or restores the innovation; collapsed, its Bulk reads L | partial: a free toggle `innovation-collapsed`; the Bulk never changes |  | ☐ |
 | INM-11c | "When it's collapsed to light Bulk, it has the concealable trait, which grants you a +2 circumstance bonus to Stealth checks and DCs to hide or conceal the weapon." | effect:trait-gained · effect:bonus | Collapsed, the weapon carries concealable and the +2 applies to hiding it; WT (concealable) | partial: `ItemAlteration` +concealable when toggled; the +2 is nowhere |  | ☐ |
 
@@ -229,7 +229,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-13a | "Melee Only" | effect:feature-granted | Offered only for a melee innovation | pf2e: ChoiceSet predicate `weapon-innovation:melee` |  | ☐ |
-| INM-13b | "Your innovation gains the sweep trait and the versatile S trait." | effect:trait-gained | Trait granted; sweep's bonus applies by itself on a second target; WT (sweep) | partial: `ItemAlteration` +sweep, +versatile-s — sweep needs a manual tick |  | ☐ |
+| INM-13b | "Your innovation gains the sweep trait and the versatile S trait." | effect:trait-gained | Trait granted; sweep's bonus applies by itself on a second target; WT (sweep) | partial: `ItemAlteration` +sweep, +versatile-s — sweep needs a manual tick | Cloud, world pf: with Aerodynamic Construction the warhammer carried sweep and versatile S. **Gap:** sweep's +1 on a second target is pf2e's unset roll option, not applied by itself (WT-22). | ⚠️ |
 
 #### INM-14 Inconspicuous Appearance
 
@@ -244,14 +244,14 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-15a | "Integrated Gauntlet (One-Handed Weapon Only; Can't Have the Two-Hand Trait or the Fatal Aim Trait)" | effect:feature-granted | Offered only for a one-handed innovation with neither two-hand nor fatal aim | partial: pf2e bug: the choice tests `weapon-innovation:trait:two-handed`, a trait that does not exist (pf2e's is `two-hand-dN`), and never fatal aim — a rules patch |  | ☐ |
-| INM-15b | "Your innovation gains the free-hand trait." | effect:trait-gained | Trait granted; the hand stays free for tinkering; WT (free-hand) | pf2e: `ItemAlteration` +free-hand |  | ☐ |
+| INM-15b | "Your innovation gains the free-hand trait." | effect:trait-gained | Trait granted; the hand stays free for tinkering; WT (free-hand) | pf2e: `ItemAlteration` +free-hand | Cloud, world pf: with Integrated Gauntlet the warhammer carried free-hand. Control: without it, not. | ✅ |
 | INM-15c | "This cannot be used with weapons that have the two-hand or fatal aim traits." | effect:feature-granted | A two-hand (as Dynamic Weighting grants) or fatal-aim innovation is never offered it | partial: same bug as INM-15a — a rules patch |  | ☐ |
 
 #### INM-16 Manifold Alloy
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-16a | "Your weapon innovation is cold iron and silver." | effect:strike-property | The innovation's Strikes carry both materials | pf2e: `AdjustStrike` materials +cold-iron, +silver |  | ☐ |
+| INM-16a | "Your weapon innovation is cold iron and silver." | effect:strike-property | The innovation's Strikes carry both materials | pf2e: `AdjustStrike` materials cold iron and silver on the innovation's Strike | Cloud, world pf: the warhammer's damage roll carried `item:material:cold-iron` and `item:material:silver` with Manifold Alloy, neither without. | ✅ |
 | INM-16b | "This means you deal more damage to a variety of supernatural creatures, such as demons, devils, and fey." | effect:strike-property | A cold-iron weakness and a silver weakness both trigger on a hit | pf2e: IWR reads the Strike's materials |  | ☐ |
 
 #### INM-17 Rope Shot
@@ -275,7 +275,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-19a | "Your innovation gains the backswing and forceful traits." | effect:trait-gained | Trait granted; backswing after a miss and forceful on the second and later hits apply by themselves; WT (backswing, forceful) | partial: `ItemAlteration` ×2 — both need a manual tick |  | ☐ |
+| INM-19a | "Your innovation gains the backswing and forceful traits." | effect:trait-gained | Trait granted; backswing after a miss and forceful on the second and later hits apply by themselves; WT (backswing, forceful) | partial: `ItemAlteration` ×2 — both need a manual tick | Cloud, world pf: with Attack Refiner the warhammer carried backswing and forceful. **Gap:** their bonuses are pf2e's unset roll options — not applied by themselves after a miss or on a later attack (WT-03, WT-10). | ⚠️ |
 
 #### INM-20 Deadly Strike
 
