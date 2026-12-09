@@ -1,0 +1,98 @@
+{
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.impossible-alloy.Patch1",
+                "rule": {
+                    "key": "AdjustStrike",
+                    "mode": "add",
+                    "property": "materials",
+                    "value": "abysium",
+                    "definition": [
+                        "item:id:{actor|flags.system.trackedItems.weaponInnovation}"
+                    ]
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.impossible-alloy.Patch2",
+                "rule": {
+                    "key": "AdjustStrike",
+                    "mode": "add",
+                    "property": "materials",
+                    "value": "adamantine",
+                    "definition": [
+                        "item:id:{actor|flags.system.trackedItems.weaponInnovation}"
+                    ]
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.impossible-alloy.Patch3",
+                "rule": {
+                    "key": "AdjustStrike",
+                    "mode": "add",
+                    "property": "materials",
+                    "value": "djezet",
+                    "definition": [
+                        "item:id:{actor|flags.system.trackedItems.weaponInnovation}"
+                    ]
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.impossible-alloy.Patch4",
+                "rule": {
+                    "key": "AdjustStrike",
+                    "mode": "add",
+                    "property": "materials",
+                    "value": "inubrix",
+                    "definition": [
+                        "item:id:{actor|flags.system.trackedItems.weaponInnovation}"
+                    ]
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.impossible-alloy.Patch5",
+                "rule": {
+                    "key": "AdjustStrike",
+                    "mode": "add",
+                    "property": "materials",
+                    "value": "noqual",
+                    "definition": [
+                        "item:id:{actor|flags.system.trackedItems.weaponInnovation}"
+                    ]
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.impossible-alloy.Patch6",
+                "rule": {
+                    "key": "AdjustStrike",
+                    "mode": "add",
+                    "property": "materials",
+                    "value": "orichalcum",
+                    "definition": [
+                        "item:id:{actor|flags.system.trackedItems.weaponInnovation}"
+                    ]
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.impossible-alloy.Patch7",
+                "rule": {
+                    "key": "AdjustStrike",
+                    "mode": "add",
+                    "property": "materials",
+                    "value": "siccatite",
+                    "definition": [
+                        "item:id:{actor|flags.system.trackedItems.weaponInnovation}"
+                    ]
+                }
+            }
+        ]
+    }
+}

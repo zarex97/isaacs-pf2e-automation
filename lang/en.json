@@ -1215,6 +1215,24 @@
                 "Five": "5-foot emanation",
                 "Ten": "10-foot emanation",
                 "Fifteen": "15-foot emanation"
+            },
+            "enhanced-resistance": {
+                "Patch1": "Harmonic Oscillator: 3 + level (the text's 3 + half level, made full)",
+                "Patch2": "Harmonic Oscillator in Overdrive: 3 + level + 2",
+                "Patch3": "Metallic Reactance: 3 + level",
+                "Patch4": "Metallic Reactance in Overdrive: 3 + level + 2"
+            },
+            "extensible-weapon": {
+                "Patch1": "the +5 to the actor's base reach, which lengthened every attack, not just the innovation's"
+            },
+            "impossible-alloy": {
+                "Patch1": "the innovation is abysium",
+                "Patch2": "the innovation is adamantine",
+                "Patch3": "the innovation is djezet",
+                "Patch4": "the innovation is inubrix",
+                "Patch5": "the innovation is noqual",
+                "Patch6": "the innovation is orichalcum",
+                "Patch7": "the innovation is siccatite"
             }
         },
         "Conditions": {

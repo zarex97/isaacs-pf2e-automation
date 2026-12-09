@@ -1,0 +1,15 @@
+{
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "remove",
+                "note": "ISAACS_AUTOMATION.Vanilla.extensible-weapon.Patch1",
+                "match": {
+                    "key": "ActiveEffectLike",
+                    "path": "system.attributes.reach.base"
+                }
+            }
+        ]
+    }
+}

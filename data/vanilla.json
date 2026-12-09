@@ -2912,6 +2912,121 @@
                 }
             ]
         },
+        "enhanced-resistance": {
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "replace",
+                        "note": "ISAACS_AUTOMATION.Vanilla.enhanced-resistance.Patch1",
+                        "match": {
+                            "key": "Resistance",
+                            "type": [
+                                "force",
+                                "sonic"
+                            ],
+                            "value": "@actor.level"
+                        },
+                        "rule": {
+                            "key": "Resistance",
+                            "predicate": [
+                                "armor:id:{actor|flags.system.innovationId}",
+                                "enhanced-resistance:harmonic-oscillator"
+                            ],
+                            "type": [
+                                "force",
+                                "sonic"
+                            ],
+                            "value": "@actor.level + 3"
+                        }
+                    },
+                    {
+                        "op": "replace",
+                        "note": "ISAACS_AUTOMATION.Vanilla.enhanced-resistance.Patch2",
+                        "match": {
+                            "key": "Resistance",
+                            "type": [
+                                "force",
+                                "sonic"
+                            ],
+                            "value": "@actor.level + 2"
+                        },
+                        "rule": {
+                            "key": "Resistance",
+                            "predicate": [
+                                "armor:id:{actor|flags.system.innovationId}",
+                                "enhanced-resistance:harmonic-oscillator",
+                                {
+                                    "or": [
+                                        "self:effect:overdrive-success",
+                                        "self:effect:overdrive-critical-success"
+                                    ]
+                                }
+                            ],
+                            "type": [
+                                "force",
+                                "sonic"
+                            ],
+                            "value": "@actor.level + 5"
+                        }
+                    },
+                    {
+                        "op": "replace",
+                        "note": "ISAACS_AUTOMATION.Vanilla.enhanced-resistance.Patch3",
+                        "match": {
+                            "key": "Resistance",
+                            "type": [
+                                "acid",
+                                "electricity"
+                            ],
+                            "value": "@actor.level"
+                        },
+                        "rule": {
+                            "key": "Resistance",
+                            "predicate": [
+                                "armor:id:{actor|flags.system.innovationId}",
+                                "enhanced-resistance:metallic-reactance"
+                            ],
+                            "type": [
+                                "acid",
+                                "electricity"
+                            ],
+                            "value": "@actor.level + 3"
+                        }
+                    },
+                    {
+                        "op": "replace",
+                        "note": "ISAACS_AUTOMATION.Vanilla.enhanced-resistance.Patch4",
+                        "match": {
+                            "key": "Resistance",
+                            "type": [
+                                "acid",
+                                "electricity"
+                            ],
+                            "value": "@actor.level + 2"
+                        },
+                        "rule": {
+                            "key": "Resistance",
+                            "predicate": [
+                                "armor:id:{actor|flags.system.innovationId}",
+                                "enhanced-resistance:metallic-reactance",
+                                {
+                                    "or": [
+                                        "self:effect:overdrive-success",
+                                        "self:effect:overdrive-critical-success"
+                                    ]
+                                }
+                            ],
+                            "type": [
+                                "acid",
+                                "electricity"
+                            ],
+                            "value": "@actor.level + 5"
+                        }
+                    }
+                ]
+            }
+        },
         "enlarge": {
             "areaTargeting": {
                 "maxTargets": 1,
@@ -3285,6 +3400,21 @@
                     }
                 }
             ]
+        },
+        "extensible-weapon": {
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "remove",
+                        "note": "ISAACS_AUTOMATION.Vanilla.extensible-weapon.Patch1",
+                        "match": {
+                            "key": "ActiveEffectLike",
+                            "path": "system.attributes.reach.base"
+                        }
+                    }
+                ]
+            }
         },
         "extract-poison": {
             "riders": [
@@ -4802,6 +4932,104 @@
                     }
                 }
             ]
+        },
+        "impossible-alloy": {
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.impossible-alloy.Patch1",
+                        "rule": {
+                            "key": "AdjustStrike",
+                            "mode": "add",
+                            "property": "materials",
+                            "value": "abysium",
+                            "definition": [
+                                "item:id:{actor|flags.system.trackedItems.weaponInnovation}"
+                            ]
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.impossible-alloy.Patch2",
+                        "rule": {
+                            "key": "AdjustStrike",
+                            "mode": "add",
+                            "property": "materials",
+                            "value": "adamantine",
+                            "definition": [
+                                "item:id:{actor|flags.system.trackedItems.weaponInnovation}"
+                            ]
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.impossible-alloy.Patch3",
+                        "rule": {
+                            "key": "AdjustStrike",
+                            "mode": "add",
+                            "property": "materials",
+                            "value": "djezet",
+                            "definition": [
+                                "item:id:{actor|flags.system.trackedItems.weaponInnovation}"
+                            ]
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.impossible-alloy.Patch4",
+                        "rule": {
+                            "key": "AdjustStrike",
+                            "mode": "add",
+                            "property": "materials",
+                            "value": "inubrix",
+                            "definition": [
+                                "item:id:{actor|flags.system.trackedItems.weaponInnovation}"
+                            ]
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.impossible-alloy.Patch5",
+                        "rule": {
+                            "key": "AdjustStrike",
+                            "mode": "add",
+                            "property": "materials",
+                            "value": "noqual",
+                            "definition": [
+                                "item:id:{actor|flags.system.trackedItems.weaponInnovation}"
+                            ]
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.impossible-alloy.Patch6",
+                        "rule": {
+                            "key": "AdjustStrike",
+                            "mode": "add",
+                            "property": "materials",
+                            "value": "orichalcum",
+                            "definition": [
+                                "item:id:{actor|flags.system.trackedItems.weaponInnovation}"
+                            ]
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.impossible-alloy.Patch7",
+                        "rule": {
+                            "key": "AdjustStrike",
+                            "mode": "add",
+                            "property": "materials",
+                            "value": "siccatite",
+                            "definition": [
+                                "item:id:{actor|flags.system.trackedItems.weaponInnovation}"
+                            ]
+                        }
+                    }
+                ]
+            }
         },
         "infuse-vitality": {
             "targetsPerAction": true,

@@ -1,0 +1,115 @@
+{
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "replace",
+                "note": "ISAACS_AUTOMATION.Vanilla.enhanced-resistance.Patch1",
+                "match": {
+                    "key": "Resistance",
+                    "type": [
+                        "force",
+                        "sonic"
+                    ],
+                    "value": "@actor.level"
+                },
+                "rule": {
+                    "key": "Resistance",
+                    "predicate": [
+                        "armor:id:{actor|flags.system.innovationId}",
+                        "enhanced-resistance:harmonic-oscillator"
+                    ],
+                    "type": [
+                        "force",
+                        "sonic"
+                    ],
+                    "value": "@actor.level + 3"
+                }
+            },
+            {
+                "op": "replace",
+                "note": "ISAACS_AUTOMATION.Vanilla.enhanced-resistance.Patch2",
+                "match": {
+                    "key": "Resistance",
+                    "type": [
+                        "force",
+                        "sonic"
+                    ],
+                    "value": "@actor.level + 2"
+                },
+                "rule": {
+                    "key": "Resistance",
+                    "predicate": [
+                        "armor:id:{actor|flags.system.innovationId}",
+                        "enhanced-resistance:harmonic-oscillator",
+                        {
+                            "or": [
+                                "self:effect:overdrive-success",
+                                "self:effect:overdrive-critical-success"
+                            ]
+                        }
+                    ],
+                    "type": [
+                        "force",
+                        "sonic"
+                    ],
+                    "value": "@actor.level + 5"
+                }
+            },
+            {
+                "op": "replace",
+                "note": "ISAACS_AUTOMATION.Vanilla.enhanced-resistance.Patch3",
+                "match": {
+                    "key": "Resistance",
+                    "type": [
+                        "acid",
+                        "electricity"
+                    ],
+                    "value": "@actor.level"
+                },
+                "rule": {
+                    "key": "Resistance",
+                    "predicate": [
+                        "armor:id:{actor|flags.system.innovationId}",
+                        "enhanced-resistance:metallic-reactance"
+                    ],
+                    "type": [
+                        "acid",
+                        "electricity"
+                    ],
+                    "value": "@actor.level + 3"
+                }
+            },
+            {
+                "op": "replace",
+                "note": "ISAACS_AUTOMATION.Vanilla.enhanced-resistance.Patch4",
+                "match": {
+                    "key": "Resistance",
+                    "type": [
+                        "acid",
+                        "electricity"
+                    ],
+                    "value": "@actor.level + 2"
+                },
+                "rule": {
+                    "key": "Resistance",
+                    "predicate": [
+                        "armor:id:{actor|flags.system.innovationId}",
+                        "enhanced-resistance:metallic-reactance",
+                        {
+                            "or": [
+                                "self:effect:overdrive-success",
+                                "self:effect:overdrive-critical-success"
+                            ]
+                        }
+                    ],
+                    "type": [
+                        "acid",
+                        "electricity"
+                    ],
+                    "value": "@actor.level + 5"
+                }
+            }
+        ]
+    }
+}

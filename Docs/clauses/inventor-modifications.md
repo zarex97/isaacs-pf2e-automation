@@ -40,9 +40,9 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 145 |
-| ✅ | 28 |
-| ⚠️ | 0 |
+| ☐ | 142 |
+| ✅ | 29 |
+| ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 0 |
@@ -296,14 +296,14 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-22a | "Melee only" | effect:feature-granted | Offered only for a melee innovation | pf2e: revolutionary ChoiceSet predicate |  | ☐ |
-| INM-22b | "Your innovation gains the reach trait." | effect:trait-gained · effect:range | The innovation's Strike reaches 10 feet; the inventor's other attacks and reactions keep their own reach | partial: `ItemAlteration` +reach — pf2e bug: an `ActiveEffectLike` also adds 5 to the actor's base reach, so every attack reaches farther — a rules patch |  | ☐ |
+| INM-22b | "Your innovation gains the reach trait." | effect:trait-gained · effect:range | The innovation's Strike reaches 10 feet; the inventor's other attacks and reactions keep their own reach | module: a rules patch (`content/vanilla/extensible-weapon.json`) removes pf2e's +5 to the actor's base reach; pf2e's ItemAlteration grants the reach trait | Cloud, world pf, ZZ Inv — Weapon L15: with Extensible Weapon the actor's base reach reads 5 and the innovation carries reach. Control: the patch switched off on the item (the GM's switch), the base reach reads 10 — every attack lengthened, pf2e's bug. | ✅ |
 | INM-22c | "If the weapon already had the reach trait, it increases your reach by an additional 10 feet, instead of the usual additional 5 feet." | effect:range | A reach innovation's Strike reaches 15 feet (Medium wielder) | nothing — pf2e has no case for an innovation that already had reach | **Ruling:** the reach trait's own +5 becomes +10, so 15 feet, not 20 | ☐ |
 
 #### INM-23 Impossible Alloy
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-23a | "Your innovation is treated as all seven skymetals (abysium, adamantine, djezet, inubrix, noqual, orichalcum, and siccatite)." | effect:strike-property | A weakness to any one of the seven triggers on a hit | nothing — pf2e bug: the item has no rules — a rules patch (`AdjustStrike` materials) |  | ☐ |
+| INM-23a | "Your innovation is treated as all seven skymetals (abysium, adamantine, djezet, inubrix, noqual, orichalcum, and siccatite)." | effect:strike-property | A weakness to any one of the seven triggers on a hit | module: a rules patch (`content/vanilla/impossible-alloy.json`) adds seven `AdjustStrike` materials, the shape pf2e's own Manifold Alloy uses | Cloud, world pf, ZZ Inv — Weapon L15: the Strike carries 7 strike adjustments, abysium, adamantine, djezet, inubrix, noqual, orichalcum and siccatite. Controls: bare 0; switched off 0; pf2e's own Manifold Alloy 2. The gap: a skymetal weakness triggering on a hit is not yet driven. | ⚠️ |
 | INM-23b | "though you don't apply any of the other special effects for weapons made of those skymetals." | effect:strike-property | Only the damage interactions apply; no material's other property (adamantine against Hardness, noqual against magic) does | nothing | **Ruling:** "damage" covers weaknesses and resistance exceptions ("except adamantine"); every other material property is left off | ☐ |
 
 #### INM-24 Momentum Enhancer
@@ -410,7 +410,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-37a | "The resistance from your initial armor modification adds your full level, instead of half your level" | effect:resistance · scaling:from-level | At 8th: Harmonic Oscillator and Metallic Reactance 11 (13 in Overdrive), Phlogistonic Regulator 8 (10), Otherworldly Protection 11 | partial: pf2e bug: for Harmonic Oscillator and Metallic Reactance it drops the "3 +" (level, and level + 2 in Overdrive) — a rules patch; Phlogistonic and Otherworldly are right |  | ☐ |
+| INM-37a | "The resistance from your initial armor modification adds your full level, instead of half your level" | effect:resistance · scaling:from-level | At 8th: Harmonic Oscillator and Metallic Reactance 11 (13 in Overdrive), Phlogistonic Regulator 8 (10), Otherworldly Protection 11 | module: a rules patch (`content/vanilla/enhanced-resistance.json`) restores the 3 + to Harmonic Oscillator and Metallic Reactance | Cloud, world pf, ZZ Inv — Armor L15 (worn): Harmonic Oscillator force and sonic 18, Metallic Reactance acid and electricity 18 (3 + 15). Control: the patch switched off, 15 — pf2e's dropped 3. The gap: Phlogistonic Regulator and Otherworldly Protection, which the row also names, are not yet driven with Enhanced Resistance. | ⚠️ |
 | INM-37b | "(for instance, phlogistonic regulator's resistance would increase to your level)" | effect:resistance | Phlogistonic Regulator at 8th: 8, 10 in Overdrive | pf2e: `Resistance` level and level + 2 |  | ☐ |
 | INM-37c | "If you have more than one initial modification that gives resistance, choose which one this applies to." | effect:feature-granted | The choice is asked and only the chosen one grows | pf2e: `ChoiceSet` among the four the inventor has |  | ☐ |
 
