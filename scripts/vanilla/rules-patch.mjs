@@ -61,7 +61,13 @@ export function applyRulesPatch(rules, patch) {
             unmatched.push(i);
             return;
         }
-        if (step.op === "replace") out = [...out.slice(0, at), foundryClone(step.rule), ...out.slice(at + 1)];
+        if (step.op === "replace") {
+            // An answer pf2e keeps in the rule — a `ChoiceSet`'s `selection` — survives the replacement: a copy chosen before
+            // the patch would otherwise lose it, and pf2e switches off every rule on an item whose choice has no answer.
+            const replacement = foundryClone(step.rule);
+            if (out[at]?.selection !== undefined && replacement.selection === undefined) replacement.selection = out[at].selection;
+            out = [...out.slice(0, at), replacement, ...out.slice(at + 1)];
+        }
         else if (step.op === "remove") out = [...out.slice(0, at), ...out.slice(at + 1)];
         else unmatched.push(i);
     });

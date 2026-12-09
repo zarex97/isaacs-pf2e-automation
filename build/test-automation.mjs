@@ -1603,6 +1603,9 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("Ubiquitous Gadgets: the first copy at any level, a second only from 14th",
         [mayTakeAgain({ copies: 0, level: 8, at: 14 }), mayTakeAgain({ copies: 1, level: 13, at: 14 }), mayTakeAgain({ copies: 1, level: 14, at: 14 })], [true, false, true]);
     const { bakesAtCreation } = await import("../scripts/vanilla/rules-patch.mjs");
+    const { applyRulesPatch } = await import("../scripts/vanilla/rules-patch.mjs");
+    check("a replaced ChoiceSet keeps the answer already given",
+        applyRulesPatch([{ key: "ChoiceSet", flag: "f", selection: "x" }], { rules: [{ op: "replace", match: { key: "ChoiceSet", flag: "f" }, rule: { key: "ChoiceSet", flag: "f", choices: [] } }] }).rules[0].selection, "x");
     check("a patch leaving a choice or a grant is written into the created copy", [bakesAtCreation([{ key: "ChoiceSet" }]), bakesAtCreation([{ key: "FlatModifier" }]), bakesAtCreation([])], [true, false, false]);
     const { mortarCarryAllowed } = await import("../scripts/dependents/mortar.mjs");
     check("a packed light mortar: worn, held in one hand, or dropped",
