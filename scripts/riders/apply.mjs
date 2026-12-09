@@ -1,3 +1,4 @@
+import { degreeOf } from "../lib/degree.mjs";
 import { standardDC } from "../lib/level-dc.mjs";
 import { conditionsAutomated } from "../conditions/index.mjs";
 import { flagOf, mergedFlag } from "../lib/flags.mjs";
@@ -396,12 +397,16 @@ async function applyFlatCheck(rider, context) {
     const passed = roll.total >= dc;
     const label = rider.apply.label ?? `DC ${dc} flat check`;
 
+    // A critical failure with a branch of its own — the unstable check's "On a critical failure, you also take …
+    // fire damage": judged by pf2e's degrees (10 under, or a natural 1). Without the branch it is a failure, as before.
+    const critical = !passed && Array.isArray(rider.apply.onCriticalFailure)
+        && degreeOf({ dieValue: roll.dice?.[0]?.total ?? roll.total, total: roll.total, dc }).key === "criticalFailure";
+
     await roll.toMessage({
         speaker: ChatMessage.getSpeaker({ actor: context.originActor ?? context.actor }),
-        flavor: t("FlatCheck.Flavor", { label, result: outcomeLabel(passed ? "success" : "failure"), dc }),
+        flavor: t("FlatCheck.Flavor", { label, result: outcomeLabel(passed ? "success" : critical ? "criticalFailure" : "failure"), dc }),
     });
-
-    const branch = passed ? rider.apply.onSuccess : rider.apply.onFailure;
+    const branch = passed ? rider.apply.onSuccess : critical ? rider.apply.onCriticalFailure : rider.apply.onFailure;
     for (const [index, inner] of (branch ?? []).entries()) {
         await applyOne(inner, { ...context, riderIndex: [context.riderIndex, "riders", index].flat() });
     }
@@ -2109,6 +2114,9 @@ async function applyEffect(rider, context) {
         // *Guiding Star*: where it was cast, and by whom, on the effect's own name.
         if (rider.apply.namesPlace) source.name = `${source.name} — ${t("Rider.Toward", { scene: canvas?.scene?.name ?? "", caster: context.originActor?.name ?? "" })}`;
         if (rider.apply.endsOnHostileFrom) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { endsOnHostileFrom: true } });
+        // What it forbids its holder — the unstable **Lockout**'s "incapable of being used for further unstable actions"
+        // (`forbids.mjs`), as a pf2e effect's does below.
+        if (Array.isArray(rider.apply.forbids)) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { forbids: rider.apply.forbids } });
         // *Glimpse Weakness*: the mark an ally's first hit cashes, at the cast's rank (`glimpse.mjs`). *Air Walk* (`airwalk.mjs`).
         if (rider.apply.glimpse) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { glimpse: { rank: Number(castItemOf(context)?.rank) || 1 } } });
         if (rider.apply.airWalk) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { airWalk: true } });

@@ -590,7 +590,8 @@
                 "saveModifier": "Save modifier for some",
                 "castCost": "Cost to cast",
                 "saveOrSkill": "Save, or a skill",
-                "rulesPatch": "pf2e's own rules, corrected"
+                "rulesPatch": "pf2e's own rules, corrected",
+                "traitRequires": "What a trait needs of its holder"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -605,7 +606,8 @@
             "SaveModifier": "A {value} {type} modifier to some creatures' saves",
             "CastCost": "{gp} gp to cast from rank {rank}",
             "SaveOrSkill": "The save, or {skill} if better",
-            "RulesPatch": "pf2e's {rule} rule: {op} — {note}"
+            "RulesPatch": "pf2e's {rule} rule: {op} — {note}",
+            "TraitRequires": "A {trait} ability needs the item it relies on in use"
         },
         "Vanilla": {
             "command": {
@@ -1203,6 +1205,11 @@
             },
             "overdrive": {
                 "Overdrive": "Overdrive"
+            },
+            "innovation": {
+                "Check": "Unstable check",
+                "Lockout": "Unstable lockout",
+                "Retune": "Retune the innovation (10 minutes)"
             }
         },
         "Conditions": {
@@ -1564,6 +1571,9 @@
             "Label": "cooldown",
             "Rolled": "{name} cools down for {rounds} round(s).",
             "Refused": "{actor} can't use {name} yet: {effect}."
+        },
+        "TraitRequires": {
+            "NotInUse": "{actor} can't use {name}: {item} must be worn or wielded."
         }
     }
 }

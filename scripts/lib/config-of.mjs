@@ -37,6 +37,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "saveOrSkill",
     // A correction to pf2e's own rule elements on the item (`vanilla/rules-patch.mjs`, Docs/adr/0007). Since 1.8.0.
     "rulesPatch",
+    // What an ability of a trait needs of its holder — the unstable trait's innovation in use (`vanilla/trait-requires.mjs`). Since 1.8.0.
+    "traitRequires",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

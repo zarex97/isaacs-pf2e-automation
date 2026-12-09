@@ -4762,6 +4762,180 @@
                 }
             ]
         },
+        "innovation": {
+            "traitRequires": [
+                {
+                    "trait": "unstable",
+                    "itemInUse": "flags.pf2e.innovationId"
+                }
+            ],
+            "riders": [
+                {
+                    "event": "holder-acts",
+                    "self": true,
+                    "predicate": [
+                        "rider:used:trait:unstable",
+                        {
+                            "not": "skill:crafting:rank:4"
+                        }
+                    ],
+                    "apply": {
+                        "type": "flat-check",
+                        "dc": 15,
+                        "label": "ISAACS_AUTOMATION.Vanilla.innovation.Check",
+                        "onFailure": [
+                            {
+                                "apply": {
+                                    "type": "effect",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.innovation.Lockout",
+                                    "slug": "unstable-lockout",
+                                    "rules": [
+                                        {
+                                            "key": "RollOption",
+                                            "option": "self:unstable-lockout"
+                                        }
+                                    ],
+                                    "forbids": [
+                                        "unstable"
+                                    ],
+                                    "badge": 1,
+                                    "originAction": {
+                                        "name": "ISAACS_AUTOMATION.Vanilla.innovation.Retune",
+                                        "traits": [
+                                            "manipulate",
+                                            "exploration"
+                                        ]
+                                    }
+                                },
+                                "duration": {
+                                    "value": -1,
+                                    "unit": "unlimited"
+                                }
+                            }
+                        ],
+                        "onCriticalFailure": [
+                            {
+                                "apply": {
+                                    "type": "effect",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.innovation.Lockout",
+                                    "slug": "unstable-lockout",
+                                    "rules": [
+                                        {
+                                            "key": "RollOption",
+                                            "option": "self:unstable-lockout"
+                                        }
+                                    ],
+                                    "forbids": [
+                                        "unstable"
+                                    ],
+                                    "badge": 1,
+                                    "originAction": {
+                                        "name": "ISAACS_AUTOMATION.Vanilla.innovation.Retune",
+                                        "traits": [
+                                            "manipulate",
+                                            "exploration"
+                                        ]
+                                    }
+                                },
+                                "duration": {
+                                    "value": -1,
+                                    "unit": "unlimited"
+                                }
+                            },
+                            {
+                                "apply": {
+                                    "type": "damage",
+                                    "formula": "origin.half-level",
+                                    "damageType": "fire",
+                                    "damageTypeFrom": "flags.system.inventor.explode"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "event": "holder-acts",
+                    "self": true,
+                    "predicate": [
+                        "rider:used:trait:unstable",
+                        "skill:crafting:rank:4"
+                    ],
+                    "apply": {
+                        "type": "flat-check",
+                        "dc": 13,
+                        "label": "ISAACS_AUTOMATION.Vanilla.innovation.Check",
+                        "onFailure": [
+                            {
+                                "apply": {
+                                    "type": "effect",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.innovation.Lockout",
+                                    "slug": "unstable-lockout",
+                                    "rules": [
+                                        {
+                                            "key": "RollOption",
+                                            "option": "self:unstable-lockout"
+                                        }
+                                    ],
+                                    "forbids": [
+                                        "unstable"
+                                    ],
+                                    "badge": 1,
+                                    "originAction": {
+                                        "name": "ISAACS_AUTOMATION.Vanilla.innovation.Retune",
+                                        "traits": [
+                                            "manipulate",
+                                            "exploration"
+                                        ]
+                                    }
+                                },
+                                "duration": {
+                                    "value": -1,
+                                    "unit": "unlimited"
+                                }
+                            }
+                        ],
+                        "onCriticalFailure": [
+                            {
+                                "apply": {
+                                    "type": "effect",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.innovation.Lockout",
+                                    "slug": "unstable-lockout",
+                                    "rules": [
+                                        {
+                                            "key": "RollOption",
+                                            "option": "self:unstable-lockout"
+                                        }
+                                    ],
+                                    "forbids": [
+                                        "unstable"
+                                    ],
+                                    "badge": 1,
+                                    "originAction": {
+                                        "name": "ISAACS_AUTOMATION.Vanilla.innovation.Retune",
+                                        "traits": [
+                                            "manipulate",
+                                            "exploration"
+                                        ]
+                                    }
+                                },
+                                "duration": {
+                                    "value": -1,
+                                    "unit": "unlimited"
+                                }
+                            },
+                            {
+                                "apply": {
+                                    "type": "damage",
+                                    "formula": "origin.half-level",
+                                    "damageType": "fire",
+                                    "damageTypeFrom": "flags.system.inventor.explode"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
         "instant-parade": {
             "areaTargeting": {
                 "affects": "all",
@@ -4890,6 +5064,180 @@
                                 "predicate": [
                                     "self:type:npc"
                                 ]
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "inventor-dedication": {
+            "traitRequires": [
+                {
+                    "trait": "unstable",
+                    "itemInUse": "flags.pf2e.innovationId"
+                }
+            ],
+            "riders": [
+                {
+                    "event": "holder-acts",
+                    "self": true,
+                    "predicate": [
+                        "rider:used:trait:unstable",
+                        {
+                            "not": "skill:crafting:rank:4"
+                        }
+                    ],
+                    "apply": {
+                        "type": "flat-check",
+                        "dc": 15,
+                        "label": "ISAACS_AUTOMATION.Vanilla.innovation.Check",
+                        "onFailure": [
+                            {
+                                "apply": {
+                                    "type": "effect",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.innovation.Lockout",
+                                    "slug": "unstable-lockout",
+                                    "rules": [
+                                        {
+                                            "key": "RollOption",
+                                            "option": "self:unstable-lockout"
+                                        }
+                                    ],
+                                    "forbids": [
+                                        "unstable"
+                                    ],
+                                    "badge": 1,
+                                    "originAction": {
+                                        "name": "ISAACS_AUTOMATION.Vanilla.innovation.Retune",
+                                        "traits": [
+                                            "manipulate",
+                                            "exploration"
+                                        ]
+                                    }
+                                },
+                                "duration": {
+                                    "value": -1,
+                                    "unit": "unlimited"
+                                }
+                            }
+                        ],
+                        "onCriticalFailure": [
+                            {
+                                "apply": {
+                                    "type": "effect",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.innovation.Lockout",
+                                    "slug": "unstable-lockout",
+                                    "rules": [
+                                        {
+                                            "key": "RollOption",
+                                            "option": "self:unstable-lockout"
+                                        }
+                                    ],
+                                    "forbids": [
+                                        "unstable"
+                                    ],
+                                    "badge": 1,
+                                    "originAction": {
+                                        "name": "ISAACS_AUTOMATION.Vanilla.innovation.Retune",
+                                        "traits": [
+                                            "manipulate",
+                                            "exploration"
+                                        ]
+                                    }
+                                },
+                                "duration": {
+                                    "value": -1,
+                                    "unit": "unlimited"
+                                }
+                            },
+                            {
+                                "apply": {
+                                    "type": "damage",
+                                    "formula": "origin.half-level",
+                                    "damageType": "fire",
+                                    "damageTypeFrom": "flags.system.inventor.explode"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "event": "holder-acts",
+                    "self": true,
+                    "predicate": [
+                        "rider:used:trait:unstable",
+                        "skill:crafting:rank:4"
+                    ],
+                    "apply": {
+                        "type": "flat-check",
+                        "dc": 13,
+                        "label": "ISAACS_AUTOMATION.Vanilla.innovation.Check",
+                        "onFailure": [
+                            {
+                                "apply": {
+                                    "type": "effect",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.innovation.Lockout",
+                                    "slug": "unstable-lockout",
+                                    "rules": [
+                                        {
+                                            "key": "RollOption",
+                                            "option": "self:unstable-lockout"
+                                        }
+                                    ],
+                                    "forbids": [
+                                        "unstable"
+                                    ],
+                                    "badge": 1,
+                                    "originAction": {
+                                        "name": "ISAACS_AUTOMATION.Vanilla.innovation.Retune",
+                                        "traits": [
+                                            "manipulate",
+                                            "exploration"
+                                        ]
+                                    }
+                                },
+                                "duration": {
+                                    "value": -1,
+                                    "unit": "unlimited"
+                                }
+                            }
+                        ],
+                        "onCriticalFailure": [
+                            {
+                                "apply": {
+                                    "type": "effect",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.innovation.Lockout",
+                                    "slug": "unstable-lockout",
+                                    "rules": [
+                                        {
+                                            "key": "RollOption",
+                                            "option": "self:unstable-lockout"
+                                        }
+                                    ],
+                                    "forbids": [
+                                        "unstable"
+                                    ],
+                                    "badge": 1,
+                                    "originAction": {
+                                        "name": "ISAACS_AUTOMATION.Vanilla.innovation.Retune",
+                                        "traits": [
+                                            "manipulate",
+                                            "exploration"
+                                        ]
+                                    }
+                                },
+                                "duration": {
+                                    "value": -1,
+                                    "unit": "unlimited"
+                                }
+                            },
+                            {
+                                "apply": {
+                                    "type": "damage",
+                                    "formula": "origin.half-level",
+                                    "damageType": "fire",
+                                    "damageTypeFrom": "flags.system.inventor.explode"
+                                }
                             }
                         ]
                     }

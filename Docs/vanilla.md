@@ -116,8 +116,10 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Ill Omen | 1 |  | failure / crit. failure: spell-effect-ill-omen |  |
 | Impart Empathy | 2 |  | failure / crit. failure: impart empathy (1 days) |  |
 | Infuse Vitality | 1 |  | spell-effect-infuse-vitality |  |
+| innovation |  |  | flat-check (on you); flat-check (on you) |  |
 | Instant Parade | 3 | 10-ft emanation (pf2e's), all, placed, no targets | Instant Parade (10 minutes, on you) | moves with you, Dismiss, while inside: its rules, 10 minutes |
 | Invent Code | 3 |  | invented code (8 hours, on you); invented code (8 hours) |  |
+| inventor-dedication |  |  | flat-check (on you); flat-check (on you) |  |
 | Invisibility | 2 |  | invisible (10 minutes, ends on a hostile action, below rank 4); invisible (1 minutes, from rank 4) |  |
 | King's Castle | 5 |  | swap |  |
 | Know the Way | 1 |  | know-way (on you) |  |

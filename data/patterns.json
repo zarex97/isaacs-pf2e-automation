@@ -3402,9 +3402,15 @@
                 "activity": {
                     "meaning": "Ends when its owner spends an activity on it — ten minutes retuning.",
                     "precedent": "INV-24e",
-                    "proposed": true,
                     "phrases": [
                         "spend 10 minutes retuning"
+                    ],
+                    "modules": [
+                        "scripts/riders/origin-action.mjs",
+                        "scripts/riders/apply.mjs"
+                    ],
+                    "authored": [
+                        "riders[].apply.originAction on an effect with one charge"
                     ]
                 },
                 "interact": {
