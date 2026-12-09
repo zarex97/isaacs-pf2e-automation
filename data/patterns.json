@@ -414,7 +414,12 @@
                 "mounted": {
                     "meaning": "While the holder rides its mount or its construct.",
                     "precedent": "INV-25g",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/dependents/construct-limits.mjs"
+                    ],
+                    "authored": [
+                        "the Mount action (code)"
+                    ],
                     "phrases": [
                         "when mounted on",
                         "riding"

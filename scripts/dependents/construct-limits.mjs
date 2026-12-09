@@ -1,6 +1,7 @@
 import { LIB_ID } from "../id.mjs";
 import { t } from "../i18n.mjs";
 import { CheckPipeline } from "../lib/check-pipeline.mjs";
+import { CastPipeline } from "../cast-pipeline.mjs";
 
 /**
  * What a construct companion cannot do (1.8.0). "Construct companions can't use abilities that require greater
@@ -25,8 +26,28 @@ export function constructMayRoll(options, modifications = []) {
     return !NEEDS_INTELLIGENCE.some((slug) => all.includes(`action:${slug}`));
 }
 
+const SIZES = ["tiny", "sm", "med", "lg", "huge", "grg"];
+
+/** *Construct companion*: "You or an ally can ride your construct companion as long as your construct companion is at least
+ * one size larger than the rider." Pure. */
+export function mayRide(riderSize, mountSize) {
+    return SIZES.indexOf(mountSize) > SIZES.indexOf(riderSize);
+}
+
 export const ConstructLimits = {
     register() {
+        // pf2e's Mount, used with a construct targeted.
+        CastPipeline.before("a construct is ridden only by something smaller", 3, async (item) => {
+            if (item?.slug !== "mount") return true;
+            const rider = item.actor;
+            const mount = [...(game.user?.targets ?? [])][0]?.actor;
+            if (!isConstruct(mount) || !rider) return true;
+            const riderSize = rider.system?.traits?.size?.value ?? "med";
+            const mountSize = mount.system?.traits?.size?.value ?? "med";
+            if (mayRide(riderSize, mountSize)) return true;
+            ui.notifications?.warn(t("ConstructLimits.TooSmall", { name: mount.name, rider: rider.name }));
+            return false;
+        }, { doors: ["action"] });
         CheckPipeline.gate("a construct cannot use what needs greater Intelligence", 20, (check, context) => {
             const actor = context?.actor ?? check?.actor;
             if (!isConstruct(actor)) return true;

@@ -1647,6 +1647,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     const { isNonlethal } = await import("../scripts/conditions/nonlethal.mjs");
     check("nonlethal damage, unless made lethal", [isNonlethal(["item:trait:nonlethal"]), isNonlethal(new Set(["nonlethal"])), isNonlethal(["item:trait:nonlethal", "lethal"]), isNonlethal([])], [true, true, false, false]);
     const { constructMayRoll } = await import("../scripts/dependents/construct-limits.mjs");
+    const { mayRide } = await import("../scripts/dependents/construct-limits.mjs");
+    check("a construct is ridden only by something smaller", [mayRide("med", "med"), mayRide("med", "lg"), mayRide("sm", "med")], [false, true, true]);
     check("a construct may not Coerce, unless it has Miracle Gears", [constructMayRoll(["action:coerce"]), constructMayRoll(["action:demoralize"]), constructMayRoll(["action:coerce"], ["miracle-gears"])], [false, true, true]);
     const { refusesHealing } = await import("../scripts/vanilla/healing-immunity.mjs");
     check("healing refused only to a creature immune to it", [refusesHealing({ amount: -20, immunities: ["healing"] }), refusesHealing({ amount: -20, immunities: [] }), refusesHealing({ amount: 20, immunities: ["healing"] })], [true, false, false]);

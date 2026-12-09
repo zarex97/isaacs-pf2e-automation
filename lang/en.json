@@ -2066,7 +2066,8 @@
             "Fixed": "Daily preparations: fixed {names}."
         },
         "ConstructLimits": {
-            "Intelligence": "{name} cannot use an ability that needs greater Intelligence."
+            "Intelligence": "{name} cannot use an ability that needs greater Intelligence.",
+            "TooSmall": "{name} can carry {rider} only if it is at least one size larger."
         },
         "CompanionKind": {
             "Refused": "{name} would give a second companion beside a construct companion: you can have a construct companion or an animal companion, but not both."
