@@ -30,8 +30,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 24 |
-| ✅ | 46 |
+| ☐ | 22 |
+| ✅ | 48 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -142,8 +142,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-10a | "When you attack with it more than once on your turn, the second attack gains a circumstance bonus to damage equal to the number of weapon damage dice" | when:earlier-attack · effect:strike-damage | The second attack this turn with the weapon adds its dice count as circumstance damage; the first adds nothing | partial: pf2e builds `forceful-second` with `ignored: true` — the roller must switch it on |  | ☐ |
-| WT-10b | "each subsequent attack gains a circumstance bonus to damage equal to double the number of weapon damage dice" | when:earlier-attack · effect:strike-damage | The third and later attacks add double | partial: `forceful-third`, built ignored |  | ☐ |
+| WT-10a | "When you attack with it more than once on your turn, the second attack gains a circumstance bonus to damage equal to the number of weapon damage dice" | when:earlier-attack · effect:strike-damage | The second attack this turn with the weapon adds its dice count as circumstance damage; the first adds nothing | module: a deferred `strike-damage` synthetic counting this turn's attack rolls with the weapon (`economy/attack-ledger.mjs`); pf2e's own two stay ignored | Cloud, world pf, in an encounter: a talwar (forceful, 1 die) — the first attack's damage `1d10 + 2`, the second's `1d10 + 3` (Forceful +1). With a striking rune the second read `2d10 + 4` (+2). Control: after two attacks with a scimitar, the talwar's damage carried no Forceful. | ✅ |
+| WT-10b | "each subsequent attack gains a circumstance bonus to damage equal to double the number of weapon damage dice" | when:earlier-attack · effect:strike-damage | The third and later attacks add double | module: a deferred `strike-damage` synthetic counting this turn's attack rolls with the weapon (`economy/attack-ledger.mjs`); pf2e's own two stay ignored | Cloud, world pf: the third attack `1d10 + 4` (+2); with striking `2d10 + 6` (+4). Control: the first attack's damage, nothing. | ✅ |
 
 ### WT-11 Free-hand
 

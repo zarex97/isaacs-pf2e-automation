@@ -1841,6 +1841,9 @@
             "OutOfReach": "{target} is {feet} feet away; {actor} reaches {reach}.",
             "Drop": "Drop {weapon} to take the effects of a failure instead of a critical failure?",
             "Dropped": "{actor} drops {weapon}: the critical failure is a failure instead."
+        },
+        "Forceful": {
+            "Label": "Forceful"
         }
     }
 }

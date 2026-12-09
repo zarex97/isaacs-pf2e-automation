@@ -1572,6 +1572,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("a maneuver uses the held weapon with the trait and the best potency",
         [pickWeapon([{ traits: ["grapple"], potency: 1, id: "a" }, { traits: ["grapple"], potency: 2, id: "b" }, { traits: ["trip"], potency: 3, id: "c" }], "grapple")?.id, pickWeapon([{ traits: ["ranged-trip"], potency: 0, id: "d" }], "trip")?.id, pickWeapon([{ traits: ["shove"], potency: 0 }], "grapple")],
         ["b", "d", null]);
+    const { forcefulBonus } = await import("../scripts/economy/attack-ledger.mjs");
+    check("forceful: nothing on the first attack, the dice on the second, double after", [forcefulBonus(1, 2), forcefulBonus(2, 2), forcefulBonus(3, 2), forcefulBonus(4, 1)], [0, 2, 4, 2]);
     const { mayTakeAgain } = await import("../scripts/vanilla/taken-again.mjs");
     check("Ubiquitous Gadgets: the first copy at any level, a second only from 14th",
         [mayTakeAgain({ copies: 0, level: 8, at: 14 }), mayTakeAgain({ copies: 1, level: 13, at: 14 }), mayTakeAgain({ copies: 1, level: 14, at: 14 })], [true, false, true]);

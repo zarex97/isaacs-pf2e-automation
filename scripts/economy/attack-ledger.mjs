@@ -1,4 +1,6 @@
 import { CheckPipeline } from "../lib/check-pipeline.mjs";
+import { ActorPreparation } from "../lib/actor-preparation.mjs";
+import { t } from "../i18n.mjs";
 
 /**
  * The attacks a creature has made this turn, and the weapon traits that count them (1.8.0). pf2e builds *backswing*'s
@@ -22,6 +24,17 @@ export function earnedOptions(attacks, { item, target }) {
     return options;
 }
 
+/**
+ * *Forceful*: "When you attack with it more than once on your turn, the second attack gains a circumstance bonus to damage
+ * equal to the number of weapon damage dice, and each subsequent attack gains a circumstance bonus to damage equal to
+ * double the number of weapon damage dice." The bonus for the `count`th attack this turn with the weapon. Pure.
+ */
+export function forcefulBonus(count, dice) {
+    const n = Number(count) || 0;
+    const d = Math.max(0, Number(dice) || 0);
+    return n < 2 ? 0 : n === 2 ? d : 2 * d;
+}
+
 /** The encounter turn the actor is in, or null outside one. */
 function turnOf(actor) {
     const combat = game.combats?.find((c) => c.started && c.combatants.some((combatant) => combatant.actor === actor || combatant.actor?.uuid === actor?.uuid));
@@ -38,7 +51,24 @@ function attacksOf(actor) {
 const itemOf = (context) => context?.item?.id ?? [...(context?.options ?? [])].find((option) => option.startsWith("item:id:"))?.slice(8) ?? null;
 
 export const AttackLedger = {
+    /** How many attack rolls the actor made this turn with the item. */
+    attacksWith(actor, itemId) {
+        return attacksOf(actor).attacks.filter((attack) => attack.item === itemId).length;
+    },
+
     register() {
+        // pf2e builds forceful's two modifiers ignored, for a tick in the damage dialog. This one counts: a deferred
+        // `strike-damage` synthetic, resolved when the damage is rolled — after the attack it follows was written down.
+        ActorPreparation.after("forceful counts this turn's attacks", 45, (actor) => {
+            const list = (actor.synthetics.modifiers["strike-damage"] ??= []);
+            list.push((options) => {
+                const weapon = options?.resolvables?.weapon;
+                if (!weapon?.system?.traits?.value?.includes?.("forceful")) return null;
+                const bonus = forcefulBonus(AttackLedger.attacksWith(actor, weapon.id), weapon.system.damage?.dice);
+                if (bonus <= 0) return null;
+                return new game.pf2e.Modifier({ slug: "forceful-counted", label: t("Forceful.Label"), modifier: bonus, type: "circumstance" });
+            });
+        });
         CheckPipeline.before("what this turn's earlier attacks earn", 36, (check, context) => {
             if (context?.type !== "attack-roll") return;
             const actor = context.actor ?? check?.actor;
