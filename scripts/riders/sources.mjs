@@ -415,7 +415,7 @@ export const Sources = {
             const owner = fromUuidSync(ownerUuid);
             const own = owner?.getActiveTokens?.(true, true)?.at(0);
             const traits = [...(message.item.system?.traits?.value ?? []), ...(message.flags?.[LIB_ID]?.addedTraits ?? [])];
-            if (own?.uuid) await Relay.request({ action: "applyRiders", event, messageId: message.id, originUuid: owner.uuid, targetUuid: own.uuid, used: { type: message.item.type, traits: [...new Set(traits)], slug: message.item.slug ?? null } });
+            if (own?.uuid) await Relay.request({ action: "applyRiders", event, messageId: message.id, originUuid: owner.uuid, targetUuid: own.uuid, used: { type: message.item.type, traits: [...new Set(traits)], slug: message.item.slug ?? null, by: actor.uuid } });
         }
         if (!actor || !actor.items.some((owned) => ridersOn(owned).some((rider) => rider.event === event))) return;
         const context = message.flags?.pf2e?.context;

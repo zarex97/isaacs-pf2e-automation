@@ -200,6 +200,8 @@ async function applyToTarget(target, candidates, context, payload) {
         // The option snapshot this pass chose by, for a nested branch that is predicated too (1.8.0) — the unstable
         // check's critical failure, sonic for *Guardian Lion Roar* (`rider:used:slug:…`).
         snapshot: options,
+        // The creature that took the action, when it is not the one hearing it (1.8.0): a construct using its owner's.
+        usedBy: payload.used?.by ?? null,
         adjustments: [],
         prompts: [],
         notes: [],
@@ -2596,6 +2598,12 @@ export async function inflictPersistent(actor, { formula, damageType = "bleed", 
  * would let a rider's own damage trigger another rider.
  */
 async function applyDamageRider(rider, context) {
+    // *(1.8.0)* `to: "user"` — the creature that took the action, when another hears its use: *Unstable*'s "the minion
+    // takes the damage instead of you", the construct's use being heard by its owner's innovation.
+    if (rider.apply.to === "user" && context.usedBy && context.usedBy !== context.actor?.uuid) {
+        const user = fromUuidSync(context.usedBy);
+        if (user) context = { ...context, actor: user, target: user.getActiveTokens?.(true, true)?.[0] ?? null };
+    }
     const { perStep = null, perCounter = null } = rider.apply;
     // A type the origin carries — *Variable Core*'s "change the damage type" of every explosion the innovation makes
     // (`damageTypeFrom: "flags.system.inventor.explode"`), else the rider's own.

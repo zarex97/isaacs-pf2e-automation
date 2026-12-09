@@ -83,7 +83,8 @@
                             "type": "damage",
                             "formula": "origin.half-level",
                             "damageType": "fire",
-                            "damageTypeFrom": "flags.system.inventor.explode"
+                            "damageTypeFrom": "flags.system.inventor.explode",
+                            "to": "user"
                         },
                         "predicate": [
                             {
@@ -98,7 +99,8 @@
                         "apply": {
                             "type": "damage",
                             "formula": "origin.level",
-                            "damageType": "sonic"
+                            "damageType": "sonic",
+                            "to": "user"
                         }
                     }
                 ],
@@ -180,7 +182,8 @@
                             "type": "damage",
                             "formula": "origin.half-level",
                             "damageType": "fire",
-                            "damageTypeFrom": "flags.system.inventor.explode"
+                            "damageTypeFrom": "flags.system.inventor.explode",
+                            "to": "user"
                         },
                         "predicate": [
                             {
@@ -195,7 +198,8 @@
                         "apply": {
                             "type": "damage",
                             "formula": "origin.level",
-                            "damageType": "sonic"
+                            "damageType": "sonic",
+                            "to": "user"
                         }
                     }
                 ],

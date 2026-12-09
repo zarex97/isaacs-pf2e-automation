@@ -1914,7 +1914,8 @@
         "MinionUse": {
             "NotCommanded": "{construct} can use {name} only when Commanded this turn with {cost} action(s) left.",
             "LockedOut": "{construct} can't use {name}: the innovation is locked out.",
-            "Strike": "a Strike"
+            "Strike": "a Strike",
+            "OnlyMinion": "Your innovation is a minion: only your construct can take {name}, once Commanded."
         },
         "Leap": {
             "Title": "Leap",

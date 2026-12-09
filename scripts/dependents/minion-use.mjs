@@ -64,6 +64,17 @@ export const MinionUse = {
     ownerOf,
 
     register(turnKey) {
+        // *Unstable*: "If you have a minion innovation, some unstable actions are taken by the minion instead of you. In these
+        // cases, only the minion can take that action." The inventor's own use is refused while its construct is the innovation.
+        CastPipeline.before("an unstable action only the minion takes", 2, async (item) => {
+            const actor = item?.actor;
+            if (!actor?.isOfType?.("character") || item.getFlag?.(LIB_ID, FROM_OWNER) || configOf(item, "minionUse") !== true) return true;
+            if (!(item.system?.traits?.value ?? []).includes("unstable")) return true;
+            if (!actor.items.some((owned) => owned.slug === "construct-innovation")) return true;
+            if (!actor.getFlag?.(LIB_ID, "dependents")?.construct) return true;
+            ui.notifications?.warn(t("MinionUse.OnlyMinion", { name: item.name }));
+            return false;
+        }, { doors: ["action", "feat"] });
         CastPipeline.before("a construct taking its owner's action", 2, async (item) => {
             if (!item?.getFlag?.(LIB_ID, FROM_OWNER)) return true;
             const construct = item.actor;
