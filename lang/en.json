@@ -1449,6 +1449,9 @@
                 "Patch1": "Integrated Gauntlet is refused to a two-hand or fatal-aim innovation (pf2e tested a trait that does not exist), and Rope Shot is offered to a thrown ranged innovation as the text allows.",
                 "Prompt": "Choose a breakthrough modification, or an initial one you don't have.",
                 "AllowedDrops": "an inventor modification"
+            },
+            "dynamic-weighting": {
+                "Patch1": "A thrown innovation gains the tethered trait, as written; pf2e had no rule for it."
             }
         },
         "Conditions": {
@@ -2171,6 +2174,9 @@
         "VersatileRechoice": {
             "Ask": "{name} would give {weapon} versatile for {type}, which it already deals. Choose another damage type instead.",
             "Choose": "Choose"
+        },
+        "InnovationItem": {
+            "Access": "{actor}'s innovation is {name}, which is {rarity}: it needs the GM's access."
         }
     }
 }

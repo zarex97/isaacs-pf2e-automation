@@ -1,3 +1,4 @@
+import { t } from "../i18n.mjs";
 import { ActorPreparation } from "../lib/actor-preparation.mjs";
 
 /**
@@ -13,6 +14,26 @@ export function innovationItemOf(actor) {
 }
 
 export const InnovationItem = {
+    /**
+     * *Advanced Design*: "It must be common or you must have access to it." pf2e's choice offers every rarity; an uncommon or
+     * rare weapon chosen as the innovation is whispered to the GM, whose call access is.
+     */
+    registerHooks() {
+        Hooks.on("createItem", async (item, _options, userId) => {
+            if (userId !== game.user.id || item.type !== "weapon") return;
+            const granter = item.actor?.items?.get(item.flags?.pf2e?.grantedBy?.id ?? "");
+            if (granter?.slug !== "weapon-innovation") return;
+            const source = item.sourceId ? await fromUuid(item.sourceId) : null;
+            const rarity = source?.rarity ?? source?.system?.traits?.rarity ?? "common";
+            if (rarity === "common") return;
+            await ChatMessage.create({
+                speaker: ChatMessage.getSpeaker({ actor: item.actor }),
+                content: `<p>${t("InnovationItem.Access", { actor: item.actor.name, name: item.name, rarity: game.i18n.localize(CONFIG.PF2E.rarityTraits?.[rarity] ?? rarity) })}</p>`,
+                whisper: ChatMessage.getWhisperRecipients("GM").map((user) => user.id),
+            });
+        });
+    },
+
     register() {
         ActorPreparation.after("an innovation's level and Price", 50, (actor) => {
             const item = innovationItemOf(actor);

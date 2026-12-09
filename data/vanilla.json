@@ -4162,6 +4162,34 @@
                 }
             ]
         },
+        "dynamic-weighting": {
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.dynamic-weighting.Patch1",
+                        "rule": {
+                            "itemId": "{actor|flags.system.trackedItems.weaponInnovation}",
+                            "key": "ItemAlteration",
+                            "mode": "add",
+                            "predicate": [
+                                {
+                                    "or": [
+                                        "item:trait:thrown",
+                                        "item:trait:thrown-10",
+                                        "item:trait:thrown-20",
+                                        "item:trait:thrown-30"
+                                    ]
+                                }
+                            ],
+                            "property": "traits",
+                            "value": "tethered"
+                        }
+                    }
+                ]
+            }
+        },
         "earthbind": {
             "requires": "flying-target",
             "riders": [

@@ -101,6 +101,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | drake-rider-dedication |  |  |  |  |
 | Draw Ire | 1 |  | rolled once: 1d10 mental, one basic will each |  |
 | Dreaming Potential | 5 |  | dreaming potential (8 hours) |  |
+| dynamic-weighting |  |  |  |  |
 | Earthbind | 3 |  | success: fall; failure: fall; crit. failure: fall |  |
 | Electric Arc | 1 | up to 2 |  |  |
 | electrify-armor |  |  | Electrify Armor (1 rounds, carries strike-received damage, strike-received damage, on you); Electrify Armor (1 minutes, carries strike-received damage, strike-received damage, on you) |  |
