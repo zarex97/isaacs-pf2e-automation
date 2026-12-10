@@ -52,6 +52,8 @@ A rider with no `event` means `save-rolled`. A rider with no `outcomes` fires on
 - **A roll the rider itself causes is not another use.** pf2e stamps the originating item onto every check
   it rolls, so the save a rider forces looks like the ability being used again. It is ignored.
 
+*(1.9.0)* `master: true` lands a familiar's rider on its master (a token, or the actor when none is on the board); a `pool` gain then pays into the master's focus pool (*Familiar Focus*).
+
 ### What a rider can do
 
 The `apply.type` field. The built-in types are dispatched from one switch in `scripts/riders/apply.mjs`,

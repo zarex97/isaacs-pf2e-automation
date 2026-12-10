@@ -1,0 +1,13 @@
+{
+    "type": "action",
+    "riders": [
+        {
+            "event": "action-used",
+            "master": true,
+            "apply": {
+                "type": "pool",
+                "gain": 1
+            }
+        }
+    ]
+}

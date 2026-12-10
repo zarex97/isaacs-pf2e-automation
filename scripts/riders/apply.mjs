@@ -108,7 +108,8 @@ export async function applyRiders(payload) {
     // the GM as independent socket jobs with no ordering between them. See `Sources.onActionUsed`.
     if (payload.event === "action-used") {
         const wantSelf = payload.selfOnly === true;
-        candidates = candidates.filter(({ rider }) => (rider.self === true) === wantSelf);
+        // A familiar's `master` rider goes out with the self wave: it needs no target either (1.9.0).
+        candidates = candidates.filter(({ rider }) => (rider.self === true || rider.master === true) === wantSelf);
     }
     if (candidates.length === 0) return;
 
@@ -733,6 +734,15 @@ async function targetsFor(rider, context) {
     //
     // So an area always fans out. `self` keeps its meaning where there is no area: fire once, at me.
     // With no token on the board, a tokenless target that is the origin itself stands in (1.8.0) — an item used from the sheet.
+    // `master: true` (1.9.0): the rider is for the familiar's master — *Familiar Focus*'s "restore 1 Focus Point to your
+    // focus pool", *Path of the Tempest*'s "You gain a +10-foot status bonus to your Speed".
+    if (rider.master) {
+        const familiar = context.originActor;
+        const master = familiar?.type === "familiar" ? (familiar.master ?? game.actors.get(familiar.system?.master?.id ?? "")) : null;
+        if (!master) return [];
+        const token = master.getActiveTokens?.(true, true)?.at(0);
+        return [token ?? tokenless(master)];
+    }
     if (rider.self && !rider.area) {
         if (context.originToken) return [context.originToken];
         return context.target?.isTokenless && context.target.actor === context.originActor ? [context.target] : [];
@@ -2853,7 +2863,8 @@ export function basicLadder(spec) {
  * charged — the same reading `round-gate.mjs` takes of a per-round allowance outside combat.
  */
 async function applyPool(rider, context) {
-    const actor = context.originActor;
+    // A familiar's rider `master: true` pays into its master's pool, the creature it lands on (1.9.0).
+    const actor = rider.master ? context.actor : context.originActor;
     const focus = actor?.system?.resources?.focus;
     if (!focus) return;
 

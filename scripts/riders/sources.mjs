@@ -393,7 +393,7 @@ export const Sources = {
         // own token, and the receipt cannot be relied on to swallow the extras: for a player the relay is
         // a socket emit, so the four requests reach the GM as four independent jobs that can all read the
         // message's receipt before any of them writes one.
-        if (riders.some((rider) => rider.self)) {
+        if (riders.some((rider) => rider.self || rider.master)) {
             const own = message.token ?? actor?.getActiveTokens(true, true).at(0);
             // No token on the board — used from the sheet — and the riders still land on the actor (1.8.0).
             const uuid = own?.uuid ?? actor?.uuid;

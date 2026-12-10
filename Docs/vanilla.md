@@ -193,6 +193,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | faiths-flamekeeper |  |  |  |  |
 | Falling Stars | 9 | choose: 4 × 40-ft burst or 4 × 40-ft burst or 4 × 40-ft burst or 4 × 40-ft burst, all | rolled once: 6d10 bludgeoning (centre only) + 14d6 (chosen energy), one basic reflex each |  |
 | False Vitality | 2 |  | spell-effect-false-vitality (on you) |  |
+| familiar-focus |  |  | pool |  |
 | familiar-of-balanced-luck |  |  | pick |  |
 | familiar-of-bolstering-aid |  |  | pick |  |
 | familiar-of-enticing-negotiation |  |  | pick |  |
@@ -372,6 +373,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Pack Attack | 2 |  | pack attack (1 minutes, on you); pack attack (1 minutes) |  |
 | paradox-of-opposites |  |  |  |  |
 | Paralyze | 3 |  | success: stunned 1; failure: paralyzed (1 rounds); crit. failure: paralyzed (4 rounds, carries turn-end will save) |  |
+| path-of-the-tempest |  |  | Path of the Tempest (0 rounds) |  |
 | patron-reborn |  |  |  |  |
 | patrons-breadth |  |  |  |  |
 | patrons-claim |  |  |  |  |

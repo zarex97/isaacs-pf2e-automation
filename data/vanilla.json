@@ -7425,6 +7425,19 @@
                 }
             ]
         },
+        "familiar-focus": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "action-used",
+                    "master": true,
+                    "apply": {
+                        "type": "pool",
+                        "gain": 1
+                    }
+                }
+            ]
+        },
         "familiar-of-balanced-luck": {
             "type": "action",
             "riders": [
@@ -15257,6 +15270,33 @@
                                         }
                                     ]
                                 }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "path-of-the-tempest": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "action-used",
+                    "master": true,
+                    "duration": {
+                        "value": 0,
+                        "unit": "rounds",
+                        "expiry": "turn-end"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.path-of-the-tempest.Tempest",
+                        "slug": "path-of-the-tempest",
+                        "rules": [
+                            {
+                                "key": "FlatModifier",
+                                "selector": "all-speeds",
+                                "type": "status",
+                                "value": 10
                             }
                         ]
                     }
