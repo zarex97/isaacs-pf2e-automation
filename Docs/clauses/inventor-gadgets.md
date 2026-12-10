@@ -35,8 +35,8 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 65 |
-| ✅ | 117 |
+| ☐ | 64 |
+| ✅ | 118 |
 | ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -90,7 +90,7 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 | GAD-01b | "Gadgets take a variety of forms, some handheld, others worn, and they often take a while to put on or take off." | economy:requires · economy:setup-time | A use whose `usage` is not met is refused: a held gadget must be in hand (one or two hands as its data says), a worn one worn, an affixed one attached to armor or a shield; attaching takes the time its text names | module: `economy/usage.mjs`, a consumable-door stage for the `gadget` trait reading pf2e's `system.usage` (unit-tested for every kind) | Cloud, world pf: Clockwork Goggles (worneyepiece) stowed → "must be worn to be used"; worn → used. Ablative Armor Plating (affixed to armor or clothing) on a fixture in no armor → refused; over explorer's clothing → used. Held gadgets (relay, resonator) in one hand → used. | ✅ |
 | GAD-01c | "all gadgets are uncommon or rare" | — | Every gadget carries uncommon or rare | pf2e: `traits.rarity` — 79 uncommon, 5 rare | pf2e data, read in world pf: all 84 gadgets carry `uncommon` or `rare` in `traits.rarity`. | ✅ |
 | GAD-01d | "inventors and regions with access to inventors have access to uncommon gadgets" | — | Access to an uncommon item is the GM's call | nothing — a campaign ruling |  | — |
-| GAD-01e | "anyone can make a gadget if they have the time, money, skill, and knowledge of how to do so" | — | Activating a gadget asks for no class, feat or proficiency: a non-inventor's use is not refused | nothing needed — nothing gates a consumable by class |  | ☐ |
+| GAD-01e | "anyone can make a gadget if they have the time, money, skill, and knowledge of how to do so" | — | Activating a gadget asks for no class, feat or proficiency: a non-inventor's use is not refused | nothing needed — nothing gates a consumable by class | Cloud, world pf: Headless Test — Pisces Saint, a Saint with no inventor class, feat or token on the board, used Clockwork Goggles worn from its sheet → spent, and Effect: Clockwork Goggles (10 minutes) gave it low-light vision. Driving it found a gap: a `self` rider found no creature when its user had no token, so the effect never landed; fixed (`riders/apply.mjs`, a tokenless actor stands in). Control: stowed, the same Saint's use was refused "must be worn to be used" — the usage stage is the only gate; with a token (Weapon L7) the effect lands as before (1 effect). | ✅ |
 
 ### GAD-02 Ablative Armor Plating
 

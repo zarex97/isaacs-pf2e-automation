@@ -723,7 +723,11 @@ async function targetsFor(rider, context) {
     // live, a 13th-level Senbonzakura rolled its own Reflex save at its own DC and took its own 5d6.
     //
     // So an area always fans out. `self` keeps its meaning where there is no area: fire once, at me.
-    if (rider.self && !rider.area) return context.originToken ? [context.originToken] : [];
+    // With no token on the board, a tokenless target that is the origin itself stands in (1.8.0) — an item used from the sheet.
+    if (rider.self && !rider.area) {
+        if (context.originToken) return [context.originToken];
+        return context.target?.isTokenless && context.target.actor === context.originActor ? [context.target] : [];
+    }
     if (!rider.area) return context.target ? [context.target] : [];
 
     const originToken = context.originToken;
@@ -3370,11 +3374,19 @@ export function usedItemOf(message, uuid = null) {
     return usedItems.get(message.id);
 }
 
+/** An actor standing in for a token it does not have on the board. */
+export function tokenless(actor) {
+    return { actor, uuid: actor.uuid, id: actor.id, name: actor.name, object: null, parent: null, isTokenless: true };
+}
+
 async function resolveContext(payload) {
     const message = payload.messageId ? game.messages.get(payload.messageId) : null;
     // A consumable used up as it was used is gone by the time its riders resolve; its card carries a copy (1.8.0).
     const item = (payload.itemUuid ? await fromUuid(payload.itemUuid) : null) ?? usedItemOf(message, payload.itemUuid);
-    const target = payload.targetUuid ? await fromUuid(payload.targetUuid) : null;
+    const found = payload.targetUuid ? await fromUuid(payload.targetUuid) : null;
+    // An actor with no token on the board — an item used from its sheet — is still the creature its own `self` riders
+    // land on (1.8.0): it stands in for a token with no placeable.
+    const target = found?.documentName === "Actor" ? tokenless(found) : found;
 
     const originDoc = payload.originUuid ? await fromUuid(payload.originUuid) : null;
     const originActor = originDoc?.actor ?? originDoc ?? item?.actor ?? message?.actor ?? null;

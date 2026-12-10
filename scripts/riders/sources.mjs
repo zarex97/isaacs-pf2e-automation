@@ -394,7 +394,9 @@ export const Sources = {
         // message's receipt before any of them writes one.
         if (riders.some((rider) => rider.self)) {
             const own = message.token ?? actor?.getActiveTokens(true, true).at(0);
-            if (own?.uuid) await request(own.uuid, true);
+            // No token on the board — used from the sheet — and the riders still land on the actor (1.8.0).
+            const uuid = own?.uuid ?? actor?.uuid;
+            if (uuid) await request(uuid, true);
         }
 
         for (const target of game.user.targets) {
