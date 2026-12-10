@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 188 |
-| ✅ | 61 |
+| ☐ | 187 |
+| ✅ | 62 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -383,7 +383,7 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-031a | "When you Cast or Sustain a hex and your familiar is within 10 feet of an enemy" | when:cast · when:sustain · reach:enemies · area:from-target | Each time the master casts or Sustains a hex, an enemy within 10 feet of the familiar is chosen (asked if several); none that close, nothing happens | nothing — the ability has no rule elements; the patron's ItemAlteration only appends this text to its hexes | Cloud, world pf, ZZ Witch Clone (L19) with the patron swapped in, its familiar on the board beside the dummy and ZZ Witch L1; casting Patron's Puppet (a hex) through `master-acts`; control: a non-hex use offered nothing (Stalking Night drive), and before the cast each creature had nothing. Enticing Negotiation: a pick of enemies within 10 feet of the familiar. | ✅ |
 | FAM-031b | "the enemy becomes Off-Guard until the start of your next turn." | effect:condition · ending:next-turn | That enemy is off-guard until the start of the master's next turn, removed by itself | nothing | Cloud, world pf, ZZ Witch Clone (L19) with the patron swapped in, its familiar on the board beside the dummy and ZZ Witch L1; casting Patron's Puppet (a hex) through `master-acts`; control: a non-hex use offered nothing (Stalking Night drive), and before the cast each creature had nothing. the dummy picked → off-guard, AC 20 → 18. | ✅ |
-| FAM-031c | "Your familiar can only distract a single enemy per round in this way." | economy:once-per-round | A second hex in the same round (Hex Master's, or a Sustain) makes no second enemy off-guard | nothing |  | ☐ |
+| FAM-031c | "Your familiar can only distract a single enemy per round in this way." | economy:once-per-round | A second hex in the same round (Hex Master's, or a Sustain) makes no second enemy off-guard | nothing | Cloud, world pf, in an active encounter (ZZ Witch Clone with The Unseen Broker): the turn-start Patron's Puppet (a hex) posted the Enticing Negotiation pick and the dummy was made off-guard; a second hex the same round (Patron's Puppet cast again, the hex limit cleared) posted no second pick (`oncePerRound`). The off-guard stayed through L1's and the dummy's turns and went at the clone's round-2 turn start. | ✅ |
 
 ### FAM-032 Familiar of Flowing Script
 

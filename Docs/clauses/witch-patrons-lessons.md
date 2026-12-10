@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 66 |
-| ✅ | 129 |
+| ☐ | 65 |
+| ✅ | 130 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -281,7 +281,7 @@
 | WPL-16e | "Familiar of Enticing Negotiation" | effect:companion · reach:companion | The witch's familiar carries Familiar of Enticing Negotiation by itself, always on, outside the daily familiar-ability count, and a replacement familiar carries it too | nothing — no GrantItem of the familiar-abilities item (FAM-031); pf2e's ItemAlteration only appends its text to every hex's description; fix: a rules patch (ADR-0007) on the patron granting it to the familiar | Cloud, world pf, ZZ Witch Clone (L19, patron stripped): the item added → the familiar carried the ability by itself, flagged always on (`grantsSpells` / `familiarAbility`). Control: the item removed → it went, and before it nothing was there. A choice (Lesson of Elements, Ripple, Wilding) was asked once and its answer placed. | ✅ |
 | WPL-16f | "When you Cast or Sustain a hex and your familiar is within 10 feet of an enemy" | when:cast · when:sustain · economy:requires · reach:enemies · area:from-target | Casting or Sustaining a hex offers only an enemy within 10 feet of the familiar | nothing — text only: the patron's ItemAlteration appends it to every hex's description | Cloud, world pf, ZZ Witch Clone (L19) with the patron swapped in, its familiar on the board beside the dummy and ZZ Witch L1; casting Patron's Puppet (a hex) through `master-acts`; control: a non-hex use offered nothing (Stalking Night drive), and before the cast each creature had nothing. Enticing Negotiation: a pick of enemies within 10 feet of the familiar. | ✅ |
 | WPL-16g | "the enemy becomes Off-Guard until the start of your next turn" | effect:condition · ending:next-turn | The enemy is off-guard until the start of the witch's next turn | nothing — text only: the patron's ItemAlteration appends it to every hex's description | Cloud, world pf, ZZ Witch Clone (L19) with the patron swapped in, its familiar on the board beside the dummy and ZZ Witch L1; casting Patron's Puppet (a hex) through `master-acts`; control: a non-hex use offered nothing (Stalking Night drive), and before the cast each creature had nothing. the dummy picked → off-guard, AC 20 → 18. | ✅ |
-| WPL-16h | "Your familiar can only distract a single enemy per round in this way." | economy:once-per-round | A second enemy in the same round is refused | nothing — text only: the patron's ItemAlteration appends it to every hex's description |  | ☐ |
+| WPL-16h | "Your familiar can only distract a single enemy per round in this way." | economy:once-per-round | A second enemy in the same round is refused | nothing — text only: the patron's ItemAlteration appends it to every hex's description | Cloud, world pf, in an active encounter (ZZ Witch Clone with The Unseen Broker): the turn-start Patron's Puppet (a hex) posted the Enticing Negotiation pick and the dummy was made off-guard; a second hex the same round (Patron's Puppet cast again, the hex limit cleared) posted no second pick (`oncePerRound`). The off-guard stayed through L1's and the dummy's turns and went at the clone's round-2 turn start. | ✅ |
 
 ### WPL-17 Whisper of Wings
 
