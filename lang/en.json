@@ -1641,6 +1641,10 @@
             },
             "diving-armor": {
                 "Patch1": "breathing underwater, as pf2e's amphibious trait, while the armor innovation is worn"
+            },
+            "electromuscular-stimulator": {
+                "Limit": "Stimulated: the extra action is Stride or Strike only",
+                "LimitNote": "{actor}'s quickened action from the stimulator can be used only to Stride or Strike this round."
             }
         },
         "Conditions": {

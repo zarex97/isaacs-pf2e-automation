@@ -60,6 +60,55 @@
                             "formula": "2d6",
                             "damageType": "electricity"
                         }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalSuccess",
+                            "success"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "minutes"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "label": "ISAACS_AUTOMATION.Vanilla.electromuscular-stimulator.Limit",
+                            "rules": [],
+                            "carries": [
+                                {
+                                    "event": "turn-start",
+                                    "self": true,
+                                    "apply": {
+                                        "type": "note",
+                                        "text": "ISAACS_AUTOMATION.Vanilla.electromuscular-stimulator.LimitNote"
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "failure"
+                        ],
+                        "duration": {
+                            "value": 2,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "label": "ISAACS_AUTOMATION.Vanilla.electromuscular-stimulator.Limit",
+                            "rules": [],
+                            "carries": [
+                                {
+                                    "event": "turn-start",
+                                    "self": true,
+                                    "apply": {
+                                        "type": "note",
+                                        "text": "ISAACS_AUTOMATION.Vanilla.electromuscular-stimulator.LimitNote"
+                                    }
+                                }
+                            ]
+                        }
                     }
                 ],
                 "rolledBy": "attacher"

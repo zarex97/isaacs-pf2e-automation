@@ -656,6 +656,15 @@ async function applyOne(rider, context) {
             return applyLeap(rider, context, applyRiderList);
         case "jump":
             return applyJump(rider, context, applyRiderList);
+        // `note` (1.8.0): words for the table, posted with the rider's other notes — a limit pf2e cannot enforce, said
+        // when it matters (*Electromuscular Stimulator*'s "can use the extra action each round only to Stride or Strike").
+        case "note":
+        {
+            const data = { actor: context.actor?.name ?? "", name: context.item?.name ?? "" };
+            const text = String(rider.apply.text ?? "");
+            context.notes.push(game.i18n.has(text) ? game.i18n.format(text, data) : text.replace(/\{(\w+)\}/g, (whole, key) => (data[key] ?? whole)));
+        }
+            return;
         case "repair":
             return applyRepair(rider, context);
         case "blink":
