@@ -2229,6 +2229,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("Hide unasked: with cover or concealment, or worn and still", [mayHideUnasked({ coverOrConcealment: true }), mayHideUnasked({ anywhere: true, still: true, moved: false }), mayHideUnasked({ anywhere: true, still: true, moved: true }), mayHideUnasked({})], [true, true, false, false]);
     const { aimedAtArmor } = await import("../scripts/vanilla/armor-spell-bonus.mjs");
     check("a spell aimed at the armor: listed, and the armor worn", [aimedAtArmor("heat-metal", ["heat-metal"], true), aimedAtArmor("fireball", ["heat-metal"], true), aimedAtArmor("heat-metal", ["heat-metal"], false)], [true, false, false]);
+    const { hamperEnds } = await import("../scripts/weapons/hampering.mjs");
+    check("hampering ends: the target moves, the attacker's turn, its next attack, out of reach", [hamperEnds({ targetMoved: true }), hamperEnds({ attackerTurnStart: true }), hamperEnds({ attackedWithWeapon: true }), hamperEnds({ distance: 10, reach: 5 }), hamperEnds({ distance: 5, reach: 5 })], [true, true, true, true, false]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

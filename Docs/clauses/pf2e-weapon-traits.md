@@ -30,8 +30,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 16 |
-| ✅ | 54 |
+| ☐ | 11 |
+| ✅ | 59 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -167,11 +167,11 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-13a | "After you hit with the weapon, you can use an Interact action to give the target a –10-foot circumstance penalty to all Speeds." | when:strike-made · economy:granted-action · effect:speed · effect:penalty | A hit offers a granted Interact (1 action); spent, the target's Speeds read −10 circumstance | nothing — a label only |  | ☐ |
-| WT-13b | "The penalty ends after the target takes a move action" | ending:target-moves | The penalty is gone once the target has Strode or Stepped | nothing |  | ☐ |
-| WT-13c | "at the start of your next turn" | ending:next-turn | The penalty is gone at the start of the attacker's next turn | nothing |  | ☐ |
-| WT-13d | "if you attack with the weapon" | when:strike-made | The attacker's next attack with the weapon ends the penalty | nothing |  | ☐ |
-| WT-13e | "if you move out of reach of the target" | ending:out-of-range | The penalty ends when the attacker stands beyond the weapon's reach from the target | nothing |  | ☐ |
+| WT-13a | "After you hit with the weapon, you can use an Interact action to give the target a –10-foot circumstance penalty to all Speeds." | when:strike-made · economy:granted-action · effect:speed · effect:penalty | A hit offers a granted Interact (1 action); spent, the target's Speeds read −10 circumstance | nothing — a label only | Cloud, world pf, ZZ Inv — Weapon L7's warhammer (hampering) hitting ZZ Training Dummy: its owner was whispered "Interact to hamper the target" with a button; pressed → the dummy's land Speed 25 → 15 ("Hampered": −10 circumstance to all Speeds). Control: a critical miss offered nothing. | ✅ |
+| WT-13b | "The penalty ends after the target takes a move action" | ending:target-moves | The penalty is gone once the target has Strode or Stepped | nothing | Cloud, world pf: hampered (15), the dummy's token moved a square → its Speed back to 25, the effect gone. Control: until it moved it stayed 15. | ✅ |
+| WT-13c | "at the start of your next turn" | ending:next-turn | The penalty is gone at the start of the attacker's next turn | nothing | Cloud, world pf: hampered (15), Weapon L7's turn began (`pf2e.startTurn`) → 25. Control: before it, 15. | ✅ |
+| WT-13d | "if you attack with the weapon" | when:strike-made | The attacker's next attack with the weapon ends the penalty | nothing | Cloud, world pf: hampered (15), Weapon L7's next Strike with the warhammer → 25 (and that hit offered the Interact again). Control: before it, 15. | ✅ |
+| WT-13e | "if you move out of reach of the target" | ending:out-of-range | The penalty ends when the attacker stands beyond the weapon's reach from the target | nothing | Cloud, world pf: hampered (15), Weapon L7 moved 2 squares off — beyond its 5-foot reach of the dummy → 25. Control: standing within reach it stayed 15. | ✅ |
 
 ### WT-14 Modular
 

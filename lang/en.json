@@ -2493,6 +2493,13 @@
         },
         "ArmorSpellBonus": {
             "Label": "{name} (a spell aimed at the armor)"
+        },
+        "Hampering": {
+            "Offer": "{weapon} hit: Interact to hamper the target (−10 feet to its Speeds)?",
+            "Button": "Hamper (Interact)",
+            "Effect": "Hampered ({weapon})",
+            "Label": "Hampering",
+            "Done": "{target} is hampered by {weapon}."
         }
     }
 }
