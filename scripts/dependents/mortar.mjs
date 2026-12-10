@@ -2,6 +2,7 @@ import { LIB_ID } from "../id.mjs";
 import { t } from "../i18n.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
 import { configOf } from "../lib/config-of.mjs";
+import { Extensions } from "../targeting/extensions.mjs";
 import { coneFacing, excludeSquares, inCone, launchShape, leaveRubble, syncMortarSlots } from "./mortar-modifications.mjs";
 
 /**
@@ -453,6 +454,15 @@ export const Mortar = {
             efficiencyChoice.delete(item.uuid);
             if (kind === "launch") await launch(item, configOf(item, "launchesMortar") ?? {});
         }, { doors: ["action", "feat"] });
+        // Explode around the mortar: "you can choose to exclude the square you are in from the emanation" (1.8.0).
+        Extensions.registerAfterAim("the inventor's square left out of the mortar's emanation", 44, async (config, _regions, originToken) => {
+            if (config?.area?.type !== "emanation" || originToken?.actor?.getFlag?.(LIB_ID, "dependent")?.kind !== "mortar") return;
+            const owner = config.item?.actor;
+            const own = [...(game.user?.targets ?? [])].find((token) => token.actor === owner);
+            if (!own) return;
+            const out = await foundry.applications.api.DialogV2.confirm({ window: { title: config.item.name }, content: `<p>${t("Mortar.ExcludeOwn", { actor: owner.name })}</p>`, rejectClose: false });
+            if (out) own.setTarget(false, { user: game.user, releaseOthers: false });
+        });
     },
 };
 

@@ -32,8 +32,8 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 0 |
-| ✅ | 98 |
-| ⚠️ | 1 |
+| ✅ | 99 |
+| ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 1 |
@@ -262,7 +262,7 @@ traps and what a ✅ owes — is `Docs/tools/live-verification.md`.*
 | INA-20a | "The additional damage you deal from Overdrive applies to Launches made with your light mortar, as if they were Strikes." | effect:strike-damage | In Overdrive, a Launch's damage adds Overdrive's extra damage (half Int, Int on a critical, by the inventor's degree) | nothing — pf2e's Overdrive is a modifier on Strike damage, and a Launch is no Strike | Cloud, world pf: Overdrive critically succeeded (Int +1, Expert and Master Overdrive) → the next Launch rolled `3d6 + 3 bludgeoning`. Control: the Launch before it, `3d6 bludgeoning`. | ✅ |
 | INA-20b | "The offensive boost you choose applies to Launches made with your light mortar, as if they were Strikes." | effect:strike-damage · scaling:from-level | From 9th level, a Launch's damage adds the boost's 1d6 of its type | nothing — pf2e's boost reaches Strikes only | Cloud, world pf: with Offensive Boost chosen as fire → the Launch rolled `3d6 bludgeoning + 1d6 fire`. Control: without it, no fire. | ✅ |
 | INA-20c | "When you use this ability, the emanation is centered on your innovation" | reach:area/emanation · area:from-target | A light-mortar inventor's Explode is measured from the mortar Dependent's token | module: Explode's origin resolver measures from the deployed mortar | Cloud, world pf: with the mortar deployed, Explode's review named the mortar as its origin ("you") and caught what stood beside it. Control: the class inventors' Explode centres on the inventor. | ✅ |
-| INA-20d | "you can choose to exclude the square you are in from the emanation" | area:excluded-squares | At the use, the inventor may leave its own square out of the emanation, and is not caught | nothing | Cloud, world pf: the emanation from the mortar caught the inventor too. **Gap:** nothing yet offers to leave the inventor's own square out. | ⚠️ |
+| INA-20d | "you can choose to exclude the square you are in from the emanation" | area:excluded-squares | At the use, the inventor may leave its own square out of the emanation, and is not caught | nothing | Cloud, world pf, ZZ Inv — Mortar L7 beside its deployed mortar: Explode (a 5-foot emanation from the mortar) caught the inventor and then asked "Leave the square ZZ Inv — Mortar L7 is in out of the emanation?"; yes → the inventor untargeted, no Reflex save, no blast damage (the 3 it took was its own unstable check's critical failure). Control: no → the inventor stayed caught and rolled Reflex against DC 22 for the 42-fire blast (a critical success). | ✅ |
 
 ## Rulings
 
