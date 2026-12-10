@@ -43,8 +43,8 @@ Three things recur and are written once here:
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 0 |
-| ✅ | 229 |
-| ⚠️ | 2 |
+| ✅ | 230 |
+| ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 12 |
@@ -237,7 +237,7 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-15a | "While wearing your armor innovation, you can breathe underwater" | effect:breathing | Wearing the armor innovation, the inventor breathes underwater; not wearing it, not | nothing | Cloud, world pf: the swim Speed comes and goes with the worn innovation (INF-15b). **Gap:** pf2e has no breathing to grant — nothing marks the inventor able to breathe underwater. | ⚠️ |
+| INF-15a | "While wearing your armor innovation, you can breathe underwater" | effect:breathing | Wearing the armor innovation, the inventor breathes underwater; not wearing it, not | nothing | Cloud, world pf, ZZ Inv — Armor L15 with Diving Armor: wearing the Power Suit it had pf2e's amphibious trait (`self:trait:amphibious`, breathing air and water — a rules patch, `content/vanilla/diving-armor.json`) and swim 20; the suit taken off → neither; back on → both. **Ruling:** pf2e has no breathing rules of its own; the amphibious trait is how pf2e marks a creature that breathes underwater. | ✅ |
 | INF-15b | "gain a swim Speed equal to your land Speed" | effect:speed | A swim Speed equal to land while the armor innovation is worn | pf2e: a `BaseSpeed` swim = land, predicated on `armor:id:{innovation}` | Cloud, world pf, 15th-level armor inventor: wearing the Power Suit, land 20 and swim 20. Control: the suit taken off, land 25 and no swim Speed. | ✅ |
 
 ### INF-16 Dual-Form Weapon

@@ -1638,6 +1638,9 @@
             "RailFails": "{name}: the teleportation fails — it would bring another creature along.",
             "galvasphere": {
                 "Zombie": "Galvaheart Zombie"
+            },
+            "diving-armor": {
+                "Patch1": "breathing underwater, as pf2e's amphibious trait, while the armor innovation is worn"
             }
         },
         "Conditions": {

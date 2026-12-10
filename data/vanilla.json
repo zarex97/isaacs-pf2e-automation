@@ -4780,6 +4780,26 @@
                 ]
             }
         },
+        "diving-armor": {
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.diving-armor.Patch1",
+                        "rule": {
+                            "key": "ActorTraits",
+                            "add": [
+                                "amphibious"
+                            ],
+                            "predicate": [
+                                "armor:id:{actor|flags.system.innovationId}"
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
         "dizzying-colors": {
             "areaTargeting": {
                 "affects": "all",
