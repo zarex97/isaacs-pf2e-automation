@@ -105,6 +105,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "gravityWell",
     // A placed ward a summoned creature must save to enter or to Strike into (`vanilla/seal.mjs`). Since 1.8.0.
     "seals",
+    // An adjacent corpse raised as a minion for a time (`vanilla/animates-corpse.mjs`). Since 1.8.0.
+    "animatesCorpse",
     "revealsAround",
     "extraPropertyRune",
     "hidesAnywhere",

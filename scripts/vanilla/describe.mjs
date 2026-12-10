@@ -80,6 +80,7 @@ const SUMMARIES = {
     concealmentNoHide: () => [t("Indicator.ConcealmentNoHide")],
     armorSpellBonus: (spec) => [t("Indicator.ArmorSpellBonus", { value: spec?.value ?? 4, spells: (spec?.spells ?? []).join(", ") })],
     extraPropertyRune: (spec) => [t("Indicator.ExtraPropertyRune", { max: spec?.max ?? 4 })],
+    animatesCorpse: (spec) => [t("Indicator.AnimatesCorpse", { minutes: spec?.minutes ?? 1 })],
     seals: (spec) => [t("Indicator.Seals", { dc: spec?.dc ?? 20 })],
     gravityWell: (spec) => [t("Indicator.GravityWell", { radius: spec?.radius ?? 10, height: spec?.height ?? 40, rounds: spec?.rounds ?? 4 })],
     cushionsFall: (spec) => [t("Indicator.CushionsFall", { reduces: spec?.reduces ?? 0 })],

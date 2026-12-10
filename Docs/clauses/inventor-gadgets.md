@@ -35,8 +35,8 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 11 |
-| ✅ | 170 |
+| ☐ | 6 |
+| ✅ | 175 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -249,11 +249,11 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | GAD-16a | "Activate 2 (manipulate)" | when:cast · economy:requires | The use costs 2 actions with manipulate, refused unless held in one hand | partial: `consume()` posts the card — no action cost, no usage check | Cloud, world pf, ZZ Inv — Weapon L7: Galvasphere worn on the belt and used → "Galvasphere must be held in a hand to be used", no card, the gadget kept. Control: carried as its usage says, the same gate (`api.usage.unmetUsage`) answered nothing. **Ruling:** the action count is the table's, as for every pf2e use; the module refuses only what the gadget's usage forbids. | ✅ |
-| GAD-16b | "inserting it into an adjacent intact Medium or Small humanoid corpse" | reach:object · reach:filtered · economy:requires | The use is refused without an adjacent intact Medium or Small humanoid corpse (a dead token or a corpse the GM names) | nothing |  | ☐ |
-| GAD-16c | "the corpse animates as a galvaheart zombie for 1 minute" | effect:summon · ending:duration | A galvaheart zombie appears in the corpse's space for 1 minute, then is removed | nothing |  | ☐ |
-| GAD-16d | "The galvaheart zombie has the statistics of a zombie shambler except that it's a construct instead of an undead, isn't unholy, can't be harmed by vitality energy, and is the same size as the corpse (Medium or Small)." | effect:summon · effect:resistance · effect:size | The zombie is a zombie shambler with the construct trait in place of undead, no unholy trait, immunity to vitality damage, and the corpse's size | nothing |  | ☐ |
-| GAD-16e | "The zombie is your minion and performs the actions you choose when you Command it." | reach:minion · economy:minion-actions | The zombie has the minion trait; it acts only when the user Commands it | nothing |  | ☐ |
-| GAD-16f | "If you don't Command it, it takes no action" | economy:minion-actions | An uncommanded turn gives the zombie no actions | nothing |  | ☐ |
+| GAD-16b | "inserting it into an adjacent intact Medium or Small humanoid corpse" | reach:object · reach:filtered · economy:requires | The use is refused without an adjacent intact Medium or Small humanoid corpse (a dead token or a corpse the GM names) | nothing | Cloud, world pf, ZZ Inv — Weapon L7 holding Galvasphere: aimed at a living humanoid beside it → "Galvasphere: that is no corpse", the gadget kept (2); the same creature at 0 Hit Points → used (`animatesCorpse`). Unit-checked: a corpse 10 feet off, a Large one, more or fewer than one target are each refused with their own reason. | ✅ |
+| GAD-16c | "the corpse animates as a galvaheart zombie for 1 minute" | effect:summon · ending:duration | A galvaheart zombie appears in the corpse's space for 1 minute, then is removed | nothing | Cloud, world pf: the corpse rose as Galvaheart Zombie in its own space (2800, 1700) — "…'s corpse rises as Galvaheart Zombie for 1 minute(s)"; 2 seconds short of the minute it stood, 1 second past it "collapses", its token, actor and Command gone. | ✅ |
+| GAD-16d | "The galvaheart zombie has the statistics of a zombie shambler except that it's a construct instead of an undead, isn't unholy, can't be harmed by vitality energy, and is the same size as the corpse (Medium or Small)." | effect:summon · effect:resistance · effect:size | The zombie is a zombie shambler with the construct trait in place of undead, no unholy trait, immunity to vitality damage, and the corpse's size | nothing | Cloud, world pf: the zombie is pf2e's Zombie Shambler with traits mindless, construct, zombie, minion — undead swapped for construct, unholy dropped — immune to vitality, its vitality weakness gone (slashing kept). Raised from a Small corpse it was Small. Control: the shambler itself reads undead, unholy, weak to vitality. | ✅ |
+| GAD-16e | "The zombie is your minion and performs the actions you choose when you Command it." | reach:minion · economy:minion-actions | The zombie has the minion trait; it acts only when the user Commands it | nothing | Cloud, world pf: the zombie carries the minion trait and Weapon L7 was granted "Command Galvaheart Zombie" (1 action, auditory, concentrate); used, the zombie's Fist Strike rolled (12) and it stepped 5 feet. | ✅ |
+| GAD-16f | "If you don't Command it, it takes no action" | economy:minion-actions | An uncommanded turn gives the zombie no actions | nothing | Cloud, world pf, in an encounter: before the Command, the zombie's Strike → "is a minion and was not Commanded this turn: it does nothing", no attack roll, and its step was refused; on the next turn, uncommanded again, its Strike was refused again. Control: once Commanded, both went ahead (GAD-16e). | ✅ |
 
 ### GAD-17 Gecko Pads
 

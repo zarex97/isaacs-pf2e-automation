@@ -662,7 +662,8 @@
                 "revealsAround": "Reveals what is unseen nearby",
                 "cushionsFall": "Catches a fall",
                 "gravityWell": "A well of upturned gravity",
-                "seals": "A seal against the summoned"
+                "seals": "A seal against the summoned",
+                "animatesCorpse": "Animates a corpse"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -733,7 +734,8 @@
             "RevealsAround": "Reveals the area within {feet} feet to the GM",
             "CushionsFall": "A fall of 10 feet or more: up to {reduces} damage taken by the foam",
             "GravityWell": "A {radius}-foot cylinder {height} feet tall lifts creatures for {rounds} rounds",
-            "Seals": "Summoned creatures save (Will DC {dc}) to enter or Strike into it"
+            "Seals": "Summoned creatures save (Will DC {dc}) to enter or Strike into it",
+            "AnimatesCorpse": "An adjacent corpse rises as a minion for {minutes} minute(s)"
         },
         "Vanilla": {
             "command": {
@@ -1631,7 +1633,10 @@
             "ChameleonSuit": "Blends in (Hide without cover while still)",
             "WindUpCartRider": "{actor} rides {name}: it has two actions this turn, not three.",
             "RailCarries": "Is {actor} bringing another creature along — held, worn, or even in an extradimensional container?",
-            "RailFails": "{name}: the teleportation fails — it would bring another creature along."
+            "RailFails": "{name}: the teleportation fails — it would bring another creature along.",
+            "galvasphere": {
+                "Zombie": "Galvaheart Zombie"
+            }
         },
         "Conditions": {
             "Actions": "{actor} regains {regained} of {offered} actions ({stunned} lost to stunned, {slowed} to slowed).",
@@ -2653,6 +2658,19 @@
             "Saving": "{actor} meets {name}: a Will save first.",
             "MoveDisrupted": "{actor}'s move into {name} is disrupted.",
             "StrikeDisrupted": "{actor}'s Strike into {name} is disrupted."
+        },
+        "Animate": {
+            "OneCorpse": "{name} needs one corpse targeted.",
+            "NotCorpse": "{name}: that is no corpse.",
+            "NotAdjacent": "{name}: the corpse must be beside you.",
+            "Size": "{name}: the corpse must be Medium or Small.",
+            "Traits": "{name}: the corpse must be a humanoid's.",
+            "Command": "Command {name}",
+            "CommandText": "{name} takes the actions you choose this turn.",
+            "Rises": "{corpse}'s corpse rises as {name} for {minutes} minute(s).",
+            "Commanded": "{name} is Commanded this turn.",
+            "NotCommanded": "{name} is a minion and was not Commanded this turn: it does nothing.",
+            "Ends": "{name} collapses: the galvasphere's charge is spent."
         }
     }
 }
