@@ -2482,7 +2482,8 @@
             "AskModification": "The second configuration's {name}?",
             "Stranded": "{weapon} is stranded between its configurations: one more Interact.",
             "Switched": "The weapon innovation is now its {weapon} configuration.",
-            "Refused": "{weapon} is stranded between its configurations and cannot Strike."
+            "Refused": "{weapon} is stranded between its configurations and cannot Strike.",
+            "RunesAside": "{weapon} does not qualify for {runes}: set aside until it switches back."
         },
         "DuoKick": {
             "NotAdjacent": "{name}: your construct is not adjacent to you.",

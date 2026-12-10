@@ -2206,7 +2206,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("built-in tools: two, 2 Bulk or less", [fits([1, 1], toolSpec), fits([1, 0.1], toolSpec), fits([2, 1], toolSpec), fits([0.1, 0.1, 0.1], toolSpec)], [true, true, false, false]);
     const { ridesOn } = await import("../scripts/vanilla/mounted.mjs");
     check("an effect says which mount its holder rides", [ridesOn({ slug: "effect-mounted", flags: { [L]: { mountedOn: "M" } } }, "M"), ridesOn({ slug: "effect-mounted", flags: { [L]: { mountedOn: "N" } } }, "M"), ridesOn({ slug: "other" }, "M")], [true, false, false]);
-    const { profileOf, profileUpdate } = await import("../scripts/vanilla/dual-form.mjs");
+    const { profileOf, profileUpdate, runeFits, profileDamageTypes } = await import("../scripts/vanilla/dual-form.mjs");
+    check("a rune fits a configuration by its usage; versatile types count", [runeFits("etched-onto-piercing-or-slashing-melee-weapon", { melee: true, damageTypes: ["bludgeoning"] }), runeFits("etched-onto-piercing-or-slashing-melee-weapon", { melee: true, damageTypes: profileDamageTypes({ damage: { damageType: "bludgeoning" }, traits: ["versatile-p"] }) }), runeFits("etched-onto-a-weapon", {}), runeFits("etched-onto-thrown-weapon", { traits: ["thrown-20"] })], [false, true, true, true]);
     const prof = profileOf({ baseItem: "whip", category: "martial", group: "flail", damage: { die: "d4", damageType: "slashing" }, traits: { value: ["reach"] }, reload: { value: null }, usage: { value: "held-in-one-hand" }, bulk: { value: 1 } }, "Whip", "w.png");
     check("a configuration's Bulk is the greater of the two", [profileUpdate(prof, 2)["system.bulk.value"], profileUpdate(prof, 0.1)["system.bulk.value"], profileUpdate(prof, 0)["system.damage.die"]], [2, 1, "d4"]);
     const { mergedFormula, leapFeet } = await import("../scripts/vanilla/duo-kick.mjs");

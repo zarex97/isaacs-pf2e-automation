@@ -46,6 +46,45 @@ export function profileUpdate(profile, otherBulk) {
     };
 }
 
+/**
+ * Whether a property rune's usage lets it sit on a weapon of this profile (1.8.0) — "Any runes on your weapon innovation
+ * affect the second weapon configuration as long as it would normally qualify for them." pf2e's rune items say it in
+ * `usage` (`etched-onto-piercing-or-slashing-melee-weapon`). Pure.
+ */
+export function runeFits(usage, { melee, damageTypes = [], traits = [], baseItem = null } = {}) {
+    const u = String(usage ?? "");
+    const has = (type) => damageTypes.includes(type);
+    if (!u || u === "etched-onto-a-weapon" || /holy-rune|unholy-rune/.test(u)) return true;
+    if (u === "etched-onto-melee-weapon") return !!melee;
+    if (u === "etched-onto-melee-weapon-monk") return !!melee && traits.includes("monk");
+    if (u === "etched-onto-slashing-melee-weapon") return !!melee && has("slashing");
+    if (u === "etched-onto-piercing-or-slashing-melee-weapon") return !!melee && (has("piercing") || has("slashing"));
+    if (u === "etched-onto-bludgeoning-weapon") return has("bludgeoning");
+    if (u === "etched-onto-thrown-weapon") return traits.some((trait) => trait.startsWith("thrown"));
+    if (u === "etched-onto-clan-dagger") return baseItem === "clan-dagger";
+    return true;
+}
+
+const VERSATILE = { b: "bludgeoning", p: "piercing", s: "slashing" };
+/** The damage types a profile deals: its own and its versatile ones. Pure. */
+export function profileDamageTypes(profile) {
+    const extra = (profile?.traits ?? []).map((trait) => VERSATILE[/^versatile-([bps])$/.exec(trait)?.[1]]).filter(Boolean);
+    return [...new Set([profile?.damage?.damageType, ...extra].filter(Boolean))];
+}
+
+let runeUsages = null;
+async function usageOf(rune) {
+    if (!runeUsages) {
+        runeUsages = new Map();
+        const index = await game.packs.get("pf2e.equipment-srd")?.getIndex({ fields: ["system.slug", "system.usage.value"] });
+        for (const entry of index ?? []) if (/^etched-onto/.test(entry.system?.usage?.value ?? "")) runeUsages.set(entry.system?.slug, entry.system.usage.value);
+    }
+    const slug = String(rune).replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
+    const flipped = slug.replace(/^(greater|major|true|lesser|moderate)-(.+)$/, "$2-$1");
+    const base = slug.replace(/^(greater|major|true|lesser|moderate)-/, "");
+    return runeUsages.get(slug) ?? runeUsages.get(flipped) ?? runeUsages.get(base) ?? null;
+}
+
 const innovationOf = (actor) => actor?.items?.get(actor.flags?.pf2e?.innovationId ?? "");
 const modItems = (actor) => actor.items.filter((item) => MOD_FLAGS.some((flag) => selectionOf(item, flag) && (item.rules ?? []).some((r) => r.key === "ChoiceSet" && r.flag === flag)));
 
@@ -104,12 +143,23 @@ async function step(_cast, item) {
     // The configuration in hand, kept as the other one.
     const mods = (state.second.mods ?? []).map(({ id, flag }) => ({ id, flag, value: selectionOf(actor.items.get(id), flag) }));
     const current = { profile: profileOf(innovation._source.system, innovation.name, innovation.img), mods };
-    await innovation.update({ ...profileUpdate(state.second.profile, current.profile.bulk), [`flags.${LIB_ID}.-=${STRANDED}`]: null });
+    const runes = [...(innovation._source.system?.runes?.property ?? []), ...(state.setAside ?? [])];
+    const next = state.second.profile;
+    await innovation.update({ ...profileUpdate(next, current.profile.bulk), "system.runes.property": runes, [`flags.${LIB_ID}.-=${STRANDED}`]: null });
     for (const { id, flag, value } of state.second.mods ?? []) {
         const granter = actor.items.get(id);
         if (granter && value && selectionOf(granter, flag) !== value) await regrant(granter, flag, value);
     }
-    await feat.setFlag(LIB_ID, FLAG, { second: current });
+    // The property runes the new configuration qualifies for, judged on the weapon as prepared — its modifications' traits
+    // included — and the rest set aside until it switches back.
+    const prepared = actor.items.get(innovation.id) ?? innovation;
+    const traits = [...(prepared.system?.traits?.value ?? [])];
+    const shape = { melee: !prepared.isRanged, damageTypes: profileDamageTypes({ damage: { damageType: prepared.system?.damage?.damageType }, traits }), traits, baseItem: prepared.system?.baseItem };
+    const kept = [], setAside = [];
+    for (const rune of runes) (runeFits(await usageOf(rune), shape) ? kept : setAside).push(rune);
+    if (setAside.length) await prepared.update({ "system.runes.property": kept });
+    await feat.setFlag(LIB_ID, FLAG, { second: current, setAside });
+    if (setAside.length) await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p>${t("DualForm.RunesAside", { weapon: next.name, runes: setAside.join(", ") })}</p>` });
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p>${t("DualForm.Switched", { weapon: state.second.profile.name })}</p>` });
 }
 
