@@ -945,6 +945,14 @@
                 }
             ]
         },
+        "antimagic-plating": {
+            "armorSpellBonus": {
+                "spells": [
+                    "heat-metal"
+                ],
+                "value": 4
+            }
+        },
         "approximate": {
             "castChoice": {
                 "prompt": "ISAACS_AUTOMATION.Vanilla.approximate.Prompt",
@@ -2293,6 +2301,11 @@
                     }
                 }
             ]
+        },
+        "camouflage-pigmentation": {
+            "hidesAnywhere": {
+                "still": true
+            }
         },
         "casters-imposition": {
             "riders": [
@@ -10697,7 +10710,8 @@
                         }
                     }
                 ]
-            }
+            },
+            "concealmentNoHide": true
         },
         "munitions-master-dedication": {
             "fillsSlot": "class-2"

@@ -37,6 +37,8 @@ import { DuoKick } from "./vanilla/duo-kick.mjs";
 import { Mines } from "./vanilla/mines.mjs";
 import { Bounces } from "./vanilla/bounces.mjs";
 import { RuneCapacity } from "./vanilla/rune-capacity.mjs";
+import { Hiding } from "./vanilla/hiding.mjs";
+import { ArmorSpellBonus } from "./vanilla/armor-spell-bonus.mjs";
 import { ItemPreparation } from "./lib/item-preparation.mjs";
 import { Nonlethal } from "./conditions/nonlethal.mjs";
 import { Reconfigure } from "./economy/reconfigure.mjs";
@@ -214,6 +216,8 @@ export const INIT = [
     ["mines laid on the board", () => { Mines.register(); Mines.registerHooks(); }],
     ["a line that bounces off walls", () => Bounces.register()],
     ["one more property rune on the innovation", () => { RuneCapacity.register(); RuneCapacity.registerHooks(); }],
+    ["Hide and Sneak need cover or concealment", () => { Hiding.register(); Hiding.registerHooks(); }],
+    ["a bonus against spells aimed at the armor", () => ArmorSpellBonus.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],
     ["Reconfigure: a choice made again", () => { Reconfigure.register(); Reconfigure.registerHooks(); }],
     ["Infinite Invention, and a feat whose innovation is gone", () => { InfiniteInvention.register(); InfiniteInvention.registerHooks(); }],

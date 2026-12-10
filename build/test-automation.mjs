@@ -2225,6 +2225,10 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("a rune's rules: an energy die, a resistance, raiment nothing", [runeRules({ slug: "flaming", kind: "weapon", usage: "etched-onto-a-weapon" }, "F")[0].damageType, runeRules({ slug: "energy-resistant", kind: "armor", choice: "cold" }, "E")[0].value, runeRules({ slug: "raiment", kind: "armor" }, "R").length], ["fire", 5, 0]);
     const { runeSlots, runeKey } = await import("../scripts/vanilla/rune-capacity.mjs");
     check("rune slots: potency + 1, at most four; pf2e's rune keys", [runeSlots(1), runeSlots(3), runeKey("flaming"), runeKey("ghost-touch"), runeKey("flaming-greater"), runeKey("energy-resistant-major")], [2, 4, "flaming", "ghostTouch", "greaterFlaming", "majorEnergyResistant"]);
+    const { mayHideUnasked } = await import("../scripts/vanilla/hiding.mjs");
+    check("Hide unasked: with cover or concealment, or worn and still", [mayHideUnasked({ coverOrConcealment: true }), mayHideUnasked({ anywhere: true, still: true, moved: false }), mayHideUnasked({ anywhere: true, still: true, moved: true }), mayHideUnasked({})], [true, true, false, false]);
+    const { aimedAtArmor } = await import("../scripts/vanilla/armor-spell-bonus.mjs");
+    check("a spell aimed at the armor: listed, and the armor worn", [aimedAtArmor("heat-metal", ["heat-metal"], true), aimedAtArmor("fireball", ["heat-metal"], true), aimedAtArmor("heat-metal", ["heat-metal"], false)], [true, false, false]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

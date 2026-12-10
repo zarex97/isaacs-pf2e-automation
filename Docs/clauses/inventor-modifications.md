@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 4 |
-| ✅ | 162 |
+| ☐ | 0 |
+| ✅ | 166 |
 | ⚠️ | 6 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -390,15 +390,15 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-34a | "While wearing the armor, you gain a +1 circumstance bonus to all saving throws against spells and to AC against spells." | effect:bonus | Against a spell: +1 circumstance to the save and to AC; against a non-spell: nothing | pf2e: a circumstance `FlatModifier` on AC and saves, predicated on the worn innovation and `item:type:spell` | Cloud, world pf: a Reflex save against a spell carried Antimagic Plating +1; the same save against something else carried none. | ✅ |
-| INM-34b | "Against spells that target the armor directly, you instead gain a +4 circumstance bonus to all saving throws and to AC." | effect:bonus · reach:object | A spell aimed at the worn armor (heat metal) meets +4 instead of +1 | nothing | **Ruling:** a spell "targets the armor directly" when it targets an object or item and the inventor's worn innovation is that target; the module keeps a registered list of such spells (heat metal first) | ☐ |
+| INM-34b | "Against spells that target the armor directly, you instead gain a +4 circumstance bonus to all saving throws and to AC." | effect:bonus · reach:object | A spell aimed at the worn armor (heat metal) meets +4 instead of +1 | nothing | Cloud, world pf, a clone of ZZ Inv — Armor L15 with Antimagic Plating: a Reflex save against heat metal carried "Antimagic Plating (a spell aimed at the armor) +4" and pf2e's +1 switched off (circumstance bonuses do not stack; `armorSpellBonus`, heat metal listed by the ruling). Control: the same save against fireball carried only the +1. | ✅ |
 
 #### INM-35 Camouflage Pigmentation
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-35a | "Camouflage Pigmentation (Subterfuge Suit Only)" | effect:feature-granted | Offered only with a subterfuge suit | pf2e: breakthrough predicate `armor-innovation:subterfuge-suit` (the item's own text omits the restriction) | Cloud, world pf, fresh inventors given pf2e's class, then Breakthrough and Revolutionary Innovation, each prompt's list recorded (Longsword, Longbow, Javelin, Bastard Sword, Piercing Wind; Power Suit with Speed Boosters then Dense Plating; Subterfuge Suit with Harmonic Oscillator then Camouflage Pigmentation): Camouflage Pigmentation offered to the Subterfuge Suit; not to the Power Suit | ✅ |
-| INM-35b | "While wearing your armor, you can Hide even without cover or concealment" | effect:hide-anywhere | Hide is not refused for want of cover or concealment while the suit is worn | nothing — no rules |  | ☐ |
-| INM-35c | "as long as you stay still" | effect:hide-anywhere · when:self-moves | After a move action this turn, Hide without cover is refused again | nothing | **Ruling:** "stay still" is read as no move action since the start of the inventor's turn | ☐ |
+| INM-35b | "While wearing your armor, you can Hide even without cover or concealment" | effect:hide-anywhere | Hide is not refused for want of cover or concealment while the suit is worn | nothing — no rules | Cloud, world pf, a clone of Armor L15 with Camouflage Pigmentation, no cover and not concealed: pf2e's Hide rolled with no question (`hidesAnywhere`; Hide and Sneak now ask a creature with neither cover nor concealment whether it has any). Control: Camouflage Pigmentation removed → "Does ZZ Hide clone have cover or concealment …?" → no → refused, nothing rolled. | ✅ |
+| INM-35c | "as long as you stay still" | effect:hide-anywhere · when:self-moves | After a move action this turn, Hide without cover is refused again | nothing | Cloud, world pf: after the clone's token moved this turn, Hide asked "has moved this turn. Does it have cover or concealment …?" → no → refused. Control: before it moved, Hide rolled unasked (INM-35b). | ✅ |
 
 #### INM-36 Dense Plating
 
@@ -474,7 +474,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-45a | "Subterfuge Suit only" | effect:feature-granted | Offered only with a subterfuge suit | pf2e: revolutionary predicate `armor-innovation:subterfuge-suit` | Cloud, world pf, fresh inventors given pf2e's class, then Breakthrough and Revolutionary Innovation, each prompt's list recorded (Longsword, Longbow, Javelin, Bastard Sword, Piercing Wind; Power Suit with Speed Boosters then Dense Plating; Subterfuge Suit with Harmonic Oscillator then Camouflage Pigmentation): Multisensory Mask offered at 15th to the Subterfuge Suit; not to the Power Suit | ✅ |
 | INM-45b | "While wearing the armor, you gain concealment against all creatures, even if they are using a nonvisual precise sense, such as a bat's echolocation." | effect:concealment | While worn and the mask is up, the inventor is concealed to every observer, echolocation included | partial: a hand toggle `multisensory-mask` grants Concealed — nothing raises it by itself | A rules patch makes pf2e's `multisensory-mask` option hold while the suit is worn and no Mask down effect is on, instead of a hand toggle; pf2e's own grant then gives Concealed. Cloud, world pf, a fresh Subterfuge Suit inventor with Multisensory Mask: worn — concealed, untouched. Control: unworn — not concealed. **Note:** pf2e's Concealed condition is the same against every observer, echolocation included | ✅ |
-| INM-45c | "you can't use this concealment to Hide or Sneak." | effect:concealment | This concealment never lets the inventor Hide or Sneak | nothing |  | ☐ |
+| INM-45c | "you can't use this concealment to Hide or Sneak." | effect:concealment | This concealment never lets the inventor Hide or Sneak | nothing | Cloud, world pf, a clone of Armor L15 with Multisensory Mask: concealed by the mask (pf2e's in-memory grant), Hide and Sneak each still asked for cover or concealment and were refused on a no (`concealmentNoHide`). Control: concealed by a plain Concealed condition instead, Hide rolled unasked. | ✅ |
 | INM-45d | "If you use a hostile action, the concealment ends" | ending:hostile-action | The first hostile action drops the mask's concealment | nothing — the toggle stays on | A hostile action by the wearer (an attack or a damage roll) puts Mask down on (`grantsAction`'s `onHostile`). Cloud, world pf: the same inventor Struck — Mask down, Concealed gone. Control: before the Strike, concealed | ✅ |
 | INM-45e | "until you restore the mask as a single action, which has the manipulate trait." | economy:granted-action | A granted 1-action manipulate restores it; until then it stays down | nothing | A granted Restore the Mask (1 action, manipulate) takes Mask down off. Cloud, world pf: used after the Strike — concealed again. Control: until then it stayed down | ✅ |
 

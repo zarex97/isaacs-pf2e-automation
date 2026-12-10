@@ -30,6 +30,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Animal Vision | 3 |  | animal vision (1 hours, on you); success / crit. success: expire |  |
 | Ant Haul | 1 |  | spell-effect-ant-haul |  |
 | Anticipate Peril | 1 |  | anticipate peril (10 minutes); anticipate peril (10 minutes, from rank 3); anticipate peril (10 minutes, from rank 5); anticipate peril (10 minutes, from rank 7) |  |
+| antimagic-plating |  |  |  |  |
 | Approximate | 1 |  | approximate |  |
 | armor-expertise |  |  | origin.path:wornArmor.system.runes.potency piercing; origin.path:wornArmor.system.runes.potency piercing |  |
 | Augury | 2 |  | augury (on you) |  |
@@ -57,6 +58,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | built-in-tools |  |  |  |  |
 | burrowing-shot |  |  |  |  |
 | Calm | 2 | 10-ft burst (pf2e's), all | success: spell-effect-calm; failure: GM note: “The target can't use hostile actions, and emotion effects on it are suppressed — until another creature is hostile to it.”; crit. failure: GM note: “The target can't use hostile actions, and emotion effects on it are suppressed, even if others are hostile to it.” |  |
+| camouflage-pigmentation |  |  |  |  |
 | Caster's Imposition | 3 |  | failure / crit. failure: caster's imposition (1 minutes); failure / crit. failure: caster's imposition (1 hours, from rank 4); failure / crit. failure: caster's imposition (1 days, from rank 5) |  |
 | cauterizing-torch |  |  | recover-persistent |  |
 | cavalier-dedication |  |  |  |  |

@@ -3136,7 +3136,12 @@
                 "hide-anywhere": {
                     "meaning": "Hide is allowed without cover or concealment.",
                     "precedent": "INM-35b",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/vanilla/hiding.mjs"
+                    ],
+                    "authored": [
+                        "hidesAnywhere"
+                    ],
                     "phrases": [
                         "Hide even without cover",
                         "Hide without needing cover"

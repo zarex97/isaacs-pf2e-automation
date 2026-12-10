@@ -649,7 +649,10 @@
                 "duoKick": "A Leap with the construct, Striking",
                 "mines": "Mines laid on the board",
                 "bouncesLines": "Lines that bounce off walls",
-                "extraPropertyRune": "One more property rune"
+                "extraPropertyRune": "One more property rune",
+                "hidesAnywhere": "Hides without cover",
+                "concealmentNoHide": "Concealment that does not hide",
+                "armorSpellBonus": "A bonus against spells aimed at the armor"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -709,7 +712,10 @@
             "DuoKick": "The inventor and its construct Leap together and Strike, their damage combined on one creature",
             "Mines": "{perDay} mines a day, laid on the board; they go off when a creature moves in, or by remote",
             "BouncesLines": "{items}: the line bounces off walls, each creature caught once",
-            "ExtraPropertyRune": "The innovation holds one more property rune, at most {max}"
+            "ExtraPropertyRune": "The innovation holds one more property rune, at most {max}",
+            "HidesAnywhere": "Hide and Sneak need no cover or concealment while the armor innovation is worn and you stay still",
+            "ConcealmentNoHide": "Its concealment never lets you Hide or Sneak",
+            "ArmorSpellBonus": "+{value} circumstance to saves against {spells} aimed at the armor"
         },
         "Vanilla": {
             "command": {
@@ -2478,6 +2484,15 @@
         },
         "AsksToggle": {
             "OnlyModular": "{name}: change it as you switch the weapon's modular configuration."
+        },
+        "Hiding": {
+            "Title": "Hide or Sneak",
+            "Ask": "Does {actor} have cover or concealment to Hide or Sneak behind?",
+            "Moved": "{actor} has moved this turn. Does it have cover or concealment to Hide or Sneak behind?",
+            "Refused": "{actor} has no cover or concealment to Hide or Sneak behind."
+        },
+        "ArmorSpellBonus": {
+            "Label": "{name} (a spell aimed at the armor)"
         }
     }
 }
