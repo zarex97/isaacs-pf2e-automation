@@ -4848,6 +4848,29 @@
                 }
             ]
         },
+        "engine-of-destruction": {
+            "stridesFirst": "construct",
+            "fromDependent": true,
+            "areaTargeting": {
+                "area": {
+                    "type": "emanation",
+                    "value": 30
+                },
+                "affects": "enemies"
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "strikes",
+                        "striker": "construct",
+                        "mapIndex": 0,
+                        "uuid": "Compendium.pf2e.feat-effects.Item.nlMZCi8xi9YSvlYR"
+                    }
+                }
+            ]
+        },
         "engineers-efficiency": {
             "mortarEfficiency": true
         },

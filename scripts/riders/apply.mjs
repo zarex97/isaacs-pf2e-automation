@@ -1057,9 +1057,13 @@ async function applyTeleport(rider, context) {
  * afterward": pf2e does not count a turn's attacks, the player picks the variant. That stays in the text.
  */
 async function applyStrikes(rider, context) {
-    const actor = context.originActor;
+    // `striker: "construct"` (1.8.0): the origin's construct makes the volley, the use counting as its Command — one
+    // Commanded action per Strike and no other — *Engine of Destruction*.
+    const dependents = rider.apply.striker === "construct" ? await import("../dependents/index.mjs") : null;
+    const actor = dependents ? dependents.constructOf(context.originActor) : context.originActor;
     const targets = context.targets ?? [];
     if (!actor || targets.length === 0) return;
+    if (dependents) await actor.setFlag(LIB_ID, "commanded", { turn: dependents.turnKey(), actions: strikeCount(rider, context, targets.length) });
 
     // Which Strike, or Strikes. A volley is usually one weapon repeated; *Athena's Arsenal: Overdrive* is
     // the exception the list form exists for — "six Strikes, one with a weapon from each of the six Arms".

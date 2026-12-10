@@ -641,7 +641,8 @@
                 "carriesChoice": "A choice carried to another item",
                 "contingency": "Daily items left undeclared",
                 "collapses": "Folds the innovation",
-                "builtIn": "Tools built into the innovation"
+                "builtIn": "Tools built into the innovation",
+                "stridesFirst": "A Stride first"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -693,7 +694,8 @@
             "CarriesChoice": "Answered again, it offers the same answer to {other}",
             "Contingency": "Up to {count} of {ability}'s daily items left undeclared ({legendary} at legendary Crafting)",
             "Collapses": "Folds the {kind} innovation into its compact form and back",
-            "BuiltIn": "Up to {count} tools of {bulk} Bulk built in, weighing nothing"
+            "BuiltIn": "Up to {count} tools of {bulk} Bulk built in, weighing nothing",
+            "StridesFirst": "The construct Strides before the rest"
         },
         "Vanilla": {
             "command": {
@@ -2352,6 +2354,11 @@
             "Ask": "{name}: choose up to {count} sets of tools, {bulk} Bulk or less in all.",
             "Choose": "Build in",
             "TooMuch": "{name}: up to {count} sets of tools, {bulk} Bulk or less — nothing built in."
+        },
+        "StridesFirst": {
+            "Ask": "Stride {construct} now (up to {speed} feet), then continue.",
+            "Done": "It has Strode — continue",
+            "Cancel": "Cancel"
         }
     }
 }
