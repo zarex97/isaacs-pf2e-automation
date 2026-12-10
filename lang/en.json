@@ -631,7 +631,8 @@
                 "grantsAction": "Gives an action",
                 "wornTerrain": "Terrain around the wearer",
                 "locksOn": "Locks on",
-                "wouldTakeDamage": "A reaction before damage lands"
+                "wouldTakeDamage": "A reaction before damage lands",
+                "swapsAttackDc": "An attack judged against another DC"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -673,7 +674,8 @@
             "GrantsAction": "Gives {name}",
             "WornTerrain": "While the armor innovation is worn, the squares within {feet} feet are difficult terrain for enemies",
             "LocksOn": "Designates a targeted enemy; a Command next gives the construct a circumstance bonus to attacks against it until the end of the turn",
-            "WouldTakeDamage": "Offered as damage is about to land{reduce}"
+            "WouldTakeDamage": "Offered as damage is about to land{reduce}",
+            "SwapsAttackDc": "Offered as an attack against AC is declared: judged against the {statistic} DC instead"
         },
         "Vanilla": {
             "command": {
@@ -2265,6 +2267,11 @@
             "Take": "Use {item}",
             "Decline": "Take the damage",
             "Reduce": ", reducing it by {reduce}"
+        },
+        "AttackDcSwap": {
+            "Question": "{attacker} attacks {actor} (AC {ac}). Use {item}, so the attack targets DC {dc} instead?",
+            "Take": "Use {item} (DC {dc})",
+            "Label": "{statistic} DC ({item})"
         }
     }
 }

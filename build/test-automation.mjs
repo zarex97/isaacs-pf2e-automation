@@ -2173,6 +2173,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("damage about to land: a number, a roll's total, nothing for healing", [pendingAmount({ damage: 12 }), pendingAmount({ damage: { total: 30 } }), pendingAmount({ damage: -5 }), pendingAmount({})], [12, 30, 0, 0]);
     // Negate Damage lends 15 temporary Hit Points: 10 damage on 4 temp leaves 9 (4 + 15 − 10) → back to 4; 30 leaves 0 → 0, as 30 − 15 = 15 eats the 4.
     check("a reduction lent as temporary Hit Points gives back only what it did not absorb", [restoredTemp(4, 9), restoredTemp(4, 0), restoredTemp(0, 5), restoredTemp(4, 2)], [4, 0, 0, 2]);
+    const { againstAc } = await import("../scripts/vanilla/attack-dc-swap.mjs");
+    check("an attack against AC, by the DC's slug or its statistic's", [againstAc({ slug: "ac" }), againstAc({ statistic: { slug: "ac" } }), againstAc({ slug: "reflex" }), againstAc(null)], [true, true, false, false]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

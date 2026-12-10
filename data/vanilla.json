@@ -17387,6 +17387,11 @@
                     "description": "ISAACS_AUTOMATION.Vanilla.wrapped-in-smoke.Inside"
                 }
             }
+        },
+        "you-failed-to-account-for-this": {
+            "swapsAttackDc": {
+                "statistic": "crafting"
+            }
         }
     }
 }

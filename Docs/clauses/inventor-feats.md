@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 80 |
-| ✅ | 144 |
+| ☐ | 76 |
+| ✅ | 148 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -572,10 +572,10 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-49a | "Trigger A creature you can see targets you with an attack against your AC." | when:attack-declared · economy:reaction | Before an attack against the inventor's AC is rolled, the inventor is offered the reaction (the attack-declared gate) | nothing — no gate before an attack roll |  | ☐ |
-| INF-49b | "the attack roll for the triggering attack targets your Crafting DC instead of your AC" | check:dc-swap | Taken: that attack's degree is judged against the Crafting DC | nothing |  | ☐ |
-| INF-49c | "Since you're using your Crafting DC instead of your AC, any penalties to your AC don't apply" | check:dc-swap | AC penalties (off-guard's −2…) do not lower that DC | nothing |  | ☐ |
-| INF-49d | "this doesn't remove any conditions or other effects that are causing you such penalties" | — | The conditions stay, and their other effects (precision damage against off-guard) still apply | nothing |  | ☐ |
+| INF-49a | "Trigger A creature you can see targets you with an attack against your AC." | when:attack-declared · economy:reaction | Before an attack against the inventor's AC is rolled, the inventor is offered the reaction (the attack-declared gate) | nothing — no gate before an attack roll | Cloud, world pf, ZZ Inv — Weapon L15 beside the Ghoul Soldier: the Ghoul's Strike asked "Ghoul Soldier attacks ZZ Inv — Weapon L15 (AC 29). Use You Failed to Account For... This!, so the attack targets DC 34 instead?" before the die was rolled (a check gate, `swapsAttackDc`). Control: with the Ghoul hidden, no question (the inventor cannot see it). | ✅ |
+| INF-49b | "the attack roll for the triggering attack targets your Crafting DC instead of your AC" | check:dc-swap | Taken: that attack's degree is judged against the Crafting DC | nothing | Cloud, world pf: taken, the attack card read "Crafting DC (You Failed to Account For... This!)" 34 — Weapon L15's Crafting DC — and a 19 was a critical failure; the feat's card posted after. Control: declined, the next Strike faced AC 29 and a 29 hit. | ✅ |
+| INF-49c | "Since you're using your Crafting DC instead of your AC, any penalties to your AC don't apply" | check:dc-swap | AC penalties (off-guard's −2…) do not lower that DC | nothing | Cloud, world pf: Weapon L15 off-guard → AC 27 (29 − 2); taken, the attack still faced DC 34, so the −2 never reached it. Control: the same off-guard target declining would face 27 (pf2e's own AC). | ✅ |
+| INF-49d | "this doesn't remove any conditions or other effects that are causing you such penalties" | — | The conditions stay, and their other effects (precision damage against off-guard) still apply | nothing | Cloud, world pf: after the off-guard Strike was judged against DC 34, Weapon L15 was still off-guard (the swap touches the DC only); nothing removes a condition. | ✅ |
 | INF-49e | "Describe a device you're attempting to use to protect yourself from the foe's attack" | — | Nothing to automate: roleplay | nothing |  | — |
 
 ### INF-50 Devastating Weaponry

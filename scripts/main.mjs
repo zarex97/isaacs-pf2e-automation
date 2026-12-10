@@ -20,6 +20,7 @@ import { ConstructLimits } from "./dependents/construct-limits.mjs";
 import { CompanionKind } from "./vanilla/companion-kind.mjs";
 import { AsksToggle } from "./vanilla/asks-toggle.mjs";
 import { WouldTakeDamage } from "./vanilla/would-take-damage.mjs";
+import { AttackDcSwap } from "./vanilla/attack-dc-swap.mjs";
 import { Nonlethal } from "./conditions/nonlethal.mjs";
 import { Reconfigure } from "./economy/reconfigure.mjs";
 import { InfiniteInvention } from "./vanilla/infinite-invention.mjs";
@@ -179,6 +180,7 @@ export const INIT = [
     ["a construct companion or an animal companion, not both", () => CompanionKind.registerHooks()],
     ["a toggle asked for as its moment comes", () => { AsksToggle.register(); AsksToggle.registerHooks(); }],
     ["a reaction to damage about to land", () => { WouldTakeDamage.register(); WouldTakeDamage.registerHooks(); }],
+    ["an attack against AC answered with another DC", () => AttackDcSwap.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],
     ["Reconfigure: a choice made again", () => { Reconfigure.register(); Reconfigure.registerHooks(); }],
     ["Infinite Invention, and a feat whose innovation is gone", () => { InfiniteInvention.register(); InfiniteInvention.registerHooks(); }],

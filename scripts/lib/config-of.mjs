@@ -74,6 +74,7 @@ export const AUTHORED_KEYS = Object.freeze([
     // A toggle of the item asked for when an effect arrives on its holder (`vanilla/asks-toggle.mjs`). Since 1.8.0.
     "asksToggle",
     "wouldTakeDamage",
+    "swapsAttackDc",
     // Reconfigure: a downtime action that changes one choice, or all of them (`economy/reconfigure.mjs`). Since 1.8.0.
     "reconfigures",
     // At daily preparations, the innovation and every modification may change (`vanilla/infinite-invention.mjs`). Since 1.8.0.

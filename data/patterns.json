@@ -376,7 +376,13 @@
                 "attack-declared": {
                     "meaning": "When a creature targets the holder with an attack, before the attack is rolled.",
                     "precedent": "INF-49a",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/vanilla/attack-dc-swap.mjs",
+                        "scripts/lib/check-pipeline.mjs"
+                    ],
+                    "authored": [
+                        "swapsAttackDc"
+                    ],
                     "phrases": [
                         "targets you with an attack"
                     ]

@@ -42,7 +42,8 @@ export function restoredTemp(originalTemp, leftTemp) {
     return Math.max(0, Math.min(originalTemp, leftTemp));
 }
 
-function spent(actor) {
+/** Whether the holder's reaction was spent in this encounter and has not come back yet. */
+export function reactionSpent(actor) {
     const mark = actor.getFlag(LIB_ID, SPENT);
     return !!(mark && game.combat?.started && mark === game.combat.id);
 }
@@ -66,15 +67,15 @@ async function offered(item, spec) {
     return closed ? ["without"] : ["without", "with"];
 }
 
-/** Ask, on this client. `data`: `{ actorName, itemName, amount, choices, labels }` → the choice, or null. */
-async function askHere(data) {
+/** Ask, on this client. `data`: `{ actorName, itemName, amount, choices, labels, question? }` → the choice, or null. */
+export async function askHere(data) {
     const buttons = [
         ...data.choices.map((choice) => ({ action: choice, label: data.labels[choice] })),
         { action: "decline", label: t("WouldTakeDamage.Decline") },
     ];
     const answer = await foundry.applications.api.DialogV2.wait({
         window: { title: data.itemName },
-        content: `<p>${t("WouldTakeDamage.Question", { actor: data.actorName, amount: data.amount, item: data.itemName })}</p>`,
+        content: `<p>${data.question ?? t("WouldTakeDamage.Question", { actor: data.actorName, amount: data.amount, item: data.itemName })}</p>`,
         buttons,
         rejectClose: false,
     });
@@ -82,7 +83,7 @@ async function askHere(data) {
 }
 
 /** Ask the holder's owner: a player online who owns it, else whoever is applying the damage. */
-async function ask(actor, data) {
+export async function askOwner(actor, data) {
     const owner = game.users.find((user) => user.active && !user.isGM && actor.testUserPermission(user, "OWNER"));
     if (!owner || owner.isSelf) return askHere(data);
     try {
@@ -94,7 +95,7 @@ async function ask(actor, data) {
 
 async function interrupt(actor, params) {
     const amount = pendingAmount(params);
-    if (!amount || !looksAbleToReact(actor) || spent(actor)) return undefined;
+    if (!amount || !looksAbleToReact(actor) || reactionSpent(actor)) return undefined;
     for (const item of actor.items) {
         const spec = configOf(item, "wouldTakeDamage");
         if (!spec) continue;
@@ -106,15 +107,20 @@ async function interrupt(actor, params) {
             without: game.i18n.localize(traitChoice?.without ?? "") || t("WouldTakeDamage.Take", { item: item.name }),
             with: game.i18n.localize(traitChoice?.with ?? "") || t("WouldTakeDamage.Take", { item: item.name }),
         };
-        const answer = await ask(actor, { actorName: actor.name, itemName: item.name, amount, choices, labels });
+        const answer = await askOwner(actor, { actorName: actor.name, itemName: item.name, amount, choices, labels });
         if (!answer) continue;
         return take(actor, item, spec, answer);
     }
     return undefined;
 }
 
-async function take(actor, item, spec, answer) {
+/** Spend the holder's reaction until its next turn starts — in an encounter; out of one nothing is counted. */
+export async function spendReaction(actor) {
     if (game.combat?.started) await actor.setFlag(LIB_ID, SPENT, game.combat.id);
+}
+
+async function take(actor, item, spec, answer) {
+    await spendReaction(actor);
     if (answer !== "take") preAnswer(item, answer);
 
     if (spec.selfEffect && item.system?.selfEffect?.uuid) {
