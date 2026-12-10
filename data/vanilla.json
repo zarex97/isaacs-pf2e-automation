@@ -771,6 +771,9 @@
                         }
                     }
                 ]
+            },
+            "pickRequires": {
+                "needsSpeed": true
             }
         },
         "animal-companion-ranger": {
@@ -984,6 +987,12 @@
                     }
                 }
             ]
+        },
+        "animated": {
+            "type": "action",
+            "pickRequires": {
+                "objectOnly": true
+            }
         },
         "ant-haul": {
             "riders": [
@@ -2730,6 +2739,12 @@
                 "match": "toolkit|tools"
             }
         },
+        "burrower": {
+            "type": "action",
+            "pickRequires": {
+                "needsSpeed": true
+            }
+        },
         "burrowing-shot": {
             "launchesMortar": {
                 "creatureDamage": 0.5,
@@ -3632,6 +3647,12 @@
                 }
             ]
         },
+        "climber": {
+            "type": "action",
+            "pickRequires": {
+                "needsSpeed": true
+            }
+        },
         "clinging-ice": {
             "riders": [
                 {
@@ -4054,7 +4075,8 @@
             "pickRequires": {
                 "abilities": [
                     "tough"
-                ]
+                ],
+                "waivedFor": "object"
             }
         },
         "contingency-gadgets": {
@@ -7972,7 +7994,8 @@
                     "perLevel": 2
                 }
             },
-            "familiarLearns": true
+            "familiarLearns": true,
+            "objectFamiliar": true
         },
         "familiar": {
             "type": "feat",
@@ -8016,6 +8039,12 @@
                     }
                 }
             ]
+        },
+        "fast-movement": {
+            "type": "action",
+            "pickRequires": {
+                "needsSpeed": true
+            }
         },
         "fated-healing": {
             "requires": {
@@ -8600,6 +8629,12 @@
                     "dc": 20,
                     "condition": "dazzled"
                 }
+            }
+        },
+        "flier": {
+            "type": "action",
+            "pickRequires": {
+                "needsSpeed": true
             }
         },
         "floating-flame": {

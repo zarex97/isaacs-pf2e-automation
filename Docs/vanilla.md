@@ -35,6 +35,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Animal Messenger | 2 |  | animal messenger (24 hours, on you) |  |
 | animal-trainer-dedication |  |  |  |  |
 | Animal Vision | 3 |  | animal vision (1 hours, on you); success / crit. success: expire |  |
+| animated |  |  |  |  |
 | Ant Haul | 1 |  | spell-effect-ant-haul |  |
 | Anticipate Peril | 1 |  | anticipate peril (10 minutes); anticipate peril (10 minutes, from rank 3); anticipate peril (10 minutes, from rank 5); anticipate peril (10 minutes, from rank 7) |  |
 | antimagic-plating |  |  |  |  |
@@ -71,6 +72,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Breath of Life | 5 |  | reaction (on you); heals 5d8 (+1d8 per rank) |  |
 | Breathe Fire | 1 | 15-ft cone (pf2e's), from you, all |  |  |
 | built-in-tools |  |  |  |  |
+| burrower |  |  |  |  |
 | burrowing-shot |  |  |  |  |
 | Buzzing Bites | 1 |  | success: 1d4 piercing; failure: 1d4 piercing; crit. failure: 1d4 piercing; crit. failure: sickened 1; crit. success / success / failure: buzzing bites (1 minutes, while Sustained); crit. failure: buzzing bites (1 minutes, while Sustained); GM note: “The target is temporarily immune to Buzzing Bites: the hex does nothing.” |  |
 | Cackle | 1 |  |  |  |
@@ -94,6 +96,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Claim Curse | 3 |  | claim-curse |  |
 | Cleanse Affliction | 2 |  | cleanse (on you) |  |
 | Cleanse Cuisine | 1 |  | victuals |  |
+| climber |  |  |  |  |
 | Clinging Ice | 1 |  | success: 1d4 cold; failure: 1d4 cold; crit. failure: 1d4 cold; failure: clinging ice (1 minutes, while Sustained); crit. failure: clinging ice (1 minutes, while Sustained) |  |
 | clockwork-celerity |  |  | Quickened this turn — the extra action Steps, Strides or uses a movement action the innovation grants (until it ends, carries turn-end expire, on you); Quickened this turn — the extra action Commands the construct (or is one of a 2-action Command's) (until it ends, carries turn-end expire, on you); Quickened this turn — the extra action Strikes with or Reloads the innovation (until it ends, carries turn-end expire, on you) |  |
 | clockwork-goggles-greater |  |  | effect (on you) |  |
@@ -217,6 +220,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Familiar's Call | 3 |  | fetch-familiar (on you) |  |
 | Familiar's Face | 3 |  |  |  |
 | Far Sight | 3 |  | far sight (10 minutes, on you) |  |
+| fast-movement |  |  |  |  |
 | Fated Healing | 1 | up to 2 | fated healing (5 rounds, carries turn-end heal) |  |
 | Fate's Travels | 3 |  | fates-travels; fate's travels (1 days, on you) |  |
 | Fear | 1 | up to 1, +4 at rank 3 | success: frightened 1; failure: frightened 2; crit. failure: frightened 3; crit. failure: fleeing (1 rounds) |  |
@@ -231,6 +235,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | flare-beacon-lesser |  |  |  |  |
 | flare-beacon-major |  |  |  |  |
 | flare-beacon-moderate |  |  |  |  |
+| flier |  |  |  |  |
 | Floating Flame | 2 | 5-ft square (pf2e's), all |  | ends if not Sustained, Sustain: moves 10 ft, 3d6 fire to those it passes (basic reflex), once a round, 1 minutes |
 | Fly | 4 |  | spell-effect-fly (below rank 7); spell-effect-fly (1 hours, from rank 7) |  |
 | focused-fire |  |  |  |  |

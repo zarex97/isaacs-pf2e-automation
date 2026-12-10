@@ -99,8 +99,14 @@ export function changesCreatureTrait(rules = []) {
  * (*Plant Form*: plant; `animal` when none changes it), prepared or repertoire cantrips (*Cantrip Connection*), a Crafting
  * rank (*Versatile Form*). The first unmet need, as a lang key and its data, or null. Pure on what it is given.
  */
-export function unmetPick(spec, { familiarSlugs = [], familiarTraits = [], masterLevel = 0, masterSlugs = [], focusMax = 0, highestSlot = 0, hasCantrips = false, crafting = 0 } = {}) {
+export function unmetPick(spec, { familiarSlugs = [], familiarTraits = [], masterLevel = 0, masterSlugs = [], focusMax = 0, highestSlot = 0, hasCantrips = false, crafting = 0, isObject = false, landSpeed = 25 } = {}) {
     if (!spec) return null;
+    // An object familiar (1.9.0, *Baba Yaga*): "the familiar need not have the tough pet ability first" (`waivedFor:
+    // "object"`); "you can't select … abilities … that require movement until it has a Speed" (`needsSpeed`); "You can
+    // select this ability only for object familiars" (`objectOnly`, *Animated*).
+    if (spec.waivedFor === "object" && isObject) return null;
+    if (spec.objectOnly && !isObject) return { key: "Familiar.ObjectOnly", data: {} };
+    if (spec.needsSpeed && !(Number(landSpeed) > 0)) return { key: "Familiar.NeedsSpeed", data: {} };
     for (const slug of [spec.abilities ?? []].flat()) if (!familiarSlugs.includes(slug)) return { key: "Familiar.NeedsAbility", data: { name: slug.replace(/-/g, " ") } };
     if (Number(spec.masterLevel) > masterLevel) return { key: "Familiar.NeedsLevel", data: { level: spec.masterLevel } };
     for (const slug of [spec.masterHas ?? []].flat()) if (!masterSlugs.includes(slug)) return { key: "Familiar.NeedsMaster", data: { name: slug.replace(/-/g, " ") } };
@@ -129,6 +135,8 @@ function pickFacts(familiar, master) {
         highestSlot,
         hasCantrips: slotted.some((e) => (e.system?.slots?.slot0?.max ?? 0) > 0),
         crafting: master.skills?.crafting?.rank ?? 0,
+        isObject: familiar.getFlag(LIB_ID, "objectFamiliar") === true,
+        landSpeed: familiar.system?.movement?.speeds?.land?.value ?? 25,
     };
 }
 

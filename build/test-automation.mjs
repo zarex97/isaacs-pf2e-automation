@@ -1651,6 +1651,10 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     const SK = ["arcana", "nature", "occultism", "religion", "athletics"];
     check("a skill feat's prerequisite, read", [skillRequirement("trained in Athletics", SK), skillRequirement("Master in Arcana, Nature, Occultism or Religion", SK)?.skills, skillRequirement("expert in Religion or Undead Lore", SK), skillRequirement("Dandy Dedication", SK)], [{ rank: 1, skills: ["athletics"] }, ["arcana", "nature", "occultism", "religion"], null, null]);
     check("skill ranks: one step, capped by level", [rankCap(6), rankCap(7), rankCap(15), rankChangeAllowed(1, 2, 3), rankChangeAllowed(2, 3, 6), rankChangeAllowed(0, 2, 9), rankChangeAllowed(3, 1, 9)], [2, 3, 4, true, false, false, true]);
+    const { unmetPick: up } = await import("../scripts/dependents/familiar.mjs");
+    check("an object familiar: tough waived, movement needs a Speed, animated only for objects",
+        [up({ abilities: ["tough"], waivedFor: "object" }, { isObject: true }), up({ abilities: ["tough"], waivedFor: "object" }, { isObject: false })?.key, up({ needsSpeed: true }, { landSpeed: 0 })?.key, up({ needsSpeed: true }, { landSpeed: 25 }), up({ objectOnly: true }, { isObject: false })?.key],
+        [null, "Familiar.NeedsAbility", "Familiar.NeedsSpeed", null, "Familiar.ObjectOnly"]);
     const { everCharge } = await import("../scripts/dependents/charge.mjs");
     check("Patron's Whisper: a creature ever a charge, not one never named", [everCharge(["A", "B"], "B"), everCharge(["A"], "C"), everCharge(undefined, "A")], [true, false, false]);
     const { centres } = await import("../scripts/dependents/charge-aura.mjs");

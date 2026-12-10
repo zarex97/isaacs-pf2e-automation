@@ -698,6 +698,7 @@
                 "familiarLearns": "The familiar learns spells",
                 "releasesFamiliar": "The familiar can be released",
                 "asksAquatic": "An aquatic pet",
+                "objectFamiliar": "An object familiar",
                 "extraSlots": "Extra spell slots",
                 "fooledDetection": "Fools lesser detection",
                 "chargesByPatron": "Witches of a patron as charges",
@@ -797,6 +798,7 @@
             "FamiliarLearns": "Teach your familiar: a scroll, or another witch's familiar",
             "ReleasesFamiliar": "Release your familiar: a new one takes its place",
             "AsksAquatic": "Asks whether the pet is aquatic",
+            "ObjectFamiliar": "Asks whether the familiar is an object: no Speed until animated, construct each day",
             "ExtraSlots": "Extra slots in the familiar's entry: {slots}",
             "FooledDetection": "A detection spell of lower rank reads something else: the GM is told",
             "ChargesByPatron": "Allied witches of the chosen patron in sight count as charges",
@@ -3073,6 +3075,8 @@
             "NeedsSlots": "its master must cast {rank}-rank spells from spell slots",
             "NeedsTrait": "the familiar must have the {trait} trait",
             "NeedsCantrips": "its master must prepare cantrips or have a repertoire",
+            "ObjectOnly": "Only an object familiar can take this ability",
+            "NeedsSpeed": "An object familiar with no Speed cannot take an ability that needs movement",
             "NeedsCrafting": "its master must be trained in Crafting",
             "NoFocusInSlots": "{name} is a focus spell or a hex: it is cast from the focus pool, never from a spell slot."
         },
@@ -3108,6 +3112,12 @@
         "LingeringRider": {
             "Name": "Lingering area",
             "Corner": "Centre it on which corner of the square?"
+        },
+        "ObjectFamiliar": {
+            "Ask": "Is your familiar an inanimate object your patron sent? It has no Speed until it has the animated ability, and must have the construct ability each day.",
+            "Effect": "Object familiar",
+            "Construct": "{familiar} takes the construct ability for the day, as an object familiar must.",
+            "KeepsConstruct": "{familiar} is an object familiar: it must keep the construct ability."
         },
         "FamiliarRelease": {
             "Action": "Release your familiar",

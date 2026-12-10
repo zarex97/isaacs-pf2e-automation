@@ -125,6 +125,9 @@ the master's daily count is refused, and once the day's picks are made they chan
   rest; `refocusNeedsFamiliar` adds a Refocus requirement (*Familiar (Witch)*); `learns: { cantrips, first, perLevel }` asks
   the master, as the entry is made, for that many cantrips and 1st-rank spells, then `perLevel` at each level gained, of
   ranks it has slots for — common spells of its tradition — and puts them in the entry.
+- `objectFamiliar: true` — asked as it arrives; an object familiar has land Speed 0 until it has *animated*, is given *construct*
+  at each rest (its Tough waived), and is refused movement abilities at Speed 0; *animated* is refused for any other
+  (`pickRequires`: `waivedFor: "object"`, `needsSpeed`, `objectOnly`).
 - `releasesFamiliar: true` — its holder has *Release your familiar* (the old one's link cut, a new one made); a Pet taken by hand is
   offered for retraining when another item keeping a familiar arrives (*Pet*). `asksAquatic: true` — asked as it arrives;
   an aquatic familiar, and any replacing it, has a 25-foot swim Speed, no land Speed and `self:trait:aquatic`.

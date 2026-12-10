@@ -10,5 +10,6 @@
             "perLevel": 2
         }
     },
-    "familiarLearns": true
+    "familiarLearns": true,
+    "objectFamiliar": true
 }
