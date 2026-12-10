@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 164 |
-| ✅ | 58 |
+| ☐ | 161 |
+| ✅ | 61 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -95,7 +95,7 @@
 | WHX-02e | "Failure The target takes full damage." | check:save · effect:damage | The full damage lands by itself | pf2e's card's damage button, by hand | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: failure (6): 14 damage, full. | ✅ |
 | WHX-02f | "Critical Failure The target takes double damage and is Sickened 1 by the crawling insects." | check:save · effect:damage · effect:condition | Double damage and sickened 1 | pf2e's card's ×2 button, by hand; the condition by hand | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: critical failure (1): 34 damage (doubled) and sickened 1; the control rows above gave no sickened. | ✅ |
 | WHX-02g | "The sickened value can't be reduced below 1 while the spell is active." | effect:condition-floor · ending:sustained | While the hex is Sustained the sickened can't go below 1, whatever lowers it; once the hex ends it can | nothing — `floor` (`riders/condition-floor.mjs`) with `sight: false`, VS-88b (evil-eye), is the precedent |  | ☐ |
-| WHX-02h | "Heightened (+1) The damage increases by 1d4." | scaling:dice-per-rank · effect:damage | Cast at rank 3 (a 5th-level witch): 3d4 | pf2e's interval heightening (+1d4 a rank); a hex cantrip heightens to half level |  | ☐ |
+| WHX-02h | "Heightened (+1) The damage increases by 1d4." | scaling:dice-per-rank · effect:damage | Cast at rank 3 (a 5th-level witch): 3d4 | pf2e's interval heightening (+1d4 a rank); a hex cantrip heightens to half level | Cloud, world pf, cast at the dummy, the damage roll's formula read off the card: ZZ Witch L1 (rank 1) 1d4 piercing; ZZ Witch L9 (rank 5) 1d4 + 4d4 = 5d4 — +1d4 a rank (`perStep`). | ✅ |
 
 ### WHX-03 Cackle
 
@@ -113,7 +113,7 @@
 | WHX-04c | "Success The target takes half damage." | check:save · effect:damage | Half the damage lands by itself | pf2e's card's half-damage button, by hand | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: success: 5 damage, Speed 25 (no penalty). | ✅ |
 | WHX-04d | "Failure The target takes full damage, and takes a –5-foot circumstance penalty to its Speeds until the spell ends." | check:save · effect:damage · effect:speed · ending:sustained | Full damage, and −5 feet circumstance to every Speed until the hex ends | pf2e's card's damage button, by hand; pf2e's *Spell Effect: Clinging Ice* (a `ChoiceSet` failure −5 / critical failure −10, `FlatModifier` on `all-speeds`) dragged and answered by hand; nothing ends it unsustained — a `sustainedBy` effect with its granted Sustain (`riders/sustain.mjs`, VS-21) is the precedent | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: failure: 11 damage and Speed 25 → 20, an effect that lasts while Sustained. | ✅ |
 | WHX-04e | "Critical Failure The target takes double damage and a –10-foot circumstance penalty to its Speeds until the spell ends." | check:save · effect:damage · effect:speed · ending:sustained | Double damage, and −10 feet circumstance to every Speed until the hex ends | pf2e's card's ×2 button, by hand; the same effect, answered critical failure by hand | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: critical failure: 22 damage and Speed 25 → 15. | ✅ |
-| WHX-04f | "Heightened (+1) The damage increases by 1d4." | scaling:dice-per-rank · effect:damage | Rank 3: 3d4 | pf2e's interval heightening |  | ☐ |
+| WHX-04f | "Heightened (+1) The damage increases by 1d4." | scaling:dice-per-rank · effect:damage | Rank 3: 3d4 | pf2e's interval heightening | Cloud, world pf, cast at the dummy, the damage roll's formula read off the card: L1 (rank 1) 1d4 cold; L9 (rank 5) 1d4 + 4d4 = 5d4. | ✅ |
 
 ### WHX-05 Discern Secrets
 
@@ -357,7 +357,7 @@
 | WHX-27e | "The spectral predators don't take up space, grant flanking, or have any other attributes a creature would." | — | Nothing to automate: nothing is put on the board | nothing |  | — |
 | WHX-27f | "If you deal slashing damage to the target while the spell is active, you automatically Sustain this Spell." | when:damage-dealt · when:sustain | Slashing damage the witch deals the target counts as that turn's Sustain: the spirit damage repeats and the hex does not lapse, at no action | nothing |  | ☐ |
 | WHX-27g | "If you cast blood in the water while a previous casting of this hex is still in effect, the previous effect ends." | ending:replaces-previous | A new casting ends the old one | nothing — `endsPrevious` (VS-84d) is the precedent |  | ☐ |
-| WHX-27h | "Heightened (+2) The damage dealt increases by 2d6." | scaling:dice-per-rank · effect:damage | Rank 5: 4d6 | pf2e's interval heightening |  | ☐ |
+| WHX-27h | "Heightened (+2) The damage dealt increases by 2d6." | scaling:dice-per-rank · effect:damage | Rank 5: 4d6 | pf2e's interval heightening | Cloud, world pf, cast at the dummy, the damage roll's formula read off the card: L1 (rank 1) 2d6 spirit; L9 (rank 5) 2d6 + 2d6 = 4d6 — +2d6 every two ranks. | ✅ |
 
 ### WHX-28 Censure Falsehoods
 
