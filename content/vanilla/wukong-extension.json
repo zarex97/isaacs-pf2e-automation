@@ -1,0 +1,10 @@
+{
+    "armsStrike": {
+        "rules": [
+            {
+                "key": "RollOption",
+                "option": "armed:reach:30"
+            }
+        ]
+    }
+}

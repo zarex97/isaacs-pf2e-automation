@@ -43,8 +43,8 @@ Three things recur and are written once here:
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 0 |
-| ✅ | 228 |
-| ⚠️ | 3 |
+| ✅ | 229 |
+| ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 12 |
@@ -224,7 +224,7 @@ Three things recur and are written once here:
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INF-13a | "Access Tian Xia origin or worshipper of Sun Wukong" | — | Nothing to automate: access, a build-time fact | nothing |  | — |
 | INF-13b | "After an unstable action is used on an innovation, using another one is dangerous." | check:flat-check · effect:backlash | An unstable use: refused in Lockout or without the weapon innovation wielded; the flat check rolls by itself after the Strike resolves | module: nothing of its own — the feat carries pf2e's unstable trait, so the innovation's `traitRequires`, the Lockout and the unstable check (INV-24) apply | Cloud, world pf, 7th-level weapon inventor: a use posted its card and then "Unstable check — critical failure against DC 15" (3), the Lockout and 3 damage; the next use was refused "Innovation: Unstable lockout forbids it". With the warhammer innovation worn and not wielded it was refused "Warhammer must be worn or wielded". Control: an 18 passed the check and left no Lockout. | ✅ |
-| INF-13c | "Make a melee Strike with your weapon innovation; your reach for that Strike is 30 feet." | effect:strikes-made · effect:range | The use arms the next melee Strike with the weapon innovation with 30-foot reach, for that Strike only | nothing | Cloud, world pf: nothing is armed. pf2e reads a Strike's reach from the weapon's own `reach-<n>` trait (`getReach`), and `reach-30` is an NPC attack trait: an `AdjustStrike` adding it to the innovation was refused and `getReach` stayed 5 (control: the same probe on the fist, 5). **Gap:** no 30-foot reach reaches flanking or anything that reads reach; neither pf2e nor this module refuses a Strike out of reach, so the Strike itself is not stopped. | ⚠️ |
+| INF-13c | "Make a melee Strike with your weapon innovation; your reach for that Strike is 30 feet." | effect:strikes-made · effect:range | The use arms the next melee Strike with the weapon innovation with 30-foot reach, for that Strike only | nothing | Cloud, world pf, ZZ Inv — Weapon L7: a warhammer Strike at the Ghoul Soldier 20 feet away → "is 20 feet away; … reaches 5 with Warhammer", refused. Wukong Extension used → its next Strike armed with `armed:reach:30` (`armsStrike`; the strike gate reads it for the weapon innovation) → the same Strike rolled (a critical hit) and its damage was rolled; then the armed effect was spent and a further Strike at the Ghoul was refused again at reach 5. **Ruling:** the 30 feet is the Strike's reach for the reach check; pf2e's flanking keeps reading the weapon's own reach. | ✅ |
 
 ### INF-14 Advanced Construct Companion
 

@@ -23,6 +23,14 @@ export function strikeRefusal({ melee, feet, reach, traits, handsHeld, handsFree
 
 const placeable = (token) => token?.object ?? token ?? null;
 
+/** The reach an armed Strike gives the weapon innovation, or NaN. */
+export function armedReach(actor, item) {
+    if (!item?.id || item.id !== actor?.flags?.pf2e?.innovationId) return NaN;
+    const options = actor.getRollOptions?.() ?? [];
+    const feet = options.map((option) => /^armed:reach:(\d+)$/.exec(option)?.[1]).filter(Boolean).map(Number);
+    return feet.length ? Math.max(...feet) : NaN;
+}
+
 export const StrikeGates = {
     register() {
         CheckPipeline.gate("a Strike within reach, with the hand it needs", 22, (check, context) => {
@@ -36,7 +44,11 @@ export const StrikeGates = {
             const options = context.options instanceof Set ? context.options : new Set(context.options ?? []);
             const melee = !!item.isMelee && !options.has("rider:volley");
             const feet = own && target ? own.distanceTo(target) : NaN;
-            const reach = melee && typeof actor.getReach === "function" ? Number(actor.getReach({ action: "attack", weapon: item })) : NaN;
+            const ownReach = melee && typeof actor.getReach === "function" ? Number(actor.getReach({ action: "attack", weapon: item })) : NaN;
+            // An armed Strike's own reach (1.8.0), `armed:reach:<feet>` on the armed effect, for the innovation's Strike —
+            // *Wukong Extension*: "your reach for that Strike is 30 feet".
+            const armed = armedReach(actor, item);
+            const reach = Number.isFinite(armed) && armed > (Number.isFinite(ownReach) ? ownReach : 0) ? armed : ownReach;
             const why = strikeRefusal({
                 melee, feet, reach,
                 traits: item.system?.traits?.value ?? [],

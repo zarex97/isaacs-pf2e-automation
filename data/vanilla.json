@@ -18990,6 +18990,16 @@
                 }
             }
         },
+        "wukong-extension": {
+            "armsStrike": {
+                "rules": [
+                    {
+                        "key": "RollOption",
+                        "option": "armed:reach:30"
+                    }
+                ]
+            }
+        },
         "xidao-sea-mine-drop": {
             "mines": {
                 "perDay": 2,
