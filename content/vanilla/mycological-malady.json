@@ -1,0 +1,149 @@
+{
+    "riders": [
+        {
+            "outcomes": [
+                "success"
+            ],
+            "duration": {
+                "value": 1,
+                "unit": "rounds",
+                "expiry": "turn-start"
+            },
+            "apply": {
+                "type": "condition",
+                "slug": "enfeebled",
+                "value": 2
+            }
+        },
+        {
+            "outcomes": [
+                "failure"
+            ],
+            "apply": {
+                "type": "affliction",
+                "name": "ISAACS_AUTOMATION.Vanilla.mycological-malady.Spores",
+                "stage": 1,
+                "save": "fortitude",
+                "traits": [
+                    "disease"
+                ],
+                "maxRounds": 10,
+                "stages": [
+                    {
+                        "conditions": [
+                            {
+                                "slug": "enfeebled",
+                                "value": 2
+                            }
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        }
+                    },
+                    {
+                        "conditions": [
+                            {
+                                "slug": "enfeebled",
+                                "value": 2
+                            },
+                            {
+                                "slug": "slowed",
+                                "value": 1
+                            }
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        }
+                    },
+                    {
+                        "conditions": [
+                            {
+                                "slug": "enfeebled",
+                                "value": 2
+                            },
+                            {
+                                "slug": "slowed",
+                                "value": 1
+                            },
+                            {
+                                "slug": "stupefied",
+                                "value": 2
+                            }
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "outcomes": [
+                "criticalFailure"
+            ],
+            "apply": {
+                "type": "affliction",
+                "name": "ISAACS_AUTOMATION.Vanilla.mycological-malady.Spores",
+                "stage": 2,
+                "save": "fortitude",
+                "traits": [
+                    "disease"
+                ],
+                "maxRounds": 10,
+                "stages": [
+                    {
+                        "conditions": [
+                            {
+                                "slug": "enfeebled",
+                                "value": 2
+                            }
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        }
+                    },
+                    {
+                        "conditions": [
+                            {
+                                "slug": "enfeebled",
+                                "value": 2
+                            },
+                            {
+                                "slug": "slowed",
+                                "value": 1
+                            }
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        }
+                    },
+                    {
+                        "conditions": [
+                            {
+                                "slug": "enfeebled",
+                                "value": 2
+                            },
+                            {
+                                "slug": "slowed",
+                                "value": 1
+                            },
+                            {
+                                "slug": "stupefied",
+                                "value": 2
+                            }
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

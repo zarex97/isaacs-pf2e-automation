@@ -1,0 +1,77 @@
+{
+    "areaTargeting": {
+        "maxTargets": 1
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "predicate": [
+                {
+                    "lt": [
+                        "item:rank",
+                        6
+                    ]
+                }
+            ],
+            "duration": {
+                "value": 10,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.feet-to-fins.Fins",
+                "slug": "feet-to-fins",
+                "replace": true,
+                "rules": [
+                    {
+                        "key": "BaseSpeed",
+                        "selector": "swim",
+                        "value": "@actor.system.movement.speeds.land.base"
+                    },
+                    {
+                        "key": "FlatModifier",
+                        "selector": "land-speed",
+                        "type": "untyped",
+                        "value": "5 - @actor.system.movement.speeds.land.base",
+                        "label": "ISAACS_AUTOMATION.Vanilla.feet-to-fins.Fins"
+                    }
+                ]
+            }
+        },
+        {
+            "event": "action-used",
+            "predicate": [
+                {
+                    "gte": [
+                        "item:rank",
+                        6
+                    ]
+                }
+            ],
+            "duration": {
+                "unit": "unlimited"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.feet-to-fins.Fins",
+                "slug": "feet-to-fins",
+                "replace": true,
+                "untilPreparations": true,
+                "rules": [
+                    {
+                        "key": "BaseSpeed",
+                        "selector": "swim",
+                        "value": "@actor.system.movement.speeds.land.base"
+                    },
+                    {
+                        "key": "FlatModifier",
+                        "selector": "land-speed",
+                        "type": "untyped",
+                        "value": "5 - @actor.system.movement.speeds.land.base",
+                        "label": "ISAACS_AUTOMATION.Vanilla.feet-to-fins.Fins"
+                    }
+                ]
+            }
+        }
+    ]
+}

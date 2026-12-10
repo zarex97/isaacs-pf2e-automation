@@ -1,0 +1,26 @@
+{
+    "type": "action",
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.elemental.TraitPatch",
+                "rule": {
+                    "key": "RollOption",
+                    "domain": "all",
+                    "option": "self:trait:elemental"
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.elemental.ElementPatch",
+                "rule": {
+                    "key": "RollOption",
+                    "domain": "all",
+                    "option": "self:trait:{item|flags.system.rulesSelections.element}"
+                }
+            }
+        ]
+    }
+}

@@ -1,0 +1,38 @@
+{
+    "type": "action",
+    "areaTargeting": {
+        "area": {
+            "type": "emanation",
+            "value": 30
+        },
+        "affects": "all"
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "save",
+                "statistic": "will",
+                "traits": [
+                    "visual"
+                ],
+                "riders": [
+                    {
+                        "outcomes": [
+                            "failure",
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 2,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "dazzled"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

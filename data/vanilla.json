@@ -717,6 +717,23 @@
                 }
             ]
         },
+        "amphibious": {
+            "type": "action",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.amphibious.TraitPatch",
+                        "rule": {
+                            "key": "RollOption",
+                            "domain": "all",
+                            "option": "self:trait:amphibious"
+                        }
+                    }
+                ]
+            }
+        },
         "animal-companion-ranger": {
             "companionKind": "animal"
         },
@@ -2043,6 +2060,133 @@
                 }
             ]
         },
+        "blood-in-the-water": {
+            "riders": [
+                {
+                    "outcomes": [
+                        "success"
+                    ],
+                    "apply": {
+                        "type": "damage",
+                        "formula": "2d6",
+                        "perStep": "2d6",
+                        "damageType": "spirit",
+                        "perStepInterval": 2,
+                        "multiplier": 0.5
+                    }
+                },
+                {
+                    "outcomes": [
+                        "failure"
+                    ],
+                    "apply": {
+                        "type": "damage",
+                        "formula": "2d6",
+                        "perStep": "2d6",
+                        "damageType": "spirit",
+                        "perStepInterval": 2
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalFailure"
+                    ],
+                    "apply": {
+                        "type": "damage",
+                        "formula": "2d6",
+                        "perStep": "2d6",
+                        "damageType": "spirit",
+                        "perStepInterval": 2,
+                        "multiplier": 2
+                    }
+                },
+                {
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.blood-in-the-water.Predators",
+                        "slug": "blood-in-the-water",
+                        "rules": [],
+                        "sustained": {
+                            "repeat": true
+                        },
+                        "endsPrevious": true
+                    }
+                }
+            ]
+        },
+        "blood-ward": {
+            "castChoice": {
+                "flag": "blood",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.blood-ward.Prompt",
+                "choices": [
+                    "aberration",
+                    "animal",
+                    "beast",
+                    "celestial",
+                    "construct",
+                    "dragon",
+                    "elemental",
+                    "fey",
+                    "fiend",
+                    "fungus",
+                    "monitor",
+                    "ooze",
+                    "plant",
+                    "undead"
+                ],
+                "labels": {
+                    "aberration": "PF2E.TraitAberration",
+                    "animal": "PF2E.TraitAnimal",
+                    "beast": "PF2E.TraitBeast",
+                    "celestial": "PF2E.TraitCelestial",
+                    "construct": "PF2E.TraitConstruct",
+                    "dragon": "PF2E.TraitDragon",
+                    "elemental": "PF2E.TraitElemental",
+                    "fey": "PF2E.TraitFey",
+                    "fiend": "PF2E.TraitFiend",
+                    "fungus": "PF2E.TraitFungus",
+                    "monitor": "PF2E.TraitMonitor",
+                    "ooze": "PF2E.TraitOoze",
+                    "plant": "PF2E.TraitPlant",
+                    "undead": "PF2E.TraitUndead"
+                }
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.blood-ward.Ward",
+                        "slug": "blood-ward",
+                        "rules": [],
+                        "sustained": true
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.spell-effects.Item.aDOL3OAEWf3ka9oT",
+                        "atCastRank": true,
+                        "preselect": {
+                            "blood": "$cast"
+                        },
+                        "withEffect": {
+                            "slug": "blood-ward",
+                            "of": "holder"
+                        }
+                    }
+                }
+            ]
+        },
         "blur": {
             "riders": [
                 {
@@ -2540,12 +2684,170 @@
                 "objectDamage": 2
             }
         },
+        "buzzing-bites": {
+            "riders": [
+                {
+                    "outcomes": [
+                        "success"
+                    ],
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:buzzing-bites-immunity"
+                        }
+                    ],
+                    "apply": {
+                        "type": "damage",
+                        "formula": "1d4",
+                        "perStep": "1d4",
+                        "damageType": "piercing",
+                        "multiplier": 0.5
+                    }
+                },
+                {
+                    "outcomes": [
+                        "failure"
+                    ],
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:buzzing-bites-immunity"
+                        }
+                    ],
+                    "apply": {
+                        "type": "damage",
+                        "formula": "1d4",
+                        "perStep": "1d4",
+                        "damageType": "piercing"
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalFailure"
+                    ],
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:buzzing-bites-immunity"
+                        }
+                    ],
+                    "apply": {
+                        "type": "damage",
+                        "formula": "1d4",
+                        "perStep": "1d4",
+                        "damageType": "piercing",
+                        "multiplier": 2
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalFailure"
+                    ],
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:buzzing-bites-immunity"
+                        }
+                    ],
+                    "apply": {
+                        "type": "condition",
+                        "slug": "sickened",
+                        "value": 1
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalSuccess",
+                        "success",
+                        "failure"
+                    ],
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:buzzing-bites-immunity"
+                        }
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.buzzing-bites.Bites",
+                        "slug": "buzzing-bites",
+                        "rules": [],
+                        "sustained": true,
+                        "onEnd": [
+                            {
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "minutes"
+                                },
+                                "apply": {
+                                    "type": "effect",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.buzzing-bites.Immune",
+                                    "slug": "buzzing-bites-immunity",
+                                    "rules": []
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalFailure"
+                    ],
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:buzzing-bites-immunity"
+                        }
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.buzzing-bites.Bites",
+                        "slug": "buzzing-bites",
+                        "rules": [],
+                        "sustained": true,
+                        "onEnd": [
+                            {
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "minutes"
+                                },
+                                "apply": {
+                                    "type": "effect",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.buzzing-bites.Immune",
+                                    "slug": "buzzing-bites-immunity",
+                                    "rules": []
+                                }
+                            }
+                        ],
+                        "floor": {
+                            "slug": "sickened",
+                            "value": 1,
+                            "sight": false
+                        }
+                    }
+                },
+                {
+                    "predicate": [
+                        "rider:target:effect:buzzing-bites-immunity"
+                    ],
+                    "apply": {
+                        "type": "prompt",
+                        "text": "ISAACS_AUTOMATION.Vanilla.buzzing-bites.AlreadyImmune"
+                    }
+                }
+            ]
+        },
         "cackle": {
-            "type": "feat",
             "grantsSpells": {
                 "focus": [
                     "cackle"
                 ]
+            },
+            "sustainsAnother": {
+                "allWithTrait": "hex",
+                "allIfHolds": "hex-master"
             }
         },
         "calm": {
@@ -2805,6 +3107,31 @@
                 }
             }
         },
+        "censure-falsehoods": {
+            "riders": [
+                {
+                    "outcomes": [
+                        "success"
+                    ],
+                    "apply": {
+                        "type": "condition",
+                        "slug": "sickened",
+                        "value": 1
+                    }
+                },
+                {
+                    "outcomes": [
+                        "failure",
+                        "criticalFailure"
+                    ],
+                    "apply": {
+                        "type": "condition",
+                        "slug": "sickened",
+                        "value": 2
+                    }
+                }
+            ]
+        },
         "chain-lightning": {
             "areaTargeting": {
                 "chain": {
@@ -2886,6 +3213,11 @@
                     }
                 }
             ]
+        },
+        "chilling-darkness": {
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "chilling-spray": {
             "areaTargeting": {
@@ -3229,6 +3561,91 @@
                 }
             ]
         },
+        "clinging-ice": {
+            "riders": [
+                {
+                    "outcomes": [
+                        "success"
+                    ],
+                    "apply": {
+                        "type": "damage",
+                        "formula": "1d4",
+                        "perStep": "1d4",
+                        "damageType": "cold",
+                        "multiplier": 0.5
+                    }
+                },
+                {
+                    "outcomes": [
+                        "failure"
+                    ],
+                    "apply": {
+                        "type": "damage",
+                        "formula": "1d4",
+                        "perStep": "1d4",
+                        "damageType": "cold"
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalFailure"
+                    ],
+                    "apply": {
+                        "type": "damage",
+                        "formula": "1d4",
+                        "perStep": "1d4",
+                        "damageType": "cold",
+                        "multiplier": 2
+                    }
+                },
+                {
+                    "outcomes": [
+                        "failure"
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.clinging-ice.Ice",
+                        "slug": "clinging-ice",
+                        "rules": [
+                            {
+                                "key": "FlatModifier",
+                                "selector": "all-speeds",
+                                "type": "circumstance",
+                                "value": -5
+                            }
+                        ],
+                        "sustained": true
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalFailure"
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.clinging-ice.Ice",
+                        "slug": "clinging-ice",
+                        "rules": [
+                            {
+                                "key": "FlatModifier",
+                                "selector": "all-speeds",
+                                "type": "circumstance",
+                                "value": -10
+                            }
+                        ],
+                        "sustained": true
+                    }
+                }
+            ]
+        },
         "clockwork-celerity": {
             "offeredAt": "turn-start",
             "riders": [
@@ -3502,6 +3919,46 @@
                             "label": "ISAACS_AUTOMATION.Vanilla.construct-shell.Cover",
                             "predicate": [
                                 "self:mounted:construct"
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        "construct": {
+            "type": "action",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.construct.TraitPatch",
+                        "rule": {
+                            "key": "RollOption",
+                            "domain": "all",
+                            "option": "self:trait:construct"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.construct.ImmunityPatch",
+                        "rule": {
+                            "key": "Immunity",
+                            "type": [
+                                "death-effects",
+                                "disease",
+                                "doomed",
+                                "drained",
+                                "fatigued",
+                                "healing",
+                                "nonlethal-attacks",
+                                "paralyzed",
+                                "poison",
+                                "sickened",
+                                "spirit",
+                                "unconscious",
+                                "vitality",
+                                "void"
                             ]
                         }
                     }
@@ -4257,6 +4714,56 @@
                 }
             ]
         },
+        "dazzling-show": {
+            "type": "action",
+            "areaTargeting": {
+                "area": {
+                    "type": "emanation",
+                    "value": 30
+                },
+                "affects": "all"
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "save",
+                        "statistic": "will",
+                        "traits": [
+                            "visual"
+                        ],
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "failure",
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 2,
+                                    "unit": "rounds"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "dazzled"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "deceivers-cloak": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.spell-effects.Item.3Ktyd5F9lOPo4myk"
+                    }
+                }
+            ]
+        },
         "deep-breath": {
             "riders": [
                 {
@@ -4728,6 +5235,86 @@
                 ]
             }
         },
+        "discern-secrets": {
+            "areaTargeting": {
+                "maxTargets": 1,
+                "heightening": {
+                    "atRank": {
+                        "5": {
+                            "maxTargets": 1
+                        }
+                    }
+                }
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:discern-secrets-immunity"
+                        }
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.discern-secrets.Secrets",
+                        "slug": "discern-secrets",
+                        "sustained": true,
+                        "rules": [
+                            {
+                                "key": "FlatModifier",
+                                "selector": [
+                                    "perception",
+                                    "skill-check"
+                                ],
+                                "type": "status",
+                                "value": 1,
+                                "predicate": [
+                                    {
+                                        "or": [
+                                            "action:seek",
+                                            "action:recall-knowledge",
+                                            "action:sense-motive"
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:discern-secrets-immunity"
+                        }
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.discern-secrets.Immune",
+                        "slug": "discern-secrets-immunity",
+                        "rules": []
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        "rider:target:effect:discern-secrets-immunity"
+                    ],
+                    "apply": {
+                        "type": "prompt",
+                        "text": "ISAACS_AUTOMATION.Vanilla.discern-secrets.AlreadyImmune"
+                    }
+                }
+            ]
+        },
         "disguise-magic": {
             "castChoice": {
                 "prompt": "ISAACS_AUTOMATION.Vanilla.disguise-magic.Prompt",
@@ -5022,6 +5609,23 @@
                 }
             ]
         },
+        "dragon": {
+            "type": "action",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.dragon.TraitPatch",
+                        "rule": {
+                            "key": "RollOption",
+                            "domain": "all",
+                            "option": "self:trait:dragon"
+                        }
+                    }
+                ]
+            }
+        },
         "drake-rider-dedication": {
             "companionKind": "animal"
         },
@@ -5173,6 +5777,39 @@
                 ]
             }
         },
+        "déjà-vu": {
+            "areaTargeting": {
+                "maxTargets": 1
+            },
+            "riders": [
+                {
+                    "outcomes": [
+                        "failure",
+                        "criticalFailure"
+                    ],
+                    "duration": {
+                        "value": 2,
+                        "unit": "rounds"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.déjà-vu.Loop",
+                        "slug": "deja-vu",
+                        "rules": []
+                    }
+                },
+                {
+                    "outcomes": [
+                        "failure",
+                        "criticalFailure"
+                    ],
+                    "apply": {
+                        "type": "prompt",
+                        "text": "ISAACS_AUTOMATION.Vanilla.déjà-vu.Failure"
+                    }
+                }
+            ]
+        },
         "earthbind": {
             "requires": "flying-target",
             "riders": [
@@ -5212,6 +5849,10 @@
                     }
                 }
             ]
+        },
+        "effortless-concentration": {
+            "offeredAt": "turn-start",
+            "sustainsAnother": {}
         },
         "electric-arc": {
             "areaTargeting": {
@@ -5542,6 +6183,187 @@
                 "minutes": 1,
                 "on": "equip",
                 "recordsAttacher": true
+            }
+        },
+        "elemental-betrayal": {
+            "castChoice": {
+                "flag": "elementalBetrayal",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.elemental-betrayal.Prompt",
+                "choices": [
+                    "air",
+                    "earth",
+                    "metal",
+                    "fire",
+                    "water",
+                    "wood"
+                ],
+                "labels": {
+                    "air": "PF2E.TraitAir",
+                    "earth": "PF2E.TraitEarth",
+                    "metal": "PF2E.TraitMetal",
+                    "fire": "PF2E.TraitFire",
+                    "water": "PF2E.TraitWater",
+                    "wood": "PF2E.TraitWood"
+                }
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.elemental-betrayal.Betrayal",
+                        "slug": "elemental-betrayal",
+                        "rules": [],
+                        "sustained": true
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.spell-effects.Item.y4y0nusC97R7ZDL5",
+                        "atCastRank": true,
+                        "preselect": {
+                            "elementalBetrayal": "$cast"
+                        },
+                        "withEffect": {
+                            "slug": "elemental-betrayal",
+                            "of": "holder"
+                        }
+                    }
+                }
+            ]
+        },
+        "elemental-familiar-air": {
+            "type": "action",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.elemental-familiar-air.TraitPatch",
+                        "rule": {
+                            "key": "RollOption",
+                            "domain": "all",
+                            "option": "self:trait:air"
+                        }
+                    }
+                ]
+            }
+        },
+        "elemental-familiar-earth": {
+            "type": "action",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.elemental-familiar-earth.TraitPatch",
+                        "rule": {
+                            "key": "RollOption",
+                            "domain": "all",
+                            "option": "self:trait:earth"
+                        }
+                    }
+                ]
+            }
+        },
+        "elemental-familiar-fire": {
+            "type": "action",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.elemental-familiar-fire.TraitPatch",
+                        "rule": {
+                            "key": "RollOption",
+                            "domain": "all",
+                            "option": "self:trait:fire"
+                        }
+                    }
+                ]
+            }
+        },
+        "elemental-familiar-metal": {
+            "type": "action",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.elemental-familiar-metal.TraitPatch",
+                        "rule": {
+                            "key": "RollOption",
+                            "domain": "all",
+                            "option": "self:trait:metal"
+                        }
+                    }
+                ]
+            }
+        },
+        "elemental-familiar-water": {
+            "type": "action",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.elemental-familiar-water.TraitPatch",
+                        "rule": {
+                            "key": "RollOption",
+                            "domain": "all",
+                            "option": "self:trait:water"
+                        }
+                    }
+                ]
+            }
+        },
+        "elemental-familiar-wood": {
+            "type": "action",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.elemental-familiar-wood.TraitPatch",
+                        "rule": {
+                            "key": "RollOption",
+                            "domain": "all",
+                            "option": "self:trait:wood"
+                        }
+                    }
+                ]
+            }
+        },
+        "elemental": {
+            "type": "action",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.elemental.TraitPatch",
+                        "rule": {
+                            "key": "RollOption",
+                            "domain": "all",
+                            "option": "self:trait:elemental"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.elemental.ElementPatch",
+                        "rule": {
+                            "key": "RollOption",
+                            "domain": "all",
+                            "option": "self:trait:{item|flags.system.rulesSelections.element}"
+                        }
+                    }
+                ]
             }
         },
         "endure": {
@@ -6488,6 +7310,319 @@
                 }
             ]
         },
+        "familiar-of-balanced-luck": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "master-acts",
+                    "predicate": [
+                        "rider:used:trait:hex"
+                    ],
+                    "apply": {
+                        "type": "pick",
+                        "range": 15,
+                        "affects": "all",
+                        "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-balanced-luck.Prompt",
+                        "riders": [
+                            {
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds",
+                                    "expiry": "turn-start"
+                                },
+                                "apply": {
+                                    "type": "effect",
+                                    "uuid": "Compendium.pf2e.feat-effects.Item.0JvxhEv83bAD5PGv"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "familiar-of-bolstering-aid": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "master-acts",
+                    "predicate": [
+                        "rider:used:trait:hex"
+                    ],
+                    "apply": {
+                        "type": "pick",
+                        "range": 5,
+                        "affects": "allies",
+                        "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-bolstering-aid.Prompt",
+                        "riders": [
+                            {
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds",
+                                    "expiry": "turn-start"
+                                },
+                                "apply": {
+                                    "type": "effect",
+                                    "uuid": "Compendium.pf2e.feat-effects.Item.IgLMAwovQ9roTsRN"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "familiar-of-enticing-negotiation": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "master-acts",
+                    "predicate": [
+                        "rider:used:trait:hex"
+                    ],
+                    "oncePerRound": true,
+                    "apply": {
+                        "type": "pick",
+                        "range": 10,
+                        "affects": "enemies",
+                        "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-enticing-negotiation.Prompt",
+                        "riders": [
+                            {
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds",
+                                    "expiry": "turn-start"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "off-guard"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "familiar-of-keen-senses": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "master-acts",
+                    "predicate": [
+                        "rider:used:trait:hex"
+                    ],
+                    "self": true,
+                    "duration": {
+                        "value": 1,
+                        "unit": "rounds",
+                        "expiry": "turn-start"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.feat-effects.Item.4wJM0OA9y2gsBAh7"
+                    }
+                }
+            ]
+        },
+        "familiar-of-nimble-flight": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "master-acts",
+                    "predicate": [
+                        "rider:used:trait:hex"
+                    ],
+                    "self": true,
+                    "apply": {
+                        "type": "choice",
+                        "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-nimble-flight.Prompt",
+                        "options": [
+                            {
+                                "label": "ISAACS_AUTOMATION.Vanilla.familiar-of-nimble-flight.Fly",
+                                "apply": {
+                                    "type": "leap",
+                                    "distance": 15,
+                                    "aloft": []
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "familiar-of-overwhelming-tides": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "master-acts",
+                    "predicate": [
+                        "rider:used:trait:hex"
+                    ],
+                    "apply": {
+                        "type": "pick",
+                        "range": 10,
+                        "affects": "all",
+                        "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-overwhelming-tides.Prompt",
+                        "riders": [
+                            {
+                                "apply": {
+                                    "type": "teleport",
+                                    "distance": 5,
+                                    "stopsAtWalls": true
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "familiar-of-paired-perplexity": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "master-acts",
+                    "predicate": [
+                        "rider:used:trait:hex"
+                    ],
+                    "apply": {
+                        "type": "pick",
+                        "range": 20,
+                        "affects": "all",
+                        "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-paired-perplexity.Prompt",
+                        "riders": [
+                            {
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds",
+                                    "expiry": "turn-start"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "stupefied",
+                                    "value": 1
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "familiar-of-parasitic-might": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "master-acts",
+                    "predicate": [
+                        "rider:used:trait:hex"
+                    ],
+                    "apply": {
+                        "type": "pick",
+                        "range": 15,
+                        "affects": "all",
+                        "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-parasitic-might.Prompt",
+                        "riders": [
+                            {
+                                "predicate": [
+                                    "rider:target:hp-half-or-less"
+                                ],
+                                "apply": {
+                                    "type": "save",
+                                    "statistic": "fortitude",
+                                    "dc": "spell",
+                                    "riders": [
+                                        {
+                                            "outcomes": [
+                                                "failure",
+                                                "criticalFailure"
+                                            ],
+                                            "apply": {
+                                                "type": "condition",
+                                                "slug": "sickened",
+                                                "value": 1
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "familiar-of-restored-spirit": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "master-acts",
+                    "predicate": [
+                        "rider:used:trait:hex"
+                    ],
+                    "apply": {
+                        "type": "pick",
+                        "range": 15,
+                        "affects": "allies",
+                        "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-restored-spirit.Prompt",
+                        "riders": [
+                            {
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds",
+                                    "expiry": "turn-start"
+                                },
+                                "apply": {
+                                    "type": "effect",
+                                    "uuid": "Compendium.pf2e.feat-effects.Item.twvhTLrLEfr7dz1m",
+                                    "substitutions": [
+                                        {
+                                            "path": "system.rules.0.value",
+                                            "value": {
+                                                "base": 2,
+                                                "at": {
+                                                    "2": 3,
+                                                    "4": 4,
+                                                    "6": 5,
+                                                    "8": 6,
+                                                    "10": 7,
+                                                    "12": 8,
+                                                    "14": 9,
+                                                    "16": 10,
+                                                    "18": 11,
+                                                    "20": 12
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "familiar-of-stalking-night": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "master-acts",
+                    "predicate": [
+                        "rider:used:trait:hex"
+                    ],
+                    "apply": {
+                        "type": "pick",
+                        "range": 5,
+                        "affects": "enemies",
+                        "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-stalking-night.Prompt",
+                        "riders": [
+                            {
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "frightened",
+                                    "value": 1
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
         "familiar-witch": {
             "keepsFamiliar": {
                 "holdsSpells": "witch",
@@ -6655,6 +7790,238 @@
                     "apply": {
                         "type": "condition",
                         "slug": "fleeing"
+                    }
+                }
+            ]
+        },
+        "feet-to-fins": {
+            "areaTargeting": {
+                "maxTargets": 1
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        {
+                            "lt": [
+                                "item:rank",
+                                6
+                            ]
+                        }
+                    ],
+                    "duration": {
+                        "value": 10,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.feet-to-fins.Fins",
+                        "slug": "feet-to-fins",
+                        "replace": true,
+                        "rules": [
+                            {
+                                "key": "BaseSpeed",
+                                "selector": "swim",
+                                "value": "@actor.system.movement.speeds.land.base"
+                            },
+                            {
+                                "key": "FlatModifier",
+                                "selector": "land-speed",
+                                "type": "untyped",
+                                "value": "5 - @actor.system.movement.speeds.land.base",
+                                "label": "ISAACS_AUTOMATION.Vanilla.feet-to-fins.Fins"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        {
+                            "gte": [
+                                "item:rank",
+                                6
+                            ]
+                        }
+                    ],
+                    "duration": {
+                        "unit": "unlimited"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.feet-to-fins.Fins",
+                        "slug": "feet-to-fins",
+                        "replace": true,
+                        "untilPreparations": true,
+                        "rules": [
+                            {
+                                "key": "BaseSpeed",
+                                "selector": "swim",
+                                "value": "@actor.system.movement.speeds.land.base"
+                            },
+                            {
+                                "key": "FlatModifier",
+                                "selector": "land-speed",
+                                "type": "untyped",
+                                "value": "5 - @actor.system.movement.speeds.land.base",
+                                "label": "ISAACS_AUTOMATION.Vanilla.feet-to-fins.Fins"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "field-of-life": {
+            "areaTargeting": {
+                "affects": "all",
+                "placeOnly": true
+            },
+            "lingering": [
+                {
+                    "name": "ISAACS_AUTOMATION.Vanilla.field-of-life.Field",
+                    "predicate": [
+                        {
+                            "lt": [
+                                "item:rank",
+                                8
+                            ]
+                        }
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "sustain": {
+                        "lapses": true
+                    },
+                    "events": [
+                        "tokenTurnStart"
+                    ],
+                    "targetPredicate": [
+                        "target:trait:undead"
+                    ],
+                    "damage": {
+                        "formula": "1d8",
+                        "type": "vitality",
+                        "persistent": false
+                    },
+                    "inside": {
+                        "rules": [
+                            {
+                                "key": "FastHealing",
+                                "value": "1d8",
+                                "predicate": [
+                                    {
+                                        "not": "self:trait:undead"
+                                    },
+                                    {
+                                        "not": "self:trait:construct"
+                                    }
+                                ],
+                                "details": "ISAACS_AUTOMATION.Vanilla.field-of-life.Healing"
+                            }
+                        ],
+                        "description": "ISAACS_AUTOMATION.Vanilla.field-of-life.Inside"
+                    }
+                },
+                {
+                    "name": "ISAACS_AUTOMATION.Vanilla.field-of-life.Field",
+                    "predicate": [
+                        {
+                            "gte": [
+                                "item:rank",
+                                8
+                            ]
+                        },
+                        {
+                            "lt": [
+                                "item:rank",
+                                9
+                            ]
+                        }
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "sustain": {
+                        "lapses": true
+                    },
+                    "events": [
+                        "tokenTurnStart"
+                    ],
+                    "targetPredicate": [
+                        "target:trait:undead"
+                    ],
+                    "damage": {
+                        "formula": "1d10",
+                        "type": "vitality",
+                        "persistent": false
+                    },
+                    "inside": {
+                        "rules": [
+                            {
+                                "key": "FastHealing",
+                                "value": "1d10",
+                                "predicate": [
+                                    {
+                                        "not": "self:trait:undead"
+                                    },
+                                    {
+                                        "not": "self:trait:construct"
+                                    }
+                                ],
+                                "details": "ISAACS_AUTOMATION.Vanilla.field-of-life.Healing"
+                            }
+                        ],
+                        "description": "ISAACS_AUTOMATION.Vanilla.field-of-life.Inside"
+                    }
+                },
+                {
+                    "name": "ISAACS_AUTOMATION.Vanilla.field-of-life.Field",
+                    "predicate": [
+                        {
+                            "gte": [
+                                "item:rank",
+                                9
+                            ]
+                        }
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "sustain": {
+                        "lapses": true
+                    },
+                    "events": [
+                        "tokenTurnStart"
+                    ],
+                    "targetPredicate": [
+                        "target:trait:undead"
+                    ],
+                    "damage": {
+                        "formula": "1d12",
+                        "type": "vitality",
+                        "persistent": false
+                    },
+                    "inside": {
+                        "rules": [
+                            {
+                                "key": "FastHealing",
+                                "value": "1d12",
+                                "predicate": [
+                                    {
+                                        "not": "self:trait:undead"
+                                    },
+                                    {
+                                        "not": "self:trait:construct"
+                                    }
+                                ],
+                                "details": "ISAACS_AUTOMATION.Vanilla.field-of-life.Healing"
+                            }
+                        ],
+                        "description": "ISAACS_AUTOMATION.Vanilla.field-of-life.Inside"
                     }
                 }
             ]
@@ -7120,6 +8487,23 @@
                                     ]
                                 }
                             ]
+                        }
+                    }
+                ]
+            }
+        },
+        "fungus": {
+            "type": "action",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.fungus.TraitPatch",
+                        "rule": {
+                            "key": "RollOption",
+                            "domain": "all",
+                            "option": "self:trait:fungus"
                         }
                     }
                 ]
@@ -8783,6 +10167,40 @@
         "infinite-invention": {
             "changesAtPreparations": true
         },
+        "information-overload": {
+            "riders": [
+                {
+                    "outcomes": [
+                        "failure"
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "condition",
+                        "slug": "stupefied",
+                        "value": 1,
+                        "sustained": true
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalFailure"
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "condition",
+                        "slug": "stupefied",
+                        "value": 2,
+                        "sustained": true
+                    }
+                }
+            ]
+        },
         "infuse-vitality": {
             "targetsPerAction": true,
             "riders": [
@@ -9202,6 +10620,47 @@
                             }
                         ],
                         "waivable": "unstable"
+                    }
+                }
+            ]
+        },
+        "insect-form": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.spell-effects.Item.dQeERSuUeHv9Rib5",
+                        "atCastRank": true,
+                        "replace": true,
+                        "dismissable": true,
+                        "carries": [
+                            {
+                                "event": "strike-resolved",
+                                "outcomes": [
+                                    "success",
+                                    "criticalSuccess"
+                                ],
+                                "predicate": [
+                                    {
+                                        "or": [
+                                            "item:slug:web",
+                                            "web"
+                                        ]
+                                    }
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "immobilized",
+                                    "escapeDc": "spell"
+                                }
+                            }
+                        ]
                     }
                 }
             ]
@@ -9640,6 +11099,71 @@
                     "tumble-through"
                 ]
             }
+        },
+        "kick-up-dust": {
+            "type": "action",
+            "areaTargeting": {
+                "area": {
+                    "type": "emanation",
+                    "value": 5
+                },
+                "affects": "all"
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "save",
+                        "statistic": "fortitude",
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "failure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "slowed",
+                                    "value": 1
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "slowed",
+                                    "value": 2
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "failure",
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                },
+                                "apply": {
+                                    "type": "effect",
+                                    "slug": "kick-up-dust-sneezing",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.kick-up-dust.Sneezing",
+                                    "rules": []
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
         },
         "kings-castle": {
             "riders": [
@@ -10092,6 +11616,18 @@
                 }
             ]
         },
+        "life-boost": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.spell-effects.Item.NQZ88IoKeMBsfjp7",
+                        "atCastRank": true
+                    }
+                }
+            ]
+        },
         "light": {
             "areaTargeting": {
                 "area": {
@@ -10113,11 +11649,70 @@
                 }
             }
         },
+        "lightning-armillary": {
+            "type": "action",
+            "requires": {
+                "targetAlly": true,
+                "targetWithin": 5
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "duration": {
+                        "value": 1,
+                        "unit": "rounds",
+                        "expiry": "turn-start"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.feat-effects.Item.QVk0oRgc1pRwhG7U"
+                    }
+                }
+            ]
+        },
         "lightning-bolt": {
             "areaTargeting": {
                 "affects": "all",
                 "anchor": "caster"
             }
+        },
+        "lightning-needles": {
+            "type": "action",
+            "areaTargeting": {
+                "area": {
+                    "type": "emanation",
+                    "value": 5
+                },
+                "affects": "all"
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "save",
+                        "statistic": "fortitude",
+                        "dc": "spell",
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "failure",
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds",
+                                    "of": "target"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "clumsy",
+                                    "value": 1
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
         },
         "lightning-storm": {
             "areaTargeting": {
@@ -10202,6 +11797,209 @@
         },
         "lock-on": {
             "locksOn": true
+        },
+        "mad-monkeys": {
+            "areaTargeting": {
+                "affects": "all"
+            },
+            "castChoice": {
+                "flag": "mischief",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Prompt",
+                "choices": [
+                    "burglary",
+                    "din",
+                    "gymnastics"
+                ],
+                "labels": {
+                    "burglary": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Burglary",
+                    "din": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Din",
+                    "gymnastics": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Gymnastics"
+                }
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "predicate": [
+                        "rider:cast:mischief:burglary"
+                    ],
+                    "apply": {
+                        "type": "prompt",
+                        "text": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.BurglaryNote"
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        "rider:cast:mischief:din",
+                        {
+                            "not": "rider:target:effect:mad-monkeys-immune"
+                        }
+                    ],
+                    "apply": {
+                        "type": "save",
+                        "statistic": "fortitude",
+                        "dc": "spell",
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "criticalSuccess"
+                                ],
+                                "duration": {
+                                    "value": 10,
+                                    "unit": "minutes"
+                                },
+                                "apply": {
+                                    "type": "effect",
+                                    "slug": "mad-monkeys-immune",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Immune",
+                                    "rules": []
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "failure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "deafened"
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "minutes"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "deafened"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        "rider:cast:mischief:gymnastics",
+                        {
+                            "not": "rider:target:effect:mad-monkeys-immune"
+                        }
+                    ],
+                    "apply": {
+                        "type": "save",
+                        "statistic": "reflex",
+                        "dc": "spell",
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "criticalSuccess"
+                                ],
+                                "duration": {
+                                    "value": 10,
+                                    "unit": "minutes"
+                                },
+                                "apply": {
+                                    "type": "effect",
+                                    "slug": "mad-monkeys-immune",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Immune",
+                                    "rules": []
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "failure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                },
+                                "apply": {
+                                    "type": "effect",
+                                    "slug": "mad-monkeys-gymnastics",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Clinging",
+                                    "rules": [],
+                                    "carries": [
+                                        {
+                                            "event": "holder-acts",
+                                            "predicate": [
+                                                "rider:used:trait:manipulate"
+                                            ],
+                                            "apply": {
+                                                "type": "flat-check",
+                                                "dc": 5,
+                                                "label": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.FlatCheck",
+                                                "onFailure": [
+                                                    {
+                                                        "apply": {
+                                                            "type": "note",
+                                                            "text": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.LosesAction"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "minutes"
+                                },
+                                "apply": {
+                                    "type": "effect",
+                                    "slug": "mad-monkeys-gymnastics",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Clinging",
+                                    "rules": [],
+                                    "withArea": true,
+                                    "carries": [
+                                        {
+                                            "event": "holder-acts",
+                                            "predicate": [
+                                                "rider:used:trait:manipulate"
+                                            ],
+                                            "apply": {
+                                                "type": "flat-check",
+                                                "dc": 5,
+                                                "label": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.FlatCheck",
+                                                "onFailure": [
+                                                    {
+                                                        "apply": {
+                                                            "type": "note",
+                                                            "text": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.LosesAction"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "lingering": {
+                "name": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Monkeys",
+                "duration": {
+                    "value": 1,
+                    "unit": "minutes"
+                },
+                "sustain": {
+                    "lapses": true
+                }
+            }
         },
         "maelstromic-destabilizer-lesser": {
             "riders": [
@@ -10445,8 +12243,67 @@
                 }
             }
         },
+        "malicious-shadow": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "expire",
+                        "slug": "malicious-shadow"
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.malicious-shadow.Shadow",
+                        "slug": "malicious-shadow",
+                        "rules": [],
+                        "sustained": {
+                            "repeat": true
+                        }
+                    }
+                }
+            ]
+        },
         "mammoth-lord-dedication": {
             "companionKind": "animal"
+        },
+        "manifest-will": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.manifest-will.Will",
+                        "slug": "manifest-will",
+                        "rules": [],
+                        "sustained": true
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.spell-effects.Item.WtuhkNCNAW1JaGSe",
+                        "atCastRank": true,
+                        "withEffect": {
+                            "slug": "manifest-will",
+                            "of": "holder"
+                        }
+                    }
+                }
+            ]
         },
         "manifold-modifications": {
             "rulesPatch": {
@@ -11691,6 +13548,19 @@
                 }
             ]
         },
+        "mind-of-menace": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.spell-effects.Item.7IUPl6dQUktXZh5t",
+                        "replace": true
+                    }
+                }
+            ]
+        },
         "mindlink": {
             "castChoice": {
                 "prompt": "ISAACS_AUTOMATION.Vanilla.mindlink.Prompt",
@@ -12148,6 +14018,173 @@
         },
         "munitions-master-dedication": {
             "fillsSlot": "class-2"
+        },
+        "mycological-malady": {
+            "riders": [
+                {
+                    "outcomes": [
+                        "success"
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "rounds",
+                        "expiry": "turn-start"
+                    },
+                    "apply": {
+                        "type": "condition",
+                        "slug": "enfeebled",
+                        "value": 2
+                    }
+                },
+                {
+                    "outcomes": [
+                        "failure"
+                    ],
+                    "apply": {
+                        "type": "affliction",
+                        "name": "ISAACS_AUTOMATION.Vanilla.mycological-malady.Spores",
+                        "stage": 1,
+                        "save": "fortitude",
+                        "traits": [
+                            "disease"
+                        ],
+                        "maxRounds": 10,
+                        "stages": [
+                            {
+                                "conditions": [
+                                    {
+                                        "slug": "enfeebled",
+                                        "value": 2
+                                    }
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                }
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "slug": "enfeebled",
+                                        "value": 2
+                                    },
+                                    {
+                                        "slug": "slowed",
+                                        "value": 1
+                                    }
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                }
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "slug": "enfeebled",
+                                        "value": 2
+                                    },
+                                    {
+                                        "slug": "slowed",
+                                        "value": 1
+                                    },
+                                    {
+                                        "slug": "stupefied",
+                                        "value": 2
+                                    }
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalFailure"
+                    ],
+                    "apply": {
+                        "type": "affliction",
+                        "name": "ISAACS_AUTOMATION.Vanilla.mycological-malady.Spores",
+                        "stage": 2,
+                        "save": "fortitude",
+                        "traits": [
+                            "disease"
+                        ],
+                        "maxRounds": 10,
+                        "stages": [
+                            {
+                                "conditions": [
+                                    {
+                                        "slug": "enfeebled",
+                                        "value": 2
+                                    }
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                }
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "slug": "enfeebled",
+                                        "value": 2
+                                    },
+                                    {
+                                        "slug": "slowed",
+                                        "value": 1
+                                    }
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                }
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "slug": "enfeebled",
+                                        "value": 2
+                                    },
+                                    {
+                                        "slug": "slowed",
+                                        "value": 1
+                                    },
+                                    {
+                                        "slug": "stupefied",
+                                        "value": 2
+                                    }
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "mystic-armor": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "unit": "unlimited"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.spell-effects.Item.qkwb5DD3zmKwvbk0",
+                        "atCastRank": true,
+                        "replace": true,
+                        "untilPreparations": true
+                    }
+                }
+            ]
         },
         "nap-gas-dispenser": {
             "areaTargeting": {
@@ -13184,6 +15221,21 @@
                 ]
             }
         },
+        "pest-form": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.spell-effects.Item.ydsLEGjY89Akc4oZ",
+                        "atCastRank": true,
+                        "replace": true,
+                        "dismissable": true
+                    }
+                }
+            ]
+        },
         "petrify": {
             "riders": [
                 {
@@ -13549,6 +15601,23 @@
                 }
             ]
         },
+        "plant": {
+            "type": "action",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.plant.TraitPatch",
+                        "rule": {
+                            "key": "RollOption",
+                            "domain": "all",
+                            "option": "self:trait:plant"
+                        }
+                    }
+                ]
+            }
+        },
         "portable-seal-lesser": {
             "areaTargeting": {
                 "area": {
@@ -13720,6 +15789,50 @@
                 }
             ]
         },
+        "pummeling-rubble": {
+            "areaTargeting": {
+                "affects": "all",
+                "anchor": "caster"
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "area-damage",
+                        "save": "reflex",
+                        "parts": [
+                            {
+                                "formula": "2d4",
+                                "perStep": "2d4",
+                                "type": "bludgeoning"
+                            }
+                        ],
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "failure"
+                                ],
+                                "apply": {
+                                    "type": "teleport",
+                                    "distance": 5,
+                                    "stopsAtWalls": true
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "apply": {
+                                    "type": "teleport",
+                                    "distance": 10,
+                                    "stopsAtWalls": true
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
         "quartz-coil-rail-transport-greater": {
             "riders": [
                 {
@@ -13827,6 +15940,189 @@
                         "limitAtRank": {
                             "3": 500
                         }
+                    }
+                }
+            ]
+        },
+        "raise-dead": {
+            "areaTargeting": {
+                "maxTargets": 1,
+                "predicate": [
+                    {
+                        "or": [
+                            {
+                                "lte": [
+                                    "target:level",
+                                    13
+                                ]
+                            },
+                            {
+                                "and": [
+                                    {
+                                        "gte": [
+                                            "item:rank",
+                                            7
+                                        ]
+                                    },
+                                    {
+                                        "lte": [
+                                            "target:level",
+                                            15
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "and": [
+                                    {
+                                        "gte": [
+                                            "item:rank",
+                                            8
+                                        ]
+                                    },
+                                    {
+                                        "lte": [
+                                            "target:level",
+                                            17
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "and": [
+                                    {
+                                        "gte": [
+                                            "item:rank",
+                                            9
+                                        ]
+                                    },
+                                    {
+                                        "lte": [
+                                            "target:level",
+                                            19
+                                        ]
+                                    }
+                                ]
+                            },
+                            {
+                                "and": [
+                                    {
+                                        "gte": [
+                                            "item:rank",
+                                            10
+                                        ]
+                                    },
+                                    {
+                                        "lte": [
+                                            "target:level",
+                                            21
+                                        ]
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "heal",
+                        "formula": "1",
+                        "revive": true
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "duration": {
+                        "value": 7,
+                        "unit": "days"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "slug": "raise-dead-clumsy",
+                        "label": "ISAACS_AUTOMATION.Vanilla.raise-dead.Clumsy",
+                        "rules": [
+                            {
+                                "key": "GrantItem",
+                                "uuid": "Compendium.pf2e.conditionitems.Item.i3OJZU2nk64Df3xm",
+                                "alterations": [
+                                    {
+                                        "mode": "override",
+                                        "property": "badge-value",
+                                        "value": 2
+                                    }
+                                ],
+                                "onDeleteActions": {
+                                    "grantee": "restrict"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "duration": {
+                        "value": 7,
+                        "unit": "days"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "slug": "raise-dead-drained",
+                        "label": "ISAACS_AUTOMATION.Vanilla.raise-dead.Drained",
+                        "rules": [
+                            {
+                                "key": "GrantItem",
+                                "uuid": "Compendium.pf2e.conditionitems.Item.4D2KBtexWXa6oUMR",
+                                "alterations": [
+                                    {
+                                        "mode": "override",
+                                        "property": "badge-value",
+                                        "value": 2
+                                    }
+                                ],
+                                "onDeleteActions": {
+                                    "grantee": "restrict"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "duration": {
+                        "value": 7,
+                        "unit": "days"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "slug": "raise-dead-enfeebled",
+                        "label": "ISAACS_AUTOMATION.Vanilla.raise-dead.Enfeebled",
+                        "rules": [
+                            {
+                                "key": "GrantItem",
+                                "uuid": "Compendium.pf2e.conditionitems.Item.MIRkyAjyBeXivMa7",
+                                "alterations": [
+                                    {
+                                        "mode": "override",
+                                        "property": "badge-value",
+                                        "value": 2
+                                    }
+                                ],
+                                "onDeleteActions": {
+                                    "grantee": "restrict"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "prompt",
+                        "text": "ISAACS_AUTOMATION.Vanilla.raise-dead.Asked"
                     }
                 }
             ]
@@ -13988,6 +16284,66 @@
                 }
             ]
         },
+        "restorative-moment": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:restorative-moment-immunity"
+                        },
+                        "rider:target:condition:doomed"
+                    ],
+                    "apply": {
+                        "type": "climb",
+                        "slug": "doomed",
+                        "by": -1
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:restorative-moment-immunity"
+                        },
+                        "rider:target:condition:drained"
+                    ],
+                    "apply": {
+                        "type": "climb",
+                        "slug": "drained",
+                        "by": -1
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:restorative-moment-immunity"
+                        }
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "days"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.restorative-moment.Immune",
+                        "slug": "restorative-moment-immunity",
+                        "rules": []
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        "rider:target:effect:restorative-moment-immunity"
+                    ],
+                    "apply": {
+                        "type": "prompt",
+                        "text": "ISAACS_AUTOMATION.Vanilla.restorative-moment.AlreadyImmune"
+                    }
+                }
+            ]
+        },
         "restyle": {
             "castChoice": {
                 "prompt": "ISAACS_AUTOMATION.Vanilla.restyle.Prompt",
@@ -14012,6 +16368,18 @@
                         "type": "restyle",
                         "item": "item",
                         "look": "look"
+                    }
+                }
+            ]
+        },
+        "return-the-favor": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.spell-effects.Item.cSoL5aMy3PCzM4Yv",
+                        "atCastRank": true
                     }
                 }
             ]
@@ -14608,6 +16976,181 @@
                 ]
             }
         },
+        "ring-of-truth": {
+            "areaTargeting": {
+                "affects": "all"
+            },
+            "riders": [
+                {
+                    "outcomes": [
+                        "criticalSuccess"
+                    ],
+                    "apply": {
+                        "type": "effect",
+                        "slug": "ring-of-truth-rings",
+                        "label": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Rings",
+                        "rules": [],
+                        "withArea": true
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalSuccess"
+                    ],
+                    "apply": {
+                        "type": "prompt",
+                        "text": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.RingsNote"
+                    }
+                },
+                {
+                    "outcomes": [
+                        "success"
+                    ],
+                    "apply": {
+                        "type": "effect",
+                        "slug": "ring-of-truth-deceives",
+                        "label": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Deceives",
+                        "rules": [],
+                        "withArea": true
+                    }
+                },
+                {
+                    "outcomes": [
+                        "success"
+                    ],
+                    "apply": {
+                        "type": "prompt",
+                        "text": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.DeceivesNote"
+                    }
+                },
+                {
+                    "outcomes": [
+                        "failure",
+                        "criticalFailure"
+                    ],
+                    "apply": {
+                        "type": "effect",
+                        "slug": "ring-of-truth-sees",
+                        "label": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Sees",
+                        "rules": [],
+                        "withArea": true
+                    }
+                },
+                {
+                    "outcomes": [
+                        "failure",
+                        "criticalFailure"
+                    ],
+                    "apply": {
+                        "type": "prompt",
+                        "text": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.SeesNote"
+                    }
+                }
+            ],
+            "lingering": {
+                "name": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Ring",
+                "duration": {
+                    "value": 10,
+                    "unit": "minutes"
+                },
+                "inside": {
+                    "rules": [
+                        {
+                            "key": "FlatModifier",
+                            "selector": "deception",
+                            "type": "status",
+                            "value": -2,
+                            "label": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Ring"
+                        }
+                    ],
+                    "description": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Inside"
+                },
+                "events": [
+                    "tokenMoveIn"
+                ],
+                "targetPredicate": [
+                    {
+                        "not": "target:effect:ring-of-truth-rings"
+                    },
+                    {
+                        "not": "target:effect:ring-of-truth-deceives"
+                    },
+                    {
+                        "not": "target:effect:ring-of-truth-sees"
+                    }
+                ],
+                "save": {
+                    "statistic": "will",
+                    "riders": [
+                        {
+                            "outcomes": [
+                                "criticalSuccess"
+                            ],
+                            "apply": {
+                                "type": "effect",
+                                "slug": "ring-of-truth-rings",
+                                "label": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Rings",
+                                "rules": [],
+                                "withArea": true
+                            }
+                        },
+                        {
+                            "outcomes": [
+                                "criticalSuccess"
+                            ],
+                            "apply": {
+                                "type": "prompt",
+                                "text": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.RingsNote"
+                            }
+                        },
+                        {
+                            "outcomes": [
+                                "success"
+                            ],
+                            "apply": {
+                                "type": "effect",
+                                "slug": "ring-of-truth-deceives",
+                                "label": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Deceives",
+                                "rules": [],
+                                "withArea": true
+                            }
+                        },
+                        {
+                            "outcomes": [
+                                "success"
+                            ],
+                            "apply": {
+                                "type": "prompt",
+                                "text": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.DeceivesNote"
+                            }
+                        },
+                        {
+                            "outcomes": [
+                                "failure",
+                                "criticalFailure"
+                            ],
+                            "apply": {
+                                "type": "effect",
+                                "slug": "ring-of-truth-sees",
+                                "label": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Sees",
+                                "rules": [],
+                                "withArea": true
+                            }
+                        },
+                        {
+                            "outcomes": [
+                                "failure",
+                                "criticalFailure"
+                            ],
+                            "apply": {
+                                "type": "prompt",
+                                "text": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.SeesNote"
+                            }
+                        }
+                    ]
+                }
+            }
+        },
         "ripple-in-the-deep": {
             "type": "feat",
             "familiarAbility": "familiar-of-overwhelming-tides",
@@ -14798,6 +17341,52 @@
                         "type": "condition",
                         "slug": "stunned",
                         "value": 1
+                    }
+                }
+            ]
+        },
+        "scroungers-glee": {
+            "riders": [
+                {
+                    "outcomes": [
+                        "failure"
+                    ],
+                    "apply": {
+                        "type": "condition",
+                        "slug": "frightened",
+                        "value": 1
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalFailure"
+                    ],
+                    "apply": {
+                        "type": "condition",
+                        "slug": "frightened",
+                        "value": 2
+                    }
+                },
+                {
+                    "outcomes": [
+                        "failure",
+                        "criticalFailure"
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.scroungers-glee.Glee",
+                        "slug": "scroungers-glee",
+                        "rules": [],
+                        "sustained": true,
+                        "floor": {
+                            "slug": "frightened",
+                            "value": 1,
+                            "sight": false
+                        }
                     }
                 }
             ]
@@ -15188,6 +17777,65 @@
                             "share": 0.5,
                             "range": 30
                         }
+                    }
+                }
+            ]
+        },
+        "share-lore": {
+            "areaTargeting": {
+                "maxTargets": 3,
+                "heightening": {
+                    "atRank": {
+                        "3": {
+                            "maxTargets": 2
+                        }
+                    }
+                }
+            }
+        },
+        "share-vision": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "duration": {
+                        "value": 10,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.share-vision.Vision",
+                        "slug": "share-vision",
+                        "rules": [
+                            {
+                                "key": "FlatModifier",
+                                "selector": "perception",
+                                "type": "status",
+                                "value": 2
+                            }
+                        ],
+                        "endsPrevious": true
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 10,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.share-vision.Vision",
+                        "slug": "share-vision-self",
+                        "rules": [
+                            {
+                                "key": "FlatModifier",
+                                "selector": "perception",
+                                "type": "status",
+                                "value": 2
+                            }
+                        ],
+                        "endsPrevious": true
                     }
                 }
             ]
@@ -16650,6 +19298,108 @@
                 }
             ]
         },
+        "sting-of-the-sea": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.sting-of-the-sea.Tentacle",
+                        "slug": "sting-of-the-sea",
+                        "rules": [],
+                        "sustained": true,
+                        "carries": [
+                            {
+                                "event": "turn-start",
+                                "self": true,
+                                "apply": {
+                                    "type": "save",
+                                    "statistic": "fortitude",
+                                    "riders": [
+                                        {
+                                            "outcomes": [
+                                                "success"
+                                            ],
+                                            "duration": {
+                                                "value": 0,
+                                                "unit": "rounds",
+                                                "expiry": "turn-end"
+                                            },
+                                            "apply": {
+                                                "type": "effect",
+                                                "uuid": "Compendium.pf2e.spell-effects.Item.GA8SSGtpuyUunP4D"
+                                            }
+                                        },
+                                        {
+                                            "outcomes": [
+                                                "failure"
+                                            ],
+                                            "duration": {
+                                                "value": 0,
+                                                "unit": "rounds",
+                                                "expiry": "turn-end"
+                                            },
+                                            "apply": {
+                                                "type": "condition",
+                                                "slug": "dazzled"
+                                            }
+                                        },
+                                        {
+                                            "outcomes": [
+                                                "criticalFailure"
+                                            ],
+                                            "duration": {
+                                                "value": 0,
+                                                "unit": "rounds",
+                                                "expiry": "turn-end"
+                                            },
+                                            "apply": {
+                                                "type": "condition",
+                                                "slug": "blinded"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "stoke-the-heart": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.stoke-the-heart.Heart",
+                        "slug": "stoke-the-heart",
+                        "rules": [],
+                        "sustained": true
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "effect",
+                        "uuid": "Compendium.pf2e.spell-effects.Item.TpVkVALUBrBQjULn",
+                        "atCastRank": true,
+                        "withEffect": {
+                            "slug": "stoke-the-heart",
+                            "of": "holder"
+                        }
+                    }
+                }
+            ]
+        },
         "stonesense": {
             "riders": [
                 {
@@ -16670,6 +19420,120 @@
                                 "range": 100
                             }
                         ]
+                    }
+                }
+            ]
+        },
+        "stunning-flare": {
+            "type": "action",
+            "areaTargeting": {
+                "area": {
+                    "type": "emanation",
+                    "value": 15
+                },
+                "affects": "all"
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "save",
+                        "statistic": "fortitude",
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "failure",
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "blinded"
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "failure",
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 3,
+                                    "unit": "rounds"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "dazzled"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "subconscious-suggestion": {
+            "areaTargeting": {
+                "maxTargets": 1,
+                "heightening": {
+                    "atRank": {
+                        "9": {
+                            "maxTargets": 9
+                        }
+                    }
+                }
+            },
+            "castChoice": {
+                "prompt": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Prompt",
+                "fields": [
+                    {
+                        "key": "suggestion",
+                        "label": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Suggestion",
+                        "type": "text"
+                    }
+                ]
+            },
+            "riders": [
+                {
+                    "outcomes": [
+                        "failure"
+                    ],
+                    "duration": {
+                        "unit": "unlimited"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "slug": "subconscious-suggestion",
+                        "label": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Planted",
+                        "rules": [],
+                        "describes": "suggestion",
+                        "untilPreparations": true
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalFailure"
+                    ],
+                    "duration": {
+                        "unit": "unlimited"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "slug": "subconscious-suggestion",
+                        "label": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.PlantedHour",
+                        "rules": [],
+                        "describes": "suggestion",
+                        "untilPreparations": true
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalSuccess"
+                    ],
+                    "apply": {
+                        "type": "prompt",
+                        "text": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Noticed"
                     }
                 }
             ]
@@ -16725,6 +19589,20 @@
                 "summon": {
                     "traits": [
                         "animal"
+                    ]
+                }
+            }
+        },
+        "summon-plant-or-fungus": {
+            "areaTargeting": {
+                "area": {
+                    "type": "square",
+                    "value": 5
+                },
+                "range": 30,
+                "summon": {
+                    "traits": [
+                        "plant"
                     ]
                 }
             }
@@ -18093,6 +20971,91 @@
                 }
             }
         },
+        "trade-death-for-life": {
+            "riders": [
+                {
+                    "outcomes": [
+                        "success"
+                    ],
+                    "apply": {
+                        "type": "damage",
+                        "formula": "1d4",
+                        "perStep": "1d4",
+                        "damageType": "void",
+                        "multiplier": 0.5
+                    }
+                },
+                {
+                    "outcomes": [
+                        "failure"
+                    ],
+                    "apply": {
+                        "type": "damage",
+                        "formula": "1d4",
+                        "perStep": "1d4",
+                        "damageType": "void"
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalFailure"
+                    ],
+                    "apply": {
+                        "type": "damage",
+                        "formula": "1d4",
+                        "perStep": "1d4",
+                        "damageType": "void",
+                        "multiplier": 2
+                    }
+                },
+                {
+                    "outcomes": [
+                        "success",
+                        "failure",
+                        "criticalFailure"
+                    ],
+                    "self": true,
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.trade-death-for-life.Trade",
+                        "slug": "trade-death-for-life",
+                        "rules": [],
+                        "sustained": true
+                    }
+                },
+                {
+                    "outcomes": [
+                        "success",
+                        "failure",
+                        "criticalFailure"
+                    ],
+                    "self": true,
+                    "apply": {
+                        "type": "pick",
+                        "range": 30,
+                        "affects": "allies",
+                        "prompt": "ISAACS_AUTOMATION.Vanilla.trade-death-for-life.Pick",
+                        "riders": [
+                            {
+                                "apply": {
+                                    "type": "effect",
+                                    "uuid": "Compendium.pf2e.spell-effects.Item.oNAqqcxPjzPCJJmW",
+                                    "atCastRank": true,
+                                    "withEffect": {
+                                        "slug": "trade-death-for-life",
+                                        "of": "origin"
+                                    }
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
         "translocate": {
             "areaTargeting": {
                 "area": {
@@ -18584,6 +21547,50 @@
                 }
             }
         },
+        "veil-of-dreams": {
+            "riders": [
+                {
+                    "outcomes": [
+                        "success",
+                        "failure",
+                        "criticalFailure"
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.veil-of-dreams.Veil",
+                        "slug": "veil-of-dreams",
+                        "sustained": true,
+                        "rules": [
+                            {
+                                "key": "FlatModifier",
+                                "selector": [
+                                    "attack",
+                                    "perception",
+                                    "will"
+                                ],
+                                "type": "status",
+                                "value": -1,
+                                "slug": "veil-of-dreams"
+                            },
+                            {
+                                "key": "AdjustModifier",
+                                "mode": "override",
+                                "predicate": [
+                                    "item:trait:sleep"
+                                ],
+                                "selector": "will",
+                                "slug": "veil-of-dreams",
+                                "value": -2
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
         "ventriloquism": {
             "riders": [
                 {
@@ -18628,6 +21635,70 @@
                         "label": "ISAACS_AUTOMATION.Vanilla.ventriloquism.Voice",
                         "rules": [],
                         "ventriloquism": true
+                    }
+                }
+            ]
+        },
+        "vina-song": {
+            "type": "action",
+            "areaTargeting": {
+                "area": {
+                    "type": "emanation",
+                    "value": 30
+                },
+                "affects": "all"
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        {
+                            "not": "target:trait:kinnar"
+                        },
+                        {
+                            "not": "rider:target:effect:vina-song-immune"
+                        }
+                    ],
+                    "apply": {
+                        "type": "save",
+                        "statistic": "will",
+                        "traits": [
+                            "auditory",
+                            "incapacitation",
+                            "mental"
+                        ],
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "failure",
+                                    "criticalFailure"
+                                ],
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "rounds"
+                                },
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "fascinated"
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "success",
+                                    "criticalSuccess"
+                                ],
+                                "duration": {
+                                    "value": 24,
+                                    "unit": "hours"
+                                },
+                                "apply": {
+                                    "type": "effect",
+                                    "slug": "vina-song-immune",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.vina-song.Immune",
+                                    "rules": []
+                                }
+                            }
+                        ]
                     }
                 }
             ]
@@ -18971,6 +22042,37 @@
                     ],
                     "cover": true
                 }
+            }
+        },
+        "wall-of-wind": {
+            "areaTargeting": {
+                "affects": "all",
+                "placeOnly": true
+            },
+            "areaTargetingShapes": [
+                {
+                    "type": "line",
+                    "value": 60,
+                    "label": "ISAACS_AUTOMATION.Vanilla.wall-of-wind.Line60"
+                },
+                {
+                    "type": "line",
+                    "value": 30,
+                    "label": "ISAACS_AUTOMATION.Vanilla.wall-of-wind.Line30"
+                },
+                {
+                    "type": "line",
+                    "value": 10,
+                    "label": "ISAACS_AUTOMATION.Vanilla.wall-of-wind.Line10"
+                }
+            ],
+            "lingering": {
+                "name": "ISAACS_AUTOMATION.Vanilla.wall-of-wind.Wall",
+                "duration": {
+                    "value": 1,
+                    "unit": "minutes"
+                },
+                "difficultTerrain": 2
             }
         },
         "water-breathing": {

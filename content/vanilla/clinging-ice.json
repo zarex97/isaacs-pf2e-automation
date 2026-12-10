@@ -1,0 +1,85 @@
+{
+    "riders": [
+        {
+            "outcomes": [
+                "success"
+            ],
+            "apply": {
+                "type": "damage",
+                "formula": "1d4",
+                "perStep": "1d4",
+                "damageType": "cold",
+                "multiplier": 0.5
+            }
+        },
+        {
+            "outcomes": [
+                "failure"
+            ],
+            "apply": {
+                "type": "damage",
+                "formula": "1d4",
+                "perStep": "1d4",
+                "damageType": "cold"
+            }
+        },
+        {
+            "outcomes": [
+                "criticalFailure"
+            ],
+            "apply": {
+                "type": "damage",
+                "formula": "1d4",
+                "perStep": "1d4",
+                "damageType": "cold",
+                "multiplier": 2
+            }
+        },
+        {
+            "outcomes": [
+                "failure"
+            ],
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.clinging-ice.Ice",
+                "slug": "clinging-ice",
+                "rules": [
+                    {
+                        "key": "FlatModifier",
+                        "selector": "all-speeds",
+                        "type": "circumstance",
+                        "value": -5
+                    }
+                ],
+                "sustained": true
+            }
+        },
+        {
+            "outcomes": [
+                "criticalFailure"
+            ],
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.clinging-ice.Ice",
+                "slug": "clinging-ice",
+                "rules": [
+                    {
+                        "key": "FlatModifier",
+                        "selector": "all-speeds",
+                        "type": "circumstance",
+                        "value": -10
+                    }
+                ],
+                "sustained": true
+            }
+        }
+    ]
+}

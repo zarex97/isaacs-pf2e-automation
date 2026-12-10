@@ -1,0 +1,25 @@
+{
+    "riders": [
+        {
+            "outcomes": [
+                "success"
+            ],
+            "apply": {
+                "type": "condition",
+                "slug": "sickened",
+                "value": 1
+            }
+        },
+        {
+            "outcomes": [
+                "failure",
+                "criticalFailure"
+            ],
+            "apply": {
+                "type": "condition",
+                "slug": "sickened",
+                "value": 2
+            }
+        }
+    ]
+}

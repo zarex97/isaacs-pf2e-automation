@@ -65,6 +65,14 @@ export function alwaysOn(master) {
     return (master?.items ?? []).map((item) => configOf(item, ABILITY_KEY)).filter((slug) => typeof slug === "string");
 }
 
+/** The creature types: an ability whose `ActorTraits` rule adds one changes the familiar's creature trait. */
+const CREATURE_TYPES = new Set(["aberration", "animal", "astral", "beast", "celestial", "construct", "dragon", "dream", "elemental", "ethereal", "fey", "fiend", "fungus", "giant", "humanoid", "monitor", "ooze", "petitioner", "plant", "spirit", "time", "undead"]);
+
+/** Whether an ability changes its creature's trait (construct, plant, …). Pure on its rules. */
+export function changesCreatureTrait(rules = []) {
+    return rules.some((rule) => rule?.key === "ActorTraits" && (rule.add ?? []).some((trait) => CREATURE_TYPES.has(trait)));
+}
+
 /** Whether one more chosen ability fits the day's number, given what the familiar has. Pure. */
 export function fitsCount({ chosen, count }) {
     return chosen < count;
@@ -115,7 +123,7 @@ async function createFamiliar(master, previous = null) {
         name: previous?.name ?? t("Familiar.Name", { actor: master.name }),
         type: "familiar",
         img: previous?.img ?? "icons/creatures/mammals/cat-hunched-glowing-red.webp",
-        system: { master: { id: master.id } },
+        system: { master: { id: master.id, ability: keeperOf(master)?.attribute ?? null } },
         ownership: foundry.utils.deepClone(master.ownership),
         prototypeToken: { actorLink: true, disposition: master.prototypeToken?.disposition ?? 1, name: previous?.name ?? t("Familiar.Name", { actor: master.name }) },
         flags: { [LIB_ID]: { [FAMILIAR_FLAG]: { owner: master.uuid, spells: knownSpells(previous) } } },
@@ -155,13 +163,15 @@ async function syncEntry(master, keeper) {
         [entry] = await master.createEmbeddedDocuments("Item", [{
             type: "spellcastingEntry",
             name: t("Familiar.Entry", { tradition: game.i18n.localize(CONFIG.PF2E?.magicTraditions?.[tradition] ?? tradition) }),
-            system: { prepared: { value: "prepared" }, tradition: { value: tradition }, ability: { value: keeper.attribute ?? "int" }, proficiency: { slug: keeper.holdsSpells, value: 1 }, slots: slotData },
+            system: { prepared: { value: "prepared" }, tradition: { value: tradition }, ability: { value: keeper.attribute ?? "int" }, proficiency: { value: 1 }, slots: slotData },
             flags: { [LIB_ID]: { [ENTRY_FLAG]: true } },
         }]);
         return entry;
     }
     const changed = Object.entries(slotData).some(([key, data]) => entry.system.slots?.[key]?.max !== data.max) || entry.system.tradition?.value !== tradition;
     if (changed) await entry.update({ "system.slots": slotData, "system.tradition.value": tradition }, { [LIB_ID]: { keeper: true } });
+    // Its proficiency is the character's spellcasting one: a class slug would read the class DC's rank, which a witch never raises.
+    if (entry.system.proficiency?.slug) await entry.update({ "system.proficiency.slug": null }, { [LIB_ID]: { keeper: true } });
     return entry;
 }
 
@@ -229,6 +239,8 @@ export const Familiar = {
             }
             await grantCommand(master);
             if (!keeper) return;
+            // "use your spellcasting attribute modifier + your level … if it's higher": pf2e's own master attribute.
+            if (keeper.attribute && familiar.system?.master?.ability !== keeper.attribute) await familiar.update({ "system.master.ability": keeper.attribute });
             await syncAlwaysOn(master, familiar);
             const entry = await syncEntry(master, keeper);
             await GrantedSpells.sync(master, { familiarEntry: entry, tradition: master.system?.proficiencies?.aliases?.[keeper.holdsSpells] ?? keeper.tradition ?? null });
@@ -278,6 +290,24 @@ export const Familiar = {
             ui.notifications?.warn(t("Familiar.NotCommanded", { familiar: actor.name }));
             return false;
         });
+        // "A pet can't take attack actions except to Escape or Force Open"; manipulate actions need Manual Dexterity.
+        CheckPipeline.gate("what a familiar cannot do", 29, (_check, context) => {
+            const actor = context?.actor;
+            if (actor?.type !== "familiar" || !masterOf(actor)) return true;
+            const options = context?.options instanceof Set ? context.options : new Set(context?.options ?? []);
+            const traits = (context?.traits ?? []).map((trait) => trait?.name ?? trait);
+            const has = (trait) => traits.includes(trait) || options.has(`item:trait:${trait}`) || options.has(`action:trait:${trait}`);
+            const exempt = ["action:escape", "action:force-open"].some((option) => options.has(option));
+            if ((has("attack") || context?.type === "attack-roll") && !exempt) {
+                ui.notifications?.warn(t("Familiar.NoAttacks", { familiar: actor.name }));
+                return false;
+            }
+            if (has("manipulate") && !actor.items.some((item) => item.slug === "manual-dexterity")) {
+                ui.notifications?.warn(t("Familiar.NoHands", { familiar: actor.name }));
+                return false;
+            }
+            return true;
+        });
         // A witch's Refocus is a commune with the familiar.
         Refocus.registerRequirement("a living familiar to commune with", (actor) => {
             const keeper = keeperOf(actor);
@@ -299,6 +329,11 @@ export const Familiar = {
             if (familiar?.type !== "familiar" || !isAbility(item) || options?.[LIB_ID]?.keeper) return undefined;
             const master = masterOf(familiar);
             if (!master) return undefined;
+            // "A familiar can have no more than one ability that changes its creature trait."
+            if (changesCreatureTrait(item.system?.rules) && familiar.items.some((i) => isAbility(i) && changesCreatureTrait(i.system?.rules))) {
+                ui.notifications?.warn(t("Familiar.OneTraitChange", { familiar: familiar.name }));
+                return false;
+            }
             const chosen = familiar.items.filter((i) => isAbility(i) && !i.getFlag(LIB_ID, PATRON_FLAG)).length;
             const count = chosenCount(master, familiar);
             if (fitsCount({ chosen, count })) return undefined;
@@ -307,7 +342,7 @@ export const Familiar = {
         });
         Hooks.on("preDeleteItem", (item, options) => {
             const familiar = item.parent;
-            if (familiar?.type !== "familiar" || !isAbility(item) || options?.[LIB_ID]?.keeper || game.user.isGM) return undefined;
+            if (familiar?.type !== "familiar" || !isAbility(item) || options?.[LIB_ID]?.keeper) return undefined;
             if (item.getFlag(LIB_ID, PATRON_FLAG)) {
                 ui.notifications?.warn(t("Familiar.AlwaysOn", { name: item.name }));
                 return false;

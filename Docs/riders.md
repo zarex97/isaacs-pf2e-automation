@@ -38,6 +38,7 @@ Riders are authored on whatever the rule belongs to — a spell, a feat, an acti
 | `holder-acts` | This actor used an action or Cast a Spell. `rider:used:<type>` (`spell`, `action`, `feat`…) and `rider:used:trait:<trait>` say what was used — *Frozen Lungs*' "whenever it performs an auditory action or Casts a Spell" | This actor's items, and what they carry |
 | `holder-acted` | *(1.8.0)* The same as `holder-acts`, heard after the use's own riders rather than before — the unstable check, "immediately after applying its effects" | This actor's items, and what they carry |
 | `holder-flies` | *(1.8.0)* This actor moved flying (a token movement whose action is `fly`), once per movement — *Blast Boots (Major)*'s "any time you Fly, you are Clumsy 1" | What it carries |
+| `master-acts` | *(1.9.0)* This familiar's master used something — Cast a Spell, posted an action, used a Sustain action (`rider:used:sustain`, with the sustained spell's traits) — *Familiar of Balanced Luck*'s "When you Cast or Sustain a hex" (`rider:used:trait:hex`) | What the familiar carries |
 | `aura-tick` | A creature enters this actor's aura, or ends its turn inside it | The aura effect itself |
 
 `ally-damaged` is the only event that takes a **`range`**, in feet. A rider without one never fires and

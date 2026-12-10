@@ -1,0 +1,65 @@
+{
+    "areaTargeting": {
+        "maxTargets": 1,
+        "heightening": {
+            "atRank": {
+                "9": {
+                    "maxTargets": 9
+                }
+            }
+        }
+    },
+    "castChoice": {
+        "prompt": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Prompt",
+        "fields": [
+            {
+                "key": "suggestion",
+                "label": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Suggestion",
+                "type": "text"
+            }
+        ]
+    },
+    "riders": [
+        {
+            "outcomes": [
+                "failure"
+            ],
+            "duration": {
+                "unit": "unlimited"
+            },
+            "apply": {
+                "type": "effect",
+                "slug": "subconscious-suggestion",
+                "label": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Planted",
+                "rules": [],
+                "describes": "suggestion",
+                "untilPreparations": true
+            }
+        },
+        {
+            "outcomes": [
+                "criticalFailure"
+            ],
+            "duration": {
+                "unit": "unlimited"
+            },
+            "apply": {
+                "type": "effect",
+                "slug": "subconscious-suggestion",
+                "label": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.PlantedHour",
+                "rules": [],
+                "describes": "suggestion",
+                "untilPreparations": true
+            }
+        },
+        {
+            "outcomes": [
+                "criticalSuccess"
+            ],
+            "apply": {
+                "type": "prompt",
+                "text": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Noticed"
+            }
+        }
+    ]
+}

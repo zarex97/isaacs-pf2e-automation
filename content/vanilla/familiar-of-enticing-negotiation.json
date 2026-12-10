@@ -1,0 +1,31 @@
+{
+    "type": "action",
+    "riders": [
+        {
+            "event": "master-acts",
+            "predicate": [
+                "rider:used:trait:hex"
+            ],
+            "oncePerRound": true,
+            "apply": {
+                "type": "pick",
+                "range": 10,
+                "affects": "enemies",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-enticing-negotiation.Prompt",
+                "riders": [
+                    {
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds",
+                            "expiry": "turn-start"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "off-guard"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

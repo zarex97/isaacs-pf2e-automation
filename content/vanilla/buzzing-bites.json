@@ -1,0 +1,155 @@
+{
+    "riders": [
+        {
+            "outcomes": [
+                "success"
+            ],
+            "predicate": [
+                {
+                    "not": "rider:target:effect:buzzing-bites-immunity"
+                }
+            ],
+            "apply": {
+                "type": "damage",
+                "formula": "1d4",
+                "perStep": "1d4",
+                "damageType": "piercing",
+                "multiplier": 0.5
+            }
+        },
+        {
+            "outcomes": [
+                "failure"
+            ],
+            "predicate": [
+                {
+                    "not": "rider:target:effect:buzzing-bites-immunity"
+                }
+            ],
+            "apply": {
+                "type": "damage",
+                "formula": "1d4",
+                "perStep": "1d4",
+                "damageType": "piercing"
+            }
+        },
+        {
+            "outcomes": [
+                "criticalFailure"
+            ],
+            "predicate": [
+                {
+                    "not": "rider:target:effect:buzzing-bites-immunity"
+                }
+            ],
+            "apply": {
+                "type": "damage",
+                "formula": "1d4",
+                "perStep": "1d4",
+                "damageType": "piercing",
+                "multiplier": 2
+            }
+        },
+        {
+            "outcomes": [
+                "criticalFailure"
+            ],
+            "predicate": [
+                {
+                    "not": "rider:target:effect:buzzing-bites-immunity"
+                }
+            ],
+            "apply": {
+                "type": "condition",
+                "slug": "sickened",
+                "value": 1
+            }
+        },
+        {
+            "outcomes": [
+                "criticalSuccess",
+                "success",
+                "failure"
+            ],
+            "predicate": [
+                {
+                    "not": "rider:target:effect:buzzing-bites-immunity"
+                }
+            ],
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.buzzing-bites.Bites",
+                "slug": "buzzing-bites",
+                "rules": [],
+                "sustained": true,
+                "onEnd": [
+                    {
+                        "duration": {
+                            "value": 1,
+                            "unit": "minutes"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "label": "ISAACS_AUTOMATION.Vanilla.buzzing-bites.Immune",
+                            "slug": "buzzing-bites-immunity",
+                            "rules": []
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "outcomes": [
+                "criticalFailure"
+            ],
+            "predicate": [
+                {
+                    "not": "rider:target:effect:buzzing-bites-immunity"
+                }
+            ],
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.buzzing-bites.Bites",
+                "slug": "buzzing-bites",
+                "rules": [],
+                "sustained": true,
+                "onEnd": [
+                    {
+                        "duration": {
+                            "value": 1,
+                            "unit": "minutes"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "label": "ISAACS_AUTOMATION.Vanilla.buzzing-bites.Immune",
+                            "slug": "buzzing-bites-immunity",
+                            "rules": []
+                        }
+                    }
+                ],
+                "floor": {
+                    "slug": "sickened",
+                    "value": 1,
+                    "sight": false
+                }
+            }
+        },
+        {
+            "predicate": [
+                "rider:target:effect:buzzing-bites-immunity"
+            ],
+            "apply": {
+                "type": "prompt",
+                "text": "ISAACS_AUTOMATION.Vanilla.buzzing-bites.AlreadyImmune"
+            }
+        }
+    ]
+}

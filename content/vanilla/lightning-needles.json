@@ -1,0 +1,38 @@
+{
+    "type": "action",
+    "areaTargeting": {
+        "area": {
+            "type": "emanation",
+            "value": 5
+        },
+        "affects": "all"
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "save",
+                "statistic": "fortitude",
+                "dc": "spell",
+                "riders": [
+                    {
+                        "outcomes": [
+                            "failure",
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds",
+                            "of": "target"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "clumsy",
+                            "value": 1
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

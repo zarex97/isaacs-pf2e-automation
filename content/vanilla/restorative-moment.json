@@ -1,0 +1,60 @@
+{
+    "riders": [
+        {
+            "event": "action-used",
+            "predicate": [
+                {
+                    "not": "rider:target:effect:restorative-moment-immunity"
+                },
+                "rider:target:condition:doomed"
+            ],
+            "apply": {
+                "type": "climb",
+                "slug": "doomed",
+                "by": -1
+            }
+        },
+        {
+            "event": "action-used",
+            "predicate": [
+                {
+                    "not": "rider:target:effect:restorative-moment-immunity"
+                },
+                "rider:target:condition:drained"
+            ],
+            "apply": {
+                "type": "climb",
+                "slug": "drained",
+                "by": -1
+            }
+        },
+        {
+            "event": "action-used",
+            "predicate": [
+                {
+                    "not": "rider:target:effect:restorative-moment-immunity"
+                }
+            ],
+            "duration": {
+                "value": 1,
+                "unit": "days"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.restorative-moment.Immune",
+                "slug": "restorative-moment-immunity",
+                "rules": []
+            }
+        },
+        {
+            "event": "action-used",
+            "predicate": [
+                "rider:target:effect:restorative-moment-immunity"
+            ],
+            "apply": {
+                "type": "prompt",
+                "text": "ISAACS_AUTOMATION.Vanilla.restorative-moment.AlreadyImmune"
+            }
+        }
+    ]
+}

@@ -1,0 +1,69 @@
+{
+    "castChoice": {
+        "flag": "blood",
+        "prompt": "ISAACS_AUTOMATION.Vanilla.blood-ward.Prompt",
+        "choices": [
+            "aberration",
+            "animal",
+            "beast",
+            "celestial",
+            "construct",
+            "dragon",
+            "elemental",
+            "fey",
+            "fiend",
+            "fungus",
+            "monitor",
+            "ooze",
+            "plant",
+            "undead"
+        ],
+        "labels": {
+            "aberration": "PF2E.TraitAberration",
+            "animal": "PF2E.TraitAnimal",
+            "beast": "PF2E.TraitBeast",
+            "celestial": "PF2E.TraitCelestial",
+            "construct": "PF2E.TraitConstruct",
+            "dragon": "PF2E.TraitDragon",
+            "elemental": "PF2E.TraitElemental",
+            "fey": "PF2E.TraitFey",
+            "fiend": "PF2E.TraitFiend",
+            "fungus": "PF2E.TraitFungus",
+            "monitor": "PF2E.TraitMonitor",
+            "ooze": "PF2E.TraitOoze",
+            "plant": "PF2E.TraitPlant",
+            "undead": "PF2E.TraitUndead"
+        }
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.blood-ward.Ward",
+                "slug": "blood-ward",
+                "rules": [],
+                "sustained": true
+            }
+        },
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "effect",
+                "uuid": "Compendium.pf2e.spell-effects.Item.aDOL3OAEWf3ka9oT",
+                "atCastRank": true,
+                "preselect": {
+                    "blood": "$cast"
+                },
+                "withEffect": {
+                    "slug": "blood-ward",
+                    "of": "holder"
+                }
+            }
+        }
+    ]
+}

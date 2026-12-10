@@ -1,0 +1,47 @@
+{
+    "riders": [
+        {
+            "event": "action-used",
+            "duration": {
+                "value": 10,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.share-vision.Vision",
+                "slug": "share-vision",
+                "rules": [
+                    {
+                        "key": "FlatModifier",
+                        "selector": "perception",
+                        "type": "status",
+                        "value": 2
+                    }
+                ],
+                "endsPrevious": true
+            }
+        },
+        {
+            "event": "action-used",
+            "self": true,
+            "duration": {
+                "value": 10,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.share-vision.Vision",
+                "slug": "share-vision-self",
+                "rules": [
+                    {
+                        "key": "FlatModifier",
+                        "selector": "perception",
+                        "type": "status",
+                        "value": 2
+                    }
+                ],
+                "endsPrevious": true
+            }
+        }
+    ]
+}

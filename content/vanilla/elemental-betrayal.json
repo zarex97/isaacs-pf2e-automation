@@ -1,0 +1,53 @@
+{
+    "castChoice": {
+        "flag": "elementalBetrayal",
+        "prompt": "ISAACS_AUTOMATION.Vanilla.elemental-betrayal.Prompt",
+        "choices": [
+            "air",
+            "earth",
+            "metal",
+            "fire",
+            "water",
+            "wood"
+        ],
+        "labels": {
+            "air": "PF2E.TraitAir",
+            "earth": "PF2E.TraitEarth",
+            "metal": "PF2E.TraitMetal",
+            "fire": "PF2E.TraitFire",
+            "water": "PF2E.TraitWater",
+            "wood": "PF2E.TraitWood"
+        }
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.elemental-betrayal.Betrayal",
+                "slug": "elemental-betrayal",
+                "rules": [],
+                "sustained": true
+            }
+        },
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "effect",
+                "uuid": "Compendium.pf2e.spell-effects.Item.y4y0nusC97R7ZDL5",
+                "atCastRank": true,
+                "preselect": {
+                    "elementalBetrayal": "$cast"
+                },
+                "withEffect": {
+                    "slug": "elemental-betrayal",
+                    "of": "holder"
+                }
+            }
+        }
+    ]
+}

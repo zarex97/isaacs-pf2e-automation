@@ -1,0 +1,85 @@
+{
+    "riders": [
+        {
+            "outcomes": [
+                "success"
+            ],
+            "apply": {
+                "type": "damage",
+                "formula": "1d4",
+                "perStep": "1d4",
+                "damageType": "void",
+                "multiplier": 0.5
+            }
+        },
+        {
+            "outcomes": [
+                "failure"
+            ],
+            "apply": {
+                "type": "damage",
+                "formula": "1d4",
+                "perStep": "1d4",
+                "damageType": "void"
+            }
+        },
+        {
+            "outcomes": [
+                "criticalFailure"
+            ],
+            "apply": {
+                "type": "damage",
+                "formula": "1d4",
+                "perStep": "1d4",
+                "damageType": "void",
+                "multiplier": 2
+            }
+        },
+        {
+            "outcomes": [
+                "success",
+                "failure",
+                "criticalFailure"
+            ],
+            "self": true,
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.trade-death-for-life.Trade",
+                "slug": "trade-death-for-life",
+                "rules": [],
+                "sustained": true
+            }
+        },
+        {
+            "outcomes": [
+                "success",
+                "failure",
+                "criticalFailure"
+            ],
+            "self": true,
+            "apply": {
+                "type": "pick",
+                "range": 30,
+                "affects": "allies",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.trade-death-for-life.Pick",
+                "riders": [
+                    {
+                        "apply": {
+                            "type": "effect",
+                            "uuid": "Compendium.pf2e.spell-effects.Item.oNAqqcxPjzPCJJmW",
+                            "atCastRank": true,
+                            "withEffect": {
+                                "slug": "trade-death-for-life",
+                                "of": "origin"
+                            }
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

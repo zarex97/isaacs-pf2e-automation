@@ -1,6 +1,9 @@
 {
-    "type": "feat",
     "grantsSpells": {
         "focus": ["cackle"]
+    },
+    "sustainsAnother": {
+        "allWithTrait": "hex",
+        "allIfHolds": "hex-master"
     }
 }

@@ -85,6 +85,7 @@ import { Flourish } from "./economy/flourish.mjs";
 import { Refocus } from "./economy/refocus.mjs";
 import { TurnLimit } from "./economy/turn-limit.mjs";
 import { Familiar } from "./dependents/familiar.mjs";
+import { SustainAnother } from "./riders/sustain-another.mjs";
 import { ArmsStrike } from "./vanilla/arms-strike.mjs";
 import { FrequencyGuard } from "./economy/frequency-guard.mjs";
 import { Recharge } from "./economy/recharge.mjs";
@@ -214,6 +215,7 @@ export const INIT = [
     ["one flourish a round", () => Flourish.register()],
     ["one hex a turn", () => TurnLimit.register()],
     ["the familiar, a minion kept like a Dependent", () => { Familiar.register(); Familiar.registerHooks(); }],
+    ["a Sustain of another spell", () => SustainAnother.register()],
     ["half the character's level, as a roll option", () => HalfLevel.register()],
     ["a feat that must fill its slot", () => FillsSlot.registerHooks()],
     ["the Invent downtime activity", () => { Invent.register(); Invent.registerHooks(); }],

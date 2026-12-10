@@ -1,0 +1,31 @@
+{
+    "type": "action",
+    "riders": [
+        {
+            "event": "master-acts",
+            "predicate": [
+                "rider:used:trait:hex"
+            ],
+            "apply": {
+                "type": "pick",
+                "range": 20,
+                "affects": "all",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-paired-perplexity.Prompt",
+                "riders": [
+                    {
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds",
+                            "expiry": "turn-start"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "stupefied",
+                            "value": 1
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

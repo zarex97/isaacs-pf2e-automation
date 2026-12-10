@@ -1,0 +1,175 @@
+{
+    "areaTargeting": {
+        "affects": "all"
+    },
+    "riders": [
+        {
+            "outcomes": [
+                "criticalSuccess"
+            ],
+            "apply": {
+                "type": "effect",
+                "slug": "ring-of-truth-rings",
+                "label": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Rings",
+                "rules": [],
+                "withArea": true
+            }
+        },
+        {
+            "outcomes": [
+                "criticalSuccess"
+            ],
+            "apply": {
+                "type": "prompt",
+                "text": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.RingsNote"
+            }
+        },
+        {
+            "outcomes": [
+                "success"
+            ],
+            "apply": {
+                "type": "effect",
+                "slug": "ring-of-truth-deceives",
+                "label": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Deceives",
+                "rules": [],
+                "withArea": true
+            }
+        },
+        {
+            "outcomes": [
+                "success"
+            ],
+            "apply": {
+                "type": "prompt",
+                "text": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.DeceivesNote"
+            }
+        },
+        {
+            "outcomes": [
+                "failure",
+                "criticalFailure"
+            ],
+            "apply": {
+                "type": "effect",
+                "slug": "ring-of-truth-sees",
+                "label": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Sees",
+                "rules": [],
+                "withArea": true
+            }
+        },
+        {
+            "outcomes": [
+                "failure",
+                "criticalFailure"
+            ],
+            "apply": {
+                "type": "prompt",
+                "text": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.SeesNote"
+            }
+        }
+    ],
+    "lingering": {
+        "name": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Ring",
+        "duration": {
+            "value": 10,
+            "unit": "minutes"
+        },
+        "inside": {
+            "rules": [
+                {
+                    "key": "FlatModifier",
+                    "selector": "deception",
+                    "type": "status",
+                    "value": -2,
+                    "label": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Ring"
+                }
+            ],
+            "description": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Inside"
+        },
+        "events": [
+            "tokenMoveIn"
+        ],
+        "targetPredicate": [
+            {
+                "not": "target:effect:ring-of-truth-rings"
+            },
+            {
+                "not": "target:effect:ring-of-truth-deceives"
+            },
+            {
+                "not": "target:effect:ring-of-truth-sees"
+            }
+        ],
+        "save": {
+            "statistic": "will",
+            "riders": [
+                {
+                    "outcomes": [
+                        "criticalSuccess"
+                    ],
+                    "apply": {
+                        "type": "effect",
+                        "slug": "ring-of-truth-rings",
+                        "label": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Rings",
+                        "rules": [],
+                        "withArea": true
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalSuccess"
+                    ],
+                    "apply": {
+                        "type": "prompt",
+                        "text": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.RingsNote"
+                    }
+                },
+                {
+                    "outcomes": [
+                        "success"
+                    ],
+                    "apply": {
+                        "type": "effect",
+                        "slug": "ring-of-truth-deceives",
+                        "label": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Deceives",
+                        "rules": [],
+                        "withArea": true
+                    }
+                },
+                {
+                    "outcomes": [
+                        "success"
+                    ],
+                    "apply": {
+                        "type": "prompt",
+                        "text": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.DeceivesNote"
+                    }
+                },
+                {
+                    "outcomes": [
+                        "failure",
+                        "criticalFailure"
+                    ],
+                    "apply": {
+                        "type": "effect",
+                        "slug": "ring-of-truth-sees",
+                        "label": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.Sees",
+                        "rules": [],
+                        "withArea": true
+                    }
+                },
+                {
+                    "outcomes": [
+                        "failure",
+                        "criticalFailure"
+                    ],
+                    "apply": {
+                        "type": "prompt",
+                        "text": "ISAACS_AUTOMATION.Vanilla.ring-of-truth.SeesNote"
+                    }
+                }
+            ]
+        }
+    }
+}

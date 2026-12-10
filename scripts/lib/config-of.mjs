@@ -133,6 +133,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "familiarAbility",
     // Spells an item grants, put in a focus entry or the familiar's (`dependents/granted-spells.mjs`). Since 1.9.0.
     "grantsSpells",
+    // Sustaining another of the holder's spells — *Cackle*, *Effortless Concentration* (`riders/sustain-another.mjs`). Since 1.9.0.
+    "sustainsAnother",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

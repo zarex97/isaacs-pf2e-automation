@@ -1,0 +1,31 @@
+{
+    "areaTargeting": {
+        "affects": "all",
+        "placeOnly": true
+    },
+    "areaTargetingShapes": [
+        {
+            "type": "line",
+            "value": 60,
+            "label": "ISAACS_AUTOMATION.Vanilla.wall-of-wind.Line60"
+        },
+        {
+            "type": "line",
+            "value": 30,
+            "label": "ISAACS_AUTOMATION.Vanilla.wall-of-wind.Line30"
+        },
+        {
+            "type": "line",
+            "value": 10,
+            "label": "ISAACS_AUTOMATION.Vanilla.wall-of-wind.Line10"
+        }
+    ],
+    "lingering": {
+        "name": "ISAACS_AUTOMATION.Vanilla.wall-of-wind.Wall",
+        "duration": {
+            "value": 1,
+            "unit": "minutes"
+        },
+        "difficultTerrain": 2
+    }
+}

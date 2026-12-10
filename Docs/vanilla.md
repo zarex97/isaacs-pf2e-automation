@@ -27,6 +27,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Air Bubble | 1 |  | air bubble (1 minutes) |  |
 | Air Walk | 4 |  | air walk (5 minutes) |  |
 | Allfood | 2 |  | allfood |  |
+| amphibious |  |  |  |  |
 | animal-companion-ranger |  |  |  |  |
 | animal-companion |  |  |  |  |
 | Animal Form | 2 |  | choice (on you) |  |
@@ -58,6 +59,8 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Blindness | 3 |  | success: blinded (until its next turn); failure: blinded (1 minutes); crit. failure: blinded (no end); crit. success / success / failure / crit. failure: temporarily immune to blindness (1 minutes); crit. success / success / failure / crit. failure: GM note: “The target is temporarily immune to blindness and is unaffected.” |  |
 | Blister | 5 |  | success: Blisters (1 minutes); failure: Blisters (1 minutes); crit. failure: Blisters (1 minutes) |  |
 | Blood Duplicate | 2 |  | 1 piercing (on you); blood duplicate (1 hours, on you) |  |
+| Blood in the Water | 3 |  | success: 2d6 spirit; failure: 2d6 spirit; crit. failure: 2d6 spirit; blood in the water (1 minutes, while Sustained) |  |
+| Blood Ward | 1 |  | blood ward (1 minutes, while Sustained); spell-effect-blood-ward |  |
 | Blur | 2 |  | concealed (1 minutes) |  |
 | boost-modulation |  |  |  |  |
 | Bracing Tendrils | 3 |  | bracing tendrils (1 minutes, on you) |  |
@@ -67,6 +70,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Breathe Fire | 1 | 15-ft cone (pf2e's), from you, all |  |  |
 | built-in-tools |  |  |  |  |
 | burrowing-shot |  |  |  |  |
+| Buzzing Bites | 1 |  | success: 1d4 piercing; failure: 1d4 piercing; crit. failure: 1d4 piercing; crit. failure: sickened 1; crit. success / success / failure: buzzing bites (1 minutes, while Sustained); crit. failure: buzzing bites (1 minutes, while Sustained); GM note: “The target is temporarily immune to Buzzing Bites: the hex does nothing.” |  |
 | Cackle | 1 |  |  |  |
 | Calm | 2 | 10-ft burst (pf2e's), all | success: spell-effect-calm; failure: GM note: “The target can't use hostile actions, and emotion effects on it are suppressed — until another creature is hostile to it.”; crit. failure: GM note: “The target can't use hostile actions, and emotion effects on it are suppressed, even if others are hostile to it.” |  |
 | camouflage-pigmentation |  |  |  |  |
@@ -74,16 +78,19 @@ vanilla spells** setting); its area and lingering ground still apply.
 | cauterizing-torch |  |  | recover-persistent |  |
 | cavalier-dedication |  |  |  |  |
 | celestial-cacophony |  | choose: 15-ft cone or 30-ft cone, 15-ft cone, from you, all | rolled once: (max(3,(floor(@origin.level / 2) - 3)))d4 fire + (max(3,(floor(@origin.level / 2) - 3)))d4 sonic, one basic fortitude each; rolled once: (max(3,(floor(@origin.level / 2) - 3)))d8 fire + (max(3,(floor(@origin.level / 2) - 3)))d8 sonic, one basic fortitude each | difficult terrain, until your next turn, reflex on entering — failure / crit. failure: 2d4 persistent fire, 1 rounds |
+| Censure Falsehoods | 3 |  | success: sickened 1; failure / crit. failure: sickened 2 |  |
 | Chain Lightning | 6 | a chain, each within 30 ft of the last |  |  |
 | chameleon-suit-greater |  |  | Blends in (Hide without cover while still) (10 minutes, on you) |  |
 | chameleon-suit-major |  |  | Blends in (Hide without cover while still) (1 hours, on you) |  |
 | chameleon-suit |  |  | Blends in (Hide without cover while still) (1 minutes, on you) |  |
+| Chilling Darkness | 3 | up to 1 |  |  |
 | Chilling Spray | 1 | 15-ft cone (pf2e's), from you, all | failure: frosted (2 rounds); crit. failure: frosted (2 rounds) |  |
 | choir-politic |  |  |  |  |
 | Circle of Protection | 3 | 10-ft emanation (pf2e's), all, placed, no targets |  | moves with you, repels: a will save on being inside at the cast or entering, once — success: difficult terrain closing in, failure: can't close in, while inside: its rules, 1 minutes; from rank 4, moves with you, repels: a will save on being inside at the cast or entering, once — success: difficult terrain closing in, failure: can't close in, while inside: its rules, 1 hours |
 | Claim Curse | 3 |  | claim-curse |  |
 | Cleanse Affliction | 2 |  | cleanse (on you) |  |
 | Cleanse Cuisine | 1 |  | victuals |  |
+| Clinging Ice | 1 |  | success: 1d4 cold; failure: 1d4 cold; crit. failure: 1d4 cold; failure: clinging ice (1 minutes, while Sustained); crit. failure: clinging ice (1 minutes, while Sustained) |  |
 | clockwork-celerity |  |  | Quickened this turn — the extra action Steps, Strides or uses a movement action the innovation grants (until it ends, carries turn-end expire, on you); Quickened this turn — the extra action Commands the construct (or is one of a 2-action Command's) (until it ends, carries turn-end expire, on you); Quickened this turn — the extra action Strikes with or Reloads the innovation (until it ends, carries turn-end expire, on you) |  |
 | clockwork-goggles-greater |  |  | effect (on you) |  |
 | clockwork-goggles-major |  |  | effect (on you) |  |
@@ -98,6 +105,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Cone of Cold | 5 | 60-ft cone (pf2e's), from you, all |  |  |
 | construct-innovation |  |  |  |  |
 | construct-shell |  |  |  |  |
+| construct |  |  |  |  |
 | contingency-gadgets |  |  |  |  |
 | Control Water | 5 | 50-ft square, all, filtered | success: slowed 1 (1 rounds); failure: slowed 1 (1 minutes); crit. failure: slowed 2 (1 minutes) |  |
 | Coral Scourge | 3 |  | success: clumsy 1 (1 minutes); success: coral scourge (1 minutes); failure / crit. failure: clumsy 2 (1 minutes); failure: coral scourge (1 minutes, carries turn-start climb); crit. failure: coral scourge (1 minutes, carries turn-start climb) |  |
@@ -113,6 +121,8 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Darkness | 2 | 20-ft burst (pf2e's), all, placed, no targets |  | darkness, outshining light up to its rank, 1 minutes; from rank 4, while inside: concealed, its rules, 1 minutes |
 | Darkvision | 2 |  | spell-effect-darkvision (below rank 3, on you); spell-effect-darkvision (from rank 3, below rank 5); spell-effect-darkvision (until it ends, from rank 5) |  |
 | Daze | 1 |  | crit. failure: stunned 1 |  |
+| dazzling-show |  | 30-ft emanation, all | save |  |
+| Deceiver's Cloak | 3 |  | spell-effect-illusory-disguise (on you) |  |
 | Deep Breath | 1 |  | deep breath (10 minutes, carries holder-acts shorten, on you); deep breath (60 minutes, carries holder-acts shorten, from rank 2, on you); deep breath (480 minutes, carries holder-acts shorten, from rank 4, on you) |  |
 | deep-freeze |  | choose: 60-ft cone or 90-ft cone, from you, all, up to 1 | rolled once: @origin.level cold, one basic reflex each; rolled once: (2 * @origin.level) cold, one basic reflex each |  |
 | demon-hunting-companion |  |  |  |  |
@@ -121,6 +131,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Detect Poison | 1 |  | detect-poison |  |
 | devastating-weaponry |  | 30-ft emanation, enemies | strikes (on you) |  |
 | devourer-of-decay |  |  |  |  |
+| Discern Secrets | 1 | up to 1, +1 at rank 5 | discern secrets (1 minutes, while Sustained); immune to Discern Secrets (1 minutes); GM note: “The target is temporarily immune to Discern Secrets: the hex does nothing.” |  |
 | Disguise Magic | 1 |  | disguise (on you) |  |
 | Disintegrate | 6 |  | rays (on you) |  |
 | Dispel Magic | 2 |  | counteract |  |
@@ -128,16 +139,27 @@ vanilla spells** setting); its area and lingering ground still apply.
 | diving-armor |  |  |  |  |
 | Dizzying Colors | 1 | 15-ft cone (pf2e's), from you, all | success: dazzled (1 rounds); failure: stunned 1; failure: blinded (1 rounds); failure: dazzled (1 minutes); crit. failure: stunned (1 rounds); crit. failure: blinded (1 minutes) |  |
 | Dome of Tranquility | 1 | 30-ft burst (pf2e's), all, placed, no targets |  | Dismiss, 1 hours; from rank 3, Dismiss, 8 hours; from rank 5, Dismiss, 24 hours |
+| dragon |  |  |  |  |
 | drake-rider-dedication |  |  |  |  |
 | Draw Ire | 1 |  | rolled once: 1d10 mental, one basic will each |  |
 | Dreaming Potential | 5 |  | dreaming potential (8 hours) |  |
 | dual-form-weapon |  |  |  |  |
 | duo-dragon-kick |  |  |  |  |
 | dynamic-weighting |  |  |  |  |
+| Déjà Vu | 1 | up to 1 | failure / crit. failure: Déjà Vu (2 rounds); failure / crit. failure: GM note: “Déjà Vu: on its next turn, note every action the target uses, in order and with its specifics (whom it attacked, how far and which way it moved). On the turn after, it must repeat them as closely as possible; for an action it can't repeat it acts freely but is Stupefied 1 until the end of that turn.” |  |
 | Earthbind | 3 |  | success: fall; failure: fall; crit. failure: fall |  |
+| effortless-concentration |  |  |  |  |
 | Electric Arc | 1 | up to 2 |  |  |
 | electrify-armor |  |  | Electrify Armor (1 rounds, carries strike-received damage, strike-received damage, on you); Electrify Armor (1 minutes, carries strike-received damage, strike-received damage, on you) |  |
 | electromuscular-stimulator |  |  | contest (on you) |  |
+| Elemental Betrayal | 1 |  | elemental betrayal (1 minutes, while Sustained); spell-effect-elemental-betrayal |  |
+| elemental-familiar-air |  |  |  |  |
+| elemental-familiar-earth |  |  |  |  |
+| elemental-familiar-fire |  |  |  |  |
+| elemental-familiar-metal |  |  |  |  |
+| elemental-familiar-water |  |  |  |  |
+| elemental-familiar-wood |  |  |  |  |
+| elemental |  |  |  |  |
 | Endure | 1 |  | spell-effect-endure |  |
 | Enfeeble | 1 |  | success: enfeebled 1 (1 rounds); failure: enfeebled 2 (1 minutes); crit. failure: enfeebled 3 (1 minutes) |  |
 | engine-of-destruction |  | 30-ft emanation, enemies | strikes (on you) |  |
@@ -166,12 +188,24 @@ vanilla spells** setting); its area and lingering ground still apply.
 | faiths-flamekeeper |  |  |  |  |
 | Falling Stars | 9 | choose: 4 × 40-ft burst or 4 × 40-ft burst or 4 × 40-ft burst or 4 × 40-ft burst, all | rolled once: 6d10 bludgeoning (centre only) + 14d6 (chosen energy), one basic reflex each |  |
 | False Vitality | 2 |  | spell-effect-false-vitality (on you) |  |
+| familiar-of-balanced-luck |  |  | pick |  |
+| familiar-of-bolstering-aid |  |  | pick |  |
+| familiar-of-enticing-negotiation |  |  | pick |  |
+| familiar-of-keen-senses |  |  | effect (1 rounds, on you) |  |
+| familiar-of-nimble-flight |  |  | choice (on you) |  |
+| familiar-of-overwhelming-tides |  |  | pick |  |
+| familiar-of-paired-perplexity |  |  | pick |  |
+| familiar-of-parasitic-might |  |  | pick |  |
+| familiar-of-restored-spirit |  |  | pick |  |
+| familiar-of-stalking-night |  |  | pick |  |
 | familiar-witch |  |  |  |  |
 | Familiar's Call | 3 |  | fetch-familiar (on you) |  |
 | Far Sight | 3 |  | far sight (10 minutes, on you) |  |
 | Fated Healing | 1 | up to 2 | fated healing (5 rounds, carries turn-end heal) |  |
 | Fate's Travels | 3 |  | fates-travels; fate's travels (1 days, on you) |  |
 | Fear | 1 | up to 1, +4 at rank 3 | success: frightened 1; failure: frightened 2; crit. failure: frightened 3; crit. failure: fleeing (1 rounds) |  |
+| Feet to Fins | 3 | up to 1 | Feet to Fins (10 minutes, below rank 6); Feet to Fins (until it ends, from rank 6) |  |
+| Field of Life | 6 | 20-ft burst (pf2e's), all, placed, no targets |  | ends if not Sustained, while inside: its rules, 1d8 vitality on turn start, 1 minutes; from rank 8, ends if not Sustained, while inside: its rules, 1d10 vitality on turn start, 1 minutes; from rank 9, ends if not Sustained, while inside: its rules, 1d12 vitality on turn start, 1 minutes |
 | Final Sacrifice | 2 | 20-ft emanation (pf2e's), all |  |  |
 | Fire Shield | 4 |  | spell-effect-fire-shield (carries damage-received damage) |  |
 | Fire's Pathway | 5 |  | pathway (on you) |  |
@@ -188,6 +222,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Frostbite | 1 |  | crit. failure: spell-effect-frostbite |  |
 | Frozen Lungs | 2 |  | success: frozen lungs (1 minutes, carries holder-acts damage); failure: frozen lungs (1 minutes, carries holder-acts damage); crit. failure: frozen lungs (1 minutes, carries holder-acts damage) |  |
 | full-automation |  |  |  |  |
+| fungus |  |  |  |  |
 | gadget-skates |  |  |  |  |
 | gadget-specialist |  |  |  |  |
 | galvasphere |  |  |  |  |
@@ -232,8 +267,10 @@ vanilla spells** setting); its area and lingering ground still apply.
 | impossible-alloy |  |  |  |  |
 | incredible-resistance |  |  |  |  |
 | infinite-invention |  |  |  |  |
+| Information Overload | 1 |  | failure: stupefied 1 (1 minutes, while Sustained); crit. failure: stupefied 2 (1 minutes, while Sustained) |  |
 | Infuse Vitality | 1 |  | spell-effect-infuse-vitality |  |
 | innovation |  |  | flat-check (on you); flat-check (on you); flat-check (on you); flat-check (on you) |  |
+| Insect Form | 3 |  | spell-effect-insect-form (carries strike-resolved condition, on you) |  |
 | Instant Parade | 3 | 10-ft emanation (pf2e's), all, placed, no targets | Instant Parade (10 minutes, on you) | moves with you, Dismiss, while inside: its rules, 10 minutes |
 | instant-spy |  |  |  |  |
 | Invent Code | 3 |  | invented code (8 hours, on you); invented code (8 hours) |  |
@@ -241,6 +278,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | inventor |  |  |  |  |
 | Invisibility | 2 |  | invisible (10 minutes, ends on a hostile action, below rank 4); invisible (1 minutes, from rank 4) |  |
 | just-the-thing |  |  |  |  |
+| kick-up-dust |  | 5-ft emanation, all | save |  |
 | King's Castle | 5 |  | swap |  |
 | Know the Way | 1 |  | know-way (on you) |  |
 | krasovnatype |  |  | tell-spellcasting; Krasovnatype plate bound to its creature |  |
@@ -264,19 +302,25 @@ vanilla spells** setting); its area and lingering ground still apply.
 | lesson-of-vows |  |  |  |  |
 | Levitate | 3 |  | elevation; spell-effect-levitate (carries turn-end toggle) |  |
 | Liberating Command | 1 |  | liberate |  |
+| Life Boost | 1 |  | spell-effect-life-boost |  |
 | Light | 1 | 5-ft square, an orb of light there, 20/40 ft, on a creature or the square; moved 60 ft by Sustain; 4 at most |  |  |
+| lightning-armillary |  |  | effect (1 rounds) |  |
 | Lightning Bolt | 3 | 120-ft line (pf2e's), from you, all |  |  |
+| lightning-needles |  | 5-ft emanation, all | save |  |
 | Lightning Storm | 5 | choose: 20-ft burst or 2 × 20-ft burst, all, placed, no targets |  | bolt: 4d12 electricity on a creature in the storm (basic reflex), at the cast and on each Sustain, ends if not Sustained, 1 minutes |
 | Liminal Doorway | 4 |  | pocket (8 hours, on you) |  |
 | Live Wire | 1 |  | rays (on you) |  |
 | lock-on |  |  |  |  |
+| Mad Monkeys | 3 | 5-ft burst (pf2e's), all | GM note: “Flagrant Burglary: the monkeys try to Steal one item from one creature in the area, with a Thievery modifier of your spell DC − 10. The victim learns the item and whether it was taken.” (on you); save; save | ends if not Sustained, 1 minutes |
 | maelstromic-destabilizer-lesser |  |  | Maelstromic Destabilizer (1 minutes, on you) |  |
 | maelstromic-destabilizer-major |  |  | Maelstromic Destabilizer (1 minutes, on you) |  |
 | maelstromic-destabilizer-moderate |  |  | Maelstromic Destabilizer (1 minutes, on you) |  |
 | Magic Stone | 1 |  | magic stones (1 minutes, carries strike-resolved spend-badge) |  |
 | Magnetize | 4 |  | magnetized (1 minutes) |  |
 | Malediction | 1 | 10-ft emanation (pf2e's), enemies | failure / crit. failure: spell-effect-malediction (ends on leaving) | moves with you, Sustain: +10 ft, newcomers save, will on a Sustain — failure / crit. failure: spell-effect-malediction (ends on leaving), 1 minutes |
+| Malicious Shadow | 3 |  | expire; malicious shadow (1 minutes, while Sustained) |  |
 | mammoth-lord-dedication |  |  |  |  |
+| Manifest Will | 1 |  | manifest will (1 minutes, while Sustained, on you); aura-manifest-will (on you) |  |
 | manifold-modifications |  |  |  |  |
 | Massacre | 9 | 60-ft line (pf2e's), from you | aftermath (on you); success: 9d6 void (below rank 10); success: 10d6 void (from rank 10); failure: 100 void (below rank 10); failure: 115 void (from rank 10); success / failure: death; crit. failure: death; aftermath-mark |  |
 | material-essence-disruptor-greater |  |  | counteract (on you) |  |
@@ -289,6 +333,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Message Rune | 1 |  | message rune (1 days, on you); message rune (7 days, from rank 3, on you); message rune (30 days, from rank 5, on you); message rune (365 days, from rank 7, on you); message rune (until it ends, from rank 9, on you) |  |
 | Metal Merged | 1 |  | metal merged (1 minutes, on you) |  |
 | Mind Games | 2 |  | success / failure / crit. failure: expire; success / failure / crit. failure: mind games (1 minutes, while Sustained); failure: stunned 1; crit. failure: stunned 2; crit. success: stunned 1; crit. success: expire |  |
+| Mind of Menace | 3 |  | spell-effect-mind-of-menace (on you) |  |
 | Mindlink | 1 |  | message |  |
 | Mirror Image | 2 |  | spell-effect-mirror-image (carries strike-received decoy, on you) |  |
 | Mist | 2 | 20-ft burst (pf2e's), all, placed, no targets |  | while inside: concealed, its rules, 1 minutes |
@@ -302,6 +347,8 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Mud Pit | 1 | 15-ft burst (pf2e's), all, placed, no targets |  | difficult terrain, 1 minutes |
 | multisensory-mask |  |  |  |  |
 | munitions-master-dedication |  |  |  |  |
+| Mycological Malady | 3 |  | success: enfeebled 2 (1 rounds); failure: affliction; crit. failure: affliction |  |
+| Mystic Armor | 1 |  | spell-effect-mystic-armor (until it ends, on you) |  |
 | nap-gas-dispenser |  | 15-ft burst, all | save |  |
 | Nature's Pathway | 5 |  | pathway (on you) |  |
 | negate-damage |  |  |  |  |
@@ -322,12 +369,14 @@ vanilla spells** setting); its area and lingering ground still apply.
 | perfect-fortification |  |  |  |  |
 | periscopic-viewfinder |  |  |  |  |
 | persistent-boost |  |  |  |  |
+| Pest Form | 1 |  | spell-effect-pest-form (on you) |  |
 | Petrify | 6 |  | success: slowed 1 (1 rounds); failure: slowed 1; crit. failure: slowed 2; failure / crit. failure: petrifying (until it ends, carries turn-end fortitude save); failure / crit. failure: GM note: “Petrify's ongoing save has the incapacitation trait; a creature of a much higher level than the spell may improve its result by one step.” |  |
 | Phantasmal Calamity | 6 |  | crit. failure: save |  |
 | Phantom Crowd | 2 | 5-ft burst (pf2e's), all, placed, no targets |  | difficult terrain, ends if not Sustained, 10 minutes |
 | Phantom Pain | 1 |  | failure / crit. failure: 1d4 (+1d4 per rank) persistent mental, ends with sickened; failure: sickened 1; crit. failure: sickened 2 |  |
 | Phase Bolt | 1 |  |  |  |
 | Planar Tether | 4 |  | success: tethered (1 minutes); failure: tethered (10 minutes); crit. failure: tethered (1 hours) |  |
+| plant |  |  |  |  |
 | portable-seal-lesser |  | 5-ft burst, placed, no targets |  |  |
 | portable-seal-major |  | 5-ft burst, placed, no targets |  |  |
 | portable-seal-moderate |  | 5-ft burst, placed, no targets |  |  |
@@ -335,11 +384,13 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Protector Tree | 1 | choose: 5-ft line, all, placed, no targets |  | a wall of squares, in 5-ft sections: AC 10, Hardness 0, 10 HP (+10 per rank), takes a Strike first for your allies beside it, 1 minutes |
 | prototype-companion |  |  |  |  |
 | Puff of Poison | 1 |  | failure: 1d4 (+1d4 per 2 ranks) persistent poison; crit. failure: 2d4 (+2d4 per 2 ranks) persistent poison |  |
+| Pummeling Rubble | 1 | 15-ft cone (pf2e's), from you, all | rolled once: 2d4 bludgeoning, one basic reflex each |  |
 | quartz-coil-rail-transport-greater |  |  | blink (on you) |  |
 | quartz-coil-rail-transport-lesser |  |  | blink (on you) |  |
 | quartz-coil-rail-transport-major |  |  | blink (on you) |  |
 | quartz-coil-rail-transport-moderate |  |  | blink (on you) |  |
 | Quick Sort | 1 |  | sort-items |  |
+| Raise Dead | 6 | filtered, up to 1 | heals 1; Raise Dead: Clumsy 2 (7 days); Raise Dead: Drained 2 (7 days); Raise Dead: Enfeebled 2 (7 days); GM note: “Raise Dead: the target must have died within the past 3 days, its soul must be willing to return and its time must not have come (the GM's ruling); the gemstones (target's level, minimum 1, × 200 gp, doubling each rank above 6th) are spent only if it succeeds. Its spells, slots, pools and daily resources stay empty until its next daily preparations.” (on you) |  |
 | Read Omens | 4 |  | message (on you) |  |
 | recoiling-relocation |  |  |  |  |
 | reconfigure |  |  |  |  |
@@ -347,10 +398,13 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Regenerate | 7 |  | spell-effect-regenerate |  |
 | Repulsion | 6 | choose: 5-ft emanation or 10-ft emanation or 15-ft emanation or 20-ft emanation or 25-ft emanation or 30-ft emanation or 35-ft emanation or 40-ft emanation, all, placed, no targets |  | moves with you, repels: a will save on being inside at the cast or entering, once — success: difficult terrain closing in, failure: can't close in, 1 minutes |
 | Resist Energy | 2 | up to 1, +1 at rank 4, +3 at rank 7 | spell-effect-resist-energy |  |
+| Restorative Moment | 5 |  | climb; climb; immune to Restorative Moment (1 days); GM note: “The target is temporarily immune to Restorative Moment: the hex does nothing.” |  |
 | Restyle | 1 |  | restyle (on you) |  |
+| Return the Favor | 3 |  | spell-effect-return-the-favor |  |
 | Revealing Light | 2 | 10-ft burst (pf2e's), all | success: revealed (2 rounds); failure: revealed (1 minutes); crit. failure: revealed (10 minutes) |  |
 | reverse-engineer |  |  |  |  |
 | revolutionary-innovation |  |  |  |  |
+| Ring of Truth | 3 | 20-ft burst (pf2e's), all | crit. success: Ring of Truth: the bell rings even on a lie (ends with the area); crit. success: GM note: “Ring of Truth: the bell rings for this creature even when it lies.”; success: Ring of Truth: the bell rings on a lie that beats every listener's Perception (ends with the area); success: GM note: “Ring of Truth: when this creature lies, the bell still rings if its Deception succeeds against everyone listening.”; failure / crit. failure: Ring of Truth: the bell never rings on a lie (ends with the area); failure / crit. failure: GM note: “Ring of Truth: the bell never rings when this creature lies.” | while inside: its rules, will on entering — crit. success: Ring of Truth: the bell rings even on a lie (ends with the area); crit. success: GM note: “Ring of Truth: the bell rings for this creature even when it lies.”; success: Ring of Truth: the bell rings on a lie that beats every listener's Perception (ends with the area); success: GM note: “Ring of Truth: when this creature lies, the bell still rings if its Deception succeeds against everyone listening.”; failure / crit. failure: Ring of Truth: the bell never rings on a lie (ends with the area); failure / crit. failure: GM note: “Ring of Truth: the bell never rings when this creature lies.”, 10 minutes |
 | ripple-in-the-deep |  |  |  |  |
 | Ritual Obstruction | 5 | 60-ft burst (pf2e's), all, placed, no targets |  | 1 days |
 | Rope Trick | 4 |  | pocket (8 hours, on you) |  |
@@ -359,6 +413,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Sanctuary | 1 |  | sanctuary (1 minutes, ends on a hostile action) |  |
 | Scatter Scree | 1 | 10-ft line (pf2e's), all |  | difficult terrain, ends your previous one, 1 minutes |
 | Schadenfreude | 1 |  | crit. failure: reaction (on you); success: amused: –1 to Perception and Will (1 rounds); failure: stupefied 1 (1 rounds); crit. failure: stupefied 2 (1 rounds); crit. failure: stunned 1 |  |
+| Scrounger's Glee | 1 |  | failure: frightened 1; crit. failure: frightened 2; failure / crit. failure: scrounger's glee (1 minutes, while Sustained) |  |
 | Seal Fate | 4 |  | success: spell-effect-seal-fate (1 rounds); failure: spell-effect-seal-fate (1 minutes, carries damage-received death); crit. failure: spell-effect-seal-fate (carries damage-received death) |  |
 | searing-restoration |  |  | heals (max(1, ceil(@origin.level / 2)))d10; recover-persistent |  |
 | Secret Chest | 5 |  | stash (on you) |  |
@@ -370,6 +425,8 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Shape Stone | 4 | choose: 10-ft square, all | failure: prone (no end); crit. failure: fall-off; crit. failure: prone (no end) |  |
 | Shape Wood | 2 |  | reshape (on you) |  |
 | Share Life | 2 |  | life linked (10 minutes) |  |
+| Share Lore | 1 | up to 3, +2 at rank 3 |  |  |
+| Share Vision | 1 |  | shared vision (10 minutes); shared vision (10 minutes, on you) |  |
 | Shattering Gem | 1 |  | shattering gem (1 minutes) |  |
 | Shield | 1 |  | spell-effect-shield (on you); GM note: “You can't cast shield again yet: it ended with a Shield Block less than 10 minutes ago.” (on you) |  |
 | Shift Perspective | 2 | 5-ft square, all, placed, no targets | throw-view (1 minutes, on you) |  |
@@ -401,9 +458,14 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Stabilize | 1 |  | dying (no end); unconscious (no end) |  |
 | starless-shadow |  |  |  |  |
 | static-muscular-relay |  |  | effect (carries strike-received expire, save-made expire, on you) |  |
+| Sting of the Sea | 1 |  | sting of the sea (1 minutes, while Sustained, carries turn-start fortitude save) |  |
+| Stoke the Heart | 1 |  | stoke the heart (1 minutes, while Sustained); spell-effect-stoke-the-heart |  |
 | Stonesense | 4 |  | stonesense (1 minutes, on you) |  |
+| stunning-flare |  | 15-ft emanation, all | save |  |
+| Subconscious Suggestion | 5 | up to 1, +9 at rank 9 | failure: Subconscious Suggestion (1 minute once triggered) (until it ends); crit. failure: Subconscious Suggestion (1 hour once triggered) (until it ends); crit. success: GM note: “Subconscious Suggestion: the target critically succeeded and knows the caster tried to control it; tell its owner.” |  |
 | subtle-dampeners |  |  |  |  |
 | Summon Animal | 1 | 5-ft square, summons a common animal creature there, of the rank's summon level |  |  |
+| Summon Plant or Fungus | 1 | 5-ft square, summons a common plant creature there, of the rank's summon level |  |  |
 | Sure Strike | 1 |  | spell-effect-sure-strike (on you); temporarily immune to sure strike (10 minutes, on you); GM note: “You are temporarily immune to sure strike: this casting has no effect.” (on you) |  |
 | Synesthesia | 5 | up to 1, +4 at rank 9 | success: spell-effect-synesthesia-success; failure: spell-effect-synesthesia-failure; crit. failure: spell-effect-synesthesia-failure; crit. failure: stunned 2 |  |
 | Take Root | 1 |  | spell-effect-take-root; GM note: “Take Root: the +1 circumstance bonus also applies to its saves against spells or effects that would take a held item from its grasp.” (on you) |  |
@@ -424,6 +486,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Timber | 1 | 15-ft line (pf2e's), from you, all | crit. failure: dazzled (until its next turn) |  |
 | Timely Reminder | 2 |  | timely reminder (365 days, on you); timely reminder (365 days, from rank 5) |  |
 | Toxic Cloud | 5 | 20-ft burst (pf2e's), all, placed, no targets |  | drifts 10 ft away from you each round, Dismiss, while inside: concealed, its rules, fortitude on turn start — 6d8 (+1d8 per rank) poison, 1 minutes |
+| Trade Death for Life | 1 |  | success: 1d4 void; failure: 1d4 void; crit. failure: 1d4 void; success / failure / crit. failure: trade death for life (1 minutes, while Sustained, on you); success / failure / crit. failure: pick (on you) |  |
 | Translocate | 4 | 5-ft square, you move there (seen, until rank 5) | GM note: “If this would bring another creature along — even inside an extradimensional container — the spell is lost.” (on you) |  |
 | Tremorsense | 2 |  | spell-effect-tremorsense (10 minutes, on you); spell-effect-tremorsense (1 hours, from rank 3, on you); spell-effect-tremorsense (8 hours, from rank 5, on you) |  |
 | ubiquitous-gadgets |  |  |  |  |
@@ -438,13 +501,16 @@ vanilla spells** setting); its area and lingering ground still apply.
 | vanishing-shocker-moderate |  | 10-ft emanation, all, includes you, placed, no targets |  | moves with you, while inside: concealed, reflex on entering / turn start — failure / crit. failure: off-guard (1 rounds); crit. failure: clumsy 1 (1 rounds), 1 rounds |
 | Vapor Form | 4 |  | spell-effect-vapor-form |  |
 | variable-core |  |  |  |  |
+| Veil of Dreams | 1 |  | success / failure / crit. failure: veil of dreams (1 minutes, while Sustained) |  |
 | Ventriloquism | 1 |  | ventriloquism (10 minutes, on you); ventriloquism (1 hours, from rank 2, on you) |  |
+| vina-song |  | 30-ft emanation, all | save |  |
 | Vision of Death | 4 |  | success: 8d6 mental; success: death; success: frightened 1; failure: 8d6 mental; failure: death; failure: frightened 2; crit. failure: 8d6 mental; crit. failure: death; crit. failure: frightened 4; crit. failure: fleeing (no end) |  |
 | visual-fidelity |  |  |  |  |
 | Vital Beacon | 4 |  | vital beacon (until it ends, on you) |  |
 | Wall of Fire | 4 | choose: 60-ft line or 10-ft ring, all, placed, no targets |  | 4d6 fire on entering / turn start, 1 minutes |
 | Wall of Stone | 5 | choose: 120-ft line or 60-ft line or 30-ft line or 2 × 60-ft line or 3 × 40-ft line or 4 × 30-ft line, all, placed, no targets |  | a wall of borders, in 10-ft sections: AC 10, Hardness 14, 50 HP (+15 per 2 ranks), rubble when breached |
 | Wall of Thorns | 3 | choose: 60-ft line or 30-ft line or 10-ft line, all, placed, no targets |  | difficult terrain, a wall of squares, in 10-ft sections: AC 10, Hardness 10, 20 HP (+5 per rank), cover across it, 3d4 piercing on entering, 1 minutes |
+| Wall of Wind | 3 | choose: 60-ft line or 30-ft line or 10-ft line, all, placed, no targets |  | difficult terrain, 1 minutes |
 | Water Breathing | 2 |  | water breathing (1 hours); water breathing (8 hours, from rank 3); water breathing (until it ends, from rank 4) |  |
 | Wave of Despair | 5 |  | success: despair: no reactions, a Will save at the start of each turn (1 rounds, carries turn-start will save); failure / crit. failure: despair: no reactions, a Will save at the start of each turn (1 minutes, carries turn-start will save); crit. failure: slowed 1 (1 minutes) |  |
 | weapon-innovation |  |  |  |  |

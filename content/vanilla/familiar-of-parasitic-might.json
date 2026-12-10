@@ -1,0 +1,42 @@
+{
+    "type": "action",
+    "riders": [
+        {
+            "event": "master-acts",
+            "predicate": [
+                "rider:used:trait:hex"
+            ],
+            "apply": {
+                "type": "pick",
+                "range": 15,
+                "affects": "all",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-parasitic-might.Prompt",
+                "riders": [
+                    {
+                        "predicate": [
+                            "rider:target:hp-half-or-less"
+                        ],
+                        "apply": {
+                            "type": "save",
+                            "statistic": "fortitude",
+                            "dc": "spell",
+                            "riders": [
+                                {
+                                    "outcomes": [
+                                        "failure",
+                                        "criticalFailure"
+                                    ],
+                                    "apply": {
+                                        "type": "condition",
+                                        "slug": "sickened",
+                                        "value": 1
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

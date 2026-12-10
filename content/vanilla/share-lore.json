@@ -1,0 +1,12 @@
+{
+    "areaTargeting": {
+        "maxTargets": 3,
+        "heightening": {
+            "atRank": {
+                "3": {
+                    "maxTargets": 2
+                }
+            }
+        }
+    }
+}

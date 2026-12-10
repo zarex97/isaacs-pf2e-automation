@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 211 |
-| ✅ | 11 |
+| ☐ | 209 |
+| ✅ | 13 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -101,8 +101,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-03a | "With a quick burst of laughter, you prolong a magical effect you created." | when:sustain · reach:self | Cackle offers only the sustained spells this witch cast that are still running and not yet Sustained this turn; with none, it is refused with a reason | nothing — pf2e's Cackle is a free-action spell with no rule elements |  | ☐ |
-| WHX-03b | "You Sustain a spell." | when:sustain · economy:action-cost | Casting Cackle (free action, 1 Focus Point) Sustains the chosen spell as the Sustain action would: it does not lapse at the turn's end, its own Sustain effect (a repeat, a growth) happens, and that spell's Sustain this turn is spent | nothing — the decided sustain-another key does not exist; `riders/sustain.mjs` (`canSustain`, `Sustain.apply`) is what it would run |  | ☐ |
+| WHX-03a | "With a quick burst of laughter, you prolong a magical effect you created." | when:sustain · reach:self | Cackle offers only the sustained spells this witch cast that are still running and not yet Sustained this turn; with none, it is refused with a reason | nothing — pf2e's Cackle is a free-action spell with no rule elements | Cloud, world pf, ZZ Witch Clone (The Resentment, Cackle feat) in an encounter with a training dummy: round 3 with no running sustained spell, Cackle was refused ("has no spell that can be Sustained now"), no card. Control: round 2 with Evil Eye running, it was let through. | ✅ |
+| WHX-03b | "You Sustain a spell." | when:sustain · economy:action-cost | Casting Cackle (free action, 1 Focus Point) Sustains the chosen spell as the Sustain action would: it does not lapse at the turn's end, its own Sustain effect (a repeat, a growth) happens, and that spell's Sustain this turn is spent | nothing — the decided sustain-another key does not exist; `riders/sustain.mjs` (`canSustain`, `Sustain.apply`) is what it would run | Cloud, world pf, ZZ Witch Clone (The Resentment, Cackle feat) in an encounter with a training dummy: Evil Eye cast round 1 (the dummy failed: sickened 1, *Sustain Evil Eye* on the witch, castRound 1); round 2 Cackle → "Sustain Evil Eye: Sustained this round.", lastRound 2, Focus 2 → 1 (`riders/sustain-another.mjs`). Control: round 1, the round Evil Eye was cast, nothing was Sustained. | ✅ |
 
 ### WHX-04 Clinging Ice
 

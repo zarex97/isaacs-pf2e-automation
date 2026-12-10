@@ -1,0 +1,41 @@
+{
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "apply": {
+                "type": "effect",
+                "uuid": "Compendium.pf2e.spell-effects.Item.dQeERSuUeHv9Rib5",
+                "atCastRank": true,
+                "replace": true,
+                "dismissable": true,
+                "carries": [
+                    {
+                        "event": "strike-resolved",
+                        "outcomes": [
+                            "success",
+                            "criticalSuccess"
+                        ],
+                        "predicate": [
+                            {
+                                "or": [
+                                    "item:slug:web",
+                                    "web"
+                                ]
+                            }
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "immobilized",
+                            "escapeDc": "spell"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

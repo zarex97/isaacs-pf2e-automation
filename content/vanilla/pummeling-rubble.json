@@ -1,0 +1,44 @@
+{
+    "areaTargeting": {
+        "affects": "all",
+        "anchor": "caster"
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "area-damage",
+                "save": "reflex",
+                "parts": [
+                    {
+                        "formula": "2d4",
+                        "perStep": "2d4",
+                        "type": "bludgeoning"
+                    }
+                ],
+                "riders": [
+                    {
+                        "outcomes": [
+                            "failure"
+                        ],
+                        "apply": {
+                            "type": "teleport",
+                            "distance": 5,
+                            "stopsAtWalls": true
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "apply": {
+                            "type": "teleport",
+                            "distance": 10,
+                            "stopsAtWalls": true
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

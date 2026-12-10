@@ -1,0 +1,203 @@
+{
+    "areaTargeting": {
+        "affects": "all"
+    },
+    "castChoice": {
+        "flag": "mischief",
+        "prompt": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Prompt",
+        "choices": [
+            "burglary",
+            "din",
+            "gymnastics"
+        ],
+        "labels": {
+            "burglary": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Burglary",
+            "din": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Din",
+            "gymnastics": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Gymnastics"
+        }
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "predicate": [
+                "rider:cast:mischief:burglary"
+            ],
+            "apply": {
+                "type": "prompt",
+                "text": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.BurglaryNote"
+            }
+        },
+        {
+            "event": "action-used",
+            "predicate": [
+                "rider:cast:mischief:din",
+                {
+                    "not": "rider:target:effect:mad-monkeys-immune"
+                }
+            ],
+            "apply": {
+                "type": "save",
+                "statistic": "fortitude",
+                "dc": "spell",
+                "riders": [
+                    {
+                        "outcomes": [
+                            "criticalSuccess"
+                        ],
+                        "duration": {
+                            "value": 10,
+                            "unit": "minutes"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "mad-monkeys-immune",
+                            "label": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Immune",
+                            "rules": []
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "failure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "deafened"
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "minutes"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "deafened"
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "event": "action-used",
+            "predicate": [
+                "rider:cast:mischief:gymnastics",
+                {
+                    "not": "rider:target:effect:mad-monkeys-immune"
+                }
+            ],
+            "apply": {
+                "type": "save",
+                "statistic": "reflex",
+                "dc": "spell",
+                "riders": [
+                    {
+                        "outcomes": [
+                            "criticalSuccess"
+                        ],
+                        "duration": {
+                            "value": 10,
+                            "unit": "minutes"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "mad-monkeys-immune",
+                            "label": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Immune",
+                            "rules": []
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "failure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "mad-monkeys-gymnastics",
+                            "label": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Clinging",
+                            "rules": [],
+                            "carries": [
+                                {
+                                    "event": "holder-acts",
+                                    "predicate": [
+                                        "rider:used:trait:manipulate"
+                                    ],
+                                    "apply": {
+                                        "type": "flat-check",
+                                        "dc": 5,
+                                        "label": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.FlatCheck",
+                                        "onFailure": [
+                                            {
+                                                "apply": {
+                                                    "type": "note",
+                                                    "text": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.LosesAction"
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "minutes"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "mad-monkeys-gymnastics",
+                            "label": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Clinging",
+                            "rules": [],
+                            "withArea": true,
+                            "carries": [
+                                {
+                                    "event": "holder-acts",
+                                    "predicate": [
+                                        "rider:used:trait:manipulate"
+                                    ],
+                                    "apply": {
+                                        "type": "flat-check",
+                                        "dc": 5,
+                                        "label": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.FlatCheck",
+                                        "onFailure": [
+                                            {
+                                                "apply": {
+                                                    "type": "note",
+                                                    "text": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.LosesAction"
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "lingering": {
+        "name": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Monkeys",
+        "duration": {
+            "value": 1,
+            "unit": "minutes"
+        },
+        "sustain": {
+            "lapses": true
+        }
+    }
+}

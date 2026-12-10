@@ -672,7 +672,8 @@
                 "liftsTurnLimit": "Lifts a once-a-turn limit",
                 "keepsFamiliar": "Keeps a familiar",
                 "familiarAbility": "A familiar ability always on",
-                "grantsSpells": "Grants spells"
+                "grantsSpells": "Grants spells",
+                "sustainsAnother": "Sustains another spell"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -749,7 +750,8 @@
             "LiftsTurnLimit": "No longer limited to one {trait} each turn",
             "KeepsFamiliar": "The familiar is made if missing, holds the spells, and is replaced at the night's rest after it dies",
             "FamiliarAbility": "The familiar always has {ability}, outside the day's picks",
-            "GrantsSpells": "Puts {spells} where they are cast from"
+            "GrantsSpells": "Puts {spells} where they are cast from",
+            "SustainsAnother": "Sustains one of the holder's running spells {trait}"
         },
         "Vanilla": {
             "command": {
@@ -1657,6 +1659,187 @@
             "electromuscular-stimulator": {
                 "Limit": "Stimulated: the extra action is Stride or Strike only",
                 "LimitNote": "{actor}'s quickened action from the stimulator can be used only to Stride or Strike this round."
+            },
+            "déjà-vu": {
+                "Loop": "Déjà Vu",
+                "Failure": "Déjà Vu: on its next turn, note every action the target uses, in order and with its specifics (whom it attacked, how far and which way it moved). On the turn after, it must repeat them as closely as possible; for an action it can't repeat it acts freely but is Stupefied 1 until the end of that turn."
+            },
+            "feet-to-fins": {
+                "Fins": "Feet to Fins"
+            },
+            "mad-monkeys": {
+                "Prompt": "Which mischief do the monkeys make?",
+                "Burglary": "Flagrant Burglary",
+                "Din": "Raucous Din",
+                "Gymnastics": "Tumultuous Gymnastics",
+                "BurglaryNote": "Flagrant Burglary: the monkeys try to Steal one item from one creature in the area, with a Thievery modifier of your spell DC − 10. The victim learns the item and whether it was taken.",
+                "Immune": "Mad Monkeys: Immune",
+                "Clinging": "Mad Monkeys: Clinging",
+                "FlatCheck": "Mad Monkeys: DC 5 flat check",
+                "LosesAction": "{actor} failed the flat check against the monkeys and loses that manipulate action.",
+                "Monkeys": "Mad Monkeys"
+            },
+            "ring-of-truth": {
+                "Ring": "Ring of Truth",
+                "Inside": "–2 status penalty to Deception checks while in the ring.",
+                "Rings": "Ring of Truth: the bell rings even on a lie",
+                "Deceives": "Ring of Truth: the bell rings on a lie that beats every listener's Perception",
+                "Sees": "Ring of Truth: the bell never rings on a lie",
+                "RingsNote": "Ring of Truth: the bell rings for this creature even when it lies.",
+                "DeceivesNote": "Ring of Truth: when this creature lies, the bell still rings if its Deception succeeds against everyone listening.",
+                "SeesNote": "Ring of Truth: the bell never rings when this creature lies."
+            },
+            "wall-of-wind": {
+                "Line60": "60-foot wall",
+                "Line30": "30-foot wall",
+                "Line10": "10-foot wall",
+                "Wall": "Wall of Wind"
+            },
+            "subconscious-suggestion": {
+                "Prompt": "The trigger, and the course of action the target follows when it comes",
+                "Suggestion": "Trigger and suggestion",
+                "Planted": "Subconscious Suggestion (1 minute once triggered)",
+                "PlantedHour": "Subconscious Suggestion (1 hour once triggered)",
+                "Noticed": "Subconscious Suggestion: the target critically succeeded and knows the caster tried to control it; tell its owner."
+            },
+            "field-of-life": {
+                "Field": "Field of Life",
+                "Inside": "A living creature that starts its turn here regains Hit Points; an undead one takes vitality damage.",
+                "Healing": "Field of Life"
+            },
+            "raise-dead": {
+                "Clumsy": "Raise Dead: Clumsy 2",
+                "Drained": "Raise Dead: Drained 2",
+                "Enfeebled": "Raise Dead: Enfeebled 2",
+                "Asked": "Raise Dead: the target must have died within the past 3 days, its soul must be willing to return and its time must not have come (the GM's ruling); the gemstones (target's level, minimum 1, × 200 gp, doubling each rank above 6th) are spent only if it succeeds. Its spells, slots, pools and daily resources stay empty until its next daily preparations."
+            },
+            "blood-ward": {
+                "Prompt": "Ward against creatures with which trait?",
+                "Ward": "blood ward"
+            },
+            "buzzing-bites": {
+                "Bites": "buzzing bites",
+                "Immune": "immune to Buzzing Bites",
+                "AlreadyImmune": "The target is temporarily immune to Buzzing Bites: the hex does nothing."
+            },
+            "clinging-ice": {
+                "Ice": "clinging ice"
+            },
+            "discern-secrets": {
+                "Secrets": "discern secrets",
+                "Immune": "immune to Discern Secrets",
+                "AlreadyImmune": "The target is temporarily immune to Discern Secrets: the hex does nothing."
+            },
+            "elemental-betrayal": {
+                "Prompt": "Which element betrays the target?",
+                "Betrayal": "elemental betrayal"
+            },
+            "manifest-will": {
+                "Will": "manifest will"
+            },
+            "scroungers-glee": {
+                "Glee": "scrounger's glee"
+            },
+            "share-vision": {
+                "Vision": "shared vision"
+            },
+            "sting-of-the-sea": {
+                "Tentacle": "sting of the sea"
+            },
+            "stoke-the-heart": {
+                "Heart": "stoke the heart"
+            },
+            "trade-death-for-life": {
+                "Trade": "trade death for life",
+                "Pick": "Which willing creature gains the fast healing?"
+            },
+            "veil-of-dreams": {
+                "Veil": "veil of dreams"
+            },
+            "blood-in-the-water": {
+                "Predators": "blood in the water"
+            },
+            "malicious-shadow": {
+                "Shadow": "malicious shadow"
+            },
+            "mycological-malady": {
+                "Spores": "Voidcap Spores"
+            },
+            "restorative-moment": {
+                "Immune": "immune to Restorative Moment",
+                "AlreadyImmune": "The target is temporarily immune to Restorative Moment: the hex does nothing."
+            },
+            "familiar-of-balanced-luck": {
+                "Prompt": "Familiar of Balanced Luck: which creature within 15 feet of your familiar gets +1 or −1 to its AC until the start of your next turn?"
+            },
+            "familiar-of-bolstering-aid": {
+                "Prompt": "Familiar of Bolstering Aid: which ally adjacent to your familiar gets +2 to its next non-attack skill check?"
+            },
+            "familiar-of-enticing-negotiation": {
+                "Prompt": "Familiar of Enticing Negotiation: which enemy within 10 feet of your familiar is off-guard until the start of your next turn? (One enemy a round.)"
+            },
+            "familiar-of-nimble-flight": {
+                "Prompt": "Familiar of Nimble Flight: your familiar may Fly up to 15 feet, triggering no reactions.",
+                "Fly": "Fly up to 15 feet"
+            },
+            "familiar-of-overwhelming-tides": {
+                "Prompt": "Familiar of Overwhelming Tides: which creature within 10 feet of your familiar is pushed 5 feet away from it?"
+            },
+            "familiar-of-paired-perplexity": {
+                "Prompt": "Familiar of Paired Perplexity: which creature within 20 feet of your familiar is stupefied 1 until the start of your next turn? (A visual effect: not a creature that can't see your familiar.)"
+            },
+            "familiar-of-parasitic-might": {
+                "Prompt": "Familiar of Parasitic Might: which creature within 15 feet of your familiar, below half its Hit Points, must save against becoming sickened 1?"
+            },
+            "familiar-of-restored-spirit": {
+                "Prompt": "Familiar of Restored Spirit: which willing creature within 15 feet of your familiar gains temporary Hit Points until the start of your next turn?"
+            },
+            "familiar-of-stalking-night": {
+                "Prompt": "Familiar of Stalking Night: which adjacent enemy, to which your familiar is concealed, hidden or undetected, becomes frightened 1?"
+            },
+            "kick-up-dust": {
+                "Sneezing": "Kick Up Dust: sneezing — no reactions"
+            },
+            "vina-song": {
+                "Immune": "Immune to this kinnar's Vina Song"
+            },
+            "amphibious": {
+                "TraitPatch": "A familiar stores no traits: its amphibious trait as the roll option self:trait:amphibious"
+            },
+            "construct": {
+                "TraitPatch": "A familiar stores no traits: its construct trait as the roll option self:trait:construct",
+                "ImmunityPatch": "The construct familiar's immunities, which pf2e does not grant"
+            },
+            "dragon": {
+                "TraitPatch": "A familiar stores no traits: its dragon trait as the roll option self:trait:dragon"
+            },
+            "fungus": {
+                "TraitPatch": "A familiar stores no traits: its fungus trait as the roll option self:trait:fungus"
+            },
+            "plant": {
+                "TraitPatch": "A familiar stores no traits: its plant trait as the roll option self:trait:plant"
+            },
+            "elemental-familiar-air": {
+                "TraitPatch": "A familiar stores no traits: its air trait as the roll option self:trait:air"
+            },
+            "elemental-familiar-earth": {
+                "TraitPatch": "A familiar stores no traits: its earth trait as the roll option self:trait:earth"
+            },
+            "elemental-familiar-fire": {
+                "TraitPatch": "A familiar stores no traits: its fire trait as the roll option self:trait:fire"
+            },
+            "elemental-familiar-metal": {
+                "TraitPatch": "A familiar stores no traits: its metal trait as the roll option self:trait:metal"
+            },
+            "elemental-familiar-water": {
+                "TraitPatch": "A familiar stores no traits: its water trait as the roll option self:trait:water"
+            },
+            "elemental-familiar-wood": {
+                "TraitPatch": "A familiar stores no traits: its wood trait as the roll option self:trait:wood"
+            },
+            "elemental": {
+                "TraitPatch": "A familiar stores no traits: its elemental trait as the roll option self:trait:elemental",
+                "ElementPatch": "A familiar stores no traits: the chosen element as the roll option self:trait:<element>"
             }
         },
         "Conditions": {
@@ -2754,11 +2937,18 @@
             "AlwaysOn": "{name} is always on and cannot be removed.",
             "PicksMade": "{familiar}'s abilities were chosen for the day; they change at the next night's rest.",
             "NoneToLearn": "{actor} has no living familiar to learn {name}.",
-            "Unknown": "Your familiar does not know {name}, so it cannot be prepared."
+            "Unknown": "Your familiar does not know {name}, so it cannot be prepared.",
+            "OneTraitChange": "{familiar} already has an ability that changes its creature trait; a familiar can have only one.",
+            "NoAttacks": "{familiar} cannot take attack actions, except to Escape or Force Open.",
+            "NoHands": "{familiar} has no Manual Dexterity and cannot take manipulate actions."
         },
         "GrantedSpells": {
             "Choose": "{item} gives {actor} one spell of a choice:",
             "FocusEntry": "Hexes ({tradition})"
+        },
+        "SustainAnother": {
+            "Pick": "Which of {actor}'s spells is Sustained?",
+            "Nothing": "{actor} has no spell that can be Sustained now: {name} is refused."
         }
     }
 }

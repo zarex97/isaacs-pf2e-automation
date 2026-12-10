@@ -1,0 +1,26 @@
+{
+    "type": "action",
+    "riders": [
+        {
+            "event": "master-acts",
+            "predicate": [
+                "rider:used:trait:hex"
+            ],
+            "self": true,
+            "apply": {
+                "type": "choice",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-nimble-flight.Prompt",
+                "options": [
+                    {
+                        "label": "ISAACS_AUTOMATION.Vanilla.familiar-of-nimble-flight.Fly",
+                        "apply": {
+                            "type": "leap",
+                            "distance": 15,
+                            "aloft": []
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}
