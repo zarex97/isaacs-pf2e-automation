@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 211 |
-| ✅ | 38 |
+| ☐ | 209 |
+| ✅ | 40 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -461,8 +461,8 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-041a | "When you Cast or Sustain a hex, your familiar can draw on the waning strength of another to sustain itself." | when:cast · when:sustain | Each time the master casts or Sustains a hex, it is offered a creature to weaken | nothing — the ability has no rule elements; the patron's ItemAlteration only appends this text to its hexes |  | ☐ |
-| FAM-041b | "One creature within 15 feet of your familiar with less than half of its maximum Hit Points" | reach:single · area:from-target · reach:filtered | Only a creature within 15 feet of the familiar at under half its maximum Hit Points is offered | nothing |  | ☐ |
-| FAM-041c | "becomes Sickened 1 unless it succeeds at a fortitude saving throw against your spell DC." | check:save · effect:condition | It rolls Fortitude against the master's spell DC; a failure leaves it sickened 1 | nothing |  | ☐ |
+| FAM-041b | "One creature within 15 feet of your familiar with less than half of its maximum Hit Points" | reach:single · area:from-target · reach:filtered | Only a creature within 15 feet of the familiar at under half its maximum Hit Points is offered | nothing | Cloud, world pf, ZZ Witch Clone (Devourer of Decay), familiar beside the dummy, Patron's Puppet cast: the dummy at 100/120 HP picked → no save, nothing (the nested rider's `rider:target:hp-half-or-less`); the same at 50/120 → its Fortitude rolled. Control: the 100/120 run. | ✅ |
+| FAM-041c | "becomes Sickened 1 unless it succeeds at a fortitude saving throw against your spell DC." | check:save · effect:condition | It rolls Fortitude against the master's spell DC; a failure leaves it sickened 1 | nothing | Cloud, world pf, ZZ Witch Clone (Devourer of Decay), familiar beside the dummy, Patron's Puppet cast: the dummy at 100/120 HP picked → no save, nothing (the nested rider's `rider:target:hp-half-or-less`); the same at 50/120 → Fortitude against the master's DC (the familiar DC resolver), forced to fail → sickened 1. | ✅ |
 
 ### FAM-042 Familiar of Restored Spirit
 
