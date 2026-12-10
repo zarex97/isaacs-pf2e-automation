@@ -3018,6 +3018,10 @@
         },
         "Spellshape": {
             "Wasted": "{actor}'s {name} is wasted: the next action was not Casting a Spell."
+        },
+        "FamiliarSpells": {
+            "Title": "{actor}'s familiar learns spells",
+            "Ask": "Choose {count} spells for the familiar to learn."
         }
     }
 }

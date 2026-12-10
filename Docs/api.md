@@ -118,7 +118,9 @@ the master's daily count is refused, and once the day's picks are made they chan
   has none; with `holdsSpells: "<class>"` a prepared entry in the tradition of `proficiencies.aliases[<class>]` is its
   spells — a spell put there is learned, and refused with no living familiar; preparing a spell it does not know is
   refused — kept on the familiar and carried to its replacement; `replacedAtRest` replaces a dead familiar at the night's
-  rest; `refocusNeedsFamiliar` adds a Refocus requirement (*Familiar (Witch)*).
+  rest; `refocusNeedsFamiliar` adds a Refocus requirement (*Familiar (Witch)*); `learns: { cantrips, first, perLevel }` asks
+  the master, as the entry is made, for that many cantrips and 1st-rank spells, then `perLevel` at each level gained, of
+  ranks it has slots for — common spells of its tradition — and puts them in the entry.
 - `familiarAbility: "<familiar-abilities slug>"` or `{ slug, predicate }` — the holder's familiar always has it, outside the
   day's picks (a patron; `class:witch`, so a dedicant's familiar does not).
 - `familiarActions: [<actionspf2e slug>]` — pf2e actions put on the holder's familiar and kept on a replacement (*Spirit

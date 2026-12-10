@@ -1,6 +1,9 @@
 {
     "type": "feat",
     "keepsFamiliar": {
-        "slots": "archetype"
+        "slots": "archetype",
+        "learns": {
+            "cantrips": 2
+        }
     }
 }

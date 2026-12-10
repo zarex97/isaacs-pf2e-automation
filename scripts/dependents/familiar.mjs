@@ -8,6 +8,7 @@ import { familiarOf } from "../riders/companion.mjs";
 import { Refocus } from "../economy/refocus.mjs";
 import { GrantedSpells, GRANTS_KEY } from "./granted-spells.mjs";
 import { RiderExtensions } from "../riders/extensions.mjs";
+import { FamiliarSpells } from "./familiar-spells.mjs";
 
 /**
  * The familiar, kept like a Dependent (Docs/adr/0009, 1.9.0).
@@ -329,6 +330,7 @@ export const Familiar = {
             const entry = await syncEntry(master, keeper);
             await GrantedSpells.sync(master, { familiarEntry: entry, tradition: master.system?.proficiencies?.aliases?.[keeper.holdsSpells] ?? keeper.tradition ?? null });
             await syncKnown(familiar, entry);
+            await FamiliarSpells.learn(master, familiar, entry, keeper.learns);
         })().catch((error) => console.error(`${LOG} could not bring ${master.name}'s familiar in step`, error)).finally(() => { if (running.get(master.id) === job) running.delete(master.id); });
         running.set(master.id, job);
         return job.promise;
