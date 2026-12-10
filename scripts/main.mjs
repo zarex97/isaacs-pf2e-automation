@@ -93,6 +93,7 @@ import { ChargeAura } from "./dependents/charge-aura.mjs";
 import { AsksSuboption } from "./vanilla/asks-suboption.mjs";
 import { FooledDetection } from "./vanilla/fooled-detection.mjs";
 import { FamiliarLearning } from "./dependents/familiar-learning.mjs";
+import { FamiliarRelease } from "./dependents/familiar-release.mjs";
 import { ArmsStrike } from "./vanilla/arms-strike.mjs";
 import { FrequencyGuard } from "./economy/frequency-guard.mjs";
 import { Recharge } from "./economy/recharge.mjs";
@@ -230,6 +231,7 @@ export const INIT = [
     ["a suboption asked on a cast or Sustain", () => AsksSuboption.register()],
     ["a detection spell fooled by a disguise", () => FooledDetection.register()],
     ["a familiar taught a spell", () => { FamiliarLearning.register(); FamiliarLearning.registerHooks(); }],
+    ["a familiar released, retrained or aquatic", () => { FamiliarRelease.register(); FamiliarRelease.registerHooks(); }],
     ["half the character's level, as a roll option", () => HalfLevel.register()],
     ["a feat that must fill its slot", () => FillsSlot.registerHooks()],
     ["the Invent downtime activity", () => { Invent.register(); Invent.registerHooks(); }],

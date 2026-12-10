@@ -125,6 +125,8 @@ const SUMMARIES = {
     impartsRitual: () => [t("Indicator.ImpartsRitual")],
     fooledDetection: () => [t("Indicator.FooledDetection")],
     extraSlots: (spec) => [t("Indicator.ExtraSlots", { slots: Object.entries(spec ?? {}).map(([r, n]) => `${n} × ${r}`).join(", ") })],
+    releasesFamiliar: () => [t("Indicator.ReleasesFamiliar")],
+    asksAquatic: () => [t("Indicator.AsksAquatic")],
     familiarLearns: () => [t("Indicator.FamiliarLearns")],
     lendsSpell: () => [t("Indicator.LendsSpell")],
     centersOnCharge: (spec) => [t("Indicator.CentersOnCharge", { feet: spec?.within ?? 30 })],

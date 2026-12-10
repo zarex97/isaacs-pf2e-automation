@@ -15883,7 +15883,9 @@
         },
         "pet": {
             "type": "feat",
-            "keepsFamiliar": true
+            "keepsFamiliar": true,
+            "releasesFamiliar": true,
+            "asksAquatic": true
         },
         "petrify": {
             "riders": [
