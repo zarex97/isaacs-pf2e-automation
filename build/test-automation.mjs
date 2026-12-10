@@ -2184,6 +2184,9 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     const L = "isaacs-pf2e-automation";
     const fx = (actorUuid, slug) => ({ flags: { [L]: { withEffect: { actorUuid, slug } } } });
     check("an effect tied to another creature's effect: only that creature's, only that slug", tiedTo([fx("A", "effect-overdrive"), fx("B", "effect-overdrive"), fx("A", "other"), {}], "A", "effect-overdrive").length, 1);
+    const { answersMeet } = await import("../scripts/vanilla/shares-effect.mjs");
+    const when = { baseDamage: ["success", "critical-success"] };
+    check("an effect's answers meet `when`: success and critical success, not failure", [answersMeet({ baseDamage: "success" }, when), answersMeet({ baseDamage: "critical-success" }, when), answersMeet({ baseDamage: "failure" }, when), answersMeet({}, when)], [true, true, false, false]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

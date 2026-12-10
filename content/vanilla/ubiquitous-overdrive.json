@@ -1,0 +1,19 @@
+{
+    "sharesEffect": {
+        "effect": "effect-overdrive",
+        "allies": 6,
+        "within": 30,
+        "when": {
+            "baseDamage": [
+                "success",
+                "critical-success"
+            ]
+        },
+        "substitutions": [
+            {
+                "path": "system.rules.3.value",
+                "value": "@actor.flags.system.overdriveBaseDamage"
+            }
+        ]
+    }
+}

@@ -340,6 +340,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Translocate | 4 | 5-ft square, you move there (seen, until rank 5) | GM note: “If this would bring another creature along — even inside an extradimensional container — the spell is lost.” (on you) |  |
 | Tremorsense | 2 |  | spell-effect-tremorsense (10 minutes, on you); spell-effect-tremorsense (1 hours, from rank 3, on you); spell-effect-tremorsense (8 hours, from rank 5, on you) |  |
 | ubiquitous-gadgets |  |  |  |  |
+| ubiquitous-overdrive |  |  |  |  |
 | Umbral Journey | 5 | up to 10 | journey (on you); umbral journey (8 hours, on you); umbral journey (8 hours) |  |
 | Unfettered Movement | 4 |  | spell-effect-unfettered-movement |  |
 | unstable-redundancies |  |  |  |  |

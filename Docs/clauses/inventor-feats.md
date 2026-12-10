@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 63 |
-| ✅ | 161 |
+| ☐ | 60 |
+| ✅ | 164 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -618,9 +618,9 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-54a | "During your daily preparations, select up to six willing allies." | when:preparations · check:caster-choice · reach:allies | Up to six allies chosen at preparations and recorded | nothing |  | ☐ |
-| INF-54b | "Whenever you Overdrive, you grant the benefits of your overdrive to any of these allies you choose who are within 30 feet of you." | reach:up-to-n · reach:allies | A successful Overdrive offers the recorded allies within 30 feet; those chosen get its benefits, ending with it | nothing | **Ruling:** the benefits are the degree's own (success or critical success) and end when the inventor's Overdrive ends | ☐ |
-| INF-54c | "The allies don't gain the increased damage from expert, master, or legendary overdrive." | effect:strike-damage | The allies' damage is the base Overdrive's only | nothing |  | ☐ |
+| INF-54a | "During your daily preparations, select up to six willing allies." | when:preparations · check:caster-choice · reach:allies | Up to six allies chosen at preparations and recorded | nothing | Cloud, world pf, ZZ Inv — Weapon L7 with Ubiquitous Overdrive: its night's rest (`pf2e.restForTheNight`) asked "choose up to 6 willing allies" from its allies on the scene; Weapon L1 and ZZ Ally chosen → both recorded on the feat (`sharesEffect`). Control: an Overdrive offered only from that record — nobody else on the scene was offered. | ✅ |
+| INF-54b | "Whenever you Overdrive, you grant the benefits of your overdrive to any of these allies you choose who are within 30 feet of you." | reach:up-to-n · reach:allies | A successful Overdrive offers the recorded allies within 30 feet; those chosen get its benefits, ending with it | nothing | Cloud, world pf: a critical Overdrive asked "share Effect: Overdrive (Critical Success) with which of them?" offering Weapon L1 (10 ft) and not ZZ Ally (55 ft); L1 chosen got the effect (critical success, its origin Weapon L7), and deleting Weapon L7's Overdrive took L1's away. Control: a failed Overdrive offered nothing. | ✅ |
+| INF-54c | "The allies don't gain the increased damage from expert, master, or legendary overdrive." | effect:strike-damage | The allies' damage is the base Overdrive's only | nothing | Cloud, world pf: with the critical Overdrive, Weapon L7's innovation Strike went 1d8+2 → 1d8+5 (Int +1 and master's +2); Weapon L1's 1d8 → 1d8+1, the base alone — the copy's expert/master/legendary step written out (`substitutions`). | ✅ |
 
 ## Rulings
 

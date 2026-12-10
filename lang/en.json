@@ -634,7 +634,8 @@
                 "wouldTakeDamage": "A reaction before damage lands",
                 "swapsAttackDc": "An attack judged against another DC",
                 "followsStrike": "A maneuver after a Strike that hit",
-                "skillActionVia": "A skill action with another statistic"
+                "skillActionVia": "A skill action with another statistic",
+                "sharesEffect": "An effect shared with allies chosen at daily preparations"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -679,7 +680,8 @@
             "WouldTakeDamage": "Offered as damage is about to land{reduce}",
             "SwapsAttackDc": "Offered as an attack against AC is declared: judged against the {statistic} DC instead",
             "FollowsStrike": "Only after a hit with the {weapon}: {maneuvers}, at the same foe and multiple attack penalty",
-            "SkillActionVia": "A skill action of a minute or less, rolled with {statistic}"
+            "SkillActionVia": "A skill action of a minute or less, rolled with {statistic}",
+            "SharesEffect": "Up to {count} allies chosen at daily preparations share {effect} within {within} feet"
         },
         "Vanilla": {
             "command": {
@@ -2292,6 +2294,11 @@
         "SkillActionVia": {
             "Question": "{name}: which skill action, rolled with {statistic}?",
             "Roll": "Roll"
+        },
+        "SharesEffect": {
+            "Prepare": "{name}: choose up to {count} willing allies.",
+            "Grant": "{name}: share {effect} with which of them?",
+            "Choose": "Choose"
         }
     }
 }
