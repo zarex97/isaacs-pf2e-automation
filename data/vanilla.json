@@ -15446,6 +15446,12 @@
                         }
                     }
                 ]
+            },
+            "chargesByPatron": {
+                "flag": "patronReborn"
+            },
+            "impartsRitual": {
+                "slug": "wish"
             }
         },
         "patrons-breadth": {

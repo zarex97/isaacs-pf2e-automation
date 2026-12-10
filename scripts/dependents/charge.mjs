@@ -4,6 +4,7 @@ import { configOf } from "../lib/config-of.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
 import { AreaTargeting } from "../targeting/index.mjs";
 import { familiarEntryOf } from "./familiar.mjs";
+import { Relay } from "../riders/relay.mjs";
 
 /**
  * A charge (1.9.0). *Witch's Charge*: "During your daily preparations, you can designate one willing creature as your
@@ -65,6 +66,36 @@ export function bearing(from, to, gridSize = 100, gridDistance = 5) {
     return { feet, direction: names[((Math.round(angle / 45) % 8) + 8) % 8] };
 }
 
+/**
+ * Witches who count as charges without being named (1.9.0). *Patron Reborn*: "An allied witch you can observe who has that
+ * patron counts as and gains the benefits of your Witch's Charge feat, even if you did not select them as your charge during
+ * your daily preparations." `chargesByPatron: { flag }` — the patron chosen in the holder's `ChoiceSet` of that flag; every
+ * allied character on the holder's scene, in its line of sight, carrying a patron of that source.
+ */
+function patronCharges(actor) {
+    const own = actor?.getActiveTokens?.(true, true)[0];
+    if (!own) return [];
+    const uuids = [];
+    for (const item of actor.items) {
+        const spec = configOf(item, "chargesByPatron");
+        const patron = spec?.flag ? item.flags?.system?.rulesSelections?.[spec.flag] : null;
+        if (!patron) continue;
+        for (const token of own.parent.tokens) {
+            const other = token.actor;
+            if (!other || other === actor || !other.isOfType?.("character") || !other.isAllyOf?.(actor)) continue;
+            if (!other.items.some((i) => i.sourceId === patron)) continue;
+            const blocked = CONFIG.Canvas.polygonBackends?.sight?.testCollision?.(own.object?.center ?? own, token.object?.center ?? token, { type: "sight", mode: "any" });
+            if (!blocked) uuids.push(other.uuid);
+        }
+    }
+    return uuids;
+}
+
+/** Every creature that is the holder's charge now: those named at the night's rest, and those its patron makes so. */
+export function chargeUuids(actor) {
+    return [...new Set([...(actor?.getFlag?.(LIB_ID, FLAG) ?? []), ...patronCharges(actor)])];
+}
+
 /** Feet between two token documents on one scene, or null. */
 export function feetBetween(a, b) {
     if (!a || !b || a.parent !== b.parent) return null;
@@ -75,7 +106,7 @@ export function feetBetween(a, b) {
 /** The holder's charges whose token is within `feet` of its own, nearest first: `[{ actor, token, feet }]`. */
 export function chargesWithin(actor, feet) {
     const own = actor?.getActiveTokens?.(true, true)[0];
-    return (actor?.getFlag?.(LIB_ID, FLAG) ?? []).map((uuid) => {
+    return chargeUuids(actor).map((uuid) => {
         const charge = fromUuidSync(uuid);
         const token = charge?.getActiveTokens?.(true, true)[0] ?? null;
         return { actor: charge, token, feet: feetBetween(own, token) };
@@ -102,6 +133,7 @@ async function designate(actor) {
     await actor.setFlag(LIB_ID, EVER, [...new Set([...(actor.getFlag(LIB_ID, EVER) ?? []), ...charges])]);
     if ((picked ?? []).length > count) ui.notifications?.warn(t("Charge.TooMany", { count }));
     await grantSense(actor);
+    await grantImpart(actor);
 }
 
 const LENT = "lentSpellBy";
@@ -160,6 +192,43 @@ async function lendSpell(actor) {
     await charge.createEmbeddedDocuments("Item", [source]);
 }
 
+const IMPART = "impartsRitual";
+
+/** An action to give a ritual the holder knows to one of its charges (*Patron Reborn*'s Wish). */
+async function grantImpart(actor) {
+    for (const item of actor.items) {
+        const spec = configOf(item, IMPART);
+        if (!spec?.slug || actor.itemTypes.action.some((a) => a.getFlag(LIB_ID, IMPART) === spec.slug)) continue;
+        const ritual = actor.itemTypes.spell.find((s) => s.slug === spec.slug);
+        await actor.createEmbeddedDocuments("Item", [{
+            type: "action", name: t("Charge.Impart", { name: ritual?.name ?? spec.slug }), img: ritual?.img ?? item.img,
+            system: { actionType: { value: "passive" }, actions: { value: null }, description: { value: `<p>${t("Charge.ImpartText", { name: ritual?.name ?? spec.slug })}</p>` }, traits: { value: [], rarity: "common" } },
+            flags: { [LIB_ID]: { [IMPART]: spec.slug } },
+        }]);
+    }
+}
+
+async function impart(actor, slug) {
+    const ritual = actor.itemTypes.spell.find((s) => s.slug === slug);
+    const charges = chargeUuids(actor).map((uuid) => fromUuidSync(uuid)).filter((c) => c && !c.itemTypes?.spell?.some((s) => s.slug === slug));
+    if (!ritual || !charges.length) { ui.notifications?.warn(t("Charge.ImpartNone", { name: ritual?.name ?? slug })); return; }
+    const options = charges.map((c) => `<option value="${c.uuid}">${c.name}</option>`).join("");
+    const uuid = await foundry.applications.api.DialogV2.prompt({
+        window: { title: t("Charge.Impart", { name: ritual.name }) },
+        content: `<select name="charge">${options}</select>`,
+        ok: { callback: (_event, button) => button.form.elements.charge.value },
+        rejectClose: false,
+    });
+    const charge = uuid ? await fromUuid(uuid) : null;
+    if (!charge) return;
+    const source = ritual.toObject();
+    delete source._id;
+    source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { impartedBy: actor.uuid } });
+    if (charge.isOwner) await charge.createEmbeddedDocuments("Item", [source]);
+    else await Relay.request({ action: "chargeImpart", uuid, source });
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p>${t("Charge.Imparted", { actor: actor.name, name: ritual.name, charge: charge.name })}</p>` });
+}
+
 async function grantSense(actor) {
     if (actor.itemTypes.action.some((item) => item.getFlag(LIB_ID, SENSE_FLAG))) return;
     await actor.createEmbeddedDocuments("Item", [{
@@ -174,7 +243,7 @@ async function grantSense(actor) {
 /** Each charge's direction, distance and conditions, as the holder senses them. */
 export function senseCharges(actor) {
     const own = actor.getActiveTokens(true, true)[0];
-    return (actor.getFlag(LIB_ID, FLAG) ?? []).map((uuid) => {
+    return chargeUuids(actor).map((uuid) => {
         const charge = fromUuidSync(uuid);
         const token = charge?.getActiveTokens?.(true, true)[0];
         const where = own && token && token.parent === own.parent ? bearing({ x: own.x, y: own.y }, { x: token.x, y: token.y }, own.parent.grid.size, own.parent.grid.distance) : null;
@@ -185,6 +254,10 @@ export function senseCharges(actor) {
 
 export const Charge = {
     register() {
+        CastPipeline.after("a ritual imparted to a charge", 73, async (_cast, item) => {
+            const slug = item?.getFlag?.(LIB_ID, IMPART);
+            if (slug && item.actor) await impart(item.actor, slug);
+        }, { doors: ["action"] });
         // `areaTargeting.rangeExempt: "ever-charge"`: a creature that has ever been the caster's charge is out of no range.
         AreaTargeting.registerRangeExemption("a creature that was ever a charge", 50, (item, token) =>
             configOf(item, "areaTargeting")?.rangeExempt === "ever-charge"
@@ -197,6 +270,10 @@ export const Charge = {
         }, { doors: ["action"] });
     },
     registerHooks() {
+        Relay.register("chargeImpart", async ({ uuid, source }) => {
+            const charge = await fromUuid(uuid);
+            if (charge && source) await charge.createEmbeddedDocuments("Item", [source]);
+        });
         Hooks.on("pf2e.restForTheNight", (actor) => {
             if (!chargeCount(actor)) return;
             designate(actor).then(() => lendSpell(actor)).catch((error) => console.error("Isaac's PF2e Automation | a charge", error));

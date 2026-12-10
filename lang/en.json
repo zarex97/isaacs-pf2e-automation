@@ -688,6 +688,8 @@
                 "designatesCharge": "Charges",
                 "centersOnCharge": "Emanation on a charge",
                 "lendsSpell": "A spell lent to a charge",
+                "chargesByPatron": "Witches of a patron as charges",
+                "impartsRitual": "A ritual given to a charge",
                 "asksSuboption": "A choice asked on cast and Sustain"
             },
             "Source": {
@@ -780,6 +782,8 @@
             "DesignatesCharge": "Designates {count} charge(s) at the night's rest",
             "CentersOnCharge": "Its emanation can stand on a charge within {feet} feet",
             "LendsSpell": "Lends a familiar's spell to a charge at each night's rest",
+            "ChargesByPatron": "Allied witches of the chosen patron in sight count as charges",
+            "ImpartsRitual": "Can give a ritual it knows to a charge",
             "AsksSuboption": "Asks for its choice on every cast and Sustain"
         },
         "Vanilla": {
@@ -3065,6 +3069,10 @@
             "Self": "Yourself"
         },
         "Charge": {
+            "Impart": "Impart {name}",
+            "ImpartText": "Give the {name} ritual you know to one of your charges.",
+            "ImpartNone": "No charge to give {name} to.",
+            "Imparted": "{actor} imparts {name} to {charge}.",
             "LendTitle": "{actor}: a spell for a charge",
             "LendAsk": "Choose a spell your familiar knows (rank {cap} or lower) and the charge who may cast it once, until your next preparations.",
             "LentEntry": "Lent by {actor}",

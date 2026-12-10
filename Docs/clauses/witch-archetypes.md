@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 5 |
-| ✅ | 67 |
+| ☐ | 1 |
+| ✅ | 71 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -208,9 +208,9 @@
 | WIA-16b | "constant Truesight" | effect:sense | Truesight is always active on the seneschal, as pf2e's effect, without a cast | nothing | Cloud, world pf, ZZ Witch Dedicant (Witch Dedication, Basic, Patron's Breadth): Patron Reborn → truesight 60 among the senses, always, no cast. | ✅ |
 | WIA-16c | "and the ability to see into all other transitive planes that overlap the one you are in" | — | Nothing to automate: planes are the GM's | nothing |  | — |
 | WIA-16d | "You can be a patron for other witches." | — | Nothing to automate: it summarises WIA-16e–g | nothing |  | — |
-| WIA-16e | "Choose a single type of patron you represent, such as The Resentment or Starless Shadow." | check:caster-choice | Taking the feat asks which patron the seneschal represents, from the patrons, and records it | nothing |  | ☐ |
-| WIA-16f | "An allied witch you can observe who has that patron counts as and gains the benefits of your Witch's Charge feat" | reach:allies · reach:filtered | Each ally the seneschal can see whose patron is that one counts as its charge for every Witch's Charge benefit; an ally with another patron does not | nothing |  | ☐ |
-| WIA-16g | "even if you did not select them as your charge during your daily preparations" | reach:filtered | Such a witch is a charge on top of the one designated at the night's rest, without being designated | nothing |  | ☐ |
+| WIA-16e | "Choose a single type of patron you represent, such as The Resentment or Starless Shadow." | check:caster-choice | Taking the feat asks which patron the seneschal represents, from the patrons, and records it | nothing | The module's rules patch adds a `ChoiceSet` of the patrons (`item:tag:witch-patron`, not a class archetype) to Patron Reborn, stored as `patronReborn`. Cloud, world pf, ZZ Seneschal taking Patron Reborn: asked for a patron among 15 (Baba Yaga, Choir Politic, Cobyslarni …; no Seneschal), Spinner of Threads chosen and recorded on the feat. Control: pf2e's feat alone asks nothing | ✅ |
+| WIA-16f | "An allied witch you can observe who has that patron counts as and gains the benefits of your Witch's Charge feat" | reach:allies · reach:filtered | Each ally the seneschal can see whose patron is that one counts as its charge for every Witch's Charge benefit; an ally with another patron does not | nothing | `chargesByPatron: { flag: "patronReborn" }`: an allied character on the seneschal's scene, in its line of sight, carrying that patron counts as a charge for every reader of the charges (Sense your Charge, reach checks, the lent spell, the ritual). Same drive: ZZ Witch L1 (Spinner of Threads, an ally 15 feet off) counted, and Sense your Charge reported her "15 ft east". Control: ZZ Witch L19 (Wilding Steward), as near, did not | ✅ |
+| WIA-16g | "even if you did not select them as your charge during your daily preparations" | reach:filtered | Such a witch is a charge on top of the one designated at the night's rest, without being designated | nothing | `chargeUuids` is the designated charges and the patron's witches together. Same drive: with ZZ Witch L9 designated at the rest, the charges were L9 and L1 — L1 never designated. Control: before Patron Reborn, L9 alone | ✅ |
 | WIA-16h | "You learn the Wish ritual" | effect:feature-granted | The Wish ritual is on the sheet | nothing | Cloud, world pf, ZZ Witch Dedicant (Witch Dedication, Basic, Patron's Breadth): Patron Reborn → the Wish ritual on the sheet. | ✅ |
-| WIA-16i | "and can impart that knowledge to your charges" | effect:feature-granted | The seneschal can give the Wish ritual to one of its charges, and it appears on that charge's sheet | nothing |  | ☐ |
+| WIA-16i | "and can impart that knowledge to your charges" | effect:feature-granted | The seneschal can give the Wish ritual to one of its charges, and it appears on that charge's sheet | nothing | `impartsRitual: { slug: "wish" }`: the night's rest grants *Impart Wish*; its use asks which charge (one lacking it) and copies the seneschal's own Wish ritual onto that charge. Same drive: Impart Wish offered ZZ Witch L9 and ZZ Witch L1; L1 chosen now holds Wish (a ritual). Control: ZZ Witch L19, no charge, was not offered and holds none | ✅ |
 | WIA-16j | "Once per month, when one of your charges performs the wish ritual, you can roll the skill check in their place." | — | Nothing to automate: pf2e runs no ritual, so its checks are rolled by hand at the table | nothing |  | — |

@@ -155,6 +155,9 @@ the master's daily count is refused, and once the day's picks are made they chan
   offered (*Witch's Charge*, *Witch's Communion*, *Seneschal Witch Dedication*).
 - `asksSuboption: { spell, effect, option }` — on the cast of that spell and each Sustain, the caster is asked which of the
   `option` toggle's suboptions holds on its effect (compendium source `effect`), wherever the effect stands (*Multifaceted Will*).
+- `chargesByPatron: { flag }` — an allied character in the holder's sight, on its scene, carrying the patron its `ChoiceSet`
+  `flag` chose counts as its charge, on top of those named (*Patron Reborn*); `impartsRitual: { slug }` — an action to give
+  that ritual, which the holder knows, to one of its charges.
 - `lendsSpell: { below }` — after the charges are named at the night's rest, the owner picks a spell its familiar knows, of
   rank no higher than its highest − `below`, and a charge, who holds it as a once-a-day innate spell until the next rest
   (*Unstable Patronage*).

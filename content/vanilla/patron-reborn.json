@@ -47,5 +47,11 @@
                 }
             }
         ]
+    },
+    "chargesByPatron": {
+        "flag": "patronReborn"
+    },
+    "impartsRitual": {
+        "slug": "wish"
     }
 }
