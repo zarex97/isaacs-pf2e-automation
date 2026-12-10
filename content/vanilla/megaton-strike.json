@@ -24,7 +24,13 @@
                             {
                                 "and": [
                                     "feature:armor-innovation",
-                                    "item:melee"
+                                    "item:melee",
+                                    {
+                                        "or": [
+                                            "item:category:unarmed",
+                                            "item:id:{actor|flags.isaacs-pf2e-automation.preparedWeapon.megaton-strike}"
+                                        ]
+                                    }
                                 ]
                             }
                         ]
@@ -60,7 +66,13 @@
                             {
                                 "and": [
                                     "feature:armor-innovation",
-                                    "item:melee"
+                                    "item:melee",
+                                    {
+                                        "or": [
+                                            "item:category:unarmed",
+                                            "item:id:{actor|flags.isaacs-pf2e-automation.preparedWeapon.megaton-strike}"
+                                        ]
+                                    }
                                 ]
                             }
                         ]
@@ -135,5 +147,12 @@
             }
         ]
     },
-    "minionUse": true
+    "minionUse": true,
+    "preparesWeapon": {
+        "flag": "megaton-strike",
+        "choose": "melee-weapon",
+        "predicate": [
+            "feature:armor-innovation"
+        ]
+    }
 }

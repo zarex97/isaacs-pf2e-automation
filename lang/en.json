@@ -636,7 +636,8 @@
                 "followsStrike": "A maneuver after a Strike that hit",
                 "skillActionVia": "A skill action with another statistic",
                 "sharesEffect": "An effect shared with allies chosen at daily preparations",
-                "skillSwap": "A skill rolled in place of another"
+                "skillSwap": "A skill rolled in place of another",
+                "preparesWeapon": "A weapon prepared at daily preparations"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -683,7 +684,8 @@
             "FollowsStrike": "Only after a hit with the {weapon}: {maneuvers}, at the same foe and multiple attack penalty",
             "SkillActionVia": "A skill action of a minute or less, rolled with {statistic}",
             "SharesEffect": "Up to {count} allies chosen at daily preparations share {effect} within {within} feet",
-            "SkillSwap": "{to} may be rolled instead of {from} to {actions}"
+            "SkillSwap": "{to} may be rolled instead of {from} to {actions}",
+            "PreparesWeapon": "One melee weapon named at daily preparations"
         },
         "Vanilla": {
             "command": {
@@ -2252,7 +2254,8 @@
         },
         "PreparesEffect": {
             "Ask": "Daily preparations — {name}: which melee weapon?",
-            "Choose": "Choose"
+            "Choose": "Choose",
+            "AskWeapon": "{name}: which melee weapon have you prepared?"
         },
         "VersatileRechoice": {
             "Ask": "{name} would give {weapon} versatile for {type}, which it already deals. Choose another damage type instead.",

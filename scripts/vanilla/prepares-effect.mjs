@@ -46,8 +46,36 @@ async function prepare(actor) {
     }
 }
 
+/**
+ * A weapon prepared at daily preparations (`preparesWeapon`, 1.8.0). *Megaton Strike*: "Armor … To use a melee weapon for
+ * this, you must have prepared it in advance with special contraptions when you make your daily preparations."
+ * `preparesWeapon: { flag, choose: "melee-weapon", predicate }`: at a night's rest a holder the predicate allows names one
+ * of its melee weapons, recorded on the holder as `flags.<module>.preparedWeapon.<flag>` for a rule to inject
+ * (`{actor|flags.isaacs-pf2e-automation.preparedWeapon.<flag>}`).
+ */
+async function prepareWeapon(actor) {
+    if (!isActiveGM() || !actor?.isOfType?.("character")) return;
+    for (const item of actor.items) {
+        const spec = configOf(item, "preparesWeapon");
+        if (!spec?.flag || !testPredicate(spec.predicate ?? [], actor.getRollOptions())) continue;
+        const weapons = preparedChoices(actor.itemTypes.weapon, spec.choose);
+        if (weapons.length === 0) continue;
+        const rows = weapons.map((weapon) => `<option value="${weapon.id}">${weapon.name}</option>`).join("");
+        const picked = await foundry.applications.api.DialogV2.prompt({
+            window: { title: item.name },
+            content: `<p>${t("PreparesEffect.AskWeapon", { name: item.name })}</p><select name="pick">${rows}</select>`,
+            ok: { label: t("PreparesEffect.Choose"), callback: (_event, button) => button.form.elements.pick.value },
+            rejectClose: false,
+        });
+        if (picked) await actor.update({ [`flags.isaacs-pf2e-automation.preparedWeapon.${spec.flag}`]: picked });
+    }
+}
+
 export const PreparesEffect = {
     registerHooks() {
-        Hooks.on("pf2e.restForTheNight", (actor) => prepare(actor));
+        Hooks.on("pf2e.restForTheNight", async (actor) => {
+            await prepare(actor);
+            await prepareWeapon(actor);
+        });
     },
 };
