@@ -41,8 +41,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 0 |
-| ✅ | 170 |
-| ⚠️ | 2 |
+| ✅ | 171 |
+| ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 1 |
@@ -275,7 +275,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-19a | "Your innovation gains the backswing and forceful traits." | effect:trait-gained | Trait granted; backswing after a miss and forceful on the second and later hits apply by themselves; WT (backswing, forceful) | partial: `ItemAlteration` ×2 — both need a manual tick | Cloud, world pf: with Attack Refiner the warhammer carried backswing and forceful. **Gap:** their bonuses are pf2e's unset roll options — not applied by themselves after a miss or on a later attack (WT-03, WT-10). | ⚠️ |
+| INM-19a | "Your innovation gains the backswing and forceful traits." | effect:trait-gained | Trait granted; backswing after a miss and forceful on the second and later hits apply by themselves; WT (backswing, forceful) | partial: `ItemAlteration` ×2 — both need a manual tick | Cloud, world pf, ZZ Inv — Weapon L7 given Attack Refiner (the warhammer then carried backswing and forceful), in an encounter: a first Strike missed (+11); the second rolled +7 — backswing +1 with the −5 — and hit for 1d8 + 3, forceful +1 (one die); the third rolled +2 — backswing +1 with the −10 — and hit for 1d8 + 4, forceful +2 (double), each by itself (the attack ledger, WT-03 and WT-10). Control: the first Strike, with no miss and no attack before it, carried neither. | ✅ |
 
 #### INM-20 Deadly Strike
 

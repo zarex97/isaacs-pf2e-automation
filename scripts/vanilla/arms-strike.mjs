@@ -54,7 +54,7 @@ export async function chooseTrait(item) {
         const chosen = preAnswered.get(item.uuid);
         preAnswered.delete(item.uuid);
         await item.actor.setFlag(LIB_ID, key, { trait: chosen });
-        if (chosen === "with") pending.set(item.uuid, [spec.trait]);
+        if (chosen === "with" && !spec.afterStrike) pending.set(item.uuid, [spec.trait]);
         return true;
     }
     if (await forbiddenTrait(item.actor, spec.trait)) {
@@ -72,7 +72,9 @@ export async function chooseTrait(item) {
     });
     if (!chosen) return false;
     await item.actor.setFlag(LIB_ID, key, { trait: chosen });
-    if (chosen === "with") pending.set(item.uuid, [spec.trait]);
+    // `afterStrike` (1.8.0): the trait is the armed Strike's, not the use's — *Megaton Strike*'s unstable check "after the
+    // Strike" — so the use's card does not carry it; the armed effect says `armed:trait:<trait>` instead.
+    if (chosen === "with" && !spec.afterStrike) pending.set(item.uuid, [spec.trait]);
     return true;
 }
 
@@ -104,7 +106,9 @@ export async function arm(item) {
     await disarm(holder);
     // `{actor|<path>}` resolved here, "none" where the path holds nothing: pf2e drops a whole rule whose injection
     // finds nothing — an armor inventor's prepared weapon, absent on a weapon inventor, cost Megaton Strike its die.
-    const resolved = resolveActorInjections(rules, holder);
+    const choice = configOf(item, "traitChoice");
+    const marked = choice?.afterStrike && chose(item) && trait ? [...rules, { key: "RollOption", option: `armed:trait:${trait}` }] : rules;
+    const resolved = resolveActorInjections(marked, holder);
     await holder.createEmbeddedDocuments("Item", [{
         type: "effect",
         name: t("ArmsStrike.Name", { name: item.name }),

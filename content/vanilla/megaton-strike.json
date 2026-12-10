@@ -3,7 +3,8 @@
         "trait": "unstable",
         "prompt": "ISAACS_AUTOMATION.Vanilla.megaton-strike.Prompt",
         "with": "ISAACS_AUTOMATION.Vanilla.megaton-strike.With",
-        "without": "ISAACS_AUTOMATION.Vanilla.megaton-strike.Without"
+        "without": "ISAACS_AUTOMATION.Vanilla.megaton-strike.Without",
+        "afterStrike": true
     },
     "armsStrike": {
         "rules": [
