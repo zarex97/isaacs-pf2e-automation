@@ -43,8 +43,8 @@ Three things recur and are written once here:
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 0 |
-| ✅ | 227 |
-| ⚠️ | 4 |
+| ✅ | 228 |
+| ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 12 |
@@ -337,7 +337,7 @@ Three things recur and are written once here:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INF-24a | "You gain darkvision and low-light vision" | effect:sense | The inventor has darkvision and low-light vision | module: a rules patch (`content/vanilla/visual-fidelity.json`) adds Sense darkvision and low-light-vision — pf2e ships the feat with no rules | Cloud, world pf: the 7th-level inventor's senses read [] before the feat and darkvision, low-light vision, see-invisibility after it. Control: the same fixture without the feat had none. | ✅ |
-| INF-24b | "you can see Invisible creatures and objects as translucent shapes, though these shapes are indistinct enough to be Concealed to you" | effect:reveal | An invisible creature is perceived by the inventor and concealed to it, not undetected | module: the rules patch adds pf2e's see-invisibility sense | Cloud, world pf: see-invisibility is among the senses, so pf2e treats an invisible creature as seen. **Gap:** pf2e's sense makes it plainly visible, not Concealed — nothing yet applies the DC 5 flat check the text asks for. | ⚠️ |
+| INF-24b | "you can see Invisible creatures and objects as translucent shapes, though these shapes are indistinct enough to be Concealed to you" | effect:reveal | An invisible creature is perceived by the inventor and concealed to it, not undetected | module: the rules patch adds pf2e's see-invisibility sense | Cloud, world pf, ZZ Inv — Weapon L7 with Visual Fidelity (senses darkvision, see-invisibility, low-light vision), the Training Dummy invisible: a Strike first rolled concealment's DC 5 flat check — a 2 → "concealed: the DC 5 flat check fails, and the attack misses", no attack roll; a 14 → through, the attack rolled (`riders/unobserved.mjs`, the same reckoning *See the Unseen* drove, VS-96). Control: the feat taken off, the same invisible target asked the hidden creature's DC 11 flat check instead; visible, no flat check at all. | ✅ |
 | INF-24c | "If an effect would give you the Blinded condition, the effect must attempt a counteract check against your class DC, with your counteract rank equaling half your level, rounded up." | when:condition-received · check:counteract · check:class-dc | Before blinded lands on the inventor (the condition gate), the source rolls a counteract check against the class DC at rank ⌈level/2⌉ | module: `conditionCounteract` (`vanilla/condition-counteract.mjs`), a condition-gate stage: the effect rolls d20 + its counteract modifier against the holder's class DC, at half the holder's level rounded up; the rider engine asks the gate for timed conditions too | **Ruling:** the source's counteract modifier is its own DC − 10 (a spell's spell DC, an ability's DC), its rank its spell rank or half its creature's level rounded up Cloud, world pf: a rank-3 Blindness (+10) against the 7th-level inventor (class DC 20, rank 4) rolled its counteract each time the save let blinded through — "counteracts against DC 20, rank 4". Blinded set by hand asked the user for the modifier and rank. Control: with the feat removed, the same failed save blinded the inventor with no counteract. | ✅ |
 | INF-24d | "On a failed counteract check, you aren't blinded" | when:condition-received | A failed counteract → blinded never lands; a success → it lands | nothing | Cloud, world pf: counteract 15 (a failure) → not blinded, on both the timed (failed save) and untimed (natural-1 save) routes; counteract 22 (a success, rank 3 + 1 reaches 4) → Blindness: Blinded landed. By hand: +0 rank 1 (critical failure) → not blinded; +10 rank 4 (success) → blinded. | ✅ |
 
