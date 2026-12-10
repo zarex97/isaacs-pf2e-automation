@@ -11,7 +11,10 @@
             "nudge-fate"
         ],
         "predicate": [
-            "class:witch"
+            "class:witch",
+            {
+                "not": "feature:seneschal"
+            }
         ],
         "familiar": [
             "sure-strike"

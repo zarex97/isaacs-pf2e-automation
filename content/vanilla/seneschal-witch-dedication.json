@@ -11,5 +11,6 @@
         "spell": "manifest-will",
         "within": 30,
         "effect": "Compendium.pf2e.spell-effects.Item.WtuhkNCNAW1JaGSe"
-    }
+    },
+    "fillsSlot": "class-2"
 }

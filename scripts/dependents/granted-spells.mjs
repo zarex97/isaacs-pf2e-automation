@@ -12,6 +12,8 @@ import { testPredicate } from "../lib/roll-options.mjs";
  *    patron's hex cantrip, a lesson's hex;
  *  - `familiar`: slugs put in the entry the familiar's spells live in (`dependents/familiar.mjs`), so the familiar learns
  *    them — a patron's or a lesson's spell;
+ *  - `chooseFamiliarRank: { rank }`: any common spell of that rank of the holder's tradition, asked once and remembered —
+ *    *Seneschal*'s "your familiar learns one common 1st-rank spell of your choice from your spell list";
  *  - `chooseFocus` / `chooseFamiliar`: one of these, asked once and remembered — *Hexes*' Patron's Puppet or Phase
  *    Familiar, *Lesson of Elements*' spell;
  *  - `innate`: slugs put in an innate entry of the same tradition — a non-cantrip once a day, as pf2e counts innate uses;
@@ -44,12 +46,30 @@ export function slugsFor(spec, answers = {}) {
     const familiar = [...(spec?.familiar ?? [])];
     if (spec?.chooseFocus?.length && spec.chooseFocus.includes(answers.focus)) focus.push(answers.focus);
     if (spec?.chooseFamiliar?.length && spec.chooseFamiliar.includes(answers.familiar)) familiar.push(answers.familiar);
+    if (spec?.chooseFamiliarRank && answers.familiarRank) familiar.push(answers.familiarRank);
     return { focus, familiar, innate: [...(spec?.innate ?? [])] };
 }
 
 /** The rank an innate spell is cast at: the holder's cantrip rank for `innateHeighten: "cantrip"`, else its own. Pure. */
 export function innateRank(spec, level, baseRank) {
     return spec?.innateHeighten === "cantrip" ? Math.max(baseRank, Math.ceil(Number(level) / 2)) : baseRank;
+}
+
+/** One common spell of that rank and tradition, its slug, asked by name. */
+async function askOpen(item, rank, tradition) {
+    const pack = game.packs.get(SPELL_PACK);
+    const all = await pack?.getIndex({ fields: ["system.slug", "system.level.value", "system.traits.value", "system.traits.rarity", "system.traits.traditions", "system.ritual"] }) ?? [];
+    const options = all.filter((e) => e.system?.traits?.rarity === "common" && (e.system?.traits?.traditions ?? []).includes(tradition)
+        && e.system?.level?.value === rank && !(e.system?.traits?.value ?? []).some((trait) => ["cantrip", "focus"].includes(trait)) && !e.system?.ritual)
+        .sort((a, b) => a.name.localeCompare(b.name));
+    if (!options.length) return null;
+    const picked = await foundry.applications.api.DialogV2.prompt({
+        window: { title: item.name },
+        content: `<p>${t("GrantedSpells.ChooseOpen", { actor: item.actor?.name ?? "", item: item.name, rank })}</p><select name="spell">${options.map((e) => `<option value="${e.system.slug}">${e.name}</option>`).join("")}</select>`,
+        ok: { callback: (_event, button) => button.form.elements.spell.value },
+        rejectClose: false,
+    });
+    return options.some((e) => e.system.slug === picked) ? picked : null;
 }
 
 async function ask(item, slugs) {
@@ -101,6 +121,10 @@ export const GrantedSpells = {
                 if (!list?.length || answers[kind]) continue;
                 const picked = await ask(item, list);
                 if (picked) { answers[kind] = picked; asked = true; }
+            }
+            if (spec.chooseFamiliarRank && !answers.familiarRank && familiarEntry) {
+                const picked = await askOpen(item, Number(spec.chooseFamiliarRank.rank) || 1, familiarEntry.system?.tradition?.value ?? tradition ?? "arcane");
+                if (picked) { answers.familiarRank = picked; asked = true; }
             }
             if (asked) await actor.setFlag(LIB_ID, CHOICES_FLAG, { ...(actor.getFlag(LIB_ID, CHOICES_FLAG) ?? {}), [item.id]: answers });
             const { focus, familiar, innate } = slugsFor(spec, answers);

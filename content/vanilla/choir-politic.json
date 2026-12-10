@@ -11,7 +11,10 @@
             "share-vision"
         ],
         "predicate": [
-            "class:witch"
+            "class:witch",
+            {
+                "not": "feature:seneschal"
+            }
         ],
         "familiar": [
             "share-lore"

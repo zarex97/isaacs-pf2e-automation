@@ -11,7 +11,10 @@
             "buzzing-bites"
         ],
         "predicate": [
-            "class:witch"
+            "class:witch",
+            {
+                "not": "feature:seneschal"
+            }
         ],
         "familiar": [
             "pest-form"

@@ -11,7 +11,10 @@
             "discern-secrets"
         ],
         "predicate": [
-            "class:witch"
+            "class:witch",
+            {
+                "not": "feature:seneschal"
+            }
         ],
         "familiar": [
             "runic-weapon"

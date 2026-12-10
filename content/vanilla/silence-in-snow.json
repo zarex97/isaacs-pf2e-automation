@@ -11,7 +11,10 @@
             "clinging-ice"
         ],
         "predicate": [
-            "class:witch"
+            "class:witch",
+            {
+                "not": "feature:seneschal"
+            }
         ],
         "familiar": [
             "gust-of-wind"

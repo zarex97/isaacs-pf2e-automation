@@ -3078,6 +3078,7 @@
         },
         "GrantedSpells": {
             "Choose": "{item} gives {actor} one spell of a choice:",
+            "ChooseOpen": "{item}: which common rank-{rank} spell does {actor}'s familiar learn?",
             "FocusEntry": "Hexes ({tradition})",
             "InnateEntry": "Granted Innate Spells ({tradition})"
         },

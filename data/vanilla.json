@@ -1253,7 +1253,10 @@
                     "spirit-object"
                 ],
                 "predicate": [
-                    "class:witch"
+                    "class:witch",
+                    {
+                        "not": "feature:seneschal"
+                    }
                 ],
                 "familiar": [
                     "chilling-spray"
@@ -3344,7 +3347,10 @@
                     "share-vision"
                 ],
                 "predicate": [
-                    "class:witch"
+                    "class:witch",
+                    {
+                        "not": "feature:seneschal"
+                    }
                 ],
                 "familiar": [
                     "share-lore"
@@ -3916,7 +3922,10 @@
                     "information-overload"
                 ],
                 "predicate": [
-                    "class:witch"
+                    "class:witch",
+                    {
+                        "not": "feature:seneschal"
+                    }
                 ],
                 "familiar": [
                     "déjà-vu"
@@ -5339,7 +5348,10 @@
                     "scroungers-glee"
                 ],
                 "predicate": [
-                    "class:witch"
+                    "class:witch",
+                    {
+                        "not": "feature:seneschal"
+                    }
                 ],
                 "familiar": [
                     "enfeeble"
@@ -7381,7 +7393,10 @@
                     "stoke-the-heart"
                 ],
                 "predicate": [
-                    "class:witch"
+                    "class:witch",
+                    {
+                        "not": "feature:seneschal"
+                    }
                 ],
                 "familiar": [
                     "command"
@@ -14327,7 +14342,10 @@
                     "buzzing-bites"
                 ],
                 "predicate": [
-                    "class:witch"
+                    "class:witch",
+                    {
+                        "not": "feature:seneschal"
+                    }
                 ],
                 "familiar": [
                     "pest-form"
@@ -15466,7 +15484,10 @@
                     "trade-death-for-life"
                 ],
                 "predicate": [
-                    "class:witch"
+                    "class:witch",
+                    {
+                        "not": "feature:seneschal"
+                    }
                 ],
                 "familiar": [
                     "sleep"
@@ -17994,7 +18015,10 @@
                     "sting-of-the-sea"
                 ],
                 "predicate": [
-                    "class:witch"
+                    "class:witch",
+                    {
+                        "not": "feature:seneschal"
+                    }
                 ],
                 "chooseFamiliar": [
                     "dizzying-colors",
@@ -18578,14 +18602,18 @@
                 "spell": "manifest-will",
                 "within": 30,
                 "effect": "Compendium.pf2e.spell-effects.Item.WtuhkNCNAW1JaGSe"
-            }
+            },
+            "fillsSlot": "class-2"
         },
         "seneschal": {
             "type": "feat",
             "grantsSpells": {
                 "focus": [
                     "manifest-will"
-                ]
+                ],
+                "chooseFamiliarRank": {
+                    "rank": 1
+                }
             }
         },
         "shape-stone": {
@@ -19069,7 +19097,10 @@
                     "clinging-ice"
                 ],
                 "predicate": [
-                    "class:witch"
+                    "class:witch",
+                    {
+                        "not": "feature:seneschal"
+                    }
                 ],
                 "familiar": [
                     "gust-of-wind"
@@ -19961,7 +19992,10 @@
                     "nudge-fate"
                 ],
                 "predicate": [
-                    "class:witch"
+                    "class:witch",
+                    {
+                        "not": "feature:seneschal"
+                    }
                 ],
                 "familiar": [
                     "sure-strike"
@@ -20346,7 +20380,10 @@
                     "shroud-of-night"
                 ],
                 "predicate": [
-                    "class:witch"
+                    "class:witch",
+                    {
+                        "not": "feature:seneschal"
+                    }
                 ],
                 "familiar": [
                     "fear"
@@ -21838,7 +21875,10 @@
                     "discern-secrets"
                 ],
                 "predicate": [
-                    "class:witch"
+                    "class:witch",
+                    {
+                        "not": "feature:seneschal"
+                    }
                 ],
                 "familiar": [
                     "runic-weapon"
@@ -21858,7 +21898,10 @@
                     "evil-eye"
                 ],
                 "predicate": [
-                    "class:witch"
+                    "class:witch",
+                    {
+                        "not": "feature:seneschal"
+                    }
                 ],
                 "familiar": [
                     "enfeeble"
@@ -21878,7 +21921,10 @@
                     "pact-broker"
                 ],
                 "predicate": [
-                    "class:witch"
+                    "class:witch",
+                    {
+                        "not": "feature:seneschal"
+                    }
                 ],
                 "familiar": [
                     "command"
@@ -23679,7 +23725,10 @@
                     "murmuration"
                 ],
                 "predicate": [
-                    "class:witch"
+                    "class:witch",
+                    {
+                        "not": "feature:seneschal"
+                    }
                 ],
                 "familiar": [
                     "gentle-landing"
@@ -23742,7 +23791,10 @@
                     "wilding-word"
                 ],
                 "predicate": [
-                    "class:witch"
+                    "class:witch",
+                    {
+                        "not": "feature:seneschal"
+                    }
                 ],
                 "chooseFamiliar": [
                     "summon-animal",
