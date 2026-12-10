@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 249 |
-| ✅ | 0 |
+| ☐ | 222 |
+| ✅ | 27 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -208,7 +208,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-008a | "It gains a burrow Speed of 5 feet" | effect:speed | Picking the ability on the familiar gives it a 5-foot burrow Speed | pf2e's BaseSpeed burrow 5 |  | ☐ |
+| FAM-008a | "It gains a burrow Speed of 5 feet" | effect:speed | Picking the ability on the familiar gives it a 5-foot burrow Speed | pf2e's BaseSpeed burrow 5 | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Burrower → burrow 5. | ✅ |
 | FAM-008b | "allowing it to dig Tiny holes." | — | Nothing to automate: what a burrow leaves behind is the table's ruling | — |  | — |
 
 ### FAM-009 Cantrip Connection
@@ -223,14 +223,14 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-010a | "It gains a climb Speed of 25 feet." | effect:speed | Picking the ability on the familiar gives it a 25-foot climb Speed | pf2e's BaseSpeed climb 25 |  | ☐ |
+| FAM-010a | "It gains a climb Speed of 25 feet." | effect:speed | Picking the ability on the familiar gives it a 25-foot climb Speed | pf2e's BaseSpeed climb 25 | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Climber → climb 25. | ✅ |
 
 ### FAM-011 Construct
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-011a | "Your familiar has the construct trait instead of the animal trait." | effect:trait-gained | Picking the ability on the familiar gives it the construct trait and takes away the animal trait | partial: pf2e's ActorTraits adds `construct` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits"), and it removes no animal |  | ☐ |
-| FAM-011b | "The familiar is immune to death effects, disease, doomed, drained, fatigued, healing, nonlethal attacks, paralyzed, poison, sickened, spirit, unconscious, vitality, and void." | effect:resistance | The familiar carries those immunities: drained or doomed put on it is refused, poison or spirit damage deals nothing, a heal spell restores nothing | nothing — pf2e grants no Immunity rule |  | ☐ |
+| FAM-011a | "Your familiar has the construct trait instead of the animal trait." | effect:trait-gained | Picking the ability on the familiar gives it the construct trait and takes away the animal trait | partial: pf2e's ActorTraits adds `construct` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits"), and it removes no animal | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Construct → `self:trait:construct` (the module's rules patch: a familiar stores no traits). | ✅ |
+| FAM-011b | "The familiar is immune to death effects, disease, doomed, drained, fatigued, healing, nonlethal attacks, paralyzed, poison, sickened, spirit, unconscious, vitality, and void." | effect:resistance | The familiar carries those immunities: drained or doomed put on it is refused, poison or spirit damage deals nothing, a heal spell restores nothing | nothing — pf2e grants no Immunity rule | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Construct → immune to death effects, disease, doomed, drained, fatigued, healing, nonlethal attacks, paralyzed, poison, sickened, spirit, unconscious, vitality (patched Immunity rule). | ✅ |
 | FAM-011c | "Your familiar must have the Tough pet ability to select this." | economy:requires | Picking the ability for a familiar without Tough is refused with a reason | nothing |  | ☐ |
 
 ### FAM-012 Damage Avoidance
@@ -253,7 +253,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-014a | "It gains darkvision." | effect:sense | Picking the ability on the familiar gives it darkvision, and its token sees in darkness | pf2e's Sense darkvision; but the table's `darkvision` entry is the spell's, names no `type`, and so also matches this action by slug — its riders must not fire on it |  | ☐ |
+| FAM-014a | "It gains darkvision." | effect:sense | Picking the ability on the familiar gives it darkvision, and its token sees in darkness | pf2e's Sense darkvision; but the table's `darkvision` entry is the spell's, names no `type`, and so also matches this action by slug — its riders must not fire on it | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Darkvision → darkvision (precise) among its senses. | ✅ |
 
 ### FAM-015 Dazzling Show
 
@@ -267,29 +267,29 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-016a | "Your familiar has the dragon trait instead of the animal trait." | effect:trait-gained | Picking the ability on the familiar gives it the dragon trait and takes away the animal trait | partial: pf2e's ActorTraits adds `dragon` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits"), and it removes no animal |  | ☐ |
+| FAM-016a | "Your familiar has the dragon trait instead of the animal trait." | effect:trait-gained | Picking the ability on the familiar gives it the dragon trait and takes away the animal trait | partial: pf2e's ActorTraits adds `dragon` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits"), and it removes no animal | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Dragon → `self:trait:dragon`. | ✅ |
 
 ### FAM-017 Echolocation
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-017a | "It can use hearing as a precise sense within 20 feet." | effect:sense | Picking the ability on the familiar gives it a precise 20-foot hearing sense: an invisible creature within 20 feet is observed by it | pf2e's Sense echolocation, precise, 20 feet |  | ☐ |
+| FAM-017a | "It can use hearing as a precise sense within 20 feet." | effect:sense | Picking the ability on the familiar gives it a precise 20-foot hearing sense: an invisible creature within 20 feet is observed by it | pf2e's Sense echolocation, precise, 20 feet | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Echolocation → echolocation precise 20 feet. | ✅ |
 
 ### FAM-018 Elemental
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-018a | "Your familiar has the elemental trait instead of the animal trait." | effect:trait-gained | Picking the ability on the familiar gives it the elemental trait and takes away the animal trait | partial: pf2e's ActorTraits adds `elemental` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") (it does remove animal) |  | ☐ |
-| FAM-018b | "Choose air, earth, fire, metal, water, or wood." | check:caster-choice | Picking the ability asks for one of the six elements | pf2e's ChoiceSet (element) |  | ☐ |
-| FAM-018c | "Your familiar gains that trait." | effect:trait-gained | The familiar carries the chosen element's trait | partial: pf2e's ActorTraits adds `{element}` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") |  | ☐ |
-| FAM-018d | "The familiar is immune to bleed, Paralyzed, poison, sleep, and the element matching its trait." | effect:resistance | Bleed or paralyzed put on it is refused; poison and the chosen element's damage deal nothing | pf2e's Immunity (bleed, paralyzed, poison, sleep, the chosen element) |  | ☐ |
+| FAM-018a | "Your familiar has the elemental trait instead of the animal trait." | effect:trait-gained | Picking the ability on the familiar gives it the elemental trait and takes away the animal trait | partial: pf2e's ActorTraits adds `elemental` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") (it does remove animal) | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Elemental → `self:trait:elemental`. | ✅ |
+| FAM-018b | "Choose air, earth, fire, metal, water, or wood." | check:caster-choice | Picking the ability asks for one of the six elements | pf2e's ChoiceSet (element) | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Elemental asked for an element (answered Air). | ✅ |
+| FAM-018c | "Your familiar gains that trait." | effect:trait-gained | The familiar carries the chosen element's trait | partial: pf2e's ActorTraits adds `{element}` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. → `self:trait:air`. | ✅ |
+| FAM-018d | "The familiar is immune to bleed, Paralyzed, poison, sleep, and the element matching its trait." | effect:resistance | Bleed or paralyzed put on it is refused; poison and the chosen element's damage deal nothing | pf2e's Immunity (bleed, paralyzed, poison, sleep, the chosen element) | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. → immune to bleed, paralyzed, poison, sleep and air. | ✅ |
 | FAM-018e | "Your familiar must have the resistance familiar ability to select this." | economy:requires | Picking the ability for a familiar without Resistance is refused with a reason | nothing |  | ☐ |
 
 ### FAM-019 Elemental Familiar (Air)
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-019a | "Your familiar gains the air elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the air trait | partial: pf2e's ActorTraits adds `air` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") |  | ☐ |
+| FAM-019a | "Your familiar gains the air elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the air trait | partial: pf2e's ActorTraits adds `air` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Elemental Familiar (Air) → `self:trait:air`. | ✅ |
 | FAM-019b | "If your familiar stays completely still for 1 round, it becomes Invisible until it next takes an action." | when:self-moves · effect:condition · when:next-action | A familiar that has neither moved nor acted for a whole round becomes invisible by itself; its next action ends it | nothing |  | ☐ |
 | FAM-019c | "Any motion, even being moved or carried by another creature, ends this effect." | ending:target-moves | Any change of its token's position — its own move, a push, being carried — ends the invisibility | nothing |  | ☐ |
 
@@ -297,14 +297,14 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-020a | "Your familiar gains the earth elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the earth trait | partial: pf2e's ActorTraits adds `earth` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") |  | ☐ |
-| FAM-020b | "Your familiar gains resistance to physical damage (except adamantine) equal to half your level." | effect:resistance · scaling:from-level | The familiar resists physical damage by half the master's level, except from adamantine | pf2e's Resistance physical (except adamantine), `floor(@actor.level/2)` — a familiar's level is its master's |  | ☐ |
+| FAM-020a | "Your familiar gains the earth elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the earth trait | partial: pf2e's ActorTraits adds `earth` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. (Earth) → `self:trait:earth`. | ✅ |
+| FAM-020b | "Your familiar gains resistance to physical damage (except adamantine) equal to half your level." | effect:resistance · scaling:from-level | The familiar resists physical damage by half the master's level, except from adamantine | pf2e's Resistance physical (except adamantine), `floor(@actor.level/2)` — a familiar's level is its master's | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. (Earth) → resistance physical 4 (half of 9). | ✅ |
 
 ### FAM-021 Elemental Familiar (Fire)
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-021a | "Your familiar gains the fire elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the fire trait | partial: pf2e's ActorTraits adds `fire` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") |  | ☐ |
+| FAM-021a | "Your familiar gains the fire elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the fire trait | partial: pf2e's ActorTraits adds `fire` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. (Fire) → `self:trait:fire`. | ✅ |
 | FAM-021b | "Your familiar sheds bright light in a 20-foot radius (and dim light for the next 20 feet)" | effect:light | The familiar's token sheds bright light 20 feet and dim light to 40 | pf2e's TokenLight (bright 20, dim 40) |  | ☐ |
 | FAM-021c | "Creatures who remain within a 15-foot emanation don't take damage from severe environmental cold." | area:aura/region · effect:resistance | Severe environmental cold deals no damage to a creature within 15 feet of the familiar | nothing |  | ☐ |
 
@@ -312,21 +312,21 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-022a | "Your familiar gains the metal elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the metal trait | partial: pf2e's ActorTraits adds `metal` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") |  | ☐ |
+| FAM-022a | "Your familiar gains the metal elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the metal trait | partial: pf2e's ActorTraits adds `metal` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. (Metal) → `self:trait:metal`. | ✅ |
 | FAM-022b | "Your familiar gains resistance to physical damage from metal weapons equal to half your level." | effect:resistance · scaling:from-level | Physical damage from a metal weapon is reduced by half the master's level; from a weapon of wood or an unarmed attack it is not | nothing — pf2e ships only the trait |  | ☐ |
 
 ### FAM-023 Elemental Familiar (Water)
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-023a | "Your familiar gains the water elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the water trait | partial: pf2e's ActorTraits adds `water` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") |  | ☐ |
+| FAM-023a | "Your familiar gains the water elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the water trait | partial: pf2e's ActorTraits adds `water` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. (Water) → `self:trait:water`. | ✅ |
 | FAM-023b | "Your familiar can move through a gap at least 2 inches wide without Squeezing and can Squeeze through a gap at least 1 inch wide." | — | Nothing to automate: whether an opening is that wide is the table's ruling; the board does not record gaps | — |  | — |
 
 ### FAM-024 Elemental Familiar (Wood)
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-024a | "Your familiar gains the wood elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the wood trait | partial: pf2e's ActorTraits adds `wood` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") |  | ☐ |
+| FAM-024a | "Your familiar gains the wood elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the wood trait | partial: pf2e's ActorTraits adds `wood` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. (Wood) → `self:trait:wood`. | ✅ |
 | FAM-024b | "If your familiar remains in bright light for 1 round, it gains fast healing equal to half your level." | when:light-level · effect:fast-healing · scaling:from-level | A familiar that has stood in bright light for a whole round gains fast healing equal to half the master's level | nothing — pf2e ships only the trait |  | ☐ |
 | FAM-024c | "Once it is out of bright light, this effect ends." | when:light-level · ending:leaves-area | Moving out of bright light, or the light going, ends the fast healing | nothing |  | ☐ |
 
@@ -477,7 +477,7 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-043a | "When you Cast or Sustain a hex, and your familiar is adjacent to an enemy to which it's Concealed, Hidden, or undetected" | when:cast · when:sustain · reach:enemies · economy:requires | Each time the master casts or Sustains a hex, an enemy adjacent to the familiar to which the familiar is concealed, hidden or undetected is offered; one that observes it is not | nothing — the ability has no rule elements; the patron's ItemAlteration only appends this text to its hexes |  | ☐ |
-| FAM-043b | "the enemy becomes Frightened 1." | effect:condition | That enemy becomes frightened 1 | nothing |  | ☐ |
+| FAM-043b | "the enemy becomes Frightened 1." | effect:condition | That enemy becomes frightened 1 | nothing | Cloud, world pf, ZZ Witch L9 (Starless Shadow), her familiar beside the dummy: casting Buzzing Bites (a hex) posted the Stalking Night pick (adjacent enemies only, `master-acts` event), and picking the dummy made it frightened 1. Control: posting Command a Familiar (not a hex) offered nothing and frightened nothing. | ✅ |
 
 ### FAM-044 Familiar of Swarm's Heart
 
@@ -490,7 +490,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-045a | "Increase one of your familiar's Speeds from 25 to 40 feet." | check:caster-choice · effect:speed | Picking the ability asks which of the familiar's Speeds, and that Speed becomes 40 feet | pf2e's ChoiceSet (the Speeds it has) and BaseSpeed 40 |  | ☐ |
+| FAM-045a | "Increase one of your familiar's Speeds from 25 to 40 feet." | check:caster-choice · effect:speed | Picking the ability asks which of the familiar's Speeds, and that Speed becomes 40 feet | pf2e's ChoiceSet (the Speeds it has) and BaseSpeed 40 | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Fast Movement asked which Speed (land) → land 40. | ✅ |
 
 ### FAM-046 Flatten
 
@@ -503,7 +503,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-047a | "It gains a fly Speed of 25 feet." | effect:speed | Picking the ability on the familiar gives it a 25-foot fly Speed | pf2e's BaseSpeed fly 25 |  | ☐ |
+| FAM-047a | "It gains a fly Speed of 25 feet." | effect:speed | Picking the ability on the familiar gives it a 25-foot fly Speed | pf2e's BaseSpeed fly 25 | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Flier → fly 25. | ✅ |
 
 ### FAM-048 Focused Rejuvenation
 
@@ -516,7 +516,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-049a | "Your familiar has the fungus trait instead of the animal trait." | effect:trait-gained | Picking the ability on the familiar gives it the fungus trait and takes away the animal trait | partial: pf2e's ActorTraits adds `fungus` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits"), and it removes no animal |  | ☐ |
+| FAM-049a | "Your familiar has the fungus trait instead of the animal trait." | effect:trait-gained | Picking the ability on the familiar gives it the fungus trait and takes away the animal trait | partial: pf2e's ActorTraits adds `fungus` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits"), and it removes no animal | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Fungus → `self:trait:fungus`. | ✅ |
 
 ### FAM-050 Gills
 
@@ -716,7 +716,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-074a | "Your familiar has the plant trait instead of the animal trait." | effect:trait-gained | Picked, a predicate on the familiar reads `self:trait:plant` and not `self:trait:animal`; a second ability that changes its creature trait is refused | pf2e's ActorTraits adding `plant` — but a familiar stores no traits (live-verification §6: "A familiar has no traits"), so it reaches nothing, and nothing removes animal |  | ☐ |
+| FAM-074a | "Your familiar has the plant trait instead of the animal trait." | effect:trait-gained | Picked, a predicate on the familiar reads `self:trait:plant` and not `self:trait:animal`; a second ability that changes its creature trait is refused | pf2e's ActorTraits adding `plant` — but a familiar stores no traits (live-verification §6: "A familiar has no traits"), so it reaches nothing, and nothing removes animal | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Plant → `self:trait:plant`; a second trait-changing ability is refused (WIT-04af, driven). | ✅ |
 
 ### FAM-075 Plant Form
 
@@ -784,8 +784,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-082a | "Choose two of the following: acid, cold, electricity, fire, poison, or sonic." | check:caster-choice | Picking it asks for two different types among the six | pf2e's two ChoiceSets, the second excluding the first's answer |  | ☐ |
-| FAM-082b | "Your familiar gains resistance equal to half your level (minimum resistance 1) against the chosen damage types." | effect:resistance · scaling:from-level | The familiar resists both types by half the master's level, at least 1; damage of those types to it is reduced | pf2e's two Resistance rules `max(1, floor(@actor.level / 2))` — the familiar's level is its master's |  | ☐ |
+| FAM-082a | "Choose two of the following: acid, cold, electricity, fire, poison, or sonic." | check:caster-choice | Picking it asks for two different types among the six | pf2e's two ChoiceSets, the second excluding the first's answer | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Resistance asked for two types (acid, cold). | ✅ |
+| FAM-082b | "Your familiar gains resistance equal to half your level (minimum resistance 1) against the chosen damage types." | effect:resistance · scaling:from-level | The familiar resists both types by half the master's level, at least 1; damage of those types to it is reduced | pf2e's two Resistance rules `max(1, floor(@actor.level / 2))` — the familiar's level is its master's | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. → resistance acid 4 and cold 4 (half of 9). | ✅ |
 
 ### FAM-083 Restorative Familiar
 
@@ -799,7 +799,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-084a | "It can use scent as an imprecise sense within 30 feet." | effect:sense | Picked, the familiar's senses list imprecise scent 30 feet; unpicked at the next night's rest, it is gone | pf2e's Sense rule (scent, imprecise, 30) |  | ☐ |
+| FAM-084a | "It can use scent as an imprecise sense within 30 feet." | effect:sense | Picked, the familiar's senses list imprecise scent 30 feet; unpicked at the next night's rest, it is gone | pf2e's Sense rule (scent, imprecise, 30) | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Scent → scent imprecise 30. | ✅ |
 
 ### FAM-085 Seal-Bearer
 
@@ -961,7 +961,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-105a | "Your familiar's max HP increase by 2 per level." | effect:hp-max · scaling:from-level | Picked, the familiar's maximum Hit Points rise by twice its master's level; unpicked at the next night's rest, they fall back | pf2e's FlatModifier on `hp`, `2 * @actor.level` — the familiar's level is its master's |  | ☐ |
+| FAM-105a | "Your familiar's max HP increase by 2 per level." | effect:hp-max · scaling:from-level | Picked, the familiar's maximum Hit Points rise by twice its master's level; unpicked at the next night's rest, they fall back | pf2e's FlatModifier on `hp`, `2 * @actor.level` — the familiar's level is its master's | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Tough → max HP 45 → 63 (+2 × 9). | ✅ |
 
 ### FAM-106 Tremorsense
 

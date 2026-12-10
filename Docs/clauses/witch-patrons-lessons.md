@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 81 |
-| ✅ | 114 |
+| ☐ | 80 |
+| ✅ | 115 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -238,7 +238,7 @@
 | WPL-13d | "your familiar learns Fear" | effect:feature-granted · reach:companion | Fear is recorded among the spells the witch's familiar knows, by itself, kept by a replacement familiar, and the witch can prepare it | nothing — pf2e has no model of the familiar's known spells; fix: a rules patch (ADR-0007) on the patron adding the spell to the familiar's record (ADR-0009). The spell itself: VS-102 | Cloud, world pf, Fear in the familiar's entry and on its known list by itself; kept by the replacement familiar (ZZ Witch L1). | ✅ |
 | WPL-13e | "Familiar of Stalking Night" | effect:companion · reach:companion | The witch's familiar carries Familiar of Stalking Night by itself, always on, outside the daily familiar-ability count, and a replacement familiar carries it too | nothing — no GrantItem of the familiar-abilities item (FAM-043); pf2e's ItemAlteration only appends its text to every hex's description; fix: a rules patch (ADR-0007) on the patron granting it to the familiar | Cloud, world pf, Familiar of Stalking Night on the familiar by itself, always on, outside the picks (count 4 → 3 picks). | ✅ |
 | WPL-13f | "When you Cast or Sustain a hex, and your familiar is adjacent to an enemy to which it's Concealed, Hidden, or undetected" | when:cast · when:sustain · economy:requires · reach:enemies | Casting or Sustaining a hex offers only an enemy adjacent to the familiar to which the familiar is concealed, hidden or undetected; any other is refused | nothing — text only: the patron's ItemAlteration appends it to every hex's description |  | ☐ |
-| WPL-13g | "the enemy becomes Frightened 1" | effect:condition | The enemy is frightened 1 | nothing — text only: the patron's ItemAlteration appends it to every hex's description |  | ☐ |
+| WPL-13g | "the enemy becomes Frightened 1" | effect:condition | The enemy is frightened 1 | nothing — text only: the patron's ItemAlteration appends it to every hex's description | Cloud, world pf, ZZ Witch L9 (Starless Shadow), her familiar beside the dummy: casting Buzzing Bites (a hex) posted the Stalking Night pick (adjacent enemies only, `master-acts` event), and picking the dummy made it frightened 1. Control: posting Command a Familiar (not a hex) offered nothing and frightened nothing. | ✅ |
 
 ### WPL-14 The Inscribed One
 
