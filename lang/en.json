@@ -2439,10 +2439,10 @@
         "Mines": {
             "TooFar": "That square is more than {feet} feet away. Place it again.",
             "Occupied": "That square is occupied, or already has a mine. Place it again.",
-            "Name": "Sea mine ({actor})",
+            "Name": "{item} ({actor})",
             "Behavior": "Mine",
             "Dry": "{name} is out of the water and does not go off.",
-            "Detonates": "{name} detonates — {count} creature(s) within 5 feet.",
+            "Detonates": "{name} detonates — {count} creature(s) within {feet} feet.",
             "Submerged": "Is {actor} submerged in water?",
             "NotSubmerged": "{name}: you must be submerged in water.",
             "NoneLeft": "{name}: no mines left today.",
@@ -2453,7 +2453,9 @@
             "DetonateName": "Detonate Sea Mine",
             "DetonateText": "Interact: one of your sea mines within 50 feet explodes.",
             "HideName": "Hide Sea Mine",
-            "HideText": "1 minute: hide one of your sea mines; its Stealth DC is your Crafting DC."
+            "HideText": "1 minute: hide one of your sea mines; its Stealth DC is your Crafting DC.",
+            "GMControl": "{name} is laid. If a creature presses on it from a distance, fire it here.",
+            "Fire": "Fire the mine"
         },
         "Bounces": {
             "Aim": "{name} hits a wall: aim the {feet} feet it has left."

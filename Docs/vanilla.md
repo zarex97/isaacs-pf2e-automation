@@ -137,6 +137,10 @@ vanilla spells** setting); its area and lingering ground still apply.
 | explode |  | choose: 5-ft emanation or 10-ft emanation or 15-ft emanation, 5-ft emanation, all | rolled once: (max(2, @origin.level))d6 fire, one basic reflex each |  |
 | explosive-leap |  |  | leap (on you) |  |
 | explosive-maneuver |  |  |  |  |
+| explosive-mine-greater |  |  |  |  |
+| explosive-mine-lesser |  |  |  |  |
+| explosive-mine-major |  |  |  |  |
+| explosive-mine-moderate |  |  |  |  |
 | extensible-weapon |  |  |  |  |
 | Extract Poison | 2 |  | extract |  |
 | faithful-steed |  |  |  |  |

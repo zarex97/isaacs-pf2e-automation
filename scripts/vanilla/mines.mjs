@@ -85,17 +85,43 @@ async function placeSquare(item, from, feet, taken) {
     return null;
 }
 
-async function lay(actor, item, at, regionBehaviorType) {
+async function lay(actor, item, at, regionBehaviorType, spec = {}) {
     const size = canvas.grid.size;
     const [region] = await canvas.scene.createEmbeddedDocuments("Region", [{
-        name: t("Mines.Name", { actor: actor.name }),
+        name: t("Mines.Name", { item: item.name, actor: actor.name }),
         shapes: [{ type: "rectangle", x: at.x, y: at.y, width: size, height: size, rotation: 0 }],
         color: "#2f6f8f",
         visibility: CONST.REGION_VISIBILITY.ALWAYS,
         behaviors: [{ type: regionBehaviorType, name: t("Mines.Behavior"), system: { role: "mine", events: ["tokenMoveIn"] } }],
-        flags: { [LIB_ID]: { [MINE]: { owner: actor.uuid, item: item.uuid, underwater: true, hidden: false } } },
+        flags: { [LIB_ID]: { [MINE]: {
+            owner: actor.uuid, item: item.uuid, name: item.name, underwater: true, hidden: false,
+            // A gadget's own numbers (*Explosive Mine*), carried on the mine: the item is used up as it is laid.
+            damage: spec.damage ?? null, dc: spec.dc ?? null, radius: spec.radius ?? 5, minSize: spec.minSize ?? "sm",
+        } } },
     }]);
+    await concealIfRolled(actor, region);
+    await offerGM(region);
     return region;
+}
+
+/** *Explosive Mine*: "you or an ally can try to use Stealth to Conceal an Object before you Activate the mine" — a Conceal an
+ * Object rolled in the last minute by its user hides the mine, its total the DC to spot it. */
+async function concealIfRolled(actor, region) {
+    const recent = [...game.messages].reverse().find((m) => m.actor === actor && (m.flags?.pf2e?.context?.options ?? []).includes("action:conceal-an-object")
+        && (Date.now() - (m.timestamp ?? 0)) < 60_000);
+    const dc = recent?.rolls?.[0]?.total;
+    if (!Number.isFinite(dc)) return;
+    await region.update({ visibility: CONST.REGION_VISIBILITY.GAMEMASTER, [`flags.${LIB_ID}.${MINE}.hidden`]: true });
+    await ChatMessage.create({ whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id), content: `<p>${t("Mines.Hidden", { name: region.name, dc })}</p>` });
+}
+
+/** "it could happen if a creature intentionally places pressure on the square from a distance": the GM's own trigger. */
+async function offerGM(region) {
+    await ChatMessage.create({
+        whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id),
+        content: `<p>${t("Mines.GMControl", { name: region.name })}</p><div class="isaacs-automation-choice"><button type="button" data-action="isaacs-automation-mine-fire">${t("Mines.Fire")}</button></div>`,
+        flags: { [LIB_ID]: { mineRegion: region.uuid } },
+    });
 }
 
 /** A mine goes off: everyone within 5 feet saves; the mine is gone. */
@@ -110,12 +136,14 @@ export async function detonate(region) {
     }
     const shape = region.shapes[0];
     const centre = { x: shape.x + shape.width / 2, y: shape.y + shape.height / 2 };
-    const caught = canvas.tokens.placeables.filter((token) => token.actor && canvas.grid.measurePath([centre, token.center]).distance <= 5);
+    const radius = Number(payload.radius) || 5;
+    const caught = canvas.tokens.placeables.filter((token) => token.actor && canvas.grid.measurePath([centre, token.center]).distance <= radius);
     await region.delete();
     const { applyRiderList, postNotes } = await import("../riders/apply.mjs");
     const message = { id: `mine-${region.id}` };
-    const rider = { apply: { type: "area-damage", save: "reflex", dc: "class", parts: [{ formula: `${mineDice(owner?.level)}d4`, type: "bludgeoning" }, { formula: "1d4", type: "piercing" }] } };
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: owner }), content: `<p>${t("Mines.Detonates", { name: region.name, count: caught.length })}</p>` });
+    const parts = Array.isArray(payload.damage) ? payload.damage : [{ formula: `${mineDice(owner?.level)}d4`, type: "bludgeoning" }, { formula: "1d4", type: "piercing" }];
+    const rider = { apply: { type: "area-damage", save: "reflex", dc: payload.dc ?? "class", parts } };
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: owner }), content: `<p>${t("Mines.Detonates", { name: region.name, count: caught.length, feet: radius })}</p>` });
     for (const token of caught) {
         const context = { originActor: owner, actor: token.actor, target: token.document, eventTarget: token.document, item, message, adjustments: [], notes: [], prompts: [], choices: [], moves: [] };
         await applyRiderList([rider], context);
@@ -128,7 +156,7 @@ export async function entered(region, tokenDocument) {
     const payload = region?.getFlag(LIB_ID, MINE);
     const owner = payload ? await fromUuid(payload.owner) : null;
     const spec = configOf(featOf(owner), "mines") ?? {};
-    if (!payload || !detonatesFor(tokenDocument?.actor?.size, spec.minSize ?? "sm")) return;
+    if (!payload || !detonatesFor(tokenDocument?.actor?.size, payload.minSize ?? spec.minSize ?? "sm")) return;
     await detonate(region);
 }
 
@@ -139,6 +167,7 @@ async function before(item) {
         const under = await foundry.applications.api.DialogV2.confirm({ window: { title: item.name }, content: `<p>${t("Mines.Submerged", { actor: item.actor.name })}</p>`, rejectClose: false });
         if (!under) { ui.notifications?.warn(t("Mines.NotSubmerged", { name: item.name })); return false; }
     }
+    if (spec.perDay === undefined) return true;
     const left = item.getFlag(LIB_ID, LEFT) ?? spec.perDay ?? 0;
     if (!mayLay(left, unstableChosen(item))) { ui.notifications?.warn(t("Mines.NoneLeft", { name: item.name })); return false; }
     return true;
@@ -153,7 +182,7 @@ async function after(_cast, item) {
     const taken = [];
     const reach = Number(actor.getReach?.({ action: "interact" })) || 5;
     const first = await placeSquare(item, from, reach, taken);
-    if (first) { taken.push(first); await lay(actor, item, first, BEHAVIOR_TYPE); }
+    if (first) { taken.push(first); await lay(actor, item, first, BEHAVIOR_TYPE, spec); }
     if (unstableChosen(item)) {
         for (let n = 0; n < (Number(spec.extra) || 0); n++) {
             const more = await foundry.applications.api.DialogV2.confirm({ window: { title: item.name }, content: `<p>${t("Mines.Another", { n: n + 1, max: spec.extra })}</p>`, rejectClose: false });
@@ -161,9 +190,10 @@ async function after(_cast, item) {
             const at = await placeSquare(item, from, Number(spec.extraRange) || 30, taken);
             if (!at) break;
             taken.push(at);
-            await lay(actor, item, at, BEHAVIOR_TYPE);
+            await lay(actor, item, at, BEHAVIOR_TYPE, spec);
         }
     }
+    if (spec.perDay === undefined) return;
     const left = item.getFlag(LIB_ID, LEFT) ?? spec.perDay ?? 0;
     if (left > 0) await item.setFlag(LIB_ID, LEFT, left - 1);
 }
@@ -203,7 +233,7 @@ async function granted(_cast, item) {
 }
 
 async function grant(feat, userId) {
-    if (!configOf(feat, "mines") || userId !== game.user.id || !feat.actor) return;
+    if (!configOf(feat, "mines") || configOf(feat, "mines").perDay === undefined || userId !== game.user.id || !feat.actor) return;
     const actor = feat.actor;
     if (actor.itemTypes.action.some((a) => a.getFlag(LIB_ID, GRANTED))) return;
     const make = (kind, name, text, actionType, actions, traits) => ({
@@ -228,8 +258,8 @@ async function rest(actor) {
 
 export const Mines = {
     register() {
-        CastPipeline.before("a mine needs water and a mine left", 12, before, { doors: ["action", "feat"] });
-        CastPipeline.after("mines laid", 47, after, { doors: ["action", "feat"] });
+        CastPipeline.before("a mine needs water and a mine left", 12, before, { doors: ["action", "feat", "consumable"] });
+        CastPipeline.after("mines laid", 47, after, { doors: ["action", "feat", "consumable"] });
         CastPipeline.after("a mine detonated or hidden", 48, granted, { doors: ["action"] });
     },
 
@@ -241,5 +271,15 @@ export const Mines = {
             if (ids.length) await item.actor.deleteEmbeddedDocuments("Item", ids);
         });
         Hooks.on("pf2e.restForTheNight", (actor) => void rest(actor));
+        Hooks.on("renderChatMessageHTML", (message, html) => {
+            const uuid = message.flags?.[LIB_ID]?.mineRegion;
+            const button = html.querySelector?.('[data-action="isaacs-automation-mine-fire"]');
+            if (!uuid || !button) return;
+            button.addEventListener("click", async () => {
+                button.disabled = true;
+                const region = await fromUuid(uuid);
+                if (region) await detonate(region);
+            });
+        });
     },
 };

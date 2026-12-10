@@ -5644,6 +5644,58 @@
                 ]
             }
         },
+        "explosive-mine-greater": {
+            "mines": {
+                "minSize": "sm",
+                "damage": [
+                    {
+                        "formula": "12d6",
+                        "type": "fire"
+                    }
+                ],
+                "dc": 29,
+                "radius": 5
+            }
+        },
+        "explosive-mine-lesser": {
+            "mines": {
+                "minSize": "sm",
+                "damage": [
+                    {
+                        "formula": "2d6",
+                        "type": "fire"
+                    }
+                ],
+                "dc": 15,
+                "radius": 5
+            }
+        },
+        "explosive-mine-major": {
+            "mines": {
+                "minSize": "sm",
+                "damage": [
+                    {
+                        "formula": "18d6",
+                        "type": "fire"
+                    }
+                ],
+                "dc": 38,
+                "radius": 10
+            }
+        },
+        "explosive-mine-moderate": {
+            "mines": {
+                "minSize": "sm",
+                "damage": [
+                    {
+                        "formula": "6d6",
+                        "type": "fire"
+                    }
+                ],
+                "dc": 20,
+                "radius": 5
+            }
+        },
         "extensible-weapon": {
             "rulesPatch": {
                 "pf2e": "8.4.1",
