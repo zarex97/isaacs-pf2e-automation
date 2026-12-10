@@ -7799,6 +7799,10 @@
                 }
             }
         },
+        "familiar": {
+            "type": "feat",
+            "keepsFamiliar": true
+        },
         "familiars-call": {
             "requires": "own-familiar",
             "riders": [
@@ -15734,6 +15738,10 @@
                     }
                 }
             ]
+        },
+        "pet": {
+            "type": "feat",
+            "keepsFamiliar": true
         },
         "petrify": {
             "riders": [

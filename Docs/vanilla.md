@@ -208,6 +208,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | familiar-of-restored-spirit |  |  | pick |  |
 | familiar-of-stalking-night |  |  | pick |  |
 | familiar-witch |  |  |  |  |
+| familiar |  |  |  |  |
 | Familiar's Call | 3 |  | fetch-familiar (on you) |  |
 | Far Sight | 3 |  | far sight (10 minutes, on you) |  |
 | Fated Healing | 1 | up to 2 | fated healing (5 rounds, carries turn-end heal) |  |
@@ -392,6 +393,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | periscopic-viewfinder |  |  |  |  |
 | persistent-boost |  |  |  |  |
 | Pest Form | 1 |  | spell-effect-pest-form (on you) |  |
+| pet |  |  |  |  |
 | Petrify | 6 |  | success: slowed 1 (1 rounds); failure: slowed 1; crit. failure: slowed 2; failure / crit. failure: petrifying (until it ends, carries turn-end fortitude save); failure / crit. failure: GM note: “Petrify's ongoing save has the incapacitation trait; a creature of a much higher level than the spell may improve its result by one step.” |  |
 | Phantasmal Calamity | 6 |  | crit. failure: save |  |
 | Phantom Crowd | 2 | 5-ft burst (pf2e's), all, placed, no targets |  | difficult terrain, ends if not Sustained, 10 minutes |

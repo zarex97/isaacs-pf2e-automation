@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 47 |
-| ✅ | 117 |
+| ☐ | 44 |
+| ✅ | 120 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -285,13 +285,13 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIT-17a | "You gain a familiar." | effect:companion · effect:feature-granted | The feat's holder has a familiar made for it, master the holder (as WIT-04a, for any class) | partial: pf2e's `GrantItem` of Pet; the familiar actor is made by hand |  | ☐ |
+| WIT-17a | "You gain a familiar." | effect:companion · effect:feature-granted | The feat's holder has a familiar made for it, master the holder (as WIT-04a, for any class) | partial: pf2e's `GrantItem` of Pet; the familiar actor is made by hand | Cloud, world pf, a fresh 3rd-level character with no class (ZZ Pet Owner): the same keeper answers the Familiar feat (`content/vanilla/familiar.json`, `keepsFamiliar` bare) as it did Pet: made if missing, master the holder. | ✅ |
 
 ### WIT-18 Pet
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIT-18a | "You have a pet—a Tiny animal of a type you choose, such as a cat, bird, or rodent." | effect:companion · effect:size | The holder has a Tiny pet made, a familiar actor with the holder as master | nothing — the feat only raises `familiarAbilities` to 2 |  | ☐ |
+| WIT-18a | "You have a pet—a Tiny animal of a type you choose, such as a cat, bird, or rodent." | effect:companion · effect:size | The holder has a Tiny pet made, a familiar actor with the holder as master | nothing — the feat only raises `familiarAbilities` to 2 | Cloud, world pf, a fresh 3rd-level character with no class (ZZ Pet Owner): no familiar before; Pet taken → "ZZ Pet Owner's Familiar", a Tiny familiar actor of her level with her as master, and Command a Familiar on her sheet; no spell entry (`keepsFamiliar` on Pet, bare). | ✅ |
 | WIT-18b | "It has the minion trait, meaning it gains 2 actions during your turn if you use the Command an Animal action to command it;" | economy:minion-actions · economy:granted-action | The master has a Command for it; a 1-action Command gives the pet (or familiar) 2 actions this turn, and in an encounter an uncommanded one's checks and moves are refused (familiars carry no traits: keyed on the actor type) | nothing — the precedents are GAD-16e/f (`vanilla/animates-corpse.mjs`) and INV-25c | Cloud, world pf, ZZ Witch L1 in an encounter: the familiar's Stealth check refused and its move refused uncommanded; Command a Familiar → its check rolled (5). Control: out of an encounter it rolled (6) uncommanded. | ✅ |
 | WIT-18c | "this replaces the usual effects of Command an Animal, and you don't need to attempt a Nature check." | economy:minion-actions | Commanding the pet rolls no Nature check | nothing |  | ☐ |
 | WIT-18d | "A pet can't take attack actions except to Escape or Force Open." | effect:forbid | The pet's or familiar's attack-trait actions are refused, except Escape and Force Open | nothing | Cloud, world pf, out of an encounter: ZZ Witch L9's familiar: Trip (attack) refused, no card. Control: Escape rolled (1 card). | ✅ |
@@ -303,7 +303,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | WIT-18j | "Senses Your pet has low-light vision and can gain additional senses from pet abilities." | effect:sense | The familiar has low-light vision | to check: pf2e's familiar actor's own senses | Cloud, world pf, the standing witches ZZ Witch L1, L9 and L19 (pf2e's Witch class, human): the familiar has low-light vision. | ✅ |
 | WIT-18k | "Speed Your pet has a Speed of 25 feet." | effect:speed | Land Speed 25 feet | pf2e: the familiar actor's default Speed | Cloud, world pf, the standing witches ZZ Witch L1, L9 and L19 (pf2e's Witch class, human): the familiar's land Speed 25. | ✅ |
 | WIT-18l | "You can choose to instead have an aquatic pet, which breathes in water instead of air and has the aquatic trait, no land Speed, and a swim Speed of 25 feet." | check:caster-choice · effect:speed · effect:trait-gained | An aquatic pet has a 25-foot swim Speed and no land Speed, and reads as aquatic (`self:trait:aquatic`) | nothing |  | ☐ |
-| WIT-18m | "Pet Abilities When you gain your pet, choose two of the following abilities." | economy:pick-count | Two abilities at the pet's creation; a third refused | pf2e: Pet's `ActiveEffectLike` upgrade of `familiarAbilities` to 2 — shown, not enforced |  | ☐ |
+| WIT-18m | "Pet Abilities When you gain your pet, choose two of the following abilities." | economy:pick-count | Two abilities at the pet's creation; a third refused | pf2e: Pet's `ActiveEffectLike` upgrade of `familiarAbilities` to 2 — shown, not enforced | Cloud, world pf, a fresh 3rd-level character with no class (ZZ Pet Owner): `familiarAbilities` 2 (pf2e's Pet); Climber and Darkvision taken, a third (Scent) refused by the count gate. | ✅ |
 | WIT-18n | "If your pet is an animal that naturally has one of these abilities (for instance, an owl has a fly Speed), you must select that ability." | effect:gm-note | Nothing to automate: what the animal naturally has is the table's call | nothing |  | — |
 | WIT-18o | "Your pet can't be an animal that naturally has more pet abilities than the maximum." | effect:gm-note | Nothing to automate: the table's call | nothing |  | — |
 | WIT-18p | "In some cases, the GM might add some familiar abilities to the pet abilities you can choose." | effect:gm-note | Nothing to automate: a GM ruling | nothing |  | — |
