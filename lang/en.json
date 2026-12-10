@@ -1841,6 +1841,10 @@
             "familiar-of-keen-senses": {
                 "PointOut": "Point Out (free action)"
             },
+            "familiar-of-swarms-heart": {
+                "Effect": "Familiar of Swarm's Heart",
+                "Concealed": "Concealed in the swarm"
+            },
             "familiar-of-obscuring-snowfall": {
                 "Prompt": "Familiar of Obscuring Snowfall: snow around your familiar?",
                 "Snow": "Clinging snow (5-foot burst)",

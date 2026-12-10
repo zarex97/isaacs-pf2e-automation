@@ -215,6 +215,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | familiar-of-parasitic-might |  |  | pick |  |
 | familiar-of-restored-spirit |  |  | pick |  |
 | familiar-of-stalking-night |  |  | pick |  |
+| familiar-of-swarms-heart |  |  | Familiar of Swarm's Heart (1 rounds, on you) |  |
 | familiar-witch |  |  |  |  |
 | familiar |  |  |  |  |
 | Familiar's Call | 3 |  | fetch-familiar (on you) |  |

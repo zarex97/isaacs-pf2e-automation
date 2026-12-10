@@ -2304,6 +2304,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     const { dealsType } = await import("../scripts/targeting/melts.mjs");
     check("an item deals fire: by its damage or its trait", [dealsType({ system: { damage: { a: { type: "fire" } } } }, "fire"), dealsType({ system: { traits: { value: ["fire"] } } }, "fire"), dealsType({ system: { damage: { a: { type: "cold" } } } }, "fire")], [true, true, false]);
     const { takesIt } = await import("../scripts/riders/emanates.mjs");
+    const { overlap } = await import("../scripts/riders/emanates.mjs");
+    check("sharing a space: overlapping squares, not adjacent ones", [overlap({ x: 0, y: 0, w: 100, h: 100 }, { x: 0, y: 0, w: 100, h: 100 }), overlap({ x: 0, y: 0, w: 100, h: 100 }, { x: 100, y: 0, w: 100, h: 100 })], [true, false]);
     check("an emanation passes over its holder and the immune", [takesIt({ isHolder: true }, "spirit"), takesIt({ immunities: ["spirit"] }, "spirit"), takesIt({ immunities: ["fire"] }, "spirit")], [false, false, true]);
     const { goesAhead } = await import("../scripts/vanilla/asks-first.mjs");
     check("asked first: refused on its answer, and on no answer", [goesAhead(true, "yes"), goesAhead(false, "yes"), goesAhead(true, "no"), goesAhead(null)], [false, true, true, false]);
