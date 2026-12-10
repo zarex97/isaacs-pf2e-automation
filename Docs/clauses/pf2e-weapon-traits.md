@@ -30,8 +30,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 6 |
-| ✅ | 64 |
+| ☐ | 5 |
+| ✅ | 65 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -185,7 +185,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WT-15a | "Attacks with this weapon are nonlethal, and are used to knock creatures unconscious instead of kill them." | effect:damage | A target brought to 0 HP by the weapon is unconscious, not dying | partial: pf2e carries the `nonlethal` trait onto the damage — its 0-HP handling is to be proven | `conditions/nonlethal.mjs`: damage whose roll options carry `item:trait:nonlethal` or `nonlethal` that brings a creature to 0 Hit Points leaves it unconscious, not dying; a creature immune to nonlethal attacks takes none of it. Cloud, world pf: ZZ Inv — Weapon L7 at 1 Hit Point, nonlethal damage — unconscious, dying 0. Control: the same damage lethal — dying 1 | ✅ |
-| WT-15b | "You can use a nonlethal weapon to make a lethal attack with a -2 circumstance penalty." | check:caster-choice · effect:penalty | The holder can choose a lethal attack; it takes −2 circumstance and its damage is not nonlethal | nothing |  | ☐ |
+| WT-15b | "You can use a nonlethal weapon to make a lethal attack with a -2 circumstance penalty." | check:caster-choice · effect:penalty | The holder can choose a lethal attack; it takes −2 circumstance and its damage is not nonlethal | nothing | Cloud, world pf, ZZ Inv — Weapon L7 with a whip (nonlethal) Striking a ZZ Victim at 1 Hit Point: asked "Make a lethal attack (−2 circumstance)?" → yes: the attack carried "Lethal attack with a nonlethal weapon −2", its damage roll the `lethal` option, and the victim at 0 was dead (an NPC, `automateDeath: npcs`); the effect went with the damage roll. Control: answered no → no −2, no `lethal`, and the victim knocked out unconscious, not dead. | ✅ |
 
 ### WT-16 Parry
 

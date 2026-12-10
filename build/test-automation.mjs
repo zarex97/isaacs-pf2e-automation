@@ -2237,6 +2237,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("tethered weapons to pull back: tethered, not in hand", retrievable([{ traits: ["tethered"], carryType: "dropped" }, { traits: ["tethered"], carryType: "held" }, { traits: [], carryType: "dropped" }]).length, 1);
     const { mayParry } = await import("../scripts/weapons/parry.mjs");
     check("Parry: a wielded parry weapon the holder is trained in", [mayParry([{ equipped: true, traits: ["parry"], proficiency: 9 }]), mayParry([{ equipped: true, traits: ["parry"], proficiency: 0 }]), mayParry([{ equipped: false, traits: ["parry"], proficiency: 9 }])], [true, false, false]);
+    const { asksLethal } = await import("../scripts/weapons/lethal-choice.mjs");
+    check("a nonlethal weapon asks about a lethal attack", [asksLethal(["nonlethal", "finesse"]), asksLethal(["finesse"])], [true, false]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

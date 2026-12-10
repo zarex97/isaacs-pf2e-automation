@@ -2521,6 +2521,11 @@
         },
         "Parry": {
             "Untrained": "{actor} is not trained in a parry weapon it wields: no Parry."
+        },
+        "Lethal": {
+            "Ask": "{weapon} is nonlethal. Make a lethal attack (−2 circumstance)?",
+            "Effect": "Lethal attack",
+            "Label": "Lethal attack with a nonlethal weapon"
         }
     }
 }
