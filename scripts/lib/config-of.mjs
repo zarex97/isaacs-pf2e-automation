@@ -139,6 +139,12 @@ export const AUTHORED_KEYS = Object.freeze([
     "refocusRefills",
     // More cantrip slots in the entry the module keeps — *Cantrip Expansion* (`dependents/familiar.mjs`). Since 1.9.0.
     "extraCantrips",
+    // pf2e actions an item puts on the holder's familiar — *Spirit Familiar*, *Patron's Presence* (`dependents/familiar.mjs`). Since 1.9.0.
+    "familiarActions",
+    // A multiclass archetype's Basic, Expert or Master Spellcasting benefit, and Patron's Breadth, for the entry the
+    // module keeps with `keepsFamiliar.slots: "archetype"` (`dependents/familiar.mjs`). Since 1.9.0.
+    "spellcastingBenefit",
+    "spellcastingBreadth",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

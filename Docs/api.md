@@ -119,7 +119,17 @@ the master's daily count is refused, and once the day's picks are made they chan
   spells — a spell put there is learned, and refused with no living familiar; preparing a spell it does not know is
   refused — kept on the familiar and carried to its replacement; `replacedAtRest` replaces a dead familiar at the night's
   rest; `refocusNeedsFamiliar` adds a Refocus requirement (*Familiar (Witch)*).
-- `familiarAbility: "<familiar-abilities slug>"` — the holder's familiar always has it, outside the day's picks (a patron).
+- `familiarAbility: "<familiar-abilities slug>"` or `{ slug, predicate }` — the holder's familiar always has it, outside the
+  day's picks (a patron; `class:witch`, so a dedicant's familiar does not).
+- `familiarActions: [<actionspf2e slug>]` — pf2e actions put on the holder's familiar and kept on a replacement (*Spirit
+  Familiar*'s Shed Spirit, *Patron's Presence*).
+- `keepsFamiliar.slots: "archetype"` — the kept entry has a multiclass archetype's slots: one cantrip, then by the
+  `spellcastingBenefit` (`"basic"`, `"expert"`, `"master"`) its holder's feats carry, one more of every rank but the two
+  highest with `spellcastingBreadth`. `extraCantrips: n` adds cantrip slots to the kept entry (*Cantrip Expansion*).
+- `refocusRefills: true` — Refocus refills the whole pool (*Hex Focus*). `sustainsAnother: { trait, allWithTrait, allIfHolds }`
+  — the use Sustains one of the holder's running spells, or every one with the trait (*Cackle*, *Hex Master*).
+- A vanilla entry may carry `byType: { <item type>: { …keys } }` for a slug two items share (*Patron's Presence*, feat and
+  action).
 - `grantsSpells: { focus, familiar, chooseFocus, chooseFamiliar, predicate }` — spells put where they are cast from: a
   focus entry, or the familiar's entry; a choice asked once and remembered; gone with the item. pf2e's own GrantItem of a
   spell leaves it in no entry, so this is the module's.

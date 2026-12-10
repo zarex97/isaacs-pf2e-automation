@@ -675,7 +675,10 @@
                 "grantsSpells": "Grants spells",
                 "sustainsAnother": "Sustains another spell",
                 "refocusRefills": "Refocus refills the pool",
-                "extraCantrips": "More cantrip slots"
+                "extraCantrips": "More cantrip slots",
+                "familiarActions": "Actions for the familiar",
+                "spellcastingBenefit": "An archetype's spellcasting",
+                "spellcastingBreadth": "More archetype slots"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -755,7 +758,10 @@
             "GrantsSpells": "Puts {spells} where they are cast from",
             "SustainsAnother": "Sustains one of the holder's running spells {trait}",
             "RefocusRefills": "Refocusing refills the whole focus pool",
-            "ExtraCantrips": "{n} more cantrip slots in the prepared entry the module keeps"
+            "ExtraCantrips": "{n} more cantrip slots in the prepared entry the module keeps",
+            "FamiliarActions": "The familiar has {actions}, kept on a replacement",
+            "SpellcastingBenefit": "The {tier} spellcasting benefit: the archetype entry's slots",
+            "SpellcastingBreadth": "One more archetype slot of every rank but the two highest"
         },
         "Vanilla": {
             "command": {

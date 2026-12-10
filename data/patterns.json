@@ -3208,7 +3208,14 @@
                 "spellcasting-entry": {
                     "meaning": "A spellcasting entry made for the holder, or changed: its tradition, key attribute and proficiency set, and spell slots added by level — a multiclass dedication's entry and its Basic, Expert and Master Spellcasting slots, or an extra slot for each lower rank.",
                     "precedent": "WIA-01a",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/dependents/familiar.mjs"
+                    ],
+                    "authored": [
+                        "keepsFamiliar.holdsSpells",
+                        "keepsFamiliar.slots",
+                        "spellcastingBenefit"
+                    ],
                     "phrases": [
                         "you cast spells like a",
                         "Spellcasting Feat benefits",

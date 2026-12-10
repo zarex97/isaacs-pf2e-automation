@@ -1,6 +1,11 @@
 {
     "type": "feat",
-    "familiarAbility": "familiar-of-swarms-heart",
+    "familiarAbility": {
+        "slug": "familiar-of-swarms-heart",
+        "predicate": [
+            "class:witch"
+        ]
+    },
     "grantsSpells": {
         "focus": [
             "buzzing-bites"

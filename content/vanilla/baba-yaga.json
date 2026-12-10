@@ -1,6 +1,11 @@
 {
     "type": "feat",
-    "familiarAbility": "familiar-of-obscuring-snowfall",
+    "familiarAbility": {
+        "slug": "familiar-of-obscuring-snowfall",
+        "predicate": [
+            "class:witch"
+        ]
+    },
     "grantsSpells": {
         "focus": [
             "spirit-object"

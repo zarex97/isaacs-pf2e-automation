@@ -1,6 +1,11 @@
 {
     "type": "feat",
-    "familiarAbility": "familiar-of-restored-spirit",
+    "familiarAbility": {
+        "slug": "familiar-of-restored-spirit",
+        "predicate": [
+            "class:witch"
+        ]
+    },
     "grantsSpells": {
         "focus": [
             "stoke-the-heart"

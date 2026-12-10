@@ -1,46 +1,54 @@
 {
-    "type": "action",
-    "areaTargeting": {
-        "affects": "all",
-        "range": 30,
-        "maxTargets": 1
-    },
-    "riders": [
-        {
-            "event": "action-used",
-            "apply": {
-                "type": "area-damage",
-                "save": "fortitude",
-                "dc": "spell",
-                "parts": [
-                    {
-                        "formula": "10d10",
-                        "type": "spirit"
-                    }
-                ],
-                "riders": [
-                    {
-                        "outcomes": [
-                            "failure"
+    "byType": {
+        "action": {
+            "areaTargeting": {
+                "affects": "all",
+                "range": 30,
+                "maxTargets": 1
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "area-damage",
+                        "save": "fortitude",
+                        "dc": "spell",
+                        "parts": [
+                            {
+                                "formula": "10d10",
+                                "type": "spirit"
+                            }
                         ],
-                        "apply": {
-                            "type": "condition",
-                            "slug": "drained",
-                            "value": 2
-                        }
-                    },
-                    {
-                        "outcomes": [
-                            "criticalFailure"
-                        ],
-                        "apply": {
-                            "type": "condition",
-                            "slug": "drained",
-                            "value": 4
-                        }
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "failure"
+                                ],
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "drained",
+                                    "value": 2
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "drained",
+                                    "value": 4
+                                }
+                            }
+                        ]
                     }
-                ]
-            }
+                }
+            ]
+        },
+        "feat": {
+            "familiarActions": [
+                "patrons-claim"
+            ]
         }
-    ]
+    }
 }

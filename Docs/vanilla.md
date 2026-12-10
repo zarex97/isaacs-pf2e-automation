@@ -45,6 +45,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | baba-yaga |  |  |  |  |
 | Banishment | 5 |  | crit. success: stunned 1 (on you); failure / crit. failure: banished for good (until it ends); crit. failure: GM note: “It can't return by any means to the plane it was banished from for 1 week.”; GM note: “Paid the extra action and an anathema cost? The target takes a –2 circumstance penalty to its save — apply it before rolling. The spell fails if you aren't on your home plane.” (on you) |  |
 | basic-modification |  |  |  |  |
+| basic-witch-spellcasting |  |  |  |  |
 | beastmaster-dedication |  |  |  |  |
 | Bind Undead | 3 |  | spell-effect-bind-undead |  |
 | blast-boots-greater |  |  | jump (on you); Boosted jumps (1 minutes, on you) |  |
@@ -372,8 +373,9 @@ vanilla spells** setting); its area and lingering ground still apply.
 | paradox-of-opposites |  |  |  |  |
 | Paralyze | 3 |  | success: stunned 1; failure: paralyzed (1 rounds); crit. failure: paralyzed (4 rounds, carries turn-end will save) |  |
 | patron-reborn |  |  |  |  |
-| patrons-claim |  | all, up to 1 | rolled once: 10d10 spirit, one basic fortitude each |  |
-| patrons-presence |  | 15-ft emanation, enemies, placed, no targets |  | moves with you, ends if not Sustained, will on entering / turn start — failure: Patron's Presence (Stupefied 2) (1 minutes, ends on leaving, ends with the area); crit. failure: Patron's Presence (Stupefied 3) (1 minutes, ends on leaving, ends with the area), 1 minutes |
+| patrons-breadth |  |  |  |  |
+| patrons-claim |  |  |  |  |
+| patrons-presence |  |  |  |  |
 | Peaceful Rest | 2 |  | peaceful rest (until it ends); peaceful rest (until it ends, from rank 5) |  |
 | perfect-fortification |  |  |  |  |
 | periscopic-viewfinder |  |  |  |  |
@@ -460,6 +462,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Spider Sting | 1 |  | success: 1d4 poison; failure: affliction; crit. failure: affliction |  |
 | spinner-of-threads |  |  |  |  |
 | spirit-companion |  |  |  |  |
+| spirit-familiar-witch |  |  |  |  |
 | Spirit Link | 1 |  | transfer; spirit link (10 minutes, carries turn-start transfer, on you) |  |
 | Spiritual Armament | 2 |  | Spiritual Armament (1 minutes, while Sustained, on you) |  |
 | Spiritual Renewal | 4 |  | spell-effect-spiritual-renewal |  |
@@ -470,6 +473,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | starless-shadow |  |  |  |  |
 | static-muscular-relay |  |  | effect (carries strike-received expire, save-made expire, on you) |  |
 | Sting of the Sea | 1 |  | sting of the sea (1 minutes, while Sustained, carries turn-start fortitude save) |  |
+| stitched-familiar |  |  |  |  |
 | Stoke the Heart | 1 |  | stoke the heart (1 minutes, while Sustained); spell-effect-stoke-the-heart |  |
 | Stonesense | 4 |  | stonesense (1 minutes, on you) |  |
 | stunning-flare |  | 15-ft emanation, all | save |  |
@@ -534,6 +538,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | wilding-steward |  |  |  |  |
 | Wilding Word | 1 |  | success / failure / crit. failure: wilding word's speaker (1 minutes, carries damage-received condition, damage-received condition, on you); success: wilding word (1 minutes); failure: wilding word (1 minutes); crit. failure: wilding word (1 minutes) |  |
 | wind-up-cart |  |  |  |  |
+| witch-dedication |  |  |  |  |
 | wrapped-in-smoke |  | 5-ft emanation, all, includes you, placed, no targets |  | while inside: concealed, its rules, 1 minutes |
 | wukong-extension |  |  |  |  |
 | xidao-sea-mine-drop |  |  |  |  |

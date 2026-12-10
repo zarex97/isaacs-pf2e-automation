@@ -1,6 +1,11 @@
 {
     "type": "feat",
-    "familiarAbility": "familiar-of-flowing-script",
+    "familiarAbility": {
+        "slug": "familiar-of-flowing-script",
+        "predicate": [
+            "class:witch"
+        ]
+    },
     "grantsSpells": {
         "focus": [
             "discern-secrets"

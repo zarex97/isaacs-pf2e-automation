@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 152 |
-| ✅ | 17 |
+| ☐ | 150 |
+| ✅ | 19 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -361,7 +361,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-31a | "Your familiar gains the Shed Spirit activity." | effect:feature-granted · reach:companion | Taking the feat puts pf2e's Shed Spirit action on the witch's familiar; removing the feat takes it away; a replacement familiar made at the night's rest gets it too | nothing — the feat has no rule elements; Shed Spirit is only linked in the text (its own text is not in the snapshot) |  | ☐ |
+| WIF-31a | "Your familiar gains the Shed Spirit activity." | effect:feature-granted · reach:companion | Taking the feat puts pf2e's Shed Spirit action on the witch's familiar; removing the feat takes it away; a replacement familiar made at the night's rest gets it too | nothing — the feat has no rule elements; Shed Spirit is only linked in the text (its own text is not in the snapshot) | Cloud, world pf, ZZ Witch L9: Spirit Familiar taken → pf2e's Shed Spirit on her familiar by itself (`familiarActions`); removed → gone. The familiar keeper re-puts it on a replacement as it does the patron's ability (WIT-04t). | ✅ |
 
 ### WIF-32 Stitched Familiar
 
@@ -471,7 +471,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-43a | "Your familiar gains the Patron's Presence activity." | effect:feature-granted · reach:companion | Taking the feat puts pf2e's Patron's Presence action (WIF-44) on the witch's familiar; removing it takes it away; a replacement familiar gets it too | nothing — the feat has no rule elements; the action is only linked |  | ☐ |
+| WIF-43a | "Your familiar gains the Patron's Presence activity." | effect:feature-granted · reach:companion | Taking the feat puts pf2e's Patron's Presence action (WIF-44) on the witch's familiar; removing it takes it away; a replacement familiar gets it too | nothing — the feat has no rule elements; the action is only linked | Cloud, world pf, ZZ Witch L9: Patron's Presence taken → pf2e's Patron's Presence action on her familiar by itself (`byType.feat.familiarActions`); removed → gone. | ✅ |
 
 ### WIF-44 Patron's Presence (familiar's activity)
 

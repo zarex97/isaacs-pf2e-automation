@@ -1,6 +1,11 @@
 {
     "type": "feat",
-    "familiarAbility": "familiar-of-bolstering-aid",
+    "familiarAbility": {
+        "slug": "familiar-of-bolstering-aid",
+        "predicate": [
+            "class:witch"
+        ]
+    },
     "grantsSpells": {
         "focus": [
             "share-vision"

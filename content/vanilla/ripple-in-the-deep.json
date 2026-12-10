@@ -1,6 +1,11 @@
 {
     "type": "feat",
-    "familiarAbility": "familiar-of-overwhelming-tides",
+    "familiarAbility": {
+        "slug": "familiar-of-overwhelming-tides",
+        "predicate": [
+            "class:witch"
+        ]
+    },
     "grantsSpells": {
         "focus": [
             "sting-of-the-sea"

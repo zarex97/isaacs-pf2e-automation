@@ -1,96 +1,104 @@
 {
-    "type": "action",
-    "areaTargeting": {
-        "area": {
-            "type": "emanation",
-            "value": 15
-        },
-        "affects": "enemies",
-        "placeOnly": true
-    },
-    "lingering": {
-        "name": "ISAACS_AUTOMATION.Vanilla.patrons-presence.Area",
-        "duration": {
-            "value": 1,
-            "unit": "minutes"
-        },
-        "affects": "enemies",
-        "followsCaster": true,
-        "events": [
-            "tokenMoveIn",
-            "tokenTurnStart"
-        ],
-        "sustain": {
-            "lapses": true
-        },
-        "save": {
-            "statistic": "will",
-            "dc": "spell",
-            "riders": [
-                {
-                    "outcomes": [
-                        "failure"
-                    ],
-                    "apply": {
-                        "type": "effect",
-                        "label": "ISAACS_AUTOMATION.Vanilla.patrons-presence.Stupefied2",
-                        "slug": "patrons-presence-stupefied",
-                        "endsOnLeaving": true,
-                        "rules": [
-                            {
-                                "key": "GrantItem",
-                                "uuid": "Compendium.pf2e.conditionitems.Item.e1XGnhKNSQIm5IXg",
-                                "alterations": [
-                                    {
-                                        "mode": "override",
-                                        "property": "badge-value",
-                                        "value": 2
-                                    }
-                                ],
-                                "onDeleteActions": {
-                                    "grantee": "restrict"
-                                }
-                            }
-                        ],
-                        "withArea": true
-                    },
-                    "duration": {
-                        "value": 1,
-                        "unit": "minutes"
-                    }
+    "byType": {
+        "action": {
+            "areaTargeting": {
+                "area": {
+                    "type": "emanation",
+                    "value": 15
                 },
-                {
-                    "outcomes": [
-                        "criticalFailure"
-                    ],
-                    "apply": {
-                        "type": "effect",
-                        "label": "ISAACS_AUTOMATION.Vanilla.patrons-presence.Stupefied3",
-                        "slug": "patrons-presence-stupefied",
-                        "endsOnLeaving": true,
-                        "rules": [
-                            {
-                                "key": "GrantItem",
-                                "uuid": "Compendium.pf2e.conditionitems.Item.e1XGnhKNSQIm5IXg",
-                                "alterations": [
+                "affects": "enemies",
+                "placeOnly": true
+            },
+            "lingering": {
+                "name": "ISAACS_AUTOMATION.Vanilla.patrons-presence.Area",
+                "duration": {
+                    "value": 1,
+                    "unit": "minutes"
+                },
+                "affects": "enemies",
+                "followsCaster": true,
+                "events": [
+                    "tokenMoveIn",
+                    "tokenTurnStart"
+                ],
+                "sustain": {
+                    "lapses": true
+                },
+                "save": {
+                    "statistic": "will",
+                    "dc": "spell",
+                    "riders": [
+                        {
+                            "outcomes": [
+                                "failure"
+                            ],
+                            "apply": {
+                                "type": "effect",
+                                "label": "ISAACS_AUTOMATION.Vanilla.patrons-presence.Stupefied2",
+                                "slug": "patrons-presence-stupefied",
+                                "endsOnLeaving": true,
+                                "rules": [
                                     {
-                                        "mode": "override",
-                                        "property": "badge-value",
-                                        "value": 3
+                                        "key": "GrantItem",
+                                        "uuid": "Compendium.pf2e.conditionitems.Item.e1XGnhKNSQIm5IXg",
+                                        "alterations": [
+                                            {
+                                                "mode": "override",
+                                                "property": "badge-value",
+                                                "value": 2
+                                            }
+                                        ],
+                                        "onDeleteActions": {
+                                            "grantee": "restrict"
+                                        }
                                     }
                                 ],
-                                "onDeleteActions": {
-                                    "grantee": "restrict"
-                                }
+                                "withArea": true
+                            },
+                            "duration": {
+                                "value": 1,
+                                "unit": "minutes"
                             }
-                        ],
-                        "withArea": true
-                    },
-                    "duration": {
-                        "value": 1,
-                        "unit": "minutes"
-                    }
+                        },
+                        {
+                            "outcomes": [
+                                "criticalFailure"
+                            ],
+                            "apply": {
+                                "type": "effect",
+                                "label": "ISAACS_AUTOMATION.Vanilla.patrons-presence.Stupefied3",
+                                "slug": "patrons-presence-stupefied",
+                                "endsOnLeaving": true,
+                                "rules": [
+                                    {
+                                        "key": "GrantItem",
+                                        "uuid": "Compendium.pf2e.conditionitems.Item.e1XGnhKNSQIm5IXg",
+                                        "alterations": [
+                                            {
+                                                "mode": "override",
+                                                "property": "badge-value",
+                                                "value": 3
+                                            }
+                                        ],
+                                        "onDeleteActions": {
+                                            "grantee": "restrict"
+                                        }
+                                    }
+                                ],
+                                "withArea": true
+                            },
+                            "duration": {
+                                "value": 1,
+                                "unit": "minutes"
+                            }
+                        }
+                    ]
                 }
+            }
+        },
+        "feat": {
+            "familiarActions": [
+                "patrons-presence"
             ]
         }
     }

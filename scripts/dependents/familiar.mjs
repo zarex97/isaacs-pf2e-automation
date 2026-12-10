@@ -3,6 +3,7 @@ import { t } from "../i18n.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
 import { CheckPipeline } from "../lib/check-pipeline.mjs";
 import { configOf } from "../lib/config-of.mjs";
+import { testPredicate } from "../lib/roll-options.mjs";
 import { familiarOf } from "../riders/companion.mjs";
 import { Refocus } from "../economy/refocus.mjs";
 import { GrantedSpells, GRANTS_KEY } from "./granted-spells.mjs";
@@ -63,7 +64,19 @@ export const isAbility = (item) => item?.type === "action" && item.system?.categ
 
 /** The slugs of the abilities the master's items say are always on (a patron's). */
 export function alwaysOn(master) {
-    return (master?.items ?? []).map((item) => configOf(item, ABILITY_KEY)).filter((slug) => typeof slug === "string");
+    const options = new Set(master?.getRollOptions?.(["all"]) ?? []);
+    return (master?.items ?? []).map((item) => configOf(item, ABILITY_KEY)).map((spec) => {
+        // `{ slug, predicate }`: a dedication's patron gives no ability (`class:witch`).
+        if (spec && typeof spec === "object") return testPredicate(spec.predicate, options) ? spec.slug : null;
+        return spec;
+    }).filter((slug) => typeof slug === "string");
+}
+
+/** pf2e actions the master's items put on the familiar — *Spirit Familiar*'s Shed Spirit (`familiarActions`, 1.9.0). */
+export const ACTIONS_KEY = "familiarActions";
+const ACTION_PACK = "pf2e.actionspf2e";
+export function familiarActions(master) {
+    return [...(master?.items ?? [])].flatMap((item) => [configOf(item, ACTIONS_KEY)].flat()).filter((slug) => typeof slug === "string");
 }
 
 /** The creature types: an ability whose `ActorTraits` rule adds one changes the familiar's creature trait. */
@@ -96,6 +109,22 @@ export function knownSpells(familiar) {
 
 const sourceIdOf = (item) => item?._stats?.compendiumSource ?? item?.flags?.core?.sourceId ?? item?.sourceId ?? item?.uuid ?? null;
 
+/**
+ * The slots a multiclass archetype's spellcasting gives (Player Core's Basic, Expert and Master Spellcasting Feat benefits):
+ * one cantrip; with `basic`, a 1st-rank slot at 4th level, 2nd at 6th, 3rd at 8th; `expert`, 4th at 12th, 5th at 14th,
+ * 6th at 16th; `master`, 7th at 18th, 8th at 20th; `breadth` one more of every rank but the two highest. Pure.
+ */
+export function archetypeSlotsAt(level, { basic = false, expert = false, master = false, breadth = false } = {}) {
+    const slots = { 0: 1 };
+    const ranks = [[basic, [[1, 4], [2, 6], [3, 8]]], [expert, [[4, 12], [5, 14], [6, 16]]], [master, [[7, 18], [8, 20]]]];
+    for (const [held, steps] of ranks) if (held) for (const [rank, at] of steps) if (level >= at) slots[rank] = 1;
+    if (breadth) {
+        const top = Object.keys(slots).map(Number).filter((r) => r > 0).sort((a, b) => b - a).slice(0, 2);
+        for (const rank of Object.keys(slots).map(Number)) if (rank > 0 && !top.includes(rank)) slots[rank] += 1;
+    }
+    return slots;
+}
+
 /** The spell slots a full prepared caster has at a level: `{ 0: cantrips, 1: n, … }` (Player Core's table). Pure. */
 export function slotsAt(level) {
     const slots = { 0: 5 };
@@ -108,14 +137,14 @@ export function slotsAt(level) {
     return slots;
 }
 
-async function abilitySource(slug) {
-    const pack = game.packs.get(ABILITY_PACK);
+async function abilitySource(slug, packId = ABILITY_PACK) {
+    const pack = game.packs.get(packId);
     const index = await pack?.getIndex({ fields: ["system.slug"] });
     const entry = index?.find((e) => e.system?.slug === slug);
     if (!entry) return null;
     const source = (await pack.getDocument(entry._id)).toObject();
     delete source._id;
-    source._stats = { ...(source._stats ?? {}), compendiumSource: `Compendium.${ABILITY_PACK}.Item.${entry._id}` };
+    source._stats = { ...(source._stats ?? {}), compendiumSource: `Compendium.${packId}.Item.${entry._id}` };
     return source;
 }
 
@@ -135,13 +164,15 @@ async function createFamiliar(master, previous = null) {
 
 /** The always-on abilities put on the familiar, and any it no longer holds taken off. */
 async function syncAlwaysOn(master, familiar) {
-    const wanted = alwaysOn(master);
+    const abilities = alwaysOn(master);
+    const actions = familiarActions(master);
+    const wanted = [...abilities, ...actions];
     const held = familiar.items.filter((item) => item.getFlag(LIB_ID, PATRON_FLAG));
     const stale = held.filter((item) => !wanted.includes(item.slug)).map((item) => item.id);
     if (stale.length) await familiar.deleteEmbeddedDocuments("Item", stale, { [LIB_ID]: { keeper: true } });
     const missing = [];
     for (const slug of wanted.filter((s) => !held.some((item) => item.slug === s))) {
-        const source = await abilitySource(slug);
+        const source = await abilitySource(slug, abilities.includes(slug) ? ABILITY_PACK : ACTION_PACK);
         if (!source) continue;
         source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { [PATRON_FLAG]: true } });
         missing.push(source);
@@ -154,7 +185,11 @@ async function syncEntry(master, keeper) {
     if (!keeper.holdsSpells) return null;
     const tradition = master.system?.proficiencies?.aliases?.[keeper.holdsSpells] ?? keeper.tradition ?? "arcane";
     let entry = familiarEntryOf(master);
-    const slots = slotsAt(master.level ?? 1);
+    // A dedication's entry (`slots: "archetype"`) follows the archetype's spellcasting feats, by their authored benefit.
+    const benefits = new Set((master.items ?? []).map((item) => configOf(item, "spellcastingBenefit")).filter(Boolean));
+    const slots = keeper.slots === "archetype"
+        ? archetypeSlotsAt(master.level ?? 1, { basic: benefits.has("basic"), expert: benefits.has("expert"), master: benefits.has("master"), breadth: (master.items ?? []).some((item) => configOf(item, "spellcastingBreadth") === true) })
+        : slotsAt(master.level ?? 1);
     // *Cantrip Expansion*: "Your prepared spellcasting has two additional cantrip slots" — `extraCantrips` (1.9.0).
     slots[0] += (master.items ?? []).reduce((sum, item) => sum + (Number(configOf(item, "extraCantrips")) || 0), 0);
     const slotData = Object.fromEntries(Array.from({ length: 12 }, (_, rank) => {
@@ -241,7 +276,7 @@ export const Familiar = {
                 await familiar.setFlag(LIB_ID, FAMILIAR_FLAG, { ...(familiar.getFlag(LIB_ID, FAMILIAR_FLAG) ?? {}), owner: master.uuid });
             }
             await grantCommand(master);
-            if (!keeper) return;
+            if (!keeper) return syncAlwaysOn(master, familiar);
             // "use your spellcasting attribute modifier + your level … if it's higher": pf2e's own master attribute.
             if (keeper.attribute && familiar.system?.master?.ability !== keeper.attribute) await familiar.update({ "system.master.ability": keeper.attribute });
             await syncAlwaysOn(master, familiar);
@@ -418,10 +453,10 @@ export const Familiar = {
             if (actor?.isOfType?.("character") && (keeperOf(actor) || familiarOf(actor))) Familiar.sync(actor);
         };
         Hooks.on("createItem", (item) => {
-            if (configOf(item, KEEPER_KEY) || configOf(item, ABILITY_KEY) || configOf(item, GRANTS_KEY) || configOf(item, "extraCantrips")) schedule(item.parent);
+            if (configOf(item, KEEPER_KEY) || configOf(item, ABILITY_KEY) || configOf(item, ACTIONS_KEY) || configOf(item, GRANTS_KEY) || configOf(item, "extraCantrips") || configOf(item, "spellcastingBenefit") || configOf(item, "spellcastingBreadth")) schedule(item.parent);
         });
         Hooks.on("deleteItem", (item) => {
-            if (configOf(item, ABILITY_KEY) || configOf(item, GRANTS_KEY) || configOf(item, "extraCantrips")) schedule(item.parent);
+            if (configOf(item, ABILITY_KEY) || configOf(item, ACTIONS_KEY) || configOf(item, GRANTS_KEY) || configOf(item, "extraCantrips") || configOf(item, "spellcastingBenefit") || configOf(item, "spellcastingBreadth")) schedule(item.parent);
         });
         Hooks.on("updateActor", (actor, changes) => {
             if (foundry.utils.hasProperty(changes, "system.details.level")) schedule(actor);

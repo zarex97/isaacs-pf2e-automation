@@ -1242,7 +1242,12 @@
         },
         "baba-yaga": {
             "type": "feat",
-            "familiarAbility": "familiar-of-obscuring-snowfall",
+            "familiarAbility": {
+                "slug": "familiar-of-obscuring-snowfall",
+                "predicate": [
+                    "class:witch"
+                ]
+            },
             "grantsSpells": {
                 "focus": [
                     "spirit-object"
@@ -1471,6 +1476,10 @@
                     }
                 ]
             }
+        },
+        "basic-witch-spellcasting": {
+            "type": "feat",
+            "spellcastingBenefit": "basic"
         },
         "beastmaster-dedication": {
             "companionKind": "animal"
@@ -3317,7 +3326,12 @@
         },
         "choir-politic": {
             "type": "feat",
-            "familiarAbility": "familiar-of-bolstering-aid",
+            "familiarAbility": {
+                "slug": "familiar-of-bolstering-aid",
+                "predicate": [
+                    "class:witch"
+                ]
+            },
             "grantsSpells": {
                 "focus": [
                     "share-vision"
@@ -3880,7 +3894,12 @@
         },
         "cobyslarni": {
             "type": "feat",
-            "familiarAbility": "familiar-of-insightful-observation",
+            "familiarAbility": {
+                "slug": "familiar-of-insightful-observation",
+                "predicate": [
+                    "class:witch"
+                ]
+            },
             "grantsSpells": {
                 "focus": [
                     "information-overload"
@@ -5289,7 +5308,12 @@
         },
         "devourer-of-decay": {
             "type": "feat",
-            "familiarAbility": "familiar-of-parasitic-might",
+            "familiarAbility": {
+                "slug": "familiar-of-parasitic-might",
+                "predicate": [
+                    "class:witch"
+                ]
+            },
             "grantsSpells": {
                 "focus": [
                     "scroungers-glee"
@@ -7112,7 +7136,8 @@
                         }
                     }
                 ]
-            }
+            },
+            "spellcastingBenefit": "expert"
         },
         "explode": {
             "areaTargeting": {
@@ -7304,7 +7329,12 @@
         },
         "faiths-flamekeeper": {
             "type": "feat",
-            "familiarAbility": "familiar-of-restored-spirit",
+            "familiarAbility": {
+                "slug": "familiar-of-restored-spirit",
+                "predicate": [
+                    "class:witch"
+                ]
+            },
             "grantsSpells": {
                 "focus": [
                     "stoke-the-heart"
@@ -12987,7 +13017,8 @@
                         }
                     }
                 ]
-            }
+            },
+            "spellcastingBenefit": "master"
         },
         "material-essence-disruptor-greater": {
             "requires": {
@@ -14015,7 +14046,12 @@
         },
         "mosquito-witch": {
             "type": "feat",
-            "familiarAbility": "familiar-of-swarms-heart",
+            "familiarAbility": {
+                "slug": "familiar-of-swarms-heart",
+                "predicate": [
+                    "class:witch"
+                ]
+            },
             "grantsSpells": {
                 "focus": [
                     "buzzing-bites"
@@ -15137,7 +15173,12 @@
         },
         "paradox-of-opposites": {
             "type": "feat",
-            "familiarAbility": "familiar-of-paired-perplexity",
+            "familiarAbility": {
+                "slug": "familiar-of-paired-perplexity",
+                "predicate": [
+                    "class:witch"
+                ]
+            },
             "grantsSpells": {
                 "focus": [
                     "trade-death-for-life"
@@ -15273,145 +15314,165 @@
                 ]
             }
         },
-        "patrons-claim": {
-            "type": "action",
-            "areaTargeting": {
-                "affects": "all",
-                "range": 30,
-                "maxTargets": 1
-            },
-            "riders": [
-                {
-                    "event": "action-used",
-                    "apply": {
-                        "type": "area-damage",
-                        "save": "fortitude",
-                        "dc": "spell",
-                        "parts": [
-                            {
-                                "formula": "10d10",
-                                "type": "spirit"
-                            }
-                        ],
-                        "riders": [
-                            {
-                                "outcomes": [
-                                    "failure"
-                                ],
-                                "apply": {
-                                    "type": "condition",
-                                    "slug": "drained",
-                                    "value": 2
-                                }
-                            },
-                            {
-                                "outcomes": [
-                                    "criticalFailure"
-                                ],
-                                "apply": {
-                                    "type": "condition",
-                                    "slug": "drained",
-                                    "value": 4
-                                }
-                            }
-                        ]
-                    }
-                }
-            ]
+        "patrons-breadth": {
+            "type": "feat",
+            "spellcastingBreadth": true
         },
-        "patrons-presence": {
-            "type": "action",
-            "areaTargeting": {
-                "area": {
-                    "type": "emanation",
-                    "value": 15
-                },
-                "affects": "enemies",
-                "placeOnly": true
-            },
-            "lingering": {
-                "name": "ISAACS_AUTOMATION.Vanilla.patrons-presence.Area",
-                "duration": {
-                    "value": 1,
-                    "unit": "minutes"
-                },
-                "affects": "enemies",
-                "followsCaster": true,
-                "events": [
-                    "tokenMoveIn",
-                    "tokenTurnStart"
-                ],
-                "sustain": {
-                    "lapses": true
-                },
-                "save": {
-                    "statistic": "will",
-                    "dc": "spell",
+        "patrons-claim": {
+            "byType": {
+                "action": {
+                    "areaTargeting": {
+                        "affects": "all",
+                        "range": 30,
+                        "maxTargets": 1
+                    },
                     "riders": [
                         {
-                            "outcomes": [
-                                "failure"
-                            ],
+                            "event": "action-used",
                             "apply": {
-                                "type": "effect",
-                                "label": "ISAACS_AUTOMATION.Vanilla.patrons-presence.Stupefied2",
-                                "slug": "patrons-presence-stupefied",
-                                "endsOnLeaving": true,
-                                "rules": [
+                                "type": "area-damage",
+                                "save": "fortitude",
+                                "dc": "spell",
+                                "parts": [
                                     {
-                                        "key": "GrantItem",
-                                        "uuid": "Compendium.pf2e.conditionitems.Item.e1XGnhKNSQIm5IXg",
-                                        "alterations": [
-                                            {
-                                                "mode": "override",
-                                                "property": "badge-value",
-                                                "value": 2
-                                            }
-                                        ],
-                                        "onDeleteActions": {
-                                            "grantee": "restrict"
-                                        }
+                                        "formula": "10d10",
+                                        "type": "spirit"
                                     }
                                 ],
-                                "withArea": true
-                            },
-                            "duration": {
-                                "value": 1,
-                                "unit": "minutes"
-                            }
-                        },
-                        {
-                            "outcomes": [
-                                "criticalFailure"
-                            ],
-                            "apply": {
-                                "type": "effect",
-                                "label": "ISAACS_AUTOMATION.Vanilla.patrons-presence.Stupefied3",
-                                "slug": "patrons-presence-stupefied",
-                                "endsOnLeaving": true,
-                                "rules": [
+                                "riders": [
                                     {
-                                        "key": "GrantItem",
-                                        "uuid": "Compendium.pf2e.conditionitems.Item.e1XGnhKNSQIm5IXg",
-                                        "alterations": [
-                                            {
-                                                "mode": "override",
-                                                "property": "badge-value",
-                                                "value": 3
-                                            }
+                                        "outcomes": [
+                                            "failure"
                                         ],
-                                        "onDeleteActions": {
-                                            "grantee": "restrict"
+                                        "apply": {
+                                            "type": "condition",
+                                            "slug": "drained",
+                                            "value": 2
+                                        }
+                                    },
+                                    {
+                                        "outcomes": [
+                                            "criticalFailure"
+                                        ],
+                                        "apply": {
+                                            "type": "condition",
+                                            "slug": "drained",
+                                            "value": 4
                                         }
                                     }
-                                ],
-                                "withArea": true
-                            },
-                            "duration": {
-                                "value": 1,
-                                "unit": "minutes"
+                                ]
                             }
                         }
+                    ]
+                },
+                "feat": {
+                    "familiarActions": [
+                        "patrons-claim"
+                    ]
+                }
+            }
+        },
+        "patrons-presence": {
+            "byType": {
+                "action": {
+                    "areaTargeting": {
+                        "area": {
+                            "type": "emanation",
+                            "value": 15
+                        },
+                        "affects": "enemies",
+                        "placeOnly": true
+                    },
+                    "lingering": {
+                        "name": "ISAACS_AUTOMATION.Vanilla.patrons-presence.Area",
+                        "duration": {
+                            "value": 1,
+                            "unit": "minutes"
+                        },
+                        "affects": "enemies",
+                        "followsCaster": true,
+                        "events": [
+                            "tokenMoveIn",
+                            "tokenTurnStart"
+                        ],
+                        "sustain": {
+                            "lapses": true
+                        },
+                        "save": {
+                            "statistic": "will",
+                            "dc": "spell",
+                            "riders": [
+                                {
+                                    "outcomes": [
+                                        "failure"
+                                    ],
+                                    "apply": {
+                                        "type": "effect",
+                                        "label": "ISAACS_AUTOMATION.Vanilla.patrons-presence.Stupefied2",
+                                        "slug": "patrons-presence-stupefied",
+                                        "endsOnLeaving": true,
+                                        "rules": [
+                                            {
+                                                "key": "GrantItem",
+                                                "uuid": "Compendium.pf2e.conditionitems.Item.e1XGnhKNSQIm5IXg",
+                                                "alterations": [
+                                                    {
+                                                        "mode": "override",
+                                                        "property": "badge-value",
+                                                        "value": 2
+                                                    }
+                                                ],
+                                                "onDeleteActions": {
+                                                    "grantee": "restrict"
+                                                }
+                                            }
+                                        ],
+                                        "withArea": true
+                                    },
+                                    "duration": {
+                                        "value": 1,
+                                        "unit": "minutes"
+                                    }
+                                },
+                                {
+                                    "outcomes": [
+                                        "criticalFailure"
+                                    ],
+                                    "apply": {
+                                        "type": "effect",
+                                        "label": "ISAACS_AUTOMATION.Vanilla.patrons-presence.Stupefied3",
+                                        "slug": "patrons-presence-stupefied",
+                                        "endsOnLeaving": true,
+                                        "rules": [
+                                            {
+                                                "key": "GrantItem",
+                                                "uuid": "Compendium.pf2e.conditionitems.Item.e1XGnhKNSQIm5IXg",
+                                                "alterations": [
+                                                    {
+                                                        "mode": "override",
+                                                        "property": "badge-value",
+                                                        "value": 3
+                                                    }
+                                                ],
+                                                "onDeleteActions": {
+                                                    "grantee": "restrict"
+                                                }
+                                            }
+                                        ],
+                                        "withArea": true
+                                    },
+                                    "duration": {
+                                        "value": 1,
+                                        "unit": "minutes"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                "feat": {
+                    "familiarActions": [
+                        "patrons-presence"
                     ]
                 }
             }
@@ -17454,7 +17515,12 @@
         },
         "ripple-in-the-deep": {
             "type": "feat",
-            "familiarAbility": "familiar-of-overwhelming-tides",
+            "familiarAbility": {
+                "slug": "familiar-of-overwhelming-tides",
+                "predicate": [
+                    "class:witch"
+                ]
+            },
             "grantsSpells": {
                 "focus": [
                     "sting-of-the-sea"
@@ -18470,7 +18536,12 @@
         },
         "silence-in-snow": {
             "type": "feat",
-            "familiarAbility": "familiar-of-freezing-rime",
+            "familiarAbility": {
+                "slug": "familiar-of-freezing-rime",
+                "predicate": [
+                    "class:witch"
+                ]
+            },
             "grantsSpells": {
                 "focus": [
                     "clinging-ice"
@@ -19344,7 +19415,12 @@
         },
         "spinner-of-threads": {
             "type": "feat",
-            "familiarAbility": "familiar-of-balanced-luck",
+            "familiarAbility": {
+                "slug": "familiar-of-balanced-luck",
+                "predicate": [
+                    "class:witch"
+                ]
+            },
             "grantsSpells": {
                 "focus": [
                     "nudge-fate"
@@ -19359,6 +19435,12 @@
         },
         "spirit-companion": {
             "companionKind": "animal"
+        },
+        "spirit-familiar-witch": {
+            "type": "feat",
+            "familiarActions": [
+                "shed-spirit"
+            ]
         },
         "spirit-link": {
             "riders": [
@@ -19711,7 +19793,12 @@
         },
         "starless-shadow": {
             "type": "feat",
-            "familiarAbility": "familiar-of-stalking-night",
+            "familiarAbility": {
+                "slug": "familiar-of-stalking-night",
+                "predicate": [
+                    "class:witch"
+                ]
+            },
             "grantsSpells": {
                 "focus": [
                     "shroud-of-night"
@@ -19835,6 +19922,12 @@
                         ]
                     }
                 }
+            ]
+        },
+        "stitched-familiar": {
+            "type": "feat",
+            "familiarActions": [
+                "stitching-strike"
             ]
         },
         "stoke-the-heart": {
@@ -21188,7 +21281,12 @@
         },
         "the-inscribed-one": {
             "type": "feat",
-            "familiarAbility": "familiar-of-flowing-script",
+            "familiarAbility": {
+                "slug": "familiar-of-flowing-script",
+                "predicate": [
+                    "class:witch"
+                ]
+            },
             "grantsSpells": {
                 "focus": [
                     "discern-secrets"
@@ -21203,7 +21301,12 @@
         },
         "the-resentment": {
             "type": "feat",
-            "familiarAbility": "familiar-of-ongoing-misery",
+            "familiarAbility": {
+                "slug": "familiar-of-ongoing-misery",
+                "predicate": [
+                    "class:witch"
+                ]
+            },
             "grantsSpells": {
                 "focus": [
                     "evil-eye"
@@ -21218,7 +21321,12 @@
         },
         "the-unseen-broker": {
             "type": "feat",
-            "familiarAbility": "familiar-of-enticing-negotiation",
+            "familiarAbility": {
+                "slug": "familiar-of-enticing-negotiation",
+                "predicate": [
+                    "class:witch"
+                ]
+            },
             "grantsSpells": {
                 "focus": [
                     "pact-broker"
@@ -22964,7 +23072,12 @@
         },
         "whisper-of-wings": {
             "type": "feat",
-            "familiarAbility": "familiar-of-nimble-flight",
+            "familiarAbility": {
+                "slug": "familiar-of-nimble-flight",
+                "predicate": [
+                    "class:witch"
+                ]
+            },
             "grantsSpells": {
                 "focus": [
                     "murmuration"
@@ -23016,7 +23129,12 @@
         },
         "wilding-steward": {
             "type": "feat",
-            "familiarAbility": "familiar-of-keen-senses",
+            "familiarAbility": {
+                "slug": "familiar-of-keen-senses",
+                "predicate": [
+                    "class:witch"
+                ]
+            },
             "grantsSpells": {
                 "focus": [
                     "wilding-word"
@@ -23209,6 +23327,12 @@
                 },
                 "riderTurn": "ISAACS_AUTOMATION.Vanilla.WindUpCartRider",
                 "capacity": 4
+            }
+        },
+        "witch-dedication": {
+            "type": "feat",
+            "keepsFamiliar": {
+                "slots": "archetype"
             }
         },
         "wrapped-in-smoke": {

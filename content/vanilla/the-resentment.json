@@ -1,6 +1,11 @@
 {
     "type": "feat",
-    "familiarAbility": "familiar-of-ongoing-misery",
+    "familiarAbility": {
+        "slug": "familiar-of-ongoing-misery",
+        "predicate": [
+            "class:witch"
+        ]
+    },
     "grantsSpells": {
         "focus": [
             "evil-eye"

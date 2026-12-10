@@ -14,5 +14,6 @@
                 }
             }
         ]
-    }
+    },
+    "spellcastingBenefit": "master"
 }
