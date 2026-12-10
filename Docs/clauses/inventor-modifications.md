@@ -40,9 +40,9 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 18 |
-| ✅ | 150 |
-| ⚠️ | 5 |
+| ☐ | 12 |
+| ✅ | 155 |
+| ⚠️ | 6 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 0 |
@@ -625,12 +625,12 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-65a | "It can unfold as a 2-action activity that has the manipulate trait, changing from its usual form into a thin, straight wall of metal and gears up to 10 feet tall and 30 feet long." | economy:granted-action · area:wall · reach:companion | The Dependent has a granted 2-action manipulate activity that lays a straight wall up to 30 feet long and 10 tall | nothing — text only |  | ☐ |
-| INM-65b | "The wall must extend through your innovation's original space." | area:wall | A wall placement that misses the Dependent's space is refused | nothing |  | ☐ |
-| INM-65c | "While your construct is a wall, it can't take any actions except to use the same activity to transform back" | effect:forbid | As a wall every other action of the Dependent is refused | nothing |  | ☐ |
-| INM-65d | "it can't defend itself easily, making it Off-Guard and giving it an additional –2 status penalty to its AC." | effect:condition · effect:penalty | As a wall: off-guard and a further −2 status to AC (−4 in all) | nothing |  | ☐ |
-| INM-65e | "The wall blocks line of sight and effect unless your innovation has half its maximum HP or fewer" | effect:barrier | The wall blocks sight and line of effect while the Dependent is above half HP | nothing |  | ☐ |
-| INM-65f | "at which point holes in the wall allow creatures to see through and attack with cover, and Tiny creatures to slip through." | effect:cover · reach:filtered | At half HP or fewer, sight passes with cover and Tiny creatures may move through | nothing |  | ☐ |
+| INM-65a | "It can unfold as a 2-action activity that has the manipulate trait, changing from its usual form into a thin, straight wall of metal and gears up to 10 feet tall and 30 feet long." | economy:granted-action · area:wall · reach:companion | The Dependent has a granted 2-action manipulate activity that lays a straight wall up to 30 feet long and 10 tall | nothing — text only | Cloud, world pf, a clone of ZZ Inv — Construct L15 whose construct took Wall Configuration: the construct got "Wall Configuration" (2 actions, manipulate); Commanded, it used it, a 30-foot line was aimed, and a Foundry wall was laid along it — (1100,1150) to (1700,1150) — blocking movement. Control: used again, it folded back and the wall was gone. | ✅ |
+| INM-65b | "The wall must extend through your innovation's original space." | area:wall | A wall placement that misses the Dependent's space is refused | nothing | Cloud, world pf: a line aimed 2 squares north of the construct → "wall must pass through its own space. Place it again", nothing laid; the next, through its square, was laid. | ✅ |
+| INM-65c | "While your construct is a wall, it can't take any actions except to use the same activity to transform back" | effect:forbid | As a wall every other action of the Dependent is refused | nothing | Cloud, world pf: as a wall, the construct's Strike → "is a wall: it can only fold back" (not rolled) and its Explode the same; Wall Configuration itself went through and folded it back. Control: folded, nothing refused it. | ✅ |
+| INM-65d | "it can't defend itself easily, making it Off-Guard and giving it an additional –2 status penalty to its AC." | effect:condition · effect:penalty | As a wall: off-guard and a further −2 status to AC (−4 in all) | nothing | Cloud, world pf: as a wall the construct was off-guard and its AC went 33 → 29 (off-guard −2 and "Wall Configuration (a wall)" −2 status); folded back → 33, not off-guard. | ✅ |
+| INM-65e | "The wall blocks line of sight and effect unless your innovation has half its maximum HP or fewer" | effect:barrier | The wall blocks sight and line of effect while the Dependent is above half HP | nothing | Cloud, world pf: at full Hit Points (175) the wall blocked sight and light (20/20). Control: at half (87) it no longer did (0/0). | ✅ |
+| INM-65f | "at which point holes in the wall allow creatures to see through and attack with cover, and Tiny creatures to slip through." | effect:cover · reach:filtered | At half HP or fewer, sight passes with cover and Tiny creatures may move through | nothing | Cloud, world pf: at half its Hit Points the wall stopped blocking sight and light and posted "is holed: creatures see through it and attack through it with cover, and Tiny creatures can slip through". The gap: the cover and the Tiny creatures' passage are said, not done — the wall still blocks every creature's movement and gives no cover by itself | ⚠️ |
 
 ### Light mortar modifications — initial
 

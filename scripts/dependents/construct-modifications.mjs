@@ -136,6 +136,15 @@ export async function syncModificationItems(construct, mods) {
     } else if (!mods.includes("turret-configuration") && transform) {
         await transform.delete();
     }
+    // *Wall Configuration*: "a 2-action activity that has the manipulate trait" (`construct-wall.mjs`).
+    const wall = construct.itemTypes.action.find((a) => a.getFlag(LIB_ID, ACTION) === "wall");
+    if (mods.includes("wall-configuration") && !wall) {
+        await construct.createEmbeddedDocuments("Item", [{ type: "action", name: t("ConstructWall.Action"), img: "icons/environment/settlement/wall.webp",
+            system: { actionType: { value: "action" }, actions: { value: 2 }, traits: { value: ["manipulate"], rarity: "common" }, description: { value: `<p>${t("ConstructWall.ActionText")}</p>` } },
+            flags: { [LIB_ID]: { [ACTION]: "wall" } } }]);
+    } else if (!mods.includes("wall-configuration") && wall) {
+        await wall.delete();
+    }
 }
 
 /** Whether the construct may take an action: manipulate needs Manual Dexterity, unless its own modification grants it. Pure. */

@@ -2446,6 +2446,14 @@
         },
         "Bounces": {
             "Aim": "{name} hits a wall: aim the {feet} feet it has left."
+        },
+        "ConstructWall": {
+            "Action": "Wall Configuration",
+            "ActionText": "Unfold into a straight wall up to 30 feet long through your space, or fold back. As a wall you can take no other action, and you are off-guard with a further −2 status penalty to AC.",
+            "Through": "{name}'s wall must pass through its own space. Place it again.",
+            "Effect": "Wall Configuration (a wall)",
+            "CannotAct": "{name} is a wall: it can only fold back.",
+            "Holed": "{name}, at half its Hit Points or fewer, is holed: creatures see through it and attack through it with cover, and Tiny creatures can slip through."
         }
     }
 }

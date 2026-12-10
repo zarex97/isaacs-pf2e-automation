@@ -2217,6 +2217,9 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     const { along, remainingFeet } = await import("../scripts/vanilla/bounces.mjs");
     const pt = along({ x: 0, y: 0 }, 90, 100);
     check("a point along a heading; what a line has left after a leg", [Math.round(pt.x), Math.round(pt.y), remainingFeet(1200, 400, 100, 5), remainingFeet(1200, 1160, 100, 5)], [0, 100, 40, 0]);
+    const { segmentCrossesRect, holed } = await import("../scripts/dependents/construct-wall.mjs");
+    const space = { x: 100, y: 100, w: 100, h: 100 };
+    check("a wall through the construct's space, and holed at half its Hit Points", [segmentCrossesRect({ x: 0, y: 150 }, { x: 300, y: 150 }, space), segmentCrossesRect({ x: 0, y: 50 }, { x: 300, y: 50 }, space), segmentCrossesRect({ x: 150, y: 150 }, { x: 150, y: 400 }, space), holed(50, 100), holed(51, 100)], [true, false, true, true, false]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 
