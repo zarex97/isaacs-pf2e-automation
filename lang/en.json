@@ -3006,7 +3006,8 @@
             "NeedsSlots": "its master must cast {rank}-rank spells from spell slots",
             "NeedsTrait": "the familiar must have the {trait} trait",
             "NeedsCantrips": "its master must prepare cantrips or have a repertoire",
-            "NeedsCrafting": "its master must be trained in Crafting"
+            "NeedsCrafting": "its master must be trained in Crafting",
+            "NoFocusInSlots": "{name} is a focus spell or a hex: it is cast from the focus pool, never from a spell slot."
         },
         "GrantedSpells": {
             "Choose": "{item} gives {actor} one spell of a choice:",

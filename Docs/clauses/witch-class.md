@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 43 |
-| ✅ | 121 |
+| ☐ | 42 |
+| ✅ | 122 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -177,7 +177,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | WIT-05f | "You refill your focus pool during your daily preparations," | when:preparations · effect:resource-regained | The night's rest refills the pool | pf2e: Rest for the Night refills Focus Points | Cloud, world pf, ZZ Witch L9 out of an encounter: Rest for the Night at focus 0 → 3/3. | ✅ |
 | WIT-05g | "and you can regain 1 Focus Point by spending 10 minutes using the Refocus activity to commune with your familiar." | effect:resource-regained · economy:requires · reach:companion | The witch's Refocus restores 1 Focus Point by itself, and is refused with a reason when she has no living familiar (ADR-0010) | nothing — pf2e's Refocus is text (WIT-19) | Cloud, world pf, ZZ Witch L1, focus 0/1: Refocus → 1/1 and the clock 10 minutes on. Control: with the familiar at 0 HP, Refocus refused, no card, focus 0. | ✅ |
 | WIT-05h | "Focus spells are automatically heightened to half your level rounded up, much like cantrips." | scaling:from-level | Hexes cast at rank ⌈level ÷ 2⌉ | pf2e: focus auto-heightening | Cloud, world pf: ZZ Witch L9's hexes cast at rank 5 (⌈9 ÷ 2⌉), L1's at rank 1 (the heightening drive, WHX-02h). | ✅ |
-| WIT-05i | "Focus spells don't require spell slots, and you can't cast them using spell slots." | effect:forbid | Hexes are cast from the focus entry; a hex put in a prepared slot is refused | pf2e: focus entries have no slots |  | ☐ |
+| WIT-05i | "Focus spells don't require spell slots, and you can't cast them using spell slots." | effect:forbid | Hexes are cast from the focus entry; a hex put in a prepared slot is refused | pf2e: focus entries have no slots | Cloud, world pf, ZZ Witch L9: Veil of Dreams (a hex) put in her familiar's prepared entry → refused ("cast from the focus pool, never from a spell slot"); Grease put there → taken. Her hexes are in the Hexes focus entry and cast from it (WIT-05d). | ✅ |
 | WIT-05j | "Certain feats give you more focus spells." | effect:feature-granted | A feat's hex lands in the focus entry | pf2e: the feat's `GrantItem`, where it has one | Cloud, world pf: the Cackle feat taken → the Cackle hex in the Hexes focus entry (WIF-01a). | ✅ |
 | WIT-05k | "The maximum Focus Points your focus pool can hold is equal to the number of focus spells you have, but it can never be more than 3 points." | effect:resource-max | Max = number of non-cantrip focus spells, at most 3 | pf2e: max derived, clamped to `focus.cap` | Cloud, world pf, ZZ Witch L9 out of an encounter: many non-cantrip focus hexes held, max 3 (the cap); ZZ Witch L1 with one, max 1 (WIT-05e). | ✅ |
 | WIT-05l | "You learn your choice of the Patron's Puppet hex or Phase Familiar hex, which let you command your familiar or defend it from harm, respectively." | effect:feature-granted · check:caster-choice | At 1st the witch is asked Patron's Puppet or Phase Familiar, and the chosen hex is in her focus entry | nothing — the Hexes feature has no rules | Cloud, world pf, each witch was asked Patron's Puppet or Phase Familiar as the Hexes feature arrived; Patron's Puppet answered → in the Hexes focus entry, focus max 1. | ✅ |

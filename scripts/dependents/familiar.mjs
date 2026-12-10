@@ -500,6 +500,13 @@ export const Familiar = {
             const master = item.parent;
             const entry = master?.items?.get?.(data?.system?.location?.value ?? "");
             if (!entry?.getFlag?.(LIB_ID, ENTRY_FLAG)) return undefined;
+            // "Focus spells don't require spell slots, and you can't cast them using spell slots": a hex or a focus spell
+            // is not put in the prepared entry (1.9.0).
+            const traits = item.system?.traits?.value ?? [];
+            if (traits.includes("focus") || traits.includes("hex")) {
+                ui.notifications?.warn(t("Familiar.NoFocusInSlots", { name: item.name }));
+                return false;
+            }
             if (isLiving(familiarOf(master))) return undefined;
             ui.notifications?.warn(t("Familiar.NoneToLearn", { actor: master.name, name: item.name }));
             return false;
