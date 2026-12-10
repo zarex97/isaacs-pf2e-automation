@@ -2993,7 +2993,12 @@
                 "disrupt": {
                     "meaning": "The triggering action is disrupted: it fails, and the actions spent on it are lost.",
                     "precedent": "INF-32e",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/vanilla/distracts.mjs"
+                    ],
+                    "authored": [
+                        "distracts"
+                    ],
                     "phrases": [
                         "you disrupt",
                         "is disrupted"

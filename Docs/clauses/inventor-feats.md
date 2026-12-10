@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 34 |
-| ✅ | 190 |
+| ☐ | 27 |
+| ✅ | 197 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -417,13 +417,13 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-32a | "Trigger A creature within your reach uses a concentrate action." | when:holder-acts · economy:reaction | When another creature in reach uses an action with the concentrate trait, the inventor is offered the reaction | nothing — new ground: a trigger on another creature's action | **Ruling:** tagged `when:holder-acts`, the nearest value; another creature's action is new ground the closed list has no value for | ☐ |
-| INF-32b | "Make a melee Strike against the triggering creature with a weapon or unarmed attack that is benefiting from your offensive boost." | effect:strikes-made · economy:requires | One melee Strike at the triggering creature, refused unless with an attack the offensive boost applies to | nothing |  | ☐ |
-| INF-32c | "This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to this Strike." | economy:attack-penalty | The Strike rolls at no MAP and adds none | nothing |  | ☐ |
-| INF-32d | "Add the unstable trait to Distracting Explosion." | check:caster-choice · check:flat-check | Stable or unstable chosen when the reaction is taken; unstable refused in Lockout; the flat check after the Strike resolves | partial: pf2e's shared, sticky toggle `unstable-state`; the check is the Note's link on the attack roll |  | ☐ |
-| INF-32e | "If the attack hits, you disrupt the triggering concentrate action." | effect:disrupt | Unstable and a hit: the triggering action is disrupted | nothing |  | ☐ |
-| INF-32f | "If your innovation is a minion, it can take this reaction instead of you, even though minions can't normally take reactions or act when it's not their turn." | reach:minion · economy:reaction | The construct Dependent may take the reaction, striking from its own reach | nothing — pf2e has no construct companion |  | ☐ |
-| INF-32g | "It uses your reaction for the turn to do so." | economy:reaction | The construct's use spends the inventor's reaction | nothing |  | ☐ |
+| INF-32a | "Trigger A creature within your reach uses a concentrate action." | when:holder-acts · economy:reaction | When another creature in reach uses an action with the concentrate trait, the inventor is offered the reaction | nothing — new ground: a trigger on another creature's action | Cloud, world pf, ZZ Inv — Weapon L7 with Distracting Explosion and ZZ Training Dummy (not an ally) adjacent: the dummy's action with the concentrate trait was held and the inventor asked "uses Test Concentrate within reach. Use Distracting Explosion?" before it resolved (`distracts`, a use-pipeline stage on every door). Control: the same action by D2, out of reach, asked nothing and went ahead. | ✅ |
+| INF-32b | "Make a melee Strike against the triggering creature with a weapon or unarmed attack that is benefiting from your offensive boost." | effect:strikes-made · economy:requires | One melee Strike at the triggering creature, refused unless with an attack the offensive boost applies to | nothing | Cloud, world pf: taken, Weapon L7's Warhammer innovation (its offensive boost's weapon) Struck the dummy — "Target: ZZ Training Dummy (AC 20)", a critical hit and its damage roll. Control: declined ("Let it go") → no Strike, the action went ahead. | ✅ |
+| INF-32c | "This Strike doesn't count toward your multiple attack penalty, and your multiple attack penalty doesn't apply to this Strike." | economy:attack-penalty | The Strike rolls at no MAP and adds none | nothing | Cloud, world pf: every Distracting Explosion Strike (Weapon L7's and the construct's) rolled with no multiple attack penalty modifier, as the first variant, and carries `rider:volley` like an ability's Strike. Control: a construct Strike rolled as its second attack outside it carried −5 (INF-51c). | ✅ |
+| INF-32d | "Add the unstable trait to Distracting Explosion." | check:caster-choice · check:flat-check | Stable or unstable chosen when the reaction is taken; unstable refused in Lockout; the flat check after the Strike resolves | partial: pf2e's shared, sticky toggle `unstable-state`; the check is the Note's link on the attack roll | Cloud, world pf: asked "Stable: Strike / Unstable: a hit disrupts it" as the reaction is taken (pf2e's sticky toggle patched away); unstable → the card posted after and "Unstable check" rolled (a critical failure burned Weapon L7 for 3). Control: stable → no Unstable check. | ✅ |
+| INF-32e | "If the attack hits, you disrupt the triggering concentrate action." | effect:disrupt | Unstable and a hit: the triggering action is disrupted | nothing | Cloud, world pf: unstable and a hit → "Distracting Explosion: ZZ Training Dummy's Test Concentrate is disrupted" and the action's card never posted. Controls: unstable and a miss → the action went ahead; stable and a hit → it went ahead. | ✅ |
+| INF-32f | "If your innovation is a minion, it can take this reaction instead of you, even though minions can't normally take reactions or act when it's not their turn." | reach:minion · economy:reaction | The construct Dependent may take the reaction, striking from its own reach | nothing — pf2e has no construct companion | Cloud, world pf, ZZ Inv — Construct L7 (its owner 2 squares from the dummy) with the feat: the dummy's concentrate action asked, and the construct — adjacent — Struck with its Fist from its own space, a critical hit. Control: Weapon L7, a weapon inventor, Struck itself (INF-32b). | ✅ |
+| INF-32g | "It uses your reaction for the turn to do so." | economy:reaction | The construct's use spends the inventor's reaction | nothing | Cloud, world pf, in an encounter: the construct's Strike spent its inventor's reaction (`reactionSpent` = the encounter), and the dummy's next concentrate action asked nothing. Control: before it, with the reaction unspent, the same action was offered. | ✅ |
 
 ### INF-33 Electrify Armor
 

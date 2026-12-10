@@ -4235,6 +4235,39 @@
                 }
             ]
         },
+        "distracting-explosion": {
+            "distracts": {
+                "trait": "concentrate"
+            },
+            "traitChoice": {
+                "trait": "unstable",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.distracting-explosion.Prompt",
+                "with": "ISAACS_AUTOMATION.Vanilla.distracting-explosion.With",
+                "without": "ISAACS_AUTOMATION.Vanilla.distracting-explosion.Without"
+            },
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "remove",
+                        "note": "ISAACS_AUTOMATION.Vanilla.distracting-explosion.Patch1",
+                        "match": {
+                            "key": "RollOption",
+                            "option": "unstable-state"
+                        }
+                    },
+                    {
+                        "op": "remove",
+                        "note": "ISAACS_AUTOMATION.Vanilla.distracting-explosion.Patch2",
+                        "match": {
+                            "key": "ItemAlteration",
+                            "property": "traits",
+                            "value": "unstable"
+                        }
+                    }
+                ]
+            }
+        },
         "dizzying-colors": {
             "areaTargeting": {
                 "affects": "all",

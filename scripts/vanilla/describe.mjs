@@ -76,6 +76,7 @@ const SUMMARIES = {
     fillsSlot: (slot) => [t("Indicator.FillsSlot", { slot })],
     invents: () => [t("Indicator.Invents")],
     companionKind: (kind) => [t("Indicator.CompanionKind", { kind })],
+    distracts: (spec) => [t("Indicator.Distracts", { trait: spec?.trait ?? "concentrate" })],
     leavesMountArea: () => [t("Indicator.LeavesMountArea")],
     stridesFirst: () => [t("Indicator.StridesFirst")],
     builtIn: (spec) => [t("Indicator.BuiltIn", { count: spec?.count ?? "", bulk: spec?.maxBulk ?? "" })],

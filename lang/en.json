@@ -643,7 +643,8 @@
                 "collapses": "Folds the innovation",
                 "builtIn": "Tools built into the innovation",
                 "stridesFirst": "A Stride first",
-                "leavesMountArea": "Left out of its mount's emanation"
+                "leavesMountArea": "Left out of its mount's emanation",
+                "distracts": "A reaction to a concentrate action"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -697,7 +698,8 @@
             "Collapses": "Folds the {kind} innovation into its compact form and back",
             "BuiltIn": "Up to {count} tools of {bulk} Bulk built in, weighing nothing",
             "StridesFirst": "The construct Strides before the rest",
-            "LeavesMountArea": "Riding its construct, it may be left out of the construct's emanations"
+            "LeavesMountArea": "Riding its construct, it may be left out of the construct's emanations",
+            "Distracts": "Offered when a creature in reach uses a {trait} action, before it resolves"
         },
         "Vanilla": {
             "command": {
@@ -1551,6 +1553,13 @@
             "construct-shell": {
                 "Patch1": "nothing: lesser cover while riding the construct, +1 circumstance to AC",
                 "Cover": "Construct Shell (lesser cover)"
+            },
+            "distracting-explosion": {
+                "Prompt": "Distracting Explosion: use its unstable function (a hit disrupts the action)?",
+                "With": "Unstable: a hit disrupts it",
+                "Without": "Stable: Strike",
+                "Patch1": "the sheet's sticky Unstable Function toggle — asked as the reaction is taken instead",
+                "Patch2": "the unstable trait the toggle added — added only to the use that chose it"
             }
         },
         "Conditions": {
@@ -2368,6 +2377,12 @@
         },
         "Mounted": {
             "LeaveOut": "{name}: leave {rider}, riding {mount}, out of this emanation?"
+        },
+        "Distracts": {
+            "Question": "{user} uses {item} within reach. Use {name} ({striker} Strikes)?",
+            "Take": "Use {name}",
+            "Disrupted": "{name}: {user}'s {item} is disrupted.",
+            "Decline": "Let it go"
         }
     }
 }

@@ -71,7 +71,7 @@ async function offered(item, spec) {
 export async function askHere(data) {
     const buttons = [
         ...data.choices.map((choice) => ({ action: choice, label: data.labels[choice] })),
-        { action: "decline", label: t("WouldTakeDamage.Decline") },
+        { action: "decline", label: data.declineLabel ?? t("WouldTakeDamage.Decline") },
     ];
     const answer = await foundry.applications.api.DialogV2.wait({
         window: { title: data.itemName },
