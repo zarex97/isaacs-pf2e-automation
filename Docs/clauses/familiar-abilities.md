@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 201 |
-| ✅ | 48 |
+| ☐ | 189 |
+| ✅ | 60 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -231,7 +231,7 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-011a | "Your familiar has the construct trait instead of the animal trait." | effect:trait-gained | Picking the ability on the familiar gives it the construct trait and takes away the animal trait | partial: pf2e's ActorTraits adds `construct` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits"), and it removes no animal | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Construct → `self:trait:construct` (the module's rules patch: a familiar stores no traits). | ✅ |
 | FAM-011b | "The familiar is immune to death effects, disease, doomed, drained, fatigued, healing, nonlethal attacks, paralyzed, poison, sickened, spirit, unconscious, vitality, and void." | effect:resistance | The familiar carries those immunities: drained or doomed put on it is refused, poison or spirit damage deals nothing, a heal spell restores nothing | nothing — pf2e grants no Immunity rule | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Construct → immune to death effects, disease, doomed, drained, fatigued, healing, nonlethal attacks, paralyzed, poison, sickened, spirit, unconscious, vitality (patched Immunity rule). | ✅ |
-| FAM-011c | "Your familiar must have the Tough pet ability to select this." | economy:requires | Picking the ability for a familiar without Tough is refused with a reason | nothing |  | ☐ |
+| FAM-011c | "Your familiar must have the Tough pet ability to select this." | economy:requires | Picking the ability for a familiar without Tough is refused with a reason | nothing | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Construct: without Tough refused ("needs tough first"); with Tough taken. | ✅ |
 
 ### FAM-012 Damage Avoidance
 
@@ -283,7 +283,7 @@
 | FAM-018b | "Choose air, earth, fire, metal, water, or wood." | check:caster-choice | Picking the ability asks for one of the six elements | pf2e's ChoiceSet (element) | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Elemental asked for an element (answered Air). | ✅ |
 | FAM-018c | "Your familiar gains that trait." | effect:trait-gained | The familiar carries the chosen element's trait | partial: pf2e's ActorTraits adds `{element}` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. → `self:trait:air`. | ✅ |
 | FAM-018d | "The familiar is immune to bleed, Paralyzed, poison, sleep, and the element matching its trait." | effect:resistance | Bleed or paralyzed put on it is refused; poison and the chosen element's damage deal nothing | pf2e's Immunity (bleed, paralyzed, poison, sleep, the chosen element) | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. → immune to bleed, paralyzed, poison, sleep and air. | ✅ |
-| FAM-018e | "Your familiar must have the resistance familiar ability to select this." | economy:requires | Picking the ability for a familiar without Resistance is refused with a reason | nothing |  | ☐ |
+| FAM-018e | "Your familiar must have the resistance familiar ability to select this." | economy:requires | Picking the ability for a familiar without Resistance is refused with a reason | nothing | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Elemental: without Resistance refused; with it taken. | ✅ |
 
 ### FAM-019 Elemental Familiar (Air)
 
@@ -359,7 +359,7 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-028a | "Once per day, your familiar can use 2 actions with the concentrate trait" | economy:frequency · economy:minion-actions | The familiar has a 2-action concentrate use, once per day: spent on use, refused at zero, refilled at the night's rest; in an encounter it spends the familiar's two Commanded actions | partial: pf2e's frequency once per day on the item, spent only through a character sheet's use button — never from a familiar's | Cloud, world pf, on a witch's familiar (frequency set to 1): Familiar Focus (per day): the familiar's use posted and spent the frequency to 0; a second use was refused ("no uses left"), nothing posted (`dependents/familiar.mjs`, the familiar's frequency stage). Refill: `economy/recharge.mjs`, driven on Patron's Claim (an hour of world time → 1). | ✅ |
 | FAM-028b | "to restore 1 Focus Point to your focus pool, up to your usual maximum." | effect:resource-regained | The use gives the master 1 Focus Point, never above the pool's maximum | nothing | Cloud, world pf, ZZ Witch L19's familiar using the ability (out of an encounter): Familiar Focus → the master's focus 0/1 → 1/1 by itself (`master: true` with a `pool` gain); the familiar, which has no pool, unchanged. At 1/1 a gain is clamped at the maximum (`applyPool`). | ✅ |
-| FAM-028c | "You must have a focus pool to select this." | economy:requires | Picking the ability for a familiar whose master has no focus pool is refused with a reason | nothing |  | ☐ |
+| FAM-028c | "You must have a focus pool to select this." | economy:requires | Picking the ability for a familiar whose master has no focus pool is refused with a reason | nothing | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Familiar Focus: for a dedicant with no focus pool refused; a witch with one took it. | ✅ |
 
 ### FAM-029 Familiar of Balanced Luck
 
@@ -562,7 +562,7 @@
 | FAM-055b | "Instead of its normal 2 actions, your familiar Interacts to take an item you're holding of light Bulk or less, then takes one move action, then finally Interacts to pass off the item to another willing creature." | effect:actions-made | The Command takes an item of light Bulk or less from the master's hands into the familiar's inventory, lets it move once, then hands the item to a willing creature it reaches | nothing |  | ☐ |
 | FAM-055c | "It can instead administer the item to the creature if it can do so with 1 action and has an appropriate type of item (such as alchemical elixir)." | effect:actions-made | A 1-action consumable such as an elixir is used on the creature instead of handed over: its effect lands on that creature and the item is spent | nothing |  | ☐ |
 | FAM-055d | "If your familiar doesn't reach the target this turn, it holds the item until commanded otherwise." | — | An item not delivered stays in the familiar's inventory until a later Command | nothing |  | ☐ |
-| FAM-055e | "Your familiar must have the manual dexterity ability to select this." | economy:requires | Picking the ability for a familiar without Manual Dexterity is refused with a reason | nothing |  | ☐ |
+| FAM-055e | "Your familiar must have the manual dexterity ability to select this." | economy:requires | Picking the ability for a familiar without Manual Dexterity is refused with a reason | nothing | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Item Delivery: without Manual Dexterity refused; with it taken. | ✅ |
 
 ### FAM-056 Jet
 
@@ -595,7 +595,7 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-059a | "It can understand and speak with animals of the same species." | — | Nothing to automate: pf2e has no language for one animal species; what the familiar says to them is the table's | nothing |  | — |
-| FAM-059b | "To select this, your familiar must be an animal, it must have the speech ability, and you must be at least 6th level." | economy:requires | Picking it is refused unless the familiar is an animal (not a plant or construct familiar), already has Speech, and its master is 6th level or higher | nothing — pf2e's familiar sheet takes any ability |  | ☐ |
+| FAM-059b | "To select this, your familiar must be an animal, it must have the speech ability, and you must be at least 6th level." | economy:requires | Picking it is refused unless the familiar is an animal (not a plant or construct familiar), already has Speech, and its master is 6th level or higher | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Kinspeech: without Speech refused; with Speech, an animal familiar of a 9th-level master, taken. | ✅ |
 
 ### FAM-060 Lab Assistant
 
@@ -653,7 +653,7 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-066a | "Your familiar increases the resistance it gains from its Resistance familiar ability to a value equal to your level." | effect:resistance · scaling:from-level | With Resistance also picked, the familiar's two chosen resistances read its master's level instead of half; without Resistance it gains nothing | pf2e's two Resistance rules typed from `flags.system.resistance.resistanceOne/Two` (written by Resistance) at `@actor.level` — a familiar's level is its master's; with no Resistance the types are empty |  | ☐ |
-| FAM-066b | "To select this you must be at least 8th level." | economy:requires | Picking it below 8th level is refused | nothing — pf2e's familiar sheet takes any ability |  | ☐ |
+| FAM-066b | "To select this you must be at least 8th level." | economy:requires | Picking it below 8th level is refused | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Major Resistance: for a 1st-level master refused ("level 8"); a 9th-level master's familiar took it. | ✅ |
 
 ### FAM-067 Manual Dexterity
 
@@ -684,7 +684,7 @@
 | FAM-070c | "This form is always the same each time it uses this ability." | effect:shapechange | The humanoid image chosen at the first use is reused, unasked, at every later use | nothing |  | ☐ |
 | FAM-070d | "This otherwise uses the effects of Humanoid Form" | effect:shapechange · ending:duration | The form lasts, and ends, as *Humanoid Form*'s does | nothing |  | ☐ |
 | FAM-070e | "except the change is purely cosmetic. It only appears humanoid and gains no new capabilities" | effect:shapechange | In the form the familiar's statistics, senses, Speeds and actions are exactly as before | nothing |  | ☐ |
-| FAM-070f | "Your familiar must have the manual dexterity and speech abilities to select this." | economy:requires | Picking it is refused unless Manual Dexterity and Speech are picked too | nothing — pf2e's familiar sheet takes any ability |  | ☐ |
+| FAM-070f | "Your familiar must have the manual dexterity and speech abilities to select this." | economy:requires | Picking it is refused unless Manual Dexterity and Speech are picked too | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Master's Form: without Manual Dexterity and Speech refused; with both taken. | ✅ |
 
 ### FAM-071 Medic
 
@@ -724,7 +724,7 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-075a | "Your plant familiar can change shape as a single action, transforming into a Tiny plant of a type roughly similar to the familiar's nature." | economy:granted-action · effect:shapechange | Picked, the familiar has a 1-action shape change; using it puts a form effect on it and shows its token as a Tiny plant; using it again turns it back | nothing — the ability has no rule elements |  | ☐ |
 | FAM-075b | "This otherwise uses the effects of One with Plants." | effect:shapechange | In plant shape the familiar is as *One with Plants* makes its caster, and the shape ends as that spell's does | nothing |  | ☐ |
-| FAM-075c | "You must have a familiar with the plant trait to select this ability." | economy:requires | Picking it is refused unless the familiar has the plant trait (Plant picked, or a leshy familiar) | nothing — pf2e's familiar sheet takes any ability |  | ☐ |
+| FAM-075c | "You must have a familiar with the plant trait to select this ability." | economy:requires | Picking it is refused unless the familiar has the plant trait (Plant picked, or a leshy familiar) | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Plant Form: on an animal familiar refused; with Plant taken. | ✅ |
 
 ### FAM-076 Play Dead
 
@@ -816,7 +816,7 @@
 | FAM-086b | "(it still has to prepare to help you as normal for the Aid reaction)" | economy:requires | The Aid is offered only when the familiar spent an action preparing to help since its last turn began | nothing |  | ☐ |
 | FAM-086c | "It automatically succeeds at its check to Aid you with those skills" | check:die-replaced | Taken, the master's check gets a success's Aid bonus and the familiar rolls nothing | nothing |  | ☐ |
 | FAM-086d | "or automatically critically succeeds if you're a master of the skill in question" | check:die-replaced · scaling:from-proficiency | With the master at master proficiency in that skill, the Aid counts as a critical success | nothing |  | ☐ |
-| FAM-086e | "Your familiar must have the skilled ability to select this." | economy:requires | Picking it is refused unless Skilled is picked too | nothing — pf2e's familiar sheet takes any ability |  | ☐ |
+| FAM-086e | "Your familiar must have the skilled ability to select this." | economy:requires | Picking it is refused unless Skilled is picked too | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Second Opinion: without Skilled refused; with it taken. | ✅ |
 
 ### FAM-087 Shadow Projection
 
@@ -882,7 +882,7 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-095a | "You gain one additional spell slot at least 3 ranks lower than your highest-rank spell slot" | effect:spellcasting-entry · reach:self | Picked (a master ability), the master's spellcasting entry has one more slot, of a rank asked for at least 3 below its highest; unpicked at the next night's rest, the slot is gone | nothing — the ability has no rule elements, and it sits on the familiar, not the master |  | ☐ |
-| FAM-095b | "you must be able to cast 4th-rank spells using spell slots to select this master ability" | economy:requires | Picking it is refused unless the master has 4th-rank spell slots | nothing — pf2e's familiar sheet takes any ability |  | ☐ |
+| FAM-095b | "you must be able to cast 4th-rank spells using spell slots to select this master ability" | economy:requires | Picking it is refused unless the master has 4th-rank spell slots | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Spell Battery: for a 1st-level witch (1st-rank slots) refused; a 9th-level witch's (5th-rank slots) took it. | ✅ |
 
 ### FAM-096 Spell Delivery
 
@@ -899,7 +899,7 @@
 | FAM-097a | "Choose a spell in your repertoire or that you prepared today at least 5 ranks lower than your highest-rank spell slot." | check:caster-choice · economy:requires | Picking it asks for one of the master's spells, prepared today or in its repertoire, at least 5 ranks below its highest slot; others are not offered | nothing — the ability has no rule elements |  | ☐ |
 | FAM-097b | "Your familiar can Cast that Spell once per day using your magical tradition, spell attack modifier, and spell DC." | effect:feature-granted · economy:frequency | The familiar's sheet carries that spell, cast once a day with the master's tradition, spell attack and spell DC; a second cast that day is refused | nothing |  | ☐ |
 | FAM-097c | "If the spell has a drawback that affects the caster, both you and your familiar are affected." | reach:self · reach:companion | A caster's drawback of the spell lands on the familiar and on its master | nothing |  | ☐ |
-| FAM-097d | "You must be able to cast 6th-rank spells using spell slots to select this." | economy:requires | Picking it is refused unless the master has 6th-rank spell slots | nothing — pf2e's familiar sheet takes any ability |  | ☐ |
+| FAM-097d | "You must be able to cast 6th-rank spells using spell slots to select this." | economy:requires | Picking it is refused unless the master has 6th-rank spell slots | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Spellcasting: for a 9th-level witch (5th-rank slots) refused; a 19th-level witch's took it. | ✅ |
 
 ### FAM-098 Spirit Touch
 
@@ -948,7 +948,7 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-103a | "Your familiar can carry a toolkit of up to light Bulk." | economy:requires | The familiar may hold one toolkit of light Bulk or less; a heavier one, or a second, is refused | nothing — the ability has no rule elements |  | ☐ |
 | FAM-103b | "So long as your familiar is adjacent to you, you can draw and replace the tools as part of the action that uses them as if you were wearing them." | economy:requires | An action of the master's that needs those tools (a `requires.carries`) counts the familiar's toolkit as the master's own while the familiar is adjacent, and not farther | nothing; precedent `requires: { carries }` (`scripts/vanilla/requires.mjs`, INF-03c) |  | ☐ |
-| FAM-103c | "Your familiar must have the manual dexterity ability to select this." | economy:requires | Picking it is refused unless Manual Dexterity is picked too | nothing — pf2e's familiar sheet takes any ability |  | ☐ |
+| FAM-103c | "Your familiar must have the manual dexterity ability to select this." | economy:requires | Picking it is refused unless Manual Dexterity is picked too | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Toolbearer: without Manual Dexterity refused; with it taken. | ✅ |
 
 ### FAM-104 Touch Telepathy
 

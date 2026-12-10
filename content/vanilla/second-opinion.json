@@ -1,0 +1,8 @@
+{
+    "type": "action",
+    "pickRequires": {
+        "abilities": [
+            "skilled"
+        ]
+    }
+}

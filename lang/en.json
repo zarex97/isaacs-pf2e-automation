@@ -679,7 +679,8 @@
                 "familiarActions": "Actions for the familiar",
                 "spellcastingBenefit": "An archetype's spellcasting",
                 "spellcastingBreadth": "More archetype slots",
-                "spellshape": "Spellshape"
+                "spellshape": "Spellshape",
+                "pickRequires": "What a pick needs"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -763,7 +764,8 @@
             "FamiliarActions": "The familiar has {actions}, kept on a replacement",
             "SpellcastingBenefit": "The {tier} spellcasting benefit: the archetype entry's slots",
             "SpellcastingBreadth": "One more archetype slot of every rank but the two highest",
-            "Spellshape": "Arms the next Cast a Spell only; any other action wastes it"
+            "Spellshape": "Arms the next Cast a Spell only; any other action wastes it",
+            "PickRequires": "Picking it is refused until its prerequisite is met"
         },
         "Vanilla": {
             "command": {
@@ -2993,7 +2995,16 @@
             "OneTraitChange": "{familiar} already has an ability that changes its creature trait; a familiar can have only one.",
             "NoAttacks": "{familiar} cannot take attack actions, except to Escape or Force Open.",
             "NoHands": "{familiar} has no Manual Dexterity and cannot take manipulate actions.",
-            "NoUses": "{familiar} has no uses of {name} left; it refills with time."
+            "NoUses": "{familiar} has no uses of {name} left; it refills with time.",
+            "PickRefused": "{name} cannot be picked: {reason}.",
+            "NeedsAbility": "the familiar needs {name} first",
+            "NeedsLevel": "its master must be level {level} or higher",
+            "NeedsMaster": "its master needs {name}",
+            "NeedsFocus": "its master needs a focus pool",
+            "NeedsSlots": "its master must cast {rank}-rank spells from spell slots",
+            "NeedsTrait": "the familiar must have the {trait} trait",
+            "NeedsCantrips": "its master must prepare cantrips or have a repertoire",
+            "NeedsCrafting": "its master must be trained in Crafting"
         },
         "GrantedSpells": {
             "Choose": "{item} gives {actor} one spell of a choice:",

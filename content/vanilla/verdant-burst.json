@@ -1,0 +1,9 @@
+{
+    "type": "action",
+    "pickRequires": {
+        "masterHas": [
+            "leshy-familiar-secrets"
+        ],
+        "slotRank": 2
+    }
+}

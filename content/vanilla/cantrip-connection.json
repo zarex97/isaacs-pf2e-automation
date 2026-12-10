@@ -1,0 +1,6 @@
+{
+    "type": "action",
+    "pickRequires": {
+        "cantrips": true
+    }
+}

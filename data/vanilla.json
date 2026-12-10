@@ -2939,6 +2939,12 @@
                 "while": "armor-innovation"
             }
         },
+        "cantrip-connection": {
+            "type": "action",
+            "pickRequires": {
+                "cantrips": true
+            }
+        },
         "cantrip-expansion": {
             "type": "feat",
             "extraCantrips": 2
@@ -4025,6 +4031,11 @@
                             ]
                         }
                     }
+                ]
+            },
+            "pickRequires": {
+                "abilities": [
+                    "tough"
                 ]
             }
         },
@@ -6455,6 +6466,11 @@
                         }
                     }
                 ]
+            },
+            "pickRequires": {
+                "abilities": [
+                    "resistance"
+                ]
             }
         },
         "endure": {
@@ -7314,6 +7330,22 @@
                 ]
             }
         },
+        "extra-alchemy": {
+            "type": "action",
+            "pickRequires": {
+                "masterHas": [
+                    "advanced-alchemy"
+                ]
+            }
+        },
+        "extra-vial": {
+            "type": "action",
+            "pickRequires": {
+                "masterHas": [
+                    "versatile-vials"
+                ]
+            }
+        },
         "extract-poison": {
             "riders": [
                 {
@@ -7436,7 +7468,10 @@
                         "gain": 1
                     }
                 }
-            ]
+            ],
+            "pickRequires": {
+                "focusPool": true
+            }
         },
         "familiar-of-balanced-luck": {
             "type": "action",
@@ -9133,6 +9168,14 @@
                     }
                 }
             ]
+        },
+        "grasping-tendrils": {
+            "type": "action",
+            "pickRequires": {
+                "masterHas": [
+                    "leshy-familiar-secrets"
+                ]
+            }
         },
         "gravity-inverter": {
             "areaTargeting": {
@@ -11194,6 +11237,14 @@
                 }
             ]
         },
+        "item-delivery": {
+            "type": "action",
+            "pickRequires": {
+                "abilities": [
+                    "manual-dexterity"
+                ]
+            }
+        },
         "just-the-thing": {
             "skillActionVia": {
                 "statistic": "crafting",
@@ -11307,6 +11358,16 @@
                     }
                 }
             ]
+        },
+        "kinspeech": {
+            "type": "action",
+            "pickRequires": {
+                "abilities": [
+                    "speech"
+                ],
+                "masterLevel": 6,
+                "familiarTrait": "animal"
+            }
         },
         "know-the-way": {
             "riders": [
@@ -12325,6 +12386,12 @@
                 }
             ]
         },
+        "major-resistance": {
+            "type": "action",
+            "pickRequires": {
+                "masterLevel": 8
+            }
+        },
         "malediction": {
             "areaTargeting": {
                 "affects": "enemies"
@@ -13032,6 +13099,15 @@
                 ]
             },
             "spellcastingBenefit": "master"
+        },
+        "masters-form": {
+            "type": "action",
+            "pickRequires": {
+                "abilities": [
+                    "manual-dexterity",
+                    "speech"
+                ]
+            }
         },
         "material-essence-disruptor-greater": {
             "requires": {
@@ -16014,6 +16090,12 @@
                 }
             ]
         },
+        "plant-form": {
+            "type": "action",
+            "pickRequires": {
+                "familiarTrait": "plant"
+            }
+        },
         "plant": {
             "type": "action",
             "rulesPatch": {
@@ -16245,6 +16327,14 @@
                     }
                 }
             ]
+        },
+        "purify-air": {
+            "type": "action",
+            "pickRequires": {
+                "masterHas": [
+                    "leshy-familiar-secrets"
+                ]
+            }
         },
         "quartz-coil-rail-transport-greater": {
             "riders": [
@@ -17952,6 +18042,14 @@
             ],
             "minionUse": true
         },
+        "second-opinion": {
+            "type": "action",
+            "pickRequires": {
+                "abilities": [
+                    "skilled"
+                ]
+            }
+        },
         "secret-chest": {
             "castChoice": {
                 "prompt": "ISAACS_AUTOMATION.Vanilla.secret-chest.Prompt",
@@ -19321,6 +19419,12 @@
                 }
             ]
         },
+        "spell-battery": {
+            "type": "action",
+            "pickRequires": {
+                "slotRank": 4
+            }
+        },
         "spell-immunity": {
             "castChoice": {
                 "prompt": "ISAACS_AUTOMATION.Vanilla.spell-immunity.Prompt",
@@ -19348,6 +19452,12 @@
                     }
                 }
             ]
+        },
+        "spellcasting": {
+            "type": "action",
+            "pickRequires": {
+                "slotRank": 6
+            }
         },
         "spider-sting": {
             "riders": [
@@ -21603,6 +21713,14 @@
                 }
             ]
         },
+        "toolbearer": {
+            "type": "action",
+            "pickRequires": {
+                "abilities": [
+                    "manual-dexterity"
+                ]
+            }
+        },
         "toxic-cloud": {
             "areaTargeting": {
                 "affects": "all",
@@ -22332,6 +22450,22 @@
                     }
                 }
             ]
+        },
+        "verdant-burst": {
+            "type": "action",
+            "pickRequires": {
+                "masterHas": [
+                    "leshy-familiar-secrets"
+                ],
+                "slotRank": 2
+            }
+        },
+        "versatile-form": {
+            "type": "action",
+            "pickRequires": {
+                "familiarTrait": "construct",
+                "crafting": 1
+            }
         },
         "vina-song": {
             "type": "action",

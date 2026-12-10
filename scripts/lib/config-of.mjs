@@ -147,6 +147,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "spellcastingBreadth",
     // A spellshape that arms the next cast only — *Reach Spell*, *Widen Spell* (`economy/spellshape.mjs`). Since 1.9.0.
     "spellshape",
+    // What a familiar ability needs before it can be picked (`dependents/familiar.mjs`). Since 1.9.0.
+    "pickRequires",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

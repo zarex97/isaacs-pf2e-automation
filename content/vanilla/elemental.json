@@ -22,5 +22,10 @@
                 }
             }
         ]
+    },
+    "pickRequires": {
+        "abilities": [
+            "resistance"
+        ]
     }
 }

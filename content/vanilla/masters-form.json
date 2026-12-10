@@ -1,0 +1,9 @@
+{
+    "type": "action",
+    "pickRequires": {
+        "abilities": [
+            "manual-dexterity",
+            "speech"
+        ]
+    }
+}

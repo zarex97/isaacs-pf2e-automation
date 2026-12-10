@@ -36,5 +36,10 @@
                 }
             }
         ]
+    },
+    "pickRequires": {
+        "abilities": [
+            "tough"
+        ]
     }
 }

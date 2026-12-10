@@ -76,6 +76,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Cackle | 1 |  |  |  |
 | Calm | 2 | 10-ft burst (pf2e's), all | success: spell-effect-calm; failure: GM note: “The target can't use hostile actions, and emotion effects on it are suppressed — until another creature is hostile to it.”; crit. failure: GM note: “The target can't use hostile actions, and emotion effects on it are suppressed, even if others are hostile to it.” |  |
 | camouflage-pigmentation |  |  |  |  |
+| cantrip-connection |  |  |  |  |
 | cantrip-expansion |  |  |  |  |
 | Caster's Imposition | 3 |  | failure / crit. failure: caster's imposition (1 minutes); failure / crit. failure: caster's imposition (1 hours, from rank 4); failure / crit. failure: caster's imposition (1 days, from rank 5) |  |
 | cauterizing-torch |  |  | recover-persistent |  |
@@ -188,6 +189,8 @@ vanilla spells** setting); its area and lingering ground still apply.
 | explosive-mine-major |  |  |  |  |
 | explosive-mine-moderate |  |  |  |  |
 | extensible-weapon |  |  |  |  |
+| extra-alchemy |  |  |  |  |
+| extra-vial |  |  |  |  |
 | Extract Poison | 2 |  | extract |  |
 | faithful-steed |  |  |  |  |
 | faiths-flamekeeper |  |  |  |  |
@@ -243,6 +246,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Glamorize | 1 |  | glamorize (1 hours, on you) |  |
 | Glimpse Weakness | 1 |  | glimpse weakness (1 minutes) |  |
 | Glowing Trail | 1 |  | glowing trail (1 hours, on you) |  |
+| grasping-tendrils |  |  |  |  |
 | gravity-inverter |  | 10-ft burst, all, includes you |  |  |
 | Gravity Well | 3 | 30-ft burst (pf2e's), all | pulled toward the centre on a reflex save: criticalSuccess 0 ft, success 5 ft, failure 15 ft, criticalFailure 30 ft |  |
 | Grease | 1 | choose: 10-ft square or no area, all | failure / crit. failure: prone (no end); failure: GM note: “The holder or wielder takes a –2 circumstance penalty to checks that involve using the greased object.”; crit. failure: GM note: “The holder or wielder releases the greased object; it lands in an adjacent square of the GM's choice.” | reflex on entering — failure: GM note: “Moving onto the grease, it failed to Balance: it must stop, or fall prone to keep going.”; crit. failure: prone (no end), 1 minutes |
@@ -284,9 +288,11 @@ vanilla spells** setting); its area and lingering ground still apply.
 | inventor-dedication |  |  | flat-check (on you); flat-check (on you) |  |
 | inventor |  |  |  |  |
 | Invisibility | 2 |  | invisible (10 minutes, ends on a hostile action, below rank 4); invisible (1 minutes, from rank 4) |  |
+| item-delivery |  |  |  |  |
 | just-the-thing |  |  |  |  |
 | kick-up-dust |  | 5-ft emanation, all | save |  |
 | King's Castle | 5 |  | swap |  |
+| kinspeech |  |  |  |  |
 | Know the Way | 1 |  | know-way (on you) |  |
 | krasovnatype |  |  | tell-spellcasting; Krasovnatype plate bound to its creature |  |
 | Laughing Fit | 2 |  | success / failure / crit. failure: laughing: can't use reactions (1 minutes, while Sustained); failure / crit. failure: slowed 1 (1 minutes, while Sustained); crit. failure: prone (no end); crit. failure: helpless with laughter: can't use actions or reactions (1 rounds, while Sustained) |  |
@@ -324,6 +330,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | maelstromic-destabilizer-moderate |  |  | Maelstromic Destabilizer (1 minutes, on you) |  |
 | Magic Stone | 1 |  | magic stones (1 minutes, carries strike-resolved spend-badge) |  |
 | Magnetize | 4 |  | magnetized (1 minutes) |  |
+| major-resistance |  |  |  |  |
 | Malediction | 1 | 10-ft emanation (pf2e's), enemies | failure / crit. failure: spell-effect-malediction (ends on leaving) | moves with you, Sustain: +10 ft, newcomers save, will on a Sustain — failure / crit. failure: spell-effect-malediction (ends on leaving), 1 minutes |
 | Malicious Shadow | 3 |  | expire; malicious shadow (1 minutes, while Sustained) |  |
 | mammoth-lord-dedication |  |  |  |  |
@@ -331,6 +338,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | manifold-modifications |  |  |  |  |
 | Massacre | 9 | 60-ft line (pf2e's), from you | aftermath (on you); success: 9d6 void (below rank 10); success: 10d6 void (from rank 10); failure: 100 void (below rank 10); failure: 115 void (from rank 10); success / failure: death; crit. failure: death; aftermath-mark |  |
 | master-witch-spellcasting |  |  |  |  |
+| masters-form |  |  |  |  |
 | material-essence-disruptor-greater |  |  | counteract (on you) |  |
 | material-essence-disruptor-lesser |  |  | counteract (on you) |  |
 | material-essence-disruptor-major |  |  | counteract (on you) |  |
@@ -389,6 +397,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Phantom Pain | 1 |  | failure / crit. failure: 1d4 (+1d4 per rank) persistent mental, ends with sickened; failure: sickened 1; crit. failure: sickened 2 |  |
 | Phase Bolt | 1 |  |  |  |
 | Planar Tether | 4 |  | success: tethered (1 minutes); failure: tethered (10 minutes); crit. failure: tethered (1 hours) |  |
+| Plant Form | 5 |  |  |  |
 | plant |  |  |  |  |
 | portable-seal-lesser |  | 5-ft burst, placed, no targets |  |  |
 | portable-seal-major |  | 5-ft burst, placed, no targets |  |  |
@@ -398,6 +407,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | prototype-companion |  |  |  |  |
 | Puff of Poison | 1 |  | failure: 1d4 (+1d4 per 2 ranks) persistent poison; crit. failure: 2d4 (+2d4 per 2 ranks) persistent poison |  |
 | Pummeling Rubble | 1 | 15-ft cone (pf2e's), from you, all | rolled once: 2d4 bludgeoning, one basic reflex each |  |
+| purify-air |  |  |  |  |
 | quartz-coil-rail-transport-greater |  |  | blink (on you) |  |
 | quartz-coil-rail-transport-lesser |  |  | blink (on you) |  |
 | quartz-coil-rail-transport-major |  |  | blink (on you) |  |
@@ -431,6 +441,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Scrounger's Glee | 1 |  | failure: frightened 1; crit. failure: frightened 2; failure / crit. failure: scrounger's glee (1 minutes, while Sustained) |  |
 | Seal Fate | 4 |  | success: spell-effect-seal-fate (1 rounds); failure: spell-effect-seal-fate (1 minutes, carries damage-received death); crit. failure: spell-effect-seal-fate (carries damage-received death) |  |
 | searing-restoration |  |  | heals (max(1, ceil(@origin.level / 2)))d10; recover-persistent |  |
+| second-opinion |  |  |  |  |
 | Secret Chest | 5 |  | stash (on you) |  |
 | Secret Page | 3 |  | secret-page (on you) |  |
 | See the Unseen | 2 |  | spell-effect-see-the-unseen (below rank 5, on you); spell-effect-see-the-unseen (8 hours, from rank 5, on you) |  |
@@ -461,7 +472,9 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Soothe | 1 |  | heals 1d10+4 (+1d10+4 per rank); spell-effect-soothe |  |
 | Sound Body | 2 |  | counteract (on you) |  |
 | Speak with Animals | 2 |  | speak with animals (1 hours, on you) |  |
+| spell-battery |  |  |  |  |
 | Spell Immunity | 4 |  | spell immunity (until it ends) |  |
+| spellcasting |  |  |  |  |
 | Spider Sting | 1 |  | success: 1d4 poison; failure: affliction; crit. failure: affliction |  |
 | spinner-of-threads |  |  |  |  |
 | spirit-companion |  |  |  |  |
@@ -504,6 +517,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Threefold Aspect | 3 |  | threefold aspect (until it ends, on you) |  |
 | Timber | 1 | 15-ft line (pf2e's), from you, all | crit. failure: dazzled (until its next turn) |  |
 | Timely Reminder | 2 |  | timely reminder (365 days, on you); timely reminder (365 days, from rank 5) |  |
+| toolbearer |  |  |  |  |
 | Toxic Cloud | 5 | 20-ft burst (pf2e's), all, placed, no targets |  | drifts 10 ft away from you each round, Dismiss, while inside: concealed, its rules, fortitude on turn start — 6d8 (+1d8 per rank) poison, 1 minutes |
 | Trade Death for Life | 1 |  | success: 1d4 void; failure: 1d4 void; crit. failure: 1d4 void; success / failure / crit. failure: trade death for life (1 minutes, while Sustained, on you); success / failure / crit. failure: pick (on you) |  |
 | Translocate | 4 | 5-ft square, you move there (seen, until rank 5) | GM note: “If this would bring another creature along — even inside an extradimensional container — the spell is lost.” (on you) |  |
@@ -522,6 +536,8 @@ vanilla spells** setting); its area and lingering ground still apply.
 | variable-core |  |  |  |  |
 | Veil of Dreams | 1 |  | success / failure / crit. failure: veil of dreams (1 minutes, while Sustained) |  |
 | Ventriloquism | 1 |  | ventriloquism (10 minutes, on you); ventriloquism (1 hours, from rank 2, on you) |  |
+| verdant-burst |  |  |  |  |
+| versatile-form |  |  |  |  |
 | vina-song |  | 30-ft emanation, all | save |  |
 | Vision of Death | 4 |  | success: 8d6 mental; success: death; success: frightened 1; failure: 8d6 mental; failure: death; failure: frightened 2; crit. failure: 8d6 mental; crit. failure: death; crit. failure: frightened 4; crit. failure: fleeing (no end) |  |
 | visual-fidelity |  |  |  |  |

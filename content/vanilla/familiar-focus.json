@@ -9,5 +9,8 @@
                 "gain": 1
             }
         }
-    ]
+    ],
+    "pickRequires": {
+        "focusPool": true
+    }
 }

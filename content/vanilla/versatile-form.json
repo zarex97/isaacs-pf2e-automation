@@ -1,0 +1,7 @@
+{
+    "type": "action",
+    "pickRequires": {
+        "familiarTrait": "construct",
+        "crafting": 1
+    }
+}

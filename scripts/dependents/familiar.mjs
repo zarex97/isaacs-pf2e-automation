@@ -87,6 +87,47 @@ export function changesCreatureTrait(rules = []) {
     return rules.some((rule) => rule?.key === "ActorTraits" && (rule.add ?? []).some((trait) => CREATURE_TYPES.has(trait)));
 }
 
+/**
+ * What a familiar ability needs before it can be picked (1.9.0) — `pickRequires: { abilities, masterLevel, masterHas,
+ * focusPool, slotRank, familiarTrait, cantrips, crafting }`: other abilities the familiar has (*Construct*'s Tough), the
+ * master's level (*Major Resistance*, 8th), an item the master holds (*Extra Vial*'s Versatile Vials), a focus pool
+ * (*Familiar Focus*), spell slots of a rank (*Spell Battery*, 4th), the familiar's creature trait as its abilities give it
+ * (*Plant Form*: plant; `animal` when none changes it), prepared or repertoire cantrips (*Cantrip Connection*), a Crafting
+ * rank (*Versatile Form*). The first unmet need, as a lang key and its data, or null. Pure on what it is given.
+ */
+export function unmetPick(spec, { familiarSlugs = [], familiarTraits = [], masterLevel = 0, masterSlugs = [], focusMax = 0, highestSlot = 0, hasCantrips = false, crafting = 0 } = {}) {
+    if (!spec) return null;
+    for (const slug of [spec.abilities ?? []].flat()) if (!familiarSlugs.includes(slug)) return { key: "Familiar.NeedsAbility", data: { name: slug.replace(/-/g, " ") } };
+    if (Number(spec.masterLevel) > masterLevel) return { key: "Familiar.NeedsLevel", data: { level: spec.masterLevel } };
+    for (const slug of [spec.masterHas ?? []].flat()) if (!masterSlugs.includes(slug)) return { key: "Familiar.NeedsMaster", data: { name: slug.replace(/-/g, " ") } };
+    if (spec.focusPool && !(focusMax > 0)) return { key: "Familiar.NeedsFocus", data: {} };
+    if (Number(spec.slotRank) > highestSlot) return { key: "Familiar.NeedsSlots", data: { rank: spec.slotRank } };
+    if (spec.familiarTrait && !familiarTraits.includes(spec.familiarTrait)) return { key: "Familiar.NeedsTrait", data: { trait: spec.familiarTrait } };
+    if (spec.cantrips && !hasCantrips) return { key: "Familiar.NeedsCantrips", data: {} };
+    if (Number(spec.crafting) > crafting) return { key: "Familiar.NeedsCrafting", data: {} };
+    return null;
+}
+
+/** The facts `unmetPick` reads, from a familiar and its master. */
+function pickFacts(familiar, master) {
+    const abilities = familiar.items.filter((i) => i.type === "action");
+    const traits = abilities.flatMap((i) => (i.system?.rules ?? []).filter((r) => r.key === "ActorTraits").flatMap((r) => r.add ?? []));
+    const changed = abilities.some((i) => changesCreatureTrait(i.system?.rules));
+    const entries = master.itemTypes?.spellcastingEntry ?? [];
+    const slotted = entries.filter((e) => e.isPrepared || e.isSpontaneous);
+    const highestSlot = Math.max(0, ...slotted.flatMap((e) => Object.entries(e.system?.slots ?? {}).filter(([k, v]) => k !== "slot0" && v?.max > 0).map(([k]) => Number(k.slice(4)))));
+    return {
+        familiarSlugs: abilities.map((i) => i.slug),
+        familiarTraits: [...traits, ...(changed ? [] : ["animal"])],
+        masterLevel: master.level ?? 0,
+        masterSlugs: (master.items ?? []).map((i) => i.slug),
+        focusMax: master.system?.resources?.focus?.max ?? 0,
+        highestSlot,
+        hasCantrips: slotted.some((e) => (e.system?.slots?.slot0?.max ?? 0) > 0),
+        crafting: master.skills?.crafting?.rank ?? 0,
+    };
+}
+
 /** Whether one more chosen ability fits the day's number, given what the familiar has. Pure. */
 export function fitsCount({ chosen, count }) {
     return chosen < count;
@@ -396,6 +437,12 @@ export const Familiar = {
             if (familiar?.type !== "familiar" || !isAbility(item) || options?.[LIB_ID]?.keeper) return undefined;
             const master = masterOf(familiar);
             if (!master) return undefined;
+            // What the ability needs before it can be picked.
+            const unmet = unmetPick(configOf(item, "pickRequires"), pickFacts(familiar, master));
+            if (unmet) {
+                ui.notifications?.warn(t("Familiar.PickRefused", { name: item.name, reason: t(unmet.key, unmet.data) }));
+                return false;
+            }
             // "A familiar can have no more than one ability that changes its creature trait."
             if (changesCreatureTrait(item.system?.rules) && familiar.items.some((i) => isAbility(i) && changesCreatureTrait(i.system?.rules))) {
                 ui.notifications?.warn(t("Familiar.OneTraitChange", { familiar: familiar.name }));
