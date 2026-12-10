@@ -17,7 +17,19 @@
                         "type": "spirit",
                         "value": 2
                     }
-                ]
+                ],
+                "emanates": {
+                    "radius": 10,
+                    "label": "ISAACS_AUTOMATION.Vanilla.maelstromic-destabilizer.Weakness",
+                    "notImmuneTo": "spirit",
+                    "rules": [
+                        {
+                            "key": "Weakness",
+                            "type": "spirit",
+                            "value": 2
+                        }
+                    ]
+                }
             }
         }
     ]

@@ -1388,7 +1388,8 @@
                 "Effect": "Gecko Pads"
             },
             "maelstromic-destabilizer": {
-                "Effect": "Maelstromic Destabilizer"
+                "Effect": "Maelstromic Destabilizer",
+                "Weakness": "Maelstrom: spirit weakness"
             },
             "nap-gas-dispenser": {
                 "Groggy": "Nap Gas: Groggy",

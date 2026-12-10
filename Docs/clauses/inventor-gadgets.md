@@ -35,8 +35,8 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 35 |
-| ✅ | 146 |
+| ☐ | 34 |
+| ✅ | 147 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -314,7 +314,7 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | GAD-22a | "Activate 1 (manipulate)" | when:cast · economy:requires | The use costs 1 action with manipulate, refused unless held in one hand | partial: `consume()` posts the card — no action cost, no usage check | Cloud, world pf: held in one hand, the destabilizer was used and spent. | ✅ |
 | GAD-22b | "For the next minute, the creature holding the gadget gains resistance 2 to spirit damage" | reach:self · effect:resistance · ending:duration | The holder gains spirit resistance 2 (lesser), 5 (moderate), 10 (major) for 1 minute | module: a self written-out effect, Resistance spirit 2 / 5 / 10 by tier, 1 minute | **Ruling:** the holder is the creature that activated it, fixed at activation, since the use deletes the item Cloud, world pf: moderate → the holder's resistances read [] before and spirit 5 after, for 1 minute. | ✅ |
-| GAD-22c | "while all creatures not immune to spirit damage in a 10-foot type:emanation gains weakness 2 to spirit damage" | reach:area/emanation · area:aura/region · reach:filtered · when:while-inside · effect:weakness · ending:leaves-area | For the minute, every other creature not immune to spirit damage inside a 10-foot emanation that moves with the holder has spirit weakness 2 / 5 / 10, gained on entering and lost on leaving; the holder never has it | partial: `@Template[type:emanation;distance:10]` button — no weakness | **Ruling:** the holder is outside its own weakness ("weakening those same bonds to every other nearby creature"), and the weakness follows the moving emanation | ☐ |
+| GAD-22c | "while all creatures not immune to spirit damage in a 10-foot type:emanation gains weakness 2 to spirit damage" | reach:area/emanation · area:aura/region · reach:filtered · when:while-inside · effect:weakness · ending:leaves-area | For the minute, every other creature not immune to spirit damage inside a 10-foot emanation that moves with the holder has spirit weakness 2 / 5 / 10, gained on entering and lost on leaving; the holder never has it | partial: `@Template[type:emanation;distance:10]` button — no weakness | Cloud, world pf, ZZ Inv — Weapon L7 with Maelstromic Destabilizer (Moderate): the Training Dummy, Weapon L1 and the two WT dummies within 10 feet each had spirit weakness 5 (`emanates`); the holder had none (resistance 5 instead). Weapon L1 stepped 25 feet off → its weakness gone; back → 5 again. The holder moved 15 feet → the dummies now outside lost it. The holder's effect ended → none left on anyone. Control: ZZ Victim given spirit immunity, and the construct companion (immune to spirit), both within 10 feet, never had it. | ✅ |
 
 ### GAD-23 Material Essence Disruptor
 

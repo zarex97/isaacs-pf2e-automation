@@ -2216,6 +2216,8 @@ async function applyEffect(rider, context) {
         if (Array.isArray(rider.apply.forbids)) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { forbids: rider.apply.forbids } });
         // `config` (1.8.0): authored keys the effect carries as an item's own flags would, for as long as it lasts —
         // *Chameleon Suit*'s `hidesAnywhere` for 1 minute.
+        // `emanates` (1.8.0): an emanation moving with the holder that gives everyone else inside rules of their own (`emanates.mjs`).
+        if (rider.apply.emanates && typeof rider.apply.emanates === "object") source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { emanates: rider.apply.emanates } });
         if (rider.apply.config && typeof rider.apply.config === "object") source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: rider.apply.config });
         // *Moritype* (1.8.0): its holder's highest one or two spell ranks, or all, taken as the effect lands (`forbids.mjs`).
         if (rider.apply.forbidsRanks !== undefined) {
