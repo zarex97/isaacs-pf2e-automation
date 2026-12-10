@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 149 |
-| ✅ | 73 |
+| ☐ | 146 |
+| ✅ | 76 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -299,8 +299,8 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WHX-22a | "Your patron fills a creature with fervor, empowering their blows." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, sustained 1 minute; nothing ends it unsustained — a `sustainedBy` effect with its granted Sustain (`riders/sustain.mjs`, VS-21) is the precedent; no table entry | Cloud, world pf, ZZ Witch L9 (rank-5 hexes), out of an encounter: Stoke the Heart at ZZ Witch L1: its effect and *Sustain Stoke the Heart*. | ✅ |
-| WHX-22b | "The target gains a +2 status bonus to damage rolls." | effect:bonus | +2 status to its damage rolls | pf2e's *Spell Effect: Stoke the Heart* (`FlatModifier` `damage`, `ceil(1+(@item.level / 2))`), dragged by hand |  | ☐ |
-| WHX-22c | "Heightened (+2) The status bonus to damage increases by 1." | scaling:dice-per-rank · effect:bonus | Rank 3: +3; rank 5: +4 | pf2e's formula |  | ☐ |
+| WHX-22b | "The target gains a +2 status bonus to damage rolls." | effect:bonus | +2 status to its damage rolls | pf2e's *Spell Effect: Stoke the Heart* (`FlatModifier` `damage`, `ceil(1+(@item.level / 2))`), dragged by hand | Cloud, world pf, the witch casting on herself, then a Strike's damage formula read off the card: Stoke the Heart (ZZ Witch L1, rank 1) → her unarmed Strike's damage 1d4 + 2 bludgeoning; with the effect removed, 1d4. | ✅ |
+| WHX-22c | "Heightened (+2) The status bonus to damage increases by 1." | scaling:dice-per-rank · effect:bonus | Rank 3: +3; rank 5: +4 | pf2e's formula | Cloud, world pf, the witch casting on herself, then a Strike's damage formula read off the card: ZZ Witch L9 at rank 5 → 1d6 + 4 slashing (Eldritch Nails); removed, 1d6 — +2, +1 every two ranks. | ✅ |
 
 ### WHX-23 Stumbling Curse
 
@@ -433,7 +433,7 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WHX-33a | "Trigger An ally uses a reaction to grant you a beneficial effect during a combat encounter." | economy:reaction · reach:allies | In an encounter, when an ally's reaction puts a beneficial effect on the witch, she is offered Return the Favor at that ally | nothing |  | ☐ |
 | WHX-33b | "The triggering ally gains 12 temporary Hit Points for 1 minute." | effect:temp-hp · ending:duration | That ally, within 30 feet, gains 12 temporary Hit Points for 1 minute | pf2e's *Spell Effect: Return the Favor* (`TempHP` `4*@item.level`, 1 minute), dragged by hand |  | ☐ |
-| WHX-33c | "Heightened (+1) The temporary Hit Points increase by 4." | scaling:dice-per-rank · effect:temp-hp | Rank 4: 16 | pf2e's formula |  | ☐ |
+| WHX-33c | "Heightened (+1) The temporary Hit Points increase by 4." | scaling:dice-per-rank · effect:temp-hp | Rank 4: 16 | pf2e's formula | Cloud, world pf: Return the Favor cast by ZZ Witch L9 at rank 5 → 20 temporary Hit Points (12 at its own 3rd rank, +4 for each of two ranks above; pf2e's effect at the cast rank, `atCastRank`). | ✅ |
 
 ### WHX-34 Sheltering Wings
 
