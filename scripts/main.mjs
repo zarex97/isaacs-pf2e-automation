@@ -52,6 +52,7 @@ import { DisarmOutcome } from "./weapons/disarm-outcome.mjs";
 import { Tethered } from "./weapons/tethered.mjs";
 import { Parry } from "./weapons/parry.mjs";
 import { LethalChoice } from "./weapons/lethal-choice.mjs";
+import { Razing } from "./weapons/razing.mjs";
 import { WornTerrain } from "./vanilla/worn-terrain.mjs";
 import { LockOn } from "./dependents/lock-on.mjs";
 import { WhileEquipped } from "./riders/while-equipped.mjs";
@@ -235,6 +236,7 @@ export const INIT = [
     ["a tethered weapon pulled back", () => { Tethered.register(); Tethered.registerHooks(); }],
     ["Parry needs training in the weapon", () => Parry.registerHooks()],
     ["a lethal attack with a nonlethal weapon", () => { LethalChoice.register(); LethalChoice.registerHooks(); }],
+    ["a razing weapon against objects", () => Razing.register()],
     ["difficult terrain around a worn innovation", () => WornTerrain.registerHooks()],
     ["Lock On", () => { LockOn.register(); LockOn.registerHooks(); }],
     ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],

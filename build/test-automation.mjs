@@ -2239,6 +2239,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("Parry: a wielded parry weapon the holder is trained in", [mayParry([{ equipped: true, traits: ["parry"], proficiency: 9 }]), mayParry([{ equipped: true, traits: ["parry"], proficiency: 0 }]), mayParry([{ equipped: false, traits: ["parry"], proficiency: 9 }])], [true, false, false]);
     const { asksLethal } = await import("../scripts/weapons/lethal-choice.mjs");
     check("a nonlethal weapon asks about a lethal attack", [asksLethal(["nonlethal", "finesse"]), asksLethal(["finesse"])], [true, false]);
+    const { razingBonus } = await import("../scripts/weapons/razing.mjs");
+    check("razing: twice the dice against an object, nothing against a creature", [razingBonus(["razing"], 2, ["target:type:hazard"]), razingBonus(["razing"], 2, ["target:type:npc"]), razingBonus([], 2, ["target:type:hazard"])], [4, 0, 0]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

@@ -30,9 +30,9 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 5 |
+| ☐ | 4 |
 | ✅ | 65 |
-| ⚠️ | 0 |
+| ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 0 |
@@ -214,7 +214,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-19a | "Whenever you deal damage to an object (including shields and animated objects), structure, or vehicle with a razing weapon, the object takes an amount of additional damage equal to double the number of weapon damage dice." | effect:strike-damage · reach:object | A hit on an object, an animated object, a shield (Shield Block included) or a vehicle adds 2 × the weapon's dice; a creature gets nothing extra | nothing — a label only |  | ☐ |
+| WT-19a | "Whenever you deal damage to an object (including shields and animated objects), structure, or vehicle with a razing weapon, the object takes an amount of additional damage equal to double the number of weapon damage dice." | effect:strike-damage · reach:object | A hit on an object, an animated object, a shield (Shield Block included) or a vehicle adds 2 × the weapon's dice; a creature gets nothing extra | nothing — a label only | Cloud, world pf, ZZ Inv — Weapon L7 with a zhuazhi bang (razing, 1 die): its damage at a Burning Building hazard carried "Razing +2" (1d6 + 4 piercing); at ZZ Training Dummy, a creature, none (1d6 + 2). The gap: only hazards, vehicles and things with the `object` trait count — pf2e gives animated objects no such trait, so they get nothing, and a shield's damage from Shield Block is not raised; a vehicle was not driven | ⚠️ |
 
 ### WT-20 Reach
 
