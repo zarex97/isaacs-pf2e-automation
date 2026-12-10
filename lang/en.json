@@ -673,7 +673,8 @@
                 "keepsFamiliar": "Keeps a familiar",
                 "familiarAbility": "A familiar ability always on",
                 "grantsSpells": "Grants spells",
-                "sustainsAnother": "Sustains another spell"
+                "sustainsAnother": "Sustains another spell",
+                "refocusRefills": "Refocus refills the pool"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -751,7 +752,8 @@
             "KeepsFamiliar": "The familiar is made if missing, holds the spells, and is replaced at the night's rest after it dies",
             "FamiliarAbility": "The familiar always has {ability}, outside the day's picks",
             "GrantsSpells": "Puts {spells} where they are cast from",
-            "SustainsAnother": "Sustains one of the holder's running spells {trait}"
+            "SustainsAnother": "Sustains one of the holder's running spells {trait}",
+            "RefocusRefills": "Refocusing refills the whole focus pool"
         },
         "Vanilla": {
             "command": {

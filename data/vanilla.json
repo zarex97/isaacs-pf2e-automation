@@ -9581,6 +9581,10 @@
                 }
             ]
         },
+        "hex-focus": {
+            "type": "feat",
+            "refocusRefills": true
+        },
         "hex-master": {
             "liftsTurnLimit": "hex"
         },

@@ -135,6 +135,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "grantsSpells",
     // Sustaining another of the holder's spells — *Cackle*, *Effortless Concentration* (`riders/sustain-another.mjs`). Since 1.9.0.
     "sustainsAnother",
+    // Refocus refills the whole focus pool — *Hex Focus* (`economy/refocus.mjs`). Since 1.9.0.
+    "refocusRefills",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

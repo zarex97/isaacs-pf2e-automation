@@ -250,6 +250,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | heavy-construction |  |  |  |  |
 | helpful-tinkering |  |  | contest |  |
 | Heroism | 3 |  | spell-effect-heroism |  |
+| hex-focus |  |  |  |  |
 | hex-master |  |  |  |  |
 | hex-spells |  |  |  |  |
 | Holy Light | 3 |  | success: 5d6 spirit; crit. success: 10d6 spirit; counteract-area (on you) |  |

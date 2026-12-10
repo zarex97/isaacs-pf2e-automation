@@ -1,5 +1,6 @@
 import { LIB_ID } from "../id.mjs";
 import { key, t } from "../i18n.mjs";
+import { configOf } from "../lib/config-of.mjs";
 
 /**
  * *Refocus* restores a Focus Point, for every class (Docs/adr/0010).
@@ -23,8 +24,14 @@ const requirements = new Map([
 ]);
 /** The minutes a Refocus takes, moved on the world's clock. */
 const MINUTES = 10;
-/** name → `(actor) => number`, how many points one Refocus restores; the most any answers, at least 1. */
-const amounts = new Map();
+/**
+ * name → `(actor) => number`, how many points one Refocus restores; the most any answers, at least 1. Built in: an item
+ * whose authored `refocusRefills` is true refills the whole pool — *Hex Focus*: "Whenever you Refocus, completely refill
+ * your focus pool" (1.9.0).
+ */
+const amounts = new Map([
+    ["an item that refills the pool", (actor) => ((actor?.items ?? []).some((item) => configOf(item, "refocusRefills") === true) ? (actor.system?.resources?.focus?.max ?? 1) : 1)],
+]);
 
 /** Whether a message is a Refocus being used: its origin is an item whose slug is `refocus`, and it is no roll. */
 export function isRefocus(data) {

@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 169 |
-| ✅ | 0 |
+| ☐ | 162 |
+| ✅ | 7 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -163,9 +163,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-08a | "Choose a basic lesson." | check:caster-choice · effect:feature-granted | Taking the feat asks for one basic lesson and puts that lesson on the sheet | pf2e: ChoiceSet on `item:tag:witch-lesson` level 2, GrantItem of the choice |  | ☐ |
-| WIF-08b | "You gain its associated hex" | effect:feature-granted | The chosen lesson's hex is on the witch's sheet as a focus spell | nothing — the lesson items grant no hex; a rules patch on each lesson (witch-patrons-lessons tracker) |  | ☐ |
-| WIF-08c | "your familiar learns the associated spell" | reach:companion · effect:feature-granted | The lesson's spell is added to the spells the familiar holds, so the witch may prepare it | nothing — pf2e has no familiar spell list; a rules patch on each lesson |  | ☐ |
+| WIF-08a | "Choose a basic lesson." | check:caster-choice · effect:feature-granted | Taking the feat asks for one basic lesson and puts that lesson on the sheet | pf2e: ChoiceSet on `item:tag:witch-lesson` level 2, GrantItem of the choice | Cloud, world pf, ZZ Witch L9: Basic Lesson taken → asked among the six basic lessons only (Calamity, Dreams, Elements, Life, Protection, Vengeance), and the answer put on the sheet; each basic lesson's hex and spell then arrive by themselves (swept, WPL-20 to WPL-24). | ✅ |
+| WIF-08b | "You gain its associated hex" | effect:feature-granted | The chosen lesson's hex is on the witch's sheet as a focus spell | nothing — the lesson items grant no hex; a rules patch on each lesson (witch-patrons-lessons tracker) | Cloud, world pf, ZZ Witch L9: Basic Lesson taken → asked among the six basic lessons only (Calamity, Dreams, Elements, Life, Protection, Vengeance), and the answer put on the sheet; each basic lesson's hex and spell then arrive by themselves (swept, WPL-20 to WPL-24). | ✅ |
+| WIF-08c | "your familiar learns the associated spell" | reach:companion · effect:feature-granted | The lesson's spell is added to the spells the familiar holds, so the witch may prepare it | nothing — pf2e has no familiar spell list; a rules patch on each lesson | Cloud, world pf, ZZ Witch L9: Basic Lesson taken → asked among the six basic lessons only (Calamity, Dreams, Elements, Life, Protection, Vengeance), and the answer put on the sheet; each basic lesson's hex and spell then arrive by themselves (swept, WPL-20 to WPL-24). | ✅ |
 
 ### WIF-09 Cantrip Expansion
 
@@ -278,9 +278,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-22a | "Choose a greater or basic lesson." | check:caster-choice · effect:feature-granted | Taking the feat asks for one greater or basic lesson and puts it on the sheet | pf2e: ChoiceSet on `item:tag:witch-lesson` up to level 6, GrantItem of the choice |  | ☐ |
-| WIF-22b | "You gain its associated hex" | effect:feature-granted | The chosen lesson's hex is on the witch's sheet as a focus spell | nothing — the lesson items grant no hex; a rules patch on each lesson |  | ☐ |
-| WIF-22c | "your familiar learns the associated spell" | reach:companion · effect:feature-granted | The lesson's spell is added to the spells the familiar holds | nothing — a rules patch on each lesson |  | ☐ |
+| WIF-22a | "Choose a greater or basic lesson." | check:caster-choice · effect:feature-granted | Taking the feat asks for one greater or basic lesson and puts it on the sheet | pf2e: ChoiceSet on `item:tag:witch-lesson` up to level 6, GrantItem of the choice | Cloud, world pf, ZZ Witch L9: Greater Lesson taken → asked, among 15 basic and greater lessons (no major), answered Lesson of Shadow → the lesson on the sheet, Malicious Shadow in the Hexes focus entry, Chilling Darkness in the familiar's entry and on its known list (9 spells). | ✅ |
+| WIF-22b | "You gain its associated hex" | effect:feature-granted | The chosen lesson's hex is on the witch's sheet as a focus spell | nothing — the lesson items grant no hex; a rules patch on each lesson | Cloud, world pf, ZZ Witch L9: Greater Lesson taken → asked, among 15 basic and greater lessons (no major), answered Lesson of Shadow → the lesson on the sheet, Malicious Shadow in the Hexes focus entry, Chilling Darkness in the familiar's entry and on its known list (9 spells). | ✅ |
+| WIF-22c | "your familiar learns the associated spell" | reach:companion · effect:feature-granted | The lesson's spell is added to the spells the familiar holds | nothing — a rules patch on each lesson | Cloud, world pf, ZZ Witch L9: Greater Lesson taken → asked, among 15 basic and greater lessons (no major), answered Lesson of Shadow → the lesson on the sheet, Malicious Shadow in the Hexes focus entry, Chilling Darkness in the familiar's entry and on its known list (9 spells). | ✅ |
 
 ### WIF-23 Steady Spellcasting
 
@@ -449,7 +449,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-41a | "Whenever you Refocus, completely refill your focus pool." | effect:resource-regained | The witch's Refocus restores every spent Focus Point, not one; still refused without a living familiar | nothing — the feat has no rule elements, and pf2e's Refocus restores nothing (the module's generic Refocus restores 1, ADR-0010) |  | ☐ |
+| WIF-41a | "Whenever you Refocus, completely refill your focus pool." | effect:resource-regained | The witch's Refocus restores every spent Focus Point, not one; still refused without a living familiar | nothing — the feat has no rule elements, and pf2e's Refocus restores nothing (the module's generic Refocus restores 1, ADR-0010) | Cloud, world pf, ZZ Witch L9: Refocus from 0/3 without Hex Focus → 1/3; with Hex Focus → 3/3 (`refocusRefills`, `economy/refocus.mjs`). The familiar requirement still applies (WIT-19d). | ✅ |
 
 ### WIF-42 Witch's Broom
 
