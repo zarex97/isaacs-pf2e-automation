@@ -4398,6 +4398,9 @@ export async function applyPick(payload) {
         for (const each of await targetsFor(entry, scoped)) {
             const actorFor = each?.actor;
             if (!actorFor) continue;
+            // A nested rider's predicate reads its own recipient — *Familiar of Parasitic Might*'s "a creature that has
+            // less than half its Hit Points" (1.9.0; untested before, so it never held anything back).
+            if (entry.predicate && !testPredicate(entry.predicate, riderOptions({ originActor, targetActor: actorFor, item }))) continue;
             await applyOne(entry, { ...scoped, actor: actorFor, target: each });
         }
     }
