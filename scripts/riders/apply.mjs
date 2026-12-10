@@ -4189,6 +4189,8 @@ function riderFlags(rider, { message, item, outcome, originActor, actor, target 
             },
             ...(tied?.uuid ? { withEffect: { slug: rider.apply.withEffect.slug, actorUuid: tied.uuid } } : {}),
             ...withItemFlags(rider, actor ?? target?.actor),
+            // `wakeBy: N` (1.8.0): N Interacts by a creature beside the holder end it (`riders/wake.mjs`) — *Nap Gas Dispenser*.
+            ...(Number(rider.apply?.wakeBy) > 0 ? { wakeBy: { need: Number(rider.apply.wakeBy), done: 0 } } : {}),
         },
     };
 }

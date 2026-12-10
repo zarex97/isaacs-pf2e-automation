@@ -2583,6 +2583,14 @@
             "Detonates": "{name} detonates — {count} creature(s) within {feet} feet.",
             "Destroyed": "{name} is destroyed.",
             "Expired": "{name} falls apart."
+        },
+        "Wake": {
+            "Card": "{sleeper} is asleep: a creature beside it can Interact to shake it awake ({need} Interact(s)).",
+            "Shake": "Shake awake (Interact)",
+            "Shaken": "{sleeper} is shaken ({done} of {need}).",
+            "Awake": "{waker} shakes {sleeper} awake.",
+            "Gone": "That sleep has already ended.",
+            "NotBeside": "Control a token beside {sleeper} to shake it awake."
         }
     }
 }

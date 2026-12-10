@@ -35,8 +35,8 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 42 |
-| ✅ | 139 |
+| ☐ | 40 |
+| ✅ | 141 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -349,8 +349,8 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 | GAD-25f | "The creature takes a –2 status penalty to Perception checks and is Slowed 1 for 1 round." | effect:penalty · effect:condition · ending:duration | Success: −2 status to Perception and slowed 1, for 1 round | nothing | Cloud, world pf: D4's success (stepped up from a failure) → Nap Gas: Groggy (−2 status to Perception) and slowed 1, each 1 round. | ✅ |
 | GAD-25g | "The creature is slowed 1 for 1 minute." | effect:condition · ending:duration | Failure: slowed 1 for 1 minute | nothing | Cloud, world pf: D3's failure (stepped up from a critical failure) → slowed 1 for 1 minute. | ✅ |
 | GAD-25h | "At the end of their next turn, they fall Prone and fall Unconscious for 1 minute." | when:turn-end · effect:condition · ending:duration | Failure: at the end of the creature's next turn it becomes prone and unconscious for 1 minute | module: a Falling Asleep effect carrying `turn-end` riders (prone; unconscious for 1 minute; then it ends itself) | Cloud, world pf, in combat: D3 stayed awake through its own turn and at the end of it fell prone and unconscious (1 minute), the Falling Asleep effect gone. Control: D4, which succeeded, never got it. | ✅ |
-| GAD-25i | "A creature can Interact to shake the creature awake as normal, but this doesn't shorten the duration of the slowed condition." | ending:interact | One Interact by an adjacent creature ends the unconsciousness; slowed keeps its own duration | nothing |  | ☐ |
-| GAD-25j | "As failure, but the creature is slowed 1 for 1 hour and it takes three Interact actions to wake them." | effect:condition · ending:duration · ending:interact | Critical failure: slowed 1 for 1 hour, prone and unconscious at its next turn end, and three Interacts to wake it | nothing |  | ☐ |
+| GAD-25i | "A creature can Interact to shake the creature awake as normal, but this doesn't shorten the duration of the slowed condition." | ending:interact | One Interact by an adjacent creature ends the unconsciousness; slowed keeps its own duration | nothing | Cloud, world pf: a ZZ Training Dummy (8th level) whose critical failure incapacitation stepped to a failure fell prone and unconscious at its turn end, and a card was posted: "a creature beside it can Interact to shake it awake (1 Interact(s))". Its button from a token 20 feet off → "Control a token beside … to shake it awake", still asleep; from ZZ Inv — Weapon L1 beside it → "shakes ZZ Training Dummy awake", unconscious gone (`wakeBy`). Control: slowed 1 (1 minute) and prone stayed. | ✅ |
+| GAD-25j | "As failure, but the creature is slowed 1 for 1 hour and it takes three Interact actions to wake them." | effect:condition · ending:duration · ending:interact | Critical failure: slowed 1 for 1 hour, prone and unconscious at its next turn end, and three Interacts to wake it | nothing | Cloud, world pf: ZZ Inv — Weapon L1 (1st level, no incapacitation step) on a natural 1 → critical failure: slowed 1 for 1 hour, and at its turn end prone and unconscious with a card asking 3 Interacts. Weapon L7 beside it: "shaken (1 of 3)", "(2 of 3)" — still unconscious — then "shakes … awake". Control: the failure (GAD-25i) needed one; slowed stayed at 1 hour after waking. | ✅ |
 
 ### GAD-26 Periscopic Viewfinder
 
