@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 71 |
-| ✅ | 153 |
+| ☐ | 69 |
+| ✅ | 155 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -558,8 +558,8 @@ Three things recur and are written once here:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INF-47a | "Frequency once per hour" | economy:frequency | Once per hour, refused at zero, refilled by world time | pf2e: `frequency` 1 per `PT1H`, counted on the use button; this module refuses at zero and refills | Cloud, world pf, the same way: first use spent (1 → 0); the second → "Just the Thing!: no uses left (1 per hour)", no card; 3595 s later 0, 3605 s → 1. | ✅ |
-| INF-47b | "You attempt a skill action that takes 1 minute or less to complete, using the same number of actions or amount of time as normal." | check:skill · check:caster-choice | The use asks for a skill action and rolls it | nothing |  | ☐ |
-| INF-47c | "Instead of the normal skill modifier associated with that skill action, you use your Crafting modifier." | check:skill-swap | That skill action rolls with Crafting | nothing |  | ☐ |
+| INF-47b | "You attempt a skill action that takes 1 minute or less to complete, using the same number of actions or amount of time as normal." | check:skill · check:caster-choice | The use asks for a skill action and rolls it | nothing | Cloud, world pf, ZZ Inv — Weapon L15: used from its macro, the feat's card posted (frequency 1 → 0) and asked "which skill action, rolled with Crafting?" with the 31 skill actions of a minute or less (`skillActionVia`); Demoralize chosen → pf2e's Demoralize rolled at once. Control: a use refused at zero frequency asks nothing (INF-47a). | ✅ |
+| INF-47c | "Instead of the normal skill modifier associated with that skill action, you use your Crafting modifier." | check:skill-swap | That skill action rolls with Crafting | nothing | Cloud, world pf, Weapon L15: that Demoralize rolled as "Crafting Check" — Intelligence +1, Legendary +23, die 12 → 36. Control: a plain Demoralize from the same inventor rolled Intimidation, +0 (die 15 → 15). | ✅ |
 | INF-47d | "describe a device you pull out and use to accomplish the skill" | — | Nothing to automate: roleplay | nothing |  | — |
 
 ### INF-48 Persistent Boost

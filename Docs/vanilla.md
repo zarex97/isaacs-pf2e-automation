@@ -186,6 +186,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | inventor-dedication |  |  | flat-check (on you); flat-check (on you) |  |
 | inventor |  |  |  |  |
 | Invisibility | 2 |  | invisible (10 minutes, ends on a hostile action, below rank 4); invisible (1 minutes, from rank 4) |  |
+| just-the-thing |  |  |  |  |
 | King's Castle | 5 |  | swap |  |
 | Know the Way | 1 |  | know-way (on you) |  |
 | krasovnatype |  |  | tell-spellcasting; Krasovnatype plate bound to its creature |  |

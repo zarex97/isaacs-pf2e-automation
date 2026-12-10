@@ -1,0 +1,38 @@
+{
+    "skillActionVia": {
+        "statistic": "crafting",
+        "actions": [
+            "balance",
+            "climb",
+            "coerce",
+            "command-an-animal",
+            "conceal-an-object",
+            "create-a-diversion",
+            "demoralize",
+            "disable-device",
+            "disarm",
+            "feint",
+            "force-open",
+            "grapple",
+            "high-jump",
+            "hide",
+            "long-jump",
+            "make-an-impression",
+            "maneuver-in-flight",
+            "palm-an-object",
+            "perform",
+            "pick-a-lock",
+            "reposition",
+            "request",
+            "shove",
+            "sneak",
+            "squeeze",
+            "steal",
+            "swim",
+            "track",
+            "treat-poison",
+            "trip",
+            "tumble-through"
+        ]
+    }
+}
