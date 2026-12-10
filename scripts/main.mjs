@@ -137,6 +137,7 @@ import { registerEnemyTerrain } from "./targeting/enemy-terrain.mjs";
 import { Extensions } from "./targeting/extensions.mjs";
 import { AreaTargeting } from "./targeting/index.mjs";
 import { Lingering } from "./targeting/lingering.mjs";
+import { LingeringRider } from "./targeting/lingering-rider.mjs";
 import { Inside } from "./targeting/inside.mjs";
 import { Sustain } from "./riders/sustain.mjs";
 import { registerTargetTiming, registerEndsWith, registerHostileEnd } from "./riders/apply.mjs";
@@ -375,6 +376,7 @@ export const RIDER_INIT = [
     ["the banishment register", () => { Banish.registerSettings(); Banish.registerHooks(); }],
     ["enemies-only difficult terrain", () => registerEnemyTerrain()],
     ["lingering areas", () => { Lingering.register(); Lingering.registerHooks(); }],
+    ["a lingering area a rider leaves", () => LingeringRider.register()],
     ["areas held while inside", () => Inside.registerHooks()],
     ["sustaining a spell that grows", () => Sustain.registerHooks()],
     ["effects timed to their target's turn", () => registerTargetTiming()],

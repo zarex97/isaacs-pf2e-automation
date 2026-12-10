@@ -262,7 +262,8 @@ export const Lingering = {
             }
         }
 
-        if (spec.damage || spec.save) {
+        // *(1.9.0)* `riders`: applied, with no save, to whoever comes in — *Familiar of Obscuring Snowfall*'s dazzled.
+        if (spec.damage || spec.save || spec.riders) {
             behaviors.push({
                 type: BEHAVIOR_TYPE,
                 name: spec.name ?? config.item.name,
@@ -341,6 +342,7 @@ export const Lingering = {
                             originUuid: config.item.actor?.uuid ?? null,
                             damage: spec.damage ? scaledDamage(spec.damage, config.steps ?? 0) : null,
                             save: spec.save ? scaledSave(spec.save, config.steps ?? 0) : null,
+                            riders: spec.riders ?? null,
                             // Who the ground is *for*. `affects` was read for the movement cost and
                             // nowhere else, so a patch that dealt damage dealt it to everyone standing
                             // in it — the caster's own party, and the caster, who is at the centre of
@@ -992,7 +994,7 @@ class LingeringRegionBehaviorType extends RegionBehaviorBase {
         const payload = flagOf(region, FLAG);
         const damage = payload?.damage;
         const actor = event.data?.token?.actor;
-        if (!actor || (!damage?.formula && !payload?.save)) return;
+        if (!actor || (!damage?.formula && !payload?.save && !payload?.riders)) return;
 
         // One move action is one check, however many times Foundry reports it: a long drag into *Web* comes
         // as "moved in" and then "moved within", and both used to roll Athletics.
@@ -1017,6 +1019,14 @@ class LingeringRegionBehaviorType extends RegionBehaviorBase {
         // *Royal Demon Rose* is "any creature that starts its turn in the area must attempt a Fortitude
         // save" — a save with its own outcome ladder, not a flat tick, so it goes through the same
         // `runSave` a `save` rider would use rather than the flat persistent-damage path below.
+        if (payload?.riders && !payload.save && !damage?.formula) {
+            if (!originActor) return;
+            const item = payload.itemUuid ? await fromUuid(payload.itemUuid) : null;
+            const work = saveWork(event.data.token, originActor, item, region);
+            await applyRiderList(payload.riders, work);
+            if (work.notes.length > 0) await postNotes(work);
+            return;
+        }
         if (payload?.save) {
             if (!originActor) return;
             // The Technique that cast this ground, still on the caster's own sheet — `statistic.roll` wants

@@ -1832,6 +1832,16 @@
                 "Prompt": "Familiar of Nimble Flight: your familiar may Fly up to 15 feet, triggering no reactions.",
                 "Fly": "Fly up to 15 feet"
             },
+            "familiar-of-obscuring-snowfall": {
+                "Prompt": "Familiar of Obscuring Snowfall: snow around your familiar?",
+                "Snow": "Clinging snow (5-foot burst)",
+                "Area": "Obscuring snowfall"
+            },
+            "familiar-of-freezing-rime": {
+                "Prompt": "Familiar of Freezing Rime: ice around your familiar?",
+                "Ice": "Ice (5-foot burst, difficult terrain)",
+                "Area": "Freezing rime"
+            },
             "familiar-of-overwhelming-tides": {
                 "Prompt": "Familiar of Overwhelming Tides: which creature within 10 feet of your familiar is pushed 5 feet away from it?"
             },
@@ -3079,6 +3089,10 @@
         "SkillRules": {
             "Prerequisite": "{name} needs {prerequisite}.",
             "Rank": "{skill} can rise one rank at a time, to rank {cap} at most at level {level}."
+        },
+        "LingeringRider": {
+            "Name": "Lingering area",
+            "Corner": "Centre it on which corner of the square?"
         },
         "FamiliarRelease": {
             "Action": "Release your familiar",

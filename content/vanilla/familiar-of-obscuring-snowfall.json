@@ -1,0 +1,48 @@
+{
+    "type": "action",
+    "riders": [
+        {
+            "event": "master-acts",
+            "predicate": [
+                "rider:used:trait:hex"
+            ],
+            "self": true,
+            "oncePerRound": true,
+            "apply": {
+                "type": "choice",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-obscuring-snowfall.Prompt",
+                "options": [
+                    {
+                        "label": "ISAACS_AUTOMATION.Vanilla.familiar-of-obscuring-snowfall.Snow",
+                        "apply": {
+                            "type": "lingering",
+                            "radius": 5,
+                            "at": "corner",
+                            "spec": {
+                                "name": "ISAACS_AUTOMATION.Vanilla.familiar-of-obscuring-snowfall.Area",
+                                "until": "originTurnStart",
+                                "affects": "enemies",
+                                "events": [
+                                    "tokenMoveIn"
+                                ],
+                                "riders": [
+                                    {
+                                        "duration": {
+                                            "value": 1,
+                                            "unit": "rounds",
+                                            "expiry": "turn-start"
+                                        },
+                                        "apply": {
+                                            "type": "condition",
+                                            "slug": "dazzled"
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -171,6 +171,11 @@ third), and `template` writes the answer into a formula: `"@actor.flags.system.o
 
 ### Areas
 
+*(1.9.0)* An apply of type `lingering` — `{ radius, at: "corner", spec }`, a registered type — leaves a burst of `radius`
+feet on the board, centred on the corner of its creature's square that its owner picks, with the lingering `spec` of an
+item's (`until: "originTurnStart"`, `difficultTerrain`, `affects`, and `riders`: applied with no save to whoever comes in). A
+familiar's area is its master's (*Familiar of Obscuring Snowfall*, *Familiar of Freezing Rime*).
+
 A `turn-start` or `turn-end` rider can carry an `area`, and then it fans out from the origin's token
 instead of landing on one creature. It reuses the containment and alliance filtering of cast-time area
 targeting, so "enemies within 10 feet" means the same thing in both places. `area.anchor` centres it on a

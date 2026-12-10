@@ -1,0 +1,32 @@
+{
+    "type": "action",
+    "riders": [
+        {
+            "event": "master-acts",
+            "predicate": [
+                "rider:used:trait:hex"
+            ],
+            "self": true,
+            "oncePerRound": true,
+            "apply": {
+                "type": "choice",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-freezing-rime.Prompt",
+                "options": [
+                    {
+                        "label": "ISAACS_AUTOMATION.Vanilla.familiar-of-freezing-rime.Ice",
+                        "apply": {
+                            "type": "lingering",
+                            "radius": 5,
+                            "at": "corner",
+                            "spec": {
+                                "name": "ISAACS_AUTOMATION.Vanilla.familiar-of-freezing-rime.Area",
+                                "until": "originTurnStart",
+                                "difficultTerrain": 2
+                            }
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}
