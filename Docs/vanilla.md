@@ -397,6 +397,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Phantom Crowd | 2 | 5-ft burst (pf2e's), all, placed, no targets |  | difficult terrain, ends if not Sustained, 10 minutes |
 | Phantom Pain | 1 |  | failure / crit. failure: 1d4 (+1d4 per rank) persistent mental, ends with sickened; failure: sickened 1; crit. failure: sickened 2 |  |
 | Phase Bolt | 1 |  |  |  |
+| Phase Familiar | 1 |  |  |  |
 | Planar Tether | 4 |  | success: tethered (1 minutes); failure: tethered (10 minutes); crit. failure: tethered (1 hours) |  |
 | Plant Form | 5 |  |  |  |
 | plant |  |  |  |  |

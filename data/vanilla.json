@@ -16046,6 +16046,14 @@
         "phase-bolt": {
             "circumstanceAcLess": 2
         },
+        "phase-familiar": {
+            "type": "spell",
+            "wouldTakeDamage": {
+                "forFamiliar": true,
+                "reduce": 5,
+                "reducePerRank": 2
+            }
+        },
         "planar-tether": {
             "riders": [
                 {

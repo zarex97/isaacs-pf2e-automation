@@ -93,12 +93,42 @@ export async function askOwner(actor, data) {
     }
 }
 
+/**
+ * `forFamiliar: true` (1.9.0) — *Phase Familiar*: "Trigger Your familiar would take damage." Damage about to land on a
+ * familiar is put to its master's owner; taken, the master's reaction is spent, the familiar's damage is `reduce` lower
+ * (`reducePerRank` more for each rank above 1 the item is cast at), and the item is used after — a spell through its
+ * entry, its Focus Point spent there.
+ */
+async function interruptForFamiliar(familiar, params, amount) {
+    const master = familiar.master ?? game.actors.get(familiar.system?.master?.id ?? "");
+    if (!master || !looksAbleToReact(master) || reactionSpent(master)) return undefined;
+    for (const item of master.items) {
+        const spec = configOf(item, "wouldTakeDamage");
+        if (!spec?.forFamiliar) continue;
+        if (item.type === "spell" && (master.system?.resources?.focus?.value ?? 0) <= 0 && !item.isCantrip) continue;
+        const labels = { take: t("WouldTakeDamage.Take", { item: item.name }) };
+        const answer = await askOwner(master, { actorName: familiar.name, itemName: item.name, amount, choices: ["take"], labels });
+        if (answer !== "take") continue;
+        await spendReaction(master);
+        const rank = Number(item.rank ?? 1) || 1;
+        const reduce = (Number(spec.reduce) || 0) + (Number(spec.reducePerRank) || 0) * Math.max(0, rank - 1);
+        const originalTemp = Number(familiar.system.attributes.hp.temp) || 0;
+        if (reduce > 0) await familiar.update({ "system.attributes.hp.temp": originalTemp + reduce });
+        return async () => {
+            if (reduce > 0) await familiar.update({ "system.attributes.hp.temp": restoredTemp(originalTemp, Number(familiar.system.attributes.hp.temp) || 0) });
+            setTimeout(() => void (item.type === "spell" ? item.spellcasting?.cast(item, { message: true }) : game.pf2e.rollItemMacro(item.uuid)), 0);
+        };
+    }
+    return undefined;
+}
+
 async function interrupt(actor, params) {
     const amount = pendingAmount(params);
+    if (amount && actor?.type === "familiar") return interruptForFamiliar(actor, params, amount);
     if (!amount || !looksAbleToReact(actor) || reactionSpent(actor)) return undefined;
     for (const item of actor.items) {
         const spec = configOf(item, "wouldTakeDamage");
-        if (!spec) continue;
+        if (!spec || spec.forFamiliar) continue;
         const choices = await offered(item, spec);
         if (!choices.length) continue;
         const traitChoice = configOf(item, "traitChoice");
