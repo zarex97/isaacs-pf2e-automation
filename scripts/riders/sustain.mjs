@@ -29,7 +29,9 @@ export function canSustain({ castRound = null, lastRound = null } = {}, round = 
  * the caster's own.
  */
 export function roundFor(actor, combats = game.combats) {
-    return combatOf(actor, combats, null)?.round ?? null;
+    // A familiar is in no encounter of its own: its round is its master's (1.9.0).
+    const master = actor?.type === "familiar" ? game.actors?.get(actor.system?.master?.id ?? "") : null;
+    return (combatOf(actor, combats, null) ?? (master ? combatOf(master, combats, null) : null))?.round ?? null;
 }
 
 /** The granted action, as a plain source object. */
@@ -227,7 +229,16 @@ export const Sustain = {
             if (!by?.origin || !by?.spell) return;
             (async () => Sustain.grantForSpell(await fromUuid(by.origin), await fromUuid(by.spell), { repeat: by.repeat ?? null }))().catch(() => {});
         });
-        Hooks.on("pf2e.endTurn", (combatant) => Sustain.lapse(combatant?.actor, combatant?.flags?.pf2e?.roundOfLastTurnEnd ?? null));
+        Hooks.on("pf2e.endTurn", (combatant) => {
+            const actor = combatant?.actor;
+            const round = combatant?.flags?.pf2e?.roundOfLastTurnEnd ?? null;
+            Sustain.lapse(actor, round);
+            // A familiar has no turn of its own: what it left unsustained lapses as its master's turn ends — *Patron's
+            // Presence* (1.9.0).
+            if (actor?.isOfType?.("character")) {
+                for (const familiar of game.actors.filter((a) => a.type === "familiar" && a.system?.master?.id === actor.id)) Sustain.lapse(familiar, round);
+            }
+        });
         // An area gone — dismissed, or its minute up — takes its Sustain action off its caster.
         Hooks.on("deleteRegion", async (region) => {
             if (game.users.activeGM?.id !== game.user.id) return;

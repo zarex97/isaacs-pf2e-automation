@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 136 |
-| ✅ | 33 |
+| ☐ | 135 |
+| ✅ | 34 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -482,7 +482,7 @@
 | WIF-44c | "Enemies who enter or start their turn within the aura must succeed at a Will save against your spell DC" | when:on-entering · when:turn-start · reach:enemies · check:save | Each enemy that enters the aura or starts its turn in it rolls Will against the witch's spell DC; allies roll nothing | nothing | Cloud, world pf, in an encounter: ZZ Witch L9's familiar, Commanded, used Patron's Presence beside the training dummy: at the dummy's turn start inside it, its Will rolled by itself against the witch's spell DC (18, a failure). The witch, an ally, rolled nothing. | ✅ |
 | WIF-44d | "or become Stupefied 2 as long as they remain within the aura" | effect:condition · ending:leaves-area | On a failure the enemy is stupefied 2 while it stays in the aura, and loses it on leaving | nothing | Cloud, world pf, in an encounter: ZZ Witch L9's familiar, Commanded, used Patron's Presence beside the training dummy: on that failure *Patron's Presence (Stupefied 2)* → stupefied 2; the dummy moved out of the aura → the effect and the stupefied gone. | ✅ |
 | WIF-44e | "or Stupefied 3 on a critical failure" | effect:condition | On a critical failure, stupefied 3 instead, on the same terms | nothing |  | ☐ |
-| WIF-44f | "The aura lasts until the end of your next turn" | ending:next-turn | Unsustained, the aura and its conditions end at the end of the witch's next turn | nothing |  | ☐ |
+| WIF-44f | "The aura lasts until the end of your next turn" | ending:next-turn | Unsustained, the aura and its conditions end at the end of the witch's next turn | nothing | Cloud, world pf, in an encounter (ZZ Witch L9, then the dummy): her familiar, Commanded, used Patron's Presence in round 1 → its aura and *Sustain Patron's Presence* (castRound 1) on the familiar; the aura stood through round 1 and the dummy's turn; at the end of the witch's round-2 turn, unsustained, it lapsed: 0 Regions, the Sustain action gone. Before the fix it stood for ever: a familiar has no turn, so what it leaves now lapses as its master's turn ends (`riders/sustain.mjs`). | ✅ |
 | WIF-44g | "but the familiar can Sustain it up to 1 minute" | ending:sustained · economy:granted-action | The familiar gets a Sustain for the aura; each Sustain carries it to the end of the next turn, never past 1 minute from the use | nothing; precedent `Sustain.grantForRegion` (VS-41b) |  | ☐ |
 
 ### WIF-45 Reflect Spell
