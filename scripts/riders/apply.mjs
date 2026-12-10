@@ -4354,7 +4354,11 @@ async function postPick({ rider, index, item }, context, payload) {
         if (!actor || token === origin || token === centre) return false;
         if (affects === "enemies" && !actor.isEnemyOf?.(originActor)) return false;
         if (affects === "allies" && !actor.isAllyOf?.(originActor)) return false;
-        return !Number.isFinite(range) || distanceBetween(centre, token) <= range;
+        // A familiar's "ally" is its master's: the master is not its own ally (*Familiar of Bolstering Aid*, 1.9.0).
+        if (affects === "allies" && originActor?.type === "familiar" && actor.id === originActor.system?.master?.id) return false;
+        // pf2e's own measure, edge to edge by size: a Tiny familiar's centre is off the grid (1.9.0).
+        const feet = typeof centre.distanceTo === "function" ? centre.distanceTo(token) : distanceBetween(centre, token);
+        return !Number.isFinite(range) || feet <= range;
     });
     if (candidates.length === 0) return;
 
