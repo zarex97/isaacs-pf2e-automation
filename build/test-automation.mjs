@@ -383,7 +383,7 @@ check(
 /*  The rider engine, without Foundry                                                            */
 /* -------------------------------------------------------------------------------------------- */
 
-const { RiderExtensions, BUILT_IN_APPLY_TYPES } = await import("../scripts/riders/extensions.mjs");
+const { RiderExtensions, BUILT_IN_APPLY_TYPES, MODULE_APPLY_TYPES } = await import("../scripts/riders/extensions.mjs");
 const { collectRiders, riderAt, isAbilityUse, EVENTS } = await import("../scripts/riders/data.mjs");
 const { mergedFlag } = await import("../scripts/lib/flags.mjs");
 const { canOffer } = await import("../scripts/riders/reactions.mjs");
@@ -581,7 +581,7 @@ const { configFor } = await import("../scripts/targeting/config.mjs");
     const index = JSON.parse(fs.readFileSync(V.INDEX, "utf8"));
     const en = JSON.parse(fs.readFileSync(path.join(ROOT, "lang", "en.json"), "utf8"));
     const flat = (obj, prefix = "") => Object.entries(obj).flatMap(([k, v]) => (typeof v === "object" ? flat(v, `${prefix}${k}.`) : [`${prefix}${k}`]));
-    const ctx = { index, authoredKeys: AUTHORED_KEYS, events: EVENTS, outcomes: OUTCOMES, applyTypes: BUILT_IN_APPLY_TYPES, areaShapes: AREA_SHAPES, affects: AFFECTS, i18nKeys: new Set(flat(en)) };
+    const ctx = { index, authoredKeys: AUTHORED_KEYS, events: EVENTS, outcomes: OUTCOMES, applyTypes: [...BUILT_IN_APPLY_TYPES, ...MODULE_APPLY_TYPES], areaShapes: AREA_SHAPES, affects: AFFECTS, i18nKeys: new Set(flat(en)) };
 
     const built = V.bundle();
     const carriageReturn = new RegExp(String.fromCharCode(13), "g");
@@ -1657,6 +1657,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
         [null, "Familiar.NeedsAbility", "Familiar.NeedsSpeed", null, "Familiar.ObjectOnly"]);
     const { helpsFlank } = await import("../scripts/riders/flanks-with.mjs");
     check("Flowing Script: opposite, within 5 feet, seen", [helpsFlank({ helperFeet: 5, reach: 5, opposite: true, visual: true }), helpsFlank({ helperFeet: 5, reach: 5, opposite: false }), helpsFlank({ helperFeet: 5, reach: 5, opposite: true, visual: true, blinded: true }), helpsFlank({ helperFeet: 10, reach: 5, opposite: true })], [true, false, false, false]);
+    const { prolongable } = await import("../scripts/riders/prolong.mjs");
+    check("Ongoing Misery: timed negative conditions, once a case", [prolongable({ durationValue: 1, unit: "rounds", grantsCondition: true, conditionSlug: "frightened" }), prolongable({ durationValue: -1, unit: "unlimited", grantsCondition: true, conditionSlug: "frightened" }), prolongable({ durationValue: 1, unit: "rounds", grantsCondition: true, conditionSlug: "frightened", prolonged: true }), prolongable({ durationValue: 1, unit: "rounds", grantsCondition: true, conditionSlug: "quickened" })], [true, false, false, false]);
     const { everCharge } = await import("../scripts/dependents/charge.mjs");
     check("Patron's Whisper: a creature ever a charge, not one never named", [everCharge(["A", "B"], "B"), everCharge(["A"], "C"), everCharge(undefined, "A")], [true, false, false]);
     const { centres } = await import("../scripts/dependents/charge-aura.mjs");

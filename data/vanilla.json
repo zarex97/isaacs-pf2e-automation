@@ -7817,6 +7817,34 @@
                 }
             ]
         },
+        "familiar-of-ongoing-misery": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "master-acts",
+                    "predicate": [
+                        "rider:used:trait:hex"
+                    ],
+                    "oncePerRound": true,
+                    "apply": {
+                        "type": "pick",
+                        "range": 15,
+                        "affects": "all",
+                        "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-ongoing-misery.Prompt",
+                        "riders": [
+                            {
+                                "apply": {
+                                    "type": "prolong",
+                                    "rounds": 1,
+                                    "once": true,
+                                    "trait": "curse"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
         "familiar-of-overwhelming-tides": {
             "type": "action",
             "riders": [

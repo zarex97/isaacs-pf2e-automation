@@ -171,6 +171,9 @@ third), and `template` writes the answer into a formula: `"@actor.flags.system.o
 
 ### Areas
 
+*(1.9.0)* `prolong` (`{ rounds, once, trait }`) offers the target's timed negative conditions and starts the one chosen that many
+rounds later, once a case, with `trait` added (*Familiar of Ongoing Misery*).
+
 *(1.9.0)* `use-action` (`{ action }`) has the rider's creature use that pf2e action now (*Familiar of Keen Senses*' Point Out), and
 `master-recall` has a familiar Recall Knowledge, secretly, with one of its master's trained skills (*Familiar of Insightful
 Observation*).

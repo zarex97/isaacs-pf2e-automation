@@ -211,6 +211,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | familiar-of-keen-senses |  |  | effect (1 rounds, on you); choice (on you) |  |
 | familiar-of-nimble-flight |  |  | choice (on you) |  |
 | familiar-of-obscuring-snowfall |  |  | choice (on you) |  |
+| familiar-of-ongoing-misery |  |  | pick |  |
 | familiar-of-overwhelming-tides |  |  | pick |  |
 | familiar-of-paired-perplexity |  |  | pick |  |
 | familiar-of-parasitic-might |  |  | pick |  |

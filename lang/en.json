@@ -1843,6 +1843,9 @@
             "familiar-of-keen-senses": {
                 "PointOut": "Point Out (free action)"
             },
+            "familiar-of-ongoing-misery": {
+                "Prompt": "Familiar of Ongoing Misery: which creature within 15 feet of your familiar is cursed?"
+            },
             "familiar-of-flowing-script": {
                 "Effect": "Familiar of Flowing Script"
             },
@@ -3110,6 +3113,11 @@
         "SkillRules": {
             "Prerequisite": "{name} needs {prerequisite}.",
             "Rank": "{skill} can rise one rank at a time, to rank {cap} at most at level {level}."
+        },
+        "Prolong": {
+            "Title": "Prolong which of {name}'s conditions?",
+            "None": "{name} has no timed negative condition to prolong.",
+            "Done": "{condition} on {name} lasts {rounds} round(s) longer."
         },
         "UseAction": {
             "Free": "{actor} uses {action} as a free action.",
