@@ -78,6 +78,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | complete-reconfiguration |  |  |  |  |
 | Cone of Cold | 5 | 60-ft cone (pf2e's), from you, all |  |  |
 | construct-innovation |  |  |  |  |
+| construct-shell |  |  |  |  |
 | contingency-gadgets |  |  |  |  |
 | Control Water | 5 | 50-ft square, all, filtered | success: slowed 1 (1 rounds); failure: slowed 1 (1 minutes); crit. failure: slowed 2 (1 minutes) |  |
 | Coral Scourge | 3 |  | success: clumsy 1 (1 minutes); success: coral scourge (1 minutes); failure / crit. failure: clumsy 2 (1 minutes); failure: coral scourge (1 minutes, carries turn-start climb); crit. failure: coral scourge (1 minutes, carries turn-start climb) |  |

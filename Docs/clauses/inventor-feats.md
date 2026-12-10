@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 36 |
-| ✅ | 188 |
+| ☐ | 34 |
+| ✅ | 190 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -302,8 +302,8 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-21a | "You have lesser cover from all attacks when mounted on your construct innovation, not just from attacks where the construct would be in the way." | when:mounted · effect:cover | Riding the construct Dependent, the inventor has lesser cover against every attack; dismounted, none | nothing — pf2e has no construct companion |  | ☐ |
-| INF-21b | "if your construct uses an emanation while you're riding on it, such as Explode, you can choose not to be affected by the emanation" | when:mounted · check:caster-choice | An emanation from the ridden construct offers to leave its rider out of the catch | nothing |  | ☐ |
+| INF-21a | "You have lesser cover from all attacks when mounted on your construct innovation, not just from attacks where the construct would be in the way." | when:mounted · effect:cover | Riding the construct Dependent, the inventor has lesser cover against every attack; dismounted, none | nothing — pf2e has no construct companion | Cloud, world pf, ZZ Inv — Construct L15 (Medium) with Construct Shell and its Large construct beside it: pf2e's Mount, the construct targeted, now put pf2e's Effect: Mounted on the rider (`self:mounted:construct`), and its AC went 29 → 30, "Construct Shell (lesser cover) +1" (a rules patch on that option). Control: the Mounted effect removed → AC 29. | ✅ |
+| INF-21b | "if your construct uses an emanation while you're riding on it, such as Explode, you can choose not to be affected by the emanation" | when:mounted · check:caster-choice | An emanation from the ridden construct offers to leave its rider out of the catch | nothing | Cloud, world pf: the ridden construct, Commanded, used its Explode copy; the 5-foot emanation caught its rider and asked "leave ZZ Inv — Construct L15, riding ZZ Inv — Construct L15's Construct, out of this emanation?" (`leavesMountArea`) → yes: the rider untargeted, nothing lost. Control: answered no → the rider stayed in, critically failed its Reflex and took 104 fire. | ✅ |
 
 ### INF-22 Megavolt
 

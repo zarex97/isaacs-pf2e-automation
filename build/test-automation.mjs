@@ -2204,6 +2204,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     const { fits } = await import("../scripts/vanilla/built-in.mjs");
     const toolSpec = { count: 2, maxBulk: 2 };
     check("built-in tools: two, 2 Bulk or less", [fits([1, 1], toolSpec), fits([1, 0.1], toolSpec), fits([2, 1], toolSpec), fits([0.1, 0.1, 0.1], toolSpec)], [true, true, false, false]);
+    const { ridesOn } = await import("../scripts/vanilla/mounted.mjs");
+    check("an effect says which mount its holder rides", [ridesOn({ slug: "effect-mounted", flags: { [L]: { mountedOn: "M" } } }, "M"), ridesOn({ slug: "effect-mounted", flags: { [L]: { mountedOn: "N" } } }, "M"), ridesOn({ slug: "other" }, "M")], [true, false, false]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

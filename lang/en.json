@@ -642,7 +642,8 @@
                 "contingency": "Daily items left undeclared",
                 "collapses": "Folds the innovation",
                 "builtIn": "Tools built into the innovation",
-                "stridesFirst": "A Stride first"
+                "stridesFirst": "A Stride first",
+                "leavesMountArea": "Left out of its mount's emanation"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -695,7 +696,8 @@
             "Contingency": "Up to {count} of {ability}'s daily items left undeclared ({legendary} at legendary Crafting)",
             "Collapses": "Folds the {kind} innovation into its compact form and back",
             "BuiltIn": "Up to {count} tools of {bulk} Bulk built in, weighing nothing",
-            "StridesFirst": "The construct Strides before the rest"
+            "StridesFirst": "The construct Strides before the rest",
+            "LeavesMountArea": "Riding its construct, it may be left out of the construct's emanations"
         },
         "Vanilla": {
             "command": {
@@ -1545,6 +1547,10 @@
             },
             "reverse-engineer": {
                 "Patch1": "a +2 circumstance bonus to reverse engineer the text never grants"
+            },
+            "construct-shell": {
+                "Patch1": "nothing: lesser cover while riding the construct, +1 circumstance to AC",
+                "Cover": "Construct Shell (lesser cover)"
             }
         },
         "Conditions": {
@@ -2359,6 +2365,9 @@
             "Ask": "Stride {construct} now (up to {speed} feet), then continue.",
             "Done": "It has Strode — continue",
             "Cancel": "Cancel"
+        },
+        "Mounted": {
+            "LeaveOut": "{name}: leave {rider}, riding {mount}, out of this emanation?"
         }
     }
 }

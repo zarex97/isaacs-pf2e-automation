@@ -30,6 +30,7 @@ import { Contingency } from "./vanilla/contingency.mjs";
 import { Collapses } from "./vanilla/collapses.mjs";
 import { BuiltIn } from "./vanilla/built-in.mjs";
 import { StridesFirst } from "./vanilla/strides-first.mjs";
+import { Mounted } from "./vanilla/mounted.mjs";
 import { Nonlethal } from "./conditions/nonlethal.mjs";
 import { Reconfigure } from "./economy/reconfigure.mjs";
 import { InfiniteInvention } from "./vanilla/infinite-invention.mjs";
@@ -199,6 +200,7 @@ export const INIT = [
     ["an innovation folded into its compact form", () => Collapses.register()],
     ["tools built into the innovation", () => BuiltIn.registerHooks()],
     ["a Stride before the rest", () => StridesFirst.register()],
+    ["riding a construct", () => Mounted.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],
     ["Reconfigure: a choice made again", () => { Reconfigure.register(); Reconfigure.registerHooks(); }],
     ["Infinite Invention, and a feat whose innovation is gone", () => { InfiniteInvention.register(); InfiniteInvention.registerHooks(); }],

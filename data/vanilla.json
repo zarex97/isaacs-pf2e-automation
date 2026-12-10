@@ -3054,6 +3054,28 @@
         "construct-innovation": {
             "companionKind": "construct"
         },
+        "construct-shell": {
+            "leavesMountArea": true,
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.construct-shell.Patch1",
+                        "rule": {
+                            "key": "FlatModifier",
+                            "selector": "ac",
+                            "type": "circumstance",
+                            "value": 1,
+                            "label": "ISAACS_AUTOMATION.Vanilla.construct-shell.Cover",
+                            "predicate": [
+                                "self:mounted:construct"
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
         "contingency-gadgets": {
             "contingency": {
                 "ability": "gadget-specialist",
