@@ -17,6 +17,27 @@
                 "uuid": "Compendium.pf2e.feat-effects.Item.4wJM0OA9y2gsBAh7"
             },
             "oncePerRound": true
+        },
+        {
+            "event": "master-acts",
+            "predicate": [
+                "rider:used:trait:hex"
+            ],
+            "self": true,
+            "oncePerRound": true,
+            "apply": {
+                "type": "choice",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-keen-senses.PointOut",
+                "options": [
+                    {
+                        "label": "ISAACS_AUTOMATION.Vanilla.familiar-of-keen-senses.PointOut",
+                        "apply": {
+                            "type": "use-action",
+                            "action": "point-out"
+                        }
+                    }
+                ]
+            }
         }
     ]
 }

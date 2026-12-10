@@ -171,6 +171,10 @@ third), and `template` writes the answer into a formula: `"@actor.flags.system.o
 
 ### Areas
 
+*(1.9.0)* `use-action` (`{ action }`) has the rider's creature use that pf2e action now (*Familiar of Keen Senses*' Point Out), and
+`master-recall` has a familiar Recall Knowledge, secretly, with one of its master's trained skills (*Familiar of Insightful
+Observation*).
+
 *(1.9.0)* An apply of type `lingering` — `{ radius, at: "corner", spec }`, a registered type — leaves a burst of `radius`
 feet on the board, centred on the corner of its creature's square that its owner picks, with the lingering `spec` of an
 item's (`until: "originTurnStart"`, `difficultTerrain`, `affects`, and `riders`: applied with no save to whoever comes in). A

@@ -1832,6 +1832,13 @@
                 "Prompt": "Familiar of Nimble Flight: your familiar may Fly up to 15 feet, triggering no reactions.",
                 "Fly": "Fly up to 15 feet"
             },
+            "familiar-of-insightful-observation": {
+                "Prompt": "Familiar of Insightful Observation: Recall Knowledge?",
+                "Recall": "Recall Knowledge with one of your skills"
+            },
+            "familiar-of-keen-senses": {
+                "PointOut": "Point Out (free action)"
+            },
             "familiar-of-obscuring-snowfall": {
                 "Prompt": "Familiar of Obscuring Snowfall: snow around your familiar?",
                 "Snow": "Clinging snow (5-foot burst)",
@@ -3089,6 +3096,13 @@
         "SkillRules": {
             "Prerequisite": "{name} needs {prerequisite}.",
             "Rank": "{skill} can rise one rank at a time, to rank {cap} at most at level {level}."
+        },
+        "UseAction": {
+            "Free": "{actor} uses {action} as a free action.",
+            "RecallTitle": "{familiar}: Recall Knowledge",
+            "RecallAsk": "Which of your trained skills does your familiar use?",
+            "RecallLabel": "Recall Knowledge ({familiar})",
+            "RecallTold": "{familiar} recalls knowledge with {master}'s {skill} and passes it on."
         },
         "LingeringRider": {
             "Name": "Lingering area",

@@ -138,6 +138,7 @@ import { Extensions } from "./targeting/extensions.mjs";
 import { AreaTargeting } from "./targeting/index.mjs";
 import { Lingering } from "./targeting/lingering.mjs";
 import { LingeringRider } from "./targeting/lingering-rider.mjs";
+import { UseAction } from "./riders/use-action.mjs";
 import { Inside } from "./targeting/inside.mjs";
 import { Sustain } from "./riders/sustain.mjs";
 import { registerTargetTiming, registerEndsWith, registerHostileEnd } from "./riders/apply.mjs";
@@ -377,6 +378,7 @@ export const RIDER_INIT = [
     ["enemies-only difficult terrain", () => registerEnemyTerrain()],
     ["lingering areas", () => { Lingering.register(); Lingering.registerHooks(); }],
     ["a lingering area a rider leaves", () => LingeringRider.register()],
+    ["a familiar using an action, or its master's Recall Knowledge", () => UseAction.register()],
     ["areas held while inside", () => Inside.registerHooks()],
     ["sustaining a spell that grows", () => Sustain.registerHooks()],
     ["effects timed to their target's turn", () => registerTargetTiming()],

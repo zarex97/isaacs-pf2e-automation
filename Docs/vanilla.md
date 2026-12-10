@@ -203,7 +203,8 @@ vanilla spells** setting); its area and lingering ground still apply.
 | familiar-of-bolstering-aid |  |  | pick |  |
 | familiar-of-enticing-negotiation |  |  | pick |  |
 | familiar-of-freezing-rime |  |  | choice (on you) |  |
-| familiar-of-keen-senses |  |  | effect (1 rounds, on you) |  |
+| familiar-of-insightful-observation |  |  | choice (on you) |  |
+| familiar-of-keen-senses |  |  | effect (1 rounds, on you); choice (on you) |  |
 | familiar-of-nimble-flight |  |  | choice (on you) |  |
 | familiar-of-obscuring-snowfall |  |  | choice (on you) |  |
 | familiar-of-overwhelming-tides |  |  | pick |  |
