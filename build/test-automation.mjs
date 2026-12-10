@@ -2216,6 +2216,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("a mine: Small or larger sets it off; 1d4 per two levels; stable needs one left, unstable not", [detonatesFor("tiny"), detonatesFor("sm"), detonatesFor("lg"), mineDice(6), mineDice(7), mineDice(8), mayLay(0, false), mayLay(0, true), mayLay(1, false)], [false, true, true, 3, 3, 4, false, true, true]);
     const { playbackState } = await import("../scripts/vanilla/information.mjs");
     check("a recording: early, ready, then crumbled", [playbackState(10, { readyAt: 20, expiresAt: 30 }), playbackState(20, { readyAt: 20, expiresAt: 30 }), playbackState(31, { readyAt: 20, expiresAt: 30 })], ["early", "ready", "late"]);
+    const { entrenchKinds } = await import("../scripts/weapons/entrench.mjs");
+    check("entrench: each kind the armor names, only when trained", [entrenchKinds(["bulwark", "entrench-melee", "entrench-ranged"], true), entrenchKinds(["entrench-ranged"], true), entrenchKinds(["entrench-melee"], false)], [["melee", "ranged"], ["ranged"], []]);
     const { resolveActorInjections } = await import("../scripts/vanilla/arms-strike.mjs");
     check("an armed Strike's injections written out, none where nothing is held", resolveActorInjections([{ predicate: ["item:id:{actor|flags.system.innovationId}", "item:id:{actor|flags.x.missing}"] }], { flags: { system: { innovationId: "abc" } } }), [{ predicate: ["item:id:abc", "item:id:none"] }]);
     const { turnAllowed } = await import("../scripts/vanilla/skates.mjs");

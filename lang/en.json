@@ -2697,6 +2697,14 @@
             "SustainText": "Keep the skates going; the first Sustain each turn skates again.",
             "NoGround": "{actor} is on gadget skates: it cannot Stride, Step or otherwise move on the ground until the end of its next turn.",
             "Ends": "{actor}'s {name} wind down."
+        },
+        "Entrench": {
+            "NameMelee": "Entrench (melee)",
+            "NameRanged": "Entrench (ranged)",
+            "TextMelee": "Set your armor against melee attacks: +1 circumstance bonus to AC against them until the start of your next turn.",
+            "TextRanged": "Set your armor against ranged attacks: +1 circumstance bonus to AC against them until the start of your next turn.",
+            "EffectMelee": "Entrenched against melee",
+            "EffectRanged": "Entrenched against ranged attacks"
         }
     }
 }

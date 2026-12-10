@@ -41,8 +41,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 0 |
-| ✅ | 169 |
-| ⚠️ | 3 |
+| ✅ | 170 |
+| ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 1 |
@@ -424,7 +424,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | INM-38d | "If your Strength modifier is at least +3, you remove the Speed penalty entirely instead of reducing it to –5 feet." | effect:armor-profile · effect:speed | Str +3: no Speed penalty; Str +2: −10 feet | module: pf2e's Speed-penalty alteration never fires (it reads Strength before there is one) — a rules patch replaces it with −5 to all Speeds below Strength +3 | Cloud, world pf: Strength +0 → land 15 (−10) and fly 15; Strength +3 → land 25, no penalty. Control: without the modification, land 20 (the medium suit's −5). | ✅ |
 | INM-38e | "The armor's adjusted statistics are: AC Bonus +5; Dex Cap +1; Check Penalty –2; Speed Penalty –10 feet; Strength +3; Bulk 3" | effect:armor-profile | The sheet reads AC +5, Dex cap +1, check −2, Strength 3, Bulk 3 | pf2e: AC, Dex cap and check penalty are already the power suit's; `ItemAlteration` Strength 3, Bulk 3 | Cloud, world pf: with Heavy Construction the suit read AC +5, Dex cap +1, check −2, Strength 3, Bulk 3 (Bulk 2 without). | ✅ |
 | INM-38f | "Group plate" | effect:armor-profile | The suit's group reads plate | module: a rules patch adds an `ItemAlteration` group plate (pf2e left it composite) | **Ruling:** the remastered text (Archives of Nethys) says group plate; it is followed over pf2e's composite, which only matters for armor specialization (AS-) Cloud, world pf: the suit's group read plate with the modification, composite without; its specialization became plate's — slashing 2, not piercing. | ✅ |
-| INM-38g | "Armor Traits bulwark, entrench melee and ranged" | effect:armor-profile · effect:trait-gained | The suit carries bulwark, entrench melee and entrench ranged, and each does what it says | pf2e: `ItemAlteration` traits ×3 — prove bulwark's Reflex bonus and both entrench traits | Cloud, world pf: the suit carried bulwark, entrench-melee and entrench-ranged. **Gap:** what each trait does has not been driven. | ⚠️ |
+| INM-38g | "Armor Traits bulwark, entrench melee and ranged" | effect:armor-profile · effect:trait-gained | The suit carries bulwark, entrench melee and entrench ranged, and each does what it says | pf2e: `ItemAlteration` traits ×3 — prove bulwark's Reflex bonus and both entrench traits | Cloud, world pf, ZZ Inv — Armor L15 given Heavy Construction: the suit read heavy with bulwark, entrench-melee and entrench-ranged, and the wearer was granted Entrench (melee) and Entrench (ranged) (`weapons/entrench.mjs`; pf2e has no such action), gone when the suit came off and back when it went on. A Reflex save against a damaging effect rolled +22 — bulwark +3 in place of Dex 0 (pf2e's own); any other Reflex +19. The Training Dummy's attacks were against AC 34 (Fist) and 34 (sling); after Entrench (melee) 35 and 34; after Entrench (ranged) too, 35 and 35 — each +1 circumstance until the start of the next turn. Control: without Heavy Construction the same damaging-effect Reflex was +19 and no Entrench was granted. | ✅ |
 
 #### INM-39 Hyper Boosters
 
