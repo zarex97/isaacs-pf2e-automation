@@ -23564,6 +23564,9 @@
                     "perNewRank": 2
                 },
                 "overrides": true
+            },
+            "ifTrainedChoose": {
+                "skill": "granted"
             }
         },
         "witchs-charge": {

@@ -142,6 +142,9 @@ the master's daily count is refused, and once the day's picks are made they chan
   `commandsFamiliar: true` — the use Commands the holder's familiar (*Patron's Puppet*); `offeredAt` also casts a spell.
 - A vanilla entry may carry `byType: { <item type>: { …keys } }` for a slug two items share (*Patron's Presence*, feat and
   action).
+- `ifTrainedChoose: { skill }` — "you become trained in it; if you were already trained, a skill of your choice": `skill` a slug, or
+  `"granted"`, the skill an item this one granted trains; when it was trained before the item arrived, the user picks an
+  untrained skill and an upgrade to trained is written onto the item (*Witch Dedication*).
 - `grantsSpells: { focus, familiar, chooseFocus, chooseFamiliar, predicate }` — spells put where they are cast from: a
   focus entry, or the familiar's entry; a choice asked once and remembered; gone with the item. pf2e's own GrantItem of a
   spell leaves it in no entry, so this is the module's.

@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 46 |
-| ✅ | 26 |
+| ☐ | 45 |
+| ✅ | 27 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -68,7 +68,7 @@
 | WIA-01j | "Your key spellcasting attribute for witch archetype spells is Intelligence" | effect:spellcasting-entry | The archetype entry's attribute is Intelligence | nothing | Cloud, world pf, a fresh level-8 character with no class (ZZ Witch Dedicant) taking Witch Dedication (patron: Spinner of Threads): the entry's attribute is Intelligence. | ✅ |
 | WIA-01k | "and they are witch spells of your patron's tradition" | effect:spellcasting-entry | The archetype entry's tradition is the patron's (`system.proficiencies.aliases.witch`), and its spells count as witch spells (Witch's Charge, Spiritual Secret, Basic Witchcraft's feats see them) | partial: the patron item sets `proficiencies.aliases.witch` to its tradition — no entry reads it | Cloud, world pf, a fresh level-8 character with no class (ZZ Witch Dedicant) taking Witch Dedication (patron: Spinner of Threads): the entry's tradition is occult, the patron's. | ✅ |
 | WIA-01l | "You become trained in the skill associated with the patron's tradition" | effect:proficiency | The patron's skill reads trained, never lowering a higher rank | pf2e: the patron item's `ActiveEffectLike` upgrade on its skill rank, 1 | Cloud, world pf, a fresh 6th-level character with no class (ZZ Witch Dedicant2) taking Witch Dedication: Occultism trained (the patron's skill), from untrained. | ✅ |
-| WIA-01m | "if you were already trained in it, you instead become trained in a skill of your choice." | effect:proficiency | A dedicant already trained in the patron's skill is asked for another untrained skill, which becomes trained | nothing — pf2e's upgrade is a no-op on a trained skill, and nothing asks |  | ☐ |
+| WIA-01m | "if you were already trained in it, you instead become trained in a skill of your choice." | effect:proficiency | A dedicant already trained in the patron's skill is asked for another untrained skill, which becomes trained | nothing — pf2e's upgrade is a no-op on a trained skill, and nothing asks | New key `ifTrainedChoose: { skill: "granted" }` on `witch-dedication`: the ranks are taken before the item arrives; the patron it granted trains Occultism (its `ActiveEffectLike` upgrade); with Occultism trained before, the user picks among the untrained skills and an upgrade to trained is written onto the dedication. Cloud, world pf, ZZ Witch Dedicant2 with Occultism trained: taking Witch Dedication (Spinner of Threads) asked "You were already trained in Occultism" with the 15 untrained skills (Occultism not among them); Crafting chosen went 0 → 1. Control: the same with Occultism untrained asked nothing, Occultism 0 → 1 from the patron, Crafting stayed 0; removing the dedication took Crafting back to 0 | ✅ |
 
 ### WIA-02 Basic Witch Spellcasting
 

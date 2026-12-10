@@ -622,6 +622,7 @@
                 "waivesCheck": "Passes a check without rolling",
                 "grantsFormulas": "Grants formulas",
                 "takenAgainAt": "Taken again from a level",
+                "ifTrainedChoose": "Another skill if already trained",
                 "fortification": "Fortification",
                 "launchesMortar": "Launches the light mortar",
                 "mortarEfficiency": "Aim, then Load or Launch",
@@ -709,6 +710,7 @@
             "WaivesCheck": "Once, passes a {check} flat check without rolling; set up again in 10 minutes",
             "GrantsFormulas": "Asks for {count} {traits} formulas, and more as the rank rises",
             "TakenAgainAt": "Another copy only from level {level}",
+            "IfTrainedChoose": "Already trained in the skill it trains: asks for another",
             "Fortification": "Critical hits against the wearer: a DC {dc} flat check turns them into hits",
             "LaunchesMortar": "Runs a Launch of the light mortar, shaped by the feat",
             "MortarEfficiency": "Aims the light mortar, then Loads or Launches it, in one action, once per turn",
@@ -2420,6 +2422,10 @@
             "Ask": "{item}: choose {count} formula(s) to learn.",
             "Learn": "Learn",
             "Learned": "{actor} learns {count} formula(s) from {item}."
+        },
+        "IfTrainedChoose": {
+            "Title": "{actor}: a skill of your choice",
+            "Ask": "You were already trained in {skill}. Choose a skill to become trained in instead."
         },
         "TakenAgain": {
             "Refused": "{name} can be taken a second time only at {level}th level or higher."

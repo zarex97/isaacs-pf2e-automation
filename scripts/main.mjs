@@ -76,6 +76,7 @@ import { Mortar } from "./dependents/mortar.mjs";
 import { Waivers } from "./riders/waivers.mjs";
 import { FormulaGrant } from "./vanilla/formula-grant.mjs";
 import { TakenAgain } from "./vanilla/taken-again.mjs";
+import { IfTrainedChoose } from "./vanilla/if-trained-choose.mjs";
 import { ManeuverWeapon } from "./weapons/maneuver-weapon.mjs";
 import { StrikeGates } from "./weapons/strike-gates.mjs";
 import { TargetMarks } from "./lib/target-marks.mjs";
@@ -209,6 +210,7 @@ export const INIT = [
     ["a check waiver set up again", () => { Waivers.register(); Waivers.registerHooks(); }],
     ["formulas an item grants", () => FormulaGrant.registerHooks()],
     ["a feat taken again only from a level", () => TakenAgain.registerHooks()],
+    ["a skill already trained asks for another", () => IfTrainedChoose.registerHooks()],
     ["a maneuver made with a weapon", () => { ManeuverWeapon.register(); ManeuverWeapon.registerHooks(); }],
     ["a Strike within reach, with the hand it needs", () => { StrikeGates.register(); StrikeGates.registerHooks(); }],
     ["marks of the one creature targeted", () => TargetMarks.register()],

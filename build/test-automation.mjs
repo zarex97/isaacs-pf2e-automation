@@ -1628,6 +1628,11 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     const { mayTakeAgain } = await import("../scripts/vanilla/taken-again.mjs");
     check("Ubiquitous Gadgets: the first copy at any level, a second only from 14th",
         [mayTakeAgain({ copies: 0, level: 8, at: 14 }), mayTakeAgain({ copies: 1, level: 13, at: 14 }), mayTakeAgain({ copies: 1, level: 14, at: 14 })], [true, false, true]);
+    const { trainedSkillOf, needsChoice } = await import("../scripts/vanilla/if-trained-choose.mjs");
+    check("the skill a patron trains is read off its upgrade",
+        [trainedSkillOf([{ key: "ActiveEffectLike", mode: "upgrade", path: "system.skills.occultism.rank", value: 1 }]), trainedSkillOf([{ key: "FlatModifier" }])], ["occultism", null]);
+    check("another skill is asked only when the skill was trained before",
+        [needsChoice({ before: { occultism: 1 }, skill: "occultism" }), needsChoice({ before: { occultism: 0 }, skill: "occultism" }), needsChoice({ before: {}, skill: null })], [true, false, false]);
     const { bakesAtCreation } = await import("../scripts/vanilla/rules-patch.mjs");
     const { applyRulesPatch } = await import("../scripts/vanilla/rules-patch.mjs");
     check("a replaced ChoiceSet keeps the answer already given",
