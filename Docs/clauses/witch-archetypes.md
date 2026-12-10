@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 16 |
-| ✅ | 56 |
+| ☐ | 12 |
+| ✅ | 60 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -174,11 +174,11 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WIA-13a | "You claim a patron's symbol that you can etch onto any surface." | — | Nothing to automate: it introduces WIA-13b | nothing |  | — |
-| WIA-13b | "Etch a symbol onto an adjacent surface" | area:lingering · area:placed-only · economy:requires | The use places the symbol as a marker on a square adjacent to the seneschal; a square farther off is refused | nothing — the feat has no rules |  | ☐ |
-| WIA-13c | "you can see and hear what you could from the symbol's location" | effect:sense | The seneschal's vision can be switched to the symbol's location and back | nothing — `sharesSenses` (`riders/senses-link.mjs`, VS-139d) is the precedent |  | ☐ |
+| WIA-13b | "Etch a symbol onto an adjacent surface" | area:lingering · area:placed-only · economy:requires | The use places the symbol as a marker on a square adjacent to the seneschal; a square farther off is refused | nothing — the feat has no rules | `placesObject: { stats: { hp: 1, size: "tiny" }, range: 5, replaces: true, sight: true }` on `watcher-on-the-wall`; a feat reaches it through the use door or, with no use button, its card. Cloud, world pf, ZZ Seneschal posting Watcher on the Wall: a square 20 feet off was refused ("more than 5 feet away. Place it again."), an occupied adjacent square refused too, and an empty adjacent one (1700, 1800) took the symbol, a tiny object token | ✅ |
+| WIA-13c | "you can see and hear what you could from the symbol's location" | effect:sense | The seneschal's vision can be switched to the symbol's location and back | nothing — `sharesSenses` (`riders/senses-link.mjs`, VS-139d) is the precedent | `sight: true`: the symbol's token sees, and the seneschal gets a `sharesSenses` effect on it with *Switch senses* (`riders/senses-link.mjs`). Same drive: placed, the seneschal's own token stopped seeing (`sight.enabled` false) and the symbol's saw; Switch senses → her own sight back, again → the symbol's. Control: before the symbol, no such effect or action | ✅ |
 | WIA-13d | "as long as you are on the same plane" | — | Nothing to automate: which plane a scene stands on is the GM's | nothing |  | — |
-| WIA-13e | "This effect lasts until you place another symbol" | ending:replaces-previous | Etching a second symbol removes the first | nothing |  | ☐ |
-| WIA-13f | "or the surface is destroyed." | ending:dismiss | The GM can end the symbol when its surface is destroyed | nothing |  | ☐ |
+| WIA-13e | "This effect lasts until you place another symbol" | ending:replaces-previous | Etching a second symbol removes the first | nothing | `replaces: true`: placing removes the same user's earlier symbol. Same drive: a second etch at (1600, 1800) left one symbol on the board — the first token and its actor gone — and one senses effect | ✅ |
+| WIA-13f | "or the surface is destroyed." | ending:dismiss | The GM can end the symbol when its surface is destroyed | nothing | The GM deletes the symbol's token: a `deleteToken` hook takes back the senses it lent and its actor. Same drive: deleted, the senses effect and Switch senses went, the seneschal's own sight came back, no actor left. Control: before the fix, deleting it left her blind and the actor behind | ✅ |
 
 ### WIA-14 Patron's Whisper
 

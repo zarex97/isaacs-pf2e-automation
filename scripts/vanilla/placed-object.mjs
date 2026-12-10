@@ -24,12 +24,18 @@ import { placeSquare } from "./mines.mjs";
  *   rolls `statistic` against `dc` once — as it is set down or on first coming near — and on a failure has `condition`
  *   while it stays within; on a critical failure also `critical` (`{ slug, rounds }`) — *Flare Beacon*'s dazzle;
  * - `capacity` (Bulk, with `stats.actorType: "vehicle"`): what it may be loaded with;
- * - `riderTurn: <lang key>`: what a creature riding it is told at the start of its turn (*Wind-Up Cart*'s two actions).
+ * - `riderTurn: <lang key>`: what a creature riding it is told at the start of its turn (*Wind-Up Cart*'s two actions);
+ * - `replaces: true` (1.9.0): placing it removes the one its user placed before with the same item;
+ * - `sight: true` (1.9.0): it sees, and its user can switch to its senses and back (`sharesSenses`) — *Watcher on the Wall*'s
+ *   etched symbol, "you can see and hear what you could from the symbol's location". Deleting its token, as the GM does when
+ *   its surface is destroyed, ends it like anything else that removes it.
+ * A feat or an action with `placesObject` places it as it is used, as a consumable does.
  */
 
 const KEY = "placesObject";
 const FLAG = "placedObject";
 const COMMAND = "placedObjectCommand";
+const SIGHT = "placedObjectSight";
 const COMPASS = { n: [0, -1], ne: [1, -1], e: [1, 0], se: [1, 1], s: [0, 1], sw: [-1, 1], w: [-1, 0], nw: [-1, -1] };
 
 const isActiveGM = () => game.users.activeGM?.id === game.user.id;
@@ -127,7 +133,11 @@ function hazardSource(spec, item, owner) {
     };
 }
 
+/** Item uuid → when `after` last ran for it: a feat card that lands with no use button is placed once, not twice. */
+const handled = new Map();
+
 async function after(_cast, item) {
+    if (item?.uuid) handled.set(item.uuid, Date.now());
     const spec = configOf(item, KEY);
     const owner = item?.actor;
     const from = tokenOf(owner);
@@ -143,6 +153,11 @@ async function after(_cast, item) {
     if (!at) at = await placeSquare(item, from, reach);
     if (!at) return;
     const heading = spec.heading ? await askHeading(item.name) : null;
+    if (spec.replaces) {
+        for (const { token: old, record: earlier } of placed()) {
+            if (earlier.owner === owner.uuid && earlier.item === item.name) await remove(old);
+        }
+    }
     const actor = await Actor.create(hazardSource(spec, item, owner));
     const lasts = spec.lasts ? (Number(spec.lasts.value) || 0) * (SECONDS[spec.lasts.unit] ?? 6) : 0;
     const record = {
@@ -152,7 +167,15 @@ async function after(_cast, item) {
     await actor.setFlag(LIB_ID, FLAG, record);
     const source = (await actor.getTokenDocument({ x: at.x, y: at.y, elevation })).toObject();
     if (spec.light) source.light = { bright: Number(spec.light.bright) || 0, dim: (Number(spec.light.bright) || 0) + (Number(spec.light.dim) || 0) };
+    if (spec.sight) source.sight = { ...(from.document.sight?.toObject?.() ?? from.document.sight ?? {}), enabled: true };
     const [token] = await canvas.scene.createEmbeddedDocuments("Token", [source]);
+    if (spec.sight) {
+        await owner.createEmbeddedDocuments("Item", [{
+            type: "effect", name: t("PlacedObject.Sight", { name: item.name }), img: item.img,
+            system: { duration: { value: -1, unit: "unlimited", expiry: null, sustained: false }, tokenIcon: { show: false } },
+            flags: { [LIB_ID]: { sharesSenses: { tokenUuid: token.uuid, using: false }, [SIGHT]: actor.id } },
+        }]);
+    }
     if (spec.detonates?.command) {
         await owner.createEmbeddedDocuments("Item", [{
             type: "action", name: t("PlacedObject.Command", { name: item.name }), img: item.img,
@@ -298,10 +321,17 @@ async function remove(token, note = null) {
     const owner = record ? await fromUuid(record.owner) : null;
     const command = owner?.itemTypes?.action?.filter((a) => a.getFlag(LIB_ID, COMMAND) === actor?.id).map((a) => a.id) ?? [];
     if (command.length) await owner.deleteEmbeddedDocuments("Item", command);
+    await endSight(owner, actor?.id);
     await clearAura(actor);
     await token.delete().catch(() => null);
     await actor?.delete().catch(() => null);
     if (note) await ChatMessage.create({ content: `<p>${t(note, { name: record?.item ?? "" })}</p>` });
+}
+
+/** The senses its owner borrowed from it, given back. */
+async function endSight(owner, objectId) {
+    const ids = owner?.itemTypes?.effect?.filter((e) => objectId && e.getFlag(LIB_ID, SIGHT) === objectId).map((e) => e.id) ?? [];
+    if (ids.length) await owner.deleteEmbeddedDocuments("Item", ids).catch(() => null);
 }
 
 async function commanded(_cast, item) {
@@ -313,7 +343,7 @@ async function commanded(_cast, item) {
 
 export const PlacedObject = {
     register() {
-        CastPipeline.after("an object set down on the board", 46, after, { doors: ["consumable"] });
+        CastPipeline.after("an object set down on the board", 46, after, { doors: ["consumable", "feat", "action"] });
         CastPipeline.after("a placed object set off", 46, commanded, { doors: ["action"] });
         DamageBus.after("a placed object damaged", 60, async (actor, _params, before) => {
             const record = actor?.getFlag?.(LIB_ID, FLAG);
@@ -328,6 +358,27 @@ export const PlacedObject = {
     },
 
     registerHooks() {
+        // A feat with no use button reaches the table by its card alone (the sheet's chat button): place from the card.
+        Hooks.on("createChatMessage", (message, _options, userId) => {
+            if (userId !== game.user.id || message.flags?.pf2e?.context) return;
+            const item = message.item;
+            if (!item?.isOfType?.("feat") || !configOf(item, KEY)) return;
+            const posted = Date.now();
+            setTimeout(() => {
+                if ((handled.get(item.uuid) ?? 0) >= posted - 50) return;
+                after(null, item).catch((error) => console.error("Isaac's PF2e Automation | an object set down", error));
+            }, 1500);
+        });
+        // A placed object's token deleted by hand (the GM, its surface destroyed): what it lent its owner goes with it.
+        Hooks.on("deleteToken", async (token) => {
+            const record = token.actor?.getFlag?.(LIB_ID, FLAG);
+            if (!record || !isActiveGM()) return;
+            const owner = await fromUuid(record.owner);
+            const actor = token.actor;
+            await endSight(owner, actor.id);
+            // The object's actor is the module's own: it goes with its token.
+            if (actor && !actor.isToken && game.actors.has(actor.id)) await actor.delete().catch(() => null);
+        });
         // `capacity` (Bulk): a load past it is refused — *Wind-Up Cart*'s "It can be loaded with up to 4 Bulk of items."
         Hooks.on("preCreateItem", (item, data) => {
             const capacity = Number(item.parent?.getFlag?.(LIB_ID, FLAG)?.spec?.capacity);

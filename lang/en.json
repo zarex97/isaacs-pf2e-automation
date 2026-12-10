@@ -2878,6 +2878,7 @@
             "PlatingAbsorbed": "{shield}'s plating takes {amount} of the blow ({left} left)."
         },
         "PlacedObject": {
+            "Sight": "Senses: {name}",
             "Heading": "Which way does it go?",
             "Compass": {
                 "n": "North",
