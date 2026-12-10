@@ -24,8 +24,8 @@
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 176 |
-| ✅ | 73 |
-| ⚠️ | 0 |
+| ✅ | 71 |
+| ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 62 |
@@ -215,7 +215,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-009a | "You can prepare an additional cantrip, or if you have a repertoire, designate a cantrip to add to your repertoire every time you select this ability" | effect:resource-max · effect:feature-granted | While it is picked, the master's prepared entry holds one more cantrip; a spontaneous master is asked for a cantrip that joins the repertoire. Each pick of the ability adds one | nothing — the ability has no rule elements | Cloud, world pf, on ZZ Witch L9's familiar, her kept entry read before, with and after: Cantrip Connection → cantrip slots 5 → 6 (`extraCantrips` on the familiar's ability counted as the master's); taken off → 5. | ✅ |
+| FAM-009a | "You can prepare an additional cantrip, or if you have a repertoire, designate a cantrip to add to your repertoire every time you select this ability" | effect:resource-max · effect:feature-granted | While it is picked, the master's prepared entry holds one more cantrip; a spontaneous master is asked for a cantrip that joins the repertoire. Each pick of the ability adds one | nothing — the ability has no rule elements | Cloud, world pf, on ZZ Witch L9's familiar, her kept entry read before, with and after: Cantrip Connection → cantrip slots 5 → 6 (`extraCantrips` on the familiar's ability counted as the master's); taken off → 5. Gap: a spontaneous master is not asked for a repertoire cantrip. | ⚠️ |
 | FAM-009b | "you can retrain it but can't otherwise change it." | ending:permanent | The repertoire cantrip chosen stays the same across night's rests; only a retrain changes it | nothing |  | ☐ |
 | FAM-009c | "You must be able to prepare cantrips or add them to your repertoire to select this." | economy:requires | Picking the ability for a familiar whose master has no spellcasting entry with cantrips is refused with a reason | nothing |  | ☐ |
 
@@ -881,7 +881,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-095a | "You gain one additional spell slot at least 3 ranks lower than your highest-rank spell slot" | effect:spellcasting-entry · reach:self | Picked (a master ability), the master's spellcasting entry has one more slot, of a rank asked for at least 3 below its highest; unpicked at the next night's rest, the slot is gone | nothing — the ability has no rule elements, and it sits on the familiar, not the master | Cloud, world pf, on ZZ Witch L9's familiar, her kept entry read before, with and after: Spell Battery (highest rank 5) → rank 2 slots 3 → 4 (`extraSlotBelow: 3`); taken off → 3. | ✅ |
+| FAM-095a | "You gain one additional spell slot at least 3 ranks lower than your highest-rank spell slot" | effect:spellcasting-entry · reach:self | Picked (a master ability), the master's spellcasting entry has one more slot, of a rank asked for at least 3 below its highest; unpicked at the next night's rest, the slot is gone | nothing — the ability has no rule elements, and it sits on the familiar, not the master | Cloud, world pf, on ZZ Witch L9's familiar, her kept entry read before, with and after: Spell Battery (highest rank 5) → rank 2 slots 3 → 4 (`extraSlotBelow: 3`); taken off → 3. Gap: the rank is not asked; the slot goes exactly 3 below the highest. | ⚠️ |
 | FAM-095b | "you must be able to cast 4th-rank spells using spell slots to select this master ability" | economy:requires | Picking it is refused unless the master has 4th-rank spell slots | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Spell Battery: for a 1st-level witch (1st-rank slots) refused; a 9th-level witch's (5th-rank slots) took it. | ✅ |
 
 ### FAM-096 Spell Delivery
