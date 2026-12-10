@@ -58,7 +58,9 @@ export const Fall = {
         // A fall that hurts (1.8.0) — pf2e's falling: bludgeoning damage equal to half the distance fallen, and prone
         // on landing. *Explosive Leap*'s "you fall after using your next action".
         if (rider.apply.hurts && to === 0 && from - to > 0 && applyRiderList) {
-            const half = Math.floor((from - to) / 2);
+            // Something worn may catch it — *Impact Foam Chassis* (`cushion.mjs`).
+            const { cushionFall } = await import("./cushion.mjs");
+            const half = await cushionFall(actor, token, from - to, Math.floor((from - to) / 2));
             await applyRiderList([
                 ...(half > 0 ? [{ apply: { type: "damage", formula: String(half), damageType: "bludgeoning" } }] : []),
                 { apply: { type: "condition", slug: "prone" } },

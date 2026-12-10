@@ -434,7 +434,13 @@
                 "falls": {
                     "meaning": "When the holder falls a distance.",
                     "precedent": "GAD-19a",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/riders/cushion.mjs",
+                        "scripts/riders/fall.mjs"
+                    ],
+                    "authored": [
+                        "cushionsFall"
+                    ],
                     "phrases": [
                         "whenever you fall",
                         "fall at least"

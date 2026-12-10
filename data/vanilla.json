@@ -8260,6 +8260,46 @@
                 }
             ]
         },
+        "impact-foam-chassis-greater": {
+            "cushionsFall": {
+                "reduces": 100,
+                "hp": 100,
+                "ac": 12,
+                "escapeDc": 15,
+                "minutes": 1,
+                "interacts": 3
+            }
+        },
+        "impact-foam-chassis-lesser": {
+            "cushionsFall": {
+                "reduces": 20,
+                "hp": 20,
+                "ac": 12,
+                "escapeDc": 15,
+                "minutes": 1,
+                "interacts": 3
+            }
+        },
+        "impact-foam-chassis-major": {
+            "cushionsFall": {
+                "reduces": 200,
+                "hp": 200,
+                "ac": 12,
+                "escapeDc": 15,
+                "minutes": 1,
+                "interacts": 3
+            }
+        },
+        "impact-foam-chassis-moderate": {
+            "cushionsFall": {
+                "reduces": 50,
+                "hp": 40,
+                "ac": 12,
+                "escapeDc": 15,
+                "minutes": 1,
+                "interacts": 3
+            }
+        },
         "impart-empathy": {
             "requires": {
                 "targetTraits": [

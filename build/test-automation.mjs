@@ -2216,6 +2216,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("a mine: Small or larger sets it off; 1d4 per two levels; stable needs one left, unstable not", [detonatesFor("tiny"), detonatesFor("sm"), detonatesFor("lg"), mineDice(6), mineDice(7), mineDice(8), mayLay(0, false), mayLay(0, true), mayLay(1, false)], [false, true, true, 3, 3, 4, false, true, true]);
     const { playbackState } = await import("../scripts/vanilla/information.mjs");
     check("a recording: early, ready, then crumbled", [playbackState(10, { readyAt: 20, expiresAt: 30 }), playbackState(20, { readyAt: 20, expiresAt: 30 }), playbackState(31, { readyAt: 20, expiresAt: 30 })], ["early", "ready", "late"]);
+    const { cushioned } = await import("../scripts/riders/cushion.mjs");
+    check("a fall cushioned: the foam takes up to what it reduces and what it has", [cushioned(15, { reduces: 20, hp: 20 }), cushioned(30, { reduces: 20, hp: 20 }), cushioned(30, { reduces: 50, hp: 40 })], [{ damage: 0, took: 15, foamLeft: 5 }, { damage: 10, took: 20, foamLeft: 0 }, { damage: 0, took: 30, foamLeft: 10 }]);
     const { dealsType } = await import("../scripts/targeting/melts.mjs");
     check("an item deals fire: by its damage or its trait", [dealsType({ system: { damage: { a: { type: "fire" } } } }, "fire"), dealsType({ system: { traits: { value: ["fire"] } } }, "fire"), dealsType({ system: { damage: { a: { type: "cold" } } } }, "fire")], [true, true, false]);
     const { takesIt } = await import("../scripts/riders/emanates.mjs");

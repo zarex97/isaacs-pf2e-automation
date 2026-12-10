@@ -1,0 +1,10 @@
+{
+    "cushionsFall": {
+        "reduces": 20,
+        "hp": 20,
+        "ac": 12,
+        "escapeDc": 15,
+        "minutes": 1,
+        "interacts": 3
+    }
+}

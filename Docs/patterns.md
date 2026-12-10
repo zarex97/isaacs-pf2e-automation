@@ -41,7 +41,7 @@ A clause that states a fact and makes no move — traits on an item, "nothing ha
 | `when:next-action` | Depends on what the holder's next action is, or happens after it. | INF-02c | `scripts/riders/leap.mjs`, `scripts/riders/sources.mjs` | `riders[].event: holder-acted, on an effect's `carries` (heard after the next use's own riders)` | “your next action”, “after using your next action” |
 | `when:earlier-attack` | Depends on attacks the holder already made this turn with the weapon: a miss, a second attack, another target. | WT-03a | `scripts/economy/attack-ledger.mjs` | `nothing — the ledger sets pf2e's own roll options (backswing-bonus, sweep-bonus) from this turn's attacks` | “already attempted an attack”, “After missing”, “attack with it more than once” |
 | `when:mounted` | While the holder rides its mount or its construct. | INV-25g | `scripts/dependents/construct-limits.mjs` | `the Mount action (code)` | “when mounted on”, “riding” |
-| `when:falls` | When the holder falls a distance. | GAD-19a *(proposed)* |  |  | “whenever you fall”, “fall at least” |
+| `when:falls` | When the holder falls a distance. | GAD-19a | `scripts/riders/cushion.mjs`, `scripts/riders/fall.mjs` | `cushionsFall` | “whenever you fall”, “fall at least” |
 
 ## `reach` — Who or what does it touch?
 

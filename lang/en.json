@@ -657,7 +657,8 @@
                 "placesObject": "An object set down on the board",
                 "asksFirst": "A question before it is used",
                 "records": "A recording played back later",
-                "revealsAround": "Reveals what is unseen nearby"
+                "revealsAround": "Reveals what is unseen nearby",
+                "cushionsFall": "Catches a fall"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -725,7 +726,8 @@
             "PlacesObject": "Set down on the board as an object: AC {ac}, {hp} Hit Points",
             "AsksFirst": "Asks before it is used",
             "Records": "Records for {hours} hour(s); played back within {playback} hour(s)",
-            "RevealsAround": "Reveals the area within {feet} feet to the GM"
+            "RevealsAround": "Reveals the area within {feet} feet to the GM",
+            "CushionsFall": "A fall of 10 feet or more: up to {reduces} damage taken by the foam"
         },
         "Vanilla": {
             "command": {
@@ -2620,6 +2622,16 @@
             "Reveals": "{actor}'s viewfinder reveals the area within {feet} feet, past walls: the GM describes it.",
             "RevealsGM": "Within {feet} feet of {actor}, unseen by it: {names}.",
             "Nothing": "no creature"
+        },
+        "Cushion": {
+            "Caught": "{name} bursts around {actor} and takes {took} of the fall; {left} Hit Points of foam hold it.",
+            "Dispersed": "{name} bursts around {actor}, takes {took} of the fall and disperses.",
+            "Effect": "{name}: surrounded by foam",
+            "Cover": "Foam (standard cover)",
+            "Card": "{sleeper} is held in foam: three Interacts by a creature beside it pull it away ({need}).",
+            "Pull": "Pull the foam away (Interact)",
+            "Pulled": "{waker} pulls the foam away from {sleeper}.",
+            "Pulling": "Foam is pulled away from {sleeper} ({done} of {need})."
         }
     }
 }

@@ -211,6 +211,10 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Ice Storm | 4 | 20-ft burst (pf2e's), all |  | difficult terrain, 2 cold on turn end, 1 minutes |
 | Ignition | 1 | variant — Ignition (Melee): crit. success: 1d6 (+1d6 per rank) persistent fire | crit. success: 1d4 (+1d4 per rank) persistent fire |  |
 | Ill Omen | 1 |  | failure / crit. failure: spell-effect-ill-omen |  |
+| impact-foam-chassis-greater |  |  |  |  |
+| impact-foam-chassis-lesser |  |  |  |  |
+| impact-foam-chassis-major |  |  |  |  |
+| impact-foam-chassis-moderate |  |  |  |  |
 | Impart Empathy | 2 |  | failure / crit. failure: impart empathy (1 days) |  |
 | impossible-alloy |  |  |  |  |
 | incredible-resistance |  |  |  |  |

@@ -99,6 +99,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "asksFirst",
     // A recording heard later, and what is unseen nearby, told to the GM (`vanilla/information.mjs`). Since 1.8.0.
     "records",
+    // A worn item that catches a fall, then holds its wearer in foam (`riders/cushion.mjs`). Since 1.8.0.
+    "cushionsFall",
     "revealsAround",
     "extraPropertyRune",
     "hidesAnywhere",
