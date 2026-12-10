@@ -2500,6 +2500,16 @@
             "Effect": "Hampered ({weapon})",
             "Label": "Hampering",
             "Done": "{target} is hampered by {weapon}."
+        },
+        "Disarm": {
+            "Title": "Disarm — critical success",
+            "Which": "Knock which item out of {target}'s grasp?",
+            "Knock": "It falls",
+            "Take": "Take it (a free hand)",
+            "NoHand": "{actor} has no free hand to take it: it falls instead.",
+            "Dropped": "{item} falls from {target}'s grasp.",
+            "Taken": "{actor} takes {item} from {target}.",
+            "FreeHandOnly": "{target} holds only free-hand weapons, which can't be Disarmed."
         }
     }
 }

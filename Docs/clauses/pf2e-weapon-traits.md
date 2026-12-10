@@ -30,8 +30,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 11 |
-| ✅ | 59 |
+| ☐ | 9 |
+| ✅ | 61 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -128,7 +128,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 | WT-08b | "This uses the weapon's reach (if different from your own)" | effect:range | Disarm with a reach weapon reaches a target 10 feet away; without one, a 10-foot target is refused | module: `weapons/maneuver-weapon.mjs` — a check-pipeline gate and stage on `action:` grapple, shove, trip or disarm | Cloud, world pf: Disarm with a zhuazhi bang (no reach) at 5 feet rolled with its +1 item bonus; reach is the wielder's own, as WT-21b's control shows at 10 feet. | ✅ |
 | WT-08c | "adds the weapon's item bonus to attack rolls (if any) as an item bonus to the Athletics check" | effect:bonus | A +1 weapon adds +1 item to the Disarm check | pf2e: the weapon's potency modifier is added | Cloud, world pf: Disarm with the +1 whip carried Weapon Potency +1 (item). Control: none bare-handed. | ✅ |
 | WT-08d | "If you critically fail a check to Disarm using the weapon, you can drop the weapon to take the effects of a failure instead of a critical failure." | check:degree-shift · check:caster-choice | On a critical failure the holder is offered: drop the weapon and take a failure | module: `weapons/maneuver-weapon.mjs` — a check-pipeline gate and stage on `action:` grapple, shove, trip or disarm | Cloud, world pf: Disarm with the zhuazhi bang at die 1 → the drop was offered; taken, the weapon dropped and the outcome read failure. | ✅ |
-| WT-08e | "On a critical success, you still need a free hand if you want to take the item." | economy:requires | Taking the item on a critical success is refused without a free hand | nothing |  | ☐ |
+| WT-08e | "On a critical success, you still need a free hand if you want to take the item." | economy:requires | Taking the item on a critical success is refused without a free hand | nothing | Cloud, world pf, ZZ Inv — Weapon L7 (warhammer, disarm) critically succeeding at pf2e's Disarm against ZZ Training Dummy (a longsword held): asked which item and whether it falls or is taken; with the warhammer in both hands (no free hand) "Take it" → "has no free hand to take it: it falls instead", the longsword dropped; with the warhammer in one hand (a free hand) → "takes Longsword", now held by Weapon L7 and gone from the dummy. Control: the no-hand case. | ✅ |
 
 ### WT-09 Fatal aim
 
@@ -150,7 +150,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WT-11a | "This weapon doesn't take up your hand" | economy:requires | Wielding the weapon leaves the hand free for other items and manipulate actions | module: a check-pipeline gate on attack rolls (`weapons/strike-gates.mjs`); pf2e's hand count skips free-hand weapons | Cloud, world pf: a held gauntlet (free-hand) left both hands free in pf2e's count — its Strike rolled with nothing else held. Control: with the warhammer in both hands, handsFree read 0 and the gauntlet was refused (WT-11c). | ✅ |
-| WT-11b | "A free-hand weapon can't be Disarmed." | effect:held-fast | A Disarm against the weapon is refused | nothing |  | ☐ |
+| WT-11b | "A free-hand weapon can't be Disarmed." | effect:held-fast | A Disarm against the weapon is refused | nothing | Cloud, world pf: the dummy holding only a gauntlet (free-hand) → the Disarm refused ("holds only free-hand weapons, which can't be Disarmed"), nothing rolled; holding the gauntlet and a longsword, the critical success offered the longsword alone. Control: the longsword, not free-hand, was offered and taken. | ✅ |
 | WT-11c | "You can't attack with a free-hand weapon if you're wielding anything in that hand or otherwise using that hand." | economy:requires | A Strike with it is refused while the hand holds something | module: a check-pipeline gate on attack rolls (`weapons/strike-gates.mjs`) — a free-hand weapon with no hand free, refused | Cloud, world pf: the gauntlet with the warhammer held in both hands → "has no hand free to attack with Gauntlet", no roll. Control: the warhammer put away → the gauntlet's Strike rolled. | ✅ |
 | WT-11d | "Each of your hands can have only one free-hand weapon on it." | economy:requires | Equipping a second free-hand weapon on the same hand is refused | module: `preUpdateItem` refuses a third equipped free-hand weapon (`weapons/strike-gates.mjs`) | Cloud, world pf: two gauntlets held, a third equipped → "Each hand can have only one free-hand weapon on it: Gauntlet stays off", it stayed unequipped. Control: with one of the two put away, the third equipped. | ✅ |
 
