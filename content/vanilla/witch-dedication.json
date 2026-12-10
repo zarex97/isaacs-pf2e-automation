@@ -3,7 +3,8 @@
     "keepsFamiliar": {
         "slots": "archetype",
         "learns": {
-            "cantrips": 2
+            "cantrips": 2,
+            "perNewRank": 2
         },
         "overrides": true
     }

@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 52 |
-| ✅ | 20 |
+| ☐ | 46 |
+| ✅ | 26 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -75,8 +75,8 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WIA-02a | "You gain the Basic Spellcasting Feat benefits." | effect:spellcasting-entry · scaling:from-level | The archetype entry gains one 1st-rank slot at 4th level, one 2nd-rank at 6th and one 3rd-rank at 8th, and none earlier | nothing — the feat has no rules, and pf2e adds no slots | Cloud, world pf, a fresh level-8 character with no class (ZZ Witch Dedicant) taking Witch Dedication (patron: Spinner of Threads): Basic Witch Spellcasting taken at 8th → one slot each of ranks 1, 2 and 3 (`spellcastingBenefit: basic`); before it, the cantrip alone. | ✅ |
-| WIA-02b | "Each time you gain a spell slot of a new rank from the witch archetype" | scaling:from-level | The familiar is offered new spells each time the archetype entry gains a slot of a rank it had none of, and at no other level | nothing |  | ☐ |
-| WIA-02c | "add two common spells of that rank to your familiar." | effect:feature-granted | The dedicant picks two common spells of that rank, of the patron's tradition, and the familiar knows them | nothing |  | ☐ |
+| WIA-02b | "Each time you gain a spell slot of a new rank from the witch archetype" | scaling:from-level | The familiar is offered new spells each time the archetype entry gains a slot of a rank it had none of, and at no other level | nothing | `keepsFamiliar.learns.perNewRank` — each rank the kept entry has a slot of, not yet asked, is asked once; the ranks asked are kept on the familiar (`ranksAsked`). Cloud, world pf, ZZ Witch Dedicant2 (L6, Witch Dedication, cantrips asked): taking Basic Witch Spellcasting gave slot1 and slot2 and asked rank 1 (77 occult spells offered) and rank 2 (98); level 8 gave slot3 and asked rank 3 (76); `ranksAsked` [1,2,3]. Control: the dedication alone, with no ranked slot, asked only its cantrips; setting level 8 a second time asked nothing more | ✅ |
+| WIA-02c | "add two common spells of that rank to your familiar." | effect:feature-granted | The dedicant picks two common spells of that rank, of the patron's tradition, and the familiar knows them | nothing | `perNewRank: 2` on `witch-dedication`; the ask offers common spells of the entry's tradition at that rank only, and the picks go into the kept entry and onto the familiar. Same drive: two picks per rank, the familiar's `spells` went to 8 (2 cantrips + 2 each of ranks 1–3); the asks for ranks 1, 2 and 3 offered 77, 98 and 76 occult spells, none of another rank. Control: before Basic Witch Spellcasting the familiar knew only its 2 cantrips | ✅ |
 
 ### WIA-03 Basic Witchcraft
 
@@ -89,10 +89,10 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIA-04a | "You gain one witch feat." | effect:feature-granted | A choice of witch class feats opens and the one chosen is granted | nothing — the feat has no rules in pf2e; INA-04a's rules patch (a `ChoiceSet` + `GrantItem`) is the precedent |  | ☐ |
-| WIA-04b | "For the purpose of meeting its prerequisites, your witch level is equal to half your character level." | scaling:from-level | The choice offers witch feats up to half the character's level only (an 8th-level character: 4th-level feats) | nothing — `self:half-level:<n>` (INA-04b) is the filter to use |  | ☐ |
-| WIA-04c | "You can select this feat more than once." | — | The feat can be taken again at a later archetype slot | pf2e: `maxTakable` null, which pf2e makes Infinity |  | ☐ |
-| WIA-04d | "Each time you select it, you gain another witch feat." | effect:feature-granted | Each copy opens its own choice, without the feats already taken, and grants its own feat | nothing |  | ☐ |
+| WIA-04a | "You gain one witch feat." | effect:feature-granted | A choice of witch class feats opens and the one chosen is granted | nothing — the feat has no rules in pf2e; INA-04a's rules patch (a `ChoiceSet` + `GrantItem`) is the precedent | A rules patch adds a ChoiceSet of witch class feats and a GrantItem of the answer. Cloud, world pf, ZZ Witch Dedicant2 at 8th level: adding Advanced Witchcraft opened the choice (18 witch feats) and granted Basic Lesson (`grantedBy` the feat), whose own lesson choice then opened. Control: pf2e's feat alone has no rules — before the patch nothing opened (WIA-04a's precedent INA-04a, same mechanism) | ✅ |
+| WIA-04b | "For the purpose of meeting its prerequisites, your witch level is equal to half your character level." | scaling:from-level | The choice offers witch feats up to half the character's level only (an 8th-level character: 4th-level feats) | nothing — `self:half-level:<n>` (INA-04b) is the filter to use | Filter `{lte: [item:level, self:half-level]}`. At 8th level 18 feats were offered — exactly the witch class feats of level 4 or lower in the compendium; control at 6th level: 13 offered, the count of level 3 or lower (pf2e has no 3rd-level witch feats, so the same as level 2) | ✅ |
+| WIA-04c | "You can select this feat more than once." | — | The feat can be taken again at a later archetype slot | pf2e: `maxTakable` null, which pf2e makes Infinity | pf2e's `maxTakable` lets the feat be added again. Same drive: a second copy added at 8th level stood beside the first (2 copies), each with its own grant | ✅ |
+| WIA-04d | "Each time you select it, you gain another witch feat." | effect:feature-granted | Each copy opens its own choice, without the feats already taken, and grants its own feat | nothing | Each copy carries its own ChoiceSet flag and GrantItem. Same drive: the second copy's choice offered 17 — the 18 less Basic Lesson, already taken — and granted Cackle; the first copy's Basic Lesson stayed granted by the first. Control: the first copy at the same level offered 18 | ✅ |
 
 ### WIA-05 Patron's Breadth
 

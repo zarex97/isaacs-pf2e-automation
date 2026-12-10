@@ -51,16 +51,32 @@ async function ask(master, { count, ranks }, tradition, known) {
     return (picked ?? []).slice(0, count);
 }
 
+const learning = new Map();
+
 export const FamiliarSpells = {
     asksFor,
     /** Ask what the familiar learns now, and put the picks in the entry. */
-    async learn(master, familiar, entry, learns) {
-        if (!learns || !entry || !familiar) return;
+    /** One familiar's asks run one after another: two at once would each offer what the other is about to add. */
+    learn(master, familiar, entry, learns) {
+        if (!learns || !entry || !familiar) return Promise.resolve();
+        const prior = learning.get(familiar.id) ?? Promise.resolve();
+        const next = prior.catch(() => {}).then(() => FamiliarSpells.learnNow(master, familiar, entry, learns));
+        learning.set(familiar.id, next);
+        next.finally(() => learning.get(familiar.id) === next && learning.delete(familiar.id)).catch(() => {});
+        return next;
+    },
+    async learnNow(master, familiar, stale, learns) {
+        const entry = master.items.get(stale.id) ?? stale;
         const askedAt = familiar.getFlag(LIB_ID, ASKED) ?? null;
         const asks = asksFor({ askedAt, level: master.level ?? 1, learns });
+        const slotted = Object.entries(entry.system?.slots ?? {}).filter(([key, slot]) => key !== "slot0" && slot?.max > 0).map(([key]) => Number(key.slice(4)));
+        // `perNewRank` — *Basic Witch Spellcasting*: "Each time you gain a spell slot of a new rank from the witch archetype,
+        // add two common spells of that rank to your familiar." The ranks asked for are kept on the familiar.
+        const ranksAsked = familiar.getFlag(LIB_ID, "ranksAsked") ?? [];
+        const newRanks = learns.perNewRank ? slotted.filter((rank) => !ranksAsked.includes(rank)) : [];
+        for (const rank of newRanks) asks.push({ count: Number(learns.perNewRank), ranks: [rank] });
         if (asks.length === 0) return;
         const tradition = entry.system?.tradition?.value ?? "arcane";
-        const slotted = Object.entries(entry.system?.slots ?? {}).filter(([key, slot]) => key !== "slot0" && slot?.max > 0).map(([key]) => Number(key.slice(4)));
         const known = new Set(master.itemTypes.spell.filter((s) => s.system?.location?.value === entry.id).map((s) => s.slug));
         const pack = game.packs.get(PACK);
         for (const each of asks) {
@@ -80,5 +96,6 @@ export const FamiliarSpells = {
             if (sources.length) await master.createEmbeddedDocuments("Item", sources);
         }
         await familiar.setFlag(LIB_ID, ASKED, master.level ?? 1);
+        if (newRanks.length) await familiar.setFlag(LIB_ID, "ranksAsked", [...ranksAsked, ...newRanks]);
     },
 };
