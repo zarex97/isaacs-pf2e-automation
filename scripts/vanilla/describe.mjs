@@ -76,6 +76,7 @@ const SUMMARIES = {
     fillsSlot: (slot) => [t("Indicator.FillsSlot", { slot })],
     invents: () => [t("Indicator.Invents")],
     companionKind: (kind) => [t("Indicator.CompanionKind", { kind })],
+    contingency: (spec) => [t("Indicator.Contingency", { count: spec?.count ?? 1, legendary: spec?.legendary ?? spec?.count ?? 1, ability: spec?.ability ?? "" })],
     carriesChoice: (spec) => [t("Indicator.CarriesChoice", { other: spec?.to?.slug ?? "" })],
     preparesWeapon: () => [t("Indicator.PreparesWeapon")],
     skillSwap: (spec) => [t("Indicator.SkillSwap", { to: spec?.to ?? "", from: spec?.from ?? "", actions: (spec?.actions ?? []).join(", ") })],

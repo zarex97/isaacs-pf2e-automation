@@ -3058,7 +3058,12 @@
                 "deferred-item": {
                     "meaning": "A daily item left undeclared at preparations, chosen when it is drawn.",
                     "precedent": "INF-39a",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/vanilla/contingency.mjs"
+                    ],
+                    "authored": [
+                        "contingency"
+                    ],
                     "phrases": [
                         "rather than declaring"
                     ]

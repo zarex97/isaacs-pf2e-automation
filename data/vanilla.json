@@ -3040,6 +3040,13 @@
         "construct-innovation": {
             "companionKind": "construct"
         },
+        "contingency-gadgets": {
+            "contingency": {
+                "ability": "gadget-specialist",
+                "count": 1,
+                "legendary": 2
+            }
+        },
         "control-water": {
             "areaTargeting": {
                 "area": {

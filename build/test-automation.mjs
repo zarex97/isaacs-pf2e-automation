@@ -2196,6 +2196,9 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("a swappable check: the listed action rolled with the skill it replaces", [swappable(new Set(["action:pick-a-lock"]), ["thievery", "skill-check"], swapSpec), swappable(new Set(["action:pick-a-lock"]), ["crafting"], swapSpec), swappable(new Set(["action:steal"]), ["thievery"], swapSpec)], ["pick-a-lock", null, null]);
     const { selectionIn, offers } = await import("../scripts/vanilla/carries-choice.mjs");
     check("a ChoiceSet's answer, and whether it offers a value", [selectionIn([{ key: "ChoiceSet", flag: "variableCore", selection: "cold" }], "variableCore"), selectionIn([], "x"), offers({ choices: [{ value: "cold" }] }, "cold"), offers({ choices: [{ value: "fire" }] }, "cold")], ["cold", null, true, false]);
+    const { contingencyMax, fitPrepared } = await import("../scripts/vanilla/contingency.mjs");
+    check("contingencies: one, two at legendary Crafting", [contingencyMax({ count: 1, legendary: 2 }, 3), contingencyMax({ count: 1, legendary: 2 }, 4)], [1, 2]);
+    check("declared formulas trimmed from the end to fit", fitPrepared([{ uuid: "a", quantity: 1 }, { uuid: "b", quantity: 2 }, { uuid: "c", quantity: 1 }], 2).map((e) => `${e.uuid}${e.quantity}`), ["a1", "b1"]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 50 |
-| ✅ | 174 |
+| ☐ | 47 |
+| ✅ | 177 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -489,9 +489,9 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-39a | "you can choose to leave one of them as a contingency gadget that you keep ready for just this situation, rather than declaring which gadget you're making" | effect:deferred-item · when:preparations | One of the day's gadget slots may be left undeclared at preparations | nothing |  | ☐ |
-| INF-39b | "You can pull the contingency gadget out using an Interact action, at which point you must choose which gadget you had prepared as a contingency." | economy:granted-action · check:caster-choice | A granted Interact turns the contingency into a chosen known gadget, in hand | nothing |  | ☐ |
-| INF-39c | "If you're legendary in Crafting, you can leave two contingency gadgets during your daily preparations, instead of just one." | scaling:from-proficiency | Legendary in Crafting: two | nothing |  | ☐ |
+| INF-39a | "you can choose to leave one of them as a contingency gadget that you keep ready for just this situation, rather than declaring which gadget you're making" | effect:deferred-item · when:preparations | One of the day's gadget slots may be left undeclared at preparations | nothing | Cloud, world pf, ZZ Inv — Weapon L7 (master Crafting, Gadget Specialist 3 slots, 3 declared) with Contingency Gadgets: its night's rest asked "how many of today's slots do you leave as contingencies (up to 1)?" → 1: the declared gadgets trimmed to 2 and a temporary "Contingency Gadget (Gadget Specialist)" made (`contingency`); declaring a third then was refused ("1 slot(s) are left as contingencies"). Control: answered 0 → all 3 declared kept, no placeholder. | ✅ |
+| INF-39b | "You can pull the contingency gadget out using an Interact action, at which point you must choose which gadget you had prepared as a contingency." | economy:granted-action · check:caster-choice | A granted Interact turns the contingency into a chosen known gadget, in hand | nothing | Cloud, world pf, Weapon L7: using the placeholder asked "Which did you prepare?" among the ability's 9 known gadget formulas; Ablative Armor Plating (Lesser) chosen → that gadget, temporary, held, and the placeholder used up. Control: with no placeholder there was nothing to pull out. | ✅ |
+| INF-39c | "If you're legendary in Crafting, you can leave two contingency gadgets during your daily preparations, instead of just one." | scaling:from-proficiency | Legendary in Crafting: two | nothing | Cloud, world pf, ZZ Inv — Weapon L15 (legendary Crafting): the rest asked "up to 2", offering 0, 1 and 2; 2 → two temporary placeholders. Control: Weapon L7, master, was offered up to 1. | ✅ |
 
 ### INF-40 Deep Freeze
 
