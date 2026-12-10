@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 20 |
-| ✅ | 52 |
+| ☐ | 16 |
+| ✅ | 56 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -152,10 +152,10 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIA-11a | "When you cast or Sustain Manifest Will" | when:cast · when:sustain | The tradition is asked on the cast of Manifest Will and again on each Sustain | partial: pf2e's aura `RollOption` is a toggle on the spellcasting tab, set by hand at any time |  | ☐ |
-| WIA-11b | "you can choose any tradition's manifestation" | check:caster-choice | All four traditions are offered, whatever the seneschal's own tradition; the chosen one drives the aura's turn-start effect | pf2e: `ItemAlteration` tags Manifest Will `multifaceted-will`, which opens every suboption of the aura's tradition toggle |  | ☐ |
-| WIA-11c | "While the spell is active, you and allies in its area" | area:aura/pf2e · reach:allies · when:while-inside | The seneschal and each ally inside the emanation carry the effect, and lose it on leaving or when the spell ends | pf2e: the aura's `effects` grant *Effect: Multifaceted Will* to allies (the aura's owner included) |  | ☐ |
-| WIA-11d | "gain a +1 status bonus to saves against spells with that tradition trait." | effect:bonus | A save against a spell of the chosen tradition gets +1 status; a save against another tradition's spell does not | partial: pf2e `FlatModifier` +1 status on `saving-throw`, predicated `spellcasting:tradition:<chosen>` — whether a save against a spell carries that option is for the drive |  | ☐ |
+| WIA-11a | "When you cast or Sustain Manifest Will" | when:cast · when:sustain | The tradition is asked on the cast of Manifest Will and again on each Sustain | partial: pf2e's aura `RollOption` is a toggle on the spellcasting tab, set by hand at any time | `asksSuboption: { spell: "manifest-will", effect: <Aura: Manifest Will>, option: "manifest-will-tradition" }` on `multifaceted-will`: on the cast and each Sustain the caster picks the toggle's suboption, wherever the aura stands. Cloud, world pf, ZZ Seneschal with Multifaceted Will: the cast asked (Arcane, Divine, Occult, Primal) and Arcane took; the Sustain asked again and Primal took (`manifestWillTradition` arcane → primal). Control: without the feat the cast asked nothing | ✅ |
+| WIA-11b | "you can choose any tradition's manifestation" | check:caster-choice | All four traditions are offered, whatever the seneschal's own tradition; the chosen one drives the aura's turn-start effect | pf2e: `ItemAlteration` tags Manifest Will `multifaceted-will`, which opens every suboption of the aura's tradition toggle | pf2e's suboptions open to every tradition once the aura effect's origin carries `origin:item:tag:multifaceted-will` — the rider engine now records an effect's origin roll options and spellcasting as pf2e does from a card (`originContext`). Same drive: with the feat all four were offered to an occult seneschal; the chosen one is the aura's selection. Control: without the feat only Occult was offered and selected (before the origin fix, all four and Arcane, for anyone) | ✅ |
+| WIA-11c | "While the spell is active, you and allies in its area" | area:aura/pf2e · reach:allies · when:while-inside | The seneschal and each ally inside the emanation carry the effect, and lose it on leaving or when the spell ends | pf2e: the aura's `effects` grant *Effect: Multifaceted Will* to allies (the aura's owner included) | pf2e's aura grants *Effect: Multifaceted Will* to allies in it, now that its origin predicate reads the cast. Same drive: the seneschal and ZZ Witch L9 (an ally 5 feet off) both carried it; moved 25 feet off, the charge lost it, and back it returned; ending Manifest Will took it from both. Control: without the feat, neither carried it | ✅ |
+| WIA-11d | "gain a +1 status bonus to saves against spells with that tradition trait." | effect:bonus | A save against a spell of the chosen tradition gets +1 status; a save against another tradition's spell does not | partial: pf2e `FlatModifier` +1 status on `saving-throw`, predicated `spellcasting:tradition:<chosen>` — whether a save against a spell carries that option is for the drive | pf2e's `FlatModifier` +1 status on saving throws, predicated on the spell's `spellcasting:tradition:<chosen>`. Same drive, Primal chosen: ZZ Witch L9's Will save from the card of ZZ Witch L19's Wilding Word (primal) carried Multifaceted Will +1 (total +14); her Will save against ZZ Witch L1's Fear (occult) carried none (+13) | ✅ |
 
 ### WIA-12 Spiritual Secret
 

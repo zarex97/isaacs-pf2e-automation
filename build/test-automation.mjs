@@ -1638,6 +1638,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
          fitsShape({ damaging: true, tradition: "witch" }, { damaging: false, tradition: "occult", witchTradition: "occult" }),
          fitsShape({ damaging: true, tradition: "witch" }, { damaging: true, tradition: "arcane", witchTradition: "occult" }),
          fitsShape(undefined, {})], [true, false, false, true]);
+    const { offeredSuboptions } = await import("../scripts/vanilla/asks-suboption.mjs");
+    check("the suboptions offered are pf2e's prepared ones", offeredSuboptions({ suboptions: [{ value: "arcane", label: "A", selected: true }, { value: "occult", label: "O" }] }).map((s) => s.value), ["arcane", "occult"]);
     const { centres } = await import("../scripts/dependents/charge-aura.mjs");
     check("an emanation may stand on a charge within 30 feet, not farther or off the scene",
         centres({ charges: [{ uuid: "a", feet: 30 }, { uuid: "b", feet: 35 }, { uuid: "c", feet: null }], within: 30 }).map((c) => c.uuid), ["a"]);

@@ -362,6 +362,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | mosquito-witch |  |  |  |  |
 | Mountain Resilience | 4 |  | spell-effect-mountain-resilience (carries damage-received shorten) |  |
 | Mud Pit | 1 | 15-ft burst (pf2e's), all, placed, no targets |  | difficult terrain, 1 minutes |
+| multifaceted-will |  |  |  |  |
 | multisensory-mask |  |  |  |  |
 | munitions-master-dedication |  |  |  |  |
 | Mycological Malady | 3 |  | success: enfeebled 2 (1 rounds); failure: affliction; crit. failure: affliction |  |

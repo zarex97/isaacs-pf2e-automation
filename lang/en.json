@@ -686,7 +686,8 @@
                 "commandsFamiliar": "Commands the familiar",
                 "extraSlotBelow": "One more slot",
                 "designatesCharge": "Charges",
-                "centersOnCharge": "Emanation on a charge"
+                "centersOnCharge": "Emanation on a charge",
+                "asksSuboption": "A choice asked on cast and Sustain"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -776,7 +777,8 @@
             "CommandsFamiliar": "Using it Commands the familiar: it may act this turn",
             "ExtraSlotBelow": "One more spell slot {n} ranks below the highest, in the kept entry",
             "DesignatesCharge": "Designates {count} charge(s) at the night's rest",
-            "CentersOnCharge": "Its emanation can stand on a charge within {feet} feet"
+            "CentersOnCharge": "Its emanation can stand on a charge within {feet} feet",
+            "AsksSuboption": "Asks for its choice on every cast and Sustain"
         },
         "Vanilla": {
             "command": {
@@ -3041,6 +3043,9 @@
         "FamiliarSpells": {
             "Title": "{actor}'s familiar learns spells",
             "Ask": "Choose {count} spells for the familiar to learn."
+        },
+        "AsksSuboption": {
+            "Ask": "{name}: which manifestation?"
         },
         "ChargeShape": {
             "NoCharge": "{name} needs your charge within {feet} feet.",

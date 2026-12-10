@@ -4196,15 +4196,34 @@ function startData(actor = null) {
 }
 
 /** Lets the effect's own rules resolve against the creature that caused it, the way an aura's would. */
+/**
+ * The origin an effect records, as pf2e records it when one is made from a card (1.9.0): the origin's own roll options
+ * under `origin`, its item's under `origin:item`, and a spell's spellcasting — so an effect's rules predicated on
+ * `origin:item:…` or `parent:origin:item:…` read what cast it (*Multifaceted Will*'s aura, *Manifest Will*'s tradition).
+ */
+export function originContext(originActor, item) {
+    const rollOptions = [
+        ...(originActor?.getSelfRollOptions?.("origin") ?? []),
+        ...(item?.actor && typeof item.getRollOptions === "function" ? item.getRollOptions("origin:item") : []),
+    ].filter((option) => typeof option === "string" && option.length > 0);
+    const entry = item?.type === "spell" ? item.spellcasting : null;
+    const type = entry?.attribute ?? null;
+    const spellcasting = type && entry?.tradition
+        ? { attribute: { type, mod: Number(originActor?.abilities?.[type]?.mod) || 0 }, tradition: entry.tradition }
+        : null;
+    return { rollOptions: [...new Set(rollOptions)], spellcasting };
+}
+
 function contextData({ originActor, originToken, item, actor, target }) {
     if (!originActor) return null;
+    const { rollOptions, spellcasting } = originContext(originActor, item);
     return {
         origin: {
             actor: originActor.uuid,
             token: originToken?.uuid ?? null,
             item: item?.uuid ?? null,
-            spellcasting: null,
-            rollOptions: [],
+            spellcasting,
+            rollOptions,
         },
         target: { actor: actor.uuid, token: target?.uuid ?? null },
         roll: null,

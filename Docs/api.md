@@ -152,6 +152,8 @@ the master's daily count is refused, and once the day's picks are made they chan
 - `designatesCharge: { count, excludes }` — at the night's rest the owner names `count` creatures (`"int"`: the Intelligence
   modifier) as charges, kept on the holder, with *Sense your Charge* granted; `excludes` (`"familiar"`, `"minion"`) are never
   offered (*Witch's Charge*, *Witch's Communion*, *Seneschal Witch Dedication*).
+- `asksSuboption: { spell, effect, option }` — on the cast of that spell and each Sustain, the caster is asked which of the
+  `option` toggle's suboptions holds on its effect (compendium source `effect`), wherever the effect stands (*Multifaceted Will*).
 - `centersOnCharge: { spell, within, effect }` — on the cast of that spell and each Sustain, with a charge within `within`
   feet, the caster is asked where the emanation stands, and its aura effect (`effect`, a compendium UUID) is moved there,
   still ending with the spell (*Seneschal Witch Dedication*'s Manifest Will).

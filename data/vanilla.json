@@ -14214,6 +14214,14 @@
                 "difficultTerrain": 2
             }
         },
+        "multifaceted-will": {
+            "type": "feat",
+            "asksSuboption": {
+                "spell": "manifest-will",
+                "effect": "Compendium.pf2e.spell-effects.Item.WtuhkNCNAW1JaGSe",
+                "option": "manifest-will-tradition"
+            }
+        },
         "multisensory-mask": {
             "grantsAction": {
                 "name": "ISAACS_AUTOMATION.Vanilla.multisensory-mask.Restore",
