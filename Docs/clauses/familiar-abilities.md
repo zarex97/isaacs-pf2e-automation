@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 187 |
-| ✅ | 62 |
+| ☐ | 182 |
+| ✅ | 67 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -260,7 +260,7 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-015a | "Frequency once per minute" | economy:frequency | Once per minute: spent on use, refused at zero, refilled by world time | partial: pf2e's frequency once per PT1M on the item, spent only through a character sheet's use button — never from a familiar's; `api.recharge` refills ISO intervals |  | ☐ |
-| FAM-015b | "Each creature within a 30-foot type:emanation must attempt a will save against your class DC or spell DC, whichever is higher" | reach:area/emanation · check:save · check:class-dc | The use catches every creature in a 30-foot emanation around the familiar, with no aim, and each rolls Will against the higher of the master's class DC and spell DC | nothing — no area, no save on the item |  | ☐ |
+| FAM-015b | "Each creature within a 30-foot type:emanation must attempt a will save against your class DC or spell DC, whichever is higher" | reach:area/emanation · check:save · check:class-dc | The use catches every creature in a 30-foot emanation around the familiar, with no aim, and each rolls Will against the higher of the master's class DC and spell DC | nothing — no area, no save on the item | Cloud, world pf, ZZ Witch L9's familiar and the training dummy alone at (700, 700), the ability used from the familiar out of an encounter, the dummy's save forced (master's DC 24): Dazzling Show caught the dummy with no aim (an emanation on the familiar); its Will rolled by itself (18) against the master's DC. | ✅ |
 | FAM-015c | "or be Dazzled for 2 rounds." | effect:condition · ending:duration | A creature that fails is dazzled for 2 rounds, removed by itself | nothing |  | ☐ |
 
 ### FAM-016 Dragon
@@ -637,8 +637,8 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-064a | "Requirements You Cast a Spell that had the air or electricity traits this turn" | when:cast-this-turn · economy:requires | The familiar's use is refused with a reason unless its master Cast an air or electricity spell this turn | nothing — pf2e prints the requirement and checks nothing |  | ☐ |
-| FAM-064b | "Your familiar absorbs excess electrical charge and unleashes a 5-foot type:emanation of static electricity that flows into creatures' meridians." | reach:area/emanation | The use places a 5-foot emanation around the familiar's token and catches every creature in it | nothing — the description's `@Template` is a chat-card button |  | ☐ |
-| FAM-064c | "Creatures in the emanation that fail a fortitude save against your spell DC become Clumsy 1 until the end of their next turn." | check:save · effect:condition · ending:next-turn | Each caught creature rolls Fortitude against the master's spell DC; on a failure it is clumsy 1 until the end of its next turn | pf2e's inline `@Check[fortitude]` names no DC, and the condition is a link |  | ☐ |
+| FAM-064b | "Your familiar absorbs excess electrical charge and unleashes a 5-foot type:emanation of static electricity that flows into creatures' meridians." | reach:area/emanation | The use places a 5-foot emanation around the familiar's token and catches every creature in it | nothing — the description's `@Template` is a chat-card button | Cloud, world pf, ZZ Witch L9's familiar and the training dummy alone at (700, 700), the ability used from the familiar out of an encounter, the dummy's save forced (master's DC 24): Lightning Needles placed a 5-foot emanation on the familiar and caught the adjacent dummy. | ✅ |
+| FAM-064c | "Creatures in the emanation that fail a fortitude save against your spell DC become Clumsy 1 until the end of their next turn." | check:save · effect:condition · ending:next-turn | Each caught creature rolls Fortitude against the master's spell DC; on a failure it is clumsy 1 until the end of its next turn | pf2e's inline `@Check[fortitude]` names no DC, and the condition is a link | Cloud, world pf, ZZ Witch L9's familiar and the training dummy alone at (700, 700), the ability used from the familiar out of an encounter, the dummy's save forced (master's DC 24): its Fortitude rolled against the master's spell DC (20, a failure) → clumsy 1 (*Lightning Needles: Clumsy 1*). | ✅ |
 | FAM-064d | "If a creature is soaked or standing over or in water inside the emanation, it also takes 1d4[persistent,electricity]" | reach:filtered · effect:persistent | A failing creature the user marks as soaked or in or over water also takes 1d4 persistent electricity; a dry one does not | pf2e's inline `@Damage` button, rolled and applied by hand |  | ☐ |
 
 ### FAM-065 Luminous
@@ -999,8 +999,8 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-110a | "Frequency once per hour, see below" | economy:frequency | The familiar's 2-action song, once per hour: spent at the use, refused at zero, refilled by world time | pf2e's `frequency` (1 per `PT1H`) on the action, spent only by the character sheets' use button |  | ☐ |
-| FAM-110b | "Each creature within a 30-foot type:emanation must attempt a Will save against your class DC or spell DC, whichever is higher" | reach:area/emanation · check:save · check:class-dc | The use places a 30-foot emanation around the familiar and each caught creature rolls Will against the master's class DC or spell DC, whichever is higher | nothing — the description's `@Template` is a chat-card button |  | ☐ |
-| FAM-110c | "or be Fascinated for 1 round" | effect:condition · ending:duration | On a failure, fascinated for 1 round | nothing |  | ☐ |
+| FAM-110b | "Each creature within a 30-foot type:emanation must attempt a Will save against your class DC or spell DC, whichever is higher" | reach:area/emanation · check:save · check:class-dc | The use places a 30-foot emanation around the familiar and each caught creature rolls Will against the master's class DC or spell DC, whichever is higher | nothing — the description's `@Template` is a chat-card button | Cloud, world pf, ZZ Witch L9's familiar and the training dummy alone at (700, 700), the ability used from the familiar out of an encounter, the dummy's save forced (master's DC 24): Vina Song caught the dummy (30-foot emanation); its Will rolled by itself against the master's DC (18). | ✅ |
+| FAM-110c | "or be Fascinated for 1 round" | effect:condition · ending:duration | On a failure, fascinated for 1 round | nothing | Cloud, world pf, ZZ Witch L9's familiar and the training dummy alone at (700, 700), the ability used from the familiar out of an encounter, the dummy's save forced (master's DC 24): that failure → fascinated (*Vina Song: Fascinated*). | ✅ |
 | FAM-110d | "A kinnar can use this ability again on the next round to continue the song and force affected creatures to attempt another Will save" | when:sustain · check:save | Used again the next round, the song spends no frequency and asks each creature it fascinated for another Will save | nothing |  | ☐ |
 | FAM-110e | "on a failure, a creature is fascinated for an additional round" | effect:condition · ending:duration | A creature that fails again stays fascinated a round more | nothing |  | ☐ |
 | FAM-110f | "Once the kinnar stops playing, they can't use this ability again for 1 hour." | economy:cooldown | A round without the song ends it, and the next song is refused for an hour of world time | nothing |  | ☐ |
