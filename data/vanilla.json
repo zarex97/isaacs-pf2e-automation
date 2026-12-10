@@ -6603,6 +6603,13 @@
             ],
             "minionCarries": true
         },
+        "gigavolt": {
+            "bouncesLines": {
+                "items": [
+                    "megavolt"
+                ]
+            }
+        },
         "glamorize": {
             "castChoice": {
                 "prompt": "ISAACS_AUTOMATION.Vanilla.glamorize.Prompt",

@@ -2214,6 +2214,9 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("pf2e's Leap: 10 feet, 15 at Speed 30, and an unstable 10 more", [leapFeet(25), leapFeet(30), leapFeet(25, 10)], [10, 15, 20]);
     const { detonatesFor, mineDice, mayLay } = await import("../scripts/vanilla/mines.mjs");
     check("a mine: Small or larger sets it off; 1d4 per two levels; stable needs one left, unstable not", [detonatesFor("tiny"), detonatesFor("sm"), detonatesFor("lg"), mineDice(6), mineDice(7), mineDice(8), mayLay(0, false), mayLay(0, true), mayLay(1, false)], [false, true, true, 3, 3, 4, false, true, true]);
+    const { along, remainingFeet } = await import("../scripts/vanilla/bounces.mjs");
+    const pt = along({ x: 0, y: 0 }, 90, 100);
+    check("a point along a heading; what a line has left after a leg", [Math.round(pt.x), Math.round(pt.y), remainingFeet(1200, 400, 100, 5), remainingFeet(1200, 1160, 100, 5)], [0, 100, 40, 0]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

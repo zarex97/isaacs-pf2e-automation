@@ -647,7 +647,8 @@
                 "distracts": "A reaction to a concentrate action",
                 "dualForm": "A second weapon configuration",
                 "duoKick": "A Leap with the construct, Striking",
-                "mines": "Mines laid on the board"
+                "mines": "Mines laid on the board",
+                "bouncesLines": "Lines that bounce off walls"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -705,7 +706,8 @@
             "Distracts": "Offered when a creature in reach uses a {trait} action, before it resolves",
             "DualForm": "A second weapon configuration, switched by two Interacts",
             "DuoKick": "The inventor and its construct Leap together and Strike, their damage combined on one creature",
-            "Mines": "{perDay} mines a day, laid on the board; they go off when a creature moves in, or by remote"
+            "Mines": "{perDay} mines a day, laid on the board; they go off when a creature moves in, or by remote",
+            "BouncesLines": "{items}: the line bounces off walls, each creature caught once"
         },
         "Vanilla": {
             "command": {
@@ -2441,6 +2443,9 @@
             "DetonateText": "Interact: one of your sea mines within 50 feet explodes.",
             "HideName": "Hide Sea Mine",
             "HideText": "1 minute: hide one of your sea mines; its Stealth DC is your Crafting DC."
+        },
+        "Bounces": {
+            "Aim": "{name} hits a wall: aim the {feet} feet it has left."
         }
     }
 }

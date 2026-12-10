@@ -1038,7 +1038,12 @@
                 "bounced": {
                     "meaning": "A line that bounces off a barrier and continues for the length it has left.",
                     "precedent": "INF-41a",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/vanilla/bounces.mjs"
+                    ],
+                    "authored": [
+                        "bouncesLines"
+                    ],
                     "phrases": [
                         "bounces off"
                     ]

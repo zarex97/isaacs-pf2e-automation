@@ -89,7 +89,7 @@ A clause that states a fact and makes no move — traits on an item, "nothing ha
 | `area:swept` | A moving area reaches everyone whose space it passed over, not only where it stops. | VS-41c | `scripts/targeting/lingering.mjs` | `lingering.sustain.move` | “whose space it shared”, “during its flight” |
 | `area:strikes-from` | A lingering area the caster aims a further, smaller strike from — a bolt, a vine. | VS-43a | `scripts/targeting/lingering.mjs` | `lingering.sustain.bolt`, `lingering.sustain.vine` | “call down”, “lash out from any square”, “within the spell's area” |
 | `area:trail` | An area laid along the path its holder moves, each stretch fading on its own clock. | VS-189a | `scripts/riders/trail.mjs` | `riders[].apply.trail` | “Your movements leave”, “glowing path behind you”, “The path fades” |
-| `area:bounced` | A line that bounces off a barrier and continues for the length it has left. | INF-41a *(proposed)* |  |  | “bounces off” |
+| `area:bounced` | A line that bounces off a barrier and continues for the length it has left. | INF-41a | `scripts/vanilla/bounces.mjs` | `bouncesLines` | “bounces off” |
 | `area:excluded-squares` | Squares chosen inside the area that catch nobody. | INM-74a | `scripts/dependents/mortar-modifications.mjs` | `the light mortar's Precise Blast (code)` | “to exclude”, “exclude” |
 
 ## `check` — What decides the outcome?

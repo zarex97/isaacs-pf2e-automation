@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 2 |
-| ✅ | 221 |
+| ☐ | 0 |
+| ✅ | 223 |
 | ⚠️ | 8 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -512,8 +512,8 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-41a | "When you use Megavolt, each time your line of electricity hits a solid barrier, such as a wall, it bounces off at an angle of your choice and continues until you have reached the full length of the line." | area:bounced | Megavolt's line, reaching a wall, is aimed on at a chosen angle for the length it has left | nothing |  | ☐ |
-| INF-41b | "Even if a creature is in the area from multiple bounces, it takes the damage only once." | economy:once-per-target | A creature in two legs is targeted once | nothing |  | ☐ |
+| INF-41a | "When you use Megavolt, each time your line of electricity hits a solid barrier, such as a wall, it bounces off at an angle of your choice and continues until you have reached the full length of the line." | area:bounced | Megavolt's line, reaching a wall, is aimed on at a chosen angle for the length it has left | nothing | Cloud, world pf, ZZ Inv — Weapon L7 with Gigavolt, a wall 2 squares east: a stable Megavolt (20-foot line) aimed east stopped at the wall (`bouncesLines`), and a new leg of the 15 feet left stood pinned at the wall (2948,1750); aimed back west it caught the creatures along it, and the cast resolved against both legs' creatures. Control: without Gigavolt the same Megavolt caught only the one creature before the wall, and nothing was aimed on. | ✅ |
+| INF-41b | "Even if a creature is in the area from multiple bounces, it takes the damage only once." | economy:once-per-target | A creature in two legs is targeted once | nothing | Cloud, world pf: ZZ Victim, between the inventor and the wall, was in the first leg and the bounced leg — one target, one Reflex save, one damage (18). Control: the creatures in only the bounced leg each saved once too. | ✅ |
 
 ### INF-42 Shared Overdrive
 
@@ -652,6 +652,7 @@ Three things recur and are written once here:
 - **INF-38h** — "all damage dice" includes the terrain's persistent fire, 2d8 when unstable.
 - **INF-40b** — Deep Freeze's save is against the class DC, as every other inventor save.
 - **INF-52b** — Negate Damage is refused unless the armor innovation is worn: the devices are in it.
+- **INF-41a** — a bounced leg has no caster to leave out: one aimed back over the inventor catches the inventor too (the angle is the inventor's choice).
 - **INF-54b** — Ubiquitous Overdrive's benefits are the degree's own and end when the inventor's Overdrive ends.
 
 Listed here for the owner to overrule.

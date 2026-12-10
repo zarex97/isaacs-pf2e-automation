@@ -76,6 +76,7 @@ const SUMMARIES = {
     fillsSlot: (slot) => [t("Indicator.FillsSlot", { slot })],
     invents: () => [t("Indicator.Invents")],
     companionKind: (kind) => [t("Indicator.CompanionKind", { kind })],
+    bouncesLines: (spec) => [t("Indicator.BouncesLines", { items: (spec?.items ?? []).join(", ") })],
     mines: (spec) => [t("Indicator.Mines", { perDay: spec?.perDay ?? "" })],
     duoKick: () => [t("Indicator.DuoKick")],
     dualForm: () => [t("Indicator.DualForm")],
