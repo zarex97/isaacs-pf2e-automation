@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 60 |
-| ✅ | 164 |
+| ☐ | 56 |
+| ✅ | 168 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -451,10 +451,10 @@ Three things recur and are written once here:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INF-35a | "Frequency once per 10 minutes" | economy:frequency | Once per 10 minutes, refused at zero, refilled by world time | pf2e: `frequency` 1 per `PT10M`, counted on the use button; this module refuses at zero and refills | Cloud, world pf, ZZ Inv — Weapon L15 through an item macro: the first use posted and spent the frequency (1 → 0); the second → "Helpful Tinkering: no uses left (1 per 10 minutes)", no card; 595 s of world time later still 0, 605 s → 1. | ✅ |
-| INF-35b | "Choose an ally in your reach and one of their weapons." | reach:single · reach:allies · reach:weapon | One ally in reach targeted, one of its weapons chosen at use | nothing |  | ☐ |
-| INF-35c | "Attempt a crafting check against a high DC for your level." | check:skill | Crafting against the high DC for the inventor's level, rolled at use, degree applied | nothing | **Ruling:** a critical success is a success — the text gives none | ☐ |
-| INF-35d | "Success For 1 minute, the chosen ally's Strikes with the chosen weapon gain the same offensive boost your innovation has." | effect:strike-damage · ending:duration | For 1 minute the chosen weapon's Strikes deal the innovation's current offensive boost, its type and dice | partial: Effect: Helpful Tinkering — 1d6 of the boost's type on a weapon chosen again on the ally's sheet, dragged by hand |  | ☐ |
-| INF-35e | "Critical Failure Your ally takes damage of the type and amount that your offensive boost normally deals on a successful Strike." | effect:damage | The ally takes the boost's damage | nothing |  | ☐ |
+| INF-35b | "Choose an ally in your reach and one of their weapons." | reach:single · reach:allies · reach:weapon | One ally in reach targeted, one of its weapons chosen at use | nothing | Cloud, world pf, a ZZ Inv — Weapon L15 token beside Weapon L1: targeting L1 (5 ft), the use went through and pf2e's own prompt asked for one of L1's weapons (its Warhammer chosen, `helpfulTinkeringWeapon`). Control: targeting ZZ Ally 55 ft away → "needs one creature within 5 feet targeted" (`targetWithin: "reach"`), no card. | ✅ |
+| INF-35c | "Attempt a crafting check against a high DC for your level." | check:skill | Crafting against the high DC for the inventor's level, rolled at use, degree applied | nothing | Cloud, world pf: the use rolled "Helpful Tinkering DC 36" — Crafting (+24) against level 15's DC 34 + 2 (`dcAdjustment`) — and its degree chose the riders: a success gave the effect, a critical failure (a natural 1) the damage. | ✅ |
+| INF-35d | "Success For 1 minute, the chosen ally's Strikes with the chosen weapon gain the same offensive boost your innovation has." | effect:strike-damage · ending:duration | For 1 minute the chosen weapon's Strikes deal the innovation's current offensive boost, its type and dice | partial: Effect: Helpful Tinkering — 1d6 of the boost's type on a weapon chosen again on the ally's sheet, dragged by hand | Cloud, world pf: on a success Weapon L1 got Effect: Helpful Tinkering (Warhammer), 1 minute, and that Strike's damage read 1d8 bludgeoning + 1d6 fire — Weapon L15's boost (Ignition) in its type. Control: Weapon L1's Warhammer without it: 1d8 bludgeoning. | ✅ |
+| INF-35e | "Critical Failure Your ally takes damage of the type and amount that your offensive boost normally deals on a successful Strike." | effect:damage | The ally takes the boost's damage | nothing | Cloud, world pf: a critical failure rolled "1d6 fire" at Weapon L1 and applied it (1 lost), with no effect given. Control: the success gave the effect and no damage. (Fire is both Weapon L15's boost and the fallback type, so the type's source is pf2e's `flags.system.inventor.offensiveBoost`, read as for the Unstable backlash.) | ✅ |
 
 ### INF-36 Lock On
 

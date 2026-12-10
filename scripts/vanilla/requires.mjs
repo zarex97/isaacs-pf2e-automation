@@ -10,6 +10,12 @@ import { throwable } from "../riders/perspective.mjs";
 /** The flag on the caster that carries the multiple attack penalty chosen for a cast's attacks to its riders. */
 export const ATTACK_NUMBER = "attackNumber";
 
+/** `targetWithin` in feet: a number, or `"reach"` — the user's reach for an Interact (*Helpful Tinkering*, 1.8.0). */
+export function withinFeet(within, actor) {
+    if (within === "reach") return Number(actor?.getReach?.({ action: "interact" })) || 5;
+    return Number(within);
+}
+
 /**
  * Which action counts can be spent: every one the spell offers, and — when each action buys a target
  * (`targetsPerAction`) — only those that pay for every creature targeted. *Blazing Bolt*: "For each additional
@@ -80,8 +86,8 @@ export function unmetRequirement(spell, options = {}) {
         const own = spell?.actor?.getActiveTokens?.(true, false)?.[0];
         const size = spell?.actor?.size;
         const ok = targets.length === 1 && targets.every((token) => (!requires.targetSameSize || token.actor?.size === size)
-            && (!requires.targetWithin || (own && own.distanceTo(token) <= Number(requires.targetWithin))));
-        if (!ok) return t(requires.targetSameSize ? "Requires.SameSizeWithin" : "Requires.Within", { name: spell.name, feet: requires.targetWithin ?? "" });
+            && (!requires.targetWithin || (own && own.distanceTo(token) <= withinFeet(requires.targetWithin, spell.actor))));
+        if (!ok) return t(requires.targetSameSize ? "Requires.SameSizeWithin" : "Requires.Within", { name: spell.name, feet: withinFeet(requires.targetWithin, spell?.actor) || "" });
     }
     // `{ casterPredicate }`: the user's own roll options satisfy it — *Overdrive Ally*'s "You are currently in overdrive" (a
     // success or a critical success, never a failure's).

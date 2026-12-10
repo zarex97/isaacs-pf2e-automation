@@ -1,0 +1,44 @@
+{
+    "requires": {
+        "targetAlly": true,
+        "targetWithin": "reach"
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "contest",
+                "statistic": "crafting",
+                "dc": "level",
+                "dcAdjustment": 2,
+                "traits": [
+                    "manipulate"
+                ],
+                "action": "helpful-tinkering",
+                "riders": [
+                    {
+                        "outcomes": [
+                            "criticalSuccess",
+                            "success"
+                        ],
+                        "apply": {
+                            "type": "effect",
+                            "uuid": "Compendium.pf2e.feat-effects.Item.MbtWd4PvUHmwPtFO"
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "apply": {
+                            "type": "damage",
+                            "formula": "1d6",
+                            "damageType": "fire",
+                            "damageTypeFrom": "flags.system.inventor.offensiveBoost"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

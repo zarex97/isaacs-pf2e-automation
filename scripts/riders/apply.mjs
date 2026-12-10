@@ -3012,7 +3012,9 @@ async function applyContest(rider, context) {
             : origin.getStatistic?.(rider.apply.statistic);
     // `dc: "level"` — a check against the standard DC for the roller's own level (*Overdrive*'s Crafting check), not a
     // target's defence.
-    const dc = rider.apply.dc === "level" ? standardDC(origin.level) : target.getStatistic?.(rider.apply.against ?? "reflex")?.dc?.value;
+    // `dcAdjustment` (1.8.0): "a high DC for your level" — *Helpful Tinkering* — is the level's DC + 2.
+    const base = rider.apply.dc === "level" ? standardDC(origin.level) : target.getStatistic?.(rider.apply.against ?? "reflex")?.dc?.value;
+    const dc = base ? base + (Number(rider.apply.dcAdjustment) || 0) : base;
     if (!statistic || !dc) return;
     // An attack unless the rider says otherwise: a skill check at use is not one, and must not feed the multiple attack penalty.
     const traits = rider.apply.traits ?? ["attack"];

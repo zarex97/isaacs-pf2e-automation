@@ -168,6 +168,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Haste | 3 | up to 1, +5 at rank 7 | spell-effect-haste |  |
 | Heal | 1 | variant — 30-ft emanation version: all, includes you |  |  |
 | heavy-construction |  |  |  |  |
+| helpful-tinkering |  |  | contest |  |
 | Heroism | 3 |  | spell-effect-heroism |  |
 | Holy Light | 3 |  | success: 5d6 spirit; crit. success: 10d6 spirit; counteract-area (on you) |  |
 | Hydraulic Push | 1 |  | success: pushed 5 ft away; crit. success: pushed 10 ft away |  |
