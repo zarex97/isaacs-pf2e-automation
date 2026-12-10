@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 139 |
-| ✅ | 30 |
+| ☐ | 136 |
+| ✅ | 33 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -234,11 +234,11 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-17a | "Frequency once per round" | economy:frequency | A second use in the same round is refused; the next round allows it | pf2e: frequency 1/round, spent by the sheet's use button; `frequencyGuard` refuses at zero |  | ☐ |
+| WIF-17a | "Frequency once per round" | economy:frequency | A second use in the same round is refused; the next round allows it | pf2e: frequency 1/round, spent by the sheet's use button; `frequencyGuard` refuses at zero | Cloud, world pf, ZZ Witch L9 with Witch's Armaments (nails) and Sympathetic Strike, used from the sheet's use button, then an Eldritch Nails Strike at the dummy with the d20 forced: used once, its frequency spent; a second use before it refilled was refused by the frequency guard and armed nothing (the Strike that followed put no effect on). Reset → it armed again. | ✅ |
 | WIF-17b | "Make an unarmed Strike with one with your witch's armaments." | effect:strikes-made · economy:requires | The use makes one Strike with a witch's armament, asking which if there are several; refused without one | partial: pf2e's toggle `sympathetic-strike` on unarmed attack rolls — the action itself rolls nothing |  | ☐ |
-| WIF-17c | "If you hit, you establish a sympathetic link with the target" | when:strike-made · reach:single | A hit puts Effect: Sympathetic Strike on the target by itself, its origin the witch; a miss puts nothing | partial: pf2e's Note on a success or critical success links the effect — dragged by hand |  | ☐ |
+| WIF-17c | "If you hit, you establish a sympathetic link with the target" | when:strike-made · reach:single | A hit puts Effect: Sympathetic Strike on the target by itself, its origin the witch; a miss puts nothing | partial: pf2e's Note on a success or critical success links the effect — dragged by hand | Cloud, world pf, ZZ Witch L9 with Witch's Armaments (nails) and Sympathetic Strike, used from the sheet's use button, then an Eldritch Nails Strike at the dummy with the d20 forced: a hit → pf2e's *Effect: Sympathetic Strike* on the dummy by itself; a miss (critical failure) → nothing (`armsStrike`). | ✅ |
 | WIF-17d | "Until the beginning of your next turn, the target takes a –1 circumstance penalty to its saves against your hexes" | effect:penalty · ending:next-turn | −1 circumstance to the target's saves against the witch's hexes only, gone at the start of the witch's next turn | partial: the effect's FlatModifier on `saving-throw`, predicated on `item:trait:hex` and the origin's signature; its duration as pf2e ships it |  | ☐ |
-| WIF-17e | "or a –2 penalty if the triggering Strike was a critical hit" | effect:penalty | A critical hit makes it −2 | pf2e: the effect's ChoiceSet reads the outcome from its context when dragged from the Note |  | ☐ |
+| WIF-17e | "or a –2 penalty if the triggering Strike was a critical hit" | effect:penalty | A critical hit makes it −2 | pf2e: the effect's ChoiceSet reads the outcome from its context when dragged from the Note | Cloud, world pf, ZZ Witch L9 with Witch's Armaments (nails) and Sympathetic Strike, used from the sheet's use button, then an Eldritch Nails Strike at the dummy with the d20 forced: a critical hit → the effect with its penalty answered −2; a hit → −1. | ✅ |
 
 ### WIF-18 Syu Tak-nwa's Skillful Tresses
 
