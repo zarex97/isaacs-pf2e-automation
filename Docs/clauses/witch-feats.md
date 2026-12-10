@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 130 |
-| ✅ | 39 |
+| ☐ | 129 |
+| ✅ | 40 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -423,7 +423,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-38a | "Each day during your preparations, you can designate a number of charges equal to your Intelligence modifier instead of just one." | when:preparations · reach:up-to-n | At the night's rest the witch designates up to her Intelligence modifier in charges, each getting all Witch's Charge gives; one more is refused | nothing — the feat has no rule elements, and Witch's Charge has none beyond its tradition trait |  | ☐ |
+| WIF-38a | "Each day during your preparations, you can designate a number of charges equal to your Intelligence modifier instead of just one." | when:preparations · reach:up-to-n | At the night's rest the witch designates up to her Intelligence modifier in charges, each getting all Witch's Charge gives; one more is refused | nothing — the feat has no rule elements, and Witch's Charge has none beyond its tradition trait | Cloud, world pf, ZZ Witch L9 with Witch's Charge and Witch's Communion, her Intelligence set to +3 for the drive: Rest for the Night asked for up to 3 charges; four were chosen → three kept and "Only 3 charge(s) can be designated" (`designatesCharge.count: "int"`). Control: with Witch's Charge alone she kept one (WIF-26a). | ✅ |
 
 ### WIF-39 Coven Spell
 
