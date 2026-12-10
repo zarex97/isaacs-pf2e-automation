@@ -475,7 +475,8 @@ export const Familiar = {
     registerHooks() {
         Hooks.on("preMoveToken", (token, _movement, operation) => {
             const actor = token.actor;
-            if (operation?.forcedMovement || actor?.type !== "familiar" || !masterOf(actor) || !inEncounterOf(actor) || isCommanded(actor)) return;
+            // A move a rider makes for it (1.9.0) — *Familiar of Nimble Flight*'s Fly, its master's hex at work — is no action of its own.
+            if (operation?.forcedMovement || operation?.riderMove || actor?.type !== "familiar" || !masterOf(actor) || !inEncounterOf(actor) || isCommanded(actor)) return;
             ui.notifications?.warn(t("Familiar.NotCommanded", { familiar: token.name }));
             return false;
         });

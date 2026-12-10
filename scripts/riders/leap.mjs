@@ -72,7 +72,7 @@ export async function applyLeap(rider, context, applyRiderList) {
     const answer = landing.max > 0 ? await askLanding(token.name, landing.max) : { height: 0, surface: true };
     if (!answer) return;
     const elevation = Math.min(answer.height, landing.max);
-    await token.update({ x: landing.x, y: landing.y, elevation }, { animate: false });
+    await token.update({ x: landing.x, y: landing.y, elevation }, { animate: false, riderMove: true });
     context.moves?.push({ tokenUuid: token.uuid, x: here.x, y: here.y });
     context.notes.push(t("Leap.Landed", { name: token.name, feet: Math.round(measure(here, { x: landing.x, y: landing.y, elevation })), elevation }));
 
