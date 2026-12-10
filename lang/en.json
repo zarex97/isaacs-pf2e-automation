@@ -684,7 +684,8 @@
                 "pickRequires": "What a pick needs",
                 "commandsFamiliar": "Commands the familiar",
                 "extraSlotBelow": "One more slot",
-                "designatesCharge": "Charges"
+                "designatesCharge": "Charges",
+                "centersOnCharge": "Emanation on a charge"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -773,7 +774,8 @@
             "PickRequires": "Picking it is refused until its prerequisite is met",
             "CommandsFamiliar": "Using it Commands the familiar: it may act this turn",
             "ExtraSlotBelow": "One more spell slot {n} ranks below the highest, in the kept entry",
-            "DesignatesCharge": "Designates {count} charge(s) at the night's rest"
+            "DesignatesCharge": "Designates {count} charge(s) at the night's rest",
+            "CentersOnCharge": "Its emanation can stand on a charge within {feet} feet"
         },
         "Vanilla": {
             "command": {
@@ -3033,6 +3035,11 @@
         "FamiliarSpells": {
             "Title": "{actor}'s familiar learns spells",
             "Ask": "Choose {count} spells for the familiar to learn."
+        },
+        "CentersOnCharge": {
+            "Title": "{name}: where it stands",
+            "Ask": "Centre the emanation on yourself, or on a charge within reach.",
+            "Self": "Yourself"
         },
         "Charge": {
             "Title": "{actor}'s charge",

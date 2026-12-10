@@ -18241,6 +18241,21 @@
                 }
             ]
         },
+        "seneschal-witch-dedication": {
+            "type": "feat",
+            "designatesCharge": {
+                "count": 1,
+                "excludes": [
+                    "familiar",
+                    "minion"
+                ]
+            },
+            "centersOnCharge": {
+                "spell": "manifest-will",
+                "within": 30,
+                "effect": "Compendium.pf2e.spell-effects.Item.WtuhkNCNAW1JaGSe"
+            }
+        },
         "seneschal": {
             "type": "feat",
             "grantsSpells": {

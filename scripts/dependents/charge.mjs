@@ -12,7 +12,8 @@ import { CastPipeline } from "../cast-pipeline.mjs";
  * `designatesCharge: { count }` — `count` a number, or `"int"` for the holder's Intelligence modifier; the most any item
  * the holder carries allows. At the night's rest the owner is asked for that many creatures on the scene, the old ones
  * forgotten, and the answer is kept on the holder. The holder is given *Sense your Charge*, a free action that whispers its
- * owners each charge's direction, distance and conditions, on any scene.
+ * owners each charge's direction, distance and conditions, on any scene. `excludes: ["familiar", "minion"]` — creatures the
+ * holder may not choose (a familiar is known by its actor type: pf2e gives it no traits).
  */
 export const KEY = "designatesCharge";
 const FLAG = "charges";
@@ -32,6 +33,20 @@ export function chargeCount(actor) {
     return best;
 }
 
+/** What the holder may not choose: the union of its items' `excludes` (*Seneschal Witch Dedication*: familiar, minion). */
+export function chargeExclusions(actor) {
+    return new Set([...(actor?.items ?? [])].flatMap((item) => configOf(item, KEY)?.excludes ?? []));
+}
+
+/** May this creature be one of the holder's charges? Pure over its type and traits. */
+export function mayBeCharge({ type, traits = [] }, excludes) {
+    if (excludes.has("familiar") && type === "familiar") return false;
+    if (excludes.has("minion") && traits.includes("minion")) return false;
+    return true;
+}
+
+const traitsOf = (actor) => [...(actor?.traits ?? actor?.system?.traits?.value ?? [])];
+
 /** The compass direction and distance in feet from one point to another. Pure. */
 export function bearing(from, to, gridSize = 100, gridDistance = 5) {
     const dx = to.x - from.x;
@@ -45,7 +60,10 @@ export function bearing(from, to, gridSize = 100, gridDistance = 5) {
 async function designate(actor) {
     const count = chargeCount(actor);
     if (!count || !isActiveGM()) return;
-    const tokens = (canvas.scene?.tokens ?? []).filter((token) => token.actor && token.actor !== actor && token.actor.type !== "familiar");
+    const excludes = chargeExclusions(actor);
+    const tokens = (canvas.scene?.tokens ?? []).filter((token) => token.actor && token.actor !== actor
+        && mayBeCharge({ type: token.actor.type, traits: traitsOf(token.actor) }, excludes));
+    const allowed = new Set(tokens.map((token) => token.actor.uuid));
     const boxes = tokens.map((token) => `<label style="display:block"><input type="checkbox" name="pick" value="${token.actor.uuid}"> ${token.name}</label>`).join("");
     const picked = await foundry.applications.api.DialogV2.prompt({
         window: { title: t("Charge.Title", { actor: actor.name }) },
@@ -53,7 +71,7 @@ async function designate(actor) {
         ok: { callback: (_event, button) => [...button.form.querySelectorAll('input[name="pick"]:checked')].map((input) => input.value) },
         rejectClose: false,
     });
-    const charges = [...new Set(picked ?? [])].slice(0, count);
+    const charges = [...new Set(picked ?? [])].filter((uuid) => allowed.has(uuid)).slice(0, count);
     await actor.setFlag(LIB_ID, FLAG, charges);
     if ((picked ?? []).length > count) ui.notifications?.warn(t("Charge.TooMany", { count }));
     await grantSense(actor);

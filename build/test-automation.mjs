@@ -1628,6 +1628,12 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     const { mayTakeAgain } = await import("../scripts/vanilla/taken-again.mjs");
     check("Ubiquitous Gadgets: the first copy at any level, a second only from 14th",
         [mayTakeAgain({ copies: 0, level: 8, at: 14 }), mayTakeAgain({ copies: 1, level: 13, at: 14 }), mayTakeAgain({ copies: 1, level: 14, at: 14 })], [true, false, true]);
+    const { centres } = await import("../scripts/dependents/charge-aura.mjs");
+    check("an emanation may stand on a charge within 30 feet, not farther or off the scene",
+        centres({ charges: [{ uuid: "a", feet: 30 }, { uuid: "b", feet: 35 }, { uuid: "c", feet: null }], within: 30 }).map((c) => c.uuid), ["a"]);
+    const { mayBeCharge } = await import("../scripts/dependents/charge.mjs");
+    check("a seneschal's charge is never its familiar or a minion; a witch's may be",
+        [mayBeCharge({ type: "familiar" }, new Set(["familiar", "minion"])), mayBeCharge({ type: "npc", traits: ["minion"] }, new Set(["familiar", "minion"])), mayBeCharge({ type: "character" }, new Set(["familiar", "minion"])), mayBeCharge({ type: "familiar" }, new Set())], [false, false, true, true]);
     const { trainedSkillOf, needsChoice } = await import("../scripts/vanilla/if-trained-choose.mjs");
     check("the skill a patron trains is read off its upgrade",
         [trainedSkillOf([{ key: "ActiveEffectLike", mode: "upgrade", path: "system.skills.occultism.rank", value: 1 }]), trainedSkillOf([{ key: "FlatModifier" }])], ["occultism", null]);

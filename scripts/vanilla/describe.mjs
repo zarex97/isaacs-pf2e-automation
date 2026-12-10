@@ -120,6 +120,7 @@ const SUMMARIES = {
     commandsFamiliar: () => [t("Indicator.CommandsFamiliar")],
     extraCantrips: (n) => [t("Indicator.ExtraCantrips", { n })],
     extraSlotBelow: (n) => [t("Indicator.ExtraSlotBelow", { n })],
+    centersOnCharge: (spec) => [t("Indicator.CentersOnCharge", { feet: spec?.within ?? 30 })],
     designatesCharge: (spec) => [t("Indicator.DesignatesCharge", { count: spec?.count ?? 1 })],
     spellcastingBenefit: (tier) => [t("Indicator.SpellcastingBenefit", { tier })],
     spellcastingBreadth: () => [t("Indicator.SpellcastingBreadth")],

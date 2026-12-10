@@ -156,6 +156,7 @@ export const AUTHORED_KEYS = Object.freeze([
     "extraSlotBelow",
     // Charges designated at the night's rest, sensed at will — *Witch's Charge*, *Witch's Communion* (`dependents/charge.mjs`). Since 1.9.0.
     "designatesCharge",
+    "centersOnCharge",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

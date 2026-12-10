@@ -145,6 +145,12 @@ the master's daily count is refused, and once the day's picks are made they chan
 - `ifTrainedChoose: { skill }` — "you become trained in it; if you were already trained, a skill of your choice": `skill` a slug, or
   `"granted"`, the skill an item this one granted trains; when it was trained before the item arrived, the user picks an
   untrained skill and an upgrade to trained is written onto the item (*Witch Dedication*).
+- `designatesCharge: { count, excludes }` — at the night's rest the owner names `count` creatures (`"int"`: the Intelligence
+  modifier) as charges, kept on the holder, with *Sense your Charge* granted; `excludes` (`"familiar"`, `"minion"`) are never
+  offered (*Witch's Charge*, *Witch's Communion*, *Seneschal Witch Dedication*).
+- `centersOnCharge: { spell, within, effect }` — on the cast of that spell and each Sustain, with a charge within `within`
+  feet, the caster is asked where the emanation stands, and its aura effect (`effect`, a compendium UUID) is moved there,
+  still ending with the spell (*Seneschal Witch Dedication*'s Manifest Will).
 - `grantsSpells: { focus, familiar, chooseFocus, chooseFamiliar, predicate }` — spells put where they are cast from: a
   focus entry, or the familiar's entry; a choice asked once and remembered; gone with the item. pf2e's own GrantItem of a
   spell leaves it in no entry, so this is the module's.
