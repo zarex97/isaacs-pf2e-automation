@@ -22,7 +22,15 @@
                             "type": "condition",
                             "slug": "stupefied",
                             "value": 1
-                        }
+                        },
+                        "predicate": [
+                            {
+                                "not": "rider:target:condition:blinded"
+                            },
+                            {
+                                "not": "self:condition:invisible"
+                            }
+                        ]
                     }
                 ]
             },

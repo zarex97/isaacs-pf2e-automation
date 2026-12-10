@@ -4,7 +4,14 @@
         {
             "event": "master-acts",
             "predicate": [
-                "rider:used:trait:hex"
+                "rider:used:trait:hex",
+                {
+                    "or": [
+                        "self:condition:concealed",
+                        "self:condition:hidden",
+                        "self:condition:undetected"
+                    ]
+                }
             ],
             "apply": {
                 "type": "pick",
