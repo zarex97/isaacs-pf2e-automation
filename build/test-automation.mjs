@@ -2214,6 +2214,10 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("pf2e's Leap: 10 feet, 15 at Speed 30, and an unstable 10 more", [leapFeet(25), leapFeet(30), leapFeet(25, 10)], [10, 15, 20]);
     const { detonatesFor, mineDice, mayLay } = await import("../scripts/vanilla/mines.mjs");
     check("a mine: Small or larger sets it off; 1d4 per two levels; stable needs one left, unstable not", [detonatesFor("tiny"), detonatesFor("sm"), detonatesFor("lg"), mineDice(6), mineDice(7), mineDice(8), mayLay(0, false), mayLay(0, true), mayLay(1, false)], [false, true, true, 3, 3, 4, false, true, true]);
+    const { playbackState } = await import("../scripts/vanilla/information.mjs");
+    check("a recording: early, ready, then crumbled", [playbackState(10, { readyAt: 20, expiresAt: 30 }), playbackState(20, { readyAt: 20, expiresAt: 30 }), playbackState(31, { readyAt: 20, expiresAt: 30 })], ["early", "ready", "late"]);
+    const { goesAhead } = await import("../scripts/vanilla/asks-first.mjs");
+    check("asked first: refused on its answer, and on no answer", [goesAhead(true, "yes"), goesAhead(false, "yes"), goesAhead(true, "no"), goesAhead(null)], [false, true, true, false]);
     const { shaken } = await import("../scripts/riders/wake.mjs");
     check("a sleeper wakes at the Interacts it needs", [shaken({ need: 1, done: 0 }).awake, shaken({ need: 3, done: 0 }), shaken({ need: 3, done: 2 }).awake], [true, { need: 3, done: 1, awake: false }, true]);
     const { stepped, heightAfter } = await import("../scripts/vanilla/placed-object.mjs");

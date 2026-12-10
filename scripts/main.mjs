@@ -39,6 +39,8 @@ import { Bounces } from "./vanilla/bounces.mjs";
 import { SetupTime } from "./economy/setup-time.mjs";
 import { PlacedObject } from "./vanilla/placed-object.mjs";
 import { Wake } from "./riders/wake.mjs";
+import { AsksFirst } from "./vanilla/asks-first.mjs";
+import { Information } from "./vanilla/information.mjs";
 import { RuneCapacity } from "./vanilla/rune-capacity.mjs";
 import { Hiding } from "./vanilla/hiding.mjs";
 import { ArmorSpellBonus } from "./vanilla/armor-spell-bonus.mjs";
@@ -229,6 +231,8 @@ export const INIT = [
     ["minutes to attach, and what comes off with its armor or shield", () => SetupTime.register()],
     ["an object set down on the board", () => { PlacedObject.register(); PlacedObject.registerHooks(); }],
     ["a sleeper shaken awake", () => Wake.registerHooks()],
+    ["a condition only the table knows, asked first", () => AsksFirst.register()],
+    ["what a gadget gathers, told to the GM", () => { Information.register(); Information.registerHooks(); }],
     ["one more property rune on the innovation", () => { RuneCapacity.register(); RuneCapacity.registerHooks(); }],
     ["Hide and Sneak need cover or concealment", () => { Hiding.register(); Hiding.registerHooks(); }],
     ["a bonus against spells aimed at the armor", () => ArmorSpellBonus.register()],

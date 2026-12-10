@@ -12,5 +12,10 @@
                 }
             }
         }
-    ]
+    ],
+    "asksFirst": {
+        "question": "ISAACS_AUTOMATION.Vanilla.RailCarries",
+        "refuseOn": "yes",
+        "refusal": "ISAACS_AUTOMATION.Vanilla.RailFails"
+    }
 }

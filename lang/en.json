@@ -654,7 +654,10 @@
                 "hidesAnywhere": "Hides without cover",
                 "concealmentNoHide": "Concealment that does not hide",
                 "armorSpellBonus": "A bonus against spells aimed at the armor",
-                "placesObject": "An object set down on the board"
+                "placesObject": "An object set down on the board",
+                "asksFirst": "A question before it is used",
+                "records": "A recording played back later",
+                "revealsAround": "Reveals what is unseen nearby"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -719,7 +722,10 @@
             "HidesAnywhere": "Hide and Sneak need no cover or concealment while the armor innovation is worn and you stay still",
             "ConcealmentNoHide": "Its concealment never lets you Hide or Sneak",
             "ArmorSpellBonus": "+{value} circumstance to saves against {spells} aimed at the armor",
-            "PlacesObject": "Set down on the board as an object: AC {ac}, {hp} Hit Points"
+            "PlacesObject": "Set down on the board as an object: AC {ac}, {hp} Hit Points",
+            "AsksFirst": "Asks before it is used",
+            "Records": "Records for {hours} hour(s); played back within {playback} hour(s)",
+            "RevealsAround": "Reveals the area within {feet} feet to the GM"
         },
         "Vanilla": {
             "command": {
@@ -1608,7 +1614,9 @@
                 "Leap": "Leap (blast boots, 30 feet)"
             },
             "ChameleonSuit": "Blends in (Hide without cover while still)",
-            "WindUpCartRider": "{actor} rides {name}: it has two actions this turn, not three."
+            "WindUpCartRider": "{actor} rides {name}: it has two actions this turn, not three.",
+            "RailCarries": "Is {actor} bringing another creature along — held, worn, or even in an extradimensional container?",
+            "RailFails": "{name}: the teleportation fails — it would bring another creature along."
         },
         "Conditions": {
             "Actions": "{actor} regains {regained} of {offered} actions ({stunned} lost to stunned, {slowed} to slowed).",
@@ -2591,6 +2599,20 @@
             "Awake": "{waker} shakes {sleeper} awake.",
             "Gone": "That sleep has already ended.",
             "NotBeside": "Control a token beside {sleeper} to shake it awake."
+        },
+        "AsksFirst": {
+            "Refused": "{name}: it cannot be used now."
+        },
+        "Information": {
+            "Recording": "{actor} set {name} recording at {place}; it records for {hours} hour(s), then can be played back within a day.",
+            "PlaybackName": "Play back {name}",
+            "PlaybackText": "Interact: play back what {name} recorded. Then it crumbles to dust.",
+            "StillRecording": "{name} is still recording ({left} hour(s) left).",
+            "Crumbled": "{name} has crumbled to dust: nobody played it back within a day.",
+            "Played": "{actor} plays back {name}, recorded at {place}: tell them what it heard.",
+            "Reveals": "{actor}'s viewfinder reveals the area within {feet} feet, past walls: the GM describes it.",
+            "RevealsGM": "Within {feet} feet of {actor}, unseen by it: {names}.",
+            "Nothing": "no creature"
         }
     }
 }

@@ -8677,6 +8677,12 @@
                 }
             ]
         },
+        "instant-spy": {
+            "records": {
+                "hours": 1,
+                "playbackHours": 24
+            }
+        },
         "invent-code": {
             "riders": [
                 {
@@ -12232,6 +12238,11 @@
                 ]
             }
         },
+        "periscopic-viewfinder": {
+            "revealsAround": {
+                "feet": 30
+            }
+        },
         "persistent-boost": {
             "rulesPatch": {
                 "pf2e": "8.4.1",
@@ -12771,7 +12782,12 @@
                         }
                     }
                 }
-            ]
+            ],
+            "asksFirst": {
+                "question": "ISAACS_AUTOMATION.Vanilla.RailCarries",
+                "refuseOn": "yes",
+                "refusal": "ISAACS_AUTOMATION.Vanilla.RailFails"
+            }
         },
         "quartz-coil-rail-transport-lesser": {
             "riders": [
@@ -12787,7 +12803,12 @@
                         }
                     }
                 }
-            ]
+            ],
+            "asksFirst": {
+                "question": "ISAACS_AUTOMATION.Vanilla.RailCarries",
+                "refuseOn": "yes",
+                "refusal": "ISAACS_AUTOMATION.Vanilla.RailFails"
+            }
         },
         "quartz-coil-rail-transport-major": {
             "riders": [
@@ -12803,7 +12824,12 @@
                         }
                     }
                 }
-            ]
+            ],
+            "asksFirst": {
+                "question": "ISAACS_AUTOMATION.Vanilla.RailCarries",
+                "refuseOn": "yes",
+                "refusal": "ISAACS_AUTOMATION.Vanilla.RailFails"
+            }
         },
         "quartz-coil-rail-transport-moderate": {
             "riders": [
@@ -12819,7 +12845,12 @@
                         }
                     }
                 }
-            ]
+            ],
+            "asksFirst": {
+                "question": "ISAACS_AUTOMATION.Vanilla.RailCarries",
+                "refuseOn": "yes",
+                "refusal": "ISAACS_AUTOMATION.Vanilla.RailFails"
+            }
         },
         "quick-sort": {
             "castChoice": {

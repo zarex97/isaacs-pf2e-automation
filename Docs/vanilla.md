@@ -218,6 +218,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Infuse Vitality | 1 |  | spell-effect-infuse-vitality |  |
 | innovation |  |  | flat-check (on you); flat-check (on you) |  |
 | Instant Parade | 3 | 10-ft emanation (pf2e's), all, placed, no targets | Instant Parade (10 minutes, on you) | moves with you, Dismiss, while inside: its rules, 10 minutes |
+| instant-spy |  |  |  |  |
 | Invent Code | 3 |  | invented code (8 hours, on you); invented code (8 hours) |  |
 | inventor-dedication |  |  | flat-check (on you); flat-check (on you) |  |
 | inventor |  |  |  |  |
@@ -283,6 +284,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Paralyze | 3 |  | success: stunned 1; failure: paralyzed (1 rounds); crit. failure: paralyzed (4 rounds, carries turn-end will save) |  |
 | Peaceful Rest | 2 |  | peaceful rest (until it ends); peaceful rest (until it ends, from rank 5) |  |
 | perfect-fortification |  |  |  |  |
+| periscopic-viewfinder |  |  |  |  |
 | persistent-boost |  |  |  |  |
 | Petrify | 6 |  | success: slowed 1 (1 rounds); failure: slowed 1; crit. failure: slowed 2; failure / crit. failure: petrifying (until it ends, carries turn-end fortitude save); failure / crit. failure: GM note: “Petrify's ongoing save has the incapacitation trait; a creature of a much higher level than the spell may improve its result by one step.” |  |
 | Phantasmal Calamity | 6 |  | crit. failure: save |  |

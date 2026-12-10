@@ -95,6 +95,11 @@ export const AUTHORED_KEYS = Object.freeze([
     "setupTime",
     // A gadget set down as an object on the board: it moves, lights, falls, and may detonate (`vanilla/placed-object.mjs`). Since 1.8.0.
     "placesObject",
+    // A question put to the user before the use, refusing it on one answer (`vanilla/asks-first.mjs`). Since 1.8.0.
+    "asksFirst",
+    // A recording heard later, and what is unseen nearby, told to the GM (`vanilla/information.mjs`). Since 1.8.0.
+    "records",
+    "revealsAround",
     "extraPropertyRune",
     "hidesAnywhere",
     "concealmentNoHide",
