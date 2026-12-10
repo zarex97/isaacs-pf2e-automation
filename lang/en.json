@@ -2510,6 +2510,14 @@
             "Dropped": "{item} falls from {target}'s grasp.",
             "Taken": "{actor} takes {item} from {target}.",
             "FreeHandOnly": "{target} holds only free-hand weapons, which can't be Disarmed."
+        },
+        "Tethered": {
+            "Name": "Pull Back a Tethered Weapon",
+            "Text": "Interact: pull a tethered weapon you threw, or that was disarmed, back into your grasp. You need a free hand.",
+            "Nothing": "{actor} has no tethered weapon out of hand.",
+            "NoHand": "{actor} has no free hand to pull it back.",
+            "Pull": "Pull back",
+            "Pulled": "{actor} pulls {weapon} back into hand."
         }
     }
 }

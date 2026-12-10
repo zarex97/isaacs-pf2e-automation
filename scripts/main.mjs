@@ -49,6 +49,7 @@ import { GrantsAction } from "./vanilla/grants-action.mjs";
 import { Concealable } from "./weapons/concealable.mjs";
 import { Hampering } from "./weapons/hampering.mjs";
 import { DisarmOutcome } from "./weapons/disarm-outcome.mjs";
+import { Tethered } from "./weapons/tethered.mjs";
 import { WornTerrain } from "./vanilla/worn-terrain.mjs";
 import { LockOn } from "./dependents/lock-on.mjs";
 import { WhileEquipped } from "./riders/while-equipped.mjs";
@@ -229,6 +230,7 @@ export const INIT = [
     ["a concealable weapon", () => Concealable.register()],
     ["a hampering weapon slows what it hits", () => Hampering.registerHooks()],
     ["what a Disarm reaches and takes", () => { DisarmOutcome.register(); DisarmOutcome.registerHooks(); }],
+    ["a tethered weapon pulled back", () => { Tethered.register(); Tethered.registerHooks(); }],
     ["difficult terrain around a worn innovation", () => WornTerrain.registerHooks()],
     ["Lock On", () => { LockOn.register(); LockOn.registerHooks(); }],
     ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],

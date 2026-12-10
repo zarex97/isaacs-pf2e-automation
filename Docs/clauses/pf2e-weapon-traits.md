@@ -30,8 +30,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 9 |
-| ✅ | 61 |
+| ☐ | 7 |
+| ✅ | 63 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -249,8 +249,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-24a | "If you have a free hand (including if you've just thrown a two-handed tethered weapon and have a hand holding nothing but the weapon's tether)" | economy:requires | The pull-back is refused without a free hand | nothing — a label only |  | ☐ |
-| WT-24b | "you can use an Interact action to pull the weapon back into your grasp after you have thrown it as a ranged attack or after it has been disarmed (unless it's being held by another creature)" | economy:granted-action | After a throw or a Disarm, a granted Interact (1 action) puts the weapon back in hand; refused while another creature holds it | nothing |  | ☐ |
+| WT-24a | "If you have a free hand (including if you've just thrown a two-handed tethered weapon and have a hand holding nothing but the weapon's tether)" | economy:requires | The pull-back is refused without a free hand | nothing — a label only | Cloud, world pf, ZZ Inv — Weapon L1 with an aklys (tethered) dropped and the warhammer in both hands: "Pull Back a Tethered Weapon" → "has no free hand to pull it back", the aklys still dropped. Control: the warhammer in one hand → pulled back (WT-24b). | ✅ |
+| WT-24b | "you can use an Interact action to pull the weapon back into your grasp after you have thrown it as a ranged attack or after it has been disarmed (unless it's being held by another creature)" | economy:granted-action | After a throw or a Disarm, a granted Interact (1 action) puts the weapon back in hand; refused while another creature holds it | nothing | Cloud, world pf: carrying the aklys gave Weapon L1 "Pull Back a Tethered Weapon" (1 action, manipulate); with a hand free it put the dropped aklys back in hand (dropped → held). Control: once the dummy held the aklys (taken by another creature), Weapon L1 had no tethered weapon of its own left and the action was gone — nothing to pull back. | ✅ |
 
 ### WT-25 Trip
 

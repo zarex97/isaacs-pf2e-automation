@@ -2233,6 +2233,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("hampering ends: the target moves, the attacker's turn, its next attack, out of reach", [hamperEnds({ targetMoved: true }), hamperEnds({ attackerTurnStart: true }), hamperEnds({ attackedWithWeapon: true }), hamperEnds({ distance: 10, reach: 5 }), hamperEnds({ distance: 5, reach: 5 })], [true, true, true, true, false]);
     const { disarmable } = await import("../scripts/weapons/disarm-outcome.mjs");
     check("what a Disarm reaches: held items, not free-hand weapons", disarmable([{ held: true, traits: ["free-hand"] }, { held: true, traits: [] }, { held: false, traits: [] }]).length, 1);
+    const { retrievable } = await import("../scripts/weapons/tethered.mjs");
+    check("tethered weapons to pull back: tethered, not in hand", retrievable([{ traits: ["tethered"], carryType: "dropped" }, { traits: ["tethered"], carryType: "held" }, { traits: [], carryType: "dropped" }]).length, 1);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 
