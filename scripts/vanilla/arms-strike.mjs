@@ -79,6 +79,15 @@ export async function chooseTrait(item) {
 /** Whether this use chose its trait. */
 const chose = (item) => item?.actor?.getFlag(LIB_ID, `castChoices.${item.id}`)?.trait === "with";
 
+/** Rules with each `{actor|path}` written out from the actor, `"none"` for a path that holds nothing. Pure but for the read. */
+export function resolveActorInjections(rules, actor) {
+    const text = JSON.stringify(rules ?? []).replace(/\{actor\|([^}]+)\}/g, (_whole, path) => {
+        const value = String(path).split(".").reduce((at, key) => (at === undefined || at === null ? undefined : at[key]), actor ?? {});
+        return value === undefined || value === null || value === "" ? "none" : String(value);
+    });
+    return JSON.parse(text);
+}
+
 /** Arm the next Strike with the entry's rules. */
 export async function arm(item) {
     const spec = configOf(item, "armsStrike");
@@ -93,11 +102,14 @@ export async function arm(item) {
     const { constructOf } = spec.toConstruct ? await dependentsModule() : {};
     const holder = (spec.toConstruct && constructOf?.(item.actor)) || item.actor;
     await disarm(holder);
+    // `{actor|<path>}` resolved here, "none" where the path holds nothing: pf2e drops a whole rule whose injection
+    // finds nothing — an armor inventor's prepared weapon, absent on a weapon inventor, cost Megaton Strike its die.
+    const resolved = resolveActorInjections(rules, holder);
     await holder.createEmbeddedDocuments("Item", [{
         type: "effect",
         name: t("ArmsStrike.Name", { name: item.name }),
         img: item.img,
-        system: { slug, rules, duration: { value: 1, unit: "rounds", expiry: "turn-end", sustained: false }, tokenIcon: { show: true } },
+        system: { slug, rules: resolved, duration: { value: 1, unit: "rounds", expiry: "turn-end", sustained: false }, tokenIcon: { show: true } },
         // `riders` (1.8.0): what the armed Strike sets off — *Silk Bracelet*'s "If it hits, the target … must attempt a
         // Fortitude save" — carried by the effect, so only that Strike hears them.
         flags: { [LIB_ID]: { [ARMED]: { itemId: item.id }, ...(Array.isArray(spec.riders) ? { riders: foundry.utils.deepClone(spec.riders) } : {}) } },

@@ -2216,6 +2216,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("a mine: Small or larger sets it off; 1d4 per two levels; stable needs one left, unstable not", [detonatesFor("tiny"), detonatesFor("sm"), detonatesFor("lg"), mineDice(6), mineDice(7), mineDice(8), mayLay(0, false), mayLay(0, true), mayLay(1, false)], [false, true, true, 3, 3, 4, false, true, true]);
     const { playbackState } = await import("../scripts/vanilla/information.mjs");
     check("a recording: early, ready, then crumbled", [playbackState(10, { readyAt: 20, expiresAt: 30 }), playbackState(20, { readyAt: 20, expiresAt: 30 }), playbackState(31, { readyAt: 20, expiresAt: 30 })], ["early", "ready", "late"]);
+    const { resolveActorInjections } = await import("../scripts/vanilla/arms-strike.mjs");
+    check("an armed Strike's injections written out, none where nothing is held", resolveActorInjections([{ predicate: ["item:id:{actor|flags.system.innovationId}", "item:id:{actor|flags.x.missing}"] }], { flags: { system: { innovationId: "abc" } } }), [{ predicate: ["item:id:abc", "item:id:none"] }]);
     const { turnAllowed } = await import("../scripts/vanilla/skates.mjs");
     const { stepCost } = await import("../scripts/vanilla/skates.mjs");
     check("a diagonal step costs 5, then 10, by turns", [stepCost(false, 3), stepCost(true, 0), stepCost(true, 1), stepCost(true, 2)], [5, 5, 10, 5]);
