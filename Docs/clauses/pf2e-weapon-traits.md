@@ -31,8 +31,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 0 |
-| ✅ | 68 |
-| ⚠️ | 2 |
+| ✅ | 69 |
+| ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 0 |
@@ -214,7 +214,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-19a | "Whenever you deal damage to an object (including shields and animated objects), structure, or vehicle with a razing weapon, the object takes an amount of additional damage equal to double the number of weapon damage dice." | effect:strike-damage · reach:object | A hit on an object, an animated object, a shield (Shield Block included) or a vehicle adds 2 × the weapon's dice; a creature gets nothing extra | nothing — a label only | Cloud, world pf, ZZ Inv — Weapon L7 with a zhuazhi bang (razing, 1 die): its damage at a Burning Building hazard carried "Razing +2" (1d6 + 4 piercing); at ZZ Training Dummy, a creature, none (1d6 + 2). The gap: only hazards, vehicles and things with the `object` trait count — pf2e gives animated objects no such trait, so they get nothing, and a shield's damage from Shield Block is not raised; a vehicle was not driven | ⚠️ |
+| WT-19a | "Whenever you deal damage to an object (including shields and animated objects), structure, or vehicle with a razing weapon, the object takes an amount of additional damage equal to double the number of weapon damage dice." | effect:strike-damage · reach:object | A hit on an object, an animated object, a shield (Shield Block included) or a vehicle adds 2 × the weapon's dice; a creature gets nothing extra | nothing — a label only | Cloud, world pf, ZZ Inv — Weapon L7 with a zhuazhi bang (razing, 1 die): at a Burning Building hazard "Razing +2" (1d6 + 4); at a vehicle (ZZ Wagon) +2 (1d6 + 4 piercing); a 10-damage razing blow Shield Blocked by Weapon L1's steel shield (Hardness 5) → the shield 20 → 13, 2 more than the 5 a warhammer's same blow left (20 → 15) (`weapons/razing.mjs`). Control: at ZZ Training Dummy, a creature, none (1d6 + 2). **Ruling:** an animated object counts when it carries pf2e's object trait; pf2e's own animated objects (Animated Armor, Statue, Broom) carry only construct and mindless, so the GM marks them. | ✅ |
 
 ### WT-20 Reach
 
