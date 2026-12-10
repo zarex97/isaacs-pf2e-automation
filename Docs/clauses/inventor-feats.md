@@ -43,8 +43,8 @@ Three things recur and are written once here:
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 0 |
-| ✅ | 224 |
-| ⚠️ | 7 |
+| ✅ | 225 |
+| ⚠️ | 6 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 12 |
@@ -432,7 +432,7 @@ Three things recur and are written once here:
 | INF-33a | "You are wearing your armor innovation." | economy:requires | Refused unless the armor innovation is worn | module: `requires.innovationWorn` (new) — the armor pf2e records as the innovation, equipped | Cloud, world pf, 15th-level armor inventor: with the Power Suit taken off, refused "needs your armor innovation worn" and nothing posted. Control: worn, it went ahead. | ✅ |
 | INF-33b | "For 1 round, any creature that touches you, or that hits you with a melee unarmed attack or a non-reach melee weapon attack, takes 1d4[electricity]\|overrideTraits damage." | when:strike-received · reach:attacker · effect:damage · ending:duration | For 1 round, a melee unarmed or non-reach melee weapon hit on the inventor deals the electricity damage to the attacker by itself; a reach or ranged hit does not | module: a self effect carrying `strike-received` riders on a hit by a melee unarmed attack or a melee weapon without reach, damaging the attacker | **Ruling:** "touches you" is a hit as above, or a Grapple, Shove, Trip or Disarm attempted against the inventor Cloud, world pf: the dummy's fist missed — nothing; it hit — the dummy took 8 (2d4 electricity, revolutionary). Control: the miss. **Ruling:** "any creature that touches you" is the table's — only attacks are automated. | ✅ |
 | INF-33c | "The effect ends if you cease wearing your armor innovation." | ending:item-unequipped | Taking the armor innovation off ends it | module: `whileEquipped: "innovation"` on the effect (`riders/while-equipped.mjs`, new) — the active GM ends it when that item stops being equipped | Cloud, world pf: taking the Power Suit off ended Electrify Armor at once. Control: worn, the effect stood through the dummy's two Strikes. | ✅ |
-| INF-33d | "If you have the revolutionary innovation class feature, the damage increases to 2d4." | scaling:from-level | 2d4 with revolutionary innovation | pf2e: DamageAlteration +1 die on the inline damage | Cloud, world pf: at 15th (revolutionary) the retaliation rolled 2d4. **Gap:** no armor fixture below 15th, so the 1d4 without revolutionary innovation is not yet driven. | ⚠️ |
+| INF-33d | "If you have the revolutionary innovation class feature, the damage increases to 2d4." | scaling:from-level | 2d4 with revolutionary innovation | pf2e: DamageAlteration +1 die on the inline damage | Cloud, world pf: a clone of the armor inventor made at 10th with no revolutionary innovation used Electrify Armor (stable); the Training Dummy's Fist hit it and took 1d4 electricity (4). Control: the 15th-level inventor with revolutionary innovation, the same use, rolled 2d4. | ✅ |
 | INF-33e | "Add the unstable trait to Electrify Armor." | check:caster-choice · check:flat-check | Stable or unstable chosen at use, for this use only; unstable refused in Lockout; the flat check right after the use | module: `traitChoice` unstable at use | Cloud, world pf: asked Stable or Unstable; the stable use was followed by no unstable check, the unstable one by "Unstable check — success against DC 13". | ✅ |
 | INF-33f | "The effects last for 1 minute instead of 1 round, and the damage dice increase from d4s to d12s." | ending:duration · effect:die-step | Unstable: 1 minute, d12s | partial: DamageAlteration upgrades to d12 on the sticky toggle; no duration exists to lengthen | Cloud, world pf: unstable lasted 1 minute and the dummy's hit cost it 24 (2d12 electricity). Control: stable, 1 round and 2d4. | ✅ |
 

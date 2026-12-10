@@ -41,8 +41,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 0 |
-| ✅ | 167 |
-| ⚠️ | 5 |
+| ✅ | 169 |
+| ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 1 |
@@ -303,7 +303,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-23a | "Your innovation is treated as all seven skymetals (abysium, adamantine, djezet, inubrix, noqual, orichalcum, and siccatite)." | effect:strike-property | A weakness to any one of the seven triggers on a hit | module: a rules patch (`content/vanilla/impossible-alloy.json`) adds seven `AdjustStrike` materials, the shape pf2e's own Manifold Alloy uses | Cloud, world pf, ZZ Inv — Weapon L15: the Strike carries 7 strike adjustments, abysium, adamantine, djezet, inubrix, noqual, orichalcum and siccatite. Controls: bare 0; switched off 0; pf2e's own Manifold Alloy 2. The gap: a skymetal weakness triggering on a hit is not yet driven. | ⚠️ |
+| INM-23a | "Your innovation is treated as all seven skymetals (abysium, adamantine, djezet, inubrix, noqual, orichalcum, and siccatite)." | effect:strike-property | A weakness to any one of the seven triggers on a hit | module: a rules patch (`content/vanilla/impossible-alloy.json`) adds seven `AdjustStrike` materials, the shape pf2e's own Manifold Alloy uses | Cloud, world pf, ZZ Inv — Weapon L15 given Impossible Alloy (7 strike adjustments): a Training Dummy weak 10 to adamantine took 27 from a 17-damage Strike (17 + 10), applied from the card. Control: the same Strike before the alloy, 17 rolled and 17 taken; Weapon L7 without it, 8 and 8. | ✅ |
 | INM-23b | "though you don't apply any of the other special effects for weapons made of those skymetals." | effect:strike-property | Only the damage interactions apply; no material's other property (adamantine against Hardness, noqual against magic) does | nothing | pf2e's Impossible Alloy adds the skymetals to the Strike's damage only (`AdjustStrike` materials): the innovation's own material stays none, so no material's other properties follow. Cloud, world pf: a fresh Longsword inventor with Impossible Alloy — material none, its damage instance carrying abysium, adamantine, djezet, inubrix, noqual, orichalcum and siccatite. Control: a longsword actually made of adamantine reads material adamantine | ✅ |
 
 #### INM-24 Momentum Enhancer
@@ -410,7 +410,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-37a | "The resistance from your initial armor modification adds your full level, instead of half your level" | effect:resistance · scaling:from-level | At 8th: Harmonic Oscillator and Metallic Reactance 11 (13 in Overdrive), Phlogistonic Regulator 8 (10), Otherworldly Protection 11 | module: a rules patch (`content/vanilla/enhanced-resistance.json`) restores the 3 + to Harmonic Oscillator and Metallic Reactance | Cloud, world pf, ZZ Inv — Armor L15 (worn): Harmonic Oscillator force and sonic 18, Metallic Reactance acid and electricity 18 (3 + 15). Control: the patch switched off, 15 — pf2e's dropped 3. The gap: Phlogistonic Regulator and Otherworldly Protection, which the row also names, are not yet driven with Enhanced Resistance. | ⚠️ |
+| INM-37a | "The resistance from your initial armor modification adds your full level, instead of half your level" | effect:resistance · scaling:from-level | At 8th: Harmonic Oscillator and Metallic Reactance 11 (13 in Overdrive), Phlogistonic Regulator 8 (10), Otherworldly Protection 11 | module: a rules patch (`content/vanilla/enhanced-resistance.json`) restores the 3 + to Harmonic Oscillator and Metallic Reactance | Cloud, world pf, ZZ Inv — Armor L15 (worn): Harmonic Oscillator force and sonic 18, Metallic Reactance acid and electricity 18 (3 + 15) with the patch, 15 without it (pf2e's dropped 3). Given Phlogistonic Regulator and Otherworldly Protection: Enhanced Resistance on the Regulator → cold and fire 7 → 15 (half level → full); on Otherworldly Protection → spirit and void 10 → 18 (3 + half → 3 + full). Control: each without Enhanced Resistance, 7 and 10. | ✅ |
 | INM-37b | "(for instance, phlogistonic regulator's resistance would increase to your level)" | effect:resistance | Phlogistonic Regulator at 8th: 8, 10 in Overdrive | pf2e: `Resistance` level and level + 2 | Cloud, world pf, a copy of Armor L15 (15th): Phlogistonic Regulator cold and fire 7; with Enhanced Resistance on it, 15, and 17 in Overdrive. | ✅ |
 | INM-37c | "If you have more than one initial modification that gives resistance, choose which one this applies to." | effect:feature-granted | The choice is asked and only the chosen one grows | pf2e: `ChoiceSet` among the four the inventor has | Cloud, world pf: beside Metallic Reactance, Enhanced Resistance chosen for Phlogistonic Regulator raised cold and fire 7 → 15 and left acid and electricity at 10. The choice is pf2e's ChoiceSet among the inventor's resistance modifications (given here as its answer). | ✅ |
 
