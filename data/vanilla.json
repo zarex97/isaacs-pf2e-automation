@@ -7612,6 +7612,36 @@
                 }
             ]
         },
+        "familiar-of-flowing-script": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "master-acts",
+                    "predicate": [
+                        "rider:used:trait:hex"
+                    ],
+                    "self": true,
+                    "oncePerRound": true,
+                    "duration": {
+                        "value": 1,
+                        "unit": "rounds",
+                        "expiry": "turn-start"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.familiar-of-flowing-script.Effect",
+                        "slug": "familiar-of-flowing-script",
+                        "rules": [],
+                        "config": {
+                            "flanksFor": {
+                                "reach": 5,
+                                "visual": true
+                            }
+                        }
+                    }
+                }
+            ]
+        },
         "familiar-of-freezing-rime": {
             "type": "action",
             "riders": [

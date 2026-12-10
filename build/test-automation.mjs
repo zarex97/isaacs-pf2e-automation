@@ -1655,6 +1655,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("an object familiar: tough waived, movement needs a Speed, animated only for objects",
         [up({ abilities: ["tough"], waivedFor: "object" }, { isObject: true }), up({ abilities: ["tough"], waivedFor: "object" }, { isObject: false })?.key, up({ needsSpeed: true }, { landSpeed: 0 })?.key, up({ needsSpeed: true }, { landSpeed: 25 }), up({ objectOnly: true }, { isObject: false })?.key],
         [null, "Familiar.NeedsAbility", "Familiar.NeedsSpeed", null, "Familiar.ObjectOnly"]);
+    const { helpsFlank } = await import("../scripts/riders/flanks-with.mjs");
+    check("Flowing Script: opposite, within 5 feet, seen", [helpsFlank({ helperFeet: 5, reach: 5, opposite: true, visual: true }), helpsFlank({ helperFeet: 5, reach: 5, opposite: false }), helpsFlank({ helperFeet: 5, reach: 5, opposite: true, visual: true, blinded: true }), helpsFlank({ helperFeet: 10, reach: 5, opposite: true })], [true, false, false, false]);
     const { everCharge } = await import("../scripts/dependents/charge.mjs");
     check("Patron's Whisper: a creature ever a charge, not one never named", [everCharge(["A", "B"], "B"), everCharge(["A"], "C"), everCharge(undefined, "A")], [true, false, false]);
     const { centres } = await import("../scripts/dependents/charge-aura.mjs");

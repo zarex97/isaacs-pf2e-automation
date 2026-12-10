@@ -125,6 +125,9 @@ the master's daily count is refused, and once the day's picks are made they chan
   rest; `refocusNeedsFamiliar` adds a Refocus requirement (*Familiar (Witch)*); `learns: { cantrips, first, perLevel }` asks
   the master, as the entry is made, for that many cantrips and 1st-rank spells, then `perLevel` at each level gained, of
   ranks it has slots for — common spells of its tradition — and puts them in the entry.
+- `flanksFor: { reach, visual }` — on an effect (a rider's `config`): its holder flanks for its allies, its master too, though it
+  cannot attack — opposite sides as pf2e measures them, within `reach`; with `visual`, not against a blinded enemy or while
+  invisible (*Familiar of Flowing Script*).
 - `objectFamiliar: true` — asked as it arrives; an object familiar has land Speed 0 until it has *animated*, is given *construct*
   at each rest (its Tough waived), and is refused movement abilities at Speed 0; *animated* is refused for any other
   (`pickRequires`: `waivedFor: "object"`, `needsSpeed`, `objectOnly`).

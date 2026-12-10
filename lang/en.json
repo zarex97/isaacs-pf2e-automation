@@ -699,6 +699,7 @@
                 "releasesFamiliar": "The familiar can be released",
                 "asksAquatic": "An aquatic pet",
                 "objectFamiliar": "An object familiar",
+                "flanksFor": "Flanks for its allies",
                 "extraSlots": "Extra spell slots",
                 "fooledDetection": "Fools lesser detection",
                 "chargesByPatron": "Witches of a patron as charges",
@@ -799,6 +800,7 @@
             "ReleasesFamiliar": "Release your familiar: a new one takes its place",
             "AsksAquatic": "Asks whether the pet is aquatic",
             "ObjectFamiliar": "Asks whether the familiar is an object: no Speed until animated, construct each day",
+            "FlanksFor": "Its holder flanks for its allies, though it cannot attack",
             "ExtraSlots": "Extra slots in the familiar's entry: {slots}",
             "FooledDetection": "A detection spell of lower rank reads something else: the GM is told",
             "ChargesByPatron": "Allied witches of the chosen patron in sight count as charges",
@@ -1840,6 +1842,9 @@
             },
             "familiar-of-keen-senses": {
                 "PointOut": "Point Out (free action)"
+            },
+            "familiar-of-flowing-script": {
+                "Effect": "Familiar of Flowing Script"
             },
             "familiar-of-swarms-heart": {
                 "Effect": "Familiar of Swarm's Heart",

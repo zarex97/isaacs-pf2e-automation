@@ -126,6 +126,7 @@ const SUMMARIES = {
     fooledDetection: () => [t("Indicator.FooledDetection")],
     extraSlots: (spec) => [t("Indicator.ExtraSlots", { slots: Object.entries(spec ?? {}).map(([r, n]) => `${n} × ${r}`).join(", ") })],
     releasesFamiliar: () => [t("Indicator.ReleasesFamiliar")],
+    flanksFor: () => [t("Indicator.FlanksFor")],
     objectFamiliar: () => [t("Indicator.ObjectFamiliar")],
     asksAquatic: () => [t("Indicator.AsksAquatic")],
     familiarLearns: () => [t("Indicator.FamiliarLearns")],
