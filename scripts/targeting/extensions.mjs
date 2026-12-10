@@ -17,6 +17,7 @@ const preAim = [];
 const aimed = [];
 const afterAim = [];
 const origins = [];
+const rangeExemptions = [];
 const scopes = new Map();
 let areaCount = null;
 
@@ -114,6 +115,20 @@ export const Extensions = {
         return null;
     },
 
+    /**
+     * A target the spell's range does not reach (1.9.0): `(item, targetToken) => true` lets it through the range check —
+     * *Patron's Whisper*: "regardless of range if they have ever been your charge".
+     */
+    registerRangeExemption(name, priority, fn) {
+        add(rangeExemptions, "range exemption", name, priority, fn);
+    },
+
+    rangeExempt(item, token) {
+        return rangeExemptions.some((entry) => {
+            try { return !!entry.fn(item, token); } catch { return false; }
+        });
+    },
+
     inScope(item) {
         for (const fn of scopes.values()) if (fn(item)) return true;
         return false;
@@ -130,6 +145,7 @@ export const Extensions = {
             aimed: listed(aimed),
             afterAim: listed(afterAim),
             origins: listed(origins),
+            rangeExemptions: listed(rangeExemptions),
             scopes: [...scopes.keys()],
             areaCount: !!areaCount,
         };

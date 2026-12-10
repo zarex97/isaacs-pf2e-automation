@@ -2,6 +2,7 @@ import { LIB_ID } from "../id.mjs";
 import { t } from "../i18n.mjs";
 import { configOf } from "../lib/config-of.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
+import { AreaTargeting } from "../targeting/index.mjs";
 
 /**
  * A charge (1.9.0). *Witch's Charge*: "During your daily preparations, you can designate one willing creature as your
@@ -18,6 +19,12 @@ import { CastPipeline } from "../cast-pipeline.mjs";
 export const KEY = "designatesCharge";
 const FLAG = "charges";
 const SENSE_FLAG = "senseCharge";
+const EVER = "everCharges";
+
+/** Has this creature ever been the holder's charge? Pure over the ledger. */
+export function everCharge(ledger, uuid) {
+    return Array.isArray(ledger) && ledger.includes(uuid);
+}
 
 const isActiveGM = () => game.user?.isGM && game.users.activeGM?.id === game.user.id;
 
@@ -90,6 +97,8 @@ async function designate(actor) {
     });
     const charges = [...new Set(picked ?? [])].filter((uuid) => allowed.has(uuid)).slice(0, count);
     await actor.setFlag(LIB_ID, FLAG, charges);
+    // Every creature it has ever named, for *Patron's Whisper*'s "if they have ever been your charge".
+    await actor.setFlag(LIB_ID, EVER, [...new Set([...(actor.getFlag(LIB_ID, EVER) ?? []), ...charges])]);
     if ((picked ?? []).length > count) ui.notifications?.warn(t("Charge.TooMany", { count }));
     await grantSense(actor);
 }
@@ -119,6 +128,10 @@ export function senseCharges(actor) {
 
 export const Charge = {
     register() {
+        // `areaTargeting.rangeExempt: "ever-charge"`: a creature that has ever been the caster's charge is out of no range.
+        AreaTargeting.registerRangeExemption("a creature that was ever a charge", 50, (item, token) =>
+            configOf(item, "areaTargeting")?.rangeExempt === "ever-charge"
+            && everCharge(item.actor?.getFlag?.(LIB_ID, EVER), token?.actor?.uuid));
         CastPipeline.after("a charge sensed", 73, async (_cast, item) => {
             if (!item?.getFlag?.(LIB_ID, SENSE_FLAG)) return;
             const actor = item.actor;

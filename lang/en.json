@@ -1886,6 +1886,9 @@
                 "Patch4": "Grants the Wish ritual.",
                 "Prompt": "Choose the patron you represent."
             },
+            "patrons-whisper": {
+                "Lie": "Patron's Whisper: a lie in the message"
+            },
             "seneschal-spell": {
                 "Patch1": "The subtle trait while the charge completes the incantation"
             },

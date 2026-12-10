@@ -3,6 +3,48 @@
     "grantsSpells": {
         "innate": [
             "message"
-        ]
+        ],
+        "flags": {
+            "message": {
+                "areaTargeting": {
+                    "range": 120,
+                    "maxTargets": 1,
+                    "affects": "all",
+                    "rangeExempt": "ever-charge"
+                },
+                "riders": [
+                    {
+                        "event": "action-used",
+                        "duration": {
+                            "value": 1,
+                            "unit": "minutes"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "label": "ISAACS_AUTOMATION.Vanilla.patrons-whisper.Lie",
+                            "slug": "patrons-whisper-lie",
+                            "rules": [
+                                {
+                                    "key": "FlatModifier",
+                                    "selector": "perception",
+                                    "type": "circumstance",
+                                    "value": -2,
+                                    "label": "ISAACS_AUTOMATION.Vanilla.patrons-whisper.Lie",
+                                    "predicate": [
+                                        {
+                                            "or": [
+                                                "action:lie",
+                                                "origin:action:lie",
+                                                "action:sense-motive"
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
     }
 }

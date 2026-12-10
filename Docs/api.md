@@ -59,6 +59,7 @@ Registries, all awaited in ascending priority:
 | `registerAimed(name, priority, fn)` | `(config, regions, originToken)` | a boolean ends the run with that answer (a placement about a place, not people); `undefined` carries on to the review |
 | `registerAfterAim(name, priority, fn)` | `(config, regions, originToken)` | — runs after targets are set, while the placed Regions still exist |
 | `registerOriginResolver(name, priority, fn)` | `(actor, item)` | a token to measure range and line of effect from, or `null`; first answer wins |
+| `registerRangeExemption(name, priority, fn)` *(1.9.0)* | `(item, targetToken)` | `true` lets that target through the range check (an authored `rangeExempt: "ever-charge"` is built in: a creature that was ever the caster's charge) |
 | `registerScopePredicate(name, fn)` | `(item)` | `true` puts an unauthored item in scope under the `registered` setting |
 | `registerAreaCount(fn)` | `(cast, options)` | how many areas this cast places, or `false` to refuse. One per world |
 | `registered()` | — | everything registered, for the console |

@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 12 |
-| ✅ | 60 |
+| ☐ | 9 |
+| ✅ | 63 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -186,9 +186,9 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WIA-14a | "You gain the ability to speak to your charge over great distances." | — | Nothing to automate: it summarises WIA-14b–c | nothing |  | — |
 | WIA-14b | "You gain Message as an innate cantrip of your former patron's tradition." | effect:feature-granted | An innate entry of the former patron's tradition holds Message, cast through the entry | nothing — the feat has no rules | `grantsSpells.innate: ["message"]` on `patrons-whisper`: put in the same innate entry, of the holder's tradition. Same drive: Message in "Granted Innate Spells (Occult)", cast through the entry twice in a row, both posted — a cantrip is at will. Control: before the feat, no Message in any innate entry | ✅ |
-| WIA-14c | "You can send a message to a creature regardless of range if they have ever been your charge." | effect:range · reach:unseen | Message's range is not enforced against a creature the seneschal has ever designated as a charge (a kept ledger); any other target keeps Message's range | nothing |  | ☐ |
-| WIA-14d | "If you Lie as part of the message, the target receives a –2 circumstance penalty to their Perception DC" | effect:penalty · when:next-action | A Lie made with the message is checked against the target's Perception DC 2 lower | nothing |  | ☐ |
-| WIA-14e | "and to Sense Motive checks to reveal the lie." | effect:penalty | The target's Sense Motive against that lie takes −2 circumstance | nothing |  | ☐ |
+| WIA-14c | "You can send a message to a creature regardless of range if they have ever been your charge." | effect:range · reach:unseen | Message's range is not enforced against a creature the seneschal has ever designated as a charge (a kept ledger); any other target keeps Message's range | nothing | The charge ledger keeps every creature ever designated (`everCharges`); the granted Message carries `areaTargeting: { range: 120, maxTargets: 1, rangeExempt: "ever-charge" }` and a new range-exemption registry (`AreaTargeting.registerRangeExemption`) lets such a target past the range check. Cloud, world pf, ZZ Seneschal with Patron's Whisper, ZZ Witch L9 designated and then ZZ Witch L1 (L9 a former charge): Message at L9 135 feet off was cast with no range question. Control: Message at ZZ Minion, never a charge, 140 feet off asked "beyond 120 ft. Cast anyway?" | ✅ |
+| WIA-14d | "If you Lie as part of the message, the target receives a –2 circumstance penalty to their Perception DC" | effect:penalty · when:next-action | A Lie made with the message is checked against the target's Perception DC 2 lower | nothing | A rider on the granted Message puts *Patron's Whisper: a lie in the message* on its target for a minute: −2 circumstance to Perception for `action:lie`. Same drive: the seneschal's Lie against ZZ Witch L9 read DC 20 before Message and DC 18 after it | ✅ |
+| WIA-14e | "and to Sense Motive checks to reveal the lie." | effect:penalty | The target's Sense Motive against that lie takes −2 circumstance | nothing | The same effect's −2 reaches the target's Sense Motive (`action:sense-motive`). Same drive: L9's Sense Motive carried "Patron's Whisper: a lie in the message −2" after the Message; before it, no such modifier | ✅ |
 
 ### WIA-15 Unstable Patronage
 

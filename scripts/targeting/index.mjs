@@ -41,6 +41,7 @@ export const AreaTargeting = {
     registerAimed: Extensions.registerAimed,
     registerAfterAim: Extensions.registerAfterAim,
     registerOriginResolver: Extensions.registerOriginResolver,
+    registerRangeExemption: Extensions.registerRangeExemption,
     registerScopePredicate: Extensions.registerScopePredicate,
     registerAreaCount: Extensions.registerAreaCount,
     registered: Extensions.registered,
@@ -375,7 +376,7 @@ async function checkExistingTargets(config, originToken) {
         if (unseen.length > 0) problems.push(t("Aim.NoLineTo", { names: unseen.map((token) => token.document.name).join(", ") }));
     }
     if (config.range > 0 && game.settings.get(LIB_ID, "enforceRange") && originToken) {
-        const far = inRange.filter((t) => (originToken.distanceTo?.(t) ?? 0) > config.range);
+        const far = inRange.filter((t) => (originToken.distanceTo?.(t) ?? 0) > config.range && !Extensions.rangeExempt(config.item, t));
         if (far.length > 0) {
             problems.push(t("Aim.Beyond", { names: far.map((token) => token.document.name).join(", "), range: config.range }));
         }
