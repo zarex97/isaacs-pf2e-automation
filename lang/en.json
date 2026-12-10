@@ -2395,7 +2395,8 @@
             "NoCompanionTrait": "{name} lacks the companion trait: a construct companion can't wield or hold it."
         },
         "Concealable": {
-            "Label": "Concealable"
+            "Label": "Concealable",
+            "FindDc": "{actor} conceals {weapons}: finding it takes beating Stealth DC {dc} (concealable +2 included)."
         },
         "LockOn": {
             "NeedsEnemy": "Lock On: target one enemy you can see.",

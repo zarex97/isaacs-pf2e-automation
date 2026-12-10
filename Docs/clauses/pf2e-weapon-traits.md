@@ -31,8 +31,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 0 |
-| ✅ | 69 |
-| ⚠️ | 1 |
+| ✅ | 70 |
+| ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 0 |
@@ -102,7 +102,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-05a | "You gain a +2 circumstance bonus to Stealth checks and DCs to hide or conceal a weapon with this trait." | effect:bonus | A Stealth check to conceal the weapon, and the Stealth DC another rolls against to find it, carry +2 circumstance | nothing — a label only | Cloud, world pf (earlier): Conceal an Object by a creature carrying a concealable weapon carries +2 circumstance (`weapons/concealable.mjs`). The gap: the DC half — the Stealth DC another creature rolls against to find the weapon — is not raised: pf2e's Seek does not say what it is looking for, so there is no roll to attach it to | ⚠️ |
+| WT-05a | "You gain a +2 circumstance bonus to Stealth checks and DCs to hide or conceal a weapon with this trait." | effect:bonus | A Stealth check to conceal the weapon, and the Stealth DC another rolls against to find it, carry +2 circumstance | nothing — a label only | Cloud, world pf, ZZ Inv — Weapon L7 carrying Reaper's Lancet (concealable): Conceal an Object rolled 1d20 + 2 — the +2 circumstance (`weapons/concealable.mjs`) — and the GM was whispered "conceals Reaper's Lancet: finding it takes beating Stealth DC 12 (concealable +2 included)" (Stealth DC 10 + 2). Control: the lancet taken away, the same action rolled 1d20 and whispered no DC. **Ruling:** pf2e's Seek names nothing it looks for, so the DC to find the weapon is told to the GM as it is concealed. | ✅ |
 
 ### WT-06 Concussive
 
