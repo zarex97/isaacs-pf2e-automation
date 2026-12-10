@@ -1,0 +1,381 @@
+import { LIB_ID } from "../id.mjs";
+import { t } from "../i18n.mjs";
+import { CastPipeline } from "../cast-pipeline.mjs";
+import { CheckPipeline } from "../lib/check-pipeline.mjs";
+import { configOf } from "../lib/config-of.mjs";
+import { familiarOf } from "../riders/companion.mjs";
+import { Refocus } from "../economy/refocus.mjs";
+import { GrantedSpells, GRANTS_KEY } from "./granted-spells.mjs";
+
+/**
+ * The familiar, kept like a Dependent (Docs/adr/0009, 1.9.0).
+ *
+ * A familiar is pf2e's own `familiar` actor, linked to its master by `system.master.id`. Every familiar with a master is a
+ * minion (Archives of Nethys, *Familiars*): its master holds a **Command a Familiar** action, and in an encounter a
+ * familiar not Commanded this turn has its checks and its own moves refused. Its abilities are counted: one past the
+ * master's daily number (`attributes.familiarAbilities`) is refused, and once the day's picks are made they change only at
+ * the next night's rest.
+ *
+ * An item with the authored key `keepsFamiliar` (*Familiar (Witch)*) asks for more:
+ *  - the familiar is made if its master has none, and recorded on the master;
+ *  - `holdsSpells`: it holds the master's spells. A prepared entry made for it (`familiarEntry`) is the spells it knows —
+ *    a spell put in the entry is learned, and refused while there is no living familiar to learn it; preparing a spell
+ *    the familiar does not know is refused. The list is kept on the familiar, and carried to its replacement;
+ *  - `replacedAtRest`: after it dies, the next night's rest replaces it with one that knows the same spells;
+ *  - `refocusNeedsFamiliar`: its master's Refocus is refused while there is no living familiar;
+ *  - an item the master holds that names `familiarAbility` (a patron) puts that ability on the familiar, always, outside
+ *    the day's picks.
+ *
+ * Only the active GM writes.
+ */
+const LOG = "Isaac's PF2e Automation |";
+export const KEEPER_KEY = "keepsFamiliar";
+export const ABILITY_KEY = "familiarAbility";
+const FAMILIAR_FLAG = "familiar";
+const PATRON_FLAG = "patronAbility";
+const ENTRY_FLAG = "familiarEntry";
+const COMMAND_FLAG = "commandFamiliar";
+const PICKS_FLAG = "familiarPicks";
+const ABILITY_PACK = "pf2e.familiar-abilities";
+
+const isActiveGM = () => game.user?.isGM && game.users.activeGM?.id === game.user.id;
+
+/** The `keepsFamiliar` spec its master's items give, merged, or null. */
+export function keeperOf(master) {
+    const specs = (master?.items ?? []).map((item) => configOf(item, KEEPER_KEY)).filter(Boolean);
+    if (specs.length === 0) return null;
+    return Object.assign({}, ...specs.map((spec) => (spec === true ? {} : spec)));
+}
+
+/** The master a familiar serves. */
+export const masterOf = (familiar) => (familiar?.type === "familiar" ? familiar.master ?? game.actors.get(familiar.system?.master?.id ?? "") ?? null : null);
+
+/** Whether a familiar is alive: it has one, its Hit Points are above 0, and it is not marked dead. */
+export function isLiving(familiar) {
+    if (!familiar) return false;
+    if ((familiar.system?.attributes?.hp?.value ?? 1) <= 0) return false;
+    return !familiar.statuses?.has?.("dead") && !familiar.getFlag?.(LIB_ID, FAMILIAR_FLAG)?.dead;
+}
+
+/** A familiar ability: an action item on a familiar whose category is `familiar`. */
+export const isAbility = (item) => item?.type === "action" && item.system?.category === "familiar";
+
+/** The slugs of the abilities the master's items say are always on (a patron's). */
+export function alwaysOn(master) {
+    return (master?.items ?? []).map((item) => configOf(item, ABILITY_KEY)).filter((slug) => typeof slug === "string");
+}
+
+/** Whether one more chosen ability fits the day's number, given what the familiar has. Pure. */
+export function fitsCount({ chosen, count }) {
+    return chosen < count;
+}
+
+/** The day's number of chosen abilities: the master's count, less one slot for each always-on ability it holds. */
+export function chosenCount(master, familiar) {
+    const total = Number(master?.system?.attributes?.familiarAbilities?.value ?? master?.attributes?.familiarAbilities?.value ?? 0);
+    const kept = (familiar?.items ?? []).filter((item) => isAbility(item) && item.getFlag(LIB_ID, PATRON_FLAG)).length;
+    return Math.max(0, total - kept);
+}
+
+/** The entry that holds the familiar's spells. */
+export const familiarEntryOf = (master) => master?.itemTypes?.spellcastingEntry?.find((entry) => entry.getFlag(LIB_ID, ENTRY_FLAG)) ?? null;
+
+/** The spells the familiar knows, by source id. */
+export function knownSpells(familiar) {
+    return familiar?.getFlag?.(LIB_ID, FAMILIAR_FLAG)?.spells ?? [];
+}
+
+const sourceIdOf = (item) => item?._stats?.compendiumSource ?? item?.flags?.core?.sourceId ?? item?.sourceId ?? item?.uuid ?? null;
+
+/** The spell slots a full prepared caster has at a level: `{ 0: cantrips, 1: n, … }` (Player Core's table). Pure. */
+export function slotsAt(level) {
+    const slots = { 0: 5 };
+    const top = Math.min(9, Math.ceil(level / 2));
+    for (let rank = 1; rank <= top; rank++) {
+        const reachedAt = rank * 2 - 1;
+        slots[rank] = level > reachedAt ? 3 : 2;
+    }
+    if (level >= 19) slots[10] = 1;
+    return slots;
+}
+
+async function abilitySource(slug) {
+    const pack = game.packs.get(ABILITY_PACK);
+    const index = await pack?.getIndex({ fields: ["system.slug"] });
+    const entry = index?.find((e) => e.system?.slug === slug);
+    if (!entry) return null;
+    const source = (await pack.getDocument(entry._id)).toObject();
+    delete source._id;
+    source._stats = { ...(source._stats ?? {}), compendiumSource: `Compendium.${ABILITY_PACK}.Item.${entry._id}` };
+    return source;
+}
+
+async function createFamiliar(master, previous = null) {
+    const familiar = await Actor.create({
+        name: previous?.name ?? t("Familiar.Name", { actor: master.name }),
+        type: "familiar",
+        img: previous?.img ?? "icons/creatures/mammals/cat-hunched-glowing-red.webp",
+        system: { master: { id: master.id } },
+        ownership: foundry.utils.deepClone(master.ownership),
+        prototypeToken: { actorLink: true, disposition: master.prototypeToken?.disposition ?? 1, name: previous?.name ?? t("Familiar.Name", { actor: master.name }) },
+        flags: { [LIB_ID]: { [FAMILIAR_FLAG]: { owner: master.uuid, spells: knownSpells(previous) } } },
+    }, { renderSheet: false });
+    await master.setFlag(LIB_ID, "dependents", { ...(master.getFlag(LIB_ID, "dependents") ?? {}), familiar: familiar.id });
+    return familiar;
+}
+
+/** The always-on abilities put on the familiar, and any it no longer holds taken off. */
+async function syncAlwaysOn(master, familiar) {
+    const wanted = alwaysOn(master);
+    const held = familiar.items.filter((item) => item.getFlag(LIB_ID, PATRON_FLAG));
+    const stale = held.filter((item) => !wanted.includes(item.slug)).map((item) => item.id);
+    if (stale.length) await familiar.deleteEmbeddedDocuments("Item", stale, { [LIB_ID]: { keeper: true } });
+    const missing = [];
+    for (const slug of wanted.filter((s) => !held.some((item) => item.slug === s))) {
+        const source = await abilitySource(slug);
+        if (!source) continue;
+        source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { [PATRON_FLAG]: true } });
+        missing.push(source);
+    }
+    if (missing.length) await familiar.createEmbeddedDocuments("Item", missing, { [LIB_ID]: { keeper: true } });
+}
+
+/** The entry that holds the familiar's spells: made if missing, its slots following the master's level. */
+async function syncEntry(master, keeper) {
+    if (!keeper.holdsSpells) return null;
+    const tradition = master.system?.proficiencies?.aliases?.[keeper.holdsSpells] ?? keeper.tradition ?? "arcane";
+    let entry = familiarEntryOf(master);
+    const slots = slotsAt(master.level ?? 1);
+    const slotData = Object.fromEntries(Array.from({ length: 12 }, (_, rank) => {
+        const max = slots[rank] ?? 0;
+        const prepared = entry?.system?.slots?.[`slot${rank}`]?.prepared ?? [];
+        return [`slot${rank}`, { max, value: max, prepared: [...prepared.slice(0, max), ...Array.from({ length: Math.max(0, max - prepared.length) }, () => ({ id: null, expended: false }))] }];
+    }));
+    if (!entry) {
+        [entry] = await master.createEmbeddedDocuments("Item", [{
+            type: "spellcastingEntry",
+            name: t("Familiar.Entry", { tradition: game.i18n.localize(CONFIG.PF2E?.magicTraditions?.[tradition] ?? tradition) }),
+            system: { prepared: { value: "prepared" }, tradition: { value: tradition }, ability: { value: keeper.attribute ?? "int" }, proficiency: { slug: keeper.holdsSpells, value: 1 }, slots: slotData },
+            flags: { [LIB_ID]: { [ENTRY_FLAG]: true } },
+        }]);
+        return entry;
+    }
+    const changed = Object.entries(slotData).some(([key, data]) => entry.system.slots?.[key]?.max !== data.max) || entry.system.tradition?.value !== tradition;
+    if (changed) await entry.update({ "system.slots": slotData, "system.tradition.value": tradition }, { [LIB_ID]: { keeper: true } });
+    return entry;
+}
+
+/** Every spell in the entry is known by the familiar: what was there before the keeper came is learned once. */
+async function syncKnown(familiar, entry) {
+    if (!entry || !familiar) return;
+    const known = new Set(knownSpells(familiar));
+    const inEntry = entry.spells?.contents ?? entry.actor.itemTypes.spell.filter((spell) => spell.system?.location?.value === entry.id);
+    const learned = inEntry.map(sourceIdOf).filter((id) => id && !known.has(id));
+    if (learned.length === 0) return;
+    await familiar.setFlag(LIB_ID, FAMILIAR_FLAG, { ...(familiar.getFlag(LIB_ID, FAMILIAR_FLAG) ?? {}), spells: [...known, ...learned] });
+}
+
+async function grantCommand(master) {
+    if (master.itemTypes.action.some((item) => item.getFlag(LIB_ID, COMMAND_FLAG))) return;
+    await master.createEmbeddedDocuments("Item", [{
+        type: "action",
+        name: t("Familiar.Command"),
+        img: "icons/creatures/birds/raptor-owl-flying-moon.webp",
+        system: {
+            actionType: { value: "action" },
+            actions: { value: 1 },
+            description: { value: `<p>${t("Familiar.CommandText")}</p>` },
+            traits: { value: ["auditory", "concentrate"], rarity: "common" },
+        },
+        flags: { [LIB_ID]: { [COMMAND_FLAG]: true } },
+    }]);
+}
+
+/** This turn, as a key: the encounter's round and turn, or out of combat a six-second round of world time. */
+export function turnKey() {
+    const combat = game.combat;
+    return combat?.started ? `${combat.id}:${combat.round}:${combat.turn}` : `t${Math.floor(game.time.worldTime / 6)}`;
+}
+export const isCommanded = (familiar) => familiar?.getFlag?.(LIB_ID, "commanded")?.turn === turnKey();
+const inEncounterOf = (actor) => !!game.combats?.some((c) => c.started && c.combatants.some((combatant) => combatant.actor === actor || combatant.actor === masterOf(actor)));
+
+const running = new Map();
+
+export const Familiar = {
+    keeperOf,
+    familiarOf,
+    isLiving,
+    knownSpells,
+    slotsAt,
+
+    /** Bring a master's familiar in step: made if kept and missing, its always-on abilities, its entry, its Command. */
+    async sync(master) {
+        if (!isActiveGM() || !master?.isOfType?.("character")) return;
+        const before = running.get(master.id);
+        if (before) return before;
+        const promise = (async () => {
+            const keeper = keeperOf(master);
+            let familiar = familiarOf(master);
+            if (!familiar && keeper) familiar = await createFamiliar(master);
+            if (!familiar) return;
+            if (familiar.getFlag(LIB_ID, FAMILIAR_FLAG)?.owner !== master.uuid) {
+                await familiar.setFlag(LIB_ID, FAMILIAR_FLAG, { ...(familiar.getFlag(LIB_ID, FAMILIAR_FLAG) ?? {}), owner: master.uuid });
+            }
+            await grantCommand(master);
+            if (!keeper) return;
+            await syncAlwaysOn(master, familiar);
+            const entry = await syncEntry(master, keeper);
+            await GrantedSpells.sync(master, { familiarEntry: entry, tradition: master.system?.proficiencies?.aliases?.[keeper.holdsSpells] ?? keeper.tradition ?? null });
+            await syncKnown(familiar, entry);
+        })().catch((error) => console.error(`${LOG} could not bring ${master.name}'s familiar in step`, error)).finally(() => running.delete(master.id));
+        running.set(master.id, promise);
+        return promise;
+    },
+
+    /** The night's rest: a dead kept familiar is replaced, knowing the same spells; the day's picks open again. */
+    async rest(master) {
+        if (!isActiveGM() || !master?.isOfType?.("character")) return;
+        const keeper = keeperOf(master);
+        let familiar = familiarOf(master);
+        if (familiar && keeper?.replacedAtRest && !isLiving(familiar)) {
+            const previous = familiar;
+            for (const token of previous.getActiveTokens?.(true, true) ?? []) await token.delete().catch(() => null);
+            familiar = await createFamiliar(master, previous);
+            await previous.delete();
+            await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: master }), content: `<p>${t("Familiar.Replaced", { actor: master.name, familiar: familiar.name })}</p>` });
+        }
+        if (familiar) await familiar.setFlag(LIB_ID, PICKS_FLAG, { open: true, at: game.time.worldTime });
+        await Familiar.sync(master);
+    },
+
+    register() {
+        // Command a Familiar: the familiar may act this turn.
+        CastPipeline.after("a familiar Commanded", 71, async (_cast, item) => {
+            if (!item?.getFlag?.(LIB_ID, COMMAND_FLAG)) return;
+            const familiar = familiarOf(item.actor);
+            if (!familiar) return;
+            await familiar.setFlag(LIB_ID, "commanded", { turn: turnKey(), actions: 2 });
+            ui.notifications?.info(t("Familiar.Commanded", { familiar: familiar.name }));
+        }, { doors: ["action"] });
+        CastPipeline.before("a Command needs a familiar", 12, (item) => {
+            if (!item?.getFlag?.(LIB_ID, COMMAND_FLAG)) return true;
+            const familiar = familiarOf(item.actor);
+            if (isLiving(familiar)) return true;
+            ui.notifications?.warn(t("Familiar.NoneToCommand", { actor: item.actor?.name ?? "" }));
+            return false;
+        }, { doors: ["action"] });
+        // Uncommanded, it takes no action in an encounter: its checks are refused (not its saves, nor a flat check).
+        CheckPipeline.gate("an uncommanded familiar does nothing", 28, (_check, context) => {
+            const actor = context?.actor;
+            if (actor?.type !== "familiar" || !masterOf(actor) || !inEncounterOf(actor) || isCommanded(actor)) return true;
+            if (["saving-throw", "flat-check", "initiative"].includes(context?.type)) return true;
+            ui.notifications?.warn(t("Familiar.NotCommanded", { familiar: actor.name }));
+            return false;
+        });
+        // A witch's Refocus is a commune with the familiar.
+        Refocus.registerRequirement("a living familiar to commune with", (actor) => {
+            const keeper = keeperOf(actor);
+            if (!keeper?.refocusNeedsFamiliar) return null;
+            return isLiving(familiarOf(actor)) ? null : t("Familiar.NoneToCommune");
+        });
+    },
+
+    registerHooks() {
+        Hooks.on("preMoveToken", (token, _movement, operation) => {
+            const actor = token.actor;
+            if (operation?.forcedMovement || actor?.type !== "familiar" || !masterOf(actor) || !inEncounterOf(actor) || isCommanded(actor)) return;
+            ui.notifications?.warn(t("Familiar.NotCommanded", { familiar: token.name }));
+            return false;
+        });
+        // The day's count: an ability past it is refused; a pick changed outside a night's rest is refused.
+        Hooks.on("preCreateItem", (item, _data, options) => {
+            const familiar = item.parent;
+            if (familiar?.type !== "familiar" || !isAbility(item) || options?.[LIB_ID]?.keeper) return undefined;
+            const master = masterOf(familiar);
+            if (!master) return undefined;
+            const chosen = familiar.items.filter((i) => isAbility(i) && !i.getFlag(LIB_ID, PATRON_FLAG)).length;
+            const count = chosenCount(master, familiar);
+            if (fitsCount({ chosen, count })) return undefined;
+            ui.notifications?.warn(t("Familiar.TooMany", { familiar: familiar.name, count }));
+            return false;
+        });
+        Hooks.on("preDeleteItem", (item, options) => {
+            const familiar = item.parent;
+            if (familiar?.type !== "familiar" || !isAbility(item) || options?.[LIB_ID]?.keeper || game.user.isGM) return undefined;
+            if (item.getFlag(LIB_ID, PATRON_FLAG)) {
+                ui.notifications?.warn(t("Familiar.AlwaysOn", { name: item.name }));
+                return false;
+            }
+            if (!masterOf(familiar) || familiar.getFlag(LIB_ID, PICKS_FLAG)?.open !== false) return undefined;
+            ui.notifications?.warn(t("Familiar.PicksMade", { familiar: familiar.name }));
+            return false;
+        });
+        // A pick made closes the day's picks once the count is full.
+        Hooks.on("createItem", (item) => {
+            const familiar = item.parent;
+            if (!isActiveGM() || familiar?.type !== "familiar" || !isAbility(item)) return;
+            const master = masterOf(familiar);
+            const chosen = familiar.items.filter((i) => isAbility(i) && !i.getFlag(LIB_ID, PATRON_FLAG)).length;
+            if (master && chosen >= chosenCount(master, familiar)) familiar.setFlag(LIB_ID, PICKS_FLAG, { open: false, at: game.time.worldTime });
+        });
+        // A spell put in the familiar's entry is learned; with no living familiar there is nobody to learn it.
+        Hooks.on("preCreateItem", (item, data, options) => {
+            if (item.type !== "spell" || options?.[LIB_ID]?.keeper) return undefined;
+            const master = item.parent;
+            const entry = master?.items?.get?.(data?.system?.location?.value ?? "");
+            if (!entry?.getFlag?.(LIB_ID, ENTRY_FLAG)) return undefined;
+            if (isLiving(familiarOf(master))) return undefined;
+            ui.notifications?.warn(t("Familiar.NoneToLearn", { actor: master.name, name: item.name }));
+            return false;
+        });
+        Hooks.on("createItem", (item) => {
+            if (!isActiveGM() || item.type !== "spell") return;
+            const master = item.parent;
+            const entry = familiarEntryOf(master);
+            if (!entry || item.system?.location?.value !== entry.id) return;
+            const familiar = familiarOf(master);
+            if (familiar) syncKnown(familiar, entry).catch((error) => console.error(`${LOG} a familiar learning a spell`, error));
+        });
+        // Preparing a spell the familiar does not know is refused.
+        Hooks.on("preUpdateItem", (entry, change) => {
+            if (entry.type !== "spellcastingEntry" || !entry.getFlag(LIB_ID, ENTRY_FLAG)) return undefined;
+            const slots = change?.system?.slots;
+            if (!slots) return undefined;
+            const master = entry.actor;
+            const known = new Set(knownSpells(familiarOf(master)));
+            for (const [key, slot] of Object.entries(slots)) {
+                for (const prepared of slot?.prepared ?? []) {
+                    if (!prepared?.id) continue;
+                    if ((entry.system.slots?.[key]?.prepared ?? []).some((p) => p?.id === prepared.id)) continue;
+                    const spell = master.items.get(prepared.id);
+                    if (!spell || known.has(sourceIdOf(spell))) continue;
+                    ui.notifications?.warn(t("Familiar.Unknown", { name: spell.name }));
+                    return false;
+                }
+            }
+            return undefined;
+        });
+        Hooks.on("pf2e.restForTheNight", (actor) => void Familiar.rest(actor));
+        const schedule = (actor) => {
+            if (actor?.isOfType?.("character") && (keeperOf(actor) || familiarOf(actor))) Familiar.sync(actor);
+        };
+        Hooks.on("createItem", (item) => {
+            if (configOf(item, KEEPER_KEY) || configOf(item, ABILITY_KEY) || configOf(item, GRANTS_KEY)) schedule(item.parent);
+        });
+        Hooks.on("deleteItem", (item) => {
+            if (configOf(item, ABILITY_KEY) || configOf(item, GRANTS_KEY)) schedule(item.parent);
+        });
+        Hooks.on("updateActor", (actor, changes) => {
+            if (foundry.utils.hasProperty(changes, "system.details.level")) schedule(actor);
+            // A familiar given a master is that master's: the Command arrives.
+            if (actor.type === "familiar" && foundry.utils.hasProperty(changes, "system.master.id")) schedule(masterOf(actor));
+        });
+        Hooks.on("createActor", (actor) => {
+            if (actor.type === "familiar") schedule(masterOf(actor));
+        });
+        Hooks.once("ready", () => {
+            if (!isActiveGM()) return;
+            for (const actor of game.actors.filter((a) => a.isOfType("character"))) schedule(actor);
+        });
+    },
+};

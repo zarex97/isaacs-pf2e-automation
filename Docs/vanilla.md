@@ -40,6 +40,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | armor-expertise |  |  | origin.path:wornArmor.system.runes.potency piercing; origin.path:wornArmor.system.runes.potency piercing |  |
 | Augury | 2 |  | augury (on you) |  |
 | automated-impediments |  |  |  |  |
+| baba-yaga |  |  |  |  |
 | Banishment | 5 |  | crit. success: stunned 1 (on you); failure / crit. failure: banished for good (until it ends); crit. failure: GM note: “It can't return by any means to the plane it was banished from for 1 week.”; GM note: “Paid the extra action and an anathema cost? The target takes a –2 circumstance penalty to its save — apply it before rolling. The spell fails if you aren't on your home plane.” (on you) |  |
 | basic-modification |  |  |  |  |
 | beastmaster-dedication |  |  |  |  |
@@ -66,6 +67,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Breathe Fire | 1 | 15-ft cone (pf2e's), from you, all |  |  |
 | built-in-tools |  |  |  |  |
 | burrowing-shot |  |  |  |  |
+| Cackle | 1 |  |  |  |
 | Calm | 2 | 10-ft burst (pf2e's), all | success: spell-effect-calm; failure: GM note: “The target can't use hostile actions, and emotion effects on it are suppressed — until another creature is hostile to it.”; crit. failure: GM note: “The target can't use hostile actions, and emotion effects on it are suppressed, even if others are hostile to it.” |  |
 | camouflage-pigmentation |  |  |  |  |
 | Caster's Imposition | 3 |  | failure / crit. failure: caster's imposition (1 minutes); failure / crit. failure: caster's imposition (1 hours, from rank 4); failure / crit. failure: caster's imposition (1 days, from rank 5) |  |
@@ -77,6 +79,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | chameleon-suit-major |  |  | Blends in (Hide without cover while still) (1 hours, on you) |  |
 | chameleon-suit |  |  | Blends in (Hide without cover while still) (1 minutes, on you) |  |
 | Chilling Spray | 1 | 15-ft cone (pf2e's), from you, all | failure: frosted (2 rounds); crit. failure: frosted (2 rounds) |  |
+| choir-politic |  |  |  |  |
 | Circle of Protection | 3 | 10-ft emanation (pf2e's), all, placed, no targets |  | moves with you, repels: a will save on being inside at the cast or entering, once — success: difficult terrain closing in, failure: can't close in, while inside: its rules, 1 minutes; from rank 4, moves with you, repels: a will save on being inside at the cast or entering, once — success: difficult terrain closing in, failure: can't close in, while inside: its rules, 1 hours |
 | Claim Curse | 3 |  | claim-curse |  |
 | Cleanse Affliction | 2 |  | cleanse (on you) |  |
@@ -86,6 +89,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | clockwork-goggles-major |  |  | effect (on you) |  |
 | clockwork-goggles |  |  | effect (on you) |  |
 | clockwork-spider-bomb |  |  |  |  |
+| cobyslarni |  |  |  |  |
 | collapse-armor |  |  |  |  |
 | collapse-construct |  |  |  |  |
 | Command | 1 | up to 1, +9 at rank 5 | failure: GM note: “On its next turn, the target must spend its first action doing as commanded: approach, run away, release what it holds, drop prone, or stand in place.”; crit. failure: GM note: “On its next turn, the target must spend all its actions obeying the command.” |  |
@@ -116,6 +120,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Detect Magic | 1 |  | detect-magic (on you); detect-magic (on you) |  |
 | Detect Poison | 1 |  | detect-poison |  |
 | devastating-weaponry |  | 30-ft emanation, enemies | strikes (on you) |  |
+| devourer-of-decay |  |  |  |  |
 | Disguise Magic | 1 |  | disguise (on you) |  |
 | Disintegrate | 6 |  | rays (on you) |  |
 | Dispel Magic | 2 |  | counteract |  |
@@ -158,8 +163,10 @@ vanilla spells** setting); its area and lingering ground still apply.
 | extensible-weapon |  |  |  |  |
 | Extract Poison | 2 |  | extract |  |
 | faithful-steed |  |  |  |  |
+| faiths-flamekeeper |  |  |  |  |
 | Falling Stars | 9 | choose: 4 × 40-ft burst or 4 × 40-ft burst or 4 × 40-ft burst or 4 × 40-ft burst, all | rolled once: 6d10 bludgeoning (centre only) + 14d6 (chosen energy), one basic reflex each |  |
 | False Vitality | 2 |  | spell-effect-false-vitality (on you) |  |
+| familiar-witch |  |  |  |  |
 | Familiar's Call | 3 |  | fetch-familiar (on you) |  |
 | Far Sight | 3 |  | far sight (10 minutes, on you) |  |
 | Fated Healing | 1 | up to 2 | fated healing (5 rounds, carries turn-end heal) |  |
@@ -208,6 +215,8 @@ vanilla spells** setting); its area and lingering ground still apply.
 | heavy-construction |  |  |  |  |
 | helpful-tinkering |  |  | contest |  |
 | Heroism | 3 |  | spell-effect-heroism |  |
+| hex-master |  |  |  |  |
+| hex-spells |  |  |  |  |
 | Holy Light | 3 |  | success: 5d6 spirit; crit. success: 10d6 spirit; counteract-area (on you) |  |
 | Hydraulic Push | 1 |  | success: pushed 5 ft away; crit. success: pushed 10 ft away |  |
 | Hypercognition | 3 |  | recall (on you) |  |
@@ -236,6 +245,23 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Know the Way | 1 |  | know-way (on you) |  |
 | krasovnatype |  |  | tell-spellcasting; Krasovnatype plate bound to its creature |  |
 | Laughing Fit | 2 |  | success / failure / crit. failure: laughing: can't use reactions (1 minutes, while Sustained); failure / crit. failure: slowed 1 (1 minutes, while Sustained); crit. failure: prone (no end); crit. failure: helpless with laughter: can't use actions or reactions (1 rounds, while Sustained) |  |
+| lesson-of-bargains |  |  |  |  |
+| lesson-of-death |  |  |  |  |
+| lesson-of-decay |  |  |  |  |
+| lesson-of-dreams |  |  |  |  |
+| lesson-of-elements |  |  |  |  |
+| lesson-of-favors |  |  |  |  |
+| lesson-of-life |  |  |  |  |
+| lesson-of-memory |  |  |  |  |
+| lesson-of-mischief |  |  |  |  |
+| lesson-of-protection |  |  |  |  |
+| lesson-of-renewal |  |  |  |  |
+| lesson-of-shadow |  |  |  |  |
+| lesson-of-snow |  |  |  |  |
+| lesson-of-the-flock |  |  |  |  |
+| lesson-of-the-shark |  |  |  |  |
+| lesson-of-vengeance |  |  |  |  |
+| lesson-of-vows |  |  |  |  |
 | Levitate | 3 |  | elevation; spell-effect-levitate (carries turn-end toggle) |  |
 | Liberating Command | 1 |  | liberate |  |
 | Light | 1 | 5-ft square, an orb of light there, 20/40 ft, on a creature or the square; moved 60 ft by Sustain; 4 at most |  |  |
@@ -271,6 +297,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Moon Frenzy | 5 |  | spell-effect-moon-frenzy |  |
 | moritype-greater |  |  | tell-spellcasting; save |  |
 | moritype |  |  | tell-spellcasting; save |  |
+| mosquito-witch |  |  |  |  |
 | Mountain Resilience | 4 |  | spell-effect-mountain-resilience (carries damage-received shorten) |  |
 | Mud Pit | 1 | 15-ft burst (pf2e's), all, placed, no targets |  | difficult terrain, 1 minutes |
 | multisensory-mask |  |  |  |  |
@@ -289,6 +316,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | overdrive |  |  | contest (on you) |  |
 | pacification-tools |  |  |  |  |
 | Pack Attack | 2 |  | pack attack (1 minutes, on you); pack attack (1 minutes) |  |
+| paradox-of-opposites |  |  |  |  |
 | Paralyze | 3 |  | success: stunned 1; failure: paralyzed (1 rounds); crit. failure: paralyzed (4 rounds, carries turn-end will save) |  |
 | Peaceful Rest | 2 |  | peaceful rest (until it ends); peaceful rest (until it ends, from rank 5) |  |
 | perfect-fortification |  |  |  |  |
@@ -323,6 +351,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Revealing Light | 2 | 10-ft burst (pf2e's), all | success: revealed (2 rounds); failure: revealed (1 minutes); crit. failure: revealed (10 minutes) |  |
 | reverse-engineer |  |  |  |  |
 | revolutionary-innovation |  |  |  |  |
+| ripple-in-the-deep |  |  |  |  |
 | Ritual Obstruction | 5 | 60-ft burst (pf2e's), all, placed, no targets |  | 1 days |
 | Rope Trick | 4 |  | pocket (8 hours, on you) |  |
 | rune-capacity |  |  |  |  |
@@ -337,6 +366,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | See the Unseen | 2 |  | spell-effect-see-the-unseen (below rank 5, on you); spell-effect-see-the-unseen (8 hours, from rank 5, on you) |  |
 | segmented-frame |  |  |  |  |
 | Sending | 5 |  | message (on you) |  |
+| seneschal |  |  |  |  |
 | Shape Stone | 4 | choose: 10-ft square, all | failure: prone (no end); crit. failure: fall-off; crit. failure: prone (no end) |  |
 | Shape Wood | 2 |  | reshape (on you) |  |
 | Share Life | 2 |  | life linked (10 minutes) |  |
@@ -346,6 +376,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Shillelagh | 1 |  | spell-effect-shillelagh (on you) |  |
 | siege-celerity |  |  | Quickened this turn — the extra action Loads or Launches the light mortar (until it ends, carries turn-end expire, on you) |  |
 | Sigil | 1 |  | mark; sigil (7 days); sigil (30 days, from rank 3); sigil (365 days, from rank 5); sigil (until it ends, from rank 7) |  |
+| silence-in-snow |  |  |  |  |
 | Silence | 2 |  | spell-effect-silence |  |
 | silk-bracelet |  |  |  |  |
 | Sky Sight | 1 |  | sky sight (1 hours, on you) |  |
@@ -360,6 +391,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Speak with Animals | 2 |  | speak with animals (1 hours, on you) |  |
 | Spell Immunity | 4 |  | spell immunity (until it ends) |  |
 | Spider Sting | 1 |  | success: 1d4 poison; failure: affliction; crit. failure: affliction |  |
+| spinner-of-threads |  |  |  |  |
 | spirit-companion |  |  |  |  |
 | Spirit Link | 1 |  | transfer; spirit link (10 minutes, carries turn-start transfer, on you) |  |
 | Spiritual Armament | 2 |  | Spiritual Armament (1 minutes, while Sustained, on you) |  |
@@ -367,6 +399,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Spontaneous Cartography | 3 |  | map (on you) |  |
 | spring-loaded-net-launcher |  |  | contest |  |
 | Stabilize | 1 |  | dying (no end); unconscious (no end) |  |
+| starless-shadow |  |  |  |  |
 | static-muscular-relay |  |  | effect (carries strike-received expire, save-made expire, on you) |  |
 | Stonesense | 4 |  | stonesense (1 minutes, on you) |  |
 | subtle-dampeners |  |  |  |  |
@@ -384,6 +417,9 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Telekinetic Maneuver | 2 |  | choice |  |
 | Telepathic Bond | 5 |  | telepathic bond (8 hours, on you); telepathic bond (8 hours) |  |
 | Temporary Tool | 1 |  | temporary tool (1 minutes, on you); temporary tool (1 minutes, on you); temporary tool (1 minutes, on you); temporary tool (1 minutes, on you); temporary tool (1 minutes, on you); temporary tool (1 minutes, on you) |  |
+| the-inscribed-one |  |  |  |  |
+| the-resentment |  |  |  |  |
+| the-unseen-broker |  |  |  |  |
 | Threefold Aspect | 3 |  | threefold aspect (until it ends, on you) |  |
 | Timber | 1 | 15-ft line (pf2e's), from you, all | crit. failure: dazzled (until its next turn) |  |
 | Timely Reminder | 2 |  | timely reminder (365 days, on you); timely reminder (365 days, from rank 5) |  |
@@ -415,6 +451,8 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Weapon Storm | 4 | choose: 30-ft cone or 10-ft emanation, from you, all | rolled once: 4 dice of the held weapon (+1 per rank), one basic reflex each, critical specialization on a critical failure |  |
 | Web of Influence | 4 |  | connections |  |
 | Web | 2 | 10-ft burst (pf2e's), all, placed, no targets |  | difficult terrain, athletics or reflex on entering / moving out / moving in it — failure: –10 ft. to Speeds (1 rounds, ends on leaving); crit. failure: immobilized (1 rounds, Escape); crit. failure: –10 ft. to Speeds (2 rounds, ends on leaving), 1 minutes |
+| whisper-of-wings |  |  |  |  |
+| wilding-steward |  |  |  |  |
 | Wilding Word | 1 |  | success / failure / crit. failure: wilding word's speaker (1 minutes, carries damage-received condition, damage-received condition, on you); success: wilding word (1 minutes); failure: wilding word (1 minutes); crit. failure: wilding word (1 minutes) |  |
 | wind-up-cart |  |  |  |  |
 | wrapped-in-smoke |  | 5-ft emanation, all, includes you, placed, no targets |  | while inside: concealed, its rules, 1 minutes |

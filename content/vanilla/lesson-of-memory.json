@@ -1,0 +1,14 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "unravel-knowledge"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "hypercognition"
+        ]
+    }
+}

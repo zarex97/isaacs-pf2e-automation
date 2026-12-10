@@ -1,0 +1,15 @@
+{
+    "type": "feat",
+    "familiarAbility": "familiar-of-stalking-night",
+    "grantsSpells": {
+        "focus": [
+            "shroud-of-night"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "fear"
+        ]
+    }
+}

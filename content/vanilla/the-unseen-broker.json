@@ -1,0 +1,15 @@
+{
+    "type": "feat",
+    "familiarAbility": "familiar-of-enticing-negotiation",
+    "grantsSpells": {
+        "focus": [
+            "pact-broker"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "command"
+        ]
+    }
+}

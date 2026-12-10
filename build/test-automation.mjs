@@ -1589,6 +1589,21 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("fortification: the better DC of rune and Perfect Fortification, rolled once", [bestFortificationDC([17, 13]), bestFortificationDC([14]), bestFortificationDC([])], [13, 14, null]);
     const { ownRound } = await import("../scripts/economy/flourish.mjs");
     check("a creature's round begins at its own turn", [ownRound({ round: 3, turn: 2, ownTurn: 1 }), ownRound({ round: 3, turn: 0, ownTurn: 1 }), ownRound({ round: 3, turn: 1, ownTurn: 1 })], [3, 2, 3]);
+    const { refusedTrait, turnKey: hexTurn } = await import("../scripts/economy/turn-limit.mjs");
+    check("one hex a turn: a second refused, the next turn and a lifted limit allowed, nothing outside an encounter", [
+        refusedTrait({ traits: ["hex"], used: { hex: "c:1:0" }, turn: "c:1:0" }),
+        refusedTrait({ traits: ["hex"], used: { hex: "c:1:0" }, turn: "c:2:0" }),
+        refusedTrait({ traits: ["hex"], used: { hex: "c:1:0" }, turn: "c:1:0", lifts: () => true }),
+        refusedTrait({ traits: ["hex"], used: { hex: "c:1:0" }, turn: null }),
+        hexTurn({ started: false }), hexTurn({ started: true, id: "c", round: 2, turn: 1 }),
+    ], ["hex", null, null, null, null, "c:2:1"]);
+    const { pointsAfter } = await import("../scripts/economy/refocus.mjs");
+    check("Refocus restores 1 point, more where an answer says so, never past the max", [pointsAfter({ value: 0, max: 1 }, []), pointsAfter({ value: 1, max: 3 }, [3]), pointsAfter({ value: 2, max: 2 }, [])], [{ next: 1, restored: 1 }, { next: 3, restored: 2 }, { next: 2, restored: 0 }]);
+    const { slotsAt, fitsCount } = await import("../scripts/dependents/familiar.mjs");
+    check("a full prepared caster's slots: 2 then 3 a rank, the 10th rank at 19th", [slotsAt(1), slotsAt(2), slotsAt(3), slotsAt(19)[10], slotsAt(19)[9], slotsAt(20)[9]], [{ 0: 5, 1: 2 }, { 0: 5, 1: 3 }, { 0: 5, 1: 3, 2: 2 }, 1, 3, 3]);
+    check("a familiar ability past the day's picks is refused", [fitsCount({ chosen: 2, count: 3 }), fitsCount({ chosen: 3, count: 3 })], [true, false]);
+    const { slugsFor } = await import("../scripts/dependents/granted-spells.mjs");
+    check("granted spells: fixed ones and an answered choice", [slugsFor({ focus: ["nudge-fate"], familiar: ["sure-strike"] }), slugsFor({ chooseFocus: ["a", "b"] }, { focus: "b" }), slugsFor({ chooseFamiliar: ["a"] }, { familiar: "z" })], [{ focus: ["nudge-fate"], familiar: ["sure-strike"] }, { focus: ["b"], familiar: [] }, { focus: [], familiar: [] }]);
     const { marksOn } = await import("../scripts/lib/target-marks.mjs");
     check("a TokenMark names its one token", [marksOn([{ key: "TokenMark", slug: "krasovnatype", uuid: "T.a" }, { key: "FlatModifier" }], "T.a"), marksOn([{ key: "TokenMark", slug: "krasovnatype", uuid: "T.a" }], "T.b")], [["target:mark:krasovnatype"], []]);
     const { forbiddenRanks } = await import("../scripts/riders/forbids.mjs");

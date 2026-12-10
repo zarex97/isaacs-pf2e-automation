@@ -1,0 +1,15 @@
+{
+    "type": "feat",
+    "familiarAbility": "familiar-of-insightful-observation",
+    "grantsSpells": {
+        "focus": [
+            "information-overload"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "déjà-vu"
+        ]
+    }
+}

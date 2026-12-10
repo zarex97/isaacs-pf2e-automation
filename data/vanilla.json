@@ -1183,6 +1183,21 @@
                 "feet": 5
             }
         },
+        "baba-yaga": {
+            "type": "feat",
+            "familiarAbility": "familiar-of-obscuring-snowfall",
+            "grantsSpells": {
+                "focus": [
+                    "spirit-object"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "chilling-spray"
+                ]
+            }
+        },
         "banishment": {
             "riders": [
                 {
@@ -2525,6 +2540,14 @@
                 "objectDamage": 2
             }
         },
+        "cackle": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "cackle"
+                ]
+            }
+        },
         "calm": {
             "areaTargeting": {
                 "affects": "all"
@@ -2915,6 +2938,21 @@
                     }
                 }
             ]
+        },
+        "choir-politic": {
+            "type": "feat",
+            "familiarAbility": "familiar-of-bolstering-aid",
+            "grantsSpells": {
+                "focus": [
+                    "share-vision"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "share-lore"
+                ]
+            }
         },
         "circle-of-protection": {
             "castChoice": {
@@ -3377,6 +3415,21 @@
                     "save": "reflex",
                     "dc": 24
                 }
+            }
+        },
+        "cobyslarni": {
+            "type": "feat",
+            "familiarAbility": "familiar-of-insightful-observation",
+            "grantsSpells": {
+                "focus": [
+                    "information-overload"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "déjà-vu"
+                ]
             }
         },
         "collapse-armor": {
@@ -4659,6 +4712,21 @@
                     }
                 }
             ]
+        },
+        "devourer-of-decay": {
+            "type": "feat",
+            "familiarAbility": "familiar-of-parasitic-might",
+            "grantsSpells": {
+                "focus": [
+                    "scroungers-glee"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "enfeeble"
+                ]
+            }
         },
         "disguise-magic": {
             "castChoice": {
@@ -6327,6 +6395,21 @@
         "faithful-steed": {
             "companionKind": "animal"
         },
+        "faiths-flamekeeper": {
+            "type": "feat",
+            "familiarAbility": "familiar-of-restored-spirit",
+            "grantsSpells": {
+                "focus": [
+                    "stoke-the-heart"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "command"
+                ]
+            }
+        },
         "falling-stars": {
             "areaTargeting": {
                 "affects": "all",
@@ -6404,6 +6487,14 @@
                     }
                 }
             ]
+        },
+        "familiar-witch": {
+            "keepsFamiliar": {
+                "holdsSpells": "witch",
+                "attribute": "int",
+                "replacedAtRest": true,
+                "refocusNeedsFamiliar": true
+            }
         },
         "familiars-call": {
             "requires": "own-familiar",
@@ -8104,6 +8195,18 @@
                 }
             ]
         },
+        "hex-master": {
+            "liftsTurnLimit": "hex"
+        },
+        "hex-spells": {
+            "type": "feat",
+            "grantsSpells": {
+                "chooseFocus": [
+                    "patrons-puppet",
+                    "phase-familiar"
+                ]
+            }
+        },
         "holy-light": {
             "riders": [
                 {
@@ -9672,6 +9775,247 @@
                     }
                 }
             ]
+        },
+        "lesson-of-bargains": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "over-the-coals"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "subconscious-suggestion"
+                ]
+            }
+        },
+        "lesson-of-death": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "curse-of-death"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "raise-dead"
+                ]
+            }
+        },
+        "lesson-of-decay": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "mycological-malady"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "insect-form"
+                ]
+            }
+        },
+        "lesson-of-dreams": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "veil-of-dreams"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "sleep"
+                ]
+            }
+        },
+        "lesson-of-elements": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "elemental-betrayal"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "chooseFamiliar": [
+                    "breathe-fire",
+                    "air-bubble",
+                    "hydraulic-push",
+                    "pummeling-rubble"
+                ]
+            }
+        },
+        "lesson-of-favors": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "return-the-favor"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "mind-of-menace"
+                ]
+            }
+        },
+        "lesson-of-life": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "life-boost"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "spirit-link"
+                ]
+            }
+        },
+        "lesson-of-memory": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "unravel-knowledge"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "hypercognition"
+                ]
+            }
+        },
+        "lesson-of-mischief": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "deceivers-cloak"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "mad-monkeys"
+                ]
+            }
+        },
+        "lesson-of-protection": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "blood-ward"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "mystic-armor"
+                ]
+            }
+        },
+        "lesson-of-renewal": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "restorative-moment"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "field-of-life"
+                ]
+            }
+        },
+        "lesson-of-shadow": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "malicious-shadow"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "chilling-darkness"
+                ]
+            }
+        },
+        "lesson-of-snow": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "personal-blizzard"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "wall-of-wind"
+                ]
+            }
+        },
+        "lesson-of-the-flock": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "sheltering-wings"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "levitate"
+                ]
+            }
+        },
+        "lesson-of-the-shark": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "blood-in-the-water"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "feet-to-fins"
+                ]
+            }
+        },
+        "lesson-of-vengeance": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "needle-of-vengeance"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "phantom-pain"
+                ]
+            }
+        },
+        "lesson-of-vows": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "censure-falsehoods"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "ring-of-truth"
+                ]
+            }
         },
         "levitate": {
             "riders": [
@@ -11692,6 +12036,21 @@
                 }
             ]
         },
+        "mosquito-witch": {
+            "type": "feat",
+            "familiarAbility": "familiar-of-swarms-heart",
+            "grantsSpells": {
+                "focus": [
+                    "buzzing-bites"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "pest-form"
+                ]
+            }
+        },
         "mountain-resilience": {
             "riders": [
                 {
@@ -12631,6 +12990,21 @@
                     }
                 }
             ]
+        },
+        "paradox-of-opposites": {
+            "type": "feat",
+            "familiarAbility": "familiar-of-paired-perplexity",
+            "grantsSpells": {
+                "focus": [
+                    "trade-death-for-life"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "sleep"
+                ]
+            }
         },
         "paralyze": {
             "riders": [
@@ -14234,6 +14608,22 @@
                 ]
             }
         },
+        "ripple-in-the-deep": {
+            "type": "feat",
+            "familiarAbility": "familiar-of-overwhelming-tides",
+            "grantsSpells": {
+                "focus": [
+                    "sting-of-the-sea"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "chooseFamiliar": [
+                    "dizzying-colors",
+                    "grease"
+                ]
+            }
+        },
         "ritual-obstruction": {
             "areaTargeting": {
                 "affects": "all",
@@ -14704,6 +15094,14 @@
                 }
             ]
         },
+        "seneschal": {
+            "type": "feat",
+            "grantsSpells": {
+                "focus": [
+                    "manifest-will"
+                ]
+            }
+        },
         "shape-stone": {
             "areaTargeting": {
                 "affects": "all",
@@ -15112,6 +15510,21 @@
                     }
                 }
             ]
+        },
+        "silence-in-snow": {
+            "type": "feat",
+            "familiarAbility": "familiar-of-freezing-rime",
+            "grantsSpells": {
+                "focus": [
+                    "clinging-ice"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "gust-of-wind"
+                ]
+            }
         },
         "silence": {
             "riders": [
@@ -15972,6 +16385,21 @@
                 }
             ]
         },
+        "spinner-of-threads": {
+            "type": "feat",
+            "familiarAbility": "familiar-of-balanced-luck",
+            "grantsSpells": {
+                "focus": [
+                    "nudge-fate"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "sure-strike"
+                ]
+            }
+        },
         "spirit-companion": {
             "companionKind": "animal"
         },
@@ -16165,6 +16593,21 @@
                     }
                 }
             ]
+        },
+        "starless-shadow": {
+            "type": "feat",
+            "familiarAbility": "familiar-of-stalking-night",
+            "grantsSpells": {
+                "focus": [
+                    "shroud-of-night"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "fear"
+                ]
+            }
         },
         "static-muscular-relay": {
             "riders": [
@@ -17337,6 +17780,51 @@
                     }
                 }
             ]
+        },
+        "the-inscribed-one": {
+            "type": "feat",
+            "familiarAbility": "familiar-of-flowing-script",
+            "grantsSpells": {
+                "focus": [
+                    "discern-secrets"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "runic-weapon"
+                ]
+            }
+        },
+        "the-resentment": {
+            "type": "feat",
+            "familiarAbility": "familiar-of-ongoing-misery",
+            "grantsSpells": {
+                "focus": [
+                    "evil-eye"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "enfeeble"
+                ]
+            }
+        },
+        "the-unseen-broker": {
+            "type": "feat",
+            "familiarAbility": "familiar-of-enticing-negotiation",
+            "grantsSpells": {
+                "focus": [
+                    "pact-broker"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "command"
+                ]
+            }
         },
         "threefold-aspect": {
             "castChoice": {
@@ -18842,6 +19330,37 @@
                         }
                     ]
                 }
+            }
+        },
+        "whisper-of-wings": {
+            "type": "feat",
+            "familiarAbility": "familiar-of-nimble-flight",
+            "grantsSpells": {
+                "focus": [
+                    "murmuration"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "familiar": [
+                    "gentle-landing"
+                ]
+            }
+        },
+        "wilding-steward": {
+            "type": "feat",
+            "familiarAbility": "familiar-of-keen-senses",
+            "grantsSpells": {
+                "focus": [
+                    "wilding-word"
+                ],
+                "predicate": [
+                    "class:witch"
+                ],
+                "chooseFamiliar": [
+                    "summon-animal",
+                    "summon-plant-or-fungus"
+                ]
             }
         },
         "wilding-word": {

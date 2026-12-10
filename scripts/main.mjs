@@ -82,6 +82,9 @@ import { TargetMarks } from "./lib/target-marks.mjs";
 import { Fortification } from "./vanilla/fortification.mjs";
 import { OfferedAt } from "./economy/offered-at.mjs";
 import { Flourish } from "./economy/flourish.mjs";
+import { Refocus } from "./economy/refocus.mjs";
+import { TurnLimit } from "./economy/turn-limit.mjs";
+import { Familiar } from "./dependents/familiar.mjs";
 import { ArmsStrike } from "./vanilla/arms-strike.mjs";
 import { FrequencyGuard } from "./economy/frequency-guard.mjs";
 import { Recharge } from "./economy/recharge.mjs";
@@ -209,6 +212,8 @@ export const INIT = [
     ["a critical hit turned by fortification", () => Fortification.register()],
     ["a free action offered as its trigger comes", () => OfferedAt.registerHooks()],
     ["one flourish a round", () => Flourish.register()],
+    ["one hex a turn", () => TurnLimit.register()],
+    ["the familiar, a minion kept like a Dependent", () => { Familiar.register(); Familiar.registerHooks(); }],
     ["half the character's level, as a roll option", () => HalfLevel.register()],
     ["a feat that must fill its slot", () => FillsSlot.registerHooks()],
     ["the Invent downtime activity", () => { Invent.register(); Invent.registerHooks(); }],
@@ -337,6 +342,7 @@ export const INIT = [
     ["a revealed creature is seen", () => Reveal.registerMode()],
     ["a light set down", () => { LightOrb.register(); LightOrb.registerHooks(); }],
     ["pf2e's conditions, made to do what they say", () => { Conditions.registerSettings(); Conditions.registerHooks(); Conditions.register(); }],
+    ["Refocus restores a Focus Point", () => { Refocus.registerSettings(); Refocus.registerHooks(); }],
 ];
 
 /**

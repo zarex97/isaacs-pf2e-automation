@@ -1,0 +1,14 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "over-the-coals"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "subconscious-suggestion"
+        ]
+    }
+}

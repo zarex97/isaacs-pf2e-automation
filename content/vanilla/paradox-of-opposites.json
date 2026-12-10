@@ -1,0 +1,15 @@
+{
+    "type": "feat",
+    "familiarAbility": "familiar-of-paired-perplexity",
+    "grantsSpells": {
+        "focus": [
+            "trade-death-for-life"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "sleep"
+        ]
+    }
+}

@@ -1,0 +1,115 @@
+import { LIB_ID } from "../id.mjs";
+import { t } from "../i18n.mjs";
+import { configOf } from "../lib/config-of.mjs";
+import { testPredicate } from "../lib/roll-options.mjs";
+
+/**
+ * Spells an item grants, put where they are cast from (1.9.0).
+ *
+ * pf2e's own GrantItem of a spell leaves it with no spellcasting entry — it is on the actor and on no sheet (driven:
+ * `location.value` null). So `grantsSpells` is the module's: `{ focus, familiar, chooseFocus, chooseFamiliar, predicate }`.
+ *  - `focus`: slugs put in the holder's focus entry for the tradition its `entryOf` key names (made if missing) — a
+ *    patron's hex cantrip, a lesson's hex;
+ *  - `familiar`: slugs put in the entry the familiar's spells live in (`dependents/familiar.mjs`), so the familiar learns
+ *    them — a patron's or a lesson's spell;
+ *  - `chooseFocus` / `chooseFamiliar`: one of these, asked once and remembered — *Hexes*' Patron's Puppet or Phase
+ *    Familiar, *Lesson of Elements*' spell;
+ *  - `predicate`: tested against the holder's roll options — a dedication's patron gives no hex (`class:witch`).
+ * A spell granted is flagged with the item that granted it, and goes when that item goes.
+ */
+export const GRANTS_KEY = "grantsSpells";
+const GRANTED_FLAG = "grantedSpellBy";
+const CHOICES_FLAG = "grantedSpellChoices";
+const FOCUS_FLAG = "grantedFocusEntry";
+const SPELL_PACK = "pf2e.spells-srd";
+
+let index = null;
+async function spellSource(slug) {
+    const pack = game.packs.get(SPELL_PACK);
+    index ??= await pack?.getIndex({ fields: ["system.slug"] });
+    const entry = index?.find((e) => e.system?.slug === slug);
+    if (!entry) return null;
+    const source = (await pack.getDocument(entry._id)).toObject();
+    delete source._id;
+    source._stats = { ...(source._stats ?? {}), compendiumSource: `Compendium.${SPELL_PACK}.Item.${entry._id}` };
+    return source;
+}
+
+/** The slugs an item grants, its choices answered from `answers`. Pure. */
+export function slugsFor(spec, answers = {}) {
+    const focus = [...(spec?.focus ?? [])];
+    const familiar = [...(spec?.familiar ?? [])];
+    if (spec?.chooseFocus?.length && spec.chooseFocus.includes(answers.focus)) focus.push(answers.focus);
+    if (spec?.chooseFamiliar?.length && spec.chooseFamiliar.includes(answers.familiar)) familiar.push(answers.familiar);
+    return { focus, familiar };
+}
+
+async function ask(item, slugs) {
+    const names = await Promise.all(slugs.map(async (slug) => (await spellSource(slug))?.name ?? slug));
+    const picked = await foundry.applications.api.DialogV2.wait({
+        window: { title: item.name },
+        content: `<p>${t("GrantedSpells.Choose", { actor: item.actor?.name ?? "", item: item.name })}</p>`,
+        buttons: slugs.map((slug, i) => ({ action: slug, label: names[i] })),
+        rejectClose: false,
+    });
+    return slugs.includes(picked) ? picked : null;
+}
+
+async function focusEntry(actor, tradition) {
+    const found = actor.itemTypes.spellcastingEntry.find((e) => e.getFlag(LIB_ID, FOCUS_FLAG) === tradition)
+        ?? actor.itemTypes.spellcastingEntry.find((e) => e.isFocusPool && e.system?.tradition?.value === tradition);
+    if (found) return found;
+    const [made] = await actor.createEmbeddedDocuments("Item", [{
+        type: "spellcastingEntry",
+        name: t("GrantedSpells.FocusEntry", { tradition: game.i18n.localize(CONFIG.PF2E?.magicTraditions?.[tradition] ?? tradition) }),
+        system: { prepared: { value: "focus" }, tradition: { value: tradition }, ability: { value: "int" }, proficiency: { value: 1 } },
+        flags: { [LIB_ID]: { [FOCUS_FLAG]: tradition } },
+    }]);
+    return made;
+}
+
+export const GrantedSpells = {
+    /**
+     * Put an actor's granted spells in place and take away those whose item is gone. `familiarEntry` is the entry the
+     * familiar's spells live in, or null; `tradition` the focus entry's.
+     */
+    async sync(actor, { familiarEntry = null, tradition = null } = {}) {
+        if (!actor?.isOfType?.("character")) return;
+        const options = new Set(actor.getRollOptions?.(["all"]) ?? []);
+        const wanted = [];
+        for (const item of actor.items) {
+            const spec = configOf(item, GRANTS_KEY);
+            if (!spec || !testPredicate(spec.predicate, options)) continue;
+            const answers = { ...(actor.getFlag(LIB_ID, CHOICES_FLAG)?.[item.id] ?? {}) };
+            let asked = false;
+            for (const [kind, list] of [["focus", spec.chooseFocus], ["familiar", spec.chooseFamiliar]]) {
+                if (!list?.length || answers[kind]) continue;
+                const picked = await ask(item, list);
+                if (picked) { answers[kind] = picked; asked = true; }
+            }
+            if (asked) await actor.setFlag(LIB_ID, CHOICES_FLAG, { ...(actor.getFlag(LIB_ID, CHOICES_FLAG) ?? {}), [item.id]: answers });
+            const { focus, familiar } = slugsFor(spec, answers);
+            for (const slug of focus) wanted.push({ item, slug, kind: "focus" });
+            for (const slug of familiar) wanted.push({ item, slug, kind: "familiar" });
+        }
+        const granted = actor.itemTypes.spell.filter((s) => s.getFlag(LIB_ID, GRANTED_FLAG));
+        const key = (by, slug) => `${by}|${slug}`;
+        const want = new Set(wanted.map((w) => key(w.item.id, w.slug)));
+        const stale = granted.filter((s) => !want.has(key(s.getFlag(LIB_ID, GRANTED_FLAG), s.slug))).map((s) => s.id);
+        if (stale.length) await actor.deleteEmbeddedDocuments("Item", stale);
+        const sources = [];
+        for (const w of wanted) {
+            if (granted.some((s) => s.slug === w.slug && s.getFlag(LIB_ID, GRANTED_FLAG) === w.item.id)) continue;
+            const entry = w.kind === "focus" ? await focusEntry(actor, tradition ?? "arcane") : familiarEntry;
+            if (!entry) continue;
+            // Already in the entry by hand: kept, not doubled.
+            if (actor.itemTypes.spell.some((s) => s.slug === w.slug && s.system?.location?.value === entry.id)) continue;
+            const source = await spellSource(w.slug);
+            if (!source) continue;
+            source.system.location = { value: entry.id };
+            source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { [GRANTED_FLAG]: w.item.id } });
+            sources.push(source);
+        }
+        if (sources.length) await actor.createEmbeddedDocuments("Item", sources, { [LIB_ID]: { keeper: true } });
+    },
+};

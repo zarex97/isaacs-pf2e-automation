@@ -1,0 +1,15 @@
+{
+    "type": "feat",
+    "familiarAbility": "familiar-of-restored-spirit",
+    "grantsSpells": {
+        "focus": [
+            "stoke-the-heart"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "command"
+        ]
+    }
+}

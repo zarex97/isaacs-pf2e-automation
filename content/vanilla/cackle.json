@@ -1,0 +1,6 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": ["cackle"]
+    }
+}

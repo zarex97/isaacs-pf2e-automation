@@ -1,0 +1,15 @@
+{
+    "type": "feat",
+    "familiarAbility": "familiar-of-balanced-luck",
+    "grantsSpells": {
+        "focus": [
+            "nudge-fate"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "sure-strike"
+        ]
+    }
+}

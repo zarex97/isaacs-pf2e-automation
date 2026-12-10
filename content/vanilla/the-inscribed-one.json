@@ -1,0 +1,15 @@
+{
+    "type": "feat",
+    "familiarAbility": "familiar-of-flowing-script",
+    "grantsSpells": {
+        "focus": [
+            "discern-secrets"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "runic-weapon"
+        ]
+    }
+}

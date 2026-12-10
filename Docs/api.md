@@ -16,6 +16,7 @@ shape only in a major version. A change starts here, then in `scripts/api.mjs`.
 | 1.3.0 | `checkPipeline.gate` — marked where it appears |
 | 1.4.0 | The `requires` key and its cast stage — marked where they appear |
 | 1.8.0 | The use pipeline's four doors, rules patches, the condition gate — marked where they appear |
+| 1.9.0 | Refocus, one of a trait a turn, the familiar kept like a Dependent, granted spells — marked where they appear |
 
 ## Pipelines
 
@@ -96,6 +97,32 @@ each), at named character levels (`at: { level: gains }`), and — since 1.2.0 �
 - `api.usage` *(1.8.0)* — a consumable's `system.usage` (held in one or two hands, worn, affixed to a shield or to
   armor) is met before it is used, for consumables with the `gadget` trait. `enforceTrait(trait)` adds another trait;
   `unmetUsage(item)` → `{ key }` or null; `traits()`.
+
+- `api.refocus` *(1.9.0)* — pf2e's Refocus restores a Focus Point, for every class (`Docs/adr/0010`): 1 point, never past the
+  pool's maximum, the world's clock 10 minutes on; refused with no focus pool or in an encounter. `registerRequirement(name,
+  fn)` — `(actor)` → a reason it is refused, or null (a witch: a living familiar); `registerAmount(name, fn)` — `(actor)` →
+  points restored, the most any answers; `refusalFor(actor)`; `registered()`; `HOOK`, the hook fired after,
+  `(actor, { restored, message })`. The world setting `refocusRestores` switches the restoration off, not the requirements.
+  A module that restored the point itself stops doing so on this version.
+- `api.turnLimit` *(1.9.0)* — one use of a limited trait each turn, in an encounter: a second is refused (`hex` built in).
+  `registerTrait(trait)`, `traits()`. The authored key `liftsTurnLimit: "<trait>"` lifts it for the holder (*Hex Master*).
+
+### The familiar — since 1.9.0
+
+Every familiar with a master is a minion: the master holds **Command a Familiar**, and in an encounter an uncommanded
+familiar's checks and moves are refused (keyed on the actor type: a familiar carries no traits). A familiar ability past
+the master's daily count is refused, and once the day's picks are made they change at the next night's rest
+(`Docs/adr/0009`). Authored keys:
+
+- `keepsFamiliar: { holdsSpells, attribute, replacedAtRest, refocusNeedsFamiliar }` — the familiar is made if its master
+  has none; with `holdsSpells: "<class>"` a prepared entry in the tradition of `proficiencies.aliases[<class>]` is its
+  spells — a spell put there is learned, and refused with no living familiar; preparing a spell it does not know is
+  refused — kept on the familiar and carried to its replacement; `replacedAtRest` replaces a dead familiar at the night's
+  rest; `refocusNeedsFamiliar` adds a Refocus requirement (*Familiar (Witch)*).
+- `familiarAbility: "<familiar-abilities slug>"` — the holder's familiar always has it, outside the day's picks (a patron).
+- `grantsSpells: { focus, familiar, chooseFocus, chooseFamiliar, predicate }` — spells put where they are cast from: a
+  focus entry, or the familiar's entry; a choice asked once and remembered; gone with the item. pf2e's own GrantItem of a
+  spell leaves it in no entry, so this is the module's.
 
 ## Smaller pieces
 

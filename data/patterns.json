@@ -4131,7 +4131,13 @@
                 "one-per-turn": {
                     "meaning": "At most one use of a kind — by a trait, such as hex — in each turn, the caster's own or another creature's; a second is refused with a reason, unless a feat lifts the limit.",
                     "precedent": "WIT-05b",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/economy/turn-limit.mjs"
+                    ],
+                    "authored": [
+                        "liftsTurnLimit",
+                        "api.turnLimit.registerTrait(trait)"
+                    ],
                     "phrases": [
                         "only a single hex each turn",
                         "only one hex each turn",
@@ -4141,7 +4147,13 @@
                 "pick-count": {
                     "meaning": "A holder may have at most so many picks of a kind at once — abilities chosen for a familiar or pet, one of a sub-kind — and a pick past the count is refused.",
                     "precedent": "WIT-04e",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/dependents/familiar.mjs"
+                    ],
+                    "authored": [
+                        "keepsFamiliar",
+                        "familiarAbility"
+                    ],
                     "phrases": [
                         "choose two of the following abilities",
                         "familiar abilities",

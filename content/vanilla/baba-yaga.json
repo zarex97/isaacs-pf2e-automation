@@ -1,0 +1,15 @@
+{
+    "type": "feat",
+    "familiarAbility": "familiar-of-obscuring-snowfall",
+    "grantsSpells": {
+        "focus": [
+            "spirit-object"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "chilling-spray"
+        ]
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "type": "feat",
+    "familiarAbility": "familiar-of-keen-senses",
+    "grantsSpells": {
+        "focus": [
+            "wilding-word"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "chooseFamiliar": [
+            "summon-animal",
+            "summon-plant-or-fungus"
+        ]
+    }
+}

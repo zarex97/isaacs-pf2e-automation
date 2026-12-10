@@ -1,0 +1,16 @@
+{
+    "type": "feat",
+    "familiarAbility": "familiar-of-overwhelming-tides",
+    "grantsSpells": {
+        "focus": [
+            "sting-of-the-sea"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "chooseFamiliar": [
+            "dizzying-colors",
+            "grease"
+        ]
+    }
+}

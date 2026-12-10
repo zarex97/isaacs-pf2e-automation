@@ -1,0 +1,15 @@
+{
+    "type": "feat",
+    "familiarAbility": "familiar-of-nimble-flight",
+    "grantsSpells": {
+        "focus": [
+            "murmuration"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "gentle-landing"
+        ]
+    }
+}

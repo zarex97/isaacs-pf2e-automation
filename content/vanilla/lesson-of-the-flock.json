@@ -1,0 +1,14 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "sheltering-wings"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "levitate"
+        ]
+    }
+}

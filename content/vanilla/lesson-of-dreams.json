@@ -1,0 +1,14 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "veil-of-dreams"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "sleep"
+        ]
+    }
+}

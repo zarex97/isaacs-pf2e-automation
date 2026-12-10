@@ -41,6 +41,10 @@
             "Conditions": {
                 "Name": "Automate conditions",
                 "Hint": "Make pf2e's conditions do what their text says where pf2e leaves it to the table: frightened drops at the end of each turn, stunned counts down, dying rolls its recovery check, worsens when hurt and kills at its maximum, healing wakes, the wounded condition follows, and the flat checks and refused actions some conditions ask for. Off leaves conditions to pf2e alone."
+            },
+            "RefocusRestores": {
+                "Name": "Refocus restores a Focus Point",
+                "Hint": "pf2e's Refocus action restores nothing. On, using it restores 1 Focus Point (more where a feat says so), up to the pool's maximum. Off leaves the points to the table; what a class needs to Refocus is still asked."
             }
         },
         "Aim": {
@@ -664,7 +668,11 @@
                 "gravityWell": "A well of upturned gravity",
                 "seals": "A seal against the summoned",
                 "animatesCorpse": "Animates a corpse",
-                "skates": "Wheels that carry their wearer"
+                "skates": "Wheels that carry their wearer",
+                "liftsTurnLimit": "Lifts a once-a-turn limit",
+                "keepsFamiliar": "Keeps a familiar",
+                "familiarAbility": "A familiar ability always on",
+                "grantsSpells": "Grants spells"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -737,7 +745,11 @@
             "GravityWell": "A {radius}-foot cylinder {height} feet tall lifts creatures for {rounds} rounds",
             "Seals": "Summoned creatures save (Will DC {dc}) to enter or Strike into it",
             "AnimatesCorpse": "An adjacent corpse rises as a minion for {minutes} minute(s)",
-            "Skates": "Skate up to {times}× Speed in a line, one 90° turn on Acrobatics DC {dc}"
+            "Skates": "Skate up to {times}× Speed in a line, one 90° turn on Acrobatics DC {dc}",
+            "LiftsTurnLimit": "No longer limited to one {trait} each turn",
+            "KeepsFamiliar": "The familiar is made if missing, holds the spells, and is replaced at the night's rest after it dies",
+            "FamiliarAbility": "The familiar always has {ability}, outside the day's picks",
+            "GrantsSpells": "Puts {spells} where they are cast from"
         },
         "Vanilla": {
             "command": {
@@ -2717,6 +2729,36 @@
             "TextRanged": "Set your armor against ranged attacks: +1 circumstance bonus to AC against them until the start of your next turn.",
             "EffectMelee": "Entrenched against melee",
             "EffectRanged": "Entrenched against ranged attacks"
+        },
+        "Refocus": {
+            "Restored": "{actor} Refocuses and regains {points} Focus Point(s).",
+            "Full": "{actor} Refocuses; the focus pool is already full.",
+            "Refused": "{actor} cannot Refocus: {reason}",
+            "NoPool": "there is no focus pool to refill",
+            "InEncounter": "it takes 10 minutes, and an encounter is under way"
+        },
+        "TurnLimit": {
+            "Refused": "{actor} has already used a {trait} this turn: {name} is refused."
+        },
+        "Familiar": {
+            "Name": "{actor}'s Familiar",
+            "Entry": "Familiar's Spells ({tradition})",
+            "Command": "Command a Familiar",
+            "CommandText": "You Command your familiar: it may take its two actions this turn. In an encounter a familiar you have not Commanded this turn takes no actions.",
+            "Commanded": "{familiar} is Commanded and may act this turn.",
+            "NoneToCommand": "{actor} has no living familiar to Command.",
+            "NotCommanded": "{familiar} has not been Commanded this turn and takes no actions.",
+            "NoneToCommune": "there is no living familiar to commune with",
+            "Replaced": "{actor}'s patron replaces the lost familiar: {familiar} returns, knowing the same spells.",
+            "TooMany": "{familiar} already has today's {count} chosen familiar abilities.",
+            "AlwaysOn": "{name} is always on and cannot be removed.",
+            "PicksMade": "{familiar}'s abilities were chosen for the day; they change at the next night's rest.",
+            "NoneToLearn": "{actor} has no living familiar to learn {name}.",
+            "Unknown": "Your familiar does not know {name}, so it cannot be prepared."
+        },
+        "GrantedSpells": {
+            "Choose": "{item} gives {actor} one spell of a choice:",
+            "FocusEntry": "Hexes ({tradition})"
         }
     }
 }

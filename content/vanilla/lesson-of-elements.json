@@ -1,0 +1,17 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "elemental-betrayal"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "chooseFamiliar": [
+            "breathe-fire",
+            "air-bubble",
+            "hydraulic-push",
+            "pummeling-rubble"
+        ]
+    }
+}

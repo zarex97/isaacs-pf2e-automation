@@ -1,0 +1,14 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "life-boost"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "spirit-link"
+        ]
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "type": "feat",
+    "familiarAbility": "familiar-of-swarms-heart",
+    "grantsSpells": {
+        "focus": [
+            "buzzing-bites"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "pest-form"
+        ]
+    }
+}

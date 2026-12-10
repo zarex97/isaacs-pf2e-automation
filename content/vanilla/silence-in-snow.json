@@ -1,0 +1,15 @@
+{
+    "type": "feat",
+    "familiarAbility": "familiar-of-freezing-rime",
+    "grantsSpells": {
+        "focus": [
+            "clinging-ice"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "gust-of-wind"
+        ]
+    }
+}

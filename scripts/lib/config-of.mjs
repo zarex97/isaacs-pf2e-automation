@@ -126,6 +126,13 @@ export const AUTHORED_KEYS = Object.freeze([
     "wornTerrain",
     // Lock On: an enemy designated, and the construct's bonus against it after a Command (`dependents/lock-on.mjs`). Since 1.8.0.
     "locksOn",
+    // A limit of one of a trait each turn lifted for the holder — *Hex Master*'s hexes (`economy/turn-limit.mjs`). Since 1.9.0.
+    "liftsTurnLimit",
+    // The familiar kept like a Dependent, and the ability a patron always gives it (`dependents/familiar.mjs`). Since 1.9.0.
+    "keepsFamiliar",
+    "familiarAbility",
+    // Spells an item grants, put in a focus entry or the familiar's (`dependents/granted-spells.mjs`). Since 1.9.0.
+    "grantsSpells",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

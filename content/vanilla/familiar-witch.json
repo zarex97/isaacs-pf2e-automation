@@ -1,0 +1,8 @@
+{
+    "keepsFamiliar": {
+        "holdsSpells": "witch",
+        "attribute": "int",
+        "replacedAtRest": true,
+        "refocusNeedsFamiliar": true
+    }
+}

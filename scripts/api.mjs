@@ -35,6 +35,8 @@ import {
 import { AreaTargeting, VARIANT } from "./targeting/index.mjs";
 import { aimAngle, discardArea, originOf, placeArea, shapeFromArea } from "./targeting/place.mjs";
 import { REAIM } from "./targeting/review.mjs";
+import { Refocus, REFOCUSED_HOOK } from "./economy/refocus.mjs";
+import { TurnLimit } from "./economy/turn-limit.mjs";
 
 /**
  * Everything the automation offers another module, in one object.
@@ -89,6 +91,16 @@ export function buildApi() {
         frequencyGuard: FrequencyGuard,
         economy: { intervalSeconds, mayPost },
         usage: { enforceTrait: (trait) => Usage.enforceTrait(trait), traits: () => Usage.traits(), unmetUsage },
+        // 1.9.0: Refocus restores a Focus Point, for every class (Docs/adr/0010).
+        refocus: {
+            registerRequirement: (name, fn) => Refocus.registerRequirement(name, fn),
+            registerAmount: (name, fn) => Refocus.registerAmount(name, fn),
+            refusalFor: (actor) => Refocus.refusalFor(actor),
+            registered: () => Refocus.registered(),
+            HOOK: REFOCUSED_HOOK,
+        },
+        // 1.9.0: one of a trait each turn — a hex.
+        turnLimit: { registerTrait: (trait) => TurnLimit.registerTrait(trait), traits: () => TurnLimit.traits() },
 
         // Roll options, degrees and the encounter's damage mark.
         rollOptions: { testPredicate, targetingOptions, riderOptions, describeActor, describeDamage },
