@@ -285,7 +285,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIT-17a | "You gain a familiar." | effect:companion · effect:feature-granted | The feat's holder has a familiar made for it, master the holder (as WIT-04a, for any class) | partial: pf2e's `GrantItem` of Pet; the familiar actor is made by hand | Cloud, world pf, a fresh 3rd-level character with no class (ZZ Pet Owner): the same keeper answers the Familiar feat (`content/vanilla/familiar.json`, `keepsFamiliar` bare) as it did Pet: made if missing, master the holder. | ✅ |
+| WIT-17a | "You gain a familiar." | effect:companion · effect:feature-granted | The feat's holder has a familiar made for it, master the holder (as WIT-04a, for any class) | partial: pf2e's `GrantItem` of Pet; the familiar actor is made by hand | Cloud, world pf, a fresh 2nd-level character with no class (ZZ Familiar Owner) taking the Familiar feat → "ZZ Familiar Owner's Familiar" made by itself, master the holder (pf2e granted Pet with it; `keepsFamiliar` on both). Control: before the feat, none. | ✅ |
 
 ### WIT-18 Pet
 
