@@ -55,13 +55,17 @@ async function ask(item, slugs) {
     return slugs.includes(picked) ? picked : null;
 }
 
+/** The one focus entry this module keeps for granted hexes, its tradition following the holder's. */
 async function focusEntry(actor, tradition) {
-    const found = actor.itemTypes.spellcastingEntry.find((e) => e.getFlag(LIB_ID, FOCUS_FLAG) === tradition)
-        ?? actor.itemTypes.spellcastingEntry.find((e) => e.isFocusPool && e.system?.tradition?.value === tradition);
-    if (found) return found;
+    const found = actor.itemTypes.spellcastingEntry.find((e) => e.getFlag(LIB_ID, FOCUS_FLAG));
+    const name = t("GrantedSpells.FocusEntry", { tradition: game.i18n.localize(CONFIG.PF2E?.magicTraditions?.[tradition] ?? tradition) });
+    if (found) {
+        if (found.system?.tradition?.value !== tradition) await found.update({ "system.tradition.value": tradition, name, [`flags.${LIB_ID}.${FOCUS_FLAG}`]: tradition });
+        return found;
+    }
     const [made] = await actor.createEmbeddedDocuments("Item", [{
         type: "spellcastingEntry",
-        name: t("GrantedSpells.FocusEntry", { tradition: game.i18n.localize(CONFIG.PF2E?.magicTraditions?.[tradition] ?? tradition) }),
+        name,
         system: { prepared: { value: "focus" }, tradition: { value: tradition }, ability: { value: "int" }, proficiency: { value: 1 } },
         flags: { [LIB_ID]: { [FOCUS_FLAG]: tradition } },
     }]);

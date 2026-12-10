@@ -211,9 +211,15 @@ export const Familiar = {
     /** Bring a master's familiar in step: made if kept and missing, its always-on abilities, its entry, its Command. */
     async sync(master) {
         if (!isActiveGM() || !master?.isOfType?.("character")) return;
+        // One sync per master at a time: a request while one runs waits for it, then runs once more.
         const before = running.get(master.id);
-        if (before) return before;
-        const promise = (async () => {
+        if (before) {
+            if (before.again) return before.promise;
+            before.again = true;
+            await before.promise;
+        }
+        const job = { again: false, promise: null };
+        job.promise = (async () => {
             const keeper = keeperOf(master);
             let familiar = familiarOf(master);
             if (!familiar && keeper) familiar = await createFamiliar(master);
@@ -227,9 +233,9 @@ export const Familiar = {
             const entry = await syncEntry(master, keeper);
             await GrantedSpells.sync(master, { familiarEntry: entry, tradition: master.system?.proficiencies?.aliases?.[keeper.holdsSpells] ?? keeper.tradition ?? null });
             await syncKnown(familiar, entry);
-        })().catch((error) => console.error(`${LOG} could not bring ${master.name}'s familiar in step`, error)).finally(() => running.delete(master.id));
-        running.set(master.id, promise);
-        return promise;
+        })().catch((error) => console.error(`${LOG} could not bring ${master.name}'s familiar in step`, error)).finally(() => { if (running.get(master.id) === job) running.delete(master.id); });
+        running.set(master.id, job);
+        return job.promise;
     },
 
     /** The night's rest: a dead kept familiar is replaced, knowing the same spells; the day's picks open again. */
