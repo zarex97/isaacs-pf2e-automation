@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 142 |
-| ✅ | 27 |
+| ☐ | 139 |
+| ✅ | 30 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -478,9 +478,9 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WIF-44a | "Frequency once per hour" | economy:frequency | A second use by the familiar within the hour is refused; it refills as an hour of world time passes | pf2e: frequency `PT1H` on the action, counted only from a character sheet's use button; module: `api.recharge` refills ISO intervals — untested on a familiar's sheet |  | ☐ |
-| WIF-44b | "A palpable weight extends from your familiar in a 15-foot emanation." | area:aura/region · reach:area/emanation · area:from-target | A 15-foot emanation is centred on the familiar and moves with it | pf2e: an inline `@Template` link only |  | ☐ |
-| WIF-44c | "Enemies who enter or start their turn within the aura must succeed at a Will save against your spell DC" | when:on-entering · when:turn-start · reach:enemies · check:save | Each enemy that enters the aura or starts its turn in it rolls Will against the witch's spell DC; allies roll nothing | nothing |  | ☐ |
-| WIF-44d | "or become Stupefied 2 as long as they remain within the aura" | effect:condition · ending:leaves-area | On a failure the enemy is stupefied 2 while it stays in the aura, and loses it on leaving | nothing |  | ☐ |
+| WIF-44b | "A palpable weight extends from your familiar in a 15-foot emanation." | area:aura/region · reach:area/emanation · area:from-target | A 15-foot emanation is centred on the familiar and moves with it | pf2e: an inline `@Template` link only | Cloud, world pf, in an encounter: ZZ Witch L9's familiar, Commanded, used Patron's Presence beside the training dummy: one Region placed, the 15-foot emanation on the familiar (`content/vanilla/patrons-presence.json`, `byType.action`). | ✅ |
+| WIF-44c | "Enemies who enter or start their turn within the aura must succeed at a Will save against your spell DC" | when:on-entering · when:turn-start · reach:enemies · check:save | Each enemy that enters the aura or starts its turn in it rolls Will against the witch's spell DC; allies roll nothing | nothing | Cloud, world pf, in an encounter: ZZ Witch L9's familiar, Commanded, used Patron's Presence beside the training dummy: at the dummy's turn start inside it, its Will rolled by itself against the witch's spell DC (18, a failure). The witch, an ally, rolled nothing. | ✅ |
+| WIF-44d | "or become Stupefied 2 as long as they remain within the aura" | effect:condition · ending:leaves-area | On a failure the enemy is stupefied 2 while it stays in the aura, and loses it on leaving | nothing | Cloud, world pf, in an encounter: ZZ Witch L9's familiar, Commanded, used Patron's Presence beside the training dummy: on that failure *Patron's Presence (Stupefied 2)* → stupefied 2; the dummy moved out of the aura → the effect and the stupefied gone. | ✅ |
 | WIF-44e | "or Stupefied 3 on a critical failure" | effect:condition | On a critical failure, stupefied 3 instead, on the same terms | nothing |  | ☐ |
 | WIF-44f | "The aura lasts until the end of your next turn" | ending:next-turn | Unsustained, the aura and its conditions end at the end of the witch's next turn | nothing |  | ☐ |
 | WIF-44g | "but the familiar can Sustain it up to 1 minute" | ending:sustained · economy:granted-action | The familiar gets a Sustain for the aura; each Sustain carries it to the end of the next turn, never past 1 minute from the use | nothing; precedent `Sustain.grantForRegion` (VS-41b) |  | ☐ |
