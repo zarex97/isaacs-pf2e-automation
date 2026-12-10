@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 204 |
-| ✅ | 45 |
+| ☐ | 201 |
+| ✅ | 48 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -576,8 +576,8 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-057a | "Frequency once per hour" | economy:frequency | Used from the familiar's sheet, once per hour: spent at the use, the next use refused at zero, refilled as world time passes | pf2e's `frequency` (1 per `PT1H`) on the action, spent only by the character sheets' use button — a familiar's sheet has none; `api.frequencyGuard` and `api.recharge` would answer once the use reaches them |  | ☐ |
-| FAM-057b | "Your dust bunny shakes and kicks to stir up dust in a 5-foot type:emanation" | reach:area/emanation | The use (2 actions, manipulate) places a 5-foot emanation around the familiar's token and catches every creature in it | nothing — the ability has no rule elements and no `areaTargeting` entry; the description's `@Template` is a chat-card button |  | ☐ |
-| FAM-057c | "Each creature in the area must attempt a Fortitude save against the higher of your class DC or spell DC." | check:save · check:class-dc | Each caught creature rolls Fortitude from the card against the master's class DC or spell DC, whichever is higher | nothing — the description carries no `@Check`; a familiar has neither DC of its own |  | ☐ |
+| FAM-057b | "Your dust bunny shakes and kicks to stir up dust in a 5-foot type:emanation" | reach:area/emanation | The use (2 actions, manipulate) places a 5-foot emanation around the familiar's token and catches every creature in it | nothing — the ability has no rule elements and no `areaTargeting` entry; the description's `@Template` is a chat-card button | Cloud, world pf, ZZ Witch L9's familiar beside the training dummy, the ability used from the familiar out of an encounter: Kick Up Dust → a 5-foot emanation on the familiar caught the dummy (its save card posted). | ✅ |
+| FAM-057c | "Each creature in the area must attempt a Fortitude save against the higher of your class DC or spell DC." | check:save · check:class-dc | Each caught creature rolls Fortitude from the card against the master's class DC or spell DC, whichever is higher | nothing — the description carries no `@Check`; a familiar has neither DC of its own | Cloud, world pf, ZZ Witch L9's familiar beside the training dummy, the ability used from the familiar out of an encounter: Kick Up Dust → the dummy's Fortitude rolled by itself against the master's DC (the familiar's DC resolver: the higher of class and spell DC), a 6 failing → slowed 1. | ✅ |
 | FAM-057d | "A creature that fails its save begins sneezing uncontrollably and is Slowed 1 and cannot take reactions for 1 round" | effect:condition · effect:forbid · ending:duration | On a failure: slowed 1, and its reactions refused, both for 1 round; on a success nothing | nothing |  | ☐ |
 | FAM-057e | "on a critical failure they are Slowed 2" | effect:condition | On a critical failure: slowed 2 instead, with its reactions still refused for 1 round | nothing |  | ☐ |
 
@@ -913,7 +913,7 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-099a | "Frequency once per 10 minutes" | economy:frequency | The familiar's 1-action use, once per 10 minutes: refused within 10 minutes of the last, refilled by world time | pf2e's `frequency` (1 per `PT10M`) on the action, spent only by the character sheets' use button |  | ☐ |
-| FAM-099b | "Each creature within a 15-foot type:emanation must attempt a fortitude save against your class DC or spell DC, whichever is higher" | reach:area/emanation · check:save · check:class-dc | The use places a 15-foot emanation around the familiar and each caught creature rolls Fortitude against the master's class DC or spell DC, whichever is higher | nothing — the description's `@Template` and `@Check` name no DC |  | ☐ |
+| FAM-099b | "Each creature within a 15-foot type:emanation must attempt a fortitude save against your class DC or spell DC, whichever is higher" | reach:area/emanation · check:save · check:class-dc | The use places a 15-foot emanation around the familiar and each caught creature rolls Fortitude against the master's class DC or spell DC, whichever is higher | nothing — the description's `@Template` and `@Check` name no DC | Cloud, world pf, ZZ Witch L9's familiar beside the training dummy, the ability used from the familiar out of an encounter: Stunning Flare → a 15-foot emanation on the familiar; the dummy's Fortitude rolled against the master's DC, failing → blinded and dazzled. | ✅ |
 | FAM-099c | "or be Blinded for 1 round and then Dazzled for 2 rounds after" | effect:condition · ending:duration | On a failure, blinded for 1 round, then dazzled for the 2 rounds after; on a success nothing | nothing |  | ☐ |
 
 ### FAM-100 Synchronize Spirit
