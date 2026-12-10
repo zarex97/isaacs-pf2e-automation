@@ -40,12 +40,12 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 12 |
-| ✅ | 155 |
+| ☐ | 7 |
+| ✅ | 159 |
 | ⚠️ | 6 |
 | ❌ | 0 |
 | 🔧 | 0 |
-| — | 0 |
+| — | 1 |
 | **Total** | **173** |
 
 ## The items
@@ -615,11 +615,11 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-64a | "allowing it to hold a property rune, even though it isn't a weapon or suit of armor." | effect:item-granted · reach:companion | One property rune can be etched on the Dependent | nothing — text only |  | ☐ |
-| INM-64b | "An armor property rune affects your innovation itself if it would affect the wearer of the armor." | effect:weapon-runes · reach:companion | An armor rune's wearer effect lands on the Dependent | nothing |  | ☐ |
-| INM-64c | "A weapon property rune grants whatever properties it would normally grant to a weapon to your innovation's unarmed attacks, following all the requirements as normal (for instance, a vorpal rune would only apply to slashing melee unarmed attacks)" | effect:weapon-runes | A weapon rune reaches each of the Dependent's unarmed attacks that meets its requirements, and no other | nothing |  | ☐ |
-| INM-64d | "if the rune affects only ranged attacks, it has no effect unless your innovation has a built-in ranged attack (from the projectile launcher initial modification, for example)." | effect:weapon-runes | A ranged-only rune does nothing without Projectile Launcher, and reaches the launcher with it | nothing |  | ☐ |
-| INM-64e | "If the rune would affect the physical shape or appearance of the weapon or armor itself, like raiment , the rune has no effect when etched into your construct." | — | A shape or appearance rune (raiment) grants nothing on the Dependent | nothing |  | ☐ |
+| INM-64a | "allowing it to hold a property rune, even though it isn't a weapon or suit of armor." | effect:item-granted · reach:companion | One property rune can be etched on the Dependent | nothing — text only | Cloud, world pf, a clone of ZZ Inv — Construct L15 whose construct took Runic Keystone: the construct got "Etch a Property Rune" (downtime), which offered pf2e's property runes (its rune items, the fundamental ones left out) and kept one on the construct; a second etching replaced the first. Control: before any etching the construct had no rune rules. | ✅ |
+| INM-64b | "An armor property rune affects your innovation itself if it would affect the wearer of the armor." | effect:weapon-runes · reach:companion | An armor rune's wearer effect lands on the Dependent | nothing | Cloud, world pf: Energy-Resistant (cold) etched → the construct read resistance 5 to cold. Control: before it, and after raiment replaced it, 0. | ✅ |
+| INM-64c | "A weapon property rune grants whatever properties it would normally grant to a weapon to your innovation's unarmed attacks, following all the requirements as normal (for instance, a vorpal rune would only apply to slashing melee unarmed attacks)" | effect:weapon-runes | A weapon rune reaches each of the Dependent's unarmed attacks that meets its requirements, and no other | nothing | Cloud, world pf: Flaming etched → the construct's Fist (2d8 + 8) bludgeoning + … gained + 1d6 fire. Vorpal (`etched-onto-slashing-melee-weapon`) → its note on the Fist's damage roll only when the Fist dealt slashing; the bludgeoning Fist's roll had none. Control: before etching, no 1d6 fire. | ✅ |
+| INM-64d | "if the rune affects only ranged attacks, it has no effect unless your innovation has a built-in ranged attack (from the projectile launcher initial modification, for example)." | effect:weapon-runes | A ranged-only rune does nothing without Projectile Launcher, and reaches the launcher with it | nothing | Nothing to automate: pf2e's property runes limited to ranged attacks are thrown-only (`etched-onto-thrown-weapon`: returning, swarming), which a built-in launcher — not thrown — never qualifies for; with or without Projectile Launcher such a rune does nothing, which is what its requirement already says (`usagePredicate`: ranged and thrown). | — |
+| INM-64e | "If the rune would affect the physical shape or appearance of the weapon or armor itself, like raiment , the rune has no effect when etched into your construct." | — | A shape or appearance rune (raiment) grants nothing on the Dependent | nothing | Cloud, world pf: Raiment etched → nothing: no rule on the construct, its Fist back to its own damage. Control: Flaming before it gave 1d6 fire. | ✅ |
 
 #### INM-65 Wall Configuration
 

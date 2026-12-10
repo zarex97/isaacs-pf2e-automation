@@ -1,4 +1,5 @@
 import { LIB_ID } from "../id.mjs";
+import { RUNE, runeRules, etch } from "./runic-keystone.mjs";
 import { t } from "../i18n.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
 
@@ -118,7 +119,9 @@ export function modificationRules(mods) {
 
 /** Keep the construct's modification effect and its own actions in step with its modifications. */
 export async function syncModificationItems(construct, mods) {
-    const rules = modificationRules(mods);
+    // *Runic Keystone*: the rune it holds rides on the same effect (`runic-keystone.mjs`).
+    const rune = mods.includes("runic-keystone") ? construct.getFlag(LIB_ID, RUNE) : null;
+    const rules = [...modificationRules(mods), ...(rune ? runeRules(rune, rune.name) : [])];
     const effect = construct.itemTypes.effect.find((e) => e.getFlag(LIB_ID, "constructMods"));
     if (rules.length && !effect) {
         await construct.createEmbeddedDocuments("Item", [{ type: "effect", name: t("ConstructMod.EffectName"), img: "icons/magic/defensive/shield-barrier-blue.webp",
@@ -135,6 +138,14 @@ export async function syncModificationItems(construct, mods) {
             flags: { [LIB_ID]: { [ACTION]: "turret" } } }]);
     } else if (!mods.includes("turret-configuration") && transform) {
         await transform.delete();
+    }
+    const etchAction = construct.itemTypes.action.find((a) => a.getFlag(LIB_ID, ACTION) === "rune");
+    if (mods.includes("runic-keystone") && !etchAction) {
+        await construct.createEmbeddedDocuments("Item", [{ type: "action", name: t("RunicKeystone.Title"), img: "icons/magic/symbols/runes-star-pentagon-blue.webp",
+            system: { actionType: { value: "passive" }, actions: { value: null }, traits: { value: ["downtime"], rarity: "common" }, description: { value: `<p>${t("RunicKeystone.Text")}</p>` } },
+            flags: { [LIB_ID]: { [ACTION]: "rune" } } }]);
+    } else if (!mods.includes("runic-keystone") && etchAction) {
+        await etchAction.delete();
     }
     // *Wall Configuration*: "a 2-action activity that has the manipulate trait" (`construct-wall.mjs`).
     const wall = construct.itemTypes.action.find((a) => a.getFlag(LIB_ID, ACTION) === "wall");
@@ -172,6 +183,11 @@ export const ConstructModifications = {
             ui.notifications?.warn(t("ConstructMod.NoHands", { name: actor.name, action: item.name }));
             return false;
         }, { doors: ["action", "feat"] });
+        // *Runic Keystone*: the rune it holds, etched.
+        CastPipeline.after("a rune etched into a construct", 59, async (cast, item) => {
+            if (item?.getFlag?.(LIB_ID, ACTION) !== "rune") return;
+            if (await etch(item.actor)) await resync?.(item.actor);
+        }, { doors: ["action"] });
         // *Turret Configuration*: "transform as a single action … into a turret … or back into its normal form".
         CastPipeline.after("a construct transformed", 60, async (cast, item) => {
             if (item?.getFlag?.(LIB_ID, ACTION) !== "turret") return;

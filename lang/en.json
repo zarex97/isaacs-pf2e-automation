@@ -2454,6 +2454,15 @@
             "Effect": "Wall Configuration (a wall)",
             "CannotAct": "{name} is a wall: it can only fold back.",
             "Holed": "{name}, at half its Hit Points or fewer, is holed: creatures see through it and attack through it with cover, and Tiny creatures can slip through."
+        },
+        "RunicKeystone": {
+            "Title": "Etch a Property Rune",
+            "Text": "Runic Keystone: etch one property rune into the construct. A weapon rune reaches its unarmed attacks, following its requirements; an armor rune, the construct itself.",
+            "Ask": "Which property rune does {name} hold?",
+            "Etch": "Etch",
+            "Energy": "Which energy does it resist?",
+            "ArmorNote": "{rune} (Runic Keystone): its effect on the wearer applies to this construct.",
+            "WeaponNote": "{rune} (Runic Keystone): this unarmed attack has the rune's properties."
         }
     }
 }

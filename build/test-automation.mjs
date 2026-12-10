@@ -2220,6 +2220,9 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     const { segmentCrossesRect, holed } = await import("../scripts/dependents/construct-wall.mjs");
     const space = { x: 100, y: 100, w: 100, h: 100 };
     check("a wall through the construct's space, and holed at half its Hit Points", [segmentCrossesRect({ x: 0, y: 150 }, { x: 300, y: 150 }, space), segmentCrossesRect({ x: 0, y: 50 }, { x: 300, y: 50 }, space), segmentCrossesRect({ x: 150, y: 150 }, { x: 150, y: 400 }, space), holed(50, 100), holed(51, 100)], [true, false, true, true, false]);
+    const { usagePredicate, runeRules } = await import("../scripts/dependents/runic-keystone.mjs");
+    check("a rune's requirement as a predicate", [usagePredicate("etched-onto-slashing-melee-weapon"), usagePredicate("etched-onto-a-weapon")], [["item:melee", "item:damage:type:slashing"], []]);
+    check("a rune's rules: an energy die, a resistance, raiment nothing", [runeRules({ slug: "flaming", kind: "weapon", usage: "etched-onto-a-weapon" }, "F")[0].damageType, runeRules({ slug: "energy-resistant", kind: "armor", choice: "cold" }, "E")[0].value, runeRules({ slug: "raiment", kind: "armor" }, "R").length], ["fire", 5, 0]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 
