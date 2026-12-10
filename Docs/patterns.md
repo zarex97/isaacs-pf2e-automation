@@ -262,7 +262,7 @@ A clause that states a fact and makes no move — traits on an item, "nothing ha
 | `ending:activity` | Ends when its owner spends an activity on it — ten minutes retuning. | INV-24e | `scripts/riders/origin-action.mjs`, `scripts/riders/apply.mjs` | `riders[].apply.originAction on an effect with one charge` | “spend 10 minutes retuning” |
 | `ending:interact` | Ends when the affected creature Interacts to remove it. | INF-06f | `scripts/riders/data.mjs`, `scripts/riders/sources.mjs` | `riders[].apply.carries: a holder-acts rider on rider:used:slug:interact that expires the effect by slug` | “Interacts to remove it” |
 | `ending:item-unequipped` | Ends when the holder stops wearing or wielding the item it depends on. | INF-33c | `scripts/riders/while-equipped.mjs` | `riders[].apply.whileEquipped: "innovation" or an item id` | “cease wearing”, “if you stop wielding” |
-| `ending:by-damage-type` | Ends when the area or the effect takes damage of a named type. | GAD-10e *(proposed)* |  |  | “takes fire damage” |
+| `ending:by-damage-type` | Ends when the area or the effect takes damage of a named type. | GAD-10e | `scripts/targeting/melts.mjs` | `lingering.clearedBy` | “takes fire damage” |
 | `ending:target-moves` | Ends when the affected creature takes a move action. | GAD-07d | `scripts/vanilla/hiding.mjs` | `hidesAnywhere.still` | “takes a move action” |
 
 ## `scaling` — What grows with rank or with actions?

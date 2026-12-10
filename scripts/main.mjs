@@ -40,6 +40,7 @@ import { SetupTime } from "./economy/setup-time.mjs";
 import { PlacedObject } from "./vanilla/placed-object.mjs";
 import { Wake } from "./riders/wake.mjs";
 import { Emanates } from "./riders/emanates.mjs";
+import { Melts } from "./targeting/melts.mjs";
 import { AsksFirst } from "./vanilla/asks-first.mjs";
 import { Information } from "./vanilla/information.mjs";
 import { RuneCapacity } from "./vanilla/rune-capacity.mjs";
@@ -233,6 +234,7 @@ export const INIT = [
     ["an object set down on the board", () => { PlacedObject.register(); PlacedObject.registerHooks(); }],
     ["a sleeper shaken awake", () => Wake.registerHooks()],
     ["an emanation that moves with its holder", () => Emanates.registerHooks()],
+    ["a lingering area a damage type clears", () => Melts.register()],
     ["a condition only the table knows, asked first", () => AsksFirst.register()],
     ["what a gadget gathers, told to the GM", () => { Information.register(); Information.registerHooks(); }],
     ["one more property rune on the innovation", () => { RuneCapacity.register(); RuneCapacity.registerHooks(); }],

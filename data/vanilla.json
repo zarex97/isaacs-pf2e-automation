@@ -3850,7 +3850,35 @@
                     "value": 1,
                     "unit": "minutes"
                 },
-                "difficultTerrain": 2
+                "difficultTerrain": 2,
+                "terrainExceptWith": "cryomister-footing",
+                "clearedBy": "fire",
+                "events": [
+                    "tokenMoveIn"
+                ],
+                "save": {
+                    "statistic": "acrobatics",
+                    "dc": 30,
+                    "riders": [
+                        {
+                            "outcomes": [
+                                "success",
+                                "criticalSuccess"
+                            ],
+                            "apply": {
+                                "type": "effect",
+                                "slug": "cryomister-footing",
+                                "label": "ISAACS_AUTOMATION.Vanilla.cryomister.Footing",
+                                "rules": [],
+                                "endsOnLeaving": true
+                            },
+                            "duration": {
+                                "value": 1,
+                                "unit": "minutes"
+                            }
+                        }
+                    ]
+                }
             },
             "riders": [
                 {
@@ -3861,7 +3889,12 @@
                         "damageType": "cold"
                     }
                 }
-            ]
+            ],
+            "asksFirst": {
+                "question": "ISAACS_AUTOMATION.Vanilla.cryomister.OnLiquid",
+                "refuseOn": "never",
+                "whisperOnYes": "ISAACS_AUTOMATION.Vanilla.cryomister.FloeGreater"
+            }
         },
         "cryomister-lesser": {
             "areaTargeting": {
@@ -3879,7 +3912,35 @@
                     "value": 1,
                     "unit": "minutes"
                 },
-                "difficultTerrain": 2
+                "difficultTerrain": 2,
+                "terrainExceptWith": "cryomister-footing",
+                "clearedBy": "fire",
+                "events": [
+                    "tokenMoveIn"
+                ],
+                "save": {
+                    "statistic": "acrobatics",
+                    "dc": 17,
+                    "riders": [
+                        {
+                            "outcomes": [
+                                "success",
+                                "criticalSuccess"
+                            ],
+                            "apply": {
+                                "type": "effect",
+                                "slug": "cryomister-footing",
+                                "label": "ISAACS_AUTOMATION.Vanilla.cryomister.Footing",
+                                "rules": [],
+                                "endsOnLeaving": true
+                            },
+                            "duration": {
+                                "value": 1,
+                                "unit": "minutes"
+                            }
+                        }
+                    ]
+                }
             },
             "riders": [
                 {
@@ -3890,7 +3951,12 @@
                         "damageType": "cold"
                     }
                 }
-            ]
+            ],
+            "asksFirst": {
+                "question": "ISAACS_AUTOMATION.Vanilla.cryomister.OnLiquid",
+                "refuseOn": "never",
+                "whisperOnYes": "ISAACS_AUTOMATION.Vanilla.cryomister.FloeLesser"
+            }
         },
         "cryomister-major": {
             "areaTargeting": {
@@ -3908,7 +3974,35 @@
                     "value": 1,
                     "unit": "minutes"
                 },
-                "difficultTerrain": 2
+                "difficultTerrain": 2,
+                "terrainExceptWith": "cryomister-footing",
+                "clearedBy": "fire",
+                "events": [
+                    "tokenMoveIn"
+                ],
+                "save": {
+                    "statistic": "acrobatics",
+                    "dc": 39,
+                    "riders": [
+                        {
+                            "outcomes": [
+                                "success",
+                                "criticalSuccess"
+                            ],
+                            "apply": {
+                                "type": "effect",
+                                "slug": "cryomister-footing",
+                                "label": "ISAACS_AUTOMATION.Vanilla.cryomister.Footing",
+                                "rules": [],
+                                "endsOnLeaving": true
+                            },
+                            "duration": {
+                                "value": 1,
+                                "unit": "minutes"
+                            }
+                        }
+                    ]
+                }
             },
             "riders": [
                 {
@@ -3919,7 +4013,12 @@
                         "damageType": "cold"
                     }
                 }
-            ]
+            ],
+            "asksFirst": {
+                "question": "ISAACS_AUTOMATION.Vanilla.cryomister.OnLiquid",
+                "refuseOn": "never",
+                "whisperOnYes": "ISAACS_AUTOMATION.Vanilla.cryomister.FloeMajor"
+            }
         },
         "cryomister-moderate": {
             "areaTargeting": {
@@ -3937,7 +4036,35 @@
                     "value": 1,
                     "unit": "minutes"
                 },
-                "difficultTerrain": 2
+                "difficultTerrain": 2,
+                "terrainExceptWith": "cryomister-footing",
+                "clearedBy": "fire",
+                "events": [
+                    "tokenMoveIn"
+                ],
+                "save": {
+                    "statistic": "acrobatics",
+                    "dc": 21,
+                    "riders": [
+                        {
+                            "outcomes": [
+                                "success",
+                                "criticalSuccess"
+                            ],
+                            "apply": {
+                                "type": "effect",
+                                "slug": "cryomister-footing",
+                                "label": "ISAACS_AUTOMATION.Vanilla.cryomister.Footing",
+                                "rules": [],
+                                "endsOnLeaving": true
+                            },
+                            "duration": {
+                                "value": 1,
+                                "unit": "minutes"
+                            }
+                        }
+                    ]
+                }
             },
             "riders": [
                 {
@@ -3948,7 +4075,12 @@
                         "damageType": "cold"
                     }
                 }
-            ]
+            ],
+            "asksFirst": {
+                "question": "ISAACS_AUTOMATION.Vanilla.cryomister.OnLiquid",
+                "refuseOn": "never",
+                "whisperOnYes": "ISAACS_AUTOMATION.Vanilla.cryomister.FloeModerate"
+            }
         },
         "darkness": {
             "areaTargeting": {

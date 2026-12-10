@@ -253,7 +253,7 @@ export const Lingering = {
                 // *Phantom Crowd*: everyone but those who have disbelieved it (`disbelief.mjs`) — the same subclass reads that too.
                 // *(1.8.0)* `terrainOnlyWith`: difficult only for a creature carrying that effect — *Aetheric Irritant*'s
                 // "Those who fail the save treat the area as difficult terrain".
-                const enemiesOnly = (spec.affects === "enemies" || spec.disbelief || spec.terrainOnlyWith) && CONFIG.RegionBehavior.dataModels[TERRAIN_TYPE];
+                const enemiesOnly = (spec.affects === "enemies" || spec.disbelief || spec.terrainOnlyWith || spec.terrainExceptWith) && CONFIG.RegionBehavior.dataModels[TERRAIN_TYPE];
                 behaviors.push({
                     type: enemiesOnly ? TERRAIN_TYPE : "modifyMovementCost",
                     name: t(enemiesOnly ? "Lingering.TerrainEnemies" : "Lingering.Terrain"),
@@ -320,6 +320,9 @@ export const Lingering = {
                             until: spec.until ?? null,
                             followsCaster: spec.followsCaster === true,
                             terrainOnlyWith: spec.terrainOnlyWith ?? null,
+                            terrainExceptWith: spec.terrainExceptWith ?? null,
+                            // *Cryomister* (1.8.0): fire damage into it clears those squares (`melts.mjs`).
+                            clearedBy: spec.clearedBy ?? null,
                             drifts: spec.drifts ?? null,
                             castId,
                             // A section of a wall of squares: the wall is one wall to a move (`firstForMovement`).

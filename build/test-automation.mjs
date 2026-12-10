@@ -2216,6 +2216,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("a mine: Small or larger sets it off; 1d4 per two levels; stable needs one left, unstable not", [detonatesFor("tiny"), detonatesFor("sm"), detonatesFor("lg"), mineDice(6), mineDice(7), mineDice(8), mayLay(0, false), mayLay(0, true), mayLay(1, false)], [false, true, true, 3, 3, 4, false, true, true]);
     const { playbackState } = await import("../scripts/vanilla/information.mjs");
     check("a recording: early, ready, then crumbled", [playbackState(10, { readyAt: 20, expiresAt: 30 }), playbackState(20, { readyAt: 20, expiresAt: 30 }), playbackState(31, { readyAt: 20, expiresAt: 30 })], ["early", "ready", "late"]);
+    const { dealsType } = await import("../scripts/targeting/melts.mjs");
+    check("an item deals fire: by its damage or its trait", [dealsType({ system: { damage: { a: { type: "fire" } } } }, "fire"), dealsType({ system: { traits: { value: ["fire"] } } }, "fire"), dealsType({ system: { damage: { a: { type: "cold" } } } }, "fire")], [true, true, false]);
     const { takesIt } = await import("../scripts/riders/emanates.mjs");
     check("an emanation passes over its holder and the immune", [takesIt({ isHolder: true }, "spirit"), takesIt({ immunities: ["spirit"] }, "spirit"), takesIt({ immunities: ["fire"] }, "spirit")], [false, false, true]);
     const { goesAhead } = await import("../scripts/vanilla/asks-first.mjs");

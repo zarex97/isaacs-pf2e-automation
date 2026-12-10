@@ -84,6 +84,11 @@ export function registerEnemyTerrain() {
                 const slowed = (token?.actor?.itemTypes?.effect ?? []).some((effect) => effect.slug === payload.terrainOnlyWith);
                 return slowed ? super._getTerrainEffects(token, segment, options) : [];
             }
+            // *(1.8.0)* Difficult except to a creature carrying the named effect (*Cryomister*'s Acrobatics success).
+            if (payload?.terrainExceptWith) {
+                const sure = (token?.actor?.itemTypes?.effect ?? []).some((effect) => effect.slug === payload.terrainExceptWith);
+                return sure ? [] : super._getTerrainEffects(token, segment, options);
+            }
             if (payload?.disbelief) return (payload.disbelieved ?? []).includes(token?.actor?.uuid) ? [] : super._getTerrainEffects(token, segment, options);
             const origin = originOf(this.parent?.parent);
             const mine = allianceOf(origin);

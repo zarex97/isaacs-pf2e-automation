@@ -3551,7 +3551,12 @@
                 "by-damage-type": {
                     "meaning": "Ends when the area or the effect takes damage of a named type.",
                     "precedent": "GAD-10e",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/targeting/melts.mjs"
+                    ],
+                    "authored": [
+                        "lingering.clearedBy"
+                    ],
                     "phrases": [
                         "takes fire damage"
                     ]

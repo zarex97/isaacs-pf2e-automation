@@ -102,10 +102,10 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Cradle Aloft | 1 |  | cradle (on you) |  |
 | Create Earthen Facsimile | 1 |  | earthen facsimile (10 minutes, on you) |  |
 | Creation | 4 |  | creation (1 hours, on you) |  |
-| cryomister-greater |  | 15-ft burst, all, includes you | 5 cold | difficult terrain, 1 minutes |
-| cryomister-lesser |  | 5-ft burst, all, includes you | 1 cold | difficult terrain, 1 minutes |
-| cryomister-major |  | 20-ft burst, all, includes you | 8 cold | difficult terrain, 1 minutes |
-| cryomister-moderate |  | 10-ft burst, all, includes you | 3 cold | difficult terrain, 1 minutes |
+| cryomister-greater |  | 15-ft burst, all, includes you | 5 cold | difficult terrain, acrobatics on entering — success / crit. success: Sure footing on the ice (1 minutes, ends on leaving), 1 minutes |
+| cryomister-lesser |  | 5-ft burst, all, includes you | 1 cold | difficult terrain, acrobatics on entering — success / crit. success: Sure footing on the ice (1 minutes, ends on leaving), 1 minutes |
+| cryomister-major |  | 20-ft burst, all, includes you | 8 cold | difficult terrain, acrobatics on entering — success / crit. success: Sure footing on the ice (1 minutes, ends on leaving), 1 minutes |
+| cryomister-moderate |  | 10-ft burst, all, includes you | 3 cold | difficult terrain, acrobatics on entering — success / crit. success: Sure footing on the ice (1 minutes, ends on leaving), 1 minutes |
 | Darkness | 2 | 20-ft burst (pf2e's), all, placed, no targets |  | darkness, outshining light up to its rank, 1 minutes; from rank 4, while inside: concealed, its rules, 1 minutes |
 | Darkvision | 2 |  | spell-effect-darkvision (below rank 3, on you); spell-effect-darkvision (from rank 3, below rank 5); spell-effect-darkvision (until it ends, from rank 5) |  |
 | Daze | 1 |  | crit. failure: stunned 1 |  |

@@ -5,9 +5,10 @@ import { CastPipeline } from "../cast-pipeline.mjs";
 /**
  * A condition only the table knows, put to the user before the use (1.8.0). *Quartz-Coil Rail Transport*: "If this would
  * bring another creature with you — even if you're carrying it in an extradimensional container — the teleportation
- * fails." pf2e records no creature carried. `asksFirst: { question, refuseOn, refusal }` asks `question` (a lang key, given
- * `{ actor, name }`); the answer `refuseOn` (`"yes"` by default) refuses the use with `refusal`, and closing the
- * question refuses it too.
+ * fails." pf2e records no creature carried. `asksFirst: { question, refuseOn, refusal, whisperOnYes }` asks `question` (a
+ * lang key, given `{ actor, name }`); the answer `refuseOn` (`"yes"` by default; `"never"` for none) refuses the use with
+ * `refusal`, and closing the question refuses it too. `whisperOnYes` tells the GM something on a yes — *Cryomister*'s
+ * "Throwing the cryomister onto the surface of a liquid creates a floating piece of ice".
  */
 
 /** Whether an answer goes ahead. Pure. */
@@ -25,7 +26,12 @@ async function before(item) {
     if (!spec?.question || !item?.actor) return true;
     const data = { actor: item.actor.name, name: item.name };
     const answer = await foundry.applications.api.DialogV2.confirm({ window: { title: item.name }, content: `<p>${words(spec.question, data)}</p>`, rejectClose: false });
-    if (goesAhead(answer, spec.refuseOn ?? "yes")) return true;
+    if (goesAhead(answer, spec.refuseOn ?? "yes")) {
+        if (answer === true && spec.whisperOnYes) {
+            await ChatMessage.create({ whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id), content: `<p>${words(spec.whisperOnYes, data)}</p>` });
+        }
+        return true;
+    }
     ui.notifications?.warn(spec.refusal ? words(spec.refusal, data) : t("AsksFirst.Refused", data));
     return false;
 }

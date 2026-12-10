@@ -1420,7 +1420,13 @@
                 "Label": "Heavy Construction"
             },
             "cryomister": {
-                "Ice": "Cryomister: Ice"
+                "Ice": "Cryomister: Ice",
+                "OnLiquid": "Is {name} thrown onto the surface of a liquid?",
+                "Footing": "Sure footing on the ice",
+                "FloeLesser": "{actor}'s {name} leaves a floating piece of ice for 1 minute, holding one or more Medium creatures.",
+                "FloeModerate": "{actor}'s {name} leaves a floating piece of ice for 1 minute, holding one Large or two Medium creatures.",
+                "FloeGreater": "{actor}'s {name} leaves a floating piece of ice for 1 minute, holding one Huge, two Large or four Medium creatures.",
+                "FloeMajor": "{actor}'s {name} leaves a floating piece of ice for 1 minute, holding one Gargantuan creature, or the like."
             },
             "smoke-fan": {
                 "Smoke": "Smoke Fan: Smoke",
