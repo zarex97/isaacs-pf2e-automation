@@ -1173,6 +1173,7 @@
             ]
         },
         "augury": {
+            "type": "spell",
             "castChoice": {
                 "prompt": "ISAACS_AUTOMATION.Vanilla.augury.Prompt",
                 "fields": [
@@ -4641,6 +4642,7 @@
             ]
         },
         "darkvision": {
+            "type": "spell",
             "riders": [
                 {
                     "event": "action-used",
@@ -21086,6 +21088,7 @@
             ]
         },
         "tremorsense": {
+            "type": "spell",
             "riders": [
                 {
                     "event": "action-used",

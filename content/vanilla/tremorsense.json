@@ -1,4 +1,5 @@
 {
+    "type": "spell",
     "riders": [
         {
             "event": "action-used",

@@ -6,6 +6,7 @@ import { configOf } from "../lib/config-of.mjs";
 import { familiarOf } from "../riders/companion.mjs";
 import { Refocus } from "../economy/refocus.mjs";
 import { GrantedSpells, GRANTS_KEY } from "./granted-spells.mjs";
+import { RiderExtensions } from "../riders/extensions.mjs";
 
 /**
  * The familiar, kept like a Dependent (Docs/adr/0009, 1.9.0).
@@ -307,6 +308,20 @@ export const Familiar = {
                 return false;
             }
             return true;
+        });
+        // A familiar has no DC of its own: its abilities' saves are against its master's — "the higher of your class DC or
+        // spell DC" unless the ability names one (`"spell"`, `"class"`).
+        RiderExtensions.registerDcResolver("a familiar's master's DC", 4, (dc, context) => {
+            const familiar = context?.originActor;
+            if (familiar?.type !== "familiar") return undefined;
+            const master = masterOf(familiar);
+            if (!master) return undefined;
+            const classDC = master.classDC?.dc?.value ?? null;
+            const spellDC = Math.max(0, ...master.itemTypes.spellcastingEntry.map((entry) => entry.statistic?.dc?.value ?? 0)) || null;
+            if (dc === "class") return classDC;
+            if (dc === "spell") return spellDC;
+            if (dc === undefined || dc === null || dc === "higher") return Math.max(classDC ?? 0, spellDC ?? 0) || null;
+            return undefined;
         });
         // A witch's Refocus is a commune with the familiar.
         Refocus.registerRequirement("a living familiar to commune with", (actor) => {
