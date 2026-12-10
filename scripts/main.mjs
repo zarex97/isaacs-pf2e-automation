@@ -36,6 +36,8 @@ import { DualForm } from "./vanilla/dual-form.mjs";
 import { DuoKick } from "./vanilla/duo-kick.mjs";
 import { Mines } from "./vanilla/mines.mjs";
 import { Bounces } from "./vanilla/bounces.mjs";
+import { RuneCapacity } from "./vanilla/rune-capacity.mjs";
+import { ItemPreparation } from "./lib/item-preparation.mjs";
 import { Nonlethal } from "./conditions/nonlethal.mjs";
 import { Reconfigure } from "./economy/reconfigure.mjs";
 import { InfiniteInvention } from "./vanilla/infinite-invention.mjs";
@@ -211,6 +213,7 @@ export const INIT = [
     ["a Leap with the construct, Striking", () => DuoKick.register()],
     ["mines laid on the board", () => { Mines.register(); Mines.registerHooks(); }],
     ["a line that bounces off walls", () => Bounces.register()],
+    ["one more property rune on the innovation", () => { RuneCapacity.register(); RuneCapacity.registerHooks(); }],
     ["nonlethal damage knocks out", () => Nonlethal.register()],
     ["Reconfigure: a choice made again", () => { Reconfigure.register(); Reconfigure.registerHooks(); }],
     ["Infinite Invention, and a feat whose innovation is gone", () => { InfiniteInvention.register(); InfiniteInvention.registerHooks(); }],
@@ -331,6 +334,7 @@ export const SETUP = [
     ["the condition gate", () => ConditionGate.install()],
     ["rules patches on pf2e's own rule elements", () => RulesPatch.install()],
     ["character preparation", () => ActorPreparation.install()],
+    ["weapon and armor preparation", () => ItemPreparation.install()],
     ["detection modes", () => DetectionModes.install()],
     ["movement cost", () => MovementCost.install()],
     ["the reroll pipeline", () => RerollPipeline.install()],

@@ -13050,6 +13050,11 @@
                 }
             ]
         },
+        "rune-capacity": {
+            "extraPropertyRune": {
+                "max": 4
+            }
+        },
         "runic-weapon": {
             "riders": [
                 {

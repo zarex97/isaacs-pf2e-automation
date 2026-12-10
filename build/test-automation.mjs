@@ -2223,6 +2223,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     const { usagePredicate, runeRules } = await import("../scripts/dependents/runic-keystone.mjs");
     check("a rune's requirement as a predicate", [usagePredicate("etched-onto-slashing-melee-weapon"), usagePredicate("etched-onto-a-weapon")], [["item:melee", "item:damage:type:slashing"], []]);
     check("a rune's rules: an energy die, a resistance, raiment nothing", [runeRules({ slug: "flaming", kind: "weapon", usage: "etched-onto-a-weapon" }, "F")[0].damageType, runeRules({ slug: "energy-resistant", kind: "armor", choice: "cold" }, "E")[0].value, runeRules({ slug: "raiment", kind: "armor" }, "R").length], ["fire", 5, 0]);
+    const { runeSlots, runeKey } = await import("../scripts/vanilla/rune-capacity.mjs");
+    check("rune slots: potency + 1, at most four; pf2e's rune keys", [runeSlots(1), runeSlots(3), runeKey("flaming"), runeKey("ghost-touch"), runeKey("flaming-greater"), runeKey("energy-resistant-major")], [2, 4, "flaming", "ghostTouch", "greaterFlaming", "majorEnergyResistant"]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

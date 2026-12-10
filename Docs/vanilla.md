@@ -288,6 +288,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | revolutionary-innovation |  |  |  |  |
 | Ritual Obstruction | 5 | 60-ft burst (pf2e's), all, placed, no targets |  | 1 days |
 | Rope Trick | 4 |  | pocket (8 hours, on you) |  |
+| rune-capacity |  |  |  |  |
 | Runic Weapon | 1 |  | spell-effect-runic-weapon |  |
 | Sanctuary | 1 |  | sanctuary (1 minutes, ends on a hostile action) |  |
 | Scatter Scree | 1 | 10-ft line (pf2e's), all |  | difficult terrain, ends your previous one, 1 minutes |

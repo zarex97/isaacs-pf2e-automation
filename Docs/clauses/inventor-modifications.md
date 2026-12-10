@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 7 |
-| ✅ | 159 |
+| ☐ | 5 |
+| ✅ | 161 |
 | ⚠️ | 6 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -325,8 +325,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-26a | "Your innovation can have one more property rune than a normal item of its kind (to a maximum of four property runes with a +3 potency armor)." | effect:item-granted | The armor innovation accepts potency + 1 property runes, at most four | nothing — no rules, and pf2e counts slots in `getPropertyRuneSlots`, a free function with no method to wrap: a new interception point |  | ☐ |
-| INM-26b | "Your innovation can have one more property rune than a normal item of its kind (to a maximum of four property runes with a +3 potency weapon)." | effect:item-granted | The weapon innovation accepts potency + 1 property runes, at most four, and each etched rune works | nothing — same as INM-26a |  | ☐ |
+| INM-26a | "Your innovation can have one more property rune than a normal item of its kind (to a maximum of four property runes with a +3 potency armor)." | effect:item-granted | The armor innovation accepts potency + 1 property runes, at most four | nothing — no rules, and pf2e counts slots in `getPropertyRuneSlots`, a free function with no method to wrap: a new interception point | Cloud, world pf, a clone of ZZ Inv — Armor L15 (a +1 Power Suit with slick and shadow): with Rune Capacity the suit kept both — "+1 Slick Shadow Power Suit" (the new `itemPreparation` stage gives back what pf2e's trim to the potency took, `extraPropertyRune`). Control: without it, pf2e kept slick alone. | ✅ |
+| INM-26b | "Your innovation can have one more property rune than a normal item of its kind (to a maximum of four property runes with a +3 potency weapon)." | effect:item-granted | The weapon innovation accepts potency + 1 property runes, at most four, and each etched rune works | nothing — same as INM-26a | Cloud, world pf, a clone of ZZ Inv — Weapon L15 (+1 Flaming Warhammer) with Rune Capacity: "Etch an Extra Property Rune" added Frost, and both worked — the Strike went (1d8 + 6) bludgeoning + 2d6 fire → … + 1d6 cold; a third etching → "has no room for another property rune"; at +3, five runes were cut to four. Control: Rune Capacity removed → pf2e's three at +3, and the action gone. | ✅ |
 
 ### Armor modifications — initial
 

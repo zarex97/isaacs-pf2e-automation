@@ -1,4 +1,5 @@
 import { CastPipeline } from "./cast-pipeline.mjs";
+import { ItemPreparation } from "./lib/item-preparation.mjs";
 import { buildRidersApi } from "./riders-api.mjs";
 import { FrequencyGuard, mayPost } from "./economy/frequency-guard.mjs";
 import { Usage, unmetUsage } from "./economy/usage.mjs";
@@ -50,6 +51,7 @@ export function buildApi() {
         damageBus: DamageBus,
         checkPipeline: CheckPipeline,
         actorPreparation: ActorPreparation,
+        itemPreparation: ItemPreparation,
         detectionModes: DetectionModes,
         rerollPipeline: RerollPipeline,
         conditionGate: ConditionGate,

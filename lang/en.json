@@ -648,7 +648,8 @@
                 "dualForm": "A second weapon configuration",
                 "duoKick": "A Leap with the construct, Striking",
                 "mines": "Mines laid on the board",
-                "bouncesLines": "Lines that bounce off walls"
+                "bouncesLines": "Lines that bounce off walls",
+                "extraPropertyRune": "One more property rune"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -707,7 +708,8 @@
             "DualForm": "A second weapon configuration, switched by two Interacts",
             "DuoKick": "The inventor and its construct Leap together and Strike, their damage combined on one creature",
             "Mines": "{perDay} mines a day, laid on the board; they go off when a creature moves in, or by remote",
-            "BouncesLines": "{items}: the line bounces off walls, each creature caught once"
+            "BouncesLines": "{items}: the line bounces off walls, each creature caught once",
+            "ExtraPropertyRune": "The innovation holds one more property rune, at most {max}"
         },
         "Vanilla": {
             "command": {
@@ -2463,6 +2465,13 @@
             "Energy": "Which energy does it resist?",
             "ArmorNote": "{rune} (Runic Keystone): its effect on the wearer applies to this construct.",
             "WeaponNote": "{rune} (Runic Keystone): this unarmed attack has the rune's properties."
+        },
+        "RuneCapacity": {
+            "Title": "Etch an Extra Property Rune",
+            "Text": "Rune Capacity: your innovation can hold one more property rune than its potency allows (at most four).",
+            "Full": "{name} has no room for another property rune.",
+            "Ask": "Which property rune for {name}?",
+            "Etch": "Etch"
         }
     }
 }
