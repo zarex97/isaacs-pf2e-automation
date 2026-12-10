@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 41 |
-| ✅ | 183 |
+| ☐ | 39 |
+| ✅ | 185 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -113,8 +113,8 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-01a | "choose up to two sets of tools you own, such as thieves' tools or healer's tools, that weigh a total of 2 Bulk or less" | effect:item-changed | Taking the feat asks for up to two owned tool items totalling 2 Bulk or less and records them on the innovation; a third, or more Bulk, is refused | nothing — the feat has no rule elements |  | ☐ |
-| INF-01b | "These tools become part of your innovation. The innovation's Bulk doesn't increase from this addition." | effect:item-changed | The recorded tools add no Bulk to the inventor's encumbrance; removing them from the innovation counts them again | nothing |  | ☐ |
+| INF-01a | "choose up to two sets of tools you own, such as thieves' tools or healer's tools, that weigh a total of 2 Bulk or less" | effect:item-changed | Taking the feat asks for up to two owned tool items totalling 2 Bulk or less and records them on the innovation; a third, or more Bulk, is refused | nothing — the feat has no rule elements | Cloud, world pf, ZZ Inv — Weapon L7 carrying a repair, a thieves', a healer's and an artisan's toolkit: taking Built-In Tools asked for "up to 2 sets of tools, 2 Bulk or less" among the four (`builtIn`); thieves' and healer's (1.1 Bulk) were built in. Control: artisan's and healer's (3 Bulk) → "nothing built in", every Bulk unchanged. | ✅ |
+| INF-01b | "These tools become part of your innovation. The innovation's Bulk doesn't increase from this addition." | effect:item-changed | The recorded tools add no Bulk to the inventor's encumbrance; removing them from the innovation counts them again | nothing | Cloud, world pf, Weapon L7: built in, the thieves' toolkit 0.1 → 0 and the healer's 1 → 0, the inventory 5 → 4 Bulk; the feat removed → 0.1 and 1 again, the inventory 5. Control: the artisan's toolkit, not chosen, kept its 2 throughout. | ✅ |
 | INF-01c | "As long as you are wielding, wearing, or adjacent to your innovation, you have the same quick access to these tools as the tools you are wearing" | — | Nothing to automate: pf2e tracks no draw cost for worn tools | nothing |  | — |
 | INF-01d | "they don't count against the usual limit of tools you can wear" | — | Nothing to automate: pf2e enforces no limit on worn tools | nothing |  | — |
 

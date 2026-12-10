@@ -640,7 +640,8 @@
                 "preparesWeapon": "A weapon prepared at daily preparations",
                 "carriesChoice": "A choice carried to another item",
                 "contingency": "Daily items left undeclared",
-                "collapses": "Folds the innovation"
+                "collapses": "Folds the innovation",
+                "builtIn": "Tools built into the innovation"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -691,7 +692,8 @@
             "PreparesWeapon": "One melee weapon named at daily preparations",
             "CarriesChoice": "Answered again, it offers the same answer to {other}",
             "Contingency": "Up to {count} of {ability}'s daily items left undeclared ({legendary} at legendary Crafting)",
-            "Collapses": "Folds the {kind} innovation into its compact form and back"
+            "Collapses": "Folds the {kind} innovation into its compact form and back",
+            "BuiltIn": "Up to {count} tools of {bulk} Bulk built in, weighing nothing"
         },
         "Vanilla": {
             "command": {
@@ -2345,6 +2347,11 @@
             "NotAdjacent": "{name}: {construct} is not adjacent to you.",
             "CannotAct": "{construct} is folded into its compact form and cannot act.",
             "CompactName": "{construct} (compact)"
+        },
+        "BuiltIn": {
+            "Ask": "{name}: choose up to {count} sets of tools, {bulk} Bulk or less in all.",
+            "Choose": "Build in",
+            "TooMuch": "{name}: up to {count} sets of tools, {bulk} Bulk or less — nothing built in."
         }
     }
 }

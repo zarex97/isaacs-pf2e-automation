@@ -2247,6 +2247,13 @@
                 "anchor": "caster"
             }
         },
+        "built-in-tools": {
+            "builtIn": {
+                "count": 2,
+                "maxBulk": 2,
+                "match": "toolkit|tools"
+            }
+        },
         "burrowing-shot": {
             "launchesMortar": {
                 "creatureDamage": 0.5,

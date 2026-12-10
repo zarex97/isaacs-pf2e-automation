@@ -2201,6 +2201,9 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("declared formulas trimmed from the end to fit", fitPrepared([{ uuid: "a", quantity: 1 }, { uuid: "b", quantity: 2 }, { uuid: "c", quantity: 1 }], 2).map((e) => `${e.uuid}${e.quantity}`), ["a1", "b1"]);
     const { compactBulk, constructBulk } = await import("../scripts/vanilla/collapses.mjs");
     check("compact Bulk: one lower, at least light; a construct's by size", [compactBulk(3), compactBulk(1), compactBulk(0.1), constructBulk("sm"), constructBulk("med"), constructBulk("lg")], [2, 0.1, 0.1, 2, 4, 8]);
+    const { fits } = await import("../scripts/vanilla/built-in.mjs");
+    const toolSpec = { count: 2, maxBulk: 2 };
+    check("built-in tools: two, 2 Bulk or less", [fits([1, 1], toolSpec), fits([1, 0.1], toolSpec), fits([2, 1], toolSpec), fits([0.1, 0.1, 0.1], toolSpec)], [true, true, false, false]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

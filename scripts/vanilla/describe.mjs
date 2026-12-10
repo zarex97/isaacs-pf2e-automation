@@ -76,6 +76,7 @@ const SUMMARIES = {
     fillsSlot: (slot) => [t("Indicator.FillsSlot", { slot })],
     invents: () => [t("Indicator.Invents")],
     companionKind: (kind) => [t("Indicator.CompanionKind", { kind })],
+    builtIn: (spec) => [t("Indicator.BuiltIn", { count: spec?.count ?? "", bulk: spec?.maxBulk ?? "" })],
     collapses: (spec) => [t("Indicator.Collapses", { kind: spec ?? "" })],
     contingency: (spec) => [t("Indicator.Contingency", { count: spec?.count ?? 1, legendary: spec?.legendary ?? spec?.count ?? 1, ability: spec?.ability ?? "" })],
     carriesChoice: (spec) => [t("Indicator.CarriesChoice", { other: spec?.to?.slug ?? "" })],
