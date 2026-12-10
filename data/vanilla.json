@@ -11,10 +11,14 @@
                     "self": true,
                     "apply": {
                         "type": "effect",
-                        "uuid": "Compendium.pf2e.equipment-effects.Item.DlqcczhwjfaEf7G1"
+                        "uuid": "Compendium.pf2e.equipment-effects.Item.DlqcczhwjfaEf7G1",
+                        "withItem": "armor"
                     }
                 }
-            ]
+            ],
+            "setupTime": {
+                "minutes": 10
+            }
         },
         "ablative-armor-plating-lesser": {
             "riders": [
@@ -23,10 +27,14 @@
                     "self": true,
                     "apply": {
                         "type": "effect",
-                        "uuid": "Compendium.pf2e.equipment-effects.Item.jlVYoiPVRRVGBj5G"
+                        "uuid": "Compendium.pf2e.equipment-effects.Item.jlVYoiPVRRVGBj5G",
+                        "withItem": "armor"
                     }
                 }
-            ]
+            ],
+            "setupTime": {
+                "minutes": 10
+            }
         },
         "ablative-armor-plating-major": {
             "riders": [
@@ -35,10 +43,14 @@
                     "self": true,
                     "apply": {
                         "type": "effect",
-                        "uuid": "Compendium.pf2e.equipment-effects.Item.OMW71UJzYCUr4ubh"
+                        "uuid": "Compendium.pf2e.equipment-effects.Item.OMW71UJzYCUr4ubh",
+                        "withItem": "armor"
                     }
                 }
-            ]
+            ],
+            "setupTime": {
+                "minutes": 10
+            }
         },
         "ablative-armor-plating-moderate": {
             "riders": [
@@ -47,10 +59,14 @@
                     "self": true,
                     "apply": {
                         "type": "effect",
-                        "uuid": "Compendium.pf2e.equipment-effects.Item.mn39aML7EWKbttKT"
+                        "uuid": "Compendium.pf2e.equipment-effects.Item.mn39aML7EWKbttKT",
+                        "withItem": "armor"
                     }
                 }
-            ]
+            ],
+            "setupTime": {
+                "minutes": 10
+            }
         },
         "ablative-armor-plating-true": {
             "riders": [
@@ -59,7 +75,126 @@
                     "self": true,
                     "apply": {
                         "type": "effect",
-                        "uuid": "Compendium.pf2e.equipment-effects.Item.yt8meGTS7wLa6Fg2"
+                        "uuid": "Compendium.pf2e.equipment-effects.Item.yt8meGTS7wLa6Fg2",
+                        "withItem": "armor"
+                    }
+                }
+            ],
+            "setupTime": {
+                "minutes": 10
+            }
+        },
+        "ablative-shield-plating-greater": {
+            "setupTime": {
+                "minutes": 10,
+                "bareShield": true
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 1,
+                        "unit": "hours"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.ShieldPlating",
+                        "rules": [],
+                        "withItem": "shield",
+                        "shieldTempHp": 20
+                    }
+                }
+            ]
+        },
+        "ablative-shield-plating-lesser": {
+            "setupTime": {
+                "minutes": 10,
+                "bareShield": true
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.ShieldPlating",
+                        "rules": [],
+                        "withItem": "shield",
+                        "shieldTempHp": 5
+                    }
+                }
+            ]
+        },
+        "ablative-shield-plating-major": {
+            "setupTime": {
+                "minutes": 10,
+                "bareShield": true
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 1,
+                        "unit": "hours"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.ShieldPlating",
+                        "rules": [],
+                        "withItem": "shield",
+                        "shieldTempHp": 30
+                    }
+                }
+            ]
+        },
+        "ablative-shield-plating-moderate": {
+            "setupTime": {
+                "minutes": 10,
+                "bareShield": true
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 10,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.ShieldPlating",
+                        "rules": [],
+                        "withItem": "shield",
+                        "shieldTempHp": 10
+                    }
+                }
+            ]
+        },
+        "ablative-shield-plating-true": {
+            "setupTime": {
+                "minutes": 10,
+                "bareShield": true
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 1,
+                        "unit": "hours"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.ShieldPlating",
+                        "rules": [],
+                        "withItem": "shield",
+                        "shieldTempHp": 40
                     }
                 }
             ]
@@ -1295,6 +1430,30 @@
                     }
                 }
             ]
+        },
+        "blast-boots-greater": {
+            "setupTime": {
+                "minutes": 1,
+                "on": "equip"
+            }
+        },
+        "blast-boots-lesser": {
+            "setupTime": {
+                "minutes": 1,
+                "on": "equip"
+            }
+        },
+        "blast-boots-major": {
+            "setupTime": {
+                "minutes": 1,
+                "on": "equip"
+            }
+        },
+        "blast-boots-moderate": {
+            "setupTime": {
+                "minutes": 1,
+                "on": "equip"
+            }
         },
         "blazing-bolt": {
             "actionVariants": {
@@ -4897,10 +5056,16 @@
                                     "damageType": "electricity"
                                 }
                             }
-                        ]
+                        ],
+                        "rolledBy": "attacher"
                     }
                 }
-            ]
+            ],
+            "setupTime": {
+                "minutes": 1,
+                "on": "equip",
+                "recordsAttacher": true
+            }
         },
         "endure": {
             "riders": [

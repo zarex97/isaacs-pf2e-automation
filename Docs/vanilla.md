@@ -11,6 +11,11 @@ vanilla spells** setting); its area and lingering ground still apply.
 | ablative-armor-plating-major |  |  | effect (on you) |  |
 | ablative-armor-plating-moderate |  |  | effect (on you) |  |
 | ablative-armor-plating-true |  |  | effect (on you) |  |
+| ablative-shield-plating-greater |  |  | Plating on the shield (1 hours, on you) |  |
+| ablative-shield-plating-lesser |  |  | Plating on the shield (1 minutes, on you) |  |
+| ablative-shield-plating-major |  |  | Plating on the shield (1 hours, on you) |  |
+| ablative-shield-plating-moderate |  |  | Plating on the shield (10 minutes, on you) |  |
+| ablative-shield-plating-true |  |  | Plating on the shield (1 hours, on you) |  |
 | Acid Grip | 2 |  | success: pushed 5 ft in a direction you choose; failure / crit. failure: 1d6 (+1d6 per 2 ranks) persistent acid; failure / crit. failure: spell-effect-acid-grip; failure: pushed 10 ft in a direction you choose; crit. failure: pushed 20 ft in a direction you choose |  |
 | Acid Storm | 5 | 20-ft burst (pf2e's), all, placed, no targets |  | reflex on turn start — 3d8 (+1d8 per rank) acid, 1 minutes |
 | advanced-breakthrough |  |  |  |  |
@@ -39,6 +44,10 @@ vanilla spells** setting); its area and lingering ground still apply.
 | basic-modification |  |  |  |  |
 | beastmaster-dedication |  |  |  |  |
 | Bind Undead | 3 |  | spell-effect-bind-undead |  |
+| blast-boots-greater |  |  |  |  |
+| blast-boots-lesser |  |  |  |  |
+| blast-boots-major |  |  |  |  |
+| blast-boots-moderate |  |  |  |  |
 | Blazing Bolt | 2 |  | rays (on you) |  |
 | Blazing Fissure | 5 | 120-ft line (pf2e's), from you, all, filtered | rolled once: 4d6 bludgeoning + 6d6 fire, one basic reflex each |  |
 | Bless | 1 |  | spell-effect-bless (Sustain: +1, on you) |  |

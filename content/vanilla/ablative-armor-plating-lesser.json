@@ -5,8 +5,12 @@
             "self": true,
             "apply": {
                 "type": "effect",
-                "uuid": "Compendium.pf2e.equipment-effects.Item.jlVYoiPVRRVGBj5G"
+                "uuid": "Compendium.pf2e.equipment-effects.Item.jlVYoiPVRRVGBj5G",
+                "withItem": "armor"
             }
         }
-    ]
+    ],
+    "setupTime": {
+        "minutes": 10
+    }
 }

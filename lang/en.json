@@ -649,6 +649,7 @@
                 "duoKick": "A Leap with the construct, Striking",
                 "mines": "Mines laid on the board",
                 "bouncesLines": "Lines that bounce off walls",
+                "setupTime": "Minutes to attach",
                 "extraPropertyRune": "One more property rune",
                 "hidesAnywhere": "Hides without cover",
                 "concealmentNoHide": "Concealment that does not hide",
@@ -712,6 +713,7 @@
             "DuoKick": "The inventor and its construct Leap together and Strike, their damage combined on one creature",
             "Mines": "{perDay} mines a day, laid on the board; they go off when a creature moves in, or by remote",
             "BouncesLines": "{items}: the line bounces off walls, each creature caught once",
+            "SetupTime": "Takes {minutes} minute(s) to attach, out of an encounter",
             "ExtraPropertyRune": "The innovation holds one more property rune, at most {max}",
             "HidesAnywhere": "Hide and Sneak need no cover or concealment while the armor innovation is worn and you stay still",
             "ConcealmentNoHide": "Its concealment never lets you Hide or Sneak",
@@ -1597,7 +1599,8 @@
             },
             "modular-head": {
                 "Question": "Modular Head: make the weapon nonlethal (yes) or lethal (no)?"
-            }
+            },
+            "ShieldPlating": "Plating on the shield"
         },
         "Conditions": {
             "Actions": "{actor} regains {regained} of {offered} actions ({stunned} lost to stunned, {slowed} to slowed).",
@@ -2538,6 +2541,12 @@
         "FatalAim": {
             "Flavor": "Interact (1 action) — Change Grip (1H)",
             "Text": "{weapon} has fatal aim: switching to one hand is an Interact, not a free Release."
+        },
+        "SetupTime": {
+            "InEncounter": "{name} takes {minutes} minute(s) to attach: not during an encounter.",
+            "ShieldNotBare": "{name} can't go on a shield that already has something attached, such as a shield boss or shield spikes.",
+            "WhoAttaches": "Who attaches {name} to {actor}?",
+            "PlatingAbsorbed": "{shield}'s plating takes {amount} of the blow ({left} left)."
         }
     }
 }

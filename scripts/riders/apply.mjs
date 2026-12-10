@@ -19,6 +19,7 @@ import { LIB_ID } from "../id.mjs";
 import { Banish, durationSeconds } from "./banish.mjs";
 import { collectRiders, itemFor, riderAt, usedOptions } from "./data.mjs";
 import { t } from "../i18n.mjs";
+import { attacherOf } from "../economy/setup-time.mjs";
 import { Sustain } from "./sustain.mjs";
 import { Dismiss } from "./dismiss.mjs";
 import { OriginAction } from "./origin-action.mjs";
@@ -3009,11 +3010,14 @@ async function applyContest(rider, context) {
     const target = context.actor;
     if (!origin || !target) return;
     const item = castItemOf(context);
+    // `rolledBy: "attacher"` (1.8.0): the check is the attacher's, against the DC for the wearer's level —
+    // *Electromuscular Stimulator*'s "using the Crafting modifier of the creature who attached the stimulator to you".
+    const roller = rider.apply.rolledBy === "attacher" ? (attacherOf(item) ?? attacherOf(context.item) ?? origin) : origin;
     const statistic = rider.apply.statistic === "spell-attack" || !rider.apply.statistic
         ? (item?.spellcasting?.statistic ?? RiderExtensions.statistic(origin, "spellcasting"))
         : String(rider.apply.statistic).startsWith("weapon:")
             ? weaponStatistic(origin, rider.apply.statistic)
-            : origin.getStatistic?.(rider.apply.statistic);
+            : roller.getStatistic?.(rider.apply.statistic);
     // `dc: "level"` — a check against the standard DC for the roller's own level (*Overdrive*'s Crafting check), not a
     // target's defence.
     // `dcAdjustment` (1.8.0): "a high DC for your level" — *Helpful Tinkering* — is the level's DC + 2.
@@ -4167,8 +4171,22 @@ function riderFlags(rider, { message, item, outcome, originActor, actor, target 
                 note: rider.note ?? "",
             },
             ...(tied?.uuid ? { withEffect: { slug: rider.apply.withEffect.slug, actorUuid: tied.uuid } } : {}),
+            ...withItemFlags(rider, actor ?? target?.actor),
         },
     };
+}
+
+/**
+ * `withItem: "armor" | "shield"` (1.8.0) — the effect ends when the armor its holder wears, or the shield it holds, comes
+ * off (`economy/setup-time.mjs`): *Ablative Armor Plating*'s "Removing the plating early destroys it." `shieldTempHp`:
+ * the effect is that shield's temporary Hit Points.
+ */
+function withItemFlags(rider, actor) {
+    const kind = rider.apply?.withItem;
+    const held = kind === "armor" ? actor?.wornArmor : kind === "shield" ? actor?.heldShield : null;
+    if (!held?.uuid) return {};
+    const temp = Number(rider.apply.shieldTempHp) || 0;
+    return { withItem: held.uuid, ...(kind === "shield" && temp > 0 ? { shieldTempHp: temp } : {}) };
 }
 
 /**

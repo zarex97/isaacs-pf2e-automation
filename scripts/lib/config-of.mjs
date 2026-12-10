@@ -91,6 +91,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "duoKick",
     "mines",
     "bouncesLines",
+    // Minutes to attach, out of an encounter; what it carries ends when its armor or shield comes off (`economy/setup-time.mjs`). Since 1.8.0.
+    "setupTime",
     "extraPropertyRune",
     "hidesAnywhere",
     "concealmentNoHide",

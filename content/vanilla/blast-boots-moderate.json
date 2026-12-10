@@ -1,0 +1,6 @@
+{
+    "setupTime": {
+        "minutes": 1,
+        "on": "equip"
+    }
+}

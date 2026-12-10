@@ -3150,7 +3150,12 @@
                 "shield-temp-hp": {
                     "meaning": "Temporary Hit Points on a shield, spent before its own.",
                     "precedent": "GAD-03c",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/economy/setup-time.mjs"
+                    ],
+                    "authored": [
+                        "riders[].apply.shieldTempHp"
+                    ],
                     "phrases": [
                         "grants the shield"
                     ]
@@ -3964,11 +3969,13 @@
                     "modules": [
                         "scripts/economy/reconfigure.mjs",
                         "scripts/economy/invent.mjs",
-                        "scripts/vanilla/innovation-rebuild.mjs"
+                        "scripts/vanilla/innovation-rebuild.mjs",
+                        "scripts/economy/setup-time.mjs"
                     ],
                     "authored": [
                         "reconfigures",
-                        "invents"
+                        "invents",
+                        "setupTime"
                     ],
                     "phrases": [
                         "takes 10 minutes",

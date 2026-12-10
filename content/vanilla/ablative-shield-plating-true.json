@@ -1,0 +1,23 @@
+{
+    "setupTime": {
+        "minutes": 10,
+        "bareShield": true
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "duration": {
+                "value": 1,
+                "unit": "hours"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.ShieldPlating",
+                "rules": [],
+                "withItem": "shield",
+                "shieldTempHp": 40
+            }
+        }
+    ]
+}
