@@ -166,6 +166,14 @@ export const AreaTargeting = {
                         ui.notifications.warn(t("Aim.TooClose", { feet: config.apart }));
                         continue;
                     }
+                    if (config.clearSpace) {
+                        const { obstruction } = await import("./clear-space.mjs");
+                        const why = obstruction(aimed, spell.actor);
+                        if (why) {
+                            ui.notifications.warn(t(why === "wall" ? "Aim.Wall" : "Aim.Hostile"));
+                            continue;
+                        }
+                    }
                     regions = aimed;
                 } else if (!regions) {
                     // Esc with nothing aimed yet is the caster calling the whole thing off. Esc while

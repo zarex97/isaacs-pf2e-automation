@@ -103,6 +103,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "cushionsFall",
     // A cylinder that lifts creatures and drops them when it ends (`vanilla/gravity.mjs`). Since 1.8.0.
     "gravityWell",
+    // A placed ward a summoned creature must save to enter or to Strike into (`vanilla/seal.mjs`). Since 1.8.0.
+    "seals",
     "revealsAround",
     "extraPropertyRune",
     "hidesAnywhere",

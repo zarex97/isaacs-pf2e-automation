@@ -2216,6 +2216,9 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("a mine: Small or larger sets it off; 1d4 per two levels; stable needs one left, unstable not", [detonatesFor("tiny"), detonatesFor("sm"), detonatesFor("lg"), mineDice(6), mineDice(7), mineDice(8), mayLay(0, false), mayLay(0, true), mayLay(1, false)], [false, true, true, 3, 3, 4, false, true, true]);
     const { playbackState } = await import("../scripts/vanilla/information.mjs");
     check("a recording: early, ready, then crumbled", [playbackState(10, { readyAt: 20, expiresAt: 30 }), playbackState(20, { readyAt: 20, expiresAt: 30 }), playbackState(31, { readyAt: 20, expiresAt: 30 })], ["early", "ready", "late"]);
+    const { sealOutcome } = await import("../scripts/vanilla/seal.mjs");
+    const { toSegment } = await import("../scripts/targeting/clear-space.mjs");
+    check("a seal: success passes, failure stops and grants the round, critical failure only stops; a wall's distance", [sealOutcome("success"), sealOutcome("failure"), sealOutcome("criticalFailure"), toSegment({ x: 0, y: 0 }, { x: -10, y: 5 }, { x: 10, y: 5 })], [{ passes: true, immune: true }, { passes: false, immune: true }, { passes: false, immune: false }, 5]);
     const { lifted, pushOffFeet } = await import("../scripts/vanilla/gravity.mjs");
     check("a well lifts 10 feet to its top; Push Off is half the Speed", [lifted(0, 10, 40), lifted(35, 10, 40), pushOffFeet(25), pushOffFeet(30)], [10, 40, 10, 15]);
     const { cushioned } = await import("../scripts/riders/cushion.mjs");

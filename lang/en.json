@@ -61,7 +61,9 @@
             "PlaceAnyway": "Place it anyway?",
             "HintFromYou": "{name}: {rule} — it starts at you; point where it goes.",
             "ChainBroken": "these targets don't form a chain — starting within {range} feet, each must be within {link} feet of the one before",
-            "NoLineTo": "no line of effect to {names}"
+            "NoLineTo": "no line of effect to {names}",
+            "Wall": "That area has a wall through it: it must go down somewhere clear. Aim again.",
+            "Hostile": "That area holds a hostile creature: it must go down somewhere clear. Aim again."
         },
         "Review": {
             "Title": "Confirm targets",
@@ -659,7 +661,8 @@
                 "records": "A recording played back later",
                 "revealsAround": "Reveals what is unseen nearby",
                 "cushionsFall": "Catches a fall",
-                "gravityWell": "A well of upturned gravity"
+                "gravityWell": "A well of upturned gravity",
+                "seals": "A seal against the summoned"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -729,7 +732,8 @@
             "Records": "Records for {hours} hour(s); played back within {playback} hour(s)",
             "RevealsAround": "Reveals the area within {feet} feet to the GM",
             "CushionsFall": "A fall of 10 feet or more: up to {reduces} damage taken by the foam",
-            "GravityWell": "A {radius}-foot cylinder {height} feet tall lifts creatures for {rounds} rounds"
+            "GravityWell": "A {radius}-foot cylinder {height} feet tall lifts creatures for {rounds} rounds",
+            "Seals": "Summoned creatures save (Will DC {dc}) to enter or Strike into it"
         },
         "Vanilla": {
             "command": {
@@ -2644,6 +2648,11 @@
             "Falls": "{actor} falls.",
             "FallsFlying": "{actor} falls, but can fly: no falling damage.",
             "Fades": "{name}'s well of gravity fades."
+        },
+        "Seal": {
+            "Saving": "{actor} meets {name}: a Will save first.",
+            "MoveDisrupted": "{actor}'s move into {name} is disrupted.",
+            "StrikeDisrupted": "{actor}'s Strike into {name} is disrupted."
         }
     }
 }

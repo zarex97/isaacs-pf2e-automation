@@ -12876,6 +12876,60 @@
                 }
             ]
         },
+        "portable-seal-lesser": {
+            "areaTargeting": {
+                "area": {
+                    "type": "burst",
+                    "value": 5
+                },
+                "range": 5,
+                "placeOnly": true,
+                "clearSpace": true
+            },
+            "seals": {
+                "dc": 20,
+                "traits": [
+                    "summoned"
+                ],
+                "minutes": 1
+            }
+        },
+        "portable-seal-major": {
+            "areaTargeting": {
+                "area": {
+                    "type": "burst",
+                    "value": 5
+                },
+                "range": 5,
+                "placeOnly": true,
+                "clearSpace": true
+            },
+            "seals": {
+                "dc": 36,
+                "traits": [
+                    "summoned"
+                ],
+                "minutes": 1
+            }
+        },
+        "portable-seal-moderate": {
+            "areaTargeting": {
+                "area": {
+                    "type": "burst",
+                    "value": 5
+                },
+                "range": 5,
+                "placeOnly": true,
+                "clearSpace": true
+            },
+            "seals": {
+                "dc": 28,
+                "traits": [
+                    "summoned"
+                ],
+                "minutes": 1
+            }
+        },
         "protection": {
             "castChoice": {
                 "flag": "extent",

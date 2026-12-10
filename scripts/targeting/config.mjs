@@ -140,6 +140,8 @@ export function configFor(item, override = {}) {
         // Several areas that may not come closer than this, centre to centre, in feet: *Lightning Storm*'s two
         // "non-overlapping clouds", *Falling Stars*' "central 10-foot bursts can't overlap".
         apart: Number(flag?.apart) > 0 ? Number(flag.apart) : null,
+        // *Portable Seal* (1.8.0): aimed again over a hostile creature or a wall (`clear-space.mjs`).
+        clearSpace: flag?.clearSpace === true,
         // Rings inside the areas whose creatures the card should name — see `zones.mjs`.
         zones: Array.isArray(flag?.zones) ? flag.zones : null,
         // Stamp the areas' centres on the card, for a rider that works toward them — *Gravity Well*.

@@ -43,6 +43,7 @@ import { Emanates } from "./riders/emanates.mjs";
 import { Melts } from "./targeting/melts.mjs";
 import { Cushion } from "./riders/cushion.mjs";
 import { Gravity } from "./vanilla/gravity.mjs";
+import { Seal } from "./vanilla/seal.mjs";
 import { AsksFirst } from "./vanilla/asks-first.mjs";
 import { Information } from "./vanilla/information.mjs";
 import { RuneCapacity } from "./vanilla/rune-capacity.mjs";
@@ -239,6 +240,7 @@ export const INIT = [
     ["a lingering area a damage type clears", () => Melts.register()],
     ["a fall caught by something worn", () => Cushion.registerHooks()],
     ["a well of upturned gravity", () => { Gravity.register(); Gravity.registerHooks(); }],
+    ["a seal against the summoned", () => { Seal.register(); Seal.registerHooks(); }],
     ["a condition only the table knows, asked first", () => AsksFirst.register()],
     ["what a gadget gathers, told to the GM", () => { Information.register(); Information.registerHooks(); }],
     ["one more property rune on the innovation", () => { RuneCapacity.register(); RuneCapacity.registerHooks(); }],
