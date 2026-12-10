@@ -37,6 +37,7 @@ import { DuoKick } from "./vanilla/duo-kick.mjs";
 import { Mines } from "./vanilla/mines.mjs";
 import { Bounces } from "./vanilla/bounces.mjs";
 import { SetupTime } from "./economy/setup-time.mjs";
+import { PlacedObject } from "./vanilla/placed-object.mjs";
 import { RuneCapacity } from "./vanilla/rune-capacity.mjs";
 import { Hiding } from "./vanilla/hiding.mjs";
 import { ArmorSpellBonus } from "./vanilla/armor-spell-bonus.mjs";
@@ -225,6 +226,7 @@ export const INIT = [
     ["mines laid on the board", () => { Mines.register(); Mines.registerHooks(); }],
     ["a line that bounces off walls", () => Bounces.register()],
     ["minutes to attach, and what comes off with its armor or shield", () => SetupTime.register()],
+    ["an object set down on the board", () => { PlacedObject.register(); PlacedObject.registerHooks(); }],
     ["one more property rune on the innovation", () => { RuneCapacity.register(); RuneCapacity.registerHooks(); }],
     ["Hide and Sneak need cover or concealment", () => { Hiding.register(); Hiding.registerHooks(); }],
     ["a bonus against spells aimed at the armor", () => ArmorSpellBonus.register()],

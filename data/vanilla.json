@@ -3346,6 +3346,39 @@
                 }
             ]
         },
+        "clockwork-spider-bomb": {
+            "placesObject": {
+                "stats": {
+                    "ac": 10,
+                    "hp": 5,
+                    "save": 0,
+                    "size": "tiny"
+                },
+                "heading": true,
+                "moves": {
+                    "atUse": 5,
+                    "perTurn": 5,
+                    "turns": 4
+                },
+                "lasts": {
+                    "value": 4,
+                    "unit": "rounds"
+                },
+                "detonates": {
+                    "onDamage": true,
+                    "command": true,
+                    "radius": 5,
+                    "damage": [
+                        {
+                            "formula": "5d6",
+                            "type": "fire"
+                        }
+                    ],
+                    "save": "reflex",
+                    "dc": 24
+                }
+            }
+        },
         "collapse-armor": {
             "collapses": "armor"
         },
@@ -6433,6 +6466,126 @@
                     }
                 }
             ]
+        },
+        "flare-beacon-greater": {
+            "placesObject": {
+                "stats": {
+                    "ac": 10,
+                    "hp": 5,
+                    "save": 0,
+                    "size": "tiny"
+                },
+                "toss": {
+                    "up": 60
+                },
+                "falls": 10,
+                "light": {
+                    "bright": 100,
+                    "dim": 100
+                },
+                "lasts": {
+                    "value": 1,
+                    "unit": "minutes"
+                },
+                "aura": {
+                    "radius": 20,
+                    "statistic": "fortitude",
+                    "dc": 27,
+                    "condition": "dazzled",
+                    "critical": {
+                        "slug": "blinded",
+                        "rounds": 1
+                    }
+                }
+            }
+        },
+        "flare-beacon-lesser": {
+            "placesObject": {
+                "stats": {
+                    "ac": 10,
+                    "hp": 5,
+                    "save": 0,
+                    "size": "tiny"
+                },
+                "toss": {
+                    "up": 60
+                },
+                "falls": 10,
+                "light": {
+                    "bright": 20,
+                    "dim": 20
+                },
+                "lasts": {
+                    "value": 1,
+                    "unit": "minutes"
+                },
+                "aura": {
+                    "radius": 5,
+                    "statistic": "fortitude",
+                    "dc": 15,
+                    "condition": "dazzled"
+                }
+            }
+        },
+        "flare-beacon-major": {
+            "placesObject": {
+                "stats": {
+                    "ac": 10,
+                    "hp": 5,
+                    "save": 0,
+                    "size": "tiny"
+                },
+                "toss": {
+                    "up": 60
+                },
+                "falls": 10,
+                "light": {
+                    "bright": 180,
+                    "dim": 180
+                },
+                "lasts": {
+                    "value": 1,
+                    "unit": "minutes"
+                },
+                "aura": {
+                    "radius": 30,
+                    "statistic": "fortitude",
+                    "dc": 35,
+                    "condition": "dazzled",
+                    "critical": {
+                        "slug": "blinded",
+                        "rounds": 1
+                    }
+                }
+            }
+        },
+        "flare-beacon-moderate": {
+            "placesObject": {
+                "stats": {
+                    "ac": 10,
+                    "hp": 5,
+                    "save": 0,
+                    "size": "tiny"
+                },
+                "toss": {
+                    "up": 60
+                },
+                "falls": 10,
+                "light": {
+                    "bright": 60,
+                    "dim": 60
+                },
+                "lasts": {
+                    "value": 1,
+                    "unit": "minutes"
+                },
+                "aura": {
+                    "radius": 10,
+                    "statistic": "fortitude",
+                    "dc": 20,
+                    "condition": "dazzled"
+                }
+            }
         },
         "floating-flame": {
             "areaTargeting": {
@@ -18189,6 +18342,31 @@
                     }
                 }
             ]
+        },
+        "wind-up-cart": {
+            "placesObject": {
+                "stats": {
+                    "ac": 15,
+                    "hp": 24,
+                    "hardness": 2,
+                    "brokenThreshold": 12,
+                    "save": 0,
+                    "size": "med"
+                },
+                "heading": true,
+                "moves": {
+                    "perTurn": 30,
+                    "turns": 10
+                },
+                "lasts": {
+                    "value": 1,
+                    "unit": "minutes"
+                },
+                "pushes": {
+                    "athletics": 5
+                },
+                "riderTurn": "ISAACS_AUTOMATION.Vanilla.WindUpCartRider"
+            }
         },
         "wrapped-in-smoke": {
             "fromDependent": true,

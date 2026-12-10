@@ -85,6 +85,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | clockwork-goggles-greater |  |  | effect (on you) |  |
 | clockwork-goggles-major |  |  | effect (on you) |  |
 | clockwork-goggles |  |  | effect (on you) |  |
+| clockwork-spider-bomb |  |  |  |  |
 | collapse-armor |  |  |  |  |
 | collapse-construct |  |  |  |  |
 | Command | 1 | up to 1, +9 at rank 5 | failure: GM note: “On its next turn, the target must spend its first action doing as commanded: approach, run away, release what it holds, drop prone, or stand in place.”; crit. failure: GM note: “On its next turn, the target must spend all its actions obeying the command.” |  |
@@ -167,6 +168,10 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Fire Shield | 4 |  | spell-effect-fire-shield (carries damage-received damage) |  |
 | Fire's Pathway | 5 |  | pathway (on you) |  |
 | Fishing Spot | 1 |  | fish (on you) |  |
+| flare-beacon-greater |  |  |  |  |
+| flare-beacon-lesser |  |  |  |  |
+| flare-beacon-major |  |  |  |  |
+| flare-beacon-moderate |  |  |  |  |
 | Floating Flame | 2 | 5-ft square (pf2e's), all |  | ends if not Sustained, Sustain: moves 10 ft, 3d6 fire to those it passes (basic reflex), once a round, 1 minutes |
 | Fly | 4 |  | spell-effect-fly (below rank 7); spell-effect-fly (1 hours, from rank 7) |  |
 | focused-fire |  |  |  |  |
@@ -398,6 +403,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Web of Influence | 4 |  | connections |  |
 | Web | 2 | 10-ft burst (pf2e's), all, placed, no targets |  | difficult terrain, athletics or reflex on entering / moving out / moving in it — failure: –10 ft. to Speeds (1 rounds, ends on leaving); crit. failure: immobilized (1 rounds, Escape); crit. failure: –10 ft. to Speeds (2 rounds, ends on leaving), 1 minutes |
 | Wilding Word | 1 |  | success / failure / crit. failure: wilding word's speaker (1 minutes, carries damage-received condition, damage-received condition, on you); success: wilding word (1 minutes); failure: wilding word (1 minutes); crit. failure: wilding word (1 minutes) |  |
+| wind-up-cart |  |  |  |  |
 | wrapped-in-smoke |  | 5-ft emanation, all, includes you, placed, no targets |  | while inside: concealed, its rules, 1 minutes |
 | xidao-sea-mine-drop |  |  |  |  |
 | you-failed-to-account-for-this |  |  |  |  |

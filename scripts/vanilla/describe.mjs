@@ -80,6 +80,7 @@ const SUMMARIES = {
     concealmentNoHide: () => [t("Indicator.ConcealmentNoHide")],
     armorSpellBonus: (spec) => [t("Indicator.ArmorSpellBonus", { value: spec?.value ?? 4, spells: (spec?.spells ?? []).join(", ") })],
     extraPropertyRune: (spec) => [t("Indicator.ExtraPropertyRune", { max: spec?.max ?? 4 })],
+    placesObject: (spec) => [t("Indicator.PlacesObject", { ac: spec?.stats?.ac ?? 10, hp: spec?.stats?.hp ?? 1 })],
     setupTime: (spec) => [t("Indicator.SetupTime", { minutes: spec?.minutes ?? 0 })],
     bouncesLines: (spec) => [t("Indicator.BouncesLines", { items: (spec?.items ?? []).join(", ") })],
     mines: (spec) => [t("Indicator.Mines", { perDay: spec?.perDay ?? "" })],

@@ -65,7 +65,7 @@ function occupied(point) {
 }
 
 /** One square, placed by the user, within `feet` of `from`, unoccupied and not among `taken`. */
-async function placeSquare(item, from, feet, taken) {
+export async function placeSquare(item, from, feet, taken = []) {
     for (let tries = 0; tries < 5; tries++) {
         // A placement after a dialog: the Regions layer may no longer be the active one, and a placement there returns at once.
         if (!canvas.regions.active) canvas.regions.activate();

@@ -653,7 +653,8 @@
                 "extraPropertyRune": "One more property rune",
                 "hidesAnywhere": "Hides without cover",
                 "concealmentNoHide": "Concealment that does not hide",
-                "armorSpellBonus": "A bonus against spells aimed at the armor"
+                "armorSpellBonus": "A bonus against spells aimed at the armor",
+                "placesObject": "An object set down on the board"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -717,7 +718,8 @@
             "ExtraPropertyRune": "The innovation holds one more property rune, at most {max}",
             "HidesAnywhere": "Hide and Sneak need no cover or concealment while the armor innovation is worn and you stay still",
             "ConcealmentNoHide": "Its concealment never lets you Hide or Sneak",
-            "ArmorSpellBonus": "+{value} circumstance to saves against {spells} aimed at the armor"
+            "ArmorSpellBonus": "+{value} circumstance to saves against {spells} aimed at the armor",
+            "PlacesObject": "Set down on the board as an object: AC {ac}, {hp} Hit Points"
         },
         "Vanilla": {
             "command": {
@@ -1605,7 +1607,8 @@
                 "Boost": "Boosted jumps",
                 "Leap": "Leap (blast boots, 30 feet)"
             },
-            "ChameleonSuit": "Blends in (Hide without cover while still)"
+            "ChameleonSuit": "Blends in (Hide without cover while still)",
+            "WindUpCartRider": "{actor} rides {name}: it has two actions this turn, not three."
         },
         "Conditions": {
             "Actions": "{actor} regains {regained} of {offered} actions ({stunned} lost to stunned, {slowed} to slowed).",
@@ -2557,6 +2560,29 @@
             "ShieldNotBare": "{name} can't go on a shield that already has something attached, such as a shield boss or shield spikes.",
             "WhoAttaches": "Who attaches {name} to {actor}?",
             "PlatingAbsorbed": "{shield}'s plating takes {amount} of the blow ({left} left)."
+        },
+        "PlacedObject": {
+            "Heading": "Which way does it go?",
+            "Compass": {
+                "n": "North",
+                "ne": "Northeast",
+                "e": "East",
+                "se": "Southeast",
+                "s": "South",
+                "sw": "Southwest",
+                "w": "West",
+                "nw": "Northwest"
+            },
+            "TossOrPlace": "Set it down within reach, or toss it up to {up} feet straight up?",
+            "Place": "Set it down",
+            "Toss": "Toss it up (up to {up} feet)",
+            "Height": "How high (feet)",
+            "Command": "Detonate {name}",
+            "CommandText": "A command word: {name} explodes.",
+            "Push": "{name} pushes against what blocks it (Athletics): the GM sets the DC.",
+            "Detonates": "{name} detonates — {count} creature(s) within {feet} feet.",
+            "Destroyed": "{name} is destroyed.",
+            "Expired": "{name} falls apart."
         }
     }
 }

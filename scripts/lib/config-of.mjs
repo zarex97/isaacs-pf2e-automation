@@ -93,6 +93,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "bouncesLines",
     // Minutes to attach, out of an encounter; what it carries ends when its armor or shield comes off (`economy/setup-time.mjs`). Since 1.8.0.
     "setupTime",
+    // A gadget set down as an object on the board: it moves, lights, falls, and may detonate (`vanilla/placed-object.mjs`). Since 1.8.0.
+    "placesObject",
     "extraPropertyRune",
     "hidesAnywhere",
     "concealmentNoHide",

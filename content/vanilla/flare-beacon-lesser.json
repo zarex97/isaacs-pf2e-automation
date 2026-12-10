@@ -1,0 +1,28 @@
+{
+    "placesObject": {
+        "stats": {
+            "ac": 10,
+            "hp": 5,
+            "save": 0,
+            "size": "tiny"
+        },
+        "toss": {
+            "up": 60
+        },
+        "falls": 10,
+        "light": {
+            "bright": 20,
+            "dim": 20
+        },
+        "lasts": {
+            "value": 1,
+            "unit": "minutes"
+        },
+        "aura": {
+            "radius": 5,
+            "statistic": "fortitude",
+            "dc": 15,
+            "condition": "dazzled"
+        }
+    }
+}
