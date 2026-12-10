@@ -30,9 +30,9 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 4 |
-| ✅ | 65 |
-| ⚠️ | 1 |
+| ☐ | 0 |
+| ✅ | 67 |
+| ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 0 |
@@ -96,13 +96,13 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-04a | "The hand wielding the weapon is available to Climb." | economy:requires | Wherever Climb asks for free hands, the hand holding a climbing weapon counts as free | nothing — a label only; pf2e checks no hands for Climb |  | ☐ |
+| WT-04a | "The hand wielding the weapon is available to Climb." | economy:requires | Wherever Climb asks for free hands, the hand holding a climbing weapon counts as free | nothing — a label only; pf2e checks no hands for Climb | Cloud, world pf, ZZ Inv — Weapon L1 with a boarding axe (climbing) in one hand and nothing in the other: pf2e's Climb rolled (Climb now needs both hands free, a climbing weapon's hand counting free). Controls: the warhammer alone in one hand → "needs both hands free to Climb", nothing rolled; the axe and the warhammer together → refused. | ✅ |
 
 ### WT-05 Concealable
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-05a | "You gain a +2 circumstance bonus to Stealth checks and DCs to hide or conceal a weapon with this trait." | effect:bonus | A Stealth check to conceal the weapon, and the Stealth DC another rolls against to find it, carry +2 circumstance | nothing — a label only |  | ☐ |
+| WT-05a | "You gain a +2 circumstance bonus to Stealth checks and DCs to hide or conceal a weapon with this trait." | effect:bonus | A Stealth check to conceal the weapon, and the Stealth DC another rolls against to find it, carry +2 circumstance | nothing — a label only | Cloud, world pf (earlier): Conceal an Object by a creature carrying a concealable weapon carries +2 circumstance (`weapons/concealable.mjs`). The gap: the DC half — the Stealth DC another creature rolls against to find the weapon — is not raised: pf2e's Seek does not say what it is looking for, so there is no roll to attach it to | ⚠️ |
 
 ### WT-06 Concussive
 
@@ -136,7 +136,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WT-09a | "you can fire it with a single hand as long as the other hand isn't holding a weapon, shield, or anything else you would need to move and position" | economy:requires | A one-handed shot is refused while the other hand holds a weapon or shield | module: a check-pipeline gate on attack rolls (`weapons/strike-gates.mjs`) — held in one hand with no hand free, refused | Cloud, world pf: a sukgung (fatal-aim-d12) in one hand with a shortsword in the other → "fires in one hand only while the other hand holds nothing", no roll. Control: the shortsword put away → rolled; in two hands → rolled. Driven through `Check.roll` with the sukgung's own Strike statistic: pf2e's reload plumbing refused the sheet's Strike for want of loaded bolts before the gate was reached. | ✅ |
 | WT-09b | "When you wield the weapon in two hands, it gains the fatal trait with the listed damage die." | effect:trait-gained | Held in two hands the weapon has fatal of the listed die; in one, it has none | pf2e: `adjustWeapon` adds `fatal-dX` at two hands held | Cloud, world pf: a sukgung (d8, fatal-aim-d12) critical held in one hand → `2 * (1d8 + 2)`; in two → `2 * (1d12 + 2) + 1d12`, traits `fatal-aim-d12, fatal-d12`. | ✅ |
-| WT-09c | "to switch between the two grips, you must do so with an Interact action rather than Releasing or as part of reloading" | economy:granted-action | Changing grip is a granted Interact (1 action), counted as one | partial: pf2e's grip auxiliary action switches the hands — the Interact is not charged |  | ☐ |
+| WT-09c | "to switch between the two grips, you must do so with an Interact action rather than Releasing or as part of reloading" | economy:granted-action | Changing grip is a granted Interact (1 action), counted as one | partial: pf2e's grip auxiliary action switches the hands — the Interact is not charged | Cloud, world pf, Weapon L1 in an encounter with Piercing Wind (fatal-aim-d10): switching up, pf2e posted "Interact 1 (Change Grip (2H))"; switching down, the module posted "Interact (1 action) — Change Grip (1H)" where pf2e offers a free Release. Control: a bastard sword (two-hand, not fatal aim) switching down posted only pf2e's free Release. The gap: pf2e's own "Release F (Change Grip (1H))" card still posts beside the Interact for the fatal-aim weapon | ⚠️ |
 
 ### WT-10 Forceful
 
@@ -177,7 +177,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-14a | "The weapon has multiple configurations that you can switch between using an Interact action." | economy:granted-action | Switching is a granted Interact (1 action), counted as one | partial: pf2e's modular auxiliary action switches the configuration — the Interact is not charged |  | ☐ |
+| WT-14a | "The weapon has multiple configurations that you can switch between using an Interact action." | economy:granted-action | Switching is a granted Interact (1 action), counted as one | partial: pf2e's modular auxiliary action switches the configuration — the Interact is not charged | Cloud, world pf, ZZ Inv — Weapon L1 in an encounter with a hand cannon (modular): pf2e's Modular auxiliary action switched the configuration and posted "Interact 1 (Modular)" — one Interact, in the encounter's log. Control: the same Strike's Drop posted a free Release (0 actions). | ✅ |
 | WT-14b | "switching between configurations of a modular weapon allows it to deal different types of damage" | effect:damage-type | After a switch the Strike deals the chosen type | pf2e: the `modular` toggle sets the damage type | Cloud, world pf: a hand cannon (modular) dealt `1d6 + 2 bludgeoning`; its Modular action set to slashing → `1d6 + 2 slashing`. | ✅ |
 
 ### WT-15 Nonlethal

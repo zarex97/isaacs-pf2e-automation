@@ -2241,6 +2241,10 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("a nonlethal weapon asks about a lethal attack", [asksLethal(["nonlethal", "finesse"]), asksLethal(["finesse"])], [true, false]);
     const { razingBonus } = await import("../scripts/weapons/razing.mjs");
     check("razing: twice the dice against an object, nothing against a creature", [razingBonus(["razing"], 2, ["target:type:hazard"]), razingBonus(["razing"], 2, ["target:type:npc"]), razingBonus([], 2, ["target:type:hazard"])], [4, 0, 0]);
+    const { climbHands } = await import("../scripts/weapons/climbing.mjs");
+    check("hands for a Climb: free ones, and those holding a climbing weapon", [climbHands(0, [{ traits: ["climbing"], hands: 1 }, { traits: [], hands: 1 }]), climbHands(1, [{ traits: ["climbing"], hands: 1 }]), climbHands(0, [{ traits: [], hands: 2 }])], [1, 2, 0]);
+    const { fatalAimSwitchDown } = await import("../scripts/weapons/fatal-aim.mjs");
+    check("fatal aim's switch down is an Interact", [fatalAimSwitchDown(["fatal-aim-d10"], 2, 1), fatalAimSwitchDown(["two-hand-d12"], 2, 1), fatalAimSwitchDown(["fatal-aim-d10"], 1, 2)], [true, false, false]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

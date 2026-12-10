@@ -2529,6 +2529,13 @@
         },
         "Razing": {
             "Label": "Razing"
+        },
+        "Climbing": {
+            "Hands": "{actor} needs both hands free to Climb."
+        },
+        "FatalAim": {
+            "Flavor": "Interact (1 action) — Change Grip (1H)",
+            "Text": "{weapon} has fatal aim: switching to one hand is an Interact, not a free Release."
         }
     }
 }
