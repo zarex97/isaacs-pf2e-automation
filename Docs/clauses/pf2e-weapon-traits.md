@@ -31,8 +31,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 0 |
-| ✅ | 67 |
-| ⚠️ | 3 |
+| ✅ | 68 |
+| ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 0 |
@@ -136,7 +136,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WT-09a | "you can fire it with a single hand as long as the other hand isn't holding a weapon, shield, or anything else you would need to move and position" | economy:requires | A one-handed shot is refused while the other hand holds a weapon or shield | module: a check-pipeline gate on attack rolls (`weapons/strike-gates.mjs`) — held in one hand with no hand free, refused | Cloud, world pf: a sukgung (fatal-aim-d12) in one hand with a shortsword in the other → "fires in one hand only while the other hand holds nothing", no roll. Control: the shortsword put away → rolled; in two hands → rolled. Driven through `Check.roll` with the sukgung's own Strike statistic: pf2e's reload plumbing refused the sheet's Strike for want of loaded bolts before the gate was reached. | ✅ |
 | WT-09b | "When you wield the weapon in two hands, it gains the fatal trait with the listed damage die." | effect:trait-gained | Held in two hands the weapon has fatal of the listed die; in one, it has none | pf2e: `adjustWeapon` adds `fatal-dX` at two hands held | Cloud, world pf: a sukgung (d8, fatal-aim-d12) critical held in one hand → `2 * (1d8 + 2)`; in two → `2 * (1d12 + 2) + 1d12`, traits `fatal-aim-d12, fatal-d12`. | ✅ |
-| WT-09c | "to switch between the two grips, you must do so with an Interact action rather than Releasing or as part of reloading" | economy:granted-action | Changing grip is a granted Interact (1 action), counted as one | partial: pf2e's grip auxiliary action switches the hands — the Interact is not charged | Cloud, world pf, Weapon L1 in an encounter with Piercing Wind (fatal-aim-d10): switching up, pf2e posted "Interact 1 (Change Grip (2H))"; switching down, the module posted "Interact (1 action) — Change Grip (1H)" where pf2e offers a free Release. Control: a bastard sword (two-hand, not fatal aim) switching down posted only pf2e's free Release. The gap: pf2e's own "Release F (Change Grip (1H))" card still posts beside the Interact for the fatal-aim weapon | ⚠️ |
+| WT-09c | "to switch between the two grips, you must do so with an Interact action rather than Releasing or as part of reloading" | economy:granted-action | Changing grip is a granted Interact (1 action), counted as one | partial: pf2e's grip auxiliary action switches the hands — the Interact is not charged | Cloud, world pf, ZZ Inv — Weapon L1 in an encounter with Piercing Wind (fatal-aim-d10) in both hands: pf2e's own Change Grip (1H) left one card, "Interact (1 action) — Change Grip (1H)" — the free Release card pf2e would have posted with it is dropped (`weapons/fatal-aim.mjs`). Switching up is pf2e's own "Interact 1 (Change Grip (2H))". Control: a bastard sword (two-hand, not fatal aim) switching down the same way posted only pf2e's "Release F (Change Grip (1H))". | ✅ |
 
 ### WT-10 Forceful
 
