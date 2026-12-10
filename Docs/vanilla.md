@@ -404,6 +404,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | quartz-coil-rail-transport-moderate |  |  | blink (on you) |  |
 | Quick Sort | 1 |  | sort-items |  |
 | Raise Dead | 6 | filtered, up to 1 | heals 1; Raise Dead: Clumsy 2 (7 days); Raise Dead: Drained 2 (7 days); Raise Dead: Enfeebled 2 (7 days); GM note: “Raise Dead: the target must have died within the past 3 days, its soul must be willing to return and its time must not have come (the GM's ruling); the gemstones (target's level, minimum 1, × 200 gp, doubling each rank above 6th) are spent only if it succeeds. Its spells, slots, pools and daily resources stay empty until its next daily preparations.” (on you) |  |
+| reach-spell |  |  |  |  |
 | Read Omens | 4 |  | message (on you) |  |
 | recoiling-relocation |  |  |  |  |
 | reconfigure |  |  |  |  |
@@ -536,6 +537,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Web of Influence | 4 |  | connections |  |
 | Web | 2 | 10-ft burst (pf2e's), all, placed, no targets |  | difficult terrain, athletics or reflex on entering / moving out / moving in it — failure: –10 ft. to Speeds (1 rounds, ends on leaving); crit. failure: immobilized (1 rounds, Escape); crit. failure: –10 ft. to Speeds (2 rounds, ends on leaving), 1 minutes |
 | whisper-of-wings |  |  |  |  |
+| widen-spell |  |  |  |  |
 | wild-witchs-armaments |  |  |  |  |
 | wilding-steward |  |  |  |  |
 | Wilding Word | 1 |  | success / failure / crit. failure: wilding word's speaker (1 minutes, carries damage-received condition, damage-received condition, on you); success: wilding word (1 minutes); failure: wilding word (1 minutes); crit. failure: wilding word (1 minutes) |  |

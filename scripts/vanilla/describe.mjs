@@ -115,6 +115,7 @@ const SUMMARIES = {
     liftsTurnLimit: (trait) => [t("Indicator.LiftsTurnLimit", { trait: [trait].flat().join(", ") })],
     keepsFamiliar: () => [t("Indicator.KeepsFamiliar")],
     refocusRefills: () => [t("Indicator.RefocusRefills")],
+    spellshape: () => [t("Indicator.Spellshape")],
     extraCantrips: (n) => [t("Indicator.ExtraCantrips", { n })],
     spellcastingBenefit: (tier) => [t("Indicator.SpellcastingBenefit", { tier })],
     spellcastingBreadth: () => [t("Indicator.SpellcastingBreadth")],

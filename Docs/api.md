@@ -128,6 +128,10 @@ the master's daily count is refused, and once the day's picks are made they chan
   highest with `spellcastingBreadth`. `extraCantrips: n` adds cantrip slots to the kept entry (*Cantrip Expansion*).
 - `refocusRefills: true` — Refocus refills the whole pool (*Hex Focus*). `sustainsAnother: { trait, allWithTrait, allIfHolds }`
   — the use Sustains one of the holder's running spells, or every one with the trait (*Cackle*, *Hex Master*).
+- `spellshape: { range, touch, widen }` — the item, used or posted, arms its creature's next use only: a Cast a Spell takes
+  the shape (an authored range `range` feet longer, a touch spell reaching `touch`, a burst of 10 feet or more 5 feet wider, a
+  cone or line of 15 feet or less 5 longer and a longer one 10), anything else wastes it, the turn's end clears it (*Reach
+  Spell*, *Widen Spell*).
 - A vanilla entry may carry `byType: { <item type>: { …keys } }` for a slug two items share (*Patron's Presence*, feat and
   action).
 - `grantsSpells: { focus, familiar, chooseFocus, chooseFamiliar, predicate }` — spells put where they are cast from: a

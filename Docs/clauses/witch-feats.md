@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 146 |
-| ✅ | 23 |
+| ☐ | 144 |
+| ✅ | 25 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -134,9 +134,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-05a | "If the next action you use is to Cast a Spell that has an area of a burst, cone, or line and does not have a duration, increase the area of that spell." | when:next-action · economy:requires | Using Widen Spell arms the next action only; a spell with a duration, or with no burst, cone or line, is not widened | partial: pf2e's spellshape RollOption `spellshape:widen-spell`, a manual toggle that stays on; its ItemAlterations are predicated on `item:duration:0` and the area type |  | ☐ |
+| WIF-05a | "If the next action you use is to Cast a Spell that has an area of a burst, cone, or line and does not have a duration, increase the area of that spell." | when:next-action · economy:requires | Using Widen Spell arms the next action only; a spell with a duration, or with no burst, cone or line, is not widened | partial: pf2e's spellshape RollOption `spellshape:widen-spell`, a manual toggle that stays on; its ItemAlterations are predicated on `item:duration:0` and the area type | Cloud, world pf, ZZ Witch L9 casting Dizzying Colors (a 15-foot cone) from her prepared entry, the placement preview measured: Widen Spell posted → armed; the next cast's cone 20 feet, the cast after it 15 again (spent). Widen Spell posted, then Command a Familiar → "wasted", and the next cast 15 feet (`economy/spellshape.mjs`). | ✅ |
 | WIF-05b | "Add 5 feet to the radius of a burst that normally has a radius of at least 10 feet (a burst with a smaller radius is not affected)." | effect:area-widened | A burst of 10 feet or more is aimed 5 feet wider; a 5-foot burst is aimed unchanged | pf2e: ItemAlteration `area-size` +5 under the toggle; the module aims `system.area.value`, which carries it |  | ☐ |
-| WIF-05c | "Add 5 feet to the length of a cone or line that is normally 15 feet long or smaller, and add 10 feet to the length of a larger cone or line." | effect:area-widened | A cone or line of 15 feet or less is aimed 5 feet longer; a longer one 10 feet longer | pf2e: ItemAlteration `area-size` +5 / +10 under the toggle, read by the module's aim |  | ☐ |
+| WIF-05c | "Add 5 feet to the length of a cone or line that is normally 15 feet long or smaller, and add 10 feet to the length of a larger cone or line." | effect:area-widened | A cone or line of 15 feet or less is aimed 5 feet longer; a longer one 10 feet longer | pf2e: ItemAlteration `area-size` +5 / +10 under the toggle, read by the module's aim | Cloud, world pf, ZZ Witch L9 casting Dizzying Colors (a 15-foot cone) from her prepared entry, the placement preview measured: plain 15 feet (300 px); widened 20 feet (400 px): a cone of 15 feet or less is 5 feet longer. The 60-foot line's +10 is the unit check in `npm test`. | ✅ |
 
 ### WIF-06 Witch's Armaments
 

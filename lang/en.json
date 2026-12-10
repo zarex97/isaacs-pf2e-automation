@@ -678,7 +678,8 @@
                 "extraCantrips": "More cantrip slots",
                 "familiarActions": "Actions for the familiar",
                 "spellcastingBenefit": "An archetype's spellcasting",
-                "spellcastingBreadth": "More archetype slots"
+                "spellcastingBreadth": "More archetype slots",
+                "spellshape": "Spellshape"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -761,7 +762,8 @@
             "ExtraCantrips": "{n} more cantrip slots in the prepared entry the module keeps",
             "FamiliarActions": "The familiar has {actions}, kept on a replacement",
             "SpellcastingBenefit": "The {tier} spellcasting benefit: the archetype entry's slots",
-            "SpellcastingBreadth": "One more archetype slot of every rank but the two highest"
+            "SpellcastingBreadth": "One more archetype slot of every rank but the two highest",
+            "Spellshape": "Arms the next Cast a Spell only; any other action wastes it"
         },
         "Vanilla": {
             "command": {
@@ -3000,6 +3002,9 @@
         "SustainAnother": {
             "Pick": "Which of {actor}'s spells is Sustained?",
             "Nothing": "{actor} has no spell that can be Sustained now: {name} is refused."
+        },
+        "Spellshape": {
+            "Wasted": "{actor}'s {name} is wasted: the next action was not Casting a Spell."
         }
     }
 }

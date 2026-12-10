@@ -145,6 +145,8 @@ export const AUTHORED_KEYS = Object.freeze([
     // module keeps with `keepsFamiliar.slots: "archetype"` (`dependents/familiar.mjs`). Since 1.9.0.
     "spellcastingBenefit",
     "spellcastingBreadth",
+    // A spellshape that arms the next cast only — *Reach Spell*, *Widen Spell* (`economy/spellshape.mjs`). Since 1.9.0.
+    "spellshape",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

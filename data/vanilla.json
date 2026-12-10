@@ -16540,6 +16540,13 @@
                 }
             ]
         },
+        "reach-spell": {
+            "type": "feat",
+            "spellshape": {
+                "range": 30,
+                "touch": 30
+            }
+        },
         "read-omens": {
             "castChoice": {
                 "prompt": "ISAACS_AUTOMATION.Vanilla.read-omens.Prompt",
@@ -23139,6 +23146,12 @@
                 "familiar": [
                     "gentle-landing"
                 ]
+            }
+        },
+        "widen-spell": {
+            "type": "feat",
+            "spellshape": {
+                "widen": true
             }
         },
         "wild-witchs-armaments": {

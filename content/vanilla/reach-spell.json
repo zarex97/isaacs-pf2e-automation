@@ -1,0 +1,7 @@
+{
+    "type": "feat",
+    "spellshape": {
+        "range": 30,
+        "touch": 30
+    }
+}
