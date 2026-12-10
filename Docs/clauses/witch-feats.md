@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 135 |
-| ✅ | 34 |
+| ☐ | 133 |
+| ✅ | 36 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -196,7 +196,7 @@
 | WIF-12a | "You can ask questions of, receive answers from, and use the Diplomacy skill with creatures of the same family of animals as your familiar." | effect:language | The witch can speak with animals of the familiar's family: the GM is told the family when the feat is taken and whenever the familiar changes | nothing |  | ☐ |
 | WIF-12b | "This ability doesn't make them more friendly than normal." | — | Nothing to automate: an animal's attitude is the GM's | nothing |  | — |
 | WIF-12c | "If your familiar ever changes to a different creature, you can't use this ability for 1 week while you absorb your new familiar's language." | economy:cooldown | A familiar replaced by a different creature suspends the ability for a week of world time | nothing |  | ☐ |
-| WIF-12d | "Special This feat has the trait corresponding to the tradition of spells you cast (arcane, divine, occult, or primal)." | effect:trait-gained | The feat carries the witch's tradition trait | pf2e: ItemAlteration adds `proficiencies.aliases.witch` to its traits |  | ☐ |
+| WIF-12d | "Special This feat has the trait corresponding to the tradition of spells you cast (arcane, divine, occult, or primal)." | effect:trait-gained | The feat carries the witch's tradition trait | pf2e: ItemAlteration adds `proficiencies.aliases.witch` to its traits | Cloud, world pf, the feat taken by ZZ Witch L9 (occult patron) and ZZ Witch L19 (primal): Familiar's Language's traits witch, occult — and witch, primal on L19: the patron's tradition (pf2e's ItemAlteration from the patron). | ✅ |
 
 ### WIF-13 Scatter Swarm
 
@@ -315,7 +315,7 @@
 | WIF-26b | "You are always aware of your charge's direction from you, its distance from you, and any conditions affecting it." | effect:info | The witch's owner can see the charge's direction, distance and conditions at any time, on any scene | nothing |  | ☐ |
 | WIF-26c | "In addition, you can cast spells with a range of touch on your charge from a range of 30 feet." | effect:range | A touch spell targeting the charge alone reaches 30 feet; the range check refuses it on anyone else beyond touch | nothing |  | ☐ |
 | WIF-26d | "These effects persist until your next daily preparations." | ending:preparations | The charge ends at the next night's rest, when a new one is asked | nothing |  | ☐ |
-| WIF-26e | "Special This feat has the trait corresponding to the tradition of spells you cast (arcane, divine, occult, or primal)." | effect:trait-gained | The feat carries the witch's tradition trait | pf2e: ItemAlteration adds `proficiencies.aliases.witch` to its traits |  | ☐ |
+| WIF-26e | "Special This feat has the trait corresponding to the tradition of spells you cast (arcane, divine, occult, or primal)." | effect:trait-gained | The feat carries the witch's tradition trait | pf2e: ItemAlteration adds `proficiencies.aliases.witch` to its traits | Cloud, world pf, the feat taken by ZZ Witch L9 (occult patron) and ZZ Witch L19 (primal): Witch's Charge's traits detection, witch, occult — and detection, witch, primal on L19. | ✅ |
 
 ### WIF-27 Chaotic Spell
 
