@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 28 |
-| ✅ | 44 |
+| ☐ | 20 |
+| ✅ | 52 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -137,16 +137,16 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIA-10a | "Frequency once per hour" | economy:frequency | A second use within an hour is refused; it refills after an hour of world time | partial: pf2e `frequency` 1 per `PT1H`, but the spellshape is a `RollOption` toggle on the spellcasting tab, so no use card spends it, and `economy/frequency-guard.mjs` never sees it |  | ☐ |
+| WIA-10a | "Frequency once per hour" | economy:frequency | A second use within an hour is refused; it refills after an hour of world time | partial: pf2e `frequency` 1 per `PT1H`, but the spellshape is a `RollOption` toggle on the spellcasting tab, so no use card spends it, and `economy/frequency-guard.mjs` never sees it | pf2e's frequency (1 per PT1H), spent by the sheet's use button and guarded by the frequency guard; the recharge refills it. Cloud, world pf, ZZ Seneschal with Seneschal Spell: the use posted, frequency 1 → 0; a second use was refused ("Seneschal Spell: no uses left (1 per hour)"); an hour of world time on, the use posted again | ✅ |
 | WIA-10b | "You can channel even complex spells through your connection to your charge." | — | Nothing to automate: it summarises WIA-10c–g | nothing |  | — |
-| WIA-10c | "If your next action is to Cast a Spell" | when:next-action | The spellshape applies to the very next cast and is spent by it | partial: pf2e `RollOption` toggle `spellshape:seneschal-spell`, left on until switched off by hand |  | ☐ |
-| WIA-10d | "and your charge is within 30 feet" | economy:requires | The use is refused unless the charge's token is within 30 feet | nothing |  | ☐ |
-| WIA-10e | "you can have the spell originate from your charge instead" | area:from-target | The spell's range, line of effect and area are measured from the charge's token, not the seneschal's | nothing — an origin resolver (`registerOriginResolver`, `fromDependent`) is the precedent |  | ☐ |
-| WIA-10f | "That creature can use their reaction to roughly complete the spell's incantation" | economy:reaction | The charge's owner is offered the reaction on the cast, and taking it spends the charge's reaction | nothing — pf2e adds only a description note to the spell |  | ☐ |
-| WIA-10g | "which gives the spell the subtle trait for you (but not for them)" | effect:trait-gained | With the reaction taken, the cast carries the subtle trait; without it, it does not | nothing |  | ☐ |
+| WIA-10c | "If your next action is to Cast a Spell" | when:next-action | The spellshape applies to the very next cast and is spent by it | partial: pf2e `RollOption` toggle `spellshape:seneschal-spell`, left on until switched off by hand | `spellshape: { toggle: true, … }` on `seneschal-spell`: the use arms the next use only, and pf2e's toggle (`spellshape:seneschal-spell`) is on while armed. Same drive: armed, the next Cast a Spell (Fear) took the shape and spent it (`spentBy`); the use after it switched the toggle off. Control: Fear cast with nothing armed took no shape | ✅ |
+| WIA-10d | "and your charge is within 30 feet" | economy:requires | The use is refused unless the charge's token is within 30 feet | nothing | `spellshape.requiresCharge: 30`, a before stage on the use: refused with no charge within 30 feet. Same drive: with ZZ Witch L9 (the charge) 25 feet off the use posted; moved 50 feet off, it was refused ("Seneschal Spell needs your charge within 30 feet.") and nothing armed | ✅ |
+| WIA-10e | "you can have the spell originate from your charge instead" | area:from-target | The spell's range, line of effect and area are measured from the charge's token, not the seneschal's | nothing — an origin resolver (`registerOriginResolver`, `fromDependent`) is the precedent | `spellshape.origin: "charge"`: an origin resolver gives area targeting the nearest charge within reach as the shaped spell's origin, for range, line of effect and area. Same drive, the seneschal 45 feet from the dummy and the charge 20 feet from it: unshaped, Fear on the dummy was stopped by the range check ("beyond 30 ft. Cast anyway?"); shaped, it was cast with no range question | ✅ |
+| WIA-10f | "That creature can use their reaction to roughly complete the spell's incantation" | economy:reaction | The charge's owner is offered the reaction on the cast, and taking it spends the charge's reaction | nothing — pf2e adds only a description note to the spell | `spellshape.incantation`: on the shaped cast the nearest charge's owner is asked; taken, the charge's reaction is spent (`reactionSpent`, in an encounter). Same drive: the shaped cast asked "Spend ZZ Witch L9's reaction to roughly complete its incantation"; in an encounter, taken, the charge's reaction was marked spent, and a second shaped cast in the same encounter did not ask again | ✅ |
+| WIA-10g | "which gives the spell the subtle trait for you (but not for them)" | effect:trait-gained | With the reaction taken, the cast carries the subtle trait; without it, it does not | nothing | Taken, the option `seneschal-spell:incantation` is set on the caster for the cast and lifted after it; a rules patch on Seneschal Spell adds `subtle` to spells while it and the toggle hold. Same drive: the shaped cast with the reaction taken posted a card with the Subtle trait tag; the same shaped cast declined posted none (its card mentions "subtle" only in the feat's description). Control: unshaped Fear, no Subtle | ✅ |
 | WIA-10h | "as the manifestation appears solely around your charge" | — | Nothing to automate: the reason for WIA-10g | nothing |  | — |
-| WIA-10i | "If you use any action (including free actions and reactions) other than casting a spell directly after, you waste the benefits of the spellshape action." | when:next-action | Any other action first clears the spellshape, its hourly use spent | nothing — pf2e's toggle stays on |  | ☐ |
-| WIA-10j | "The benefit is also lost if your turn ends before you cast the spell." | ending:next-turn | At the end of the seneschal's turn an unspent spellshape is cleared | nothing |  | ☐ |
+| WIA-10i | "If you use any action (including free actions and reactions) other than casting a spell directly after, you waste the benefits of the spellshape action." | when:next-action | Any other action first clears the spellshape, its hourly use spent | nothing — pf2e's toggle stays on | The shared spellshape stage: any other use first wastes it and switches the toggle off. Same drive: armed, then Sense your Charge → "Seneschal Spell is wasted", flag gone, toggle off | ✅ |
+| WIA-10j | "The benefit is also lost if your turn ends before you cast the spell." | ending:next-turn | At the end of the seneschal's turn an unspent spellshape is cleared | nothing | The turn's end clears an unspent shape and its toggle. Same drive, in an encounter: armed on the seneschal's turn (flag and toggle on); `nextTurn` → both off | ✅ |
 
 ### WIA-11 Multifaceted Will
 

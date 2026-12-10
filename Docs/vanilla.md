@@ -453,6 +453,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | See the Unseen | 2 |  | spell-effect-see-the-unseen (below rank 5, on you); spell-effect-see-the-unseen (8 hours, from rank 5, on you) |  |
 | segmented-frame |  |  |  |  |
 | Sending | 5 |  | message (on you) |  |
+| seneschal-spell |  |  |  |  |
 | seneschal-witch-dedication |  |  |  |  |
 | seneschal |  |  |  |  |
 | Shape Stone | 4 | choose: 10-ft square, all | failure: prone (no end); crit. failure: fall-off; crit. failure: prone (no end) |  |

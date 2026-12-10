@@ -57,6 +57,23 @@ export function bearing(from, to, gridSize = 100, gridDistance = 5) {
     return { feet, direction: names[((Math.round(angle / 45) % 8) + 8) % 8] };
 }
 
+/** Feet between two token documents on one scene, or null. */
+export function feetBetween(a, b) {
+    if (!a || !b || a.parent !== b.parent) return null;
+    if (a.object && b.object && typeof a.object.distanceTo === "function") return a.object.distanceTo(b.object);
+    return bearing({ x: a.x, y: a.y }, { x: b.x, y: b.y }, a.parent.grid.size, a.parent.grid.distance).feet;
+}
+
+/** The holder's charges whose token is within `feet` of its own, nearest first: `[{ actor, token, feet }]`. */
+export function chargesWithin(actor, feet) {
+    const own = actor?.getActiveTokens?.(true, true)[0];
+    return (actor?.getFlag?.(LIB_ID, FLAG) ?? []).map((uuid) => {
+        const charge = fromUuidSync(uuid);
+        const token = charge?.getActiveTokens?.(true, true)[0] ?? null;
+        return { actor: charge, token, feet: feetBetween(own, token) };
+    }).filter((c) => c.feet !== null && c.feet <= Number(feet)).sort((a, b) => a.feet - b.feet);
+}
+
 async function designate(actor) {
     const count = chargeCount(actor);
     if (!count || !isActiveGM()) return;

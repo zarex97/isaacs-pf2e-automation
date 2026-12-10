@@ -3,7 +3,11 @@ import { t } from "../i18n.mjs";
 import { configOf } from "../lib/config-of.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
 import { Relay } from "../riders/relay.mjs";
-import { bearing } from "./charge.mjs";
+import { chargesWithin, feetBetween } from "./charge.mjs";
+import { armedShape } from "../economy/spellshape.mjs";
+import { AreaTargeting } from "../targeting/index.mjs";
+import { askOwner, reactionSpent, spendReaction } from "../vanilla/would-take-damage.mjs";
+import { looksAbleToReact } from "../riders/reactions.mjs";
 
 /**
  * An emanation centred on a charge (1.9.0). *Seneschal Witch Dedication*: "When you cast or Sustain manifest will, as long as
@@ -13,6 +17,13 @@ import { bearing } from "./charge.mjs";
  * `effect` the compendium UUID of the aura effect it puts on the caster. On the cast and on each Sustain, with a charge
  * within `within` feet, the caster's owner is asked where the emanation stands; the aura effect is moved there (kept tied to
  * the caster's spell, so it still ends with it) or back to the caster.
+ *
+ * A spellshape about a charge — *Seneschal Spell*: "If your next action is to Cast a Spell and your charge is within 30 feet,
+ * you can have the spell originate from your charge instead. That creature can use their reaction to roughly complete the
+ * spell's incantation, which gives the spell the subtle trait for you." On the `spellshape`: `requiresCharge` (feet) refuses
+ * its use with no charge that near; `origin: "charge"` measures the shaped spell from the nearest such charge;
+ * `incantation: { option }` asks that charge's owner, and taken, spends its reaction and sets `option` on the caster for the
+ * cast — a rule predicated on it gives the trait.
  */
 export const KEY = "centersOnCharge";
 const RELAY = "centersOnChargeMove";
@@ -33,11 +44,6 @@ function specOf(actor) {
     return null;
 }
 
-function feetBetween(a, b) {
-    if (!a || !b || a.parent !== b.parent) return null;
-    if (a.object && b.object && typeof a.object.distanceTo === "function") return a.object.distanceTo(b.object);
-    return bearing({ x: a.x, y: a.y }, { x: b.x, y: b.y }, a.parent.grid.size, a.parent.grid.distance).feet;
-}
 
 /** The aura effect cast by this caster, wherever it stands now. */
 function auraOf(caster, spec) {
@@ -89,8 +95,44 @@ async function offer(caster, spec) {
     if (choice && choice !== aura.actor.uuid) await move(aura, choice);
 }
 
+const INCANTATION = "incantationOption";
+
 export const ChargeAura = {
     register() {
+        CastPipeline.before("a spellshape needs a charge near", 2, (item) => {
+            const feet = configOf(item, "spellshape")?.requiresCharge;
+            if (!feet || chargesWithin(item.actor, feet).length) return true;
+            ui.notifications?.warn(t("ChargeShape.NoCharge", { name: item.name, feet }));
+            return false;
+        }, { doors: ["action", "feat"] });
+        CastPipeline.before("a charge completes the incantation", 3, async (item) => {
+            const caster = item?.actor;
+            const armed = armedShape(caster);
+            const spec = armed?.spec;
+            if (!spec?.incantation?.option || item.uuid === armed.uuid) return true;
+            const [near] = chargesWithin(caster, spec.requiresCharge ?? 30);
+            if (!near || !looksAbleToReact(near.actor) || reactionSpent(near.actor)) return true;
+            const answer = await askOwner(near.actor, {
+                actorName: near.actor.name, itemName: armed.name, choices: ["take"],
+                labels: { take: t("ChargeShape.Take") }, declineLabel: t("ChargeShape.Decline"),
+                question: t("ChargeShape.Question", { charge: near.actor.name, caster: caster.name, spell: item.name }),
+            });
+            if (answer !== "take") return true;
+            await spendReaction(near.actor);
+            await caster.update({ [`flags.pf2e.rollOptions.all.${spec.incantation.option}`]: true, [`flags.${LIB_ID}.${INCANTATION}`]: spec.incantation.option });
+            return true;
+        }, { doors: ["spell"] });
+        CastPipeline.after("the incantation's option lifted", 76, async (_cast, item) => {
+            const caster = item?.actor;
+            const option = caster?.getFlag?.(LIB_ID, INCANTATION);
+            if (!option) return;
+            await caster.update({ [`flags.pf2e.rollOptions.all.-=${option}`]: null, [`flags.${LIB_ID}.-=${INCANTATION}`]: null });
+        }, { doors: ["spell"] });
+        AreaTargeting.registerOriginResolver("a spell from a charge", 30, (actor, item) => {
+            const armed = armedShape(actor);
+            if (armed?.spec?.origin !== "charge" || item?.type !== "spell" || item.uuid === armed.uuid) return null;
+            return chargesWithin(actor, armed.spec.requiresCharge ?? 30)[0]?.token?.object ?? null;
+        });
         CastPipeline.after("an emanation centred on a charge", 74, async (_cast, item) => {
             const caster = item?.actor;
             const spec = specOf(caster);

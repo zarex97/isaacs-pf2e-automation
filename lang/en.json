@@ -1884,6 +1884,9 @@
                 "Patch4": "Grants the Wish ritual.",
                 "Prompt": "Choose the patron you represent."
             },
+            "seneschal-spell": {
+                "Patch1": "The subtle trait while the charge completes the incantation"
+            },
             "spiritual-secret": {
                 "Patch1": "Removes the damage-type traits from a spell under the spellshape (fire, cold, mental and the like)."
             },
@@ -3038,6 +3041,12 @@
         "FamiliarSpells": {
             "Title": "{actor}'s familiar learns spells",
             "Ask": "Choose {count} spells for the familiar to learn."
+        },
+        "ChargeShape": {
+            "NoCharge": "{name} needs your charge within {feet} feet.",
+            "Question": "{caster} casts {spell} from {charge}. Spend {charge}'s reaction to roughly complete its incantation (the spell gains the subtle trait for the caster)?",
+            "Take": "Complete the incantation",
+            "Decline": "Let it pass"
         },
         "CentersOnCharge": {
             "Title": "{name}: where it stands",

@@ -22,6 +22,12 @@ import { configOf } from "../lib/config-of.mjs";
 export const SPELLSHAPE = Symbol.for(`${LIB_ID}.spellshape`);
 const FLAG = "armedSpellshape";
 
+/** The shape armed on this creature and not yet spent by a spell, or null. */
+export function armedShape(actor) {
+    const armed = actor?.getFlag?.(LIB_ID, FLAG);
+    return armed && !armed.spentBy ? armed : null;
+}
+
 /** Does this spell fit the shape's `requiresSpell`? Pure over what the stage reads off the spell. */
 export function fitsShape(requires, { damaging = false, tradition = null, witchTradition = null } = {}) {
     if (!requires) return true;
