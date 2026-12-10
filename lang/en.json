@@ -3032,6 +3032,7 @@
             "Nothing": "{actor} has no spell that can be Sustained now: {name} is refused."
         },
         "Spellshape": {
+            "NotThisSpell": "{name} shapes only the spells it names: not {spell}. Cast another, or the shape waits.",
             "Wasted": "{actor}'s {name} is wasted: the next action was not Casting a Spell."
         },
         "FamiliarSpells": {

@@ -1632,6 +1632,12 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("Patron's Glamour: an innate spell at the cantrip rank, never below its own",
         [innateRank({ innateHeighten: "cantrip" }, 9, 1), innateRank({ innateHeighten: "cantrip" }, 1, 1), innateRank({}, 9, 1)], [5, 1, 1]);
     check("innate slugs are granted as listed", grantedSlugs({ innate: ["message"] }).innate, ["message"]);
+    const { fitsShape } = await import("../scripts/economy/spellshape.mjs");
+    check("Spiritual Secret shapes only a damaging spell of the witch's tradition",
+        [fitsShape({ damaging: true, tradition: "witch" }, { damaging: true, tradition: "occult", witchTradition: "occult" }),
+         fitsShape({ damaging: true, tradition: "witch" }, { damaging: false, tradition: "occult", witchTradition: "occult" }),
+         fitsShape({ damaging: true, tradition: "witch" }, { damaging: true, tradition: "arcane", witchTradition: "occult" }),
+         fitsShape(undefined, {})], [true, false, false, true]);
     const { centres } = await import("../scripts/dependents/charge-aura.mjs");
     check("an emanation may stand on a charge within 30 feet, not farther or off the scene",
         centres({ charges: [{ uuid: "a", feet: 30 }, { uuid: "b", feet: 35 }, { uuid: "c", feet: null }], within: 30 }).map((c) => c.uuid), ["a"]);

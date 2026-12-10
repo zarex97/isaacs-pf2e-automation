@@ -19916,6 +19916,13 @@
                         }
                     }
                 ]
+            },
+            "spellshape": {
+                "toggle": true,
+                "requiresSpell": {
+                    "damaging": true,
+                    "tradition": "witch"
+                }
             }
         },
         "spontaneous-cartography": {

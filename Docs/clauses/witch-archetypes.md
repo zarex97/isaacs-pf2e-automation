@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 35 |
-| ✅ | 37 |
+| ☐ | 28 |
+| ✅ | 44 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -161,13 +161,13 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIA-12a | "Frequency once per hour" | economy:frequency | A second use within an hour is refused; it refills after an hour of world time | partial: pf2e `frequency` 1 per `PT1H`, but the spellshape is a toggle that no use card spends |  | ☐ |
-| WIA-12b | "If your next action is to cast a witch cantrip or witch spell that deals damage" | when:next-action · economy:requires | The spellshape reaches only the very next cast, and only a witch spell or cantrip that deals damage; on another spell it is refused | partial: pf2e `RollOption` toggle `spellshape:spiritual-secret`, left on by hand and unfiltered |  | ☐ |
-| WIA-12c | "it deals spirit damage instead of its normal type" | effect:damage-type | The spell's damage rolls as spirit | pf2e: `DamageAlteration` override `damage-type` spirit on `spell-damage` while toggled |  | ☐ |
-| WIA-12d | "It also loses any traits related to its damage, such as the fire or mental trait" | effect:trait-gained | The cast no longer carries its damage-type trait (fire, cold, mental …) | nothing — pf2e only adds traits |  | ☐ |
-| WIA-12e | "and gains the sanctified and spirit traits instead" | effect:trait-gained | The cast carries the sanctified and spirit traits | pf2e: two `ItemAlteration` adding `sanctified` and `spirit` while toggled |  | ☐ |
-| WIA-12f | "If you use any action (including free actions and reactions) other than casting a spell directly after, you waste the benefits of the spellshape action." | when:next-action | Any other action first clears the spellshape, its hourly use spent | nothing — pf2e's toggle stays on |  | ☐ |
-| WIA-12g | "The benefit is also lost if your turn ends before you cast the spell." | ending:next-turn | At the end of the seneschal's turn an unspent spellshape is cleared | nothing |  | ☐ |
+| WIA-12a | "Frequency once per hour" | economy:frequency | A second use within an hour is refused; it refills after an hour of world time | partial: pf2e `frequency` 1 per `PT1H`, but the spellshape is a toggle that no use card spends | pf2e's frequency (1 per PT1H) is spent by the sheet's use button; the frequency guard refuses at 0, and the module's recharge refills it. Cloud, world pf, ZZ Seneschal with Spiritual Secret: the sheet's use posted the card, frequency 1 → 0; a second use was refused ("no uses left (1 per hour)"); one hour of world time on, frequency 1, and the next use posted | ✅ |
+| WIA-12b | "If your next action is to cast a witch cantrip or witch spell that deals damage" | when:next-action · economy:requires | The spellshape reaches only the very next cast, and only a witch spell or cantrip that deals damage; on another spell it is refused | partial: pf2e `RollOption` toggle `spellshape:spiritual-secret`, left on by hand and unfiltered | `spellshape: { toggle: true, requiresSpell: { damaging: true, tradition: "witch" } }`: the next cast must be a damaging spell of the witch tradition, else refused with the shape kept. Same drive: armed, Fear (occult, no damage) was refused ("shapes only the spells it names: not Fear"), the shape still armed; Chilling Darkness (occult, cold) was cast and took it. Control: armed and followed by another action (Sense your Charge), the shape was wasted instead | ✅ |
+| WIA-12c | "it deals spirit damage instead of its normal type" | effect:damage-type | The spell's damage rolls as spirit | pf2e: `DamageAlteration` override `damage-type` spirit on `spell-damage` while toggled | Arming switches pf2e's merged spellshape toggle on with Spiritual Secret's suboption (`spellshape:spiritual-secret`), so its `DamageAlteration` reaches the damage rolled from the card. Same drive: the shaped Chilling Darkness rolled spirit damage from its card. Control: the same spell cast unshaped rolled cold | ✅ |
+| WIA-12d | "It also loses any traits related to its damage, such as the fire or mental trait" | effect:trait-gained | The cast no longer carries its damage-type trait (fire, cold, mental …) | nothing — pf2e only adds traits | The module's rules patch removes the damage-type trait while `spellshape:spiritual-secret` holds. Same drive: the shaped cast's card carried no `cold` trait. Control: unshaped, the card carried `cold` | ✅ |
+| WIA-12e | "and gains the sanctified and spirit traits instead" | effect:trait-gained | The cast carries the sanctified and spirit traits | pf2e: two `ItemAlteration` adding `sanctified` and `spirit` while toggled | pf2e's two `ItemAlteration`s, live because the toggle is on. Same drive: the shaped cast's traits were attack, concentrate, darkness, manipulate, unholy, sanctified, spirit. Control: unshaped, neither sanctified nor spirit | ✅ |
+| WIA-12f | "If you use any action (including free actions and reactions) other than casting a spell directly after, you waste the benefits of the spellshape action." | when:next-action | Any other action first clears the spellshape, its hourly use spent | nothing — pf2e's toggle stays on | Any other use first wastes it, and the toggle goes off; the spell that took it keeps the toggle on through its damage, and the use after it switches it off. Same drive: armed, then Sense your Charge → "Spiritual Secret is wasted", flag gone, toggle off; after the shaped cast and its damage, Sense your Charge switched the toggle off | ✅ |
+| WIA-12g | "The benefit is also lost if your turn ends before you cast the spell." | ending:next-turn | At the end of the seneschal's turn an unspent spellshape is cleared | nothing | The turn's end (`pf2e.endTurn`) clears an unspent shape and its toggle. Same drive, in an encounter: armed on the seneschal's turn (flag and toggle on); `nextTurn` → both off. Control: before the turn ended both were still on | ✅ |
 
 ### WIA-13 Watcher on the Wall
 

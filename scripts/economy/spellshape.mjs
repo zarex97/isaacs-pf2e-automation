@@ -12,9 +12,42 @@ import { configOf } from "../lib/config-of.mjs";
  * `spellshape: { range, touch, widen }` — *Reach Spell*: `range` feet more, a touch spell reaching `touch` feet;
  * *Widen Spell*: `widen: true`, a burst of 10 feet or more 5 feet wider, a cone or line of 15 feet or less 5 feet
  * longer and a longer one 10 feet longer.
+ *
+ * `toggle: true` — pf2e's own spellshape toggle (`spellshape:<slug>`, which its rules are predicated on) is switched on
+ * as the shape is armed; the spell that takes it keeps it on through its damage roll, and the next use or the turn's
+ * end switches it off (*Spiritual Secret*'s spirit damage and traits). `requiresSpell: { damaging, tradition }` — a
+ * next cast that is not such a spell is refused, the shape kept (`tradition: "witch"`: an entry of the holder's witch
+ * tradition; "a witch cantrip or witch spell that deals damage").
  */
 export const SPELLSHAPE = Symbol.for(`${LIB_ID}.spellshape`);
 const FLAG = "armedSpellshape";
+
+/** Does this spell fit the shape's `requiresSpell`? Pure over what the stage reads off the spell. */
+export function fitsShape(requires, { damaging = false, tradition = null, witchTradition = null } = {}) {
+    if (!requires) return true;
+    if (requires.damaging && !damaging) return false;
+    if (requires.tradition === "witch" && (!witchTradition || tradition !== witchTradition)) return false;
+    return true;
+}
+
+async function setToggle(actor, armed, value) {
+    const item = armed?.spec?.toggle && armed.itemId ? actor.items.get(armed.itemId) : null;
+    if (!item) return;
+    // pf2e merges every spellshape's toggle into one, its suboption the feat's slug: name the one meant.
+    await actor.toggleRollOption("all", "spellshape", item.id, value, item.slug).catch(() => null);
+}
+
+async function clear(actor) {
+    const armed = actor.getFlag(LIB_ID, FLAG);
+    await actor.unsetFlag(LIB_ID, FLAG);
+    await setToggle(actor, armed, false);
+}
+
+async function arm(item, spec) {
+    const armed = { uuid: item.uuid, itemId: item.id, name: item.name, spec };
+    await item.actor.setFlag(LIB_ID, FLAG, armed);
+    await setToggle(item.actor, armed, true);
+}
 
 /** A shape's effect on an area and a range, as targeting reads them. Pure. */
 export function shapeConfig(config, spec) {
@@ -38,19 +71,42 @@ export const Spellshape = {
         CastPipeline.after("a spellshape armed", 72, async (_cast, item) => {
             const spec = configOf(item, "spellshape");
             if (!spec || !item.actor) return;
-            await item.actor.setFlag(LIB_ID, FLAG, { uuid: item.uuid, name: item.name, spec });
+            await arm(item, spec);
         }, { doors: ["action", "feat"] });
+        CastPipeline.after("a toggled spellshape spent", 72, async (_cast, item) => {
+            const actor = item?.actor;
+            const armed = actor?.getFlag(LIB_ID, FLAG);
+            if (!armed?.spec?.toggle || armed.spentBy || item.uuid === armed.uuid) return;
+            await actor.setFlag(LIB_ID, FLAG, { ...armed, spentBy: item.uuid });
+        });
         // The next use: a spell carries it; anything else wastes it.
         CastPipeline.before("the armed spellshape", 1, async (item, options) => {
             const actor = item?.actor;
             const armed = actor?.getFlag(LIB_ID, FLAG);
             if (!armed || item.uuid === armed.uuid) return true;
+            // A spell that took a toggled shape keeps it through its damage roll; the use after it switches it off.
+            if (armed.spentBy) {
+                await clear(actor);
+                return true;
+            }
             if ((options?.[DOOR] ?? doorOfItem(item)) === "spell") {
+                const entry = actor.items.get(item.system?.location?.value ?? "");
+                const fits = fitsShape(armed.spec?.requiresSpell, {
+                    damaging: Object.keys(item.system?.damage ?? {}).length > 0,
+                    tradition: entry?.system?.tradition?.value ?? null,
+                    witchTradition: actor.system?.proficiencies?.aliases?.witch ?? null,
+                });
+                if (!fits) {
+                    ui.notifications?.warn(t("Spellshape.NotThisSpell", { name: armed.name, spell: item.name }));
+                    return false;
+                }
                 if (options) options[SPELLSHAPE] = { ...(options[SPELLSHAPE] ?? {}), ...armed.spec };
+                // Spent once the spell reaches the table (the after stage below): one refused later keeps it armed.
+                if (armed.spec?.toggle) return true;
             } else {
                 ui.notifications?.info(t("Spellshape.Wasted", { actor: actor.name, name: armed.name }));
             }
-            await actor.unsetFlag(LIB_ID, FLAG);
+            await clear(actor);
             return true;
         }, { doors: ["spell", "action", "feat", "consumable"] });
     },
@@ -61,11 +117,11 @@ export const Spellshape = {
             const item = message.item;
             const spec = item ? configOf(item, "spellshape") : null;
             if (!spec || !item.actor?.isOwner) return;
-            item.actor.setFlag(LIB_ID, FLAG, { uuid: item.uuid, name: item.name, spec });
+            arm(item, spec);
         });
         Hooks.on("pf2e.endTurn", (combatant) => {
             const actor = combatant?.actor;
-            if (game.users.activeGM?.id === game.user.id && actor?.getFlag(LIB_ID, FLAG)) actor.unsetFlag(LIB_ID, FLAG);
+            if (game.users.activeGM?.id === game.user.id && actor?.getFlag(LIB_ID, FLAG)) clear(actor);
         });
     },
 };
