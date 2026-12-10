@@ -688,6 +688,7 @@
                 "designatesCharge": "Charges",
                 "centersOnCharge": "Emanation on a charge",
                 "lendsSpell": "A spell lent to a charge",
+                "fooledDetection": "Fools lesser detection",
                 "chargesByPatron": "Witches of a patron as charges",
                 "impartsRitual": "A ritual given to a charge",
                 "asksSuboption": "A choice asked on cast and Sustain"
@@ -782,6 +783,7 @@
             "DesignatesCharge": "Designates {count} charge(s) at the night's rest",
             "CentersOnCharge": "Its emanation can stand on a charge within {feet} feet",
             "LendsSpell": "Lends a familiar's spell to a charge at each night's rest",
+            "FooledDetection": "A detection spell of lower rank reads something else: the GM is told",
             "ChargesByPatron": "Allied witches of the chosen patron in sight count as charges",
             "ImpartsRitual": "Can give a ritual it knows to a charge",
             "AsksSuboption": "Asks for its choice on every cast and Sustain"
@@ -1891,6 +1893,10 @@
                 "Patch3": "Asks which patron you represent.",
                 "Patch4": "Grants the Wish ritual.",
                 "Prompt": "Choose the patron you represent."
+            },
+            "patrons-glamour": {
+                "Disguise": "Patron's Glamour: disguised as your patron",
+                "Detection": "It gives the patron's information rather than the seneschal's own."
             },
             "patrons-whisper": {
                 "Lie": "Patron's Whisper: a lie in the message"
@@ -3053,6 +3059,9 @@
         "FamiliarSpells": {
             "Title": "{actor}'s familiar learns spells",
             "Ask": "Choose {count} spells for the familiar to learn."
+        },
+        "FooledDetection": {
+            "Note": "{spell} reaches {actor}, under {effect} of a higher rank."
         },
         "AsksSuboption": {
             "Ask": "{name}: which manifestation?"

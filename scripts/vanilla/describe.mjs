@@ -123,6 +123,7 @@ const SUMMARIES = {
     asksSuboption: () => [t("Indicator.AsksSuboption")],
     chargesByPatron: () => [t("Indicator.ChargesByPatron")],
     impartsRitual: () => [t("Indicator.ImpartsRitual")],
+    fooledDetection: () => [t("Indicator.FooledDetection")],
     lendsSpell: () => [t("Indicator.LendsSpell")],
     centersOnCharge: (spec) => [t("Indicator.CentersOnCharge", { feet: spec?.within ?? 30 })],
     designatesCharge: (spec) => [t("Indicator.DesignatesCharge", { count: spec?.count ?? 1 })],

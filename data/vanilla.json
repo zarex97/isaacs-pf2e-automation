@@ -15534,7 +15534,29 @@
                     "illusory-disguise": {
                         "requires": {
                             "targetsSelf": true
-                        }
+                        },
+                        "riders": [
+                            {
+                                "event": "action-used",
+                                "self": true,
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "hours"
+                                },
+                                "apply": {
+                                    "type": "effect",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.patrons-glamour.Disguise",
+                                    "slug": "patrons-glamour-disguise",
+                                    "atCastRank": true,
+                                    "rules": [],
+                                    "config": {
+                                        "fooledDetection": {
+                                            "note": "ISAACS_AUTOMATION.Vanilla.patrons-glamour.Detection"
+                                        }
+                                    }
+                                }
+                            }
+                        ]
                     }
                 }
             }

@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 1 |
-| ✅ | 71 |
+| ☐ | 0 |
+| ✅ | 72 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -131,7 +131,7 @@
 | WIA-09b | "You gain Illusory Disguise as an innate spell of your patron's tradition" | effect:feature-granted | An innate entry of the former patron's tradition holds Illusory Disguise, cast through the entry | nothing — the feat has no rules | `grantsSpells.innate: ["illusory-disguise"]` on `patrons-glamour`: an innate entry of the holder's witch tradition, made if missing, holds it (once a day, pf2e's innate `uses`). Cloud, world pf, ZZ Seneschal (patron Starless Shadow): taking Patron's Glamour made "Granted Innate Spells (Occult)" with Illusory Disguise, uses 1/1; cast through the entry it reached a cast-pipeline probe stage from that entry. Control: before the feat, no innate entry | ✅ |
 | WIA-09c | "automatically heightened to the rank of your witch cantrips" | scaling:from-level | The innate Illusory Disguise is cast at half the character's level rounded up, and rises with it | nothing | `innateHeighten: "cantrip"`: the granted copy's `heightenedLevel` is the holder's cantrip rank, rewritten at every sync. Same drive: at 9th the spell read rank 5 (base 1); raised to 11th, rank 6, and the cast went out at rank 6; back to 9th, rank 5. Control: Message, granted without `innateHeighten`, keeps pf2e's own cantrip heightening | ✅ |
 | WIA-09d | "but you can use it only to disguise yourself as the humanoid representation of your patron" | reach:self | The spell targets the caster only; what the patron looks like is the table's | nothing | `grantsSpells.flags` writes `requires: { targetsSelf: true }` onto the granted copy, and the requires stage refuses a target other than the caster. Same drive: Illusory Disguise with ZZ Witch L9 targeted was refused ("Illusory Disguise can target only you."), nothing posted and the day's use kept; targeting the seneschal it was cast and the use spent (1 → 0). pf2e's remastered spell itself says "1 willing creature" at 30 feet, so without the flag any target passed | ✅ |
-| WIA-09e | "Detection spells of lower rank than this illusory disguise give your patron's information rather than your own." | effect:gm-note | When a detection spell of lower rank than the disguise targets the disguised seneschal, the GM is whispered that it reads the patron's information | nothing |  | ☐ |
+| WIA-09e | "Detection spells of lower rank than this illusory disguise give your patron's information rather than your own." | effect:gm-note | When a detection spell of lower rank than the disguise targets the disguised seneschal, the GM is whispered that it reads the patron's information | nothing | The granted Illusory Disguise carries a self rider: *Patron's Glamour: disguised as your patron* for an hour, at the cast rank, with `fooledDetection` in its `config`; a cast-pipeline stage whispers the GM when a `detection` spell of lower rank is cast with its holder targeted. Cloud, world pf: ZZ Seneschal cast the granted disguise (the effect at level 5); ZZ Witch Fresh's Approximate (detection, rank 2) at the seneschal whispered the GM "Approximate reaches ZZ Seneschal, under … of a higher rank" and the patron's-information note. Control: the seneschal's own Detect Metal (detection, rank 5, not lower) at her whispered nothing | ✅ |
 
 ### WIA-10 Seneschal Spell
 

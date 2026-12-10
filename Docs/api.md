@@ -158,6 +158,8 @@ the master's daily count is refused, and once the day's picks are made they chan
 - `chargesByPatron: { flag }` — an allied character in the holder's sight, on its scene, carrying the patron its `ChoiceSet`
   `flag` chose counts as its charge, on top of those named (*Patron Reborn*); `impartsRitual: { slug }` — an action to give
   that ritual, which the holder knows, to one of its charges.
+- `fooledDetection: { note }` — on an effect (a rider's `config`): a `detection` spell of lower rank than the effect's level, cast
+  with its holder targeted, whispers the GM `note` (*Patron's Glamour*).
 - `lendsSpell: { below }` — after the charges are named at the night's rest, the owner picks a spell its familiar knows, of
   rank no higher than its highest − `below`, and a charge, who holds it as a once-a-day innate spell until the next rest
   (*Unstable Patronage*).
