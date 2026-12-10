@@ -33,6 +33,7 @@ import { StridesFirst } from "./vanilla/strides-first.mjs";
 import { Mounted } from "./vanilla/mounted.mjs";
 import { Distracts } from "./vanilla/distracts.mjs";
 import { DualForm } from "./vanilla/dual-form.mjs";
+import { DuoKick } from "./vanilla/duo-kick.mjs";
 import { Nonlethal } from "./conditions/nonlethal.mjs";
 import { Reconfigure } from "./economy/reconfigure.mjs";
 import { InfiniteInvention } from "./vanilla/infinite-invention.mjs";
@@ -205,6 +206,7 @@ export const INIT = [
     ["riding a construct", () => Mounted.register()],
     ["a reaction to a concentrate action", () => Distracts.register()],
     ["a weapon innovation with two configurations", () => { DualForm.register(); DualForm.registerHooks(); }],
+    ["a Leap with the construct, Striking", () => DuoKick.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],
     ["Reconfigure: a choice made again", () => { Reconfigure.register(); Reconfigure.registerHooks(); }],
     ["Infinite Invention, and a feat whose innovation is gone", () => { InfiniteInvention.register(); InfiniteInvention.registerHooks(); }],

@@ -1,0 +1,33 @@
+{
+    "duoKick": {
+        "unstableExtra": 10
+    },
+    "traitChoice": {
+        "trait": "unstable",
+        "prompt": "ISAACS_AUTOMATION.Vanilla.duo-dragon-kick.Prompt",
+        "with": "ISAACS_AUTOMATION.Vanilla.duo-dragon-kick.With",
+        "without": "ISAACS_AUTOMATION.Vanilla.duo-dragon-kick.Without"
+    },
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "remove",
+                "note": "ISAACS_AUTOMATION.Vanilla.duo-dragon-kick.Patch1",
+                "match": {
+                    "key": "RollOption",
+                    "option": "unstable-state"
+                }
+            },
+            {
+                "op": "remove",
+                "note": "ISAACS_AUTOMATION.Vanilla.duo-dragon-kick.Patch2",
+                "match": {
+                    "key": "ItemAlteration",
+                    "property": "traits",
+                    "value": "unstable"
+                }
+            }
+        ]
+    }
+}

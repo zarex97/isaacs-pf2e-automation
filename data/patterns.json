@@ -3007,7 +3007,12 @@
                 "damage-combined": {
                     "meaning": "Two creatures' damage counted as one instance against resistances and weaknesses.",
                     "precedent": "INF-17d",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/vanilla/duo-kick.mjs"
+                    ],
+                    "authored": [
+                        "duoKick"
+                    ],
                     "phrases": [
                         "combine their damage"
                     ]

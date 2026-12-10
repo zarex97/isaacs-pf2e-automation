@@ -2209,6 +2209,9 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     const { profileOf, profileUpdate } = await import("../scripts/vanilla/dual-form.mjs");
     const prof = profileOf({ baseItem: "whip", category: "martial", group: "flail", damage: { die: "d4", damageType: "slashing" }, traits: { value: ["reach"] }, reload: { value: null }, usage: { value: "held-in-one-hand" }, bulk: { value: 1 } }, "Whip", "w.png");
     check("a configuration's Bulk is the greater of the two", [profileUpdate(prof, 2)["system.bulk.value"], profileUpdate(prof, 0.1)["system.bulk.value"], profileUpdate(prof, 0)["system.damage.die"]], [2, 1, "d4"]);
+    const { mergedFormula, leapFeet } = await import("../scripts/vanilla/duo-kick.mjs");
+    check("two Strikes' damage merged by type into one roll, persistent damage carried as written", mergedFormula([{ type: "bludgeoning", total: 7 }, { type: "fire", total: 3 }, { type: "bludgeoning", total: 9 }, { type: "cold", total: 0, persistent: true, head: "1d6[persistent,cold]" }]), "{16[bludgeoning],3[fire],1d6[persistent,cold]}");
+    check("pf2e's Leap: 10 feet, 15 at Speed 30, and an unstable 10 more", [leapFeet(25), leapFeet(30), leapFeet(25, 10)], [10, 15, 20]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

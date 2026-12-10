@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 21 |
-| ✅ | 202 |
+| ☐ | 15 |
+| ✅ | 208 |
 | ⚠️ | 8 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -255,12 +255,12 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-17a | "Your construct innovation is adjacent to you." | economy:requires | Refused unless the construct Dependent is adjacent | nothing — pf2e has no construct companion |  | ☐ |
-| INF-17b | "You Command your construct companion to fight alongside you, after which you both Leap in the same direction" | economy:minion-actions · effect:self-move | The use counts as the turn's Command, then moves both tokens the same Leap in one chosen direction | nothing |  | ☐ |
-| INF-17c | "making an unarmed Strike at the start or end of the Leap; this uses your companion's actions for the turn" | effect:strikes-made | Each arms one unarmed Strike, at the start or end of the Leap; the Dependent has no actions left this turn | nothing |  | ☐ |
-| INF-17d | "If the Strikes both hit the same creature, combine their damage for the purposes of resistances and weaknesses." | effect:damage-combined | Both hitting one target → their damage applied as one instance against its resistances and weaknesses | nothing |  | ☐ |
-| INF-17e | "Add the unstable trait to Duo Dragon Kick." | check:caster-choice · check:flat-check | Stable or unstable chosen at use, for this use only; unstable is refused in Lockout, and the flat check follows the Strikes — failure → Lockout, critical failure → its damage, to the construct | partial: pf2e's shared, sticky toggle `unstable-state` adds the trait; the check is only the Note's link |  | ☐ |
-| INF-17f | "Increase the distance of your Leaps by 10 feet if horizontal or 5 feet if vertical." | effect:self-move | Unstable: both Leaps +10 feet horizontal or +5 vertical | nothing |  | ☐ |
+| INF-17a | "Your construct innovation is adjacent to you." | economy:requires | Refused unless the construct Dependent is adjacent | nothing — pf2e has no construct companion | Cloud, world pf: ZZ Inv — Construct L15 beside its Large construct → Duo Dragon Kick went through (`duoKick`). Control: ZZ Inv — Construct L7, its construct 2 squares off → "your construct is not adjacent to you", no card. | ✅ |
+| INF-17b | "You Command your construct companion to fight alongside you, after which you both Leap in the same direction" | economy:minion-actions · effect:self-move | The use counts as the turn's Command, then moves both tokens the same Leap in one chosen direction | nothing | Cloud, world pf, Construct L15: the use left the construct's Commanded actions at 0; the inventor Leapt (placed and confirmed, "leaps 5 feet and lands 0 feet up") and the construct moved the same way at once ((1100,1100)→(1000,1200), (1200,1100)→(1100,1200)). Control: a stable Leap to a square 15 feet off → "can leap 10 feet; that square is 15 feet away. Aim again". | ✅ |
+| INF-17c | "making an unarmed Strike at the start or end of the Leap; this uses your companion's actions for the turn" | effect:strikes-made | Each arms one unarmed Strike, at the start or end of the Leap; the Dependent has no actions left this turn | nothing | Cloud, world pf: asked "Strike at the start of the Leap, or at its end?" → at the start, the inventor's Unarmed Attack and the construct's Fist both Struck ZZ Victim before the Leap, critical hits; afterwards the construct had no actions left. Control: with the victim out of reach, both Strikes were refused and nothing hit. | ✅ |
+| INF-17d | "If the Strikes both hit the same creature, combine their damage for the purposes of resistances and weaknesses." | effect:damage-combined | Both hitting one target → their damage applied as one instance against its resistances and weaknesses | nothing | Cloud, world pf, ZZ Victim with resistance 5 to bludgeoning: both Strikes hit it → one roll, "their damage combined" — 68 bludgeoning + 12 cold + (2 × 1d8) persistent cold — applied for 75 (68 − 5 + 12): the resistance counted once, where the two Strikes apart would have lost 5 each. Control: neither Strike in reach → no combined roll. | ✅ |
+| INF-17e | "Add the unstable trait to Duo Dragon Kick." | check:caster-choice · check:flat-check | Stable or unstable chosen at use, for this use only; unstable is refused in Lockout, and the flat check follows the Strikes — failure → Lockout, critical failure → its damage, to the construct | partial: pf2e's shared, sticky toggle `unstable-state` adds the trait; the check is only the Note's link | Cloud, world pf: asked "Stable / Unstable: Leap farther" at use (pf2e's sticky toggle patched away); unstable → the card `addedTraits: [unstable]` and "Unstable check — success against DC 13" after. Control: stable → no Unstable check. | ✅ |
+| INF-17f | "Increase the distance of your Leaps by 10 feet if horizontal or 5 feet if vertical." | effect:self-move | Unstable: both Leaps +10 feet horizontal or +5 vertical | nothing | Cloud, world pf, Construct L15 (Speed 25, so a 10-foot Leap): unstable, a square 15 feet off was accepted — "leaps 15 feet" — with the construct moving alongside. Control: stable, the same distance was refused (INF-17b). | ✅ |
 
 ### INF-18 Gadget Specialist
 

@@ -68,6 +68,7 @@ async function before(item) {
         // "doesn't count toward your multiple attack penalty": the first variant, and an ability's Strike (`rider:volley`).
         // pf2e reads the target from the user's targets: the triggering creature for this Strike, the user's own after.
         const kept = [...(game.user.targets ?? [])];
+        const posted = game.messages.size;
         (userToken.object ?? userToken).setTarget(true, { user: game.user, releaseOthers: true });
         try {
             await strike.variants[0].roll({ options: ["rider:volley", "distracting-explosion"], createMessage: true });
@@ -75,7 +76,8 @@ async function before(item) {
             (userToken.object ?? userToken).setTarget(false, { user: game.user, releaseOthers: true });
             for (const token of kept) token.setTarget(true, { user: game.user, releaseOthers: false });
         }
-        const outcome = [...game.messages].reverse().find((m) => m.flags?.pf2e?.context?.type === "attack-roll")?.flags?.pf2e?.context?.outcome;
+        // This Strike's own card only: a Strike another gate refused posts none.
+        const outcome = game.messages.size > posted ? [...game.messages].reverse().find((m) => m.flags?.pf2e?.context?.type === "attack-roll")?.flags?.pf2e?.context?.outcome : null;
         const hit = outcome === "success" || outcome === "criticalSuccess";
         if (hit) await (outcome === "criticalSuccess" ? strike.critical : strike.damage)?.({ createMessage: true });
         setTimeout(() => void game.pf2e.rollItemMacro(feat.uuid), 0);

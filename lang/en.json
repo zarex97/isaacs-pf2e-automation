@@ -645,7 +645,8 @@
                 "stridesFirst": "A Stride first",
                 "leavesMountArea": "Left out of its mount's emanation",
                 "distracts": "A reaction to a concentrate action",
-                "dualForm": "A second weapon configuration"
+                "dualForm": "A second weapon configuration",
+                "duoKick": "A Leap with the construct, Striking"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -701,7 +702,8 @@
             "StridesFirst": "The construct Strides before the rest",
             "LeavesMountArea": "Riding its construct, it may be left out of the construct's emanations",
             "Distracts": "Offered when a creature in reach uses a {trait} action, before it resolves",
-            "DualForm": "A second weapon configuration, switched by two Interacts"
+            "DualForm": "A second weapon configuration, switched by two Interacts",
+            "DuoKick": "The inventor and its construct Leap together and Strike, their damage combined on one creature"
         },
         "Vanilla": {
             "command": {
@@ -1566,6 +1568,13 @@
             "dual-form-weapon": {
                 "Name": "Switch Configuration",
                 "Text": "Interact to switch your weapon innovation toward its other configuration. Twice: after the first, it is stranded between states and cannot Strike."
+            },
+            "duo-dragon-kick": {
+                "Prompt": "Duo Dragon Kick: use its unstable function (Leap 10 feet farther)?",
+                "With": "Unstable: Leap farther",
+                "Without": "Stable",
+                "Patch1": "the sheet's sticky Unstable Function toggle — asked at use instead",
+                "Patch2": "the unstable trait the toggle added — added only to the use that chose it"
             }
         },
         "Conditions": {
@@ -2397,6 +2406,13 @@
             "Stranded": "{weapon} is stranded between its configurations: one more Interact.",
             "Switched": "The weapon innovation is now its {weapon} configuration.",
             "Refused": "{weapon} is stranded between its configurations and cannot Strike."
+        },
+        "DuoKick": {
+            "NotAdjacent": "{name}: your construct is not adjacent to you.",
+            "When": "Strike at the start of the Leap, or at its end?",
+            "Start": "At the start",
+            "End": "At the end",
+            "Combined": "Duo Dragon Kick — both Strikes hit {target}: their damage combined"
         }
     }
 }
