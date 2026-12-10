@@ -4171,7 +4171,13 @@
                 "resource-cost": {
                     "meaning": "A use spends points from a pool — a Focus Point, a class's own counter — and is refused when the pool is empty.",
                     "precedent": "WIT-05d",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/economy/refocus.mjs"
+                    ],
+                    "authored": [
+                        "pf2e focus entry (a focus spell spends a Focus Point)",
+                        "riders[].apply.pool"
+                    ],
                     "phrases": [
                         "It costs 1 Focus Point",
                         "spend 1 Focus Point",
