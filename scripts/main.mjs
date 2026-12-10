@@ -94,6 +94,7 @@ import { AsksSuboption } from "./vanilla/asks-suboption.mjs";
 import { FooledDetection } from "./vanilla/fooled-detection.mjs";
 import { FamiliarLearning } from "./dependents/familiar-learning.mjs";
 import { FamiliarRelease } from "./dependents/familiar-release.mjs";
+import { SkillRules } from "./economy/skill-rules.mjs";
 import { ArmsStrike } from "./vanilla/arms-strike.mjs";
 import { FrequencyGuard } from "./economy/frequency-guard.mjs";
 import { Recharge } from "./economy/recharge.mjs";
@@ -361,6 +362,7 @@ export const INIT = [
     ["a light set down", () => { LightOrb.register(); LightOrb.registerHooks(); }],
     ["pf2e's conditions, made to do what they say", () => { Conditions.registerSettings(); Conditions.registerHooks(); Conditions.register(); }],
     ["Refocus restores a Focus Point", () => { Refocus.registerSettings(); Refocus.registerHooks(); }],
+    ["skills as Player Core builds them", () => { SkillRules.registerSettings(); SkillRules.registerHooks(); }],
 ];
 
 /**
