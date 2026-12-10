@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 152 |
-| ✅ | 70 |
+| ☐ | 149 |
+| ✅ | 73 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -409,9 +409,9 @@
 | WHX-31g | "Failure The target is afflicted with voidcap spores at stage 1." | check:save · effect:affliction | Voidcap spores at stage 1 | nothing — the `affliction` apply type (`riders/affliction.mjs`, VS-59d) is the precedent | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: failure: *Voidcap Spores (stage 1)*, enfeebled 2. | ✅ |
 | WHX-31h | "Critical Failure The target is afflicted with voidcap spores at stage 2." | check:save · effect:affliction | Voidcap spores at stage 2 | nothing | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: critical failure: *Voidcap Spores (stage 2)*, enfeebled 2 and slowed 1. | ✅ |
 | WHX-31i | "Voidcap Spores (disease) This disease ends when the spell ends;" | effect:affliction · ending:sustained | The disease ends with the hex | nothing |  | ☐ |
-| WHX-31j | "Stage 1 enfeebled 2 (1 round)" | effect:affliction · effect:condition | Stage 1: enfeebled 2; a save at each of its turn ends moves the stage | nothing |  | ☐ |
-| WHX-31k | "Stage 2 enfeebled 2 and Slowed 1 (1 round)" | effect:affliction · effect:condition | Stage 2: enfeebled 2, slowed 1 | nothing |  | ☐ |
-| WHX-31l | "Stage 3 enfeebled 2, slowed 1, and Stupefied 2 (1 round)" | effect:affliction · effect:condition | Stage 3: enfeebled 2, slowed 1, stupefied 2 | nothing |  | ☐ |
+| WHX-31j | "Stage 1 enfeebled 2 (1 round)" | effect:affliction · effect:condition | Stage 1: enfeebled 2; a save at each of its turn ends moves the stage | nothing | Cloud, world pf, ZZ Witch L9 in an active encounter with the dummy: a failed save at the cast → *Voidcap Spores (stage 1)*, enfeebled 2; at the dummy's turn end its save rolled by itself (forced 1, a critical failure) and the stage moved 1 → 3. | ✅ |
+| WHX-31k | "Stage 2 enfeebled 2 and Slowed 1 (1 round)" | effect:affliction · effect:condition | Stage 2: enfeebled 2, slowed 1 | nothing | Cloud, world pf, ZZ Witch L9 in an active encounter with the dummy: a critical failure at the cast → stage 2: enfeebled 2 and slowed 1 (the degree drive). | ✅ |
+| WHX-31l | "Stage 3 enfeebled 2, slowed 1, and Stupefied 2 (1 round)" | effect:affliction · effect:condition | Stage 3: enfeebled 2, slowed 1, stupefied 2 | nothing | Cloud, world pf, ZZ Witch L9 in an active encounter with the dummy: stage 3 after the turn-end critical failure: enfeebled 2, slowed 1 and stupefied 2. | ✅ |
 
 ### WHX-32 Personal Blizzard
 
