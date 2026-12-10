@@ -295,6 +295,7 @@
             "TargetCondition": "{name} needs a target that is {condition}.",
             "TargetAllTraits": "{name} needs a target that is {traits}, of level {rank} or lower.",
             "CasterNotTraits": "{name} needs a caster with blood, not {traits}.",
+            "TargetsSelf": "{name} can target only you.",
             "TargetsHostile": "{name} needs two targets hostile toward each other.",
             "FreeHand": "{name} needs a free hand.",
             "TargetEnemyInReach": "{name} needs one enemy within your reach ({feet} feet) targeted.",
@@ -3023,7 +3024,8 @@
         },
         "GrantedSpells": {
             "Choose": "{item} gives {actor} one spell of a choice:",
-            "FocusEntry": "Hexes ({tradition})"
+            "FocusEntry": "Hexes ({tradition})",
+            "InnateEntry": "Granted Innate Spells ({tradition})"
         },
         "SustainAnother": {
             "Pick": "Which of {actor}'s spells is Sustained?",

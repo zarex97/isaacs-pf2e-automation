@@ -1,0 +1,16 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "innate": [
+            "illusory-disguise"
+        ],
+        "innateHeighten": "cantrip",
+        "flags": {
+            "illusory-disguise": {
+                "requires": {
+                    "targetsSelf": true
+                }
+            }
+        }
+    }
+}

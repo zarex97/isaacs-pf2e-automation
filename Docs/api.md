@@ -151,8 +151,10 @@ the master's daily count is refused, and once the day's picks are made they chan
 - `centersOnCharge: { spell, within, effect }` — on the cast of that spell and each Sustain, with a charge within `within`
   feet, the caster is asked where the emanation stands, and its aura effect (`effect`, a compendium UUID) is moved there,
   still ending with the spell (*Seneschal Witch Dedication*'s Manifest Will).
-- `grantsSpells: { focus, familiar, chooseFocus, chooseFamiliar, predicate }` — spells put where they are cast from: a
-  focus entry, or the familiar's entry; a choice asked once and remembered; gone with the item. pf2e's own GrantItem of a
+- `grantsSpells: { focus, familiar, innate, innateHeighten, chooseFocus, chooseFamiliar, predicate }` — spells put where they
+  are cast from: a focus entry, the familiar's entry, or an innate entry of the same tradition (a non-cantrip once a day;
+  `innateHeighten: "cantrip"` at the holder's cantrip rank — *Patron's Glamour*); `flags: { <slug>: { …keys } }` written onto the
+  granted copy (Glamour's `requires: { targetsSelf: true }`, a target other than the caster refused); a choice asked once and remembered; gone with the item. pf2e's own GrantItem of a
   spell leaves it in no entry, so this is the module's.
 
 ## Smaller pieces

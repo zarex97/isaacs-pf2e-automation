@@ -1614,7 +1614,7 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("a charge's bearing: feet and a compass direction", [bearing({ x: 0, y: 0 }, { x: 600, y: 0 }), bearing({ x: 0, y: 0 }, { x: 0, y: -200 })], [{ feet: 30, direction: "east" }, { feet: 10, direction: "north" }]);
     check("a familiar ability past the day's picks is refused", [fitsCount({ chosen: 2, count: 3 }), fitsCount({ chosen: 3, count: 3 })], [true, false]);
     const { slugsFor } = await import("../scripts/dependents/granted-spells.mjs");
-    check("granted spells: fixed ones and an answered choice", [slugsFor({ focus: ["nudge-fate"], familiar: ["sure-strike"] }), slugsFor({ chooseFocus: ["a", "b"] }, { focus: "b" }), slugsFor({ chooseFamiliar: ["a"] }, { familiar: "z" })], [{ focus: ["nudge-fate"], familiar: ["sure-strike"] }, { focus: ["b"], familiar: [] }, { focus: [], familiar: [] }]);
+    check("granted spells: fixed ones and an answered choice", [slugsFor({ focus: ["nudge-fate"], familiar: ["sure-strike"] }), slugsFor({ chooseFocus: ["a", "b"] }, { focus: "b" }), slugsFor({ chooseFamiliar: ["a"] }, { familiar: "z" })], [{ focus: ["nudge-fate"], familiar: ["sure-strike"], innate: [] }, { focus: ["b"], familiar: [], innate: [] }, { focus: [], familiar: [], innate: [] }]);
     const { marksOn } = await import("../scripts/lib/target-marks.mjs");
     check("a TokenMark names its one token", [marksOn([{ key: "TokenMark", slug: "krasovnatype", uuid: "T.a" }, { key: "FlatModifier" }], "T.a"), marksOn([{ key: "TokenMark", slug: "krasovnatype", uuid: "T.a" }], "T.b")], [["target:mark:krasovnatype"], []]);
     const { forbiddenRanks } = await import("../scripts/riders/forbids.mjs");
@@ -1628,6 +1628,10 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     const { mayTakeAgain } = await import("../scripts/vanilla/taken-again.mjs");
     check("Ubiquitous Gadgets: the first copy at any level, a second only from 14th",
         [mayTakeAgain({ copies: 0, level: 8, at: 14 }), mayTakeAgain({ copies: 1, level: 13, at: 14 }), mayTakeAgain({ copies: 1, level: 14, at: 14 })], [true, false, true]);
+    const { innateRank, slugsFor: grantedSlugs } = await import("../scripts/dependents/granted-spells.mjs");
+    check("Patron's Glamour: an innate spell at the cantrip rank, never below its own",
+        [innateRank({ innateHeighten: "cantrip" }, 9, 1), innateRank({ innateHeighten: "cantrip" }, 1, 1), innateRank({}, 9, 1)], [5, 1, 1]);
+    check("innate slugs are granted as listed", grantedSlugs({ innate: ["message"] }).innate, ["message"]);
     const { centres } = await import("../scripts/dependents/charge-aura.mjs");
     check("an emanation may stand on a charge within 30 feet, not farther or off the scene",
         centres({ charges: [{ uuid: "a", feet: 30 }, { uuid: "b", feet: 35 }, { uuid: "c", feet: null }], within: 30 }).map((c) => c.uuid), ["a"]);

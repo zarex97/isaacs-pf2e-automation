@@ -59,6 +59,11 @@ export function unmetRequirement(spell, options = {}) {
         const own = [...(spell?.actor?.traits ?? spell?.actor?.system?.traits?.value ?? [])];
         if (requires.casterNotTraits.some((trait) => own.includes(trait))) return t("Requires.CasterNotTraits", { name: spell.name, traits: requires.casterNotTraits.join(", ") });
     }
+    // `{ targetsSelf }` (1.9.0): no target but the caster — *Patron's Glamour*'s Illusory Disguise, "only to disguise yourself".
+    if (requires && typeof requires === "object" && requires.targetsSelf) {
+        const targets = [...(globalThis.game?.user?.targets ?? [])];
+        if (targets.some((token) => token.actor !== spell?.actor)) return t("Requires.TargetsSelf", { name: spell.name });
+    }
     // `{ targetsHostile }`: two targets, each hostile to the other — *Fated Healing*'s "2 creatures who are hostile toward each other".
     if (requires && typeof requires === "object" && requires.targetsHostile) {
         const [a, b] = [...(globalThis.game?.user?.targets ?? [])].map((token) => token.actor);

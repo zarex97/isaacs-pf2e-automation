@@ -14,6 +14,8 @@ import { testPredicate } from "../lib/roll-options.mjs";
  *    them — a patron's or a lesson's spell;
  *  - `chooseFocus` / `chooseFamiliar`: one of these, asked once and remembered — *Hexes*' Patron's Puppet or Phase
  *    Familiar, *Lesson of Elements*' spell;
+ *  - `innate`: slugs put in an innate entry of the same tradition — a non-cantrip once a day, as pf2e counts innate uses;
+ *    `innateHeighten: "cantrip"` keeps them at the rank of the holder's cantrips (*Patron's Glamour*, *Patron's Whisper*);
  *  - `predicate`: tested against the holder's roll options — a dedication's patron gives no hex (`class:witch`).
  * A spell granted is flagged with the item that granted it, and goes when that item goes.
  */
@@ -21,6 +23,7 @@ export const GRANTS_KEY = "grantsSpells";
 const GRANTED_FLAG = "grantedSpellBy";
 const CHOICES_FLAG = "grantedSpellChoices";
 const FOCUS_FLAG = "grantedFocusEntry";
+const INNATE_FLAG = "grantedInnateEntry";
 const SPELL_PACK = "pf2e.spells-srd";
 
 let index = null;
@@ -41,7 +44,12 @@ export function slugsFor(spec, answers = {}) {
     const familiar = [...(spec?.familiar ?? [])];
     if (spec?.chooseFocus?.length && spec.chooseFocus.includes(answers.focus)) focus.push(answers.focus);
     if (spec?.chooseFamiliar?.length && spec.chooseFamiliar.includes(answers.familiar)) familiar.push(answers.familiar);
-    return { focus, familiar };
+    return { focus, familiar, innate: [...(spec?.innate ?? [])] };
+}
+
+/** The rank an innate spell is cast at: the holder's cantrip rank for `innateHeighten: "cantrip"`, else its own. Pure. */
+export function innateRank(spec, level, baseRank) {
+    return spec?.innateHeighten === "cantrip" ? Math.max(baseRank, Math.ceil(Number(level) / 2)) : baseRank;
 }
 
 async function ask(item, slugs) {
@@ -55,22 +63,25 @@ async function ask(item, slugs) {
     return slugs.includes(picked) ? picked : null;
 }
 
-/** The one focus entry this module keeps for granted hexes, its tradition following the holder's. */
-async function focusEntry(actor, tradition) {
-    const found = actor.itemTypes.spellcastingEntry.find((e) => e.getFlag(LIB_ID, FOCUS_FLAG));
-    const name = t("GrantedSpells.FocusEntry", { tradition: game.i18n.localize(CONFIG.PF2E?.magicTraditions?.[tradition] ?? tradition) });
+/** The one focus (or innate) entry this module keeps for granted spells, its tradition following the holder's. */
+async function keptEntry(actor, tradition, kind = "focus") {
+    const flag = kind === "innate" ? INNATE_FLAG : FOCUS_FLAG;
+    const found = actor.itemTypes.spellcastingEntry.find((e) => e.getFlag(LIB_ID, flag));
+    const label = game.i18n.localize(CONFIG.PF2E?.magicTraditions?.[tradition] ?? tradition);
+    const name = t(kind === "innate" ? "GrantedSpells.InnateEntry" : "GrantedSpells.FocusEntry", { tradition: label });
     if (found) {
-        if (found.system?.tradition?.value !== tradition) await found.update({ "system.tradition.value": tradition, name, [`flags.${LIB_ID}.${FOCUS_FLAG}`]: tradition });
+        if (found.system?.tradition?.value !== tradition) await found.update({ "system.tradition.value": tradition, name, [`flags.${LIB_ID}.${flag}`]: tradition });
         return found;
     }
     const [made] = await actor.createEmbeddedDocuments("Item", [{
         type: "spellcastingEntry",
         name,
-        system: { prepared: { value: "focus" }, tradition: { value: tradition }, ability: { value: "int" }, proficiency: { value: 1 } },
-        flags: { [LIB_ID]: { [FOCUS_FLAG]: tradition } },
+        system: { prepared: { value: kind }, tradition: { value: tradition }, ability: { value: kind === "innate" ? "cha" : "int" }, proficiency: { value: 1 } },
+        flags: { [LIB_ID]: { [flag]: tradition } },
     }]);
     return made;
 }
+const focusEntry = (actor, tradition) => keptEntry(actor, tradition, "focus");
 
 export const GrantedSpells = {
     /**
@@ -92,9 +103,10 @@ export const GrantedSpells = {
                 if (picked) { answers[kind] = picked; asked = true; }
             }
             if (asked) await actor.setFlag(LIB_ID, CHOICES_FLAG, { ...(actor.getFlag(LIB_ID, CHOICES_FLAG) ?? {}), [item.id]: answers });
-            const { focus, familiar } = slugsFor(spec, answers);
+            const { focus, familiar, innate } = slugsFor(spec, answers);
             for (const slug of focus) wanted.push({ item, slug, kind: "focus" });
             for (const slug of familiar) wanted.push({ item, slug, kind: "familiar" });
+            for (const slug of innate) wanted.push({ item, slug, kind: "innate", spec });
         }
         const granted = actor.itemTypes.spell.filter((s) => s.getFlag(LIB_ID, GRANTED_FLAG));
         const key = (by, slug) => `${by}|${slug}`;
@@ -102,18 +114,35 @@ export const GrantedSpells = {
         const stale = granted.filter((s) => !want.has(key(s.getFlag(LIB_ID, GRANTED_FLAG), s.slug))).map((s) => s.id);
         if (stale.length) await actor.deleteEmbeddedDocuments("Item", stale);
         const sources = [];
+        const heighten = [];
         for (const w of wanted) {
-            if (granted.some((s) => s.slug === w.slug && s.getFlag(LIB_ID, GRANTED_FLAG) === w.item.id)) continue;
-            const entry = w.kind === "focus" ? await focusEntry(actor, tradition ?? "arcane") : familiarEntry;
+            const owned = granted.find((s) => s.slug === w.slug && s.getFlag(LIB_ID, GRANTED_FLAG) === w.item.id);
+            if (owned) {
+                if (w.kind === "innate" && !owned.isCantrip) {
+                    const rank = innateRank(w.spec, actor.level, owned._source.system.level.value);
+                    if ((owned._source.system.location?.heightenedLevel ?? null) !== rank) heighten.push({ _id: owned.id, "system.location.heightenedLevel": rank });
+                }
+                continue;
+            }
+            const entry = w.kind === "focus" ? await focusEntry(actor, tradition ?? "arcane")
+                : w.kind === "innate" ? await keptEntry(actor, tradition ?? "arcane", "innate") : familiarEntry;
             if (!entry) continue;
             // Already in the entry by hand: kept, not doubled.
             if (actor.itemTypes.spell.some((s) => s.slug === w.slug && s.system?.location?.value === entry.id)) continue;
             const source = await spellSource(w.slug);
             if (!source) continue;
             source.system.location = { value: entry.id };
-            source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { [GRANTED_FLAG]: w.item.id } });
+            if (w.kind === "innate" && !(source.system.traits?.value ?? []).includes("cantrip")) {
+                // An innate spell, unless it says otherwise, is cast once a day; pf2e refills the use at the night's rest.
+                source.system.location.uses = { value: 1, max: 1 };
+                source.system.location.heightenedLevel = innateRank(w.spec, actor.level, source.system.level.value);
+            }
+            // `flags: { <slug>: { …authored keys } }` — written onto the granted copy, which reads them before any table entry.
+            const own = configOf(w.item, GRANTS_KEY)?.flags?.[w.slug] ?? {};
+            source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { ...own, [GRANTED_FLAG]: w.item.id } });
             sources.push(source);
         }
+        if (heighten.length) await actor.updateEmbeddedDocuments("Item", heighten);
         if (sources.length) await actor.createEmbeddedDocuments("Item", sources, { [LIB_ID]: { keeper: true } });
     },
 };

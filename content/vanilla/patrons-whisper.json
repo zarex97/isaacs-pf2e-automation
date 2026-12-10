@@ -1,0 +1,8 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "innate": [
+            "message"
+        ]
+    }
+}

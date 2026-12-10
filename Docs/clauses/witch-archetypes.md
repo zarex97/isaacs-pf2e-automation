@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 39 |
-| ✅ | 33 |
+| ☐ | 35 |
+| ✅ | 37 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -128,9 +128,9 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WIA-09a | "you can temporarily disguise yourself as your missing patron" | — | Nothing to automate: it summarises WIA-09b–d | nothing |  | — |
-| WIA-09b | "You gain Illusory Disguise as an innate spell of your patron's tradition" | effect:feature-granted | An innate entry of the former patron's tradition holds Illusory Disguise, cast through the entry | nothing — the feat has no rules |  | ☐ |
-| WIA-09c | "automatically heightened to the rank of your witch cantrips" | scaling:from-level | The innate Illusory Disguise is cast at half the character's level rounded up, and rises with it | nothing |  | ☐ |
-| WIA-09d | "but you can use it only to disguise yourself as the humanoid representation of your patron" | reach:self | The spell targets the caster only; what the patron looks like is the table's | nothing |  | ☐ |
+| WIA-09b | "You gain Illusory Disguise as an innate spell of your patron's tradition" | effect:feature-granted | An innate entry of the former patron's tradition holds Illusory Disguise, cast through the entry | nothing — the feat has no rules | `grantsSpells.innate: ["illusory-disguise"]` on `patrons-glamour`: an innate entry of the holder's witch tradition, made if missing, holds it (once a day, pf2e's innate `uses`). Cloud, world pf, ZZ Seneschal (patron Starless Shadow): taking Patron's Glamour made "Granted Innate Spells (Occult)" with Illusory Disguise, uses 1/1; cast through the entry it reached a cast-pipeline probe stage from that entry. Control: before the feat, no innate entry | ✅ |
+| WIA-09c | "automatically heightened to the rank of your witch cantrips" | scaling:from-level | The innate Illusory Disguise is cast at half the character's level rounded up, and rises with it | nothing | `innateHeighten: "cantrip"`: the granted copy's `heightenedLevel` is the holder's cantrip rank, rewritten at every sync. Same drive: at 9th the spell read rank 5 (base 1); raised to 11th, rank 6, and the cast went out at rank 6; back to 9th, rank 5. Control: Message, granted without `innateHeighten`, keeps pf2e's own cantrip heightening | ✅ |
+| WIA-09d | "but you can use it only to disguise yourself as the humanoid representation of your patron" | reach:self | The spell targets the caster only; what the patron looks like is the table's | nothing | `grantsSpells.flags` writes `requires: { targetsSelf: true }` onto the granted copy, and the requires stage refuses a target other than the caster. Same drive: Illusory Disguise with ZZ Witch L9 targeted was refused ("Illusory Disguise can target only you."), nothing posted and the day's use kept; targeting the seneschal it was cast and the use spent (1 → 0). pf2e's remastered spell itself says "1 willing creature" at 30 feet, so without the flag any target passed | ✅ |
 | WIA-09e | "Detection spells of lower rank than this illusory disguise give your patron's information rather than your own." | effect:gm-note | When a detection spell of lower rank than the disguise targets the disguised seneschal, the GM is whispered that it reads the patron's information | nothing |  | ☐ |
 
 ### WIA-10 Seneschal Spell
@@ -185,7 +185,7 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WIA-14a | "You gain the ability to speak to your charge over great distances." | — | Nothing to automate: it summarises WIA-14b–c | nothing |  | — |
-| WIA-14b | "You gain Message as an innate cantrip of your former patron's tradition." | effect:feature-granted | An innate entry of the former patron's tradition holds Message, cast through the entry | nothing — the feat has no rules |  | ☐ |
+| WIA-14b | "You gain Message as an innate cantrip of your former patron's tradition." | effect:feature-granted | An innate entry of the former patron's tradition holds Message, cast through the entry | nothing — the feat has no rules | `grantsSpells.innate: ["message"]` on `patrons-whisper`: put in the same innate entry, of the holder's tradition. Same drive: Message in "Granted Innate Spells (Occult)", cast through the entry twice in a row, both posted — a cantrip is at will. Control: before the feat, no Message in any innate entry | ✅ |
 | WIA-14c | "You can send a message to a creature regardless of range if they have ever been your charge." | effect:range · reach:unseen | Message's range is not enforced against a creature the seneschal has ever designated as a charge (a kept ledger); any other target keeps Message's range | nothing |  | ☐ |
 | WIA-14d | "If you Lie as part of the message, the target receives a –2 circumstance penalty to their Perception DC" | effect:penalty · when:next-action | A Lie made with the message is checked against the target's Perception DC 2 lower | nothing |  | ☐ |
 | WIA-14e | "and to Sense Motive checks to reveal the lie." | effect:penalty | The target's Sense Motive against that lie takes −2 circumstance | nothing |  | ☐ |

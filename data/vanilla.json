@@ -15509,6 +15509,22 @@
                 }
             }
         },
+        "patrons-glamour": {
+            "type": "feat",
+            "grantsSpells": {
+                "innate": [
+                    "illusory-disguise"
+                ],
+                "innateHeighten": "cantrip",
+                "flags": {
+                    "illusory-disguise": {
+                        "requires": {
+                            "targetsSelf": true
+                        }
+                    }
+                }
+            }
+        },
         "patrons-presence": {
             "byType": {
                 "action": {
@@ -15618,6 +15634,14 @@
             "type": "spell",
             "offeredAt": "turn-start",
             "commandsFamiliar": true
+        },
+        "patrons-whisper": {
+            "type": "feat",
+            "grantsSpells": {
+                "innate": [
+                    "message"
+                ]
+            }
         },
         "peaceful-rest": {
             "requires": "corpse-target",
