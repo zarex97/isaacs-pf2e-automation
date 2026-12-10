@@ -2,5 +2,40 @@
     "setupTime": {
         "minutes": 1,
         "on": "equip"
-    }
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "apply": {
+                "type": "jump",
+                "highExtra": 80,
+                "longExtra": 120
+            }
+        },
+        {
+            "event": "action-used",
+            "self": true,
+            "apply": {
+                "type": "effect",
+                "uuid": "Compendium.pf2e.equipment-effects.Item.oiO3cQfqp8MuxR82",
+                "carries": [
+                    {
+                        "event": "holder-flies",
+                        "self": true,
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds",
+                            "expiry": "turn-start"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "clumsy",
+                            "value": 1
+                        }
+                    }
+                ]
+            }
+        }
+    ]
 }

@@ -25,6 +25,7 @@ export const EVENTS = [
     "creature-dying", // a creature within the rider's range would die
     "holder-acts", // this actor used an action or Cast a Spell, for what it carries (`rider:used:*`)
     "holder-acted", // the same, heard after the use's own riders (1.8.0)
+    "holder-flies", // this actor moved by flying (1.8.0)
 ];
 
 export const DEFAULT_EVENT = "save-rolled";

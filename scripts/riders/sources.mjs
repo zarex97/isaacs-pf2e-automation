@@ -84,6 +84,15 @@ export const Sources = {
         Hooks.on("createChatMessage", (message, _options, userId) => Sources.onMessage(message, userId));
         Hooks.on("pf2e.endTurn", (combatant) => Sources.onTurn("turn-end", combatant));
         Hooks.on("pf2e.startTurn", (combatant) => Sources.onTurn("turn-start", combatant));
+        // `holder-flies` (1.8.0): a move made flying — *Blast Boots (Major)*'s "any time you Fly, you are Clumsy 1". Heard
+        // once per movement, when its flown part is done.
+        const flown = new Set();
+        Hooks.on("moveToken", (token, movement) => {
+            if (!enabled() || game.users.activeGM?.id !== game.user.id || !token.actor) return;
+            if (!(movement?.passed?.waypoints ?? []).some((point) => point.action === "fly") || flown.has(movement.id)) return;
+            flown.add(movement.id);
+            Relay.request({ action: "applyRiders", event: "holder-flies", originUuid: token.actor.uuid, targetUuid: token.uuid });
+        });
         Hooks.on("pf2e.endTurn", (combatant) => Sources.onAuraTurn("turn-end", combatant));
         Hooks.on("pf2e.startTurn", (combatant) => Sources.onAuraTurn("turn-start", combatant));
         Hooks.on("createItem", (item, _options, userId) => Sources.onAuraTick(item, userId));

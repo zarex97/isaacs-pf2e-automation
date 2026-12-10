@@ -48,6 +48,10 @@ export async function applyLeap(rider, context, applyRiderList) {
     const here = { x: token._source.x, y: token._source.y, elevation: Number(token._source.elevation) || 0 };
     const item = context.item ?? { name: t("Leap.Title") };
 
+    // `horizontal` and `vertical` (a jump): the landing's distance along the ground and its height are capped apart.
+    const split = rider.apply.horizontal !== undefined;
+    const across = Number(rider.apply.horizontal) || 0;
+    const up = Number(rider.apply.vertical) || 0;
     let landing = null;
     for (let tries = 0; tries < 5 && !landing; tries++) {
         const regions = await placeArea({ item, area: { type: "square", value: 5 * (token.width || 1) } }, object);
@@ -55,16 +59,17 @@ export async function applyLeap(rider, context, applyRiderList) {
         const shape = regions[0].shapes[0];
         await discardArea(regions);
         const at = grid.getSnappedPoint({ x: shape.x, y: shape.y }, { mode: CONST.GRID_SNAPPING_MODES.TOP_LEFT_CORNER });
-        const max = highestWithin(measure, here, at, feet);
+        const flat = measure({ ...here, elevation: 0 }, { ...at, elevation: 0 });
+        const max = split ? (flat <= across ? up : null) : highestWithin(measure, here, at, feet);
         if (max === null) {
-            ui.notifications.warn(t("Leap.TooFar", { name: token.name, feet, measured: Math.round(measure(here, { ...at, elevation: 0 })) }));
+            ui.notifications.warn(t("Leap.TooFar", { name: token.name, feet: split ? across : feet, measured: Math.round(flat) }));
             continue;
         }
         landing = { ...at, max };
     }
     if (!landing) return;
 
-    const answer = await askLanding(token.name, landing.max);
+    const answer = landing.max > 0 ? await askLanding(token.name, landing.max) : { height: 0, surface: true };
     if (!answer) return;
     const elevation = Math.min(answer.height, landing.max);
     await token.update({ x: landing.x, y: landing.y, elevation }, { animate: false });
@@ -85,6 +90,53 @@ export async function applyLeap(rider, context, applyRiderList) {
         duration: { value: 1, unit: "rounds" },
     }];
     await applyRiderList(aloft, context);
+}
+
+/**
+ * How far a High Jump or a Long Jump carries, by its degree — pf2e's own: a High Jump (DC 30) goes 8 feet up and 10
+ * across on a critical success, 5 and 5 on a success; a Long Jump (DC 15) goes the check's result rounded down to 5
+ * feet, no farther than the jumper's Speed. Either is a Leap on a failure; a critical failure is no jump and prone (High
+ * Jump) or a Leap and prone (Long Jump). `extra` is what a device adds to a High Jump's height or a Long Jump's
+ * length — *Blast Boots*. Pure.
+ */
+export function jumpReach(kind, outcome, { total = 0, speed = 25, extra = 0 } = {}) {
+    const leap = { horizontal: speed >= 30 ? 15 : 10, vertical: 0, prone: false, none: false };
+    const high = kind === "high";
+    if (outcome === "criticalFailure") return high ? { horizontal: 0, vertical: 0, prone: true, none: true } : { ...leap, prone: true };
+    if (outcome === "failure") return leap;
+    if (high) return { horizontal: outcome === "criticalSuccess" ? 10 : 5, vertical: (outcome === "criticalSuccess" ? 8 : 5) + (Number(extra) || 0), prone: false, none: false };
+    return { horizontal: Math.min(Math.floor((Number(total) || 0) / 5) * 5, speed) + (Number(extra) || 0), vertical: 0, prone: false, none: false };
+}
+
+/**
+ * A High Jump or a Long Jump made at once, with no Stride first (1.8.0) — *Blast Boots*: "When you Activate the blast
+ * boots, you can High Jump or Long Jump, without the need to Stride first." `jump`: `highExtra` and `longExtra` are the
+ * feet the device adds. The jumper picks which, rolls Athletics against pf2e's DC, and lands as a `leap` within what the
+ * result allows.
+ */
+export async function applyJump(rider, context, applyRiderList) {
+    const actor = context.actor ?? context.originActor;
+    const token = context.target?.document ?? context.target ?? context.originToken?.document ?? context.originToken;
+    if (!actor || !token) return;
+    const kind = await foundry.applications.api.DialogV2.wait({
+        window: { title: context.item?.name ?? t("Leap.Title") },
+        content: `<p>${t("Leap.Which", { name: actor.name })}</p>`,
+        buttons: [{ action: "high", label: t("Leap.High"), default: true }, { action: "long", label: t("Leap.Long") }],
+        rejectClose: false,
+    });
+    if (kind !== "high" && kind !== "long") return;
+    const roll = await actor.skills?.athletics?.roll({
+        dc: { value: kind === "high" ? 30 : 15 }, skipDialog: true, traits: ["move"],
+        extraRollOptions: [`action:${kind}-jump`], label: t(kind === "high" ? "Leap.High" : "Leap.Long"),
+    });
+    const outcome = ["criticalFailure", "failure", "success", "criticalSuccess"][roll?.degreeOfSuccess ?? -1];
+    if (!outcome) return;
+    const speed = Number(actor.system?.movement?.speeds?.land?.value ?? actor.attributes?.speed?.total) || 25;
+    const extra = kind === "high" ? rider.apply.highExtra : rider.apply.longExtra;
+    const reach = jumpReach(kind, outcome, { total: roll.total, speed, extra });
+    if (!reach.none) await applyLeap({ ...rider, apply: { type: "leap", horizontal: reach.horizontal, vertical: reach.vertical } }, context, applyRiderList);
+    if (reach.prone && !actor.hasCondition?.("prone")) await actor.increaseCondition?.("prone");
+    context.notes.push(t("Leap.Jumped", { name: actor.name, kind: t(kind === "high" ? "Leap.High" : "Leap.Long"), across: reach.horizontal, up: reach.vertical }));
 }
 
 /**

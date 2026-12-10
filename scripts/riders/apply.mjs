@@ -1,7 +1,7 @@
 import { degreeOf } from "../lib/degree.mjs";
 import { ConditionGate, GATED } from "../lib/condition-gate.mjs";
 import { equippedTarget } from "./while-equipped.mjs";
-import { applyBlink, applyLeap } from "./leap.mjs";
+import { applyBlink, applyJump, applyLeap } from "./leap.mjs";
 import { applyRepair } from "./repair.mjs";
 import { tellSpellcasting } from "./tell-spellcasting.mjs";
 import { weaponStatistic } from "./weapon-statistic.mjs";
@@ -654,6 +654,8 @@ async function applyOne(rider, context) {
             return Fall.apply(rider, context, applyRiderList);
         case "leap":
             return applyLeap(rider, context, applyRiderList);
+        case "jump":
+            return applyJump(rider, context, applyRiderList);
         case "repair":
             return applyRepair(rider, context);
         case "blink":

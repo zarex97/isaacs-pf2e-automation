@@ -2,5 +2,14 @@
     "setupTime": {
         "minutes": 1,
         "on": "equip"
-    }
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "apply": {
+                "type": "jump"
+            }
+        }
+    ]
 }

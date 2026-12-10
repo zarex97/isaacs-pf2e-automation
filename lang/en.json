@@ -1600,7 +1600,11 @@
             "modular-head": {
                 "Question": "Modular Head: make the weapon nonlethal (yes) or lethal (no)?"
             },
-            "ShieldPlating": "Plating on the shield"
+            "ShieldPlating": "Plating on the shield",
+            "blast-boots-greater": {
+                "Boost": "Boosted jumps",
+                "Leap": "Leap (blast boots, 30 feet)"
+            }
         },
         "Conditions": {
             "Actions": "{actor} regains {regained} of {offered} actions ({stunned} lost to stunned, {slowed} to slowed).",
@@ -2097,7 +2101,11 @@
             "Land": "Land",
             "TooFar": "{name} can leap {feet} feet; that square is {measured} feet away. Aim again.",
             "Landed": "{name} leaps {feet} feet and lands {elevation} feet up.",
-            "Aloft": "Aloft (falls after the next action)"
+            "Aloft": "Aloft (falls after the next action)",
+            "Which": "{name}: High Jump or Long Jump?",
+            "High": "High Jump",
+            "Long": "Long Jump",
+            "Jumped": "{name}'s {kind}: up to {across} feet across and {up} feet up."
         },
         "Repair": {
             "Nothing": "{name}: there is nothing to repair.",

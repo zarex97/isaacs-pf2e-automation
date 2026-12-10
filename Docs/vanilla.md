@@ -44,10 +44,10 @@ vanilla spells** setting); its area and lingering ground still apply.
 | basic-modification |  |  |  |  |
 | beastmaster-dedication |  |  |  |  |
 | Bind Undead | 3 |  | spell-effect-bind-undead |  |
-| blast-boots-greater |  |  |  |  |
-| blast-boots-lesser |  |  |  |  |
-| blast-boots-major |  |  |  |  |
-| blast-boots-moderate |  |  |  |  |
+| blast-boots-greater |  |  | jump (on you); Boosted jumps (1 minutes, on you) |  |
+| blast-boots-lesser |  |  | jump (on you) |  |
+| blast-boots-major |  |  | jump (on you); effect (carries holder-flies condition, on you) |  |
+| blast-boots-moderate |  |  | jump (on you) |  |
 | Blazing Bolt | 2 |  | rays (on you) |  |
 | Blazing Fissure | 5 | 120-ft line (pf2e's), from you, all, filtered | rolled once: 4d6 bludgeoning + 6d6 fire, one basic reflex each |  |
 | Bless | 1 |  | spell-effect-bless (Sustain: +1, on you) |  |
