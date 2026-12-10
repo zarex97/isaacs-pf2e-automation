@@ -6964,6 +6964,13 @@
                 ]
             }
         },
+        "gadget-skates": {
+            "skates": {
+                "times": 2,
+                "turnDc": 20,
+                "minutes": 1
+            }
+        },
         "gadget-specialist": {
             "grantsFormulas": {
                 "pack": "pf2e.equipment-srd",

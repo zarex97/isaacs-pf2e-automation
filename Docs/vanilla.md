@@ -180,6 +180,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Frostbite | 1 |  | crit. failure: spell-effect-frostbite |  |
 | Frozen Lungs | 2 |  | success: frozen lungs (1 minutes, carries holder-acts damage); failure: frozen lungs (1 minutes, carries holder-acts damage); crit. failure: frozen lungs (1 minutes, carries holder-acts damage) |  |
 | full-automation |  |  |  |  |
+| gadget-skates |  |  |  |  |
 | gadget-specialist |  |  |  |  |
 | galvasphere |  |  |  |  |
 | Gecko Grip | 2 |  | spell-effect-gecko-grip (below rank 5); spell-effect-gecko-grip (1 hours, from rank 5) |  |

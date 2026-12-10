@@ -2216,6 +2216,10 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("a mine: Small or larger sets it off; 1d4 per two levels; stable needs one left, unstable not", [detonatesFor("tiny"), detonatesFor("sm"), detonatesFor("lg"), mineDice(6), mineDice(7), mineDice(8), mayLay(0, false), mayLay(0, true), mayLay(1, false)], [false, true, true, 3, 3, 4, false, true, true]);
     const { playbackState } = await import("../scripts/vanilla/information.mjs");
     check("a recording: early, ready, then crumbled", [playbackState(10, { readyAt: 20, expiresAt: 30 }), playbackState(20, { readyAt: 20, expiresAt: 30 }), playbackState(31, { readyAt: 20, expiresAt: 30 })], ["early", "ready", "late"]);
+    const { turnAllowed } = await import("../scripts/vanilla/skates.mjs");
+    const { stepCost } = await import("../scripts/vanilla/skates.mjs");
+    check("a diagonal step costs 5, then 10, by turns", [stepCost(false, 3), stepCost(true, 0), stepCost(true, 1), stepCost(true, 2)], [5, 5, 10, 5]);
+    check("a skater turns once, 90 degrees at most", [turnAllowed("n", "e"), turnAllowed("n", "ne"), turnAllowed("n", "se"), turnAllowed("n", "n"), turnAllowed("nw", "ne")], [true, true, false, false, true]);
     const { corpseRefusal, animatedTraits } = await import("../scripts/vanilla/animates-corpse.mjs");
     const gspec = { sizes: ["med", "sm"], traits: ["humanoid"] };
     check("a corpse beside you, Medium or Small, humanoid; the zombie a construct minion", [corpseRefusal({ targets: 1, dead: true, size: "med", traits: ["humanoid"], distance: 5 }, gspec), corpseRefusal({ targets: 1, dead: false, size: "med", traits: ["humanoid"], distance: 5 }, gspec), corpseRefusal({ targets: 1, dead: true, size: "lg", traits: ["humanoid"], distance: 5 }, gspec), corpseRefusal({ targets: 1, dead: true, size: "med", traits: ["humanoid"], distance: 10 }, gspec), animatedTraits(["mindless", "undead", "unholy", "zombie"], { swapTraits: { undead: "construct" }, dropTraits: ["unholy"] })], [null, "Animate.NotCorpse", "Animate.Size", "Animate.NotAdjacent", ["mindless", "construct", "zombie", "minion"]]);

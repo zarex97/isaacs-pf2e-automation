@@ -45,6 +45,7 @@ import { Cushion } from "./riders/cushion.mjs";
 import { Gravity } from "./vanilla/gravity.mjs";
 import { Seal } from "./vanilla/seal.mjs";
 import { AnimatesCorpse } from "./vanilla/animates-corpse.mjs";
+import { Skates } from "./vanilla/skates.mjs";
 import { AsksFirst } from "./vanilla/asks-first.mjs";
 import { Information } from "./vanilla/information.mjs";
 import { RuneCapacity } from "./vanilla/rune-capacity.mjs";
@@ -243,6 +244,7 @@ export const INIT = [
     ["a well of upturned gravity", () => { Gravity.register(); Gravity.registerHooks(); }],
     ["a seal against the summoned", () => { Seal.register(); Seal.registerHooks(); }],
     ["a corpse made to walk", () => { AnimatesCorpse.register(); AnimatesCorpse.registerHooks(); }],
+    ["wheels that carry their wearer", () => { Skates.register(); Skates.registerHooks(); }],
     ["a condition only the table knows, asked first", () => AsksFirst.register()],
     ["what a gadget gathers, told to the GM", () => { Information.register(); Information.registerHooks(); }],
     ["one more property rune on the innovation", () => { RuneCapacity.register(); RuneCapacity.registerHooks(); }],

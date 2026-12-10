@@ -107,6 +107,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "seals",
     // An adjacent corpse raised as a minion for a time (`vanilla/animates-corpse.mjs`). Since 1.8.0.
     "animatesCorpse",
+    // Wheels that carry their wearer, Sustained, with no ground moves after (`vanilla/skates.mjs`). Since 1.8.0.
+    "skates",
     "revealsAround",
     "extraPropertyRune",
     "hidesAnywhere",

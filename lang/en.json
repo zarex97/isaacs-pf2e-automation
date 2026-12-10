@@ -663,7 +663,8 @@
                 "cushionsFall": "Catches a fall",
                 "gravityWell": "A well of upturned gravity",
                 "seals": "A seal against the summoned",
-                "animatesCorpse": "Animates a corpse"
+                "animatesCorpse": "Animates a corpse",
+                "skates": "Wheels that carry their wearer"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -735,7 +736,8 @@
             "CushionsFall": "A fall of 10 feet or more: up to {reduces} damage taken by the foam",
             "GravityWell": "A {radius}-foot cylinder {height} feet tall lifts creatures for {rounds} rounds",
             "Seals": "Summoned creatures save (Will DC {dc}) to enter or Strike into it",
-            "AnimatesCorpse": "An adjacent corpse rises as a minion for {minutes} minute(s)"
+            "AnimatesCorpse": "An adjacent corpse rises as a minion for {minutes} minute(s)",
+            "Skates": "Skate up to {times}× Speed in a line, one 90° turn on Acrobatics DC {dc}"
         },
         "Vanilla": {
             "command": {
@@ -2671,6 +2673,24 @@
             "Commanded": "{name} is Commanded this turn.",
             "NotCommanded": "{name} is a minion and was not Commanded this turn: it does nothing.",
             "Ends": "{name} collapses: the galvasphere's charge is spent."
+        },
+        "Skates": {
+            "Route": "Skate up to {feet} feet in a straight line, with one turn of up to 90° if your Acrobatics check succeeds.",
+            "Heading": "Heading",
+            "Feet": "How far (feet)",
+            "TurnAfter": "Turn after (feet; 0 for no turn)",
+            "TurnTo": "Turn to",
+            "Turn": "Turn on gadget skates",
+            "TooSharp": "A turn of more than 90° is not possible on the skates: you go straight.",
+            "NoTurn": "{actor} fails to turn and rolls straight on.",
+            "Rolled": "{actor} skates {feet} feet.",
+            "Jump": "{actor} may High Jump or Long Jump now, heading {heading}, with no Stride. Jump?",
+            "Locked": "{name}: no ground moves",
+            "Skating": "{name}: skating",
+            "Sustain": "Sustain {name}",
+            "SustainText": "Keep the skates going; the first Sustain each turn skates again.",
+            "NoGround": "{actor} is on gadget skates: it cannot Stride, Step or otherwise move on the ground until the end of its next turn.",
+            "Ends": "{actor}'s {name} wind down."
         }
     }
 }
