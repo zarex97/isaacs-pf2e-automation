@@ -42,9 +42,9 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 27 |
-| ✅ | 197 |
-| ⚠️ | 7 |
+| ☐ | 21 |
+| ✅ | 202 |
+| ⚠️ | 8 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 12 |
@@ -244,12 +244,12 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-16a | "When you select this feat, choose a level 0 weapon. It must be either a common weapon or another to which you have access." | check:caster-choice · effect:weapon-profile | A choice of a level-0 weapon base, recorded as the innovation's second configuration | nothing |  | ☐ |
-| INF-16b | "Select a new set of weapon modifications for this new configuration." | effect:feature-granted | A separate set of modifications chosen for the second configuration, active only in it | nothing |  | ☐ |
-| INF-16c | "You can spend two Interact actions to switch your weapon innovation between the two configurations." | economy:granted-action · effect:weapon-profile | Two granted Interact actions switch the weapon's statistics and modifications to the other configuration | nothing |  | ☐ |
-| INF-16d | "if you've provided the first and not the second, the weapon is non-functional as it is stranded between states" | effect:forbid | After one Interact and before the second, Strikes with the innovation are refused | nothing |  | ☐ |
-| INF-16e | "Your weapon's Bulk is always the greater Bulk of the two configurations" | effect:item-changed | The innovation's Bulk is the greater of the two in either configuration | nothing |  | ☐ |
-| INF-16f | "Any runes on your weapon innovation affect the second weapon configuration as long as it would normally qualify for them." | effect:weapon-runes | The runes carry across the switch, dropping any the second weapon cannot take | nothing |  | ☐ |
+| INF-16a | "When you select this feat, choose a level 0 weapon. It must be either a common weapon or another to which you have access." | check:caster-choice · effect:weapon-profile | A choice of a level-0 weapon base, recorded as the innovation's second configuration | nothing | Cloud, world pf, a clone of ZZ Inv — Weapon L7 (Warhammer): taking Dual-Form Weapon asked for "the second configuration's weapon (level 0, common)" among 101 such weapons; Greatclub recorded on the feat (`dualForm`). Control: the switch's second Interact made the innovation a +1 Striking Greatclub, d10 — the weapon chosen. | ✅ |
+| INF-16b | "Select a new set of weapon modifications for this new configuration." | effect:feature-granted | A separate set of modifications chosen for the second configuration, active only in it | nothing | Cloud, world pf: taking it then asked "The second configuration's Breakthrough Innovation?" (10 choices) and "…Weapon Innovation?" (9) → Aerodynamic Construction and Advanced Design; switched, those were the innovation's modifications (re-granted through `lib/regrant.mjs`); switched back, Entangling Form and Hampering Spikes again. Control: before the switch the first set stood untouched. | ✅ |
+| INF-16c | "You can spend two Interact actions to switch your weapon innovation between the two configurations." | economy:granted-action · effect:weapon-profile | Two granted Interact actions switch the weapon's statistics and modifications to the other configuration | nothing | Cloud, world pf: the feat granted "Switch Configuration" (1 action, manipulate); one use left the Warhammer stranded, the second made it the Greatclub configuration, and two more made it the Warhammer again. Control: one use alone switched nothing. | ✅ |
+| INF-16d | "if you've provided the first and not the second, the weapon is non-functional as it is stranded between states" | effect:forbid | After one Interact and before the second, Strikes with the innovation are refused | nothing | Cloud, world pf: after the first Interact a Strike with the innovation was refused ("stranded between its configurations and cannot Strike"); after the second, the Greatclub Strike rolled. Control: before any Interact the Warhammer Struck. | ✅ |
+| INF-16e | "Your weapon's Bulk is always the greater Bulk of the two configurations" | effect:item-changed | The innovation's Bulk is the greater of the two in either configuration | nothing | Cloud, world pf: the Warhammer (Bulk 1) read Bulk 2 as soon as the feat was taken — the Greatclub's — and stayed 2 in both configurations and after switching back. | ✅ |
+| INF-16f | "Any runes on your weapon innovation affect the second weapon configuration as long as it would normally qualify for them." | effect:weapon-runes | The runes carry across the switch, dropping any the second weapon cannot take | nothing | Cloud, world pf: the clone's +1 Striking runes stayed through each switch (Warhammer → Greatclub → Warhammer). The gap: an ineligible property rune is not dropped — pf2e kept keen on the bludgeoning Warhammer (only its slot count prunes), and it exposes no rune data to judge eligibility by | ⚠️ |
 
 ### INF-17 Duo Dragon Kick
 

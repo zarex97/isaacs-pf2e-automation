@@ -644,7 +644,8 @@
                 "builtIn": "Tools built into the innovation",
                 "stridesFirst": "A Stride first",
                 "leavesMountArea": "Left out of its mount's emanation",
-                "distracts": "A reaction to a concentrate action"
+                "distracts": "A reaction to a concentrate action",
+                "dualForm": "A second weapon configuration"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -699,7 +700,8 @@
             "BuiltIn": "Up to {count} tools of {bulk} Bulk built in, weighing nothing",
             "StridesFirst": "The construct Strides before the rest",
             "LeavesMountArea": "Riding its construct, it may be left out of the construct's emanations",
-            "Distracts": "Offered when a creature in reach uses a {trait} action, before it resolves"
+            "Distracts": "Offered when a creature in reach uses a {trait} action, before it resolves",
+            "DualForm": "A second weapon configuration, switched by two Interacts"
         },
         "Vanilla": {
             "command": {
@@ -1560,6 +1562,10 @@
                 "Without": "Stable: Strike",
                 "Patch1": "the sheet's sticky Unstable Function toggle — asked as the reaction is taken instead",
                 "Patch2": "the unstable trait the toggle added — added only to the use that chose it"
+            },
+            "dual-form-weapon": {
+                "Name": "Switch Configuration",
+                "Text": "Interact to switch your weapon innovation toward its other configuration. Twice: after the first, it is stranded between states and cannot Strike."
             }
         },
         "Conditions": {
@@ -2383,6 +2389,14 @@
             "Take": "Use {name}",
             "Disrupted": "{name}: {user}'s {item} is disrupted.",
             "Decline": "Let it go"
+        },
+        "DualForm": {
+            "Choose": "Choose",
+            "AskWeapon": "Dual-Form Weapon: the second configuration's weapon (level 0, common)?",
+            "AskModification": "The second configuration's {name}?",
+            "Stranded": "{weapon} is stranded between its configurations: one more Interact.",
+            "Switched": "The weapon innovation is now its {weapon} configuration.",
+            "Refused": "{weapon} is stranded between its configurations and cannot Strike."
         }
     }
 }

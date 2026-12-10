@@ -4500,6 +4500,18 @@
                 }
             ]
         },
+        "dual-form-weapon": {
+            "dualForm": true,
+            "grantsAction": {
+                "name": "ISAACS_AUTOMATION.Vanilla.dual-form-weapon.Name",
+                "text": "ISAACS_AUTOMATION.Vanilla.dual-form-weapon.Text",
+                "actionType": "action",
+                "actions": 1,
+                "traits": [
+                    "manipulate"
+                ]
+            }
+        },
         "dynamic-weighting": {
             "rulesPatch": {
                 "pf2e": "8.4.1",
