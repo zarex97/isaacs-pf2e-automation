@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 47 |
-| ✅ | 177 |
+| ☐ | 41 |
+| ✅ | 183 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -175,17 +175,17 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-08a | "You are wearing your armor innovation, or holding it in both hands in its compact form" | economy:requires | Refused unless the armor innovation is worn, or compact and held in both hands (or stowed, see INF-08c) | nothing | **Ruling:** the requirement says "holding it in both hands", the body says "stowed and carried"; both are allowed | ☐ |
-| INF-08b | "If you're wearing your innovation when you Collapse your Armor, you remove it instantly, and it compresses into its compact form" | economy:action-cost · effect:item-changed | One action: the worn armor innovation is unequipped and marked compact | nothing — removing armor is pf2e's free sheet toggle |  | ☐ |
-| INF-08c | "If your armor is stowed and carried on your person in its compact form when you take this action, it unfolds back into its armor form onto your body." | effect:item-changed | One action: the compact armor is worn again and no longer compact | nothing |  | ☐ |
-| INF-08d | "In compact form, your armor innovation is easier to carry, with a Bulk 1 lower than the Bulk listed for it, to a minimum of light Bulk" | effect:item-changed | While compact, the armor's carried Bulk is its listed Bulk − 1, at least light | nothing |  | ☐ |
+| INF-08a | "You are wearing your armor innovation, or holding it in both hands in its compact form" | economy:requires | Refused unless the armor innovation is worn, or compact and held in both hands (or stowed, see INF-08c) | nothing | Cloud, world pf, ZZ Inv — Armor L15 with Collapse Armor (`collapses: "armor"`): worn → the use went through; compact and carried → it went through. Controls: compact but dropped → "Power Suit is not carried", no card; neither worn nor compact → "Power Suit is not worn", no card. | ✅ |
+| INF-08b | "If you're wearing your innovation when you Collapse your Armor, you remove it instantly, and it compresses into its compact form" | economy:action-cost · effect:item-changed | One action: the worn armor innovation is unequipped and marked compact | nothing — removing armor is pf2e's free sheet toggle | Cloud, world pf, Armor L15 wearing the Power Suit: one use took it off (AC 34 → 29) and marked it compact, its Bulk 2 → 1. Control: the next use with it compact did the opposite (INF-08c), not another fold. | ✅ |
+| INF-08c | "If your armor is stowed and carried on your person in its compact form when you take this action, it unfolds back into its armor form onto your body." | effect:item-changed | One action: the compact armor is worn again and no longer compact | nothing | Cloud, world pf, Armor L15: with the Power Suit compact and carried, the use put it back on (AC 29 → 34), Bulk 2 again, no longer compact. Control: compact but dropped → refused (INF-08a). | ✅ |
+| INF-08d | "In compact form, your armor innovation is easier to carry, with a Bulk 1 lower than the Bulk listed for it, to a minimum of light Bulk" | effect:item-changed | While compact, the armor's carried Bulk is its listed Bulk − 1, at least light | nothing | Cloud, world pf, Armor L15: compact and carried, the Power Suit's Bulk read 1 (listed 2) and the inventory 2; the same suit carried unworn and not compact read 3. A listed Bulk of 1 or less goes to light (`compactBulk`, unit-tested). | ✅ |
 
 ### INF-09 Collapse Construct
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-09a | "Either your construct or you (if you're adjacent to it) can Collapse your Construct to turn it into its compact form or back into its normal form." | effect:companion-stowed · economy:granted-action · economy:requires | A granted action on the inventor (refused unless adjacent) and on the construct Dependent folds it into an item or unfolds it back onto the board | nothing — pf2e has no construct companion |  | ☐ |
-| INF-09b | "In compact form, your construct can't act but is easily carried, with a Bulk of 2 if it's Small, 4 if it's Medium, or 8 if it's Large." | effect:companion-stowed | While compact the Dependent cannot act and is an item of 2, 4 or 8 Bulk by its size | nothing |  | ☐ |
+| INF-09a | "Either your construct or you (if you're adjacent to it) can Collapse your Construct to turn it into its compact form or back into its normal form." | effect:companion-stowed · economy:granted-action · economy:requires | A granted action on the inventor (refused unless adjacent) and on the construct Dependent folds it into an item or unfolds it back onto the board | nothing — pf2e has no construct companion | Cloud, world pf, ZZ Inv — Construct L7 with Collapse Construct (`collapses: "construct"`, and the construct's own copy): the owner 2 squares away → "is not adjacent to you", no card; the construct, Commanded, folded itself — its token gone; the owner then unfolded it, its token placed beside the owner. Control: the folded construct's own use was refused. | ✅ |
+| INF-09b | "In compact form, your construct can't act but is easily carried, with a Bulk of 2 if it's Small, 4 if it's Medium, or 8 if it's Large." | effect:companion-stowed | While compact the Dependent cannot act and is an item of 2, 4 or 8 Bulk by its size | nothing | Cloud, world pf: folded, the Medium construct was an item "(compact)" of Bulk 4 on its owner (2 Small, 8 Large, unit-tested), and its Strike and its use were refused ("folded into its compact form and cannot act"). Control: unfolded, the item was gone and its token back. | ✅ |
 | INF-09c | "The compact form has wheels, so you can easily drag it behind you at half your Speed" | — | Nothing to automate: pf2e has no drag movement to set a Speed on | nothing |  | — |
 
 ### INF-10 Oil Fire

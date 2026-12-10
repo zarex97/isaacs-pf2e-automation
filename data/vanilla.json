@@ -2993,6 +2993,13 @@
                 }
             ]
         },
+        "collapse-armor": {
+            "collapses": "armor"
+        },
+        "collapse-construct": {
+            "collapses": "construct",
+            "minionUse": true
+        },
         "command": {
             "areaTargeting": {
                 "maxTargets": 1,

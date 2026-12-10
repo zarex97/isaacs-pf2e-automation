@@ -70,6 +70,8 @@ vanilla spells** setting); its area and lingering ground still apply.
 | clockwork-goggles-greater |  |  | effect (on you) |  |
 | clockwork-goggles-major |  |  | effect (on you) |  |
 | clockwork-goggles |  |  | effect (on you) |  |
+| collapse-armor |  |  |  |  |
+| collapse-construct |  |  |  |  |
 | Command | 1 | up to 1, +9 at rank 5 | failure: GM note: “On its next turn, the target must spend its first action doing as commanded: approach, run away, release what it holds, drop prone, or stand in place.”; crit. failure: GM note: “On its next turn, the target must spend all its actions obeying the command.” |  |
 | commanders-companion |  |  |  |  |
 | complete-reconfiguration |  |  |  |  |

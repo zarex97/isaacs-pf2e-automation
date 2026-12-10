@@ -3010,7 +3010,12 @@
                 "companion-stowed": {
                     "meaning": "A companion collapses into a carried item: it can't act, and it has a Bulk.",
                     "precedent": "INF-09a",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/vanilla/collapses.mjs"
+                    ],
+                    "authored": [
+                        "collapses"
+                    ],
                     "phrases": [
                         "compact form",
                         "Collapse your Construct"

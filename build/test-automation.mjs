@@ -2199,6 +2199,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     const { contingencyMax, fitPrepared } = await import("../scripts/vanilla/contingency.mjs");
     check("contingencies: one, two at legendary Crafting", [contingencyMax({ count: 1, legendary: 2 }, 3), contingencyMax({ count: 1, legendary: 2 }, 4)], [1, 2]);
     check("declared formulas trimmed from the end to fit", fitPrepared([{ uuid: "a", quantity: 1 }, { uuid: "b", quantity: 2 }, { uuid: "c", quantity: 1 }], 2).map((e) => `${e.uuid}${e.quantity}`), ["a1", "b1"]);
+    const { compactBulk, constructBulk } = await import("../scripts/vanilla/collapses.mjs");
+    check("compact Bulk: one lower, at least light; a construct's by size", [compactBulk(3), compactBulk(1), compactBulk(0.1), constructBulk("sm"), constructBulk("med"), constructBulk("lg")], [2, 0.1, 0.1, 2, 4, 8]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

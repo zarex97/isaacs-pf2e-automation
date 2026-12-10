@@ -639,7 +639,8 @@
                 "skillSwap": "A skill rolled in place of another",
                 "preparesWeapon": "A weapon prepared at daily preparations",
                 "carriesChoice": "A choice carried to another item",
-                "contingency": "Daily items left undeclared"
+                "contingency": "Daily items left undeclared",
+                "collapses": "Folds the innovation"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -689,7 +690,8 @@
             "SkillSwap": "{to} may be rolled instead of {from} to {actions}",
             "PreparesWeapon": "One melee weapon named at daily preparations",
             "CarriesChoice": "Answered again, it offers the same answer to {other}",
-            "Contingency": "Up to {count} of {ability}'s daily items left undeclared ({legendary} at legendary Crafting)"
+            "Contingency": "Up to {count} of {ability}'s daily items left undeclared ({legendary} at legendary Crafting)",
+            "Collapses": "Folds the {kind} innovation into its compact form and back"
         },
         "Vanilla": {
             "command": {
@@ -2333,6 +2335,16 @@
             "Which": "Which did you prepare?",
             "Pull": "Pull it out",
             "Full": "{ability}: {count} slot(s) are left as contingencies."
+        },
+        "Collapses": {
+            "NoArmor": "{name}: no armor innovation.",
+            "NotWorn": "{name}: {armor} is not worn.",
+            "NotCarried": "{name}: {armor} is not carried.",
+            "NoConstruct": "{name}: no construct.",
+            "NoToken": "{construct} is not on the scene.",
+            "NotAdjacent": "{name}: {construct} is not adjacent to you.",
+            "CannotAct": "{construct} is folded into its compact form and cannot act.",
+            "CompactName": "{construct} (compact)"
         }
     }
 }

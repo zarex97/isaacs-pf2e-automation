@@ -27,6 +27,7 @@ import { SharesEffect } from "./vanilla/shares-effect.mjs";
 import { SkillSwap } from "./vanilla/skill-swap.mjs";
 import { CarriesChoice } from "./vanilla/carries-choice.mjs";
 import { Contingency } from "./vanilla/contingency.mjs";
+import { Collapses } from "./vanilla/collapses.mjs";
 import { Nonlethal } from "./conditions/nonlethal.mjs";
 import { Reconfigure } from "./economy/reconfigure.mjs";
 import { InfiniteInvention } from "./vanilla/infinite-invention.mjs";
@@ -193,6 +194,7 @@ export const INIT = [
     ["a skill rolled in place of another", () => SkillSwap.register()],
     ["a choice carried to another item", () => CarriesChoice.registerHooks()],
     ["daily items left undeclared", () => { Contingency.register(); Contingency.registerHooks(); }],
+    ["an innovation folded into its compact form", () => Collapses.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],
     ["Reconfigure: a choice made again", () => { Reconfigure.register(); Reconfigure.registerHooks(); }],
     ["Infinite Invention, and a feat whose innovation is gone", () => { InfiniteInvention.register(); InfiniteInvention.registerHooks(); }],
