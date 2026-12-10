@@ -1,4 +1,4 @@
-import { constructOf } from "../dependents/index.mjs";
+import { constructOf, ownerOf } from "../dependents/index.mjs";
 import { testPredicate } from "../lib/roll-options.mjs";
 import { configOf } from "../lib/config-of.mjs";
 import { t } from "../i18n.mjs";
@@ -189,9 +189,17 @@ export function unmetRequirement(spell, options = {}) {
     }
     // *Familiar's Call*: "Target your familiar" — the caster's own, and nothing else. No target is a familiar out of sight,
     // up to 100 miles off, which the table brings.
-    if (requires === "own-familiar") {
+    if (requires === "own-familiar" || requires === "own-companion") {
+        const caster = spell?.actor;
+        const mine = (actor) => actor?.type === "familiar" && actor.system?.master?.id === caster?.id;
+        // *1.9.0* "your companion" takes the caster's familiar too, and any creature the module keeps as its dependent.
+        const ours = requires === "own-companion" ? (actor) => mine(actor) || ownerOf(actor) === caster : mine;
+        // "If you Cast a Spell that can target only a familiar when you don't have a familiar, the spell does nothing."
+        const living = (actor) => actor && (Number(actor.system?.attributes?.hp?.value) || 0) > 0;
+        const has = game.actors?.some?.((actor) => ours(actor) && living(actor));
+        if (!has) return t(requires === "own-familiar" ? "Requires.NoFamiliar" : "Requires.NoCompanion", { name: spell.name });
         const targets = [...(globalThis.game?.user?.targets ?? [])];
-        if (targets.some((token) => token.actor?.type !== "familiar" || token.actor.system?.master?.id !== spell?.actor?.id)) return t("Requires.OwnFamiliar", { name: spell.name });
+        if (targets.some((token) => !ours(token.actor))) return t(requires === "own-familiar" ? "Requires.OwnFamiliar" : "Requires.OwnCompanion", { name: spell.name });
     }
     return null;
 }

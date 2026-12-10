@@ -100,11 +100,13 @@ vanilla spells** setting); its area and lingering ground still apply.
 | clockwork-goggles-major |  |  | effect (on you) |  |
 | clockwork-goggles |  |  | effect (on you) |  |
 | clockwork-spider-bomb |  |  |  |  |
+| Clone Companion | 8 |  |  |  |
 | cobyslarni |  |  |  |  |
 | collapse-armor |  |  |  |  |
 | collapse-construct |  |  |  |  |
 | Command | 1 | up to 1, +9 at rank 5 | failure: GM note: “On its next turn, the target must spend its first action doing as commanded: approach, run away, release what it holds, drop prone, or stand in place.”; crit. failure: GM note: “On its next turn, the target must spend all its actions obeying the command.” |  |
 | commanders-companion |  |  |  |  |
+| Companion's Shadow | 3 |  |  |  |
 | complete-reconfiguration |  |  |  |  |
 | Cone of Cold | 5 | 60-ft cone (pf2e's), from you, all |  |  |
 | construct-innovation |  |  |  |  |
@@ -210,11 +212,13 @@ vanilla spells** setting); its area and lingering ground still apply.
 | familiar-witch |  |  |  |  |
 | familiar |  |  |  |  |
 | Familiar's Call | 3 |  | fetch-familiar (on you) |  |
+| Familiar's Face | 3 |  |  |  |
 | Far Sight | 3 |  | far sight (10 minutes, on you) |  |
 | Fated Healing | 1 | up to 2 | fated healing (5 rounds, carries turn-end heal) |  |
 | Fate's Travels | 3 |  | fates-travels; fate's travels (1 days, on you) |  |
 | Fear | 1 | up to 1, +4 at rank 3 | success: frightened 1; failure: frightened 2; crit. failure: frightened 3; crit. failure: fleeing (1 rounds) |  |
 | Feet to Fins | 3 | up to 1 | Feet to Fins (10 minutes, below rank 6); Feet to Fins (until it ends, from rank 6) |  |
+| Fetch | 4 |  |  |  |
 | Field of Life | 6 | 20-ft burst (pf2e's), all, placed, no targets |  | ends if not Sustained, while inside: its rules, 1d8 vitality on turn start, 1 minutes; from rank 8, ends if not Sustained, while inside: its rules, 1d10 vitality on turn start, 1 minutes; from rank 9, ends if not Sustained, while inside: its rules, 1d12 vitality on turn start, 1 minutes |
 | Final Sacrifice | 2 | 20-ft emanation (pf2e's), all |  |  |
 | Fire Shield | 4 |  | spell-effect-fire-shield (carries damage-received damage) |  |
@@ -291,6 +295,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Invisibility | 2 |  | invisible (10 minutes, ends on a hostile action, below rank 4); invisible (1 minutes, from rank 4) |  |
 | item-delivery |  |  |  |  |
 | just-the-thing |  |  |  |  |
+| Juvenile Companion | 1 |  |  |  |
 | kick-up-dust |  | 5-ft emanation, all | save |  |
 | King's Castle | 5 |  | swap |  |
 | kinspeech |  |  |  |  |
@@ -379,6 +384,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | omnirange-stabilizers |  |  |  |  |
 | overdrive-ally |  |  | effect (until its next turn); effect (until it ends); Shared Overdrive: this Overdrive's first Overdrive Ally given (until it ends) |  |
 | overdrive |  |  | contest (on you) |  |
+| Overload Connection | 3 |  |  |  |
 | pacification-tools |  |  |  |  |
 | Pack Attack | 2 |  | pack attack (1 minutes, on you); pack attack (1 minutes) |  |
 | paradox-of-opposites |  |  |  |  |
@@ -389,6 +395,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | patrons-claim |  |  |  |  |
 | patrons-glamour |  |  |  |  |
 | patrons-presence |  |  |  |  |
+| Patron's Protector | 6 |  |  |  |
 | Patron's Puppet | 1 |  |  |  |
 | patrons-truth |  |  |  |  |
 | patrons-whisper |  |  |  |  |
@@ -397,6 +404,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | periscopic-viewfinder |  |  |  |  |
 | persistent-boost |  |  |  |  |
 | Pest Form | 1 |  | spell-effect-pest-form (on you) |  |
+| Pet Cache | 1 |  |  |  |
 | pet |  |  |  |  |
 | Petrify | 6 |  | success: slowed 1 (1 rounds); failure: slowed 1; crit. failure: slowed 2; failure / crit. failure: petrifying (until it ends, carries turn-end fortitude save); failure / crit. failure: GM note: “Petrify's ongoing save has the incapacitation trait; a creature of a much higher level than the spell may improve its result by one step.” |  |
 | Phantasmal Calamity | 6 |  | crit. failure: save |  |
@@ -505,6 +513,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | stunning-flare |  | 15-ft emanation, all | save |  |
 | Subconscious Suggestion | 5 | up to 1, +9 at rank 9 | failure: Subconscious Suggestion (1 minute once triggered) (until it ends); crit. failure: Subconscious Suggestion (1 hour once triggered) (until it ends); crit. success: GM note: “Subconscious Suggestion: the target critically succeeded and knows the caster tried to control it; tell its owner.” |  |
 | subtle-dampeners |  |  |  |  |
+| Sudden Swarm | 4 |  |  |  |
 | Summon Animal | 1 | 5-ft square, summons a common animal creature there, of the rank's summon level |  |  |
 | Summon Plant or Fungus | 1 | 5-ft square, summons a common plant creature there, of the rank's summon level |  |  |
 | Sure Strike | 1 |  | spell-effect-sure-strike (on you); temporarily immune to sure strike (10 minutes, on you); GM note: “You are temporarily immune to sure strike: this casting has no effect.” (on you) |  |
@@ -527,6 +536,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Threefold Aspect | 3 |  | threefold aspect (until it ends, on you) |  |
 | Timber | 1 | 15-ft line (pf2e's), from you, all | crit. failure: dazzled (until its next turn) |  |
 | Timely Reminder | 2 |  | timely reminder (365 days, on you); timely reminder (365 days, from rank 5) |  |
+| Tiny Wings | 3 |  |  |  |
 | toolbearer |  |  |  |  |
 | Toxic Cloud | 5 | 20-ft burst (pf2e's), all, placed, no targets |  | drifts 10 ft away from you each round, Dismiss, while inside: concealed, its rules, fortitude on turn start — 6d8 (+1d8 per rank) poison, 1 minutes |
 | Trade Death for Life | 1 |  | success: 1d4 void; failure: 1d4 void; crit. failure: 1d4 void; success / failure / crit. failure: trade death for life (1 minutes, while Sustained, on you); success / failure / crit. failure: pick (on you) |  |
@@ -557,6 +567,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Wall of Stone | 5 | choose: 120-ft line or 60-ft line or 30-ft line or 2 × 60-ft line or 3 × 40-ft line or 4 × 30-ft line, all, placed, no targets |  | a wall of borders, in 10-ft sections: AC 10, Hardness 14, 50 HP (+15 per 2 ranks), rubble when breached |
 | Wall of Thorns | 3 | choose: 60-ft line or 30-ft line or 10-ft line, all, placed, no targets |  | difficult terrain, a wall of squares, in 10-ft sections: AC 10, Hardness 10, 20 HP (+5 per rank), cover across it, 3d4 piercing on entering, 1 minutes |
 | Wall of Wind | 3 | choose: 60-ft line or 30-ft line or 10-ft line, all, placed, no targets |  | difficult terrain, 1 minutes |
+| Watchdog | 2 |  |  |  |
 | watcher-on-the-wall |  |  |  |  |
 | Water Breathing | 2 |  | water breathing (1 hours); water breathing (8 hours, from rank 3); water breathing (until it ends, from rank 4) |  |
 | Wave of Despair | 5 |  | success: despair: no reactions, a Will save at the start of each turn (1 rounds, carries turn-start will save); failure / crit. failure: despair: no reactions, a Will save at the start of each turn (1 minutes, carries turn-start will save); crit. failure: slowed 1 (1 minutes) |  |

@@ -3899,6 +3899,10 @@
                 }
             }
         },
+        "clone-companion": {
+            "type": "spell",
+            "requires": "own-companion"
+        },
         "cobyslarni": {
             "type": "feat",
             "familiarAbility": {
@@ -3960,6 +3964,10 @@
         },
         "commanders-companion": {
             "companionKind": "animal"
+        },
+        "companions-shadow": {
+            "type": "spell",
+            "requires": "own-companion"
         },
         "complete-reconfiguration": {
             "reconfigures": "all"
@@ -7816,6 +7824,10 @@
                 }
             ]
         },
+        "familiars-face": {
+            "type": "spell",
+            "requires": "own-companion"
+        },
         "far-sight": {
             "riders": [
                 {
@@ -8043,6 +8055,10 @@
                     }
                 }
             ]
+        },
+        "fetch": {
+            "type": "spell",
+            "requires": "own-companion"
         },
         "field-of-life": {
             "areaTargeting": {
@@ -11292,6 +11308,10 @@
                     "tumble-through"
                 ]
             }
+        },
+        "juvenile-companion": {
+            "type": "spell",
+            "requires": "own-companion"
         },
         "kick-up-dust": {
             "type": "action",
@@ -15240,6 +15260,10 @@
                 }
             ]
         },
+        "overload-connection": {
+            "type": "spell",
+            "requires": "own-familiar"
+        },
         "pacification-tools": {
             "asksToggle": {
                 "option": "nonlethal-pacification-tools",
@@ -15666,6 +15690,10 @@
                 }
             }
         },
+        "patrons-protector": {
+            "type": "spell",
+            "requires": "own-familiar"
+        },
         "patrons-puppet": {
             "type": "spell",
             "offeredAt": "turn-start",
@@ -15847,6 +15875,10 @@
                     }
                 }
             ]
+        },
+        "pet-cache": {
+            "type": "spell",
+            "requires": "own-companion"
         },
         "pet": {
             "type": "feat",
@@ -20496,6 +20528,10 @@
                 ]
             }
         },
+        "sudden-swarm": {
+            "type": "spell",
+            "requires": "own-familiar"
+        },
         "summon-animal": {
             "areaTargeting": {
                 "area": {
@@ -21902,6 +21938,10 @@
                 }
             ]
         },
+        "tiny-wings": {
+            "type": "spell",
+            "requires": "own-familiar"
+        },
         "toolbearer": {
             "type": "action",
             "pickRequires": {
@@ -23097,6 +23137,10 @@
                 },
                 "difficultTerrain": 2
             }
+        },
+        "watchdog": {
+            "type": "spell",
+            "requires": "own-companion"
         },
         "watcher-on-the-wall": {
             "type": "feat",
