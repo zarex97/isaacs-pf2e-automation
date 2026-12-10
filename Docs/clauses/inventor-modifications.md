@@ -41,8 +41,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 0 |
-| ✅ | 171 |
-| ⚠️ | 1 |
+| ✅ | 172 |
+| ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 1 |
@@ -630,7 +630,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | INM-65c | "While your construct is a wall, it can't take any actions except to use the same activity to transform back" | effect:forbid | As a wall every other action of the Dependent is refused | nothing | Cloud, world pf: as a wall, the construct's Strike → "is a wall: it can only fold back" (not rolled) and its Explode the same; Wall Configuration itself went through and folded it back. Control: folded, nothing refused it. | ✅ |
 | INM-65d | "it can't defend itself easily, making it Off-Guard and giving it an additional –2 status penalty to its AC." | effect:condition · effect:penalty | As a wall: off-guard and a further −2 status to AC (−4 in all) | nothing | Cloud, world pf: as a wall the construct was off-guard and its AC went 33 → 29 (off-guard −2 and "Wall Configuration (a wall)" −2 status); folded back → 33, not off-guard. | ✅ |
 | INM-65e | "The wall blocks line of sight and effect unless your innovation has half its maximum HP or fewer" | effect:barrier | The wall blocks sight and line of effect while the Dependent is above half HP | nothing | Cloud, world pf: at full Hit Points (175) the wall blocked sight and light (20/20). Control: at half (87) it no longer did (0/0). | ✅ |
-| INM-65f | "at which point holes in the wall allow creatures to see through and attack with cover, and Tiny creatures to slip through." | effect:cover · reach:filtered | At half HP or fewer, sight passes with cover and Tiny creatures may move through | nothing | Cloud, world pf: at half its Hit Points the wall stopped blocking sight and light and posted "is holed: creatures see through it and attack through it with cover, and Tiny creatures can slip through". The gap: the cover and the Tiny creatures' passage are said, not done — the wall still blocks every creature's movement and gives no cover by itself | ⚠️ |
+| INM-65f | "at which point holes in the wall allow creatures to see through and attack with cover, and Tiny creatures to slip through." | effect:cover · reach:filtered | At half HP or fewer, sight passes with cover and Tiny creatures may move through | nothing | Cloud, world pf, ZZ Inv — Construct L15's construct given Wall Configuration and unfolded across x 3400: whole, a Medium creature's move across it stopped at the wall. Brought to half its Hit Points, the wall stopped blocking sight, light and movement and posted that it is holed; the Medium creature's next move across → "cannot pass the holed wall: only a Tiny creature slips through", refused; a Tiny one crossed. A sling shot through the hole was against DC 12 for a target of AC 10 (+2 standard cover); the same shot at a target of AC 10 not behind the wall, DC 10 (`dependents/construct-wall.mjs`). | ✅ |
 
 ### Light mortar modifications — initial
 

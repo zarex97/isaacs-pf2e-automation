@@ -2521,7 +2521,9 @@
             "Through": "{name}'s wall must pass through its own space. Place it again.",
             "Effect": "Wall Configuration (a wall)",
             "CannotAct": "{name} is a wall: it can only fold back.",
-            "Holed": "{name}, at half its Hit Points or fewer, is holed: creatures see through it and attack through it with cover, and Tiny creatures can slip through."
+            "Holed": "{name}, at half its Hit Points or fewer, is holed: creatures see through it and attack through it with cover, and Tiny creatures can slip through.",
+            "TooBig": "{name} cannot pass the holed wall: only a Tiny creature slips through.",
+            "Cover": "Through the holed wall: standard cover (+2 to its AC)."
         },
         "RunicKeystone": {
             "Title": "Etch a Property Rune",

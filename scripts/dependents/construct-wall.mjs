@@ -38,6 +38,29 @@ export function segmentCrossesRect(a, b, rect) {
     return edges.some(([x3, y3, x4, y4]) => cross(a.x, a.y, b.x, b.y, x3, y3, x4, y4));
 }
 
+/** Whether a segment crosses another: the line of an attack, or a move, through a holed wall. Pure. */
+export function crosses(a, b, c, d) {
+    const cross = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+    const d1 = cross(c, d, a), d2 = cross(c, d, b), d3 = cross(a, b, c), d4 = cross(a, b, d);
+    return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+}
+
+/** The holed walls on the scene, as segments. */
+function holedSegments(scene = canvas?.scene) {
+    const segments = [];
+    for (const actor of game.actors ?? []) {
+        const state = actor.getFlag?.(LIB_ID, STATE);
+        if (!state?.holed) continue;
+        for (const id of state.walls ?? []) {
+            const wall = scene?.walls?.get(id);
+            if (wall) segments.push({ a: { x: wall.c[0], y: wall.c[1] }, b: { x: wall.c[2], y: wall.c[3] } });
+        }
+    }
+    return segments;
+}
+
+const centre = (doc, at = doc) => ({ x: at.x + ((doc.width ?? 1) * canvas.grid.size) / 2, y: at.y + ((doc.height ?? 1) * canvas.grid.size) / 2 });
+
 /** Whether the wall is holed: half its Hit Points or fewer. Pure. */
 export function holed(hp, max) {
     return Number(max) > 0 && Number(hp) <= Number(max) / 2;
@@ -50,7 +73,10 @@ async function setSight(construct, open) {
     const state = stateOf(construct);
     const ids = (state?.walls ?? []).filter((id) => canvas.scene.walls.get(id));
     const sense = open ? CONST.WALL_SENSE_TYPES.NONE : CONST.WALL_SENSE_TYPES.NORMAL;
-    if (ids.length) await canvas.scene.updateEmbeddedDocuments("Wall", ids.map((_id) => ({ _id, sight: sense, light: sense })));
+    // Holed (1.8.0): seen through, and Tiny creatures slip through — the wall stops blocking movement, and a larger
+    // creature's move across it is refused (`registerHooks`).
+    const move = open ? CONST.WALL_MOVEMENT_TYPES.NONE : CONST.WALL_MOVEMENT_TYPES.NORMAL;
+    if (ids.length) await canvas.scene.updateEmbeddedDocuments("Wall", ids.map((_id) => ({ _id, sight: sense, light: sense, move })));
     await construct.setFlag(LIB_ID, STATE, { ...state, holed: open });
     if (open) await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: construct }), content: `<p>${t("ConstructWall.Holed", { name: construct.name })}</p>` });
 }
@@ -116,6 +142,25 @@ export const ConstructWall = {
     },
 
     registerHooks() {
+        // Holed: only a Tiny creature slips through.
+        Hooks.on("preMoveToken", (token, movement, operation) => {
+            if (operation?.forcedMovement || token.actor?.size === "tiny") return;
+            const from = centre(token, movement.origin ?? token._source);
+            const to = centre(token, movement.destination ?? token._source);
+            if (!holedSegments(token.parent).some((s) => crosses(from, to, s.a, s.b))) return;
+            ui.notifications?.warn(t("ConstructWall.TooBig", { name: token.name }));
+            return false;
+        });
+        // …and an attack through the hole is against standard cover.
+        CheckPipeline.before("an attack through a holed construct wall", 34, (_check, context) => {
+            if (context?.type !== "attack-roll" || !context.dc?.value) return;
+            const own = context.token?.document ?? context.token ?? context.actor?.getActiveTokens?.(true, true)?.[0];
+            const target = context.target?.token?.document ?? context.target?.token;
+            if (!own || !target || target.actor?.itemTypes?.effect?.some((e) => e.slug === "effect-cover")) return;
+            if (!holedSegments(own.parent).some((s) => crosses(centre(own, own._source), centre(target, target._source), s.a, s.b))) return;
+            context.dc.value += 2;
+            ui.notifications?.info(t("ConstructWall.Cover"));
+        });
         Hooks.on("updateActor", async (actor, changes) => {
             if (game.users?.activeGM?.id !== game.user?.id || !foundry.utils.hasProperty(changes, "system.attributes.hp")) return;
             const state = stateOf(actor);
