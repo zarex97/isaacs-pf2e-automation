@@ -3086,7 +3086,12 @@
                 "placed-object": {
                     "meaning": "An object the holder deploys on the board with its own AC, Hit Points and saves.",
                     "precedent": "INF-25d",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/vanilla/mines.mjs"
+                    ],
+                    "authored": [
+                        "mines"
+                    ],
                     "phrases": [
                         "deploy it",
                         "Hit Points",

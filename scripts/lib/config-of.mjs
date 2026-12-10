@@ -89,6 +89,7 @@ export const AUTHORED_KEYS = Object.freeze([
     "distracts",
     "dualForm",
     "duoKick",
+    "mines",
     // Reconfigure: a downtime action that changes one choice, or all of them (`economy/reconfigure.mjs`). Since 1.8.0.
     "reconfigures",
     // At daily preparations, the innovation and every modification may change (`vanilla/infinite-invention.mjs`). Since 1.8.0.

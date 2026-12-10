@@ -646,7 +646,8 @@
                 "leavesMountArea": "Left out of its mount's emanation",
                 "distracts": "A reaction to a concentrate action",
                 "dualForm": "A second weapon configuration",
-                "duoKick": "A Leap with the construct, Striking"
+                "duoKick": "A Leap with the construct, Striking",
+                "mines": "Mines laid on the board"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -703,7 +704,8 @@
             "LeavesMountArea": "Riding its construct, it may be left out of the construct's emanations",
             "Distracts": "Offered when a creature in reach uses a {trait} action, before it resolves",
             "DualForm": "A second weapon configuration, switched by two Interacts",
-            "DuoKick": "The inventor and its construct Leap together and Strike, their damage combined on one creature"
+            "DuoKick": "The inventor and its construct Leap together and Strike, their damage combined on one creature",
+            "Mines": "{perDay} mines a day, laid on the board; they go off when a creature moves in, or by remote"
         },
         "Vanilla": {
             "command": {
@@ -1575,6 +1577,13 @@
                 "Without": "Stable",
                 "Patch1": "the sheet's sticky Unstable Function toggle — asked at use instead",
                 "Patch2": "the unstable trait the toggle added — added only to the use that chose it"
+            },
+            "xidao-sea-mine-drop": {
+                "Prompt": "Xidao Sea Mine Drop: use its unstable function (up to 3 more mines)?",
+                "With": "Unstable: up to 3 more mines",
+                "Without": "Stable: one mine",
+                "Patch1": "the sheet's sticky Unstable Function toggle — asked at use instead",
+                "Patch2": "the unstable trait the toggle added — added only to the use that chose it"
             }
         },
         "Conditions": {
@@ -2413,6 +2422,25 @@
             "Start": "At the start",
             "End": "At the end",
             "Combined": "Duo Dragon Kick — both Strikes hit {target}: their damage combined"
+        },
+        "Mines": {
+            "TooFar": "That square is more than {feet} feet away. Place it again.",
+            "Occupied": "That square is occupied, or already has a mine. Place it again.",
+            "Name": "Sea mine ({actor})",
+            "Behavior": "Mine",
+            "Dry": "{name} is out of the water and does not go off.",
+            "Detonates": "{name} detonates — {count} creature(s) within 5 feet.",
+            "Submerged": "Is {actor} submerged in water?",
+            "NotSubmerged": "{name}: you must be submerged in water.",
+            "NoneLeft": "{name}: no mines left today.",
+            "Another": "Deploy another mine ({n} of {max})?",
+            "Choose": "Choose",
+            "NoneNear": "None of your mines is within {feet} feet.",
+            "Hidden": "{name} is hidden: Stealth DC {dc} to find it.",
+            "DetonateName": "Detonate Sea Mine",
+            "DetonateText": "Interact: one of your sea mines within 50 feet explodes.",
+            "HideName": "Hide Sea Mine",
+            "HideText": "1 minute: hide one of your sea mines; its Stealth DC is your Crafting DC."
         }
     }
 }

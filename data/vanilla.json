@@ -17802,6 +17802,44 @@
                 }
             }
         },
+        "xidao-sea-mine-drop": {
+            "mines": {
+                "perDay": 2,
+                "minSize": "sm",
+                "remote": 50,
+                "extra": 3,
+                "extraRange": 30,
+                "submerged": true
+            },
+            "traitChoice": {
+                "trait": "unstable",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.xidao-sea-mine-drop.Prompt",
+                "with": "ISAACS_AUTOMATION.Vanilla.xidao-sea-mine-drop.With",
+                "without": "ISAACS_AUTOMATION.Vanilla.xidao-sea-mine-drop.Without"
+            },
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "remove",
+                        "note": "ISAACS_AUTOMATION.Vanilla.xidao-sea-mine-drop.Patch1",
+                        "match": {
+                            "key": "RollOption",
+                            "option": "unstable-state"
+                        }
+                    },
+                    {
+                        "op": "remove",
+                        "note": "ISAACS_AUTOMATION.Vanilla.xidao-sea-mine-drop.Patch2",
+                        "match": {
+                            "key": "ItemAlteration",
+                            "property": "traits",
+                            "value": "unstable"
+                        }
+                    }
+                ]
+            }
+        },
         "you-failed-to-account-for-this": {
             "swapsAttackDc": {
                 "statistic": "crafting"
