@@ -30,8 +30,8 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 7 |
-| ✅ | 63 |
+| ☐ | 6 |
+| ✅ | 64 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -191,7 +191,7 @@ driven — the rig, the traps and what a ✅ owes — is `Docs/tools/live-verifi
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WT-16a | "While wielding this weapon, if your proficiency with it is trained or better, you can spend a single action to position your weapon defensively" | economy:granted-action · economy:requires | A Parry granted action (1 action) on the wielded weapon, refused when untrained in it | partial: pf2e's Parry auxiliary action on the equipped weapon — the trained requirement is not checked |  | ☐ |
+| WT-16a | "While wielding this weapon, if your proficiency with it is trained or better, you can spend a single action to position your weapon defensively" | economy:granted-action · economy:requires | A Parry granted action (1 action) on the wielded weapon, refused when untrained in it | partial: pf2e's Parry auxiliary action on the equipped weapon — the trained requirement is not checked | Cloud, world pf, ZZ Inv — Weapon L7 wielding a main-gauche (martial, trained: proficiency +11): pf2e's Parry put Effect: Parry on. Control: wielding a hook sword (advanced, untrained: +0), pf2e still offered Parry and the effect was refused — "is not trained in a parry weapon it wields: no Parry". | ✅ |
 | WT-16b | "gaining a +1 circumstance bonus to AC until the start of your next turn" | effect:bonus · ending:next-turn | AC +1 circumstance, gone at the holder's next turn start | pf2e: the Parry effect | Cloud, world pf: a main-gauche's Parry → AC 19 → 20, "Effect: Parry", 1 round to the start of the turn. Control: before it, 19. | ✅ |
 
 ### WT-17 Propulsive

@@ -2518,6 +2518,9 @@
             "NoHand": "{actor} has no free hand to pull it back.",
             "Pull": "Pull back",
             "Pulled": "{actor} pulls {weapon} back into hand."
+        },
+        "Parry": {
+            "Untrained": "{actor} is not trained in a parry weapon it wields: no Parry."
         }
     }
 }
