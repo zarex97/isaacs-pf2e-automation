@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 144 |
-| ✅ | 25 |
+| ☐ | 142 |
+| ✅ | 27 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -121,7 +121,7 @@
 | WIF-03c | "You expend a prepared spell to counter the triggering creature's casting of that same spell." | economy:requires | Offered only when the same spell is prepared in an unexpended slot; refused otherwise | nothing |  | ☐ |
 | WIF-03d | "You lose your spell slot as if you had cast the triggering spell." | economy:charges | Taken, one prepared slot holding that spell is marked expended | nothing |  | ☐ |
 | WIF-03e | "You then attempt to counteract the triggering spell." | check:counteract · effect:disrupt | A counteract check against the triggering spell rolls by itself; success → the spell is disrupted and its card never resolves; failure → it goes ahead | nothing |  | ☐ |
-| WIF-03f | "Special This feat has the trait corresponding to the tradition of spells you cast (arcane, divine, primal, or occult)." | effect:trait-gained | The feat carries the witch's tradition trait — its patron's tradition | nothing — unlike Familiar's Language, no ItemAlteration adds the tradition |  | ☐ |
+| WIF-03f | "Special This feat has the trait corresponding to the tradition of spells you cast (arcane, divine, primal, or occult)." | effect:trait-gained | The feat carries the witch's tradition trait — its patron's tradition | nothing — unlike Familiar's Language, no ItemAlteration adds the tradition | Cloud, world pf, ZZ Witch L9 (occult patron): Counterspell (Prepared) taken → its traits witch, wizard, occult (rules patch adding the patron's tradition). | ✅ |
 
 ### WIF-04 Reach Spell
 
@@ -497,7 +497,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-46a | "Your familiar learns Cursed Metamorphosis, even if cursed metamorphosis isn't on your tradition's spell list." | effect:feature-granted · reach:companion | Taking the feat adds Cursed Metamorphosis to the familiar's known spells, preparable by a witch of any patron's tradition | nothing — the feat has no rule elements |  | ☐ |
+| WIF-46a | "Your familiar learns Cursed Metamorphosis, even if cursed metamorphosis isn't on your tradition's spell list." | effect:feature-granted · reach:companion | Taking the feat adds Cursed Metamorphosis to the familiar's known spells, preparable by a witch of any patron's tradition | nothing — the feat has no rule elements | Cloud, world pf, ZZ Witch L9: Rites of Transfiguration taken → Cursed Metamorphosis in the familiar's entry (and so its known spells), by itself (`grantsSpells.familiar`); removed → gone. | ✅ |
 | WIF-46b | "By spending 10 minutes in communion with your familiar" | economy:setup-time · economy:requires | The swap is a 10-minute use that moves the world clock and is refused without a living familiar | nothing |  | ☐ |
 | WIF-46c | "you can replace one spell of 6th-rank or higher you've prepared in one of your witch spell slots with a cursed metamorphosis spell of the same rank" | check:caster-choice · effect:slot-swapped | The witch picks one prepared witch slot of 6th rank or higher, and it holds Cursed Metamorphosis at that rank; a lower slot is not offered | nothing |  | ☐ |
 

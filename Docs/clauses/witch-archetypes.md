@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 63 |
-| ✅ | 9 |
+| ☐ | 58 |
+| ✅ | 14 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -105,13 +105,13 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIA-06a | "You gain the Expert Spellcasting Feat benefits." | effect:spellcasting-entry · effect:proficiency · scaling:from-level | The archetype entry's spell attack and DC read expert, and it gains one 4th-rank slot at 12th level, 5th-rank at 14th and 6th-rank at 16th | nothing — the feat has no rules |  | ☐ |
+| WIA-06a | "You gain the Expert Spellcasting Feat benefits." | effect:spellcasting-entry · effect:proficiency · scaling:from-level | The archetype entry's spell attack and DC read expert, and it gains one 4th-rank slot at 12th level, 5th-rank at 14th and 6th-rank at 16th | nothing — the feat has no rules | Cloud, world pf, ZZ Witch Dedicant (Witch Dedication, Basic, Patron's Breadth): Expert Witch Spellcasting → spellcasting and the archetype entry expert (rank 1 → 2, the module's rules patch); at 16th the entry has ranks 4, 5 and 6 (Breadth doubling all but the two highest: 4 has 2, 5 and 6 have 1). Control: at 8th, none above 3rd. | ✅ |
 
 ### WIA-07 Master Witch Spellcasting
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIA-07a | "You gain the Master Spellcasting Feat benefits." | effect:spellcasting-entry · effect:proficiency · scaling:from-level | The archetype entry's spell attack and DC read master, and it gains one 7th-rank slot at 18th level and 8th-rank at 20th | nothing — the feat has no rules |  | ☐ |
+| WIA-07a | "You gain the Master Spellcasting Feat benefits." | effect:spellcasting-entry · effect:proficiency · scaling:from-level | The archetype entry's spell attack and DC read master, and it gains one 7th-rank slot at 18th level and 8th-rank at 20th | nothing — the feat has no rules | Cloud, world pf, ZZ Witch Dedicant (Witch Dedication, Basic, Patron's Breadth): Master Witch Spellcasting → rank 3 (master); at 20th ranks 7 and 8 appear (1 each, the two highest); back at 8th they go. | ✅ |
 
 ### WIA-08 Seneschal Witch Dedication
 
@@ -204,13 +204,13 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIA-16a | "You gain darkvision" | effect:sense | The seneschal has darkvision | nothing — the feat has no rules |  | ☐ |
-| WIA-16b | "constant Truesight" | effect:sense | Truesight is always active on the seneschal, as pf2e's effect, without a cast | nothing |  | ☐ |
+| WIA-16a | "You gain darkvision" | effect:sense | The seneschal has darkvision | nothing — the feat has no rules | Cloud, world pf, ZZ Witch Dedicant (Witch Dedication, Basic, Patron's Breadth): Patron Reborn → darkvision among the senses (rules patch); before, none. | ✅ |
+| WIA-16b | "constant Truesight" | effect:sense | Truesight is always active on the seneschal, as pf2e's effect, without a cast | nothing | Cloud, world pf, ZZ Witch Dedicant (Witch Dedication, Basic, Patron's Breadth): Patron Reborn → truesight 60 among the senses, always, no cast. | ✅ |
 | WIA-16c | "and the ability to see into all other transitive planes that overlap the one you are in" | — | Nothing to automate: planes are the GM's | nothing |  | — |
 | WIA-16d | "You can be a patron for other witches." | — | Nothing to automate: it summarises WIA-16e–g | nothing |  | — |
 | WIA-16e | "Choose a single type of patron you represent, such as The Resentment or Starless Shadow." | check:caster-choice | Taking the feat asks which patron the seneschal represents, from the patrons, and records it | nothing |  | ☐ |
 | WIA-16f | "An allied witch you can observe who has that patron counts as and gains the benefits of your Witch's Charge feat" | reach:allies · reach:filtered | Each ally the seneschal can see whose patron is that one counts as its charge for every Witch's Charge benefit; an ally with another patron does not | nothing |  | ☐ |
 | WIA-16g | "even if you did not select them as your charge during your daily preparations" | reach:filtered | Such a witch is a charge on top of the one designated at the night's rest, without being designated | nothing |  | ☐ |
-| WIA-16h | "You learn the Wish ritual" | effect:feature-granted | The Wish ritual is on the sheet | nothing |  | ☐ |
+| WIA-16h | "You learn the Wish ritual" | effect:feature-granted | The Wish ritual is on the sheet | nothing | Cloud, world pf, ZZ Witch Dedicant (Witch Dedication, Basic, Patron's Breadth): Patron Reborn → the Wish ritual on the sheet. | ✅ |
 | WIA-16i | "and can impart that knowledge to your charges" | effect:feature-granted | The seneschal can give the Wish ritual to one of its charges, and it appears on that charge's sheet | nothing |  | ☐ |
 | WIA-16j | "Once per month, when one of your charges performs the wish ritual, you can roll the skill check in their place." | — | Nothing to automate: pf2e runs no ritual, so its checks are rolled by hand at the table | nothing |  | — |
