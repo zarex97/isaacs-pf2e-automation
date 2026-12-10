@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 161 |
-| ✅ | 61 |
+| ☐ | 159 |
+| ✅ | 63 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -287,12 +287,12 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WHX-21a | "A long tentacle like that belonging to an octopus, anemone, or man-of-war, dripping with briny water, appears from a glowing blue portal to wrap around the target's face, blocking its vision." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; the hex lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, Fortitude, sustained 1 minute; no table entry |  | ☐ |
-| WHX-21b | "For the duration of the spell, the target must attempt a Fortitude save at the beginning of its turn." | when:turn-start · check:save | At each of the target's turn starts while the hex lasts, its Fortitude save rolls by itself against the witch's DC | nothing — pf2e's card offers the save once |  | ☐ |
+| WHX-21b | "For the duration of the spell, the target must attempt a Fortitude save at the beginning of its turn." | when:turn-start · check:save | At each of the target's turn starts while the hex lasts, its Fortitude save rolls by itself against the witch's DC | nothing — pf2e's card offers the save once | Cloud, world pf, in an encounter: ZZ Witch L9 cast Sting of the Sea at the training dummy (*Sting of the Sea* on it): at the dummy's turn start its Fortitude rolled by itself against the witch's DC (forced 1 → 15); before its turn, no save and no condition. | ✅ |
 | WHX-21c | "The portal follows the target around, and the tentacle can't be targeted or harmed." | — | Nothing to automate: the tentacle is never on the board | nothing |  | — |
 | WHX-21d | "Critical Success The target is unaffected." | check:save | Nothing | nothing |  | ☐ |
 | WHX-21e | "Success The target takes a –2 penalty to Perception checks involving vision until the end of its turn." | check:save · effect:penalty · ending:next-turn | −2 to its visual Perception checks until the end of that turn | pf2e's *Spell Effect: Sting of the Sea* (−2 circumstance Perception predicated `visual`, to turn end), dragged by hand |  | ☐ |
 | WHX-21f | "Failure The target is Dazzled until the end of its turn." | check:save · effect:condition · ending:next-turn | Dazzled until the end of that turn | nothing |  | ☐ |
-| WHX-21g | "Critical Failure The target is Blinded until the end of its turn." | check:save · effect:condition · ending:next-turn | Blinded until the end of that turn | nothing |  | ☐ |
+| WHX-21g | "Critical Failure The target is Blinded until the end of its turn." | check:save · effect:condition · ending:next-turn | Blinded until the end of that turn | nothing | Cloud, world pf, in an encounter: ZZ Witch L9 cast Sting of the Sea at the training dummy (*Sting of the Sea* on it): that critical failure → blinded; at the end of the dummy's turn the blindness was gone (the witch's turn came with no condition left). | ✅ |
 
 ### WHX-22 Stoke the Heart
 
