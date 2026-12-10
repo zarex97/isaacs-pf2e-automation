@@ -674,7 +674,8 @@
                 "familiarAbility": "A familiar ability always on",
                 "grantsSpells": "Grants spells",
                 "sustainsAnother": "Sustains another spell",
-                "refocusRefills": "Refocus refills the pool"
+                "refocusRefills": "Refocus refills the pool",
+                "extraCantrips": "More cantrip slots"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -753,7 +754,8 @@
             "FamiliarAbility": "The familiar always has {ability}, outside the day's picks",
             "GrantsSpells": "Puts {spells} where they are cast from",
             "SustainsAnother": "Sustains one of the holder's running spells {trait}",
-            "RefocusRefills": "Refocusing refills the whole focus pool"
+            "RefocusRefills": "Refocusing refills the whole focus pool",
+            "ExtraCantrips": "{n} more cantrip slots in the prepared entry the module keeps"
         },
         "Vanilla": {
             "command": {
@@ -1842,6 +1844,43 @@
             "elemental": {
                 "TraitPatch": "A familiar stores no traits: its elemental trait as the roll option self:trait:elemental",
                 "ElementPatch": "A familiar stores no traits: the chosen element as the roll option self:trait:<element>"
+            },
+            "advanced-witchcraft": {
+                "Patch1": "Opens a choice of witch feats up to half the character's level.",
+                "Patch2": "Grants the feat chosen.",
+                "Prompt": "Choose a witch feat (up to half your level)."
+            },
+            "expert-witch-spellcasting": {
+                "Patch1": "Raises spell attack and spell DC proficiency to expert."
+            },
+            "master-witch-spellcasting": {
+                "Patch1": "Raises spell attack and spell DC proficiency to master."
+            },
+            "patron-reborn": {
+                "Patch1": "Grants darkvision.",
+                "Patch2": "Grants constant truesight.",
+                "Patch3": "Asks which patron you represent.",
+                "Patch4": "Grants the Wish ritual.",
+                "Prompt": "Choose the patron you represent."
+            },
+            "spiritual-secret": {
+                "Patch1": "Removes the damage-type traits from a spell under the spellshape (fire, cold, mental and the like)."
+            },
+            "sympathetic-strike": {
+                "Patch1": "the sheet's sticky Sympathetic Strike toggle — the use arms the next Strike instead",
+                "Patch2": "the note asking for the effect to be dragged on — a hit puts it on by itself"
+            },
+            "wild-witchs-armaments": {
+                "Patch1": "Living Hair's quills: piercing, not bludgeoning, and in the dart group",
+                "Quills": "Quills"
+            },
+            "counterspell-prepared": {
+                "TraitPatch": "the trait of the witch's tradition"
+            },
+            "patrons-presence": {
+                "Area": "Patron's Presence",
+                "Stupefied2": "Patron's Presence (Stupefied 2)",
+                "Stupefied3": "Patron's Presence (Stupefied 3)"
             }
         },
         "Conditions": {

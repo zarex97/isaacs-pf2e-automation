@@ -1,0 +1,18 @@
+{
+    "type": "feat",
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.expert-witch-spellcasting.Patch1",
+                "rule": {
+                    "key": "ActiveEffectLike",
+                    "mode": "upgrade",
+                    "path": "system.proficiencies.spellcasting.rank",
+                    "value": 2
+                }
+            }
+        ]
+    }
+}

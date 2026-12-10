@@ -137,6 +137,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "sustainsAnother",
     // Refocus refills the whole focus pool — *Hex Focus* (`economy/refocus.mjs`). Since 1.9.0.
     "refocusRefills",
+    // More cantrip slots in the entry the module keeps — *Cantrip Expansion* (`dependents/familiar.mjs`). Since 1.9.0.
+    "extraCantrips",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

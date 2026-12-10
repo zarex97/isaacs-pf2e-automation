@@ -115,6 +115,7 @@ const SUMMARIES = {
     liftsTurnLimit: (trait) => [t("Indicator.LiftsTurnLimit", { trait: [trait].flat().join(", ") })],
     keepsFamiliar: () => [t("Indicator.KeepsFamiliar")],
     refocusRefills: () => [t("Indicator.RefocusRefills")],
+    extraCantrips: (n) => [t("Indicator.ExtraCantrips", { n })],
     sustainsAnother: (spec) => [t("Indicator.SustainsAnother", { trait: spec?.trait ?? "" })],
     grantsSpells: (spec) => [t("Indicator.GrantsSpells", { spells: [...(spec?.focus ?? []), ...(spec?.familiar ?? []), ...(spec?.chooseFocus ?? []), ...(spec?.chooseFamiliar ?? [])].join(", ").replace(/-/g, " ") })],
     familiarAbility: (slug) => [t("Indicator.FamiliarAbility", { ability: String(slug ?? "").replace(/-/g, " ") })],

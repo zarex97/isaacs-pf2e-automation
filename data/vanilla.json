@@ -345,6 +345,45 @@
                 ]
             }
         },
+        "advanced-witchcraft": {
+            "type": "feat",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.advanced-witchcraft.Patch1",
+                        "rule": {
+                            "adjustName": false,
+                            "choices": {
+                                "filter": [
+                                    "item:category:class",
+                                    "item:trait:witch",
+                                    {
+                                        "lte": [
+                                            "item:level",
+                                            "self:half-level"
+                                        ]
+                                    }
+                                ],
+                                "itemType": "feat"
+                            },
+                            "flag": "advancedWitchcraft",
+                            "key": "ChoiceSet",
+                            "prompt": "ISAACS_AUTOMATION.Vanilla.advanced-witchcraft.Prompt"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.advanced-witchcraft.Patch2",
+                        "rule": {
+                            "key": "GrantItem",
+                            "uuid": "{item|flags.system.rulesSelections.advancedWitchcraft}"
+                        }
+                    }
+                ]
+            }
+        },
         "aetheric-irritant-greater": {
             "areaTargeting": {
                 "area": {
@@ -2891,6 +2930,10 @@
                 "while": "armor-innovation"
             }
         },
+        "cantrip-expansion": {
+            "type": "feat",
+            "extraCantrips": 2
+        },
         "casters-imposition": {
             "riders": [
                 {
@@ -4208,6 +4251,28 @@
                     }
                 }
             ]
+        },
+        "counterspell-prepared": {
+            "type": "feat",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.counterspell-prepared.TraitPatch",
+                        "rule": {
+                            "itemId": "{item|id}",
+                            "key": "ItemAlteration",
+                            "mode": "add",
+                            "predicate": [
+                                "class:witch"
+                            ],
+                            "property": "traits",
+                            "value": "{actor|system.proficiencies.aliases.witch}"
+                        }
+                    }
+                ]
+            }
         },
         "countless-eyes": {
             "riders": [
@@ -7030,6 +7095,24 @@
                     }
                 }
             ]
+        },
+        "expert-witch-spellcasting": {
+            "type": "feat",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.expert-witch-spellcasting.Patch1",
+                        "rule": {
+                            "key": "ActiveEffectLike",
+                            "mode": "upgrade",
+                            "path": "system.proficiencies.spellcasting.rank",
+                            "value": 2
+                        }
+                    }
+                ]
+            }
         },
         "explode": {
             "areaTargeting": {
@@ -12888,6 +12971,24 @@
                 }
             ]
         },
+        "master-witch-spellcasting": {
+            "type": "feat",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.master-witch-spellcasting.Patch1",
+                        "rule": {
+                            "key": "ActiveEffectLike",
+                            "mode": "upgrade",
+                            "path": "system.proficiencies.spellcasting.rank",
+                            "value": 3
+                        }
+                    }
+                ]
+            }
+        },
         "material-essence-disruptor-greater": {
             "requires": {
                 "targetWithin": 60
@@ -15121,6 +15222,200 @@
                 }
             ]
         },
+        "patron-reborn": {
+            "type": "feat",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.patron-reborn.Patch1",
+                        "rule": {
+                            "key": "Sense",
+                            "selector": "darkvision"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.patron-reborn.Patch2",
+                        "rule": {
+                            "key": "Sense",
+                            "selector": "truesight",
+                            "range": 60
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.patron-reborn.Patch3",
+                        "rule": {
+                            "adjustName": false,
+                            "choices": {
+                                "filter": [
+                                    "item:tag:witch-patron",
+                                    {
+                                        "not": "item:tag:class-archetype"
+                                    }
+                                ]
+                            },
+                            "flag": "patronReborn",
+                            "key": "ChoiceSet",
+                            "prompt": "ISAACS_AUTOMATION.Vanilla.patron-reborn.Prompt"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.patron-reborn.Patch4",
+                        "rule": {
+                            "key": "GrantItem",
+                            "uuid": "Compendium.pf2e.spells-srd.Item.6dDtGIUerazSHIOu"
+                        }
+                    }
+                ]
+            }
+        },
+        "patrons-claim": {
+            "type": "action",
+            "areaTargeting": {
+                "affects": "all",
+                "range": 30,
+                "maxTargets": 1
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "area-damage",
+                        "save": "fortitude",
+                        "dc": "spell",
+                        "parts": [
+                            {
+                                "formula": "10d10",
+                                "type": "spirit"
+                            }
+                        ],
+                        "riders": [
+                            {
+                                "outcomes": [
+                                    "failure"
+                                ],
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "drained",
+                                    "value": 2
+                                }
+                            },
+                            {
+                                "outcomes": [
+                                    "criticalFailure"
+                                ],
+                                "apply": {
+                                    "type": "condition",
+                                    "slug": "drained",
+                                    "value": 4
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "patrons-presence": {
+            "type": "action",
+            "areaTargeting": {
+                "area": {
+                    "type": "emanation",
+                    "value": 15
+                },
+                "affects": "enemies",
+                "placeOnly": true
+            },
+            "lingering": {
+                "name": "ISAACS_AUTOMATION.Vanilla.patrons-presence.Area",
+                "duration": {
+                    "value": 1,
+                    "unit": "minutes"
+                },
+                "affects": "enemies",
+                "followsCaster": true,
+                "events": [
+                    "tokenMoveIn",
+                    "tokenTurnStart"
+                ],
+                "sustain": {
+                    "lapses": true
+                },
+                "save": {
+                    "statistic": "will",
+                    "dc": "spell",
+                    "riders": [
+                        {
+                            "outcomes": [
+                                "failure"
+                            ],
+                            "apply": {
+                                "type": "effect",
+                                "label": "ISAACS_AUTOMATION.Vanilla.patrons-presence.Stupefied2",
+                                "slug": "patrons-presence-stupefied",
+                                "endsOnLeaving": true,
+                                "rules": [
+                                    {
+                                        "key": "GrantItem",
+                                        "uuid": "Compendium.pf2e.conditionitems.Item.e1XGnhKNSQIm5IXg",
+                                        "alterations": [
+                                            {
+                                                "mode": "override",
+                                                "property": "badge-value",
+                                                "value": 2
+                                            }
+                                        ],
+                                        "onDeleteActions": {
+                                            "grantee": "restrict"
+                                        }
+                                    }
+                                ],
+                                "withArea": true
+                            },
+                            "duration": {
+                                "value": 1,
+                                "unit": "minutes"
+                            }
+                        },
+                        {
+                            "outcomes": [
+                                "criticalFailure"
+                            ],
+                            "apply": {
+                                "type": "effect",
+                                "label": "ISAACS_AUTOMATION.Vanilla.patrons-presence.Stupefied3",
+                                "slug": "patrons-presence-stupefied",
+                                "endsOnLeaving": true,
+                                "rules": [
+                                    {
+                                        "key": "GrantItem",
+                                        "uuid": "Compendium.pf2e.conditionitems.Item.e1XGnhKNSQIm5IXg",
+                                        "alterations": [
+                                            {
+                                                "mode": "override",
+                                                "property": "badge-value",
+                                                "value": 3
+                                            }
+                                        ],
+                                        "onDeleteActions": {
+                                            "grantee": "restrict"
+                                        }
+                                    }
+                                ],
+                                "withArea": true
+                            },
+                            "duration": {
+                                "value": 1,
+                                "unit": "minutes"
+                            }
+                        }
+                    ]
+                }
+            }
+        },
         "peaceful-rest": {
             "requires": "corpse-target",
             "castCost": {
@@ -17173,6 +17468,14 @@
                 ]
             }
         },
+        "rites-of-transfiguration": {
+            "type": "feat",
+            "grantsSpells": {
+                "familiar": [
+                    "cursed-metamorphosis"
+                ]
+            }
+        },
         "ritual-obstruction": {
             "areaTargeting": {
                 "affects": "all",
@@ -19140,6 +19443,164 @@
                 }
             ]
         },
+        "spiritual-secret": {
+            "type": "feat",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.spiritual-secret.Patch1",
+                        "rule": {
+                            "itemType": "spell",
+                            "key": "ItemAlteration",
+                            "mode": "remove",
+                            "predicate": [
+                                "spellshape:spiritual-secret",
+                                "item:damage:type:acid"
+                            ],
+                            "property": "traits",
+                            "value": "acid"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.spiritual-secret.Patch1",
+                        "rule": {
+                            "itemType": "spell",
+                            "key": "ItemAlteration",
+                            "mode": "remove",
+                            "predicate": [
+                                "spellshape:spiritual-secret",
+                                "item:damage:type:cold"
+                            ],
+                            "property": "traits",
+                            "value": "cold"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.spiritual-secret.Patch1",
+                        "rule": {
+                            "itemType": "spell",
+                            "key": "ItemAlteration",
+                            "mode": "remove",
+                            "predicate": [
+                                "spellshape:spiritual-secret",
+                                "item:damage:type:electricity"
+                            ],
+                            "property": "traits",
+                            "value": "electricity"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.spiritual-secret.Patch1",
+                        "rule": {
+                            "itemType": "spell",
+                            "key": "ItemAlteration",
+                            "mode": "remove",
+                            "predicate": [
+                                "spellshape:spiritual-secret",
+                                "item:damage:type:fire"
+                            ],
+                            "property": "traits",
+                            "value": "fire"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.spiritual-secret.Patch1",
+                        "rule": {
+                            "itemType": "spell",
+                            "key": "ItemAlteration",
+                            "mode": "remove",
+                            "predicate": [
+                                "spellshape:spiritual-secret",
+                                "item:damage:type:force"
+                            ],
+                            "property": "traits",
+                            "value": "force"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.spiritual-secret.Patch1",
+                        "rule": {
+                            "itemType": "spell",
+                            "key": "ItemAlteration",
+                            "mode": "remove",
+                            "predicate": [
+                                "spellshape:spiritual-secret",
+                                "item:damage:type:mental"
+                            ],
+                            "property": "traits",
+                            "value": "mental"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.spiritual-secret.Patch1",
+                        "rule": {
+                            "itemType": "spell",
+                            "key": "ItemAlteration",
+                            "mode": "remove",
+                            "predicate": [
+                                "spellshape:spiritual-secret",
+                                "item:damage:type:poison"
+                            ],
+                            "property": "traits",
+                            "value": "poison"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.spiritual-secret.Patch1",
+                        "rule": {
+                            "itemType": "spell",
+                            "key": "ItemAlteration",
+                            "mode": "remove",
+                            "predicate": [
+                                "spellshape:spiritual-secret",
+                                "item:damage:type:sonic"
+                            ],
+                            "property": "traits",
+                            "value": "sonic"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.spiritual-secret.Patch1",
+                        "rule": {
+                            "itemType": "spell",
+                            "key": "ItemAlteration",
+                            "mode": "remove",
+                            "predicate": [
+                                "spellshape:spiritual-secret",
+                                "item:damage:type:vitality"
+                            ],
+                            "property": "traits",
+                            "value": "vitality"
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.spiritual-secret.Patch1",
+                        "rule": {
+                            "itemType": "spell",
+                            "key": "ItemAlteration",
+                            "mode": "remove",
+                            "predicate": [
+                                "spellshape:spiritual-secret",
+                                "item:damage:type:void"
+                            ],
+                            "property": "traits",
+                            "value": "void"
+                        }
+                    }
+                ]
+            }
+        },
         "spontaneous-cartography": {
             "riders": [
                 {
@@ -19661,6 +20122,66 @@
                     }
                 }
             ]
+        },
+        "sympathetic-strike": {
+            "armsStrike": {
+                "rules": [],
+                "riders": [
+                    {
+                        "event": "strike-resolved",
+                        "outcomes": [
+                            "success"
+                        ],
+                        "predicate": [
+                            "item:tag:witchs-armaments"
+                        ],
+                        "apply": {
+                            "type": "effect",
+                            "uuid": "Compendium.pf2e.feat-effects.Item.qBTJYpopY3AwFFUJ",
+                            "preselect": {
+                                "penalty": -1
+                            }
+                        }
+                    },
+                    {
+                        "event": "strike-resolved",
+                        "outcomes": [
+                            "criticalSuccess"
+                        ],
+                        "predicate": [
+                            "item:tag:witchs-armaments"
+                        ],
+                        "apply": {
+                            "type": "effect",
+                            "uuid": "Compendium.pf2e.feat-effects.Item.qBTJYpopY3AwFFUJ",
+                            "preselect": {
+                                "penalty": -2
+                            }
+                        }
+                    }
+                ]
+            },
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "remove",
+                        "note": "ISAACS_AUTOMATION.Vanilla.sympathetic-strike.Patch1",
+                        "match": {
+                            "key": "RollOption",
+                            "option": "sympathetic-strike"
+                        }
+                    },
+                    {
+                        "op": "remove",
+                        "note": "ISAACS_AUTOMATION.Vanilla.sympathetic-strike.Patch2",
+                        "match": {
+                            "key": "Note",
+                            "selector": "unarmed-attack-roll"
+                        }
+                    }
+                ]
+            }
         },
         "synesthesia": {
             "areaTargeting": {
@@ -22453,6 +22974,43 @@
                 ],
                 "familiar": [
                     "gentle-landing"
+                ]
+            }
+        },
+        "wild-witchs-armaments": {
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "replace",
+                        "note": "ISAACS_AUTOMATION.Vanilla.wild-witchs-armaments.Patch1",
+                        "match": {
+                            "key": "Strike"
+                        },
+                        "rule": {
+                            "category": "unarmed",
+                            "damage": {
+                                "base": {
+                                    "damageType": "piercing",
+                                    "dice": 1,
+                                    "die": "d4"
+                                }
+                            },
+                            "group": "dart",
+                            "img": "icons/weapons/thrown/dart-feathered.webp",
+                            "key": "Strike",
+                            "label": "ISAACS_AUTOMATION.Vanilla.wild-witchs-armaments.Quills",
+                            "predicate": [
+                                "witchs-armaments:hair"
+                            ],
+                            "range": {
+                                "max": 15
+                            },
+                            "traits": [
+                                "unarmed"
+                            ]
+                        }
+                    }
                 ]
             }
         },

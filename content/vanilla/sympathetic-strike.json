@@ -1,0 +1,60 @@
+{
+    "armsStrike": {
+        "rules": [],
+        "riders": [
+            {
+                "event": "strike-resolved",
+                "outcomes": [
+                    "success"
+                ],
+                "predicate": [
+                    "item:tag:witchs-armaments"
+                ],
+                "apply": {
+                    "type": "effect",
+                    "uuid": "Compendium.pf2e.feat-effects.Item.qBTJYpopY3AwFFUJ",
+                    "preselect": {
+                        "penalty": -1
+                    }
+                }
+            },
+            {
+                "event": "strike-resolved",
+                "outcomes": [
+                    "criticalSuccess"
+                ],
+                "predicate": [
+                    "item:tag:witchs-armaments"
+                ],
+                "apply": {
+                    "type": "effect",
+                    "uuid": "Compendium.pf2e.feat-effects.Item.qBTJYpopY3AwFFUJ",
+                    "preselect": {
+                        "penalty": -2
+                    }
+                }
+            }
+        ]
+    },
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "remove",
+                "note": "ISAACS_AUTOMATION.Vanilla.sympathetic-strike.Patch1",
+                "match": {
+                    "key": "RollOption",
+                    "option": "sympathetic-strike"
+                }
+            },
+            {
+                "op": "remove",
+                "note": "ISAACS_AUTOMATION.Vanilla.sympathetic-strike.Patch2",
+                "match": {
+                    "key": "Note",
+                    "selector": "unarmed-attack-roll"
+                }
+            }
+        ]
+    }
+}

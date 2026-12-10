@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 162 |
-| ✅ | 7 |
+| ☐ | 152 |
+| ✅ | 17 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -95,7 +95,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-01a | "You learn the Cackle hex." | effect:feature-granted | Taking the feat puts the Cackle hex on the witch's sheet, in its focus spells, and the focus pool counts it | nothing — the feat has no rule elements and does not grant the Cackle spell; it is dragged on by hand |  | ☐ |
+| WIF-01a | "You learn the Cackle hex." | effect:feature-granted | Taking the feat puts the Cackle hex on the witch's sheet, in its focus spells, and the focus pool counts it | nothing — the feat has no rule elements and does not grant the Cackle spell; it is dragged on by hand | Cloud, world pf, ZZ Witch L9 (familiar count 5): the Cackle feat taken → the Cackle hex in the Hexes focus entry by itself (`grantsSpells`), then cast and Sustaining (WHX-03b). Control: before the feat, no Cackle spell. | ✅ |
 
 ### WIF-02 Cauldron
 
@@ -142,8 +142,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-06a | "You gain one of the following unarmed attacks." | check:caster-choice · effect:strikes-granted | Taking the feat asks nails, teeth or hair, and only the chosen attack appears | pf2e: ChoiceSet `witchs-armaments` |  | ☐ |
-| WIF-06b | "You gain a nails unarmed attack that deals 1d6 slashing damage, is in the brawling group, and has the agile and unarmed traits." | effect:strikes-granted | Nails: a 1d6 slashing brawling Strike, agile and unarmed, tagged a witch's armament | pf2e: Strike `nails`, predicated on the choice; ItemAlteration other-tag `witchs-armaments` |  | ☐ |
+| WIF-06a | "You gain one of the following unarmed attacks." | check:caster-choice · effect:strikes-granted | Taking the feat asks nails, teeth or hair, and only the chosen attack appears | pf2e: ChoiceSet `witchs-armaments` | Cloud, world pf, ZZ Witch L9 (familiar count 5): Witch's Armaments taken → asked which armament (answered the first, nails) → only Eldritch Nails among the Strikes; before, only Unarmed Attack. | ✅ |
+| WIF-06b | "You gain a nails unarmed attack that deals 1d6 slashing damage, is in the brawling group, and has the agile and unarmed traits." | effect:strikes-granted | Nails: a 1d6 slashing brawling Strike, agile and unarmed, tagged a witch's armament | pf2e: Strike `nails`, predicated on the choice; ItemAlteration other-tag `witchs-armaments` | Cloud, world pf, ZZ Witch L9 (familiar count 5): Eldritch Nails appeared as a Strike (pf2e's own rules). | ✅ |
 | WIF-06c | "You gain a jaws unarmed attack that deals 1d8 piercing damage and is in the brawling group." | effect:strikes-granted | Teeth: a 1d8 piercing brawling Strike, unarmed | pf2e: Strike `jaws` |  | ☐ |
 | WIF-06d | "You can instantly grow or shrink your hair, eyebrows, beard, or mustache by up to several feet and manipulate your hair for use as a weapon, though your control isn't fine enough for more dexterous tasks." | — | Nothing to automate: the hair's appearance and dexterity are description | nothing |  | — |
 | WIF-06e | "You gain a hair unarmed attack that deals 1d4 bludgeoning damage; is in the brawling group; and has the agile, disarm, finesse, trip, and unarmed traits." | effect:strikes-granted | Hair: a 1d4 bludgeoning brawling Strike with agile, disarm, finesse, trip and unarmed | pf2e: Strike `hair` |  | ☐ |
@@ -171,7 +171,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-09a | "Prepared You can prepare two additional cantrips each day." | effect:resource-max | A prepared caster's cantrip slots are two more while the feat is held, and two fewer when it goes | nothing — the feat has no rule elements; cantrip slots are set by hand in the entry |  | ☐ |
+| WIF-09a | "Prepared You can prepare two additional cantrips each day." | effect:resource-max | A prepared caster's cantrip slots are two more while the feat is held, and two fewer when it goes | nothing — the feat has no rule elements; cantrip slots are set by hand in the entry | Cloud, world pf, ZZ Witch L9 (familiar count 5): Cantrip Expansion taken → the familiar's entry 5 → 7 cantrip slots (`extraCantrips`); removed → 5 again. | ✅ |
 | WIF-09b | "Spontaneous Add two additional cantrips from your spell list to your repertoire." | effect:feature-granted · check:caster-choice | A spontaneous caster taking the feat is asked for two cantrips from its list, added to its repertoire | nothing |  | ☐ |
 
 ### WIF-10 Conceal Spell
@@ -186,8 +186,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-11a | "You can select four familiar or master abilities each day, instead of two." | when:preparations · effect:resource-max | The familiar's daily ability count is four before the witch's bonus; a pick beyond the count is refused | pf2e: ActiveEffectLike upgrade of `familiarAbilities.value` to 4 — counted, not enforced |  | ☐ |
-| WIF-11b | "Special Add the bonus familiar abilities you gain for being a witch to this amount." | effect:resource-max | A witch's count is four plus the witch's bonus (2, and more at 6th, 12th and 18th), the patron's ability outside it | pf2e: the upgrade runs at priority 9, before `familiar-witch`'s add of `2 + min(3, floor(level/6))` |  | ☐ |
+| WIF-11a | "You can select four familiar or master abilities each day, instead of two." | when:preparations · effect:resource-max | The familiar's daily ability count is four before the witch's bonus; a pick beyond the count is refused | pf2e: ActiveEffectLike upgrade of `familiarAbilities.value` to 4 — counted, not enforced | Cloud, world pf, ZZ Witch L9 (familiar count 5): Enhanced Familiar taken → `familiarAbilities` 5 → 7 (pf2e's ActiveEffectLike); the familiar keeper's count gate reads that number (WIT-04e). Removed → 5. | ✅ |
+| WIF-11b | "Special Add the bonus familiar abilities you gain for being a witch to this amount." | effect:resource-max | A witch's count is four plus the witch's bonus (2, and more at 6th, 12th and 18th), the patron's ability outside it | pf2e: the upgrade runs at priority 9, before `familiar-witch`'s add of `2 + min(3, floor(level/6))` | Cloud, world pf, ZZ Witch L9 (familiar count 5): with Enhanced Familiar the witch's count is 7 = 4 + 3 (the witch's 2, +1 at 6th), the patron's ability inside it and outside the picks. | ✅ |
 
 ### WIF-12 Familiar's Language
 
@@ -347,8 +347,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-29a | "You can select a base of six familiar or master abilities each day, instead of four." | effect:resource-max · when:preparations | The familiar's daily allowance of familiar and master abilities counts from six, not four; a pick beyond the count is refused at the night's rest | pf2e: ActiveEffectLike `upgrade` of `system.attributes.familiarAbilities.value` to 6, priority 9; nothing refuses a pick beyond the count |  | ☐ |
-| WIF-29b | "Add the bonus familiar abilities you gain for being a witch to this amount." | effect:resource-max · scaling:from-level | The witch's own extra abilities (the patron's, always on and outside the count, and one more at 1st, 6th, 12th and 18th) add on top of the six: a 12th-level witch picks eight a day | pf2e: the priority-9 upgrade runs before `familiar-witch`'s own ActiveEffectLike add, so the witch's bonus lands on top |  | ☐ |
+| WIF-29a | "You can select a base of six familiar or master abilities each day, instead of four." | effect:resource-max · when:preparations | The familiar's daily allowance of familiar and master abilities counts from six, not four; a pick beyond the count is refused at the night's rest | pf2e: ActiveEffectLike `upgrade` of `system.attributes.familiarAbilities.value` to 6, priority 9; nothing refuses a pick beyond the count | Cloud, world pf, ZZ Witch L9 (familiar count 5): Incredible Familiar taken → `familiarAbilities` 5 → 9 (two over Enhanced's 7); removed → 5. | ✅ |
+| WIF-29b | "Add the bonus familiar abilities you gain for being a witch to this amount." | effect:resource-max · scaling:from-level | The witch's own extra abilities (the patron's, always on and outside the count, and one more at 1st, 6th, 12th and 18th) add on top of the six: a 12th-level witch picks eight a day | pf2e: the priority-9 upgrade runs before `familiar-witch`'s own ActiveEffectLike add, so the witch's bonus lands on top | Cloud, world pf, ZZ Witch L9 (familiar count 5): the witch's own extras still added on top (9 = 6 + 3). | ✅ |
 
 ### WIF-30 Murksight
 
@@ -559,8 +559,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-53a | "You are no longer limited to casting only a single hex each turn." | economy:one-per-turn | With the feat, a second hex in the same turn is cast, not refused; without it, the same second hex is refused with a reason | nothing — the feat has no rule elements; the one-hex-a-turn stage exempts it |  | ☐ |
-| WIF-53b | "In addition, when you cast Cackle to sustain a hex, you gain the effects of Sustain for all your active hexes that have a duration of sustained." | when:sustain · economy:action-cost | Cackle Sustains every active hex of the witch with a sustained duration at once, each counting as Sustained this turn, with no further action; a hex with another duration is untouched | nothing; the generic "perform another sustained spell's Sustain for free" key, covering all hexes |  | ☐ |
+| WIF-53a | "You are no longer limited to casting only a single hex each turn." | economy:one-per-turn | With the feat, a second hex in the same turn is cast, not refused; without it, the same second hex is refused with a reason | nothing — the feat has no rule elements; the one-hex-a-turn stage exempts it | Cloud, world pf, ZZ Witch L9 in an encounter with the dummy: with Hex Master, Buzzing Bites then Information Overload cast in the same turn, both landing (`liftsTurnLimit`); the one-hex limit's own drive refused the second without it (WIT-05b), and without Hex Master here the turn limit had to be cleared between casts. | ✅ |
+| WIF-53b | "In addition, when you cast Cackle to sustain a hex, you gain the effects of Sustain for all your active hexes that have a duration of sustained." | when:sustain · economy:action-cost | Cackle Sustains every active hex of the witch with a sustained duration at once, each counting as Sustained this turn, with no further action; a hex with another duration is untouched | nothing; the generic "perform another sustained spell's Sustain for free" key, covering all hexes | Cloud, world pf, ZZ Witch L9 in an encounter with the dummy: both hexes running, next round Cackle with Hex Master → both *Sustain* actions marked Sustained this round (lastRound 2), no question asked. Control: without Hex Master, Cackle asked which (Buzzing Bites / Information Overload) and Sustained only the one chosen. | ✅ |
 
 ### WIF-54 Patron's Truth
 

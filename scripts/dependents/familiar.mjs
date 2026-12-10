@@ -155,6 +155,8 @@ async function syncEntry(master, keeper) {
     const tradition = master.system?.proficiencies?.aliases?.[keeper.holdsSpells] ?? keeper.tradition ?? "arcane";
     let entry = familiarEntryOf(master);
     const slots = slotsAt(master.level ?? 1);
+    // *Cantrip Expansion*: "Your prepared spellcasting has two additional cantrip slots" — `extraCantrips` (1.9.0).
+    slots[0] += (master.items ?? []).reduce((sum, item) => sum + (Number(configOf(item, "extraCantrips")) || 0), 0);
     const slotData = Object.fromEntries(Array.from({ length: 12 }, (_, rank) => {
         const max = slots[rank] ?? 0;
         const prepared = entry?.system?.slots?.[`slot${rank}`]?.prepared ?? [];
@@ -416,10 +418,10 @@ export const Familiar = {
             if (actor?.isOfType?.("character") && (keeperOf(actor) || familiarOf(actor))) Familiar.sync(actor);
         };
         Hooks.on("createItem", (item) => {
-            if (configOf(item, KEEPER_KEY) || configOf(item, ABILITY_KEY) || configOf(item, GRANTS_KEY)) schedule(item.parent);
+            if (configOf(item, KEEPER_KEY) || configOf(item, ABILITY_KEY) || configOf(item, GRANTS_KEY) || configOf(item, "extraCantrips")) schedule(item.parent);
         });
         Hooks.on("deleteItem", (item) => {
-            if (configOf(item, ABILITY_KEY) || configOf(item, GRANTS_KEY)) schedule(item.parent);
+            if (configOf(item, ABILITY_KEY) || configOf(item, GRANTS_KEY) || configOf(item, "extraCantrips")) schedule(item.parent);
         });
         Hooks.on("updateActor", (actor, changes) => {
             if (foundry.utils.hasProperty(changes, "system.details.level")) schedule(actor);

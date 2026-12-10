@@ -20,6 +20,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Acid Storm | 5 | 20-ft burst (pf2e's), all, placed, no targets |  | reflex on turn start — 3d8 (+1d8 per rank) acid, 1 minutes |
 | advanced-breakthrough |  |  |  |  |
 | advanced-design |  |  |  |  |
+| advanced-witchcraft |  |  |  |  |
 | aetheric-irritant-greater |  | 20-ft emanation, all, placed, no targets |  | difficult terrain, Dismiss, will on entering / turn start — failure / crit. failure: Aetheric Irritant: the hum is difficult terrain (until its next turn); crit. success: Aetheric Irritant: immune for 24 hours (24 hours), 10 minutes |
 | aetheric-irritant-lesser |  | 10-ft emanation, all, placed, no targets |  | difficult terrain, Dismiss, will on entering / turn start — failure / crit. failure: Aetheric Irritant: the hum is difficult terrain (until its next turn); crit. success: Aetheric Irritant: immune for 24 hours (24 hours), 10 minutes |
 | aetheric-irritant-major |  | 30-ft emanation, all, placed, no targets |  | difficult terrain, Dismiss, will on entering / turn start — failure / crit. failure: Aetheric Irritant: the hum is difficult terrain (until its next turn); crit. success: Aetheric Irritant: immune for 24 hours (24 hours), 10 minutes |
@@ -74,6 +75,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Cackle | 1 |  |  |  |
 | Calm | 2 | 10-ft burst (pf2e's), all | success: spell-effect-calm; failure: GM note: “The target can't use hostile actions, and emotion effects on it are suppressed — until another creature is hostile to it.”; crit. failure: GM note: “The target can't use hostile actions, and emotion effects on it are suppressed, even if others are hostile to it.” |  |
 | camouflage-pigmentation |  |  |  |  |
+| cantrip-expansion |  |  |  |  |
 | Caster's Imposition | 3 |  | failure / crit. failure: caster's imposition (1 minutes); failure / crit. failure: caster's imposition (1 hours, from rank 4); failure / crit. failure: caster's imposition (1 days, from rank 5) |  |
 | cauterizing-torch |  |  | recover-persistent |  |
 | cavalier-dedication |  |  |  |  |
@@ -109,6 +111,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | contingency-gadgets |  |  |  |  |
 | Control Water | 5 | 50-ft square, all, filtered | success: slowed 1 (1 rounds); failure: slowed 1 (1 minutes); crit. failure: slowed 2 (1 minutes) |  |
 | Coral Scourge | 3 |  | success: clumsy 1 (1 minutes); success: coral scourge (1 minutes); failure / crit. failure: clumsy 2 (1 minutes); failure: coral scourge (1 minutes, carries turn-start climb); crit. failure: coral scourge (1 minutes, carries turn-start climb) |  |
+| counterspell-prepared |  |  |  |  |
 | Countless Eyes | 4 |  | countless eyes (1 minutes) |  |
 | Cozy Cabin | 3 | 20-ft square, all, placed, no targets |  | Dismiss, 12 hours |
 | Cradle Aloft | 1 |  | cradle (on you) |  |
@@ -175,6 +178,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | etheric-essence-disruptor-major |  |  | counteract (on you) |  |
 | etheric-essence-disruptor-moderate |  |  | counteract (on you) |  |
 | Evil Eye | 1 |  | failure: sickened 1; crit. failure: sickened 2; failure / crit. failure: evil eye (1 minutes, while Sustained) |  |
+| expert-witch-spellcasting |  |  |  |  |
 | explode |  | choose: 5-ft emanation or 10-ft emanation or 15-ft emanation, 5-ft emanation, all | rolled once: (max(2, @origin.level))d6 fire, one basic reflex each |  |
 | explosive-leap |  |  | leap (on you) |  |
 | explosive-maneuver |  |  |  |  |
@@ -324,6 +328,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Manifest Will | 1 |  | manifest will (1 minutes, while Sustained, on you); aura-manifest-will (on you) |  |
 | manifold-modifications |  |  |  |  |
 | Massacre | 9 | 60-ft line (pf2e's), from you | aftermath (on you); success: 9d6 void (below rank 10); success: 10d6 void (from rank 10); failure: 100 void (below rank 10); failure: 115 void (from rank 10); success / failure: death; crit. failure: death; aftermath-mark |  |
+| master-witch-spellcasting |  |  |  |  |
 | material-essence-disruptor-greater |  |  | counteract (on you) |  |
 | material-essence-disruptor-lesser |  |  | counteract (on you) |  |
 | material-essence-disruptor-major |  |  | counteract (on you) |  |
@@ -366,6 +371,9 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Pack Attack | 2 |  | pack attack (1 minutes, on you); pack attack (1 minutes) |  |
 | paradox-of-opposites |  |  |  |  |
 | Paralyze | 3 |  | success: stunned 1; failure: paralyzed (1 rounds); crit. failure: paralyzed (4 rounds, carries turn-end will save) |  |
+| patron-reborn |  |  |  |  |
+| patrons-claim |  | all, up to 1 | rolled once: 10d10 spirit, one basic fortitude each |  |
+| patrons-presence |  | 15-ft emanation, enemies, placed, no targets |  | moves with you, ends if not Sustained, will on entering / turn start — failure: Patron's Presence (Stupefied 2) (1 minutes, ends on leaving, ends with the area); crit. failure: Patron's Presence (Stupefied 3) (1 minutes, ends on leaving, ends with the area), 1 minutes |
 | Peaceful Rest | 2 |  | peaceful rest (until it ends); peaceful rest (until it ends, from rank 5) |  |
 | perfect-fortification |  |  |  |  |
 | periscopic-viewfinder |  |  |  |  |
@@ -407,6 +415,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | revolutionary-innovation |  |  |  |  |
 | Ring of Truth | 3 | 20-ft burst (pf2e's), all | crit. success: Ring of Truth: the bell rings even on a lie (ends with the area); crit. success: GM note: “Ring of Truth: the bell rings for this creature even when it lies.”; success: Ring of Truth: the bell rings on a lie that beats every listener's Perception (ends with the area); success: GM note: “Ring of Truth: when this creature lies, the bell still rings if its Deception succeeds against everyone listening.”; failure / crit. failure: Ring of Truth: the bell never rings on a lie (ends with the area); failure / crit. failure: GM note: “Ring of Truth: the bell never rings when this creature lies.” | while inside: its rules, will on entering — crit. success: Ring of Truth: the bell rings even on a lie (ends with the area); crit. success: GM note: “Ring of Truth: the bell rings for this creature even when it lies.”; success: Ring of Truth: the bell rings on a lie that beats every listener's Perception (ends with the area); success: GM note: “Ring of Truth: when this creature lies, the bell still rings if its Deception succeeds against everyone listening.”; failure / crit. failure: Ring of Truth: the bell never rings on a lie (ends with the area); failure / crit. failure: GM note: “Ring of Truth: the bell never rings when this creature lies.”, 10 minutes |
 | ripple-in-the-deep |  |  |  |  |
+| rites-of-transfiguration |  |  |  |  |
 | Ritual Obstruction | 5 | 60-ft burst (pf2e's), all, placed, no targets |  | 1 days |
 | Rope Trick | 4 |  | pocket (8 hours, on you) |  |
 | rune-capacity |  |  |  |  |
@@ -454,6 +463,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Spirit Link | 1 |  | transfer; spirit link (10 minutes, carries turn-start transfer, on you) |  |
 | Spiritual Armament | 2 |  | Spiritual Armament (1 minutes, while Sustained, on you) |  |
 | Spiritual Renewal | 4 |  | spell-effect-spiritual-renewal |  |
+| spiritual-secret |  |  |  |  |
 | Spontaneous Cartography | 3 |  | map (on you) |  |
 | spring-loaded-net-launcher |  |  | contest |  |
 | Stabilize | 1 |  | dying (no end); unconscious (no end) |  |
@@ -468,6 +478,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Summon Animal | 1 | 5-ft square, summons a common animal creature there, of the rank's summon level |  |  |
 | Summon Plant or Fungus | 1 | 5-ft square, summons a common plant creature there, of the rank's summon level |  |  |
 | Sure Strike | 1 |  | spell-effect-sure-strike (on you); temporarily immune to sure strike (10 minutes, on you); GM note: “You are temporarily immune to sure strike: this casting has no effect.” (on you) |  |
+| sympathetic-strike |  |  |  |  |
 | Synesthesia | 5 | up to 1, +4 at rank 9 | success: spell-effect-synesthesia-success; failure: spell-effect-synesthesia-failure; crit. failure: spell-effect-synesthesia-failure; crit. failure: stunned 2 |  |
 | Take Root | 1 |  | spell-effect-take-root; GM note: “Take Root: the +1 circumstance bonus also applies to its saves against spells or effects that would take a held item from its grasp.” (on you) |  |
 | tamper |  |  | contest |  |
@@ -519,6 +530,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Web of Influence | 4 |  | connections |  |
 | Web | 2 | 10-ft burst (pf2e's), all, placed, no targets |  | difficult terrain, athletics or reflex on entering / moving out / moving in it — failure: –10 ft. to Speeds (1 rounds, ends on leaving); crit. failure: immobilized (1 rounds, Escape); crit. failure: –10 ft. to Speeds (2 rounds, ends on leaving), 1 minutes |
 | whisper-of-wings |  |  |  |  |
+| wild-witchs-armaments |  |  |  |  |
 | wilding-steward |  |  |  |  |
 | Wilding Word | 1 |  | success / failure / crit. failure: wilding word's speaker (1 minutes, carries damage-received condition, damage-received condition, on you); success: wilding word (1 minutes); failure: wilding word (1 minutes); crit. failure: wilding word (1 minutes) |  |
 | wind-up-cart |  |  |  |  |
