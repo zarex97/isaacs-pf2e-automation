@@ -1,0 +1,18 @@
+{
+    "areaTargeting": {
+        "area": {
+            "type": "burst",
+            "value": 5
+        },
+        "range": 5,
+        "placeOnly": true,
+        "clearSpace": true
+    },
+    "seals": {
+        "dc": 20,
+        "traits": [
+            "summoned"
+        ],
+        "minutes": 1
+    }
+}

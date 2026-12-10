@@ -1,0 +1,21 @@
+{
+    "animatesCorpse": {
+        "creature": "Compendium.pf2e.pathfinder-monster-core.Actor.Xo4IGzw28hivgMmM",
+        "name": "ISAACS_AUTOMATION.Vanilla.galvasphere.Zombie",
+        "sizes": [
+            "med",
+            "sm"
+        ],
+        "traits": [
+            "humanoid"
+        ],
+        "minutes": 1,
+        "swapTraits": {
+            "undead": "construct"
+        },
+        "dropTraits": [
+            "unholy"
+        ],
+        "immuneTo": "vitality"
+    }
+}

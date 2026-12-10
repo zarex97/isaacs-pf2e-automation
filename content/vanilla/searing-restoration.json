@@ -1,0 +1,28 @@
+{
+    "requires": {
+        "targetWithin": 5,
+        "targetNotTraits": [
+            "construct",
+            "undead"
+        ]
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "heal",
+                "formula": "(max(1, ceil(@origin.level / 2)))d10"
+            }
+        },
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "recover-persistent",
+                "damageType": "bleed",
+                "dc": 10,
+                "limit": 1
+            }
+        }
+    ],
+    "minionUse": true
+}

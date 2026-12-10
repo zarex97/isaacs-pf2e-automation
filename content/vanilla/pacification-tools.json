@@ -1,0 +1,7 @@
+{
+    "asksToggle": {
+        "option": "nonlethal-pacification-tools",
+        "onAttack": "innovation",
+        "question": "ISAACS_AUTOMATION.Vanilla.pacification-tools.Ask"
+    }
+}

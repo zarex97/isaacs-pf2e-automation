@@ -1,3 +1,5 @@
+import { constructOf } from "../dependents/index.mjs";
+import { testPredicate } from "../lib/roll-options.mjs";
 import { configOf } from "../lib/config-of.mjs";
 import { t } from "../i18n.mjs";
 import { chooseHeldWeapon, heldWeapons, weaponDamageTypes } from "../riders/weapon.mjs";
@@ -7,6 +9,12 @@ import { throwable } from "../riders/perspective.mjs";
 
 /** The flag on the caster that carries the multiple attack penalty chosen for a cast's attacks to its riders. */
 export const ATTACK_NUMBER = "attackNumber";
+
+/** `targetWithin` in feet: a number, or `"reach"` — the user's reach for an Interact (*Helpful Tinkering*, 1.8.0). */
+export function withinFeet(within, actor) {
+    if (within === "reach") return Number(actor?.getReach?.({ action: "interact" })) || 5;
+    return Number(within);
+}
 
 /**
  * Which action counts can be spent: every one the spell offers, and — when each action buys a target
@@ -34,7 +42,7 @@ export function unmetRequirement(spell, options = {}) {
         if (targets.length === 0 || !targets.every((token) => traits.some((trait) => (token.actor?.system?.traits?.value ?? []).includes(trait)))) {
             return t("Requires.TargetTraits", { name: spell.name, traits: traits.join(", ") });
         }
-        return null;
+        // …and on to whatever else it asks: *Tangibility Resonator*'s "one incorporeal creature within 15 feet".
     }
     // `{ targetAllTraits, targetMaxLevelRank }`: every trait, and a level no greater than the rank — *Bind Undead*'s "1
     // mindless undead creature with a level no greater than bind undead's spell rank".
@@ -78,8 +86,69 @@ export function unmetRequirement(spell, options = {}) {
         const own = spell?.actor?.getActiveTokens?.(true, false)?.[0];
         const size = spell?.actor?.size;
         const ok = targets.length === 1 && targets.every((token) => (!requires.targetSameSize || token.actor?.size === size)
-            && (!requires.targetWithin || (own && own.distanceTo(token) <= Number(requires.targetWithin))));
-        if (!ok) return t("Requires.SameSizeWithin", { name: spell.name, feet: requires.targetWithin ?? "" });
+            && (!requires.targetWithin || (own && own.distanceTo(token) <= withinFeet(requires.targetWithin, spell.actor))));
+        if (!ok) return t(requires.targetSameSize ? "Requires.SameSizeWithin" : "Requires.Within", { name: spell.name, feet: withinFeet(requires.targetWithin, spell?.actor) || "" });
+    }
+    // `{ casterPredicate }`: the user's own roll options satisfy it — *Overdrive Ally*'s "You are currently in overdrive" (a
+    // success or a critical success, never a failure's).
+    if (requires && typeof requires === "object" && Array.isArray(requires.casterPredicate)) {
+        const options = new Set(spell?.actor?.getRollOptions?.() ?? []);
+        if (!testPredicate(requires.casterPredicate, options)) return t("Requires.CasterState", { name: spell.name });
+    }
+    // `{ targetAlly }`: every target is an ally of the user, not the user — *Overdrive Ally*'s "Choose an ally".
+    if (requires && typeof requires === "object" && requires.targetAlly) {
+        const targets = [...(globalThis.game?.user?.targets ?? [])];
+        const actor = spell?.actor;
+        if (targets.length === 0 || targets.some((token) => !token.actor || token.actor === actor || !token.actor.isAllyOf?.(actor))) return t("Requires.TargetAlly", { name: spell.name });
+    }
+    // `{ innovationWorn }`: the user wears the armor pf2e records as its innovation — *Electrify Armor*'s "You are wearing your
+    // armor innovation".
+    if (requires && typeof requires === "object" && requires.innovationWorn) {
+        const item = spell?.actor?.items?.get?.(spell.actor.flags?.pf2e?.innovationId ?? "");
+        if (!item?.isOfType?.("armor") || !item.isEquipped) return t("Requires.InnovationWorn", { name: spell.name });
+    }
+    // `{ targetMaxSize: "med" }` (1.8.0): one target no larger than that — the *Net*'s "a Medium or smaller creature".
+    if (requires && typeof requires === "object" && requires.targetMaxSize) {
+        const order = ["tiny", "sm", "med", "lg", "huge", "grg"];
+        const targets = [...(globalThis.game?.user?.targets ?? [])];
+        const most = order.indexOf(requires.targetMaxSize);
+        if (targets.length !== 1 || targets.some((token) => order.indexOf(token.actor?.size ?? "med") > most)) return t("Requires.TargetMaxSize", { name: spell.name, size: game.i18n.localize(CONFIG.PF2E?.actorSizes?.[requires.targetMaxSize] ?? requires.targetMaxSize) });
+    }
+    // `{ carries: [slug] }` (1.8.0): the user has one of these items on them — *Haphazard Repair*'s "having a repair kit as
+    // normal". Dropped does not count.
+    if (requires && typeof requires === "object" && Array.isArray(requires.carries)) {
+        const has = (spell?.actor?.items ?? []).some((item) => requires.carries.includes(item.slug) && item.system?.equipped?.carryType !== "dropped");
+        if (!has) return t("Requires.Carries", { name: spell.name });
+    }
+    // `{ innovationAdjacent }` (1.8.0): the item pf2e records as the innovation is on the user (held, worn or carried), or
+    // its construct stands within 5 feet — *Haphazard Repair*'s "you do need to be adjacent to it (including holding or
+    // wearing it)".
+    if (requires && typeof requires === "object" && requires.innovationAdjacent) {
+        const actor = spell?.actor;
+        const item = actor?.items?.get?.(actor.flags?.pf2e?.innovationId ?? "");
+        const near = item?.isOfType?.("physical") ? item.system?.equipped?.carryType !== "dropped"
+            : (() => {
+                const construct = constructOf(actor);
+                const own = actor?.getActiveTokens?.(true, false)?.[0];
+                const its = construct?.getActiveTokens?.(true, false)?.[0];
+                return !!(own && its && own.distanceTo(its) <= 5);
+            })();
+        if (!near) return t("Requires.InnovationAdjacent", { name: spell.name });
+    }
+    // `{ freeHand }`: a hand not holding anything — *Tamper*'s "using a free hand". pf2e counts them (`handsFree`).
+    if (requires && typeof requires === "object" && requires.freeHand) {
+        const free = Number(spell?.actor?.handsFree);
+        if (Number.isFinite(free) && free < 1) return t("Requires.FreeHand", { name: spell.name });
+    }
+    // `{ targetEnemyInReach }`: one enemy within the user's reach — *Tamper*'s "an enemy in your reach". The reach is
+    // pf2e's `manipulate` reach, the one an Interact uses, falling back to the base reach.
+    if (requires && typeof requires === "object" && requires.targetEnemyInReach) {
+        const targets = [...(globalThis.game?.user?.targets ?? [])];
+        const actor = spell?.actor;
+        const own = actor?.getActiveTokens?.(true, false)?.[0];
+        const reach = Number(actor?.system?.attributes?.reach?.manipulate ?? actor?.system?.attributes?.reach?.base) || 5;
+        const ok = targets.length === 1 && own && targets.every((token) => token.actor && token.actor.isEnemyOf?.(actor) && own.distanceTo(token) <= reach);
+        if (!ok) return t("Requires.TargetEnemyInReach", { name: spell.name, feet: reach });
     }
     // `{ heldGroups }`: a held weapon of one of those groups — *Shillelagh*'s "1 club or staff you hold".
     if (requires && typeof requires === "object" && Array.isArray(requires.heldGroups)) {

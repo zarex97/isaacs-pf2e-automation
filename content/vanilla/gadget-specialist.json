@@ -1,0 +1,18 @@
+{
+    "grantsFormulas": {
+        "pack": "pf2e.equipment-srd",
+        "traits": [
+            "gadget"
+        ],
+        "rarities": [
+            "common",
+            "uncommon"
+        ],
+        "count": 3,
+        "byRank": {
+            "3": 3,
+            "4": 3
+        },
+        "rankOf": "crafting"
+    }
+}

@@ -1,0 +1,62 @@
+{
+    "requires": {
+        "targetTraits": [
+            "incorporeal"
+        ],
+        "targetWithin": 15
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "save",
+                "statistic": "fortitude",
+                "dc": 27,
+                "riders": [
+                    {
+                        "outcomes": [
+                            "failure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds",
+                            "expiry": "turn-start"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "immobilized"
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds",
+                            "expiry": "turn-start"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "immobilized"
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds",
+                            "expiry": "turn-start"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "off-guard"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

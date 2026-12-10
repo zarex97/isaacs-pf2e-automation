@@ -52,6 +52,19 @@ export function ranOut(effect, now) {
     return seconds > 0 && now >= (Number(effect.system?.start?.value) || 0) + seconds;
 }
 
+/** Every effect, on any actor in the world or on this scene, tied by `withEffect` to that actor's effect slug. */
+export function tiedTo(effects, actorUuid, slug) {
+    return effects.filter((e) => e.flags?.[LIB_ID]?.withEffect?.actorUuid === actorUuid && e.flags[LIB_ID].withEffect.slug === slug);
+}
+
+async function endWithEffect(actorUuid, slug) {
+    const actors = new Set([...game.actors, ...(canvas?.scene?.tokens ?? []).map((t) => t.actor).filter(Boolean)]);
+    for (const actor of actors) {
+        const ids = tiedTo(actor.itemTypes?.effect ?? [], actorUuid, slug).map((e) => e.id);
+        if (ids.length) await actor.deleteEmbeddedDocuments("Item", ids).catch(() => null);
+    }
+}
+
 export const Journey = {
     registerHooks() {
         // `whileCondition`: it ends when its holder loses that condition — *Dreaming Potential* ends when the sleeper wakes.
@@ -59,6 +72,13 @@ export const Journey = {
             if (game.users?.activeGM?.id !== game.user?.id || item.type !== "condition" || !item.actor) return;
             const ids = item.actor.itemTypes.effect.filter((e) => e.flags?.[LIB_ID]?.whileCondition === item.slug).map((e) => e.id);
             if (ids.length) await item.actor.deleteEmbeddedDocuments("Item", ids).catch(() => null);
+        });
+        // `withEffect` (1.8.0): it ends when the creature it names no longer carries an effect of that slug — *Shared
+        // Overdrive*'s Overdrive Ally ends with its inventor's Overdrive.
+        Hooks.on("deleteItem", async (item) => {
+            if (game.users?.activeGM?.id !== game.user?.id || item.type !== "effect" || !item.slug || !item.actor) return;
+            if (item.actor.itemTypes.effect.some((e) => e.slug === item.slug)) return;
+            await endWithEffect(item.actor.uuid, item.slug);
         });
         Hooks.on("deleteItem", async (item) => {
             if (game.users?.activeGM?.id !== game.user?.id) return;

@@ -1,0 +1,27 @@
+{
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "duration": {
+                "value": 1,
+                "unit": "hours"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.gecko-pads.Effect",
+                "slug": "gecko-pads",
+                "rules": [
+                    {
+                        "key": "BaseSpeed",
+                        "selector": "climb",
+                        "value": "@actor.system.movement.speeds.land.value",
+                        "predicate": [
+                            "hands-free:2"
+                        ]
+                    }
+                ]
+            }
+        }
+    ]
+}

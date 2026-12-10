@@ -1,0 +1,49 @@
+{
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.medium-armor-expertise.Patch1",
+                "rule": {
+                    "key": "Resistance",
+                    "type": "piercing",
+                    "value": "1+@actor.wornArmor.system.runes.potency",
+                    "predicate": [
+                        "armor:id:{actor|flags.system.innovationId}",
+                        "armor:group:composite",
+                        "armor:category:medium"
+                    ]
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.medium-armor-expertise.Patch2",
+                "rule": {
+                    "key": "Resistance",
+                    "type": "piercing",
+                    "value": "2+@actor.wornArmor.system.runes.potency",
+                    "predicate": [
+                        "armor:id:{actor|flags.system.innovationId}",
+                        "armor:group:composite",
+                        "armor:category:heavy"
+                    ]
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.medium-armor-expertise.Patch3",
+                "rule": {
+                    "key": "Resistance",
+                    "type": "slashing",
+                    "value": "2+@actor.wornArmor.system.runes.potency",
+                    "predicate": [
+                        "armor:id:{actor|flags.system.innovationId}",
+                        "armor:group:plate",
+                        "armor:category:heavy"
+                    ]
+                }
+            }
+        ]
+    }
+}

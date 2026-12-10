@@ -1,0 +1,12 @@
+{
+    "conditionCounteract": {
+        "conditions": [
+            "confused",
+            "controlled"
+        ],
+        "guards": "dependent",
+        "roller": "holder",
+        "statistic": "crafting",
+        "rank": "half-level-up"
+    }
+}

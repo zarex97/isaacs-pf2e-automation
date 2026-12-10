@@ -79,6 +79,16 @@ export function registerEnemyTerrain() {
         _getTerrainEffects(token, segment, options) {
             // *Phantom Crowd*: no terrain to whoever has disbelieved it, and terrain to everyone else on either side.
             const payload = flagOf(this.parent?.parent, LINGERING_FLAG);
+            // *(1.8.0)* Difficult only to a creature carrying the named effect (*Aetheric Irritant*).
+            if (payload?.terrainOnlyWith) {
+                const slowed = (token?.actor?.itemTypes?.effect ?? []).some((effect) => effect.slug === payload.terrainOnlyWith);
+                return slowed ? super._getTerrainEffects(token, segment, options) : [];
+            }
+            // *(1.8.0)* Difficult except to a creature carrying the named effect (*Cryomister*'s Acrobatics success).
+            if (payload?.terrainExceptWith) {
+                const sure = (token?.actor?.itemTypes?.effect ?? []).some((effect) => effect.slug === payload.terrainExceptWith);
+                return sure ? [] : super._getTerrainEffects(token, segment, options);
+            }
             if (payload?.disbelief) return (payload.disbelieved ?? []).includes(token?.actor?.uuid) ? [] : super._getTerrainEffects(token, segment, options);
             const origin = originOf(this.parent?.parent);
             const mine = allianceOf(origin);

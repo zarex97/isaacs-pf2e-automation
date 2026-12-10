@@ -1,0 +1,51 @@
+{
+    "wouldTakeDamage": {
+        "selfEffect": true,
+        "inUse": "flags.pf2e.innovationId"
+    },
+    "areaTargeting": {
+        "area": {
+            "type": "emanation",
+            "value": 5
+        },
+        "affects": "all"
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "area-damage",
+                "save": "reflex",
+                "dc": "class",
+                "parts": [
+                    {
+                        "formula": "3d4",
+                        "type": "piercing"
+                    }
+                ],
+                "riders": [
+                    {
+                        "outcomes": [
+                            "failure"
+                        ],
+                        "apply": {
+                            "type": "persistent-damage",
+                            "formula": "2",
+                            "damageType": "fire"
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "apply": {
+                            "type": "persistent-damage",
+                            "formula": "4",
+                            "damageType": "fire"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -1,0 +1,78 @@
+{
+    "areaTargeting": {
+        "area": {
+            "type": "emanation",
+            "value": 30,
+            "anchor": true
+        },
+        "range": 5,
+        "affects": "all",
+        "placeOnly": true,
+        "anchor": "free"
+    },
+    "lingering": {
+        "name": "ISAACS_AUTOMATION.Vanilla.aetheric-irritant.Hum",
+        "duration": {
+            "value": 10,
+            "unit": "minutes"
+        },
+        "dismiss": true,
+        "difficultTerrain": 2,
+        "terrainOnlyWith": "aetheric-irritant-slowed",
+        "events": [
+            "tokenMoveIn",
+            "tokenTurnStart"
+        ],
+        "targetPredicate": [
+            {
+                "or": [
+                    "target:trait:fey",
+                    "target:trait:spirit",
+                    "target:trait:undead"
+                ]
+            },
+            {
+                "not": "target:effect:aetheric-irritant-immune"
+            }
+        ],
+        "save": {
+            "statistic": "will",
+            "dc": 36,
+            "riders": [
+                {
+                    "outcomes": [
+                        "failure",
+                        "criticalFailure"
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "rounds",
+                        "expiry": "turn-start",
+                        "of": "target"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "slug": "aetheric-irritant-slowed",
+                        "label": "ISAACS_AUTOMATION.Vanilla.aetheric-irritant.Slowed",
+                        "rules": []
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalSuccess"
+                    ],
+                    "duration": {
+                        "value": 24,
+                        "unit": "hours"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "slug": "aetheric-irritant-immune",
+                        "label": "ISAACS_AUTOMATION.Vanilla.aetheric-irritant.Immune",
+                        "rules": []
+                    }
+                }
+            ]
+        }
+    }
+}

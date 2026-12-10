@@ -16,7 +16,7 @@
 export const BUILT_IN_APPLY_TYPES = Object.freeze([
     "prompt", "pick", "choice", "save", "pool", "damage", "death", "persistent-damage", "effect", "condition",
     "teleport", "strikes", "banish", "heal", "readout", "toggle", "counteract", "reaction", "flat-check",
-    "encasement", "escape", "expire", "sustain", "shorten", "climb", "decoy", "transfer", "temp-hp", "dismiss", "area-damage", "pull", "contest", "disarm", "rays", "spend-charge", "affliction", "aftermath", "aftermath-mark", "cast", "unobserve", "cleanse", "counteract-area", "fetch-familiar", "pocket", "message", "secret-page", "fates-travels", "sort-items", "reshape", "map", "fall-off", "fall", "elevation", "detect-magic", "detect-poison", "victuals", "connections", "recall", "journey", "adjust", "restyle", "swap", "liberate", "pathway", "throw-view", "send-off", "disguise", "approximate", "spend-badge", "know-way", "cradle", "stash", "fetch", "creator", "mark", "extract", "allfood", "age", "fish", "augury", "claim-curse",
+    "encasement", "escape", "expire", "sustain", "shorten", "climb", "decoy", "transfer", "temp-hp", "dismiss", "area-damage", "pull", "contest", "disarm", "rays", "spend-charge", "affliction", "aftermath", "aftermath-mark", "cast", "unobserve", "cleanse", "counteract-area", "fetch-familiar", "pocket", "message", "secret-page", "fates-travels", "sort-items", "reshape", "map", "fall-off", "fall", "leap", "jump", "note", "blink", "repair", "tell-spellcasting", "elevation", "detect-magic", "detect-poison", "victuals", "connections", "recall", "journey", "adjust", "restyle", "swap", "liberate", "pathway", "throw-view", "send-off", "disguise", "approximate", "spend-badge", "know-way", "cradle", "stash", "fetch", "creator", "mark", "extract", "allfood", "age", "fish", "augury", "claim-curse", "cooldown", "recover-persistent",
 ]);
 
 const applyTypes = new Map();
@@ -117,6 +117,8 @@ export const RiderExtensions = {
         // spellcasting DC, else the origin's class DC, else the best DC among its spellcasting entries. A
         // wizard's Fear is against the arcane DC, not a class DC. An unknown word stays unresolved, and says so.
         // `"spell"` says the same thing out loud — "an Escape against your spell DC".
+        // `"class"`: the origin's class DC — *Explode*'s "basic Reflex save against your class DC". Since 1.8.0.
+        if (dc === "class") return context?.originActor?.classDC?.dc?.value ?? null;
         if (dc === undefined || dc === null || dc === "spell") {
             const item = context?.item ?? context?.riderItem;
             const spellDC = item?.type === "spell" ? item.spellcasting?.statistic?.dc?.value : null;

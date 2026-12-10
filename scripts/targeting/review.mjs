@@ -91,7 +91,9 @@ export async function reviewTargets({ caught, rejected }, config, { canReaim = f
             callback: () => REAIM,
         });
     }
-    buttons.push({ action: "cancel", label: t("Review.Cancel"), icon: "fa-solid fa-ban", callback: () => null });
+    // No callback: Foundry answers `callback() ?? button.action`, so a callback answering null came back as the string
+    // "cancel" — which the aim took for a list of targets, and a cancelled cast went ahead with nobody targeted.
+    buttons.push({ action: "cancel", label: t("Review.Cancel"), icon: "fa-solid fa-ban" });
 
     return DialogV2().wait({
         window: { title: t("Review.Title"), icon: "fa-solid fa-crosshairs" },
@@ -101,7 +103,7 @@ export async function reviewTargets({ caught, rejected }, config, { canReaim = f
         buttons,
         render: (_event, dialog) => highlightOnHover(dialog.element),
         rejectClose: false,
-    }).then((result) => result ?? null);
+    }).then((result) => (result === "cancel" ? null : result ?? null));
 }
 
 /** Hovering a row lights the token up on the canvas, so a name in the list is never ambiguous. */

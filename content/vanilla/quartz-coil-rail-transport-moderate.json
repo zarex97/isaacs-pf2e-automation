@@ -1,0 +1,21 @@
+{
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "apply": {
+                "type": "blink",
+                "distance": 40,
+                "line": {
+                    "formula": 4,
+                    "damageType": "electricity"
+                }
+            }
+        }
+    ],
+    "asksFirst": {
+        "question": "ISAACS_AUTOMATION.Vanilla.RailCarries",
+        "refuseOn": "yes",
+        "refusal": "ISAACS_AUTOMATION.Vanilla.RailFails"
+    }
+}

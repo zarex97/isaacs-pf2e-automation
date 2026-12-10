@@ -1,0 +1,59 @@
+{
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "remove",
+                "note": "ISAACS_AUTOMATION.Vanilla.omnirange-stabilizers.Patch1",
+                "match": {
+                    "key": "AdjustStrike",
+                    "property": "range-increment"
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.omnirange-stabilizers.Patch3",
+                "rule": {
+                    "key": "AdjustStrike",
+                    "mode": "multiply",
+                    "property": "range-increment",
+                    "value": 2,
+                    "definition": [
+                        "item:id:{actor|flags.system.trackedItems.weaponInnovation}",
+                        {
+                            "not": "item:tag:removed-volley"
+                        },
+                        {
+                            "gte": [
+                                "item:range-increment",
+                                51
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.omnirange-stabilizers.Patch2",
+                "rule": {
+                    "key": "AdjustStrike",
+                    "mode": "add",
+                    "property": "range-increment",
+                    "value": 50,
+                    "definition": [
+                        "item:id:{actor|flags.system.trackedItems.weaponInnovation}",
+                        {
+                            "not": "item:tag:removed-volley"
+                        },
+                        {
+                            "lte": [
+                                "item:range-increment",
+                                50
+                            ]
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}

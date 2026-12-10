@@ -1,0 +1,22 @@
+{
+    "requires": {
+        "targetWithin": 90
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "apply": {
+                "type": "counteract",
+                "spellEffects": true,
+                "traditions": [
+                    "divine",
+                    "occult"
+                ],
+                "modifier": 24,
+                "rank": 8,
+                "dcFrom": "effect"
+            }
+        }
+    ]
+}

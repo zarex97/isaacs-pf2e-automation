@@ -46,7 +46,7 @@ export async function elevate(rider, context) {
 }
 
 export const Fall = {
-    async apply(rider, context) {
+    async apply(rider, context, applyRiderList) {
         const token = context.target?.document ?? context.target;
         const actor = context.actor;
         if (!token || !actor) return;
@@ -55,6 +55,17 @@ export const Fall = {
         const to = fallTo(from, rider.apply.feet ?? 120);
         if (to !== from) await token.update({ elevation: to }, { forcedMovement: true });
         context.notes.push(t(to === 0 ? "Fall.Landed" : "Fall.Fell", { actor: actor.name, feet: from - to, left: to }));
+        // A fall that hurts (1.8.0) — pf2e's falling: bludgeoning damage equal to half the distance fallen, and prone
+        // on landing. *Explosive Leap*'s "you fall after using your next action".
+        if (rider.apply.hurts && to === 0 && from - to > 0 && applyRiderList) {
+            // Something worn may catch it — *Impact Foam Chassis* (`cushion.mjs`).
+            const { cushionFall } = await import("./cushion.mjs");
+            const half = await cushionFall(actor, token, from - to, Math.floor((from - to) / 2));
+            await applyRiderList([
+                ...(half > 0 ? [{ apply: { type: "damage", formula: String(half), damageType: "bludgeoning" } }] : []),
+                { apply: { type: "condition", slug: "prone" } },
+            ], context);
+        }
         if (to > 0 || !rider.apply.grounded) return;
         const duration = rider.apply.grounded;
         const [created] = await actor.createEmbeddedDocuments("Item", [{

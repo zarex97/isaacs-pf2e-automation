@@ -1,0 +1,36 @@
+{
+    "fromDependent": true,
+    "areaTargeting": {
+        "area": {
+            "type": "emanation",
+            "value": 5
+        },
+        "affects": "all",
+        "placeOnly": true,
+        "includesSelf": true
+    },
+    "lingering": {
+        "name": "ISAACS_AUTOMATION.Vanilla.wrapped-in-smoke.Smoke",
+        "duration": {
+            "value": 1,
+            "unit": "minutes"
+        },
+        "inside": {
+            "conditions": [
+                "concealed"
+            ],
+            "rules": [
+                {
+                    "key": "EphemeralEffect",
+                    "affects": "target",
+                    "selectors": [
+                        "attack-roll",
+                        "spell-attack-roll"
+                    ],
+                    "uuid": "Compendium.pf2e.conditionitems.Item.DmAIPqOBomZ7H95W"
+                }
+            ],
+            "description": "ISAACS_AUTOMATION.Vanilla.wrapped-in-smoke.Inside"
+        }
+    }
+}

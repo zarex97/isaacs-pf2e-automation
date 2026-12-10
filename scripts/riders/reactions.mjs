@@ -57,7 +57,7 @@ function onlineOwners(actor) {
  * the Saint — so this can only ask whether the actor is *able* to react at all. A creature that has spent
  * its reaction is not detectable, and the card says so rather than pretending otherwise.
  */
-function looksAbleToReact(actor) {
+export function looksAbleToReact(actor) {
     const conditions = actor?.conditions?.stored ?? [];
     // Confused: "you can't Delay, Ready, or use reactions" (CND-05c).
     const blocking = ["unconscious", "paralyzed", "petrified", "stunned", "confused"];

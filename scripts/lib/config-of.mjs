@@ -35,6 +35,97 @@ export const AUTHORED_KEYS = Object.freeze([
     "castCost",
     // A skill a save may be rolled with instead — *Shape Stone* (`vanilla/save-modifier.mjs`).
     "saveOrSkill",
+    // A correction to pf2e's own rule elements on the item (`vanilla/rules-patch.mjs`, Docs/adr/0007). Since 1.8.0.
+    "rulesPatch",
+    // What an ability of a trait needs of its holder — the unstable trait's innovation in use (`vanilla/trait-requires.mjs`). Since 1.8.0.
+    "traitRequires",
+    // An area measured from the construct when it is the innovation — *Explode*'s "around your innovation (if your innovation is a minion)" (`dependents/index.mjs`). Since 1.8.0.
+    "fromDependent",
+    // A trait chosen at use, and a Strike armed by a use — *Megaton Strike* (`vanilla/arms-strike.mjs`). Since 1.8.0.
+    "traitChoice",
+    "armsStrike",
+    // A condition that has to counteract its holder first — *Visual Fidelity*'s Blinded (`vanilla/condition-counteract.mjs`). Since 1.8.0.
+    "conditionCounteract",
+    // An action its construct may take instead of its owner (`dependents/minion-use.mjs`). Since 1.8.0.
+    "minionUse",
+    "minionCarries",
+    // A flat check of a kind its holder may pass without a roll, once until set up again (`riders/waivers.mjs`). Since 1.8.0.
+    "waivesCheck",
+    // Formulas an item grants, asked for when it arrives and as a rank rises (`vanilla/formula-grant.mjs`). Since 1.8.0.
+    "grantsFormulas",
+    // Another copy of a feat refused below this level (`vanilla/taken-again.mjs`). Since 1.8.0.
+    "takenAgainAt",
+    // A DC for a flat check that turns a critical hit into a hit (`vanilla/fortification.mjs`). Since 1.8.0.
+    "fortification",
+    // A feat that runs a light mortar Launch, and how it shapes it (`dependents/mortar.mjs`). Since 1.8.0.
+    "launchesMortar",
+    // An Aim, then a Load or a Launch, in one action, once per turn (`dependents/mortar.mjs`). Since 1.8.0.
+    "mortarEfficiency",
+    // A free action offered to its holder's owner as its trigger comes — `turn-start` (`economy/offered-at.mjs`). Since 1.8.0.
+    "offeredAt",
+    // The inventor and the light mortar moved together up to its Speed (`dependents/mortar.mjs`). Since 1.8.0.
+    "mortarRecoil",
+    // A feat that must fill one feat slot, and no other feat that slot (`vanilla/fills-slot.mjs`). Since 1.8.0.
+    "fillsSlot",
+    // Its holder may invent formulas: the Invent downtime action (`economy/invent.mjs`). Since 1.8.0.
+    "invents",
+    // The companion an item gives, for "a construct companion or an animal companion, but not both" (`vanilla/companion-kind.mjs`). Since 1.8.0.
+    "companionKind",
+    // A toggle of the item asked for when an effect arrives on its holder (`vanilla/asks-toggle.mjs`). Since 1.8.0.
+    "asksToggle",
+    "wouldTakeDamage",
+    "swapsAttackDc",
+    "followsStrike",
+    "skillActionVia",
+    "sharesEffect",
+    "skillSwap",
+    "preparesWeapon",
+    "carriesChoice",
+    "contingency",
+    "collapses",
+    "builtIn",
+    "stridesFirst",
+    "leavesMountArea",
+    "distracts",
+    "dualForm",
+    "duoKick",
+    "mines",
+    "bouncesLines",
+    // Minutes to attach, out of an encounter; what it carries ends when its armor or shield comes off (`economy/setup-time.mjs`). Since 1.8.0.
+    "setupTime",
+    // A gadget set down as an object on the board: it moves, lights, falls, and may detonate (`vanilla/placed-object.mjs`). Since 1.8.0.
+    "placesObject",
+    // A question put to the user before the use, refusing it on one answer (`vanilla/asks-first.mjs`). Since 1.8.0.
+    "asksFirst",
+    // A recording heard later, and what is unseen nearby, told to the GM (`vanilla/information.mjs`). Since 1.8.0.
+    "records",
+    // A worn item that catches a fall, then holds its wearer in foam (`riders/cushion.mjs`). Since 1.8.0.
+    "cushionsFall",
+    // A cylinder that lifts creatures and drops them when it ends (`vanilla/gravity.mjs`). Since 1.8.0.
+    "gravityWell",
+    // A placed ward a summoned creature must save to enter or to Strike into (`vanilla/seal.mjs`). Since 1.8.0.
+    "seals",
+    // An adjacent corpse raised as a minion for a time (`vanilla/animates-corpse.mjs`). Since 1.8.0.
+    "animatesCorpse",
+    // Wheels that carry their wearer, Sustained, with no ground moves after (`vanilla/skates.mjs`). Since 1.8.0.
+    "skates",
+    "revealsAround",
+    "extraPropertyRune",
+    "hidesAnywhere",
+    "concealmentNoHide",
+    "armorSpellBonus",
+    // Reconfigure: a downtime action that changes one choice, or all of them (`economy/reconfigure.mjs`). Since 1.8.0.
+    "reconfigures",
+    // At daily preparations, the innovation and every modification may change (`vanilla/infinite-invention.mjs`). Since 1.8.0.
+    "changesAtPreparations",
+    // An effect taken at daily preparations, its weapon chosen then (`vanilla/prepares-effect.mjs`). Since 1.8.0.
+    "preparesEffect",
+    // An action the item gives its holder while a predicate holds (`vanilla/grants-action.mjs`). Since 1.8.0.
+    "grantsAction",
+    // Enemies-only difficult terrain around the holder while it wears its armor innovation (`vanilla/worn-terrain.mjs`). Since 1.8.0.
+    "wornTerrain",
+    // Lock On: an enemy designated, and the construct's bonus against it after a Command (`dependents/lock-on.mjs`). Since 1.8.0.
+    "locksOn",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

@@ -84,6 +84,15 @@ export const Sources = {
         Hooks.on("createChatMessage", (message, _options, userId) => Sources.onMessage(message, userId));
         Hooks.on("pf2e.endTurn", (combatant) => Sources.onTurn("turn-end", combatant));
         Hooks.on("pf2e.startTurn", (combatant) => Sources.onTurn("turn-start", combatant));
+        // `holder-flies` (1.8.0): a move made flying — *Blast Boots (Major)*'s "any time you Fly, you are Clumsy 1". Heard
+        // once per movement, when its flown part is done.
+        const flown = new Set();
+        Hooks.on("moveToken", (token, movement) => {
+            if (!enabled() || game.users.activeGM?.id !== game.user.id || !token.actor) return;
+            if (!(movement?.passed?.waypoints ?? []).some((point) => point.action === "fly") || flown.has(movement.id)) return;
+            flown.add(movement.id);
+            Relay.request({ action: "applyRiders", event: "holder-flies", originUuid: token.actor.uuid, targetUuid: token.uuid });
+        });
         Hooks.on("pf2e.endTurn", (combatant) => Sources.onAuraTurn("turn-end", combatant));
         Hooks.on("pf2e.startTurn", (combatant) => Sources.onAuraTurn("turn-start", combatant));
         Hooks.on("createItem", (item, _options, userId) => Sources.onAuraTick(item, userId));
@@ -296,7 +305,8 @@ export const Sources = {
         if (context?.type === "saving-throw") return Sources.onSaveMessage(message, context);
         if (context?.type !== "attack-roll" || !OUTCOMES.includes(context.outcome)) {
             await Sources.onHolderActs(message);
-            return Sources.onActionUsed(message);
+            await Sources.onActionUsed(message);
+            return Sources.onHolderActs(message, "holder-acted");
         }
 
         // The attacker's *token*, not their actor. Both events put this uuid in a slot that has to resolve
@@ -384,7 +394,9 @@ export const Sources = {
         // message's receipt before any of them writes one.
         if (riders.some((rider) => rider.self)) {
             const own = message.token ?? actor?.getActiveTokens(true, true).at(0);
-            if (own?.uuid) await request(own.uuid, true);
+            // No token on the board — used from the sheet — and the riders still land on the actor (1.8.0).
+            const uuid = own?.uuid ?? actor?.uuid;
+            if (uuid) await request(uuid, true);
         }
 
         for (const target of game.user.targets) {
@@ -401,19 +413,34 @@ export const Sources = {
      * `rider:used:spell`, `rider:used:action`, `rider:used:trait:auditory`. Sent before the use's own riders, so a
      * spell never hears the cast that gave it. An action that is a check — *Demoralize* — is heard by its roll, whose
      * context carries the action's traits.
+     *
+     * `holder-acted` (1.8.0) is the same, heard *after* the use's own riders: the unstable check, "immediately after
+     * applying its effects" — *Explosive Leap*'s leap lands before its check rolls.
      */
-    async onHolderActs(message) {
+    async onHolderActs(message, event = "holder-acts") {
         const actor = message?.actor;
-        if (!actor || !actor.items.some((owned) => ridersOn(owned).some((rider) => rider.event === "holder-acts"))) return;
+        // A construct's use of its owner's action is heard by the owner's innovation too — the construct *is* the
+        // innovation, and the unstable check, its Lockout and its damage are the inventor's (1.8.0, `minion-use.mjs`).
+        const ownerUuid = actor?.getFlag?.(LIB_ID, "dependent")?.owner;
+        if (ownerUuid && message.item?.getFlag?.(LIB_ID, "fromOwner")) {
+            const owner = fromUuidSync(ownerUuid);
+            const own = owner?.getActiveTokens?.(true, true)?.at(0);
+            const traits = [...(message.item.system?.traits?.value ?? []), ...(message.flags?.[LIB_ID]?.addedTraits ?? [])];
+            if (own?.uuid) await Relay.request({ action: "applyRiders", event, messageId: message.id, originUuid: owner.uuid, targetUuid: own.uuid, used: { type: message.item.type, traits: [...new Set(traits)], slug: message.item.slug ?? null, by: actor.uuid } });
+        }
+        if (!actor || !actor.items.some((owned) => ridersOn(owned).some((rider) => rider.event === event))) return;
         const context = message.flags?.pf2e?.context;
         const traits = (context?.traits ?? []).map((trait) => trait?.name ?? trait).filter((trait) => typeof trait === "string");
         const used = isAbilityUse(message) && message.item
             ? usedBy(message.item)
             : isAction(context) && traits.length > 0 && !context.isReroll ? { type: "action", traits } : null;
+        // A trait chosen at use — *Megaton Strike*'s Unstable Function (`vanilla/arms-strike.mjs`) — is heard like the item's own.
+        const added = message.flags?.[LIB_ID]?.addedTraits;
+        if (used && Array.isArray(added)) used.traits = [...new Set([...used.traits, ...added])];
         if (!used) return;
         const own = message.token ?? actor.getActiveTokens(true, true).at(0);
         if (!own?.uuid) return;
-        await Relay.request({ action: "applyRiders", event: "holder-acts", messageId: message.id, originUuid: actor.uuid, targetUuid: own.uuid, used });
+        await Relay.request({ action: "applyRiders", event, messageId: message.id, originUuid: actor.uuid, targetUuid: own.uuid, used });
     },
 
     /**

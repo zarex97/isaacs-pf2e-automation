@@ -1,0 +1,45 @@
+{
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "remove",
+                "note": "ISAACS_AUTOMATION.Vanilla.heavy-construction.Patch1",
+                "match": {
+                    "key": "ItemAlteration",
+                    "property": "speed-penalty"
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.heavy-construction.Patch2",
+                "rule": {
+                    "key": "FlatModifier",
+                    "selector": "all-speeds",
+                    "value": -5,
+                    "label": "ISAACS_AUTOMATION.Vanilla.heavy-construction.Label",
+                    "predicate": [
+                        "armor:id:{actor|flags.system.innovationId}",
+                        {
+                            "lt": [
+                                "attribute:str:mod",
+                                3
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.heavy-construction.Patch3",
+                "rule": {
+                    "key": "ItemAlteration",
+                    "itemId": "{actor|flags.system.innovationId}",
+                    "mode": "override",
+                    "property": "group",
+                    "value": "plate"
+                }
+            }
+        ]
+    }
+}

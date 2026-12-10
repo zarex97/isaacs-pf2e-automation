@@ -125,12 +125,14 @@ export function configFor(item, override = {}) {
         // putting it on the cursor asks the player to aim something that has only one place to be.
         // "From the caster" for an emanation is its own self-anchoring: *Weapon Storm*'s cone and emanation share one flag.
         anchor: area?.type === "emanation" && flag?.anchor === "caster" ? "self" : (flag?.anchor ?? (area?.type === "emanation" ? "self" : "free")),
-        maxTargets: grown.maxTargets,
+        // A shape chosen at cast time may name its own cap and reach — *Deep Freeze*'s single target within 60 feet
+        // becomes "all creatures within a 60-foot cone" when unstable (`maxTargets: 0`, `range: 0`).
+        maxTargets: Number.isFinite(override.maxTargets) ? override.maxTargets : grown.maxTargets,
         // The flag's range when it has one — *Another Dimension* declares 60 feet and grows it ten a step —
         // and the spell's own otherwise. Every area Technique in the module states its reach in
         // `system.range` and none of them repeats it on the flag, so "a 60-foot burst **within 120 feet**"
         // was half a rule: the burst was placed and the 120 feet was never checked, for any Cloth.
-        range: grown.range || feetOf(item.system?.range?.value),
+        range: Number.isFinite(override.range) ? override.range : grown.range || feetOf(item.system?.range?.value),
         // A count chosen at cast time — a shape that is several areas, or `registerAreaCount` — over the authored one.
         areas: Number(override.areas) > 0 ? Number(override.areas) : grown.areas,
         length: grown.length,
@@ -138,6 +140,8 @@ export function configFor(item, override = {}) {
         // Several areas that may not come closer than this, centre to centre, in feet: *Lightning Storm*'s two
         // "non-overlapping clouds", *Falling Stars*' "central 10-foot bursts can't overlap".
         apart: Number(flag?.apart) > 0 ? Number(flag.apart) : null,
+        // *Portable Seal* (1.8.0): aimed again over a hostile creature or a wall (`clear-space.mjs`).
+        clearSpace: flag?.clearSpace === true,
         // Rings inside the areas whose creatures the card should name — see `zones.mjs`.
         zones: Array.isArray(flag?.zones) ? flag.zones : null,
         // Stamp the areas' centres on the card, for a rider that works toward them — *Gravity Well*.

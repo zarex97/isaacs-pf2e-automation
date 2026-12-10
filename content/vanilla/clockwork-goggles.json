@@ -1,0 +1,15 @@
+{
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "apply": {
+                "type": "effect",
+                "uuid": "Compendium.pf2e.equipment-effects.Item.oaR6YGiZKg8a2971",
+                "preselect": {
+                    "clockwork-goggles": "Compendium.pf2e.equipment-srd.Item.jVJwCB5ztkXHD5ML"
+                }
+            }
+        }
+    ]
+}

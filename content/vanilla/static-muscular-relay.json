@@ -1,0 +1,41 @@
+{
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "apply": {
+                "type": "effect",
+                "uuid": "Compendium.pf2e.equipment-effects.Item.8YVHpRLCIUkf67OL",
+                "carries": [
+                    {
+                        "event": "strike-received",
+                        "outcomes": [
+                            "success",
+                            "criticalSuccess"
+                        ],
+                        "self": true,
+                        "apply": {
+                            "type": "expire",
+                            "slug": "effect-static-muscular-relay"
+                        }
+                    },
+                    {
+                        "event": "save-made",
+                        "outcomes": [
+                            "failure",
+                            "criticalFailure"
+                        ],
+                        "self": true,
+                        "predicate": [
+                            "rider:save:reflex"
+                        ],
+                        "apply": {
+                            "type": "expire",
+                            "slug": "effect-static-muscular-relay"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

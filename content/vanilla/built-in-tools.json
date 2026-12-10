@@ -1,0 +1,7 @@
+{
+    "builtIn": {
+        "count": 2,
+        "maxBulk": 2,
+        "match": "toolkit|tools"
+    }
+}

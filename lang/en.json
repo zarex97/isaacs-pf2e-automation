@@ -61,7 +61,9 @@
             "PlaceAnyway": "Place it anyway?",
             "HintFromYou": "{name}: {rule} — it starts at you; point where it goes.",
             "ChainBroken": "these targets don't form a chain — starting within {range} feet, each must be within {link} feet of the one before",
-            "NoLineTo": "no line of effect to {names}"
+            "NoLineTo": "no line of effect to {names}",
+            "Wall": "That area has a wall through it: it must go down somewhere clear. Aim again.",
+            "Hostile": "That area holds a hostile creature: it must go down somewhere clear. Aim again."
         },
         "Review": {
             "Title": "Confirm targets",
@@ -289,7 +291,16 @@
             "TargetCondition": "{name} needs a target that is {condition}.",
             "TargetAllTraits": "{name} needs a target that is {traits}, of level {rank} or lower.",
             "CasterNotTraits": "{name} needs a caster with blood, not {traits}.",
-            "TargetsHostile": "{name} needs two targets hostile toward each other."
+            "TargetsHostile": "{name} needs two targets hostile toward each other.",
+            "FreeHand": "{name} needs a free hand.",
+            "TargetEnemyInReach": "{name} needs one enemy within your reach ({feet} feet) targeted.",
+            "Within": "{name} needs one creature within {feet} feet targeted.",
+            "InnovationWorn": "{name} needs your armor innovation worn.",
+            "CasterState": "{name} can't be used now: its requirement isn't met.",
+            "TargetAlly": "{name} needs an ally targeted.",
+            "Carries": "{name} needs the right tools on you.",
+            "InnovationAdjacent": "{name} needs your innovation adjacent to you, or held or worn.",
+            "TargetMaxSize": "{name} needs one target no larger than {size}."
         },
         "Dismiss": {
             "Name": "Dismiss {name}",
@@ -448,7 +459,11 @@
             "Prompt": "Choose a creature."
         },
         "FlatCheck": {
-            "Flavor": "{label} — <strong>{result}</strong> against DC {dc}"
+            "Flavor": "{label} — <strong>{result}</strong> against DC {dc}",
+            "Waive": "Use {item} to succeed at the {label} without rolling?",
+            "Waived": "{item}: the {label} succeeds without a roll.",
+            "SetUp": "{item} is set up again for {actor}.",
+            "SetUpInEncounter": "{item}: setting it up takes 10 minutes — not during an encounter."
         },
         "Move": {
             "Refused": "{name} {refusal} — the movement is refused.",
@@ -508,7 +523,8 @@
             "FailedCheck": "failed check",
             "NearMiss": "{effect} is not counteracted, but suppressed until the start of {actor}'s next turn; its duration does not run meanwhile.",
             "Back": "{effect} returns to {actor}.",
-            "Against": "Counteract: {effect}"
+            "Against": "Counteract: {effect}",
+            "Fixed": "{item}: counteract against {effect}, DC {dc} — {outcome}"
         },
         "Readout": {
             "Title": "What the senses tell",
@@ -525,7 +541,8 @@
         },
         "Condition": {
             "Removed": "{actor} is no longer {slug}.",
-            "Immune": "{actor} is immune to {slug}."
+            "Immune": "{actor} is immune to {slug}.",
+            "Prevented": "{actor} is not {slug}: something prevented it."
         },
         "Damage": {
             "Unpreventable": "{item} — {actor} (unpreventable)"
@@ -589,7 +606,65 @@
                 "circumstanceAcLess": "Circumstance bonus to AC",
                 "saveModifier": "Save modifier for some",
                 "castCost": "Cost to cast",
-                "saveOrSkill": "Save, or a skill"
+                "saveOrSkill": "Save, or a skill",
+                "rulesPatch": "pf2e's own rules, corrected",
+                "traitRequires": "What a trait needs of its holder",
+                "fromDependent": "Measured from the construct",
+                "traitChoice": "A trait chosen at use",
+                "armsStrike": "Arms the next Strike",
+                "conditionCounteract": "A condition that must counteract its holder",
+                "minionUse": "Its construct may take it instead",
+                "minionCarries": "Its construct carries it too",
+                "waivesCheck": "Passes a check without rolling",
+                "grantsFormulas": "Grants formulas",
+                "takenAgainAt": "Taken again from a level",
+                "fortification": "Fortification",
+                "launchesMortar": "Launches the light mortar",
+                "mortarEfficiency": "Aim, then Load or Launch",
+                "offeredAt": "Offered as its trigger comes",
+                "mortarRecoil": "Moves with the light mortar",
+                "fillsSlot": "Fills its own feat slot",
+                "invents": "Invents formulas",
+                "companionKind": "Gives a companion",
+                "asksToggle": "Asks for a toggle",
+                "reconfigures": "Reconfigures",
+                "changesAtPreparations": "Changes at daily preparations",
+                "preparesEffect": "An effect at daily preparations",
+                "grantsAction": "Gives an action",
+                "wornTerrain": "Terrain around the wearer",
+                "locksOn": "Locks on",
+                "wouldTakeDamage": "A reaction before damage lands",
+                "swapsAttackDc": "An attack judged against another DC",
+                "followsStrike": "A maneuver after a Strike that hit",
+                "skillActionVia": "A skill action with another statistic",
+                "sharesEffect": "An effect shared with allies chosen at daily preparations",
+                "skillSwap": "A skill rolled in place of another",
+                "preparesWeapon": "A weapon prepared at daily preparations",
+                "carriesChoice": "A choice carried to another item",
+                "contingency": "Daily items left undeclared",
+                "collapses": "Folds the innovation",
+                "builtIn": "Tools built into the innovation",
+                "stridesFirst": "A Stride first",
+                "leavesMountArea": "Left out of its mount's emanation",
+                "distracts": "A reaction to a concentrate action",
+                "dualForm": "A second weapon configuration",
+                "duoKick": "A Leap with the construct, Striking",
+                "mines": "Mines laid on the board",
+                "bouncesLines": "Lines that bounce off walls",
+                "setupTime": "Minutes to attach",
+                "extraPropertyRune": "One more property rune",
+                "hidesAnywhere": "Hides without cover",
+                "concealmentNoHide": "Concealment that does not hide",
+                "armorSpellBonus": "A bonus against spells aimed at the armor",
+                "placesObject": "An object set down on the board",
+                "asksFirst": "A question before it is used",
+                "records": "A recording played back later",
+                "revealsAround": "Reveals what is unseen nearby",
+                "cushionsFall": "Catches a fall",
+                "gravityWell": "A well of upturned gravity",
+                "seals": "A seal against the summoned",
+                "animatesCorpse": "Animates a corpse",
+                "skates": "Wheels that carry their wearer"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -603,7 +678,66 @@
             "CircumstanceAcLess": "A circumstance bonus to AC counts {by} less",
             "SaveModifier": "A {value} {type} modifier to some creatures' saves",
             "CastCost": "{gp} gp to cast from rank {rank}",
-            "SaveOrSkill": "The save, or {skill} if better"
+            "SaveOrSkill": "The save, or {skill} if better",
+            "RulesPatch": "pf2e's {rule} rule: {op} — {note}",
+            "TraitRequires": "A {trait} ability needs the item it relies on in use",
+            "FromDependent": "Its area is measured from the construct when the innovation is one",
+            "TraitChoice": "Asks at use whether to add the {trait} trait",
+            "ArmsStrike": "Its next Strike carries what it adds",
+            "ConditionCounteract": "{conditions} must counteract its holder first (DC {dc})",
+            "MinionUse": "A construct innovation may take this action, Commanded",
+            "MinionCarries": "A construct innovation's own uses carry this too",
+            "WaivesCheck": "Once, passes a {check} flat check without rolling; set up again in 10 minutes",
+            "GrantsFormulas": "Asks for {count} {traits} formulas, and more as the rank rises",
+            "TakenAgainAt": "Another copy only from level {level}",
+            "Fortification": "Critical hits against the wearer: a DC {dc} flat check turns them into hits",
+            "LaunchesMortar": "Runs a Launch of the light mortar, shaped by the feat",
+            "MortarEfficiency": "Aims the light mortar, then Loads or Launches it, in one action, once per turn",
+            "OfferedAt": "Offered at the start of the holder's turn",
+            "MortarRecoil": "Moves the inventor and the light mortar together, up to its Speed",
+            "FillsSlot": "Fills the {slot} feat slot, and no other feat can take it",
+            "Invents": "Gives the Invent downtime activity: half the Price, a Crafting check, then pay the rest or keep working",
+            "CompanionKind": "Gives a {kind} companion: a construct companion and any other companion never together",
+            "AsksToggle": "Asks whether to switch on {option} when its moment comes",
+            "Reconfigures": "Gives Reconfigure: on a Crafting success, change one modification, the offensive boost or a modification feat",
+            "ReconfiguresAll": "Reconfigure changes any number of modifications, the offensive boost and modification feats",
+            "ChangesAtPreparations": "At daily preparations, asks whether to change the innovation, then each modification and the offensive boost",
+            "PreparesEffect": "At daily preparations, asks for a melee weapon and gives its effect",
+            "GrantsAction": "Gives {name}",
+            "WornTerrain": "While the armor innovation is worn, the squares within {feet} feet are difficult terrain for enemies",
+            "LocksOn": "Designates a targeted enemy; a Command next gives the construct a circumstance bonus to attacks against it until the end of the turn",
+            "WouldTakeDamage": "Offered as damage is about to land{reduce}",
+            "SwapsAttackDc": "Offered as an attack against AC is declared: judged against the {statistic} DC instead",
+            "FollowsStrike": "Only after a hit with the {weapon}: {maneuvers}, at the same foe and multiple attack penalty",
+            "SkillActionVia": "A skill action of a minute or less, rolled with {statistic}",
+            "SharesEffect": "Up to {count} allies chosen at daily preparations share {effect} within {within} feet",
+            "SkillSwap": "{to} may be rolled instead of {from} to {actions}",
+            "PreparesWeapon": "One melee weapon named at daily preparations",
+            "CarriesChoice": "Answered again, it offers the same answer to {other}",
+            "Contingency": "Up to {count} of {ability}'s daily items left undeclared ({legendary} at legendary Crafting)",
+            "Collapses": "Folds the {kind} innovation into its compact form and back",
+            "BuiltIn": "Up to {count} tools of {bulk} Bulk built in, weighing nothing",
+            "StridesFirst": "The construct Strides before the rest",
+            "LeavesMountArea": "Riding its construct, it may be left out of the construct's emanations",
+            "Distracts": "Offered when a creature in reach uses a {trait} action, before it resolves",
+            "DualForm": "A second weapon configuration, switched by two Interacts",
+            "DuoKick": "The inventor and its construct Leap together and Strike, their damage combined on one creature",
+            "Mines": "{perDay} mines a day, laid on the board; they go off when a creature moves in, or by remote",
+            "BouncesLines": "{items}: the line bounces off walls, each creature caught once",
+            "SetupTime": "Takes {minutes} minute(s) to attach, out of an encounter",
+            "ExtraPropertyRune": "The innovation holds one more property rune, at most {max}",
+            "HidesAnywhere": "Hide and Sneak need no cover or concealment while the armor innovation is worn and you stay still",
+            "ConcealmentNoHide": "Its concealment never lets you Hide or Sneak",
+            "ArmorSpellBonus": "+{value} circumstance to saves against {spells} aimed at the armor",
+            "PlacesObject": "Set down on the board as an object: AC {ac}, {hp} Hit Points",
+            "AsksFirst": "Asks before it is used",
+            "Records": "Records for {hours} hour(s); played back within {playback} hour(s)",
+            "RevealsAround": "Reveals the area within {feet} feet to the GM",
+            "CushionsFall": "A fall of 10 feet or more: up to {reduces} damage taken by the foam",
+            "GravityWell": "A {radius}-foot cylinder {height} feet tall lifts creatures for {rounds} rounds",
+            "Seals": "Summoned creatures save (Will DC {dc}) to enter or Strike into it",
+            "AnimatesCorpse": "An adjacent corpse rises as a minion for {minutes} minute(s)",
+            "Skates": "Skate up to {times}× Speed in a line, one 90° turn on Acrobatics DC {dc}"
         },
         "Vanilla": {
             "command": {
@@ -1198,6 +1332,319 @@
             },
             "anticipate-peril": {
                 "Peril": "anticipate peril"
+            },
+            "overdrive": {
+                "Overdrive": "Overdrive"
+            },
+            "innovation": {
+                "Check": "Unstable check",
+                "Lockout": "Unstable lockout",
+                "Retune": "Retune the innovation (10 minutes)"
+            },
+            "explode": {
+                "Five": "5-foot emanation",
+                "Ten": "10-foot emanation",
+                "Fifteen": "15-foot emanation"
+            },
+            "enhanced-resistance": {
+                "Patch1": "Harmonic Oscillator: 3 + level (the text's 3 + half level, made full)",
+                "Patch2": "Harmonic Oscillator in Overdrive: 3 + level + 2",
+                "Patch3": "Metallic Reactance: 3 + level",
+                "Patch4": "Metallic Reactance in Overdrive: 3 + level + 2"
+            },
+            "extensible-weapon": {
+                "Patch1": "Removes the +5 to base reach, which never applied and would reach every attack: only the innovation reaches farther.",
+                "Patch2": "A weapon that already had reach reaches 15 feet (reach-15), its usual 5 more and the modification's 5.",
+                "Patch3": "…and loses plain reach, which pf2e would read first."
+            },
+            "impossible-alloy": {
+                "Patch1": "the innovation is abysium",
+                "Patch2": "the innovation is adamantine",
+                "Patch3": "the innovation is djezet",
+                "Patch4": "the innovation is inubrix",
+                "Patch5": "the innovation is noqual",
+                "Patch6": "the innovation is orichalcum",
+                "Patch7": "the innovation is siccatite"
+            },
+            "megaton-strike": {
+                "Prompt": "Use Megaton Strike's Unstable Function?",
+                "With": "Unstable: another extra die (the unstable trait)",
+                "Without": "Stable",
+                "Patch1": "the sheet's sticky Unstable Function toggle — asked at use instead",
+                "Patch2": "the sheet's sticky Megaton Strike toggle — the use arms the next Strike instead",
+                "Patch3": "the unstable trait the toggle added to Strikes",
+                "Patch4": "the toggle-driven extra die",
+                "Patch5": "the toggle-driven unstable die",
+                "Patch6": "the toggle-driven unstable trait on the feat"
+            },
+            "tamper": {
+                "Prompt": "Tamper with the enemy's weapon or its armor?",
+                "Weapon": "Its weapon",
+                "Armor": "Its armor"
+            },
+            "visual-fidelity": {
+                "Patch1": "the feat ships with no rules; \"You gain darkvision\"",
+                "Patch2": "\"and low-light vision\"",
+                "Patch3": "\"you can see Invisible creatures and objects as translucent shapes\""
+            },
+            "megavolt": {
+                "Prompt": "Use Megavolt's Unstable Function? (60-foot line, d12s)",
+                "With": "Unstable",
+                "Without": "Stable",
+                "Twenty": "20-foot line",
+                "Sixty": "60-foot line",
+                "Ninety": "90-foot line",
+                "OneTwenty": "120-foot line"
+            },
+            "gecko-pads": {
+                "Effect": "Gecko Pads"
+            },
+            "maelstromic-destabilizer": {
+                "Effect": "Maelstromic Destabilizer",
+                "Weakness": "Maelstrom: spirit weakness"
+            },
+            "nap-gas-dispenser": {
+                "Groggy": "Nap Gas: Groggy",
+                "Drowsy": "Nap Gas: Falling Asleep"
+            },
+            "offensive-boost": {
+                "Patch1": "the armor's boost applies \"while wearing your innovation\": pf2e's rule did not ask whether the armor innovation is worn",
+                "Label": "Offensive Boost"
+            },
+            "persistent-boost": {
+                "Patch1": "the armor's persistent boost applies while the armor innovation is worn, as Offensive Boost's does"
+            },
+            "electrify-armor": {
+                "Effect": "Electrify Armor",
+                "Prompt": "Use Electrify Armor's Unstable Function? (1 minute, d12s)",
+                "With": "Unstable",
+                "Without": "Stable"
+            },
+            "medium-armor-expertise": {
+                "Patch1": "\"you gain access to the critical specialization effect with your armor innovation\": composite, piercing resistance 1 + potency (medium) — pf2e has no armor specialization",
+                "Patch2": "the same, 2 + potency, for a heavy armor innovation",
+                "Patch3": "a heavy plate innovation (Heavy Construction): plate's slashing resistance 2 + potency"
+            },
+            "heavy-construction": {
+                "Patch1": "pf2e's Speed-penalty alteration reads the Strength modifier before the character has one, and never fires",
+                "Patch2": "\"Speed Penalty –10 feet\": a further −5 below Strength +3 (pf2e's own −5 and its Strength reduction stay)",
+                "Patch3": "\"Group plate\"",
+                "Label": "Heavy Construction"
+            },
+            "cryomister": {
+                "Ice": "Cryomister: Ice",
+                "OnLiquid": "Is {name} thrown onto the surface of a liquid?",
+                "Footing": "Sure footing on the ice",
+                "FloeLesser": "{actor}'s {name} leaves a floating piece of ice for 1 minute, holding one or more Medium creatures.",
+                "FloeModerate": "{actor}'s {name} leaves a floating piece of ice for 1 minute, holding one Large or two Medium creatures.",
+                "FloeGreater": "{actor}'s {name} leaves a floating piece of ice for 1 minute, holding one Huge, two Large or four Medium creatures.",
+                "FloeMajor": "{actor}'s {name} leaves a floating piece of ice for 1 minute, holding one Gargantuan creature, or the like."
+            },
+            "smoke-fan": {
+                "Smoke": "Smoke Fan: Smoke",
+                "Inside": "Concealed inside the smoke, and those outside are concealed to you."
+            },
+            "vanishing-shocker": {
+                "Field": "Vanishing Shocker's field",
+                "Inside": "Concealed inside the field of invisible electricity."
+            },
+            "aetheric-irritant": {
+                "Hum": "Aetheric Irritant's hum",
+                "Slowed": "Aetheric Irritant: the hum is difficult terrain",
+                "Immune": "Aetheric Irritant: immune for 24 hours"
+            },
+            "advanced-design": {
+                "Patch1": "Removes Advanced Design's own martial proficiency: added beside the weapon innovation's, it left the advanced innovation untrained. The weapon innovation's rule already treats it as martial."
+            },
+            "subtle-dampeners": {
+                "Patch1": "The +2 at master Crafting is a second circumstance bonus: pf2e's upgrade of the +1 never applied.",
+                "Patch2": "Removes the upgrade that never applied."
+            },
+            "moritype": {
+                "Highest": "its highest spell rank",
+                "TwoHighest": "its two highest spell ranks",
+                "All": "no spells but cantrips and focus spells"
+            },
+            "krasovnatype": {
+                "Bound": "Krasovnatype plate bound to its creature"
+            },
+            "spring-loaded-net-launcher": {
+                "Netted": "Netted (Escape DC 16)",
+                "Immobilized": "Netted and immobilized (Escape DC 16)",
+                "Attack": "Net launcher"
+            },
+            "guardian-lion-roar": {
+                "Prompt": "Use the unstable function? The roar becomes a 60-foot line, and a success also leaves a creature off-guard.",
+                "With": "Unstable",
+                "Without": "Stable",
+                "Twenty": "20-foot line",
+                "Sixty": "60-foot line (unstable)"
+            },
+            "celestial-cacophony": {
+                "Prompt": "Use the unstable function? A 30-foot cone, and every damage die becomes a d8.",
+                "With": "Unstable",
+                "Without": "Stable",
+                "Fifteen": "15-foot cone",
+                "Thirty": "30-foot cone (unstable)",
+                "Sizzle": "Celestial Cacophony's sizzling pellets"
+            },
+            "omnirange-stabilizers": {
+                "Patch1": "Replaces the flat +50: the increment grows by 50 feet or the weapon's own increment, whichever is more.",
+                "Patch2": "+50 feet for an increment of 50 feet or less.",
+                "Patch3": "An increment above 50 feet doubles (it grows by itself) — applied first, so the +50 cannot then match too."
+            },
+            "wrapped-in-smoke": {
+                "Smoke": "Wrapped In Smoke",
+                "Inside": "Concealed in the smoke around the light mortar; creatures outside are concealed to you."
+            },
+            "siege-celerity": {
+                "Quickened": "Quickened this turn — the extra action Loads or Launches the light mortar"
+            },
+            "clockwork-celerity": {
+                "Armor": "Quickened this turn — the extra action Steps, Strides or uses a movement action the innovation grants",
+                "Construct": "Quickened this turn — the extra action Commands the construct (or is one of a 2-action Command's)",
+                "Weapon": "Quickened this turn — the extra action Strikes with or Reloads the innovation"
+            },
+            "basic-modification": {
+                "Patch1": "Opens a choice of the innovation's initial modifications, filtered by what the innovation is; pf2e's own choice opens for an inventor only.",
+                "Patch2": "Grants the modification chosen.",
+                "Prompt": "Choose a basic modification for your innovation.",
+                "AllowedDrops": "a 1st-level inventor modification"
+            },
+            "advanced-breakthrough": {
+                "Patch1": "Opens a choice of inventor feats up to half the character's level.",
+                "Patch2": "Grants the feat chosen.",
+                "Prompt": "Choose an inventor feat (up to half your level)."
+            },
+            "weapon-innovation": {
+                "OverdriveFire": "Overdrive: change its additional damage to fire damage?"
+            },
+            "revolutionary-innovation": {
+                "Patch1": "Hyper Boosters and Tangle Line are offered as written (pf2e's choice carried Speed Boosters' UUID, and Tangle Line's predicate was inverted); Integrated Gauntlet is refused to a two-hand or fatal-aim innovation; Rope Shot is offered to a thrown ranged innovation.",
+                "Prompt": "Choose a revolutionary modification, or an initial or breakthrough one you don't have.",
+                "AllowedDrops": "an inventor modification"
+            },
+            "breakthrough-innovation": {
+                "Patch1": "Integrated Gauntlet is refused to a two-hand or fatal-aim innovation (pf2e tested a trait that does not exist), and Rope Shot is offered to a thrown ranged innovation as the text allows.",
+                "Prompt": "Choose a breakthrough modification, or an initial one you don't have.",
+                "AllowedDrops": "an inventor modification"
+            },
+            "dynamic-weighting": {
+                "Patch1": "A thrown innovation gains the tethered trait, as written; pf2e had no rule for it."
+            },
+            "incredible-resistance": {
+                "Patch1": "Asks which of your breakthrough modifications grows: pf2e raised every one you have.",
+                "Patch2": "The resistance grows only for the modification chosen (or, on a copy never asked, as pf2e had it).",
+                "Prompt": "Incredible Resistance: which of your breakthrough modifications grows?",
+                "dense-plating": "Dense Plating",
+                "layered-mesh": "Layered Mesh",
+                "tensile-absorption": "Tensile Absorption"
+            },
+            "pacification-tools": {
+                "Ask": "Pacification Tools: make this attack nonlethal?"
+            },
+            "momentum-enhancer": {
+                "Reload": "Reload (Momentum Enhancer)",
+                "ReloadText": "Free action, once per round: reload your innovation."
+            },
+            "segmented-frame": {
+                "Collapse": "Collapse or Extend (Segmented Frame)",
+                "CollapseText": "Interact: collapse your innovation to light Bulk, or return it to its normal form. Collapsed, it is concealable.",
+                "Collapsed": "Innovation collapsed",
+                "Patch1": "Collapsed is an Interact (the granted action's effect), not a free tick on the sheet."
+            },
+            "multisensory-mask": {
+                "Restore": "Restore the Mask (Multisensory Mask)",
+                "RestoreText": "Manipulate: restore your mask's concealment after a hostile action ended it (or lower it).",
+                "Down": "Mask down",
+                "Patch1": "The mask is up while the suit is worn, without a hand toggle; a hostile action lowers it until restored."
+            },
+            "manifold-modifications": {
+                "Patch1": "pf2e's choice is asked of an armor or weapon innovation only; a construct's or a light mortar's additional slot is asked by its Dependent.",
+                "Patch2": "Grants the modification chosen, for an armor or weapon innovation.",
+                "Prompt": "Manifold Modifications: an additional initial modification for your innovation.",
+                "AllowedDrops": "a 1st-level inventor modification"
+            },
+            "deep-freeze": {
+                "Prompt": "Deep Freeze: use its unstable function (a 60-foot cone, double damage)?",
+                "With": "Unstable: a cone",
+                "Without": "Stable: one target",
+                "Sixty": "60-foot cone",
+                "Ninety": "90-foot cone",
+                "Slowed5": "–5 feet to all Speeds",
+                "Slowed10": "–10 feet to all Speeds",
+                "Slowed15": "–15 feet to all Speeds"
+            },
+            "negate-damage": {
+                "Prompt": "Negate Damage: use its unstable function (reduce the damage by 50)?",
+                "With": "Unstable: reduce by 50",
+                "Without": "Stable: reduce by 15",
+                "Patch1": "the sheet's sticky Unstable Function toggle — asked as the reaction is taken instead",
+                "Patch2": "the unstable trait the toggle added — added only to the use that chose it"
+            },
+            "full-automation": {
+                "Patch1": "quickened always — an armor inventor is quickened only while wearing the armor innovation"
+            },
+            "overdrive-ally": {
+                "SharedSpent": "Shared Overdrive: this Overdrive's first Overdrive Ally given"
+            },
+            "boost-modulation": {
+                "Name": "Modulate Boost",
+                "Text": "Interact to change the offensive boost affecting your weapon, between your class feature's and the two Boost Modulation added."
+            },
+            "reverse-engineer": {
+                "Patch1": "a +2 circumstance bonus to reverse engineer the text never grants"
+            },
+            "construct-shell": {
+                "Patch1": "nothing: lesser cover while riding the construct, +1 circumstance to AC",
+                "Cover": "Construct Shell (lesser cover)"
+            },
+            "distracting-explosion": {
+                "Prompt": "Distracting Explosion: use its unstable function (a hit disrupts the action)?",
+                "With": "Unstable: a hit disrupts it",
+                "Without": "Stable: Strike",
+                "Patch1": "the sheet's sticky Unstable Function toggle — asked as the reaction is taken instead",
+                "Patch2": "the unstable trait the toggle added — added only to the use that chose it"
+            },
+            "dual-form-weapon": {
+                "Name": "Switch Configuration",
+                "Text": "Interact to switch your weapon innovation toward its other configuration. Twice: after the first, it is stranded between states and cannot Strike."
+            },
+            "duo-dragon-kick": {
+                "Prompt": "Duo Dragon Kick: use its unstable function (Leap 10 feet farther)?",
+                "With": "Unstable: Leap farther",
+                "Without": "Stable",
+                "Patch1": "the sheet's sticky Unstable Function toggle — asked at use instead",
+                "Patch2": "the unstable trait the toggle added — added only to the use that chose it"
+            },
+            "xidao-sea-mine-drop": {
+                "Prompt": "Xidao Sea Mine Drop: use its unstable function (up to 3 more mines)?",
+                "With": "Unstable: up to 3 more mines",
+                "Without": "Stable: one mine",
+                "Patch1": "the sheet's sticky Unstable Function toggle — asked at use instead",
+                "Patch2": "the unstable trait the toggle added — added only to the use that chose it"
+            },
+            "modular-head": {
+                "Question": "Modular Head: make the weapon nonlethal (yes) or lethal (no)?"
+            },
+            "ShieldPlating": "Plating on the shield",
+            "blast-boots-greater": {
+                "Boost": "Boosted jumps",
+                "Leap": "Leap (blast boots, 30 feet)"
+            },
+            "ChameleonSuit": "Blends in (Hide without cover while still)",
+            "WindUpCartRider": "{actor} rides {name}: it has two actions this turn, not three.",
+            "RailCarries": "Is {actor} bringing another creature along — held, worn, or even in an extradimensional container?",
+            "RailFails": "{name}: the teleportation fails — it would bring another creature along.",
+            "galvasphere": {
+                "Zombie": "Galvaheart Zombie"
+            },
+            "diving-armor": {
+                "Patch1": "breathing underwater, as pf2e's amphibious trait, while the armor innovation is worn"
+            },
+            "electromuscular-stimulator": {
+                "Limit": "Stimulated: the extra action is Stride or Strike only",
+                "LimitNote": "{actor}'s quickened action from the stimulator can be used only to Stride or Strike this round."
             }
         },
         "Conditions": {
@@ -1549,6 +1996,727 @@
             "Claimed": "{actor} takes {curse} from {from}, for now.",
             "Ended": "{curse} ran its course.",
             "Back": "{curse} returns to {name}."
+        },
+        "Dependents": {
+            "ConstructName": "{owner}'s Construct",
+            "Fist": "Fist",
+            "Spike": "Spike",
+            "Command": "Command a Construct",
+            "CommandTwo": "Command a Construct (2 actions)",
+            "CommandText": "You instruct your construct companion to act as you instruct it, and according to its programming. Your construct companion gains 2 actions during this turn.",
+            "CommandTwoText": "Spending 2 actions to Command, your construct companion can use an additional action: 3 actions during this turn.",
+            "Commanded": "{construct} is Commanded: {actions} actions this turn.",
+            "Launcher": "Projectile Launcher",
+            "ModificationTitle": "{construct}: a construct modification",
+            "Slot": {
+                "initial": "Choose its initial construct modification.",
+                "breakthrough": "Choose its breakthrough construct modification (or an initial one).",
+                "revolutionary": "Choose its revolutionary construct modification (or a lower one).",
+                "manifold": "Choose its additional initial construct modification (Manifold Modifications)."
+            },
+            "Mod": {
+                "accelerated-mobility": "Accelerated Mobility",
+                "amphibious": "Amphibious",
+                "increased-size": "Increased Size",
+                "manual-dexterity": "Manual Dexterity",
+                "projectile-launcher": "Projectile Launcher",
+                "sensory-array": "Sensory Array",
+                "wonder-gears": "Wonder Gears",
+                "advanced-weaponry": "Advanced Weaponry",
+                "antimagic-construction": "Antimagic Construction",
+                "climbing-limbs": "Climbing Limbs",
+                "durable-construction": "Durable Construction",
+                "marvelous-gears": "Marvelous Gears",
+                "turret-configuration": "Turret Configuration",
+                "flight-chassis": "Flight Chassis",
+                "miracle-gears": "Miracle Gears",
+                "resistant-coating": "Resistant Coating",
+                "runic-keystone": "Runic Keystone",
+                "wall-configuration": "Wall Configuration"
+            },
+            "Repair": "Repair the Construct",
+            "RepairText": "Exploration, 10 minutes. With a repair toolkit, attempt a Crafting check against the standard DC of your construct's level. Critical success: restore 10 Hit Points plus 10 per proficiency rank in Crafting. Success: 5 plus 5 per rank. Critical failure: the construct takes 2d6 damage.",
+            "SizeTitle": "{name}: advanced",
+            "SizeAsk": "Your construct companion is advanced: you can change its size to Small, Medium or Large.",
+            "SizeChoose": "Choose",
+            "FirstTitle": "{name}: as it is first built",
+            "FirstAsk": "Your construct companion is Small or Medium, and its other unarmed attack deals slashing or piercing damage.",
+            "FirstSize": "Size",
+            "FirstDamage": "Its agile attack deals",
+            "LauncherAsk": "Projectile Launcher: its ranged attack deals bludgeoning or piercing damage."
+        },
+        "Cooldown": {
+            "Label": "cooldown",
+            "Rolled": "{name} cools down for {rounds} round(s).",
+            "Refused": "{actor} can't use {name} yet: {effect}."
+        },
+        "TraitRequires": {
+            "NotInUse": "{actor} can't use {name}: {item} must be worn or wielded."
+        },
+        "ArmsStrike": {
+            "Name": "{name}: your next Strike",
+            "With": "Add the {trait} trait",
+            "Without": "As it is"
+        },
+        "ConditionCounteract": {
+            "Title": "Counteract before {slug}",
+            "Ask": "{actor} is only {slug} if the effect counteracts them. What does the effect counteract with?",
+            "Modifier": "Counteract modifier",
+            "Rank": "Counteract rank",
+            "Unknown": "the effect",
+            "Lands": "{item}: {from} (rank {rank}) counteracts against DC {dc}, rank {holderRank} — {outcome}: {slug} lands.",
+            "Fails": "{item}: {from} (rank {rank}) counteracts against DC {dc}, rank {holderRank} — {outcome}: not {slug}.",
+            "Degree": {
+                "criticalSuccess": "critical success",
+                "success": "success",
+                "failure": "failure",
+                "criticalFailure": "critical failure"
+            },
+            "Offer": "Use {item} to counteract the effect that would make {actor} {slug}?",
+            "Guarded": "{item}: {outcome} against DC {dc} (rank {rank} against the effect's {effectRank}, {from}) — {actor} is not {slug}.",
+            "NotGuarded": "{item}: {outcome} against DC {dc} (rank {rank} against the effect's {effectRank}, {from}) — {actor} becomes {slug}."
+        },
+        "Usage": {
+            "HeldOne": "{name} must be held in a hand to be used.",
+            "HeldTwo": "{name} must be held in both hands to be used.",
+            "Worn": "{name} must be worn to be used.",
+            "Shield": "{name} is affixed to a shield: {actor} must be holding one.",
+            "Armor": "{name} is affixed to armor or clothing: {actor} must be wearing it."
+        },
+        "Save": {
+            "Immune": "{actor} is immune to {trait} and does not save."
+        },
+        "Persistent": {
+            "None": "{actor} has no persistent {type} damage.",
+            "Ended": "{name}: flat check DC {dc} — it ends.",
+            "Stays": "{name}: flat check DC {dc} — it stays."
+        },
+        "Mortar": {
+            "Name": "{owner}'s Light Mortar",
+            "Item": "Light Mortar",
+            "Direction": "Which way?",
+            "AimLabel": "Aim",
+            "LaunchFlavor": "Light mortar Launch — basic Reflex DC {dc} ({distance} feet)",
+            "NoMortar": "{name}: there is no light mortar.",
+            "NotDeployed": "{name}: the light mortar is packed — Deploy it first.",
+            "Deployed": "{name}: the light mortar is already deployed.",
+            "NoToken": "{name}: place your token first.",
+            "AimTarget": "{name}: target the creature or point to Aim at.",
+            "TooClose": "{name}: the Aim must be at least 10 feet from the mortar.",
+            "Loaded": "{name}: the mortar is already Loaded.",
+            "NoShot": "{name}: you have no carry shot.",
+            "NotLoaded": "{name}: the mortar isn't Loaded.",
+            "NotAimed": "{name}: the mortar hasn't been Aimed.",
+            "NotAdjacent": "{name}: you must be adjacent to the mortar.",
+            "OncePerRound": "{name}: a siege weapon can't be Launched more than once per round.",
+            "Action": {
+                "deploy": "Deploy Light Mortar",
+                "pack": "Pack Light Mortar",
+                "move": "Move Siege Engine",
+                "aim": "Aim",
+                "load": "Load",
+                "launch": "Launch"
+            },
+            "Text": {
+                "deploy": "Interact to deploy the light mortar in an adjacent square.",
+                "pack": "Pack the light mortar up for transport.",
+                "move": "You Stride, moving the deployed mortar and its Aim with you (20 feet at most).",
+                "aim": "Aim the mortar at the grid corner nearest your target, at least 10 feet away.",
+                "load": "Load the mortar with one carry shot.",
+                "launch": "Launch: a 10-foot burst at the Aim, basic Reflex against your class DC."
+            },
+            "EfficiencyAsk": "Aimed. Now Load or Launch?",
+            "Load": "Load",
+            "Launch": "Launch",
+            "OncePerTurn": "{name}: once per turn.",
+            "CarryRefused": "A packed light mortar is worn as a backpack or carried in one hand, and in no other way.",
+            "CarryShot": "Carry Shot",
+            "CarryShotText": "Small cannonballs a light mortar fires. Each Load spends one. A group of 10 weighs 1 Bulk and costs 5 sp.",
+            "ExcludeOwn": "Leave the square {actor} is in out of the emanation?"
+        },
+        "MinionUse": {
+            "NotCommanded": "{construct} can use {name} only when Commanded this turn with {cost} action(s) left.",
+            "LockedOut": "{construct} can't use {name}: the innovation is locked out.",
+            "Strike": "a Strike",
+            "OnlyMinion": "Your innovation is a minion: only your construct can take {name}, once Commanded."
+        },
+        "Leap": {
+            "Title": "Leap",
+            "Ask": "{name} lands up to {max} feet above the ground there.",
+            "Height": "Height above the ground (feet)",
+            "Surface": "There is solid ground to land on at that height",
+            "Land": "Land",
+            "TooFar": "{name} can leap {feet} feet; that square is {measured} feet away. Aim again.",
+            "Landed": "{name} leaps {feet} feet and lands {elevation} feet up.",
+            "Aloft": "Aloft (falls after the next action)",
+            "Which": "{name}: High Jump or Long Jump?",
+            "High": "High Jump",
+            "Long": "Long Jump",
+            "Jumped": "{name}'s {kind}: up to {across} feet across and {up} feet up."
+        },
+        "Repair": {
+            "Nothing": "{name}: there is nothing to repair.",
+            "DC": "Repair {name} (level {level})",
+            "Restored": "{name} is repaired: {from} → {to} Hit Points.",
+            "Damaged": "{name} is damaged by the botched repair: {from} → {to} Hit Points.",
+            "Failed": "{name}: the repair fails; it stays at {from} Hit Points."
+        },
+        "FormulaGrant": {
+            "Ask": "{item}: choose {count} formula(s) to learn.",
+            "Learn": "Learn",
+            "Learned": "{actor} learns {count} formula(s) from {item}."
+        },
+        "TakenAgain": {
+            "Refused": "{name} can be taken a second time only at {level}th level or higher."
+        },
+        "ManeuverWeapon": {
+            "NoHand": "{actor} needs a free hand, or a held weapon with the {trait} trait.",
+            "OutOfReach": "{target} is {feet} feet away; {actor} reaches {reach}.",
+            "Drop": "Drop {weapon} to take the effects of a failure instead of a critical failure?",
+            "Dropped": "{actor} drops {weapon}: the critical failure is a failure instead."
+        },
+        "Forceful": {
+            "Label": "Forceful"
+        },
+        "StrikeGates": {
+            "Reach": "{target} is {feet} feet away; {actor} reaches {reach} with {item}.",
+            "FreeHand": "{actor} has no hand free to attack with {item}.",
+            "FatalAim": "{item} fires in one hand only while the other hand holds nothing.",
+            "FreeHandCount": "Each hand can have only one free-hand weapon on it: {item} stays off."
+        },
+        "TellSpellcasting": {
+            "Title": "{item}: what {target} can cast",
+            "Entry": "{name} — {kind}, {tradition}, highest rank {highest}",
+            "None": "No spellcasting.",
+            "CantripsOnly": "cantrips only"
+        },
+        "WeaponStatistic": {
+            "Label": "Attack ({category} weapon proficiency)"
+        },
+        "Blink": {
+            "TooFar": "{name} can teleport {feet} feet; that space is {measured} feet away. Aim again.",
+            "Occupied": "{name} can't teleport into an occupied space. Aim again.",
+            "Unseen": "{name} can't see that space. Aim again.",
+            "Landed": "{name} teleports {feet} feet.",
+            "Line": "{item}: the line of electricity catches {names}."
+        },
+        "Fortification": {
+            "Turned": "{actor}'s fortification (DC {dc}): the critical hit becomes a hit.",
+            "Held": "{actor}'s fortification (DC {dc}) fails: the critical hit stands."
+        },
+        "OfferedAt": {
+            "TurnStart": "{actor}'s turn begins: use {item}?",
+            "Trigger": "{item}'s trigger: use it now ({actor})?"
+        },
+        "Flourish": {
+            "Refused": "{actor} has already used a flourish action this round: {name} is refused."
+        },
+        "AttackLedger": {
+            "UnrolledMap": "Multiple attack penalty (counting an attack made without a roll)"
+        },
+        "FillsSlot": {
+            "Refused": "{name} must fill its own feat slot, and no other feat can take that slot."
+        },
+        "Invent": {
+            "Title": "Invent",
+            "Text": "Downtime. Invent a common formula you don't know: pay half its Price, attempt a Crafting check against its DC, and on a success pay the rest or keep working to lower it. Alchemical formulas need Alchemical Crafting; magical ones, Magical Crafting.",
+            "Ask": "Which formula? Its name as in pf2e's equipment, or a UUID.",
+            "Start": "Start inventing",
+            "NotFound": "No item named \"{name}\" to invent.",
+            "NotCommon": "{name} is not common: only a common formula can be invented (the GM may allow otherwise).",
+            "Known": "You already know the formula for {name}.",
+            "NeedsAlchemical": "Inventing {name}, an alchemical formula, needs the Alchemical Crafting feat.",
+            "NeedsMagical": "Inventing {name}, a magical formula, needs the Magical Crafting feat.",
+            "CannotPay": "You cannot pay {price}.",
+            "Started": "Inventing {name}: {half} paid up front; Crafting against DC {dc}.",
+            "Roll": "Invent: {name}",
+            "SuccessAsk": "The formula for {name} works. Pay the remaining {rest} now, or keep working: each further day lowers it by {perDay}.",
+            "PayRest": "Pay {rest}",
+            "KeepWorking": "Keep working",
+            "Working": "Still inventing {name}: {rest} left, {perDay} less for each further day.",
+            "ContinueAsk": "Inventing {name}: {rest} left, {perDay} less for each further day of work.",
+            "WorkDays": "Work these days",
+            "Abandon": "Abandon it",
+            "Abandoned": "Stopped inventing {name}.",
+            "Worked": "Inventing {name}: {days} more days, {rest} left.",
+            "Failure": "The formula for {name} does not work yet. The materials are kept for another attempt.",
+            "CriticalFailure": "The formula for {name} fails badly: {lost} of the materials are lost.",
+            "Finished": "Invented {name}: the formula is in the formula book."
+        },
+        "ForeignInnovation": {
+            "Untrained": "Untrained in someone else's innovation"
+        },
+        "HealingImmunity": {
+            "Refused": "{actor} is immune to healing: nothing restored."
+        },
+        "ConstructDying": {
+            "Broken": "{name} is broken and sparking: dying {dying}.",
+            "Worse": "{name} sparks worse: dying {dying}.",
+            "ThirdDrop": "{name} broke for the third time in 10 minutes and is destroyed.",
+            "Destroyed": "{name} is destroyed.",
+            "Recovery": "{name}: recovery check, DC {dc}",
+            "Stable": "{name} is stable, still broken at 0 Hit Points until it is Repaired.",
+            "Guarded": "{name}'s dying can only be ended by Repair, a recovery check or Administer First Aid with Crafting.",
+            "NotDying": "Your construct is not dying.",
+            "NotDestroyed": "Your construct is not destroyed.",
+            "Stabilize": "Stabilize the Construct",
+            "StabilizeText": "Administer First Aid on your dying construct with Crafting instead of Medicine: DC 5 + its recovery DC. Success: it is no longer dying. Critical failure: its dying value increases by 1.",
+            "StabilizeRoll": "Administer First Aid (Crafting): {name}",
+            "Rebuild": "Rebuild the Construct",
+            "RebuildText": "Downtime, 1 day. If your construct is destroyed, attempt a Crafting check with a high DC for your level. On a success, you rebuild it at full Hit Points.",
+            "RebuildRoll": "Rebuild: {name}",
+            "RebuildFailed": "{name} is not rebuilt yet.",
+            "Rebuilt": "{name} is rebuilt."
+        },
+        "InnovationRebuild": {
+            "Title": "Rebuild the Innovation",
+            "Text": "Downtime, 1 day. If your innovation is destroyed, attempt a Crafting check with a high DC for your level. On a success, you rebuild it, its modifications and runes as they were.",
+            "NotDestroyed": "{name} is not destroyed.",
+            "Roll": "Rebuild: {name}",
+            "Failed": "{name} is not rebuilt yet.",
+            "Rebuilt": "{name} is rebuilt.",
+            "Fixed": "Daily preparations: fixed {names}."
+        },
+        "ConstructLimits": {
+            "Intelligence": "{name} cannot use an ability that needs greater Intelligence.",
+            "TooSmall": "{name} can carry {rider} only if it is at least one size larger."
+        },
+        "CompanionKind": {
+            "Refused": "{name} would give a second companion beside a construct companion: you can have a construct companion or an animal companion, but not both."
+        },
+        "Nonlethal": {
+            "KnockedOut": "{actor} is knocked out by nonlethal damage: unconscious, not dying."
+        },
+        "MortarMod": {
+            "contained-shrapnel": {
+                "Name": "Contained Shrapnel",
+                "Text": "nonlethal at your choice, each Launch"
+            },
+            "enhanced-shrapnel": {
+                "Name": "Enhanced Shrapnel",
+                "Text": "versatile P and S: each Launch can deal piercing or slashing"
+            },
+            "spring-loaded": {
+                "Name": "Spring-Loaded",
+                "Text": "deploy the light mortar as a free action"
+            },
+            "blanching-chamber": {
+                "Name": "Blanching Chamber",
+                "Text": "your ammunition counts as cold iron and silver"
+            },
+            "earthbreaker": {
+                "Name": "Earthbreaker",
+                "Text": "a Launch can deal half damage and leave difficult terrain in the blast"
+            },
+            "narrow-blast": {
+                "Name": "Narrow Blast",
+                "Text": "a Launch can make a 20-foot cone from the point of impact instead of the burst"
+            },
+            "enhanced-damage": {
+                "Name": "Enhanced Damage",
+                "Text": "the Launch's damage dice are d8s"
+            },
+            "impossible-alloy": {
+                "Name": "Impossible Alloy",
+                "Text": "the Launch counts as each of the seven skymetals"
+            },
+            "precise-blast": {
+                "Name": "Precise Blast",
+                "Text": "exclude up to your Intelligence modifier in squares from the blast"
+            },
+            "Slot": {
+                "initial": "initial",
+                "breakthrough": "breakthrough",
+                "revolutionary": "revolutionary",
+                "manifold": "additional initial (Manifold Modifications)"
+            },
+            "Ask": "Light mortar: {slot} modification",
+            "AskText": "Choose a {slot} modification for your light mortar (or one of a lower tier you don't have).",
+            "Choose": "Apply",
+            "LaunchTitle": "Launch",
+            "Lethal": "Lethal",
+            "Nonlethal": "Nonlethal",
+            "Bludgeoning": "Bludgeoning",
+            "Piercing": "Piercing",
+            "Slashing": "Slashing",
+            "Normal": "Full blast",
+            "Downward": "Brunt downward: half damage, difficult terrain",
+            "Burst": "10-foot burst",
+            "ConeAway": "20-foot cone, straight away from you",
+            "ConeLeft": "20-foot cone, 45° to the left",
+            "ConeRight": "20-foot cone, 45° to the right",
+            "PreciseAsk": "Exclude up to {limit} squares from the blast: whoever stands in them is not caught.",
+            "Exclude": "Exclude"
+        },
+        "Reconfigure": {
+            "Title": "Reconfigure",
+            "Text": "Downtime, 1 day. Attempt a Crafting check with a high DC for your level. On a success, change one modification for another of the same kind, your offensive boost, or one modification feat (with Complete Reconfiguration, any number of them).",
+            "Initial": "Initial modification",
+            "Breakthrough": "Breakthrough modification",
+            "Revolutionary": "Revolutionary modification",
+            "Boost": "Offensive boost",
+            "Construct": "Construct modification",
+            "Mortar": "Light mortar modification",
+            "Feat": "Modification feat",
+            "Keep": "Keep it",
+            "ChangeIt": "Change it",
+            "Choose": "Choose",
+            "WhichOne": "Reconfigure: what to change",
+            "Changed": "Reconfigured: {from} → {to}.",
+            "Failed": "{actor}'s reconfiguration does not hold yet."
+        },
+        "InfiniteInvention": {
+            "Title": "Infinite Invention",
+            "Ask": "Daily preparations: keep {current}, or change to a different innovation?",
+            "Keep": "Keep it",
+            "Choose": "Choose",
+            "Prerequisite": "{name} needs an innovation you no longer have: retrain it."
+        },
+        "PreparesEffect": {
+            "Ask": "Daily preparations — {name}: which melee weapon?",
+            "Choose": "Choose",
+            "AskWeapon": "{name}: which melee weapon have you prepared?"
+        },
+        "VersatileRechoice": {
+            "Ask": "{name} would give {weapon} versatile for {type}, which it already deals. Choose another damage type instead.",
+            "Choose": "Choose"
+        },
+        "InnovationItem": {
+            "Access": "{actor}'s innovation is {name}, which is {rarity}: it needs the GM's access."
+        },
+        "ConstructMod": {
+            "Choose": "Choose",
+            "Language": "Miracle Gears: a language your construct learns, from those you know.",
+            "Skill": "Miracle Gears: a skill it becomes legendary in ({n} of 2).",
+            "Attack": "Advanced Weaponry: which of its unarmed attacks gains an initial weapon modification?",
+            "WeaponMod": "Advanced Weaponry: the initial weapon modification for its {attack}.",
+            "IncreasedSize": "Your construct is advanced and can be Large on its own: change Increased Size for a different initial modification?",
+            "Antimagic": "Antimagic Construction",
+            "EffectName": "Construct modifications",
+            "Transform": "Transform (Turret Configuration)",
+            "TransformText": "Transform into a turret or back. As a turret your construct is immobilized, and its projectile launcher deals 1d6 with a range increment of 60 feet.",
+            "NoHands": "{name} cannot {action}: a construct without Manual Dexterity takes no manipulate actions.",
+            "NoCompanionTrait": "{name} lacks the companion trait: a construct companion can't wield or hold it."
+        },
+        "Concealable": {
+            "Label": "Concealable",
+            "FindDc": "{actor} conceals {weapons}: finding it takes beating Stealth DC {dc} (concealable +2 included)."
+        },
+        "LockOn": {
+            "NeedsEnemy": "Lock On: target one enemy you can see.",
+            "Effect": "Lock On (+{bonus})",
+            "Label": "Lock On"
+        },
+        "WouldTakeDamage": {
+            "Question": "{actor} is about to take {amount} damage. Use {item}?",
+            "Take": "Use {item}",
+            "Decline": "Take the damage",
+            "Reduce": ", reducing it by {reduce}"
+        },
+        "AttackDcSwap": {
+            "Question": "{attacker} attacks {actor} (AC {ac}). Use {item}, so the attack targets DC {dc} instead?",
+            "Take": "Use {item} (DC {dc})",
+            "Label": "{statistic} DC ({item})"
+        },
+        "FollowsStrike": {
+            "NoHit": "{name}: {actor}'s last action was not a Strike with {weapon} that hit.",
+            "NoTrait": "{name}: {weapon} has no trait for Grapple, Shove or Trip.",
+            "Question": "{name}: which maneuver?",
+            "Map": "Multiple attack penalty (the Strike's)"
+        },
+        "SkillActionVia": {
+            "Question": "{name}: which skill action, rolled with {statistic}?",
+            "Roll": "Roll"
+        },
+        "SharesEffect": {
+            "Prepare": "{name}: choose up to {count} willing allies.",
+            "Grant": "{name}: share {effect} with which of them?",
+            "Choose": "Choose"
+        },
+        "GrantsAction": {
+            "SwitchQuestion": "{name}: which offensive boost?",
+            "SwitchRefused": "{name}: change it with the {action} action."
+        },
+        "SkillSwap": {
+            "Question": "{name}: roll {to} instead of {from}?"
+        },
+        "CarriesChoice": {
+            "Question": "{name} is now {value}. Switch {other} to {value} as well?"
+        },
+        "Contingency": {
+            "Ask": "{name}: how many of today's slots do you leave as contingencies (up to {max})?",
+            "Name": "Contingency Gadget ({ability})",
+            "Text": "An undeclared {ability} item. Interact to pull it out and say which it was.",
+            "Which": "Which did you prepare?",
+            "Pull": "Pull it out",
+            "Full": "{ability}: {count} slot(s) are left as contingencies."
+        },
+        "Collapses": {
+            "NoArmor": "{name}: no armor innovation.",
+            "NotWorn": "{name}: {armor} is not worn.",
+            "NotCarried": "{name}: {armor} is not carried.",
+            "NoConstruct": "{name}: no construct.",
+            "NoToken": "{construct} is not on the scene.",
+            "NotAdjacent": "{name}: {construct} is not adjacent to you.",
+            "CannotAct": "{construct} is folded into its compact form and cannot act.",
+            "CompactName": "{construct} (compact)"
+        },
+        "BuiltIn": {
+            "Ask": "{name}: choose up to {count} sets of tools, {bulk} Bulk or less in all.",
+            "Choose": "Build in",
+            "TooMuch": "{name}: up to {count} sets of tools, {bulk} Bulk or less — nothing built in."
+        },
+        "StridesFirst": {
+            "Ask": "Stride {construct} now (up to {speed} feet), then continue.",
+            "Done": "It has Strode — continue",
+            "Cancel": "Cancel"
+        },
+        "Mounted": {
+            "LeaveOut": "{name}: leave {rider}, riding {mount}, out of this emanation?"
+        },
+        "Distracts": {
+            "Question": "{user} uses {item} within reach. Use {name} ({striker} Strikes)?",
+            "Take": "Use {name}",
+            "Disrupted": "{name}: {user}'s {item} is disrupted.",
+            "Decline": "Let it go"
+        },
+        "DualForm": {
+            "Choose": "Choose",
+            "AskWeapon": "Dual-Form Weapon: the second configuration's weapon (level 0, common)?",
+            "AskModification": "The second configuration's {name}?",
+            "Stranded": "{weapon} is stranded between its configurations: one more Interact.",
+            "Switched": "The weapon innovation is now its {weapon} configuration.",
+            "Refused": "{weapon} is stranded between its configurations and cannot Strike.",
+            "RunesAside": "{weapon} does not qualify for {runes}: set aside until it switches back."
+        },
+        "DuoKick": {
+            "NotAdjacent": "{name}: your construct is not adjacent to you.",
+            "When": "Strike at the start of the Leap, or at its end?",
+            "Start": "At the start",
+            "End": "At the end",
+            "Combined": "Duo Dragon Kick — both Strikes hit {target}: their damage combined"
+        },
+        "Mines": {
+            "TooFar": "That square is more than {feet} feet away. Place it again.",
+            "Occupied": "That square is occupied, or already has a mine. Place it again.",
+            "Name": "{item} ({actor})",
+            "Behavior": "Mine",
+            "Dry": "{name} is out of the water and does not go off.",
+            "Detonates": "{name} detonates — {count} creature(s) within {feet} feet.",
+            "Submerged": "Is {actor} submerged in water?",
+            "NotSubmerged": "{name}: you must be submerged in water.",
+            "NoneLeft": "{name}: no mines left today.",
+            "Another": "Deploy another mine ({n} of {max})?",
+            "Choose": "Choose",
+            "NoneNear": "None of your mines is within {feet} feet.",
+            "Hidden": "{name} is hidden: Stealth DC {dc} to find it.",
+            "DetonateName": "Detonate Sea Mine",
+            "DetonateText": "Interact: one of your sea mines within 50 feet explodes.",
+            "HideName": "Hide Sea Mine",
+            "HideText": "1 minute: hide one of your sea mines; its Stealth DC is your Crafting DC.",
+            "GMControl": "{name} is laid. If a creature presses on it from a distance, fire it here.",
+            "Fire": "Fire the mine"
+        },
+        "Bounces": {
+            "Aim": "{name} hits a wall: aim the {feet} feet it has left."
+        },
+        "ConstructWall": {
+            "Action": "Wall Configuration",
+            "ActionText": "Unfold into a straight wall up to 30 feet long through your space, or fold back. As a wall you can take no other action, and you are off-guard with a further −2 status penalty to AC.",
+            "Through": "{name}'s wall must pass through its own space. Place it again.",
+            "Effect": "Wall Configuration (a wall)",
+            "CannotAct": "{name} is a wall: it can only fold back.",
+            "Holed": "{name}, at half its Hit Points or fewer, is holed: creatures see through it and attack through it with cover, and Tiny creatures can slip through.",
+            "TooBig": "{name} cannot pass the holed wall: only a Tiny creature slips through.",
+            "Cover": "Through the holed wall: standard cover (+2 to its AC)."
+        },
+        "RunicKeystone": {
+            "Title": "Etch a Property Rune",
+            "Text": "Runic Keystone: etch one property rune into the construct. A weapon rune reaches its unarmed attacks, following its requirements; an armor rune, the construct itself.",
+            "Ask": "Which property rune does {name} hold?",
+            "Etch": "Etch",
+            "Energy": "Which energy does it resist?",
+            "ArmorNote": "{rune} (Runic Keystone): its effect on the wearer applies to this construct.",
+            "WeaponNote": "{rune} (Runic Keystone): this unarmed attack has the rune's properties."
+        },
+        "RuneCapacity": {
+            "Title": "Etch an Extra Property Rune",
+            "Text": "Rune Capacity: your innovation can hold one more property rune than its potency allows (at most four).",
+            "Full": "{name} has no room for another property rune.",
+            "Ask": "Which property rune for {name}?",
+            "Etch": "Etch"
+        },
+        "AsksToggle": {
+            "OnlyModular": "{name}: change it as you switch the weapon's modular configuration."
+        },
+        "Hiding": {
+            "Title": "Hide or Sneak",
+            "Ask": "Does {actor} have cover or concealment to Hide or Sneak behind?",
+            "Moved": "{actor} has moved this turn. Does it have cover or concealment to Hide or Sneak behind?",
+            "Refused": "{actor} has no cover or concealment to Hide or Sneak behind.",
+            "Seen": "{actor} moves with nothing to hide behind and is no longer hidden."
+        },
+        "ArmorSpellBonus": {
+            "Label": "{name} (a spell aimed at the armor)"
+        },
+        "Hampering": {
+            "Offer": "{weapon} hit: Interact to hamper the target (−10 feet to its Speeds)?",
+            "Button": "Hamper (Interact)",
+            "Effect": "Hampered ({weapon})",
+            "Label": "Hampering",
+            "Done": "{target} is hampered by {weapon}."
+        },
+        "Disarm": {
+            "Title": "Disarm — critical success",
+            "Which": "Knock which item out of {target}'s grasp?",
+            "Knock": "It falls",
+            "Take": "Take it (a free hand)",
+            "NoHand": "{actor} has no free hand to take it: it falls instead.",
+            "Dropped": "{item} falls from {target}'s grasp.",
+            "Taken": "{actor} takes {item} from {target}.",
+            "FreeHandOnly": "{target} holds only free-hand weapons, which can't be Disarmed."
+        },
+        "Tethered": {
+            "Name": "Pull Back a Tethered Weapon",
+            "Text": "Interact: pull a tethered weapon you threw, or that was disarmed, back into your grasp. You need a free hand.",
+            "Nothing": "{actor} has no tethered weapon out of hand.",
+            "NoHand": "{actor} has no free hand to pull it back.",
+            "Pull": "Pull back",
+            "Pulled": "{actor} pulls {weapon} back into hand."
+        },
+        "Parry": {
+            "Untrained": "{actor} is not trained in a parry weapon it wields: no Parry."
+        },
+        "Lethal": {
+            "Ask": "{weapon} is nonlethal. Make a lethal attack (−2 circumstance)?",
+            "Effect": "Lethal attack",
+            "Label": "Lethal attack with a nonlethal weapon"
+        },
+        "Razing": {
+            "Label": "Razing"
+        },
+        "Climbing": {
+            "Hands": "{actor} needs both hands free to Climb."
+        },
+        "FatalAim": {
+            "Flavor": "Interact (1 action) — Change Grip (1H)",
+            "Text": "{weapon} has fatal aim: switching to one hand is an Interact, not a free Release."
+        },
+        "SetupTime": {
+            "InEncounter": "{name} takes {minutes} minute(s) to attach: not during an encounter.",
+            "ShieldNotBare": "{name} can't go on a shield that already has something attached, such as a shield boss or shield spikes.",
+            "WhoAttaches": "Who attaches {name} to {actor}?",
+            "PlatingAbsorbed": "{shield}'s plating takes {amount} of the blow ({left} left)."
+        },
+        "PlacedObject": {
+            "Heading": "Which way does it go?",
+            "Compass": {
+                "n": "North",
+                "ne": "Northeast",
+                "e": "East",
+                "se": "Southeast",
+                "s": "South",
+                "sw": "Southwest",
+                "w": "West",
+                "nw": "Northwest"
+            },
+            "TossOrPlace": "Set it down within reach, or toss it up to {up} feet straight up?",
+            "Place": "Set it down",
+            "Toss": "Toss it up (up to {up} feet)",
+            "Height": "How high (feet)",
+            "Command": "Detonate {name}",
+            "CommandText": "A command word: {name} explodes.",
+            "Push": "{name} pushes against what blocks it (Athletics): the GM sets the DC.",
+            "Detonates": "{name} detonates — {count} creature(s) within {feet} feet.",
+            "Destroyed": "{name} is destroyed.",
+            "Expired": "{name} falls apart.",
+            "Overloaded": "{name} carries {capacity} Bulk at most; that would make {after}."
+        },
+        "Wake": {
+            "Card": "{sleeper} is asleep: a creature beside it can Interact to shake it awake ({need} Interact(s)).",
+            "Shake": "Shake awake (Interact)",
+            "Shaken": "{sleeper} is shaken ({done} of {need}).",
+            "Awake": "{waker} shakes {sleeper} awake.",
+            "Gone": "That sleep has already ended.",
+            "NotBeside": "Control a token beside {sleeper} to shake it awake."
+        },
+        "AsksFirst": {
+            "Refused": "{name}: it cannot be used now."
+        },
+        "Information": {
+            "Recording": "{actor} set {name} recording at {place}; it records for {hours} hour(s), then can be played back within a day.",
+            "PlaybackName": "Play back {name}",
+            "PlaybackText": "Interact: play back what {name} recorded. Then it crumbles to dust.",
+            "StillRecording": "{name} is still recording ({left} hour(s) left).",
+            "Crumbled": "{name} has crumbled to dust: nobody played it back within a day.",
+            "Played": "{actor} plays back {name}, recorded at {place}: tell them what it heard.",
+            "Reveals": "{actor}'s viewfinder reveals the area within {feet} feet, past walls: the GM describes it.",
+            "RevealsGM": "Within {feet} feet of {actor}, unseen by it: {names}.",
+            "Nothing": "no creature"
+        },
+        "Cushion": {
+            "Caught": "{name} bursts around {actor} and takes {took} of the fall; {left} Hit Points of foam hold it.",
+            "Dispersed": "{name} bursts around {actor}, takes {took} of the fall and disperses.",
+            "Effect": "{name}: surrounded by foam",
+            "Cover": "Foam (standard cover)",
+            "Card": "{sleeper} is held in foam: three Interacts by a creature beside it pull it away ({need}).",
+            "Pull": "Pull the foam away (Interact)",
+            "Pulled": "{waker} pulls the foam away from {sleeper}.",
+            "Pulling": "Foam is pulled away from {sleeper} ({done} of {need})."
+        },
+        "Gravity": {
+            "Floating": "{name}: floating",
+            "PushOff": "Push Off",
+            "PushOffText": "Move half your Speed in a straight line through the well.",
+            "Which": "Push off which way ({feet} feet)?",
+            "CannotMove": "{actor} is floating: it can only Push Off or Fly.",
+            "Falls": "{actor} falls.",
+            "FallsFlying": "{actor} falls, but can fly: no falling damage.",
+            "Fades": "{name}'s well of gravity fades."
+        },
+        "Seal": {
+            "Saving": "{actor} meets {name}: a Will save first.",
+            "MoveDisrupted": "{actor}'s move into {name} is disrupted.",
+            "StrikeDisrupted": "{actor}'s Strike into {name} is disrupted."
+        },
+        "Animate": {
+            "OneCorpse": "{name} needs one corpse targeted.",
+            "NotCorpse": "{name}: that is no corpse.",
+            "NotAdjacent": "{name}: the corpse must be beside you.",
+            "Size": "{name}: the corpse must be Medium or Small.",
+            "Traits": "{name}: the corpse must be a humanoid's.",
+            "Command": "Command {name}",
+            "CommandText": "{name} takes the actions you choose this turn.",
+            "Rises": "{corpse}'s corpse rises as {name} for {minutes} minute(s).",
+            "Commanded": "{name} is Commanded this turn.",
+            "NotCommanded": "{name} is a minion and was not Commanded this turn: it does nothing.",
+            "Ends": "{name} collapses: the galvasphere's charge is spent."
+        },
+        "Skates": {
+            "Route": "Skate up to {feet} feet in a straight line, with one turn of up to 90° if your Acrobatics check succeeds.",
+            "Heading": "Heading",
+            "Feet": "How far (feet)",
+            "TurnAfter": "Turn after (feet; 0 for no turn)",
+            "TurnTo": "Turn to",
+            "Turn": "Turn on gadget skates",
+            "TooSharp": "A turn of more than 90° is not possible on the skates: you go straight.",
+            "NoTurn": "{actor} fails to turn and rolls straight on.",
+            "Rolled": "{actor} skates {feet} feet.",
+            "Jump": "{actor} may High Jump or Long Jump now, heading {heading}, with no Stride. Jump?",
+            "Locked": "{name}: no ground moves",
+            "Skating": "{name}: skating",
+            "Sustain": "Sustain {name}",
+            "SustainText": "Keep the skates going; the first Sustain each turn skates again.",
+            "NoGround": "{actor} is on gadget skates: it cannot Stride, Step or otherwise move on the ground until the end of its next turn.",
+            "Ends": "{actor}'s {name} wind down."
+        },
+        "Entrench": {
+            "NameMelee": "Entrench (melee)",
+            "NameRanged": "Entrench (ranged)",
+            "TextMelee": "Set your armor against melee attacks: +1 circumstance bonus to AC against them until the start of your next turn.",
+            "TextRanged": "Set your armor against ranged attacks: +1 circumstance bonus to AC against them until the start of your next turn.",
+            "EffectMelee": "Entrenched against melee",
+            "EffectRanged": "Entrenched against ranged attacks"
         }
     }
 }

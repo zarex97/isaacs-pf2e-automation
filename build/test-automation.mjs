@@ -199,7 +199,7 @@ check("a slug another module counts itself is left alone", mayPost({ type: "feat
     check(
         "the cast pipeline's own stages sit at their priorities, others between",
         CastPipeline.stages().before.map((s) => `${s.priority} ${s.name}`),
-        [`${CAST_PRIORITY.forbids} what a form forbids`, `${CAST_PRIORITY.requires} what a spell needs`, `${CAST_PRIORITY.sacrifice} a minion sacrificed`, `${CAST_PRIORITY.weaponVariant} a variant from the weapon in hand`, `${CAST_PRIORITY.actionVariant} the actions spent`, `${CAST_PRIORITY.castChoice} a choice made as it is cast`, `${CAST_PRIORITY.aim} area targeting`, "30 a refusal", `${CAST_PRIORITY.castCost} a cost paid as it is cast`, `${CAST_PRIORITY.spellFrequency} spell frequency`, "60 a price"],
+        [`${CAST_PRIORITY.conditions} an ability a condition refuses`, `${CAST_PRIORITY.forbids} what a form forbids`, `${CAST_PRIORITY.requires} what a spell needs`, `${CAST_PRIORITY.sacrifice} a minion sacrificed`, `${CAST_PRIORITY.weaponVariant} a variant from the weapon in hand`, `${CAST_PRIORITY.actionVariant} the actions spent`, `${CAST_PRIORITY.castChoice} a choice made as it is cast`, `${CAST_PRIORITY.aim} area targeting`, "30 a refusal", `${CAST_PRIORITY.castCost} a cost paid as it is cast`, `${CAST_PRIORITY.spellFrequency} spell frequency`, "60 a price"],
     );
 
     const seen = [];
@@ -223,10 +223,111 @@ check("a slug another module counts itself is left alone", mayPost({ type: "feat
     check("a null answer refuses the cast", await Fresh.beforeCast({}, {}), false);
 }
 
+{
+    // Four doors (1.8.0, Docs/adr/0006): a stage serves the doors it names, spells alone by default.
+    const { CastPipeline: Doors, DOOR, doorOfItem } = await import(`../scripts/cast-pipeline.mjs?doors`);
+    const ran = [];
+    Doors.before("a spell's stage", 10, (item) => ran.push(["spell's", item.type]) > 0);
+    Doors.before("every ability's stage", 20, (item) => ran.push(["every", item.type]) > 0, { doors: ["spell", "action", "feat", "consumable"] });
+    Doors.before("a feat's refusal", 30, (item) => !item.refuse, { doors: ["feat"] });
+    Doors.after("after a consumable", 10, (cast, item) => ran.push(["after", item.type]), { doors: ["consumable"] });
+    await Doors.beforeCast({ type: "spell" }, {});
+    await Doors.beforeCast({ type: "action" }, {});
+    await Doors.afterCast({ type: "consumable" }, { type: "consumable" }, { [DOOR]: "consumable" });
+    await Doors.afterCast({ type: "spell" });
+    check("a stage registered without doors serves spells alone; one naming doors serves those",
+        ran, [["spell's", "spell"], ["every", "spell"], ["every", "action"], ["after", "consumable"]]);
+    check("a feat's stage refuses a feat, and only a feat",
+        [await Doors.beforeCast({ type: "feat", refuse: true }, {}), await Doors.beforeCast({ type: "action", refuse: true }, {})], [false, true]);
+    const options = {};
+    await Doors.beforeCast({ type: "consumable" }, options);
+    check("the door a use came through is left on its options", [Doors.doorOf(options), Doors.doorOf({})], ["consumable", null]);
+    check("an item's type names its door, and anything else is a spell", ["spell", "action", "feat", "consumable", "weapon"].map((type) => doorOfItem({ type })),
+        ["spell", "action", "feat", "consumable", "spell"]);
+    check("a door that does not exist is refused", throws(() => Doors.before("x", 1, () => true, { doors: ["weapon"] })), true);
+    check("stages() says which doors each serves", Doors.stages().before.map((s) => s.doors.join("+")), ["spell", "spell+action+feat+consumable", "feat"]);
+}
+
+{
+    // The condition gate: awaited, a falsy answer prevents the condition, a throw is no objection.
+    const { ConditionGate } = await import("../scripts/lib/condition-gate.mjs");
+    const seen = [];
+    ConditionGate.before("a crash", 5, () => {
+        throw new Error("boom");
+    });
+    ConditionGate.before("blinded is countered", 10, async (actor, { slug }) => (seen.push(slug), slug !== "blinded"));
+    const quiet = console.error;
+    console.error = () => {};
+    const answers = [await ConditionGate.allows({}, { slug: "frightened" }), await ConditionGate.allows({}, { slug: "blinded" })];
+    console.error = quiet;
+    check("the condition gate lets a condition through, prevents what a stage refuses, and shrugs off a crash", [answers, seen], [[true, false], ["frightened", "blinded"]]);
+}
+
+{
+    // The light mortar's statistics: dice, Hardness, saves and Hit Points by level; the Launch DC by range increment.
+    const { mortarStatistics, launchDC } = await import("../scripts/dependents/mortar.mjs");
+    const at = (level) => mortarStatistics({ level, int: 4, classDC: 20 });
+    check("the light mortar's statistics by level", [1, 5, 9, 10, 13, 15, 17].map((level) => [at(level).dice, at(level).hardness, at(level).save, at(level).hp, at(level).brokenThreshold]),
+        [[2, 5, 7, 16, 8], [3, 10, 11, 40, 20], [4, 10, 15, 64, 32], [4, 15, 18, 70, 35], [5, 15, 21, 88, 44], [5, 20, 25, 100, 50], [6, 20, 27, 112, 56]]);
+    check("a Launch's DC drops 2 per range increment past the first", [launchDC(25, 60), launchDC(25, 120), launchDC(25, 121), launchDC(25, 250)], [25, 25, 23, 21]);
+    check("…and by the multiple attack penalty of this turn's earlier attacks", [launchDC(25, 60, 120, 0), launchDC(25, 60, 120, 1), launchDC(25, 60, 120, 2), launchDC(25, 250, 120, 1)], [25, 20, 15, 16]);
+}
+
+{
+    // Backswing after a miss with the same weapon; sweep after attacking a different target with it.
+    const { earnedOptions } = await import("../scripts/economy/attack-ledger.mjs");
+    const attacks = [{ item: "w", target: "A", outcome: "failure" }, { item: "x", target: "B", outcome: "success" }];
+    check("this turn's attacks earn backswing and sweep", [
+        earnedOptions(attacks, { item: "w", target: "A" }),
+        earnedOptions(attacks, { item: "w", target: "B" }),
+        earnedOptions(attacks, { item: "x", target: "B" }),
+        earnedOptions([], { item: "w", target: "A" }),
+    ], [["backswing-bonus"], ["backswing-bonus", "sweep-bonus"], [], []]);
+}
+
+{
+    // A gadget's usage: in hand, in both hands, worn, on a shield held, on armor worn.
+    const { unmetUsage } = await import("../scripts/economy/usage.mjs");
+    const item = (usage, equipped, actor = {}) => ({ system: { usage: { value: usage }, equipped }, actor });
+    check("a consumable's usage is met or not", [
+        unmetUsage(item("held-in-one-hand", { carryType: "held", handsHeld: 1 })),
+        unmetUsage(item("held-in-one-hand", { carryType: "worn", handsHeld: 0 }))?.key,
+        unmetUsage(item("held-in-two-hands", { carryType: "held", handsHeld: 1 }))?.key,
+        unmetUsage(item("wornshoes", { carryType: "worn" })),
+        unmetUsage(item("worngloves", { carryType: "stowed" }))?.key,
+        unmetUsage(item("affixed-to-a-shield", {}, { heldShield: null }))?.key,
+        unmetUsage(item("affixed-to-armor-or-travelers-clothing", {}, { wornArmor: {} })),
+        unmetUsage(item("", {})),
+    ], [null, "Usage.HeldOne", "Usage.HeldTwo", null, "Usage.Worn", "Usage.Shield", null, null]);
+}
+
+{
+    // Visual Fidelity: the effect counteracts the holder (rank half its level, rounded up) or the condition does not land.
+    const { counteractsHolder, holderSide, effectSide } = await import("../scripts/vanilla/condition-counteract.mjs");
+    check("an effect counteracts its holder by pf2e's table", [
+        counteractsHolder({ outcome: "success", effectRank: 3, holderRank: 4 }),
+        counteractsHolder({ outcome: "success", effectRank: 2, holderRank: 4 }),
+        counteractsHolder({ outcome: "criticalSuccess", effectRank: 1, holderRank: 4 }),
+        counteractsHolder({ outcome: "failure", effectRank: 5, holderRank: 4 }),
+        counteractsHolder({ outcome: "failure", effectRank: 4, holderRank: 4 }),
+        counteractsHolder({ outcome: "criticalFailure", effectRank: 10, holderRank: 1 }),
+    ], [true, false, true, true, false, false]);
+    check("the holder's side: class DC, half its level rounded up", holderSide({ level: 7, classDC: { dc: { value: 25 } } }, { dc: "class", rank: "half-level-up" }), { dc: 25, rank: 4 });
+    check("the effect's side: a spell's spellcasting and rank; a creature's best DC less 10 and half its level", [
+        effectSide({ item: { type: "spell", rank: 3, name: "Blindness", spellcasting: { statistic: { check: { mod: 14 } } } } }),
+        effectSide({ actor: { name: "Ogre", level: 5, classDC: null, spellcasting: [{ statistic: { dc: { value: 21 } } }] } }),
+        effectSide(null),
+    ], [{ modifier: 14, rank: 3, from: "Blindness" }, { modifier: 11, rank: 3, from: "Ogre" }, null]);
+}
+
 for (const [label, pipeline, register] of [
     ["the damage bus", DamageBus, (n, p) => DamageBus.after(n, p, () => {})],
     ["the check pipeline", CheckPipeline, (n, p) => CheckPipeline.before(n, p, () => {})],
     ["the reroll pipeline", RerollPipeline, (n, p) => RerollPipeline.before(n, p, () => true)],
+    ...await (async () => {
+        const { ConditionGate: Gate } = await import("../scripts/lib/condition-gate.mjs?order");
+        return [["the condition gate", Gate, (n, p) => Gate.before(n, p, () => true)]];
+    })(),
     ["character preparation", ActorPreparation, (n, p) => ActorPreparation.after(n, p, () => {})],
     ["detection modes", DetectionModes, (n, p) => DetectionModes.after(n, p, () => {})],
 ]) {
@@ -732,6 +833,148 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
 }
 
 /* -------------------------------------------------------------------------------------------- */
+/*  Cooldowns, the standard DC for a level, and what an effect was answered with                  */
+/* -------------------------------------------------------------------------------------------- */
+
+{
+    const { standardDC } = await import("../scripts/lib/level-dc.mjs");
+    check("the standard DC for a level is pf2e's table", [0, 1, 3, 7, 10, 15, 20, 25, 26].map(standardDC), [14, 15, 18, 23, 27, 34, 40, 50, 52]);
+
+    const { cooldownFor } = await import("../scripts/economy/cooldown.mjs");
+    const effect = (refuses, expired = false) => ({ name: "Overdrive: cooldown", isExpired: expired, flags: { "isaacs-pf2e-automation": { cooldown: { refuses } } } });
+    const actor = (effects) => ({ itemTypes: { effect: effects } });
+    check("a running cooldown refuses what it names, and only that",
+        [cooldownFor(actor([effect(["overdrive"])]), { slug: "overdrive" })?.name, cooldownFor(actor([effect(["overdrive"])]), { slug: "explode" }), cooldownFor(actor([effect(["overdrive"], true)]), { slug: "overdrive" })],
+        ["Overdrive: cooldown", null, null]);
+
+    const { describeActor } = await import("../scripts/lib/roll-options.mjs");
+    const holder = { itemTypes: { condition: [], effect: [{ slug: "effect-overdrive", flags: { pf2e: { rulesSelections: { baseDamage: "success" } } }, system: {} }] } };
+    check("an effect's answers are options a rider can test", describeActor(holder, "target").filter((o) => o.includes("overdrive")),
+        ["rider:target:effect:effect-overdrive", "rider:target:effect:effect-overdrive:baseDamage:success"]);
+}
+
+/* -------------------------------------------------------------------------------------------- */
+/*  Rules patches: pf2e's own rule elements, corrected (Docs/adr/0007)                            */
+/* -------------------------------------------------------------------------------------------- */
+
+{
+    const { applyRulesPatch, matches } = await import("../scripts/vanilla/rules-patch.mjs");
+    const shipped = [
+        { key: "ChoiceSet", flag: "revolutionaryModification", choices: [{ value: "speed-boosters" }] },
+        { key: "FlatModifier", selector: "speed", value: -10 },
+    ];
+    const patch = { pf2e: "8.4.1", rules: [
+        { op: "replace", match: { key: "ChoiceSet", flag: "revolutionaryModification" }, rule: { key: "ChoiceSet", flag: "revolutionaryModification", choices: [{ value: "hyper-boosters" }] } },
+        { op: "replace", match: { key: "FlatModifier", selector: "speed" }, rule: { key: "FlatModifier", selector: "all-speeds", value: -10 } },
+        { op: "add", rule: { key: "Sense", selector: "darkvision" } },
+        { op: "remove", match: { key: "RollOption", option: "unstable-state" } },
+    ] };
+    const { rules, unmatched } = applyRulesPatch(shipped, patch);
+    check("a rules patch replaces what it names, adds what it brings, and reports what it could not find",
+        [rules.map((r) => r.choices?.[0]?.value ?? r.selector), unmatched], [["hyper-boosters", "all-speeds", "darkvision"], [3]]);
+    check("…and leaves the shipped rules as they were", shipped[1].selector, "speed");
+    check("a match names a rule by every key it gives", [matches(shipped[0], { key: "ChoiceSet" }), matches(shipped[0], { key: "ChoiceSet", flag: "x" }), matches(shipped[0], null)], [true, false, false]);
+}
+
+/* -------------------------------------------------------------------------------------------- */
+/*  Dependents: a construct companion's statistics, from its owner (Docs/adr/0005)               */
+/* -------------------------------------------------------------------------------------------- */
+
+{
+    const { constructStatistics, proficiency } = await import("../scripts/dependents/construct-statistics.mjs");
+    const aon = JSON.parse(fs.readFileSync(path.join(ROOT, "build", "data", "aon-text.json"), "utf8")).pages;
+    const says = (key, words) => aon[key].text.includes(words);
+    check("the rules quoted here are still Archives of Nethys' words", [
+        says("prototype-construct-companions", "Str +3, Dex +3, Con +2, Int –4, Wis +1, Cha +0"),
+        says("prototype-construct-companions", "10 Hit Points, plus a number of Hit Points equal to 6 plus its Constitution modifier for each level"),
+        says("prototype-construct-companions", "Its first unarmed attack deals 1d8 bludgeoning damage"),
+        says("prototype-construct-companions", "Speed of 25 feet"),
+        says("advanced-construct-companions", "Increase its Strength, Dexterity, Constitution, and Wisdom modifiers by 1"),
+        says("incredible-construct-companions", "It deals 2 additional damage with its unarmed attacks"),
+        says("paragon-construct-companions", "its additional damage with unarmed attacks from 2 to 4"),
+    ], [true, true, true, true, true, true, true]);
+
+    const proto = constructStatistics({ level: 1 });
+    check("a 1st-level prototype: 18 Hit Points, AC 16, +6 fist for 1d8+3, Fortitude +5, Perception +4",
+        [proto.hp, proto.ac, proto.strikes[0].bonus, proto.strikes[0].damage, proto.strikes[0].damageBonus, proto.saves.fortitude, proto.perception],
+        [18, 16, 6, "1d8", 3, 5, 4]);
+    check("…its agile attack is finesse, of the chosen type, and its senses and Speed are the rules'",
+        [constructStatistics({ level: 1, secondDamage: "slashing" }).strikes[1].type, proto.strikes[1].traits, proto.speed.land, proto.senses.hearing], ["slashing", ["agile", "finesse"], 25, "imprecise"]);
+    const boosted = constructStatistics({ level: 9, offensiveBoost: "cold" });
+    check("a construct's Strikes carry the offensive boost, a second damage roll", [boosted.strikes.map((st) => st.extra?.[0]), proto.strikes[0].extra ?? null, Object.values((await import("../scripts/dependents/npc-data.mjs")).meleeItem(boosted.strikes[0], "Fist").system.damageRolls)],
+        [[{ damage: "1d6", type: "cold" }, { damage: "1d6", type: "cold" }], null, [{ damage: "1d8+3", damageType: "bludgeoning" }, { damage: "1d6", damageType: "cold" }]]);
+    const advanced = constructStatistics({ level: 4, tier: "advanced" });
+    check("advanced at 4th: +1 to Str, Dex, Con, Wis, two dice, expert saves, trained Stealth",
+        [advanced.abilities.str, advanced.strikes[0].damage, advanced.saves.reflex, advanced.skills.stealth], [4, "2d8", 4 + proficiency(2, 4), 4 + proficiency(1, 4)]);
+    const incredible = constructStatistics({ level: 8, tier: "incredible" });
+    check("incredible at 8th: +2 more, 2 extra damage, magical, expert Athletics",
+        [incredible.abilities.str, incredible.strikes[0].damageBonus, incredible.strikes[0].traits, incredible.ranks.athletics], [6, 8, ["magical"], 2]);
+    const paragon = constructStatistics({ level: 14, tier: "paragon" });
+    check("paragon at 14th: three dice, 4 extra damage, expert unarmed and unarmored, master saves",
+        [paragon.strikes[0].damage, paragon.strikes[0].damageBonus, paragon.ranks.unarmed, paragon.ranks.unarmored, paragon.ranks.saves, paragon.hp], ["3d8", 11, 2, 2, 3, 10 + (6 + 6) * 14]);
+    check("a companion is Large only from advanced on", [throws(() => constructStatistics({ level: 1, size: "lg" })), constructStatistics({ level: 4, tier: "advanced", size: "lg" }).size], [true, "lg"]);
+
+    // Its modifications, folded in.
+    const modified = constructStatistics({ level: 7, tier: "advanced", modifications: ["accelerated-mobility", "amphibious", "climbing-limbs", "durable-construction", "sensory-array", "projectile-launcher", "wonder-gears", "resistant-coating", "flight-chassis"] });
+    check("construct modifications fold into its statistics",
+        [modified.speed, modified.hp, Object.keys(modified.extraSenses), modified.strikes.map((s) => `${s.slug} ${s.damage} ${s.range?.increment ?? "melee"}`), modified.ranks.stealth, modified.resistances[0]],
+        [{ land: 40, swim: 25, climb: 20, fly: 25 }, 10 + (6 + 3) * 7 + 7, ["low-light-vision", "darkvision", "tremorsense"], ["fist 2d8 melee", "spike 2d6 melee", "launcher 2d4 30"], 2, { type: "all-damage", value: 5, exceptions: ["adamantine"] }]);
+    check("Increased Size makes even a prototype Large; Miracle Gears adds 2 to Intelligence",
+        [constructStatistics({ level: 1, modifications: ["increased-size"] }).size, constructStatistics({ level: 15, tier: "advanced", modifications: ["miracle-gears"] }).abilities.int], ["lg", -2]);
+    check("Marvelous Gears: expert, master over an expert, a step more with Revolutionary Innovation",
+        [constructStatistics({ level: 7, modifications: ["wonder-gears", "marvelous-gears"] }).ranks.survival, constructStatistics({ level: 7, tier: "advanced", modifications: ["wonder-gears", "marvelous-gears"] }).ranks.survival, constructStatistics({ level: 15, tier: "advanced", modifications: ["wonder-gears", "marvelous-gears"], revolutionary: true }).ranks.survival], [2, 3, 4]);
+
+    // Which modifications a slot offers.
+    const { offeredFor } = await import("../scripts/dependents/index.mjs").catch(() => ({}));
+    if (offeredFor) {
+        check("a breakthrough slot offers its own tier and the initial one, less what is taken and what lacks its prerequisite",
+            [offeredFor("breakthrough", ["projectile-launcher"]).includes("turret-configuration"), offeredFor("breakthrough", []).includes("turret-configuration"), offeredFor("breakthrough", []).includes("amphibious"), offeredFor("initial", []).includes("durable-construction")],
+            [true, false, true, false]);
+    }
+
+    // …written in pf2e's NPC shape.
+    const { npcSystem, meleeItem } = await import("../scripts/dependents/npc-data.mjs");
+    const system = npcSystem(proto);
+    check("a Dependent's NPC fields are pf2e's own", [system["attributes.ac.value"], system["attributes.hp.max"], system["perception.mod"], system.saves.reflex, system.skills.athletics, system.abilities.str, system["traits.value"], system["attributes.immunities"][0]],
+        [16, 18, 4, { value: 6, saveDetail: "" }, { base: 6 }, { mod: 3 }, ["construct", "minion"], { type: "bleed" }]);
+    const fist = meleeItem(proto.strikes[0], "Fist");
+    check("…and a Strike is a melee item", [fist.type, fist.system.bonus.value, fist.system.damageRolls[0], fist.system.traits.value],
+        ["melee", 6, { damage: "1d8+3", damageType: "bludgeoning" }, ["unarmed"]]);
+}
+
+/* -------------------------------------------------------------------------------------------- */
+/*  Item trackers: the Inventor's and the generic ones, every clause in its sources' own words    */
+/* -------------------------------------------------------------------------------------------- */
+
+{
+    const IT = await import("./lib/item-trackers.mjs");
+    const { problems } = IT.checkAll({ requireAll: true });
+    check("the item trackers list every Inventor item, quote their sources verbatim, and count their clauses", problems, []);
+
+    // The checker itself, on a tracker small enough to read.
+    const texts = { items: { overdrive: { name: "Overdrive", text: "You attempt a Crafting check." } }, traits: { flourish: "You can use only one action with the flourish trait per round." }, aon: { x: { text: "Hit Points 8" } } };
+    const tracker = (rows, total = rows.length) => [
+        "| ID | Item | Name | Source |", "| :-- | :-- | :-- | :-- |",
+        "| AT-01 | `overdrive` | Overdrive | pf2e · trait:flourish |", "| AT-02 | — | X | aon:x |", "",
+        "| ID | Clause | Patterns | Must happen | Static check | Evidence | Status |", "| :-- | :-- | :-- | :-- | :-- | :-- | :-- |",
+        ...rows, "", "| Mark | Clauses |", "| :-- | --: |",
+        `| ☐ | ${rows.filter((r) => r.endsWith("☐ |")).length} |`, "| ✅ | 0 |", "| ⚠️ | 0 |", "| ❌ | 0 |", "| 🔧 | 0 |",
+        `| — | ${rows.filter((r) => r.endsWith("— |")).length} |`, `| **Total** | **${total}** |`,
+    ].join("\n");
+    const good = ["| AT-01a | \"attempt a Crafting check\" | — |  |  |  | ☐ |", "| AT-01b | \"only one action with the flourish trait\" | — |  |  |  | ☐ |", "| AT-02a | \"Hit Points 8\" | — |  |  |  | ☐ |"];
+    check("a clean item tracker has no problems", IT.checkTracker("pf2e-action-traits.md", tracker(good), texts).problems, []);
+    check("a clause not in its sources is caught",
+        IT.checkTracker("pf2e-action-traits.md", tracker([...good.slice(0, 2), "| AT-02a | \"Hit Points 9\" | — |  |  |  | ☐ |"]), texts).problems,
+        ["AT-02a is not a verbatim fragment of its sources: \"Hit Points 9\""]);
+    check("…and so is a miscounted progress table", IT.checkTracker("pf2e-action-traits.md", tracker(good, 4), texts).problems, ["the progress table totals 4, but there are 3 clauses"]);
+    check("…an item with no clauses", IT.checkTracker("pf2e-action-traits.md", tracker(good.slice(0, 2)), texts).problems, ["AT-02 has no clauses"]);
+    check("…and a clause of no listed item", IT.checkTracker("pf2e-action-traits.md", tracker([...good, "| AT-03a | \"x\" | — |  |  |  | ☐ |"]), texts).problems,
+        ["AT-03a belongs to no listed item"]);
+    check("an Inventor item in no tracker is caught, and one listed twice", IT.coverage(["overdrive", "overdrive"], { items: { overdrive: {}, explode: { name: "Explode" } } }),
+        ["overdrive is listed 2 times", "explode (Explode) is in no Inventor tracker"]);
+}
+
+/* -------------------------------------------------------------------------------------------- */
 /*  Patterns: every tag is from the closed list, and every pattern has a precedent that works    */
 /* -------------------------------------------------------------------------------------------- */
 
@@ -748,7 +991,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
         Object.entries(vocabulary.facets).filter(([, f]) => !f.question || Object.keys(f.values ?? {}).length === 0).map(([k]) => k), []);
     check("no pattern goes without a precedent once tags are required",
         vocabulary.requireTags ? [...P.allowedTags(vocabulary)].filter(([, { entry }]) => !entry.precedent).map(([tag]) => tag) : [], []);
-    check("every pattern names where its code lives", [...P.allowedTags(vocabulary)].filter(([, { entry }]) => !entry.modules?.length).map(([tag]) => tag), []);
+    check("every pattern names where its code lives, unless it is still proposed",
+        [...P.allowedTags(vocabulary)].filter(([, { entry }]) => !entry.proposed && !entry.modules?.length).map(([tag]) => tag), []);
 
     // The parser reads a table by its header, so a column added or moved does not shift the others.
     const parsed = P.trackerRows([
@@ -756,6 +1000,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
         "| X-1a | \"one\" | when:cast · effect:damage | ✅ |", "| X-1b | \"two\" |  | ☐ |", "",
         "| ID | Spell | Gist |", "| :-- | :-- | :-- |", "| X-1 | `x` | a thing |",
     ].join("\n"), "t.md");
+    check("an escaped pipe stays inside its cell", P.trackerRows(["| ID | Clause | Status |", "| :-- | :-- | :-- |", "| X-9a | \"2d6[fire]\\|options\" | ☐ |"].join("\n")).map((r) => [r.cells.Clause, P.markOf(r)]),
+        [["\"2d6[fire]\\|options\"", "☐"]]);
     check("rows are read by header", parsed.map((r) => [r.id, r.tagged, r.tags, P.markOf(r)]),
         [["X-1a", true, ["when:cast", "effect:damage"], "✅"], ["X-1b", true, [], "☐"], ["X-1", false, [], ""]]);
 
@@ -786,6 +1032,14 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     const noMove = P.trackerRows(["| ID | Clause | Patterns | Status |", "| :-- | :-- | :-- | :-- |", "| X-3 | \"nothing happens\" | — | ✅ |"].join("\n"))[0];
     check("a Patterns cell of — is a clause with no move: no tags, and answered", [noMove.noMove, noMove.tags, P.problems({ ...vocab, requireTags: true }, [...base, noMove])], [true, [], []]);
     check("…and never a precedent", P.rank([...base, noMove], ["when:cast"]).hits.some((h) => h.row.id === "X-3"), false);
+    // A proposed value names the clause that will become its precedent, at any mark (Docs/adr/0008).
+    const planned = { ...vocab, facets: { ...vocab.facets, economy: { question: "?", values: { cooldown: { meaning: "m", precedent: "X-4a", proposed: true } } } } };
+    check("a proposed value's precedent may be any mark but ✅", P.problems(planned, [...base, row("X-4a", ["economy:cooldown"], "☐")]), []);
+    check("…must still exist and carry it", [P.problems(planned, base), P.problems(planned, [...base, row("X-4a", [], "☐")])],
+        [["economy:cooldown's precedent X-4a is not a clause row"], ["economy:cooldown's precedent X-4a does not carry it"]]);
+    check("…and is to be promoted once it works", P.problems(planned, [...base, row("X-4a", ["economy:cooldown"])]), ["economy:cooldown is proposed, but its precedent X-4a is ✅: promote it"]);
+    check("a proposed value counts half in the lookup",
+        P.rank([row("A", ["economy:cooldown"]), row("B", ["when:cast"]), row("C", ["when:cast"])], ["economy:cooldown"], { proposed: P.proposedTags(planned) }).hits[0].score, 0.55);
     check("a tag written twice is caught", P.problems(vocab, [...base, row("X-2", ["when:cast", "when:cast"])]), ["X-2 carries a pattern twice"]);
     check("a pattern naming a missing module is caught",
         P.problems({ ...vocab, facets: { when: { question: "?", values: { cast: { meaning: "m", precedent: "X-1a", modules: ["scripts/nowhere.mjs"] } } } } }, [row("X-1a", ["when:cast"])]),
@@ -996,6 +1250,7 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("a typed spell name is its slug", [slugOfName("Frozen Lungs"), slugOfName(" Familiar's Call "), slugOfName("")], ["frozen-lungs", "familiars-call", ""]);
     const { usedOptions } = await import("../scripts/riders/data.mjs");
     check("what a holder used, for its riders", usedOptions({ type: "spell", traits: ["concentrate", "auditory"] }), ["rider:used:spell", "rider:used:trait:concentrate", "rider:used:trait:auditory"]);
+    check("an action used, by its slug", usedOptions({ type: "action", traits: ["manipulate"], slug: "interact" }), ["rider:used:action", "rider:used:trait:manipulate", "rider:used:slug:interact"]);
     const { letsGo } = await import("../scripts/riders/held-fast.mjs");
     check("Metal Merged: what lets go of a weapon", [letsGo({ system: { equipped: { carryType: "dropped" } } }), letsGo({ "system.equipped.carryType": "worn" }), letsGo({ system: { equipped: { handsHeld: 0 } } }), letsGo({ system: { equipped: { carryType: "held", handsHeld: 2 } } }), letsGo({ name: "x" })], [true, true, true, false, false]);
     const { flanks } = await import("../scripts/riders/flanks-with.mjs");
@@ -1312,6 +1567,135 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     const { fallTo, elevationAfter } = await import("../scripts/riders/fall.mjs");
     check("Levitate: 5 feet up, then 10 up or down a Sustain, never below the ground", [elevationAfter(0, { set: 5 }), elevationAfter(5, { by: 10 }), elevationAfter(5, { by: -10 })], [5, 15, 0]);
     check("a safe fall of up to 120 feet stops at the ground", [fallTo(60, 120), fallTo(200, 120), fallTo(0, 120)], [0, 80, 0]);
+    // Explosive Leap: 30 feet in any direction, measured as pf2e measures a flight (every second diagonal 10 feet).
+    const { weaponReach, pickWeapon } = await import("../scripts/weapons/maneuver-weapon.mjs");
+    check("a maneuver weapon reaches as its trait says, else as its wielder", [weaponReach(["reach"], 5), weaponReach(["reach-15"], 5), weaponReach(["trip"], 5)], [10, 15, 5]);
+    check("a maneuver uses the held weapon with the trait and the best potency",
+        [pickWeapon([{ traits: ["grapple"], potency: 1, id: "a" }, { traits: ["grapple"], potency: 2, id: "b" }, { traits: ["trip"], potency: 3, id: "c" }], "grapple")?.id, pickWeapon([{ traits: ["ranged-trip"], potency: 0, id: "d" }], "trip")?.id, pickWeapon([{ traits: ["shove"], potency: 0 }], "grapple")],
+        ["b", "d", null]);
+    const { strikeRefusal } = await import("../scripts/weapons/strike-gates.mjs");
+    check("a Strike is refused beyond reach, a free-hand weapon with no hand free, fatal aim one-handed with the other hand full",
+        [strikeRefusal({ melee: true, feet: 10, reach: 5 }), strikeRefusal({ melee: true, feet: 10, reach: 10 }), strikeRefusal({ melee: false, feet: 60, reach: NaN }),
+         strikeRefusal({ melee: true, feet: 5, reach: 5, traits: ["free-hand"], handsFree: 0 }), strikeRefusal({ melee: false, feet: 30, traits: ["fatal-aim-d12"], handsHeld: 1, handsFree: 0 }),
+         strikeRefusal({ melee: false, feet: 30, traits: ["fatal-aim-d12"], handsHeld: 2, handsFree: 0 })],
+        ["reach", null, null, "free-hand", "fatal-aim", null]);
+    const { spellcastingSummary } = await import("../scripts/riders/tell-spellcasting.mjs");
+    check("a creature's spellcasting summed up per entry", spellcastingSummary([{ name: "Occult Innate", kind: "innate", tradition: "occult", ranks: [1, 4, 2] }, { name: "Cantrips", ranks: [] }]).map((e) => e.highest), [4, 0]);
+    const { onLine } = await import("../scripts/riders/leap.mjs");
+    check("a creature is on the line between two points when its centre is within half a square", [onLine({ x: 0, y: 0 }, { x: 400, y: 0 }, { x: 200, y: 40 }, 50), onLine({ x: 0, y: 0 }, { x: 400, y: 0 }, { x: 200, y: 80 }, 50), onLine({ x: 0, y: 0 }, { x: 400, y: 0 }, { x: 500, y: 0 }, 50)], [true, false, false]);
+    const { proficiencyBonus } = await import("../scripts/riders/weapon-statistic.mjs");
+    check("weapon proficiency without a weapon: untrained 0, else level plus twice the rank", [proficiencyBonus(0, 7), proficiencyBonus(1, 7), proficiencyBonus(2, 7)], [0, 9, 11]);
+    const { bestFortificationDC } = await import("../scripts/vanilla/fortification.mjs");
+    check("fortification: the better DC of rune and Perfect Fortification, rolled once", [bestFortificationDC([17, 13]), bestFortificationDC([14]), bestFortificationDC([])], [13, 14, null]);
+    const { ownRound } = await import("../scripts/economy/flourish.mjs");
+    check("a creature's round begins at its own turn", [ownRound({ round: 3, turn: 2, ownTurn: 1 }), ownRound({ round: 3, turn: 0, ownTurn: 1 }), ownRound({ round: 3, turn: 1, ownTurn: 1 })], [3, 2, 3]);
+    const { marksOn } = await import("../scripts/lib/target-marks.mjs");
+    check("a TokenMark names its one token", [marksOn([{ key: "TokenMark", slug: "krasovnatype", uuid: "T.a" }, { key: "FlatModifier" }], "T.a"), marksOn([{ key: "TokenMark", slug: "krasovnatype", uuid: "T.a" }], "T.b")], [["target:mark:krasovnatype"], []]);
+    const { forbiddenRanks } = await import("../scripts/riders/forbids.mjs");
+    check("Moritype: the highest rank, the two highest, or every rank", [forbiddenRanks([1, 3, 3, 5], 1), forbiddenRanks([1, 3, 5], 2), forbiddenRanks([], 1), forbiddenRanks([2], "all").length], [[5], [5, 3], [], 10]);
+    const { forcefulBonus } = await import("../scripts/economy/attack-ledger.mjs");
+    const { mapAt, requiredStep } = await import("../scripts/economy/attack-ledger.mjs");
+    check("an attack without a roll raises the next one's multiple attack penalty",
+        [requiredStep([{ unrolled: false }]), requiredStep([{ unrolled: true }]), requiredStep([{}, { unrolled: true }, {}]), mapAt(1), mapAt(2, { agile: true }), mapAt(1, { penalties: [-3] })],
+        [null, 1, 2, -5, -8, -3]);
+    check("forceful: nothing on the first attack, the dice on the second, double after", [forcefulBonus(1, 2), forcefulBonus(2, 2), forcefulBonus(3, 2), forcefulBonus(4, 1)], [0, 2, 4, 2]);
+    const { mayTakeAgain } = await import("../scripts/vanilla/taken-again.mjs");
+    check("Ubiquitous Gadgets: the first copy at any level, a second only from 14th",
+        [mayTakeAgain({ copies: 0, level: 8, at: 14 }), mayTakeAgain({ copies: 1, level: 13, at: 14 }), mayTakeAgain({ copies: 1, level: 14, at: 14 })], [true, false, true]);
+    const { bakesAtCreation } = await import("../scripts/vanilla/rules-patch.mjs");
+    const { applyRulesPatch } = await import("../scripts/vanilla/rules-patch.mjs");
+    check("a replaced ChoiceSet keeps the answer already given",
+        applyRulesPatch([{ key: "ChoiceSet", flag: "f", selection: "x" }], { rules: [{ op: "replace", match: { key: "ChoiceSet", flag: "f" }, rule: { key: "ChoiceSet", flag: "f", choices: [] } }] }).rules[0].selection, "x");
+    check("a patch leaving a choice or a grant is written into the created copy", [bakesAtCreation([{ key: "ChoiceSet" }]), bakesAtCreation([{ key: "FlatModifier" }]), bakesAtCreation([])], [true, false, false]);
+    const { mortarCarryAllowed } = await import("../scripts/dependents/mortar.mjs");
+    check("a packed light mortar: worn, held in one hand, or dropped",
+        [{ carryType: "worn" }, { carryType: "worn", containerId: "bag" }, { carryType: "held", handsHeld: 1 }, { carryType: "held", handsHeld: 2 }, { carryType: "stowed" }, { carryType: "dropped" }].map(mortarCarryAllowed),
+        [true, false, true, false, false, true]);
+    const { inventDC, incomePerDay, inventRefusal, afterDays } = await import("../scripts/economy/invent.mjs");
+    check("Invent: the DC by level and rarity, a day's income, the refusals, the days worked",
+        [inventDC(3), inventDC(3, "uncommon"), incomePerDay(7, 1), incomePerDay(7, 3), incomePerDay(16, 4),
+            inventRefusal({ rarity: "uncommon" }), inventRefusal({ known: true }), inventRefusal({ alchemical: true }), inventRefusal({ alchemical: true, feats: ["alchemical-crafting"] }), inventRefusal({ magical: true }),
+            afterDays(500, 2, 200), afterDays(500, 3, 200)],
+        [18, 20, 200, 250, 4000, "Invent.NotCommon", "Invent.Known", "Invent.NeedsAlchemical", null, "Invent.NeedsMagical", 100, 0]);
+    const { dropsAfter, stabilizeDC } = await import("../scripts/dependents/construct-dying.mjs");
+    check("a construct's third drop in 10 minutes destroys it; stabilizing is DC 15 + dying",
+        [dropsAfter([], 100).destroyed, dropsAfter([100, 400], 650).destroyed, dropsAfter([0, 100], 700).destroyed, dropsAfter([0, 100], 700).drops.length, stabilizeDC(2)],
+        [false, true, false, 1, 17]);
+    const { mayGainCompanion } = await import("../scripts/vanilla/companion-kind.mjs");
+    check("a construct companion, or an animal companion, never both", [mayGainCompanion("animal", ["construct"]), mayGainCompanion("construct", ["animal"]), mayGainCompanion("construct", ["construct"]), mayGainCompanion("construct", []), mayGainCompanion("animal", ["animal"])], [false, false, false, true, true]);
+    const { mortarOffered, inCone, coneFacing } = await import("../scripts/dependents/mortar-modifications.mjs");
+    const facing = coneFacing({ x: 0, y: 0 }, { x: 100, y: 0 });
+    check("the light mortar's slots and Narrow Blast's cone",
+        [mortarOffered("initial").length, mortarOffered("breakthrough", ["spring-loaded"]).length, mortarOffered("revolutionary", ["spring-loaded", "earthbreaker"]).includes("contained-shrapnel"),
+            inCone({ x: 150, y: 0 }, { x: 100, y: 0 }, facing, 80), inCone({ x: 150, y: 45 }, { x: 100, y: 0 }, facing, 80), inCone({ x: 150, y: 60 }, { x: 100, y: 0 }, facing, 80), inCone({ x: 50, y: 0 }, { x: 100, y: 0 }, facing, 80),
+            Math.round(coneFacing({ x: 0, y: 0 }, { x: 100, y: 0 }, 1) * 180 / Math.PI)],
+        [3, 5, true, true, true, false, false, 45]);
+    const { innovationsNamed, innovationPrerequisitesMet } = await import("../scripts/vanilla/infinite-invention.mjs");
+    check("a feat's innovation prerequisite", [innovationsNamed("armor, construct, or weapon innovation"), innovationsNamed("light mortar innovation"), innovationsNamed("expert overdrive"),
+        innovationPrerequisitesMet(["armor innovation"], ["weapon-innovation"]), innovationPrerequisitesMet(["expert overdrive", "weapon innovation"], ["weapon-innovation"])],
+        [["armor-innovation", "construct-innovation", "weapon-innovation"], ["light-mortar-innovation"], [], false, true]);
+    const { duplicatesType, otherVersatiles } = await import("../scripts/vanilla/versatile-rechoice.mjs");
+    check("a versatile trait for the type a weapon already deals", [duplicatesType("versatile-b", "bludgeoning"), duplicatesType("versatile-s", "bludgeoning"), otherVersatiles("bludgeoning")], [true, false, ["versatile-p", "versatile-s"]]);
+    const { preparedChoices } = await import("../scripts/vanilla/prepares-effect.mjs");
+    check("daily preparations offer melee weapons, not a fist or a bow", preparedChoices([{ id: "a", isMelee: true, category: "martial" }, { id: "b", isMelee: false, category: "martial" }, { id: "c", isMelee: true, category: "unarmed" }], "melee-weapon").map((w) => w.id), ["a"]);
+    const { reconfigureMode } = await import("../scripts/economy/reconfigure.mjs");
+    const { modificationKind } = await import("../scripts/economy/reconfigure.mjs");
+    check("the innovation kind a modification was made for", [modificationKind(["melee", "weapon-innovation-modification"]), modificationKind(["armor-innovation-modification", "power-suit-modification"]), modificationKind([])], ["weapon-innovation", "armor-innovation", null]);
+    const { withSelection } = await import("../scripts/lib/regrant.mjs");
+    check("Reconfigure's mode, and a choice answered again", [reconfigureMode(["one"]), reconfigureMode(["one", "all"]), reconfigureMode([]), withSelection([{ key: "ChoiceSet", flag: "f", selection: "a" }, { key: "GrantItem" }], "f", "b")[0].selection],
+        ["one", "all", null, "b"]);
+    const { isNonlethal } = await import("../scripts/conditions/nonlethal.mjs");
+    check("nonlethal damage, unless made lethal", [isNonlethal(["item:trait:nonlethal"]), isNonlethal(new Set(["nonlethal"])), isNonlethal(["item:trait:nonlethal", "lethal"]), isNonlethal([])], [true, true, false, false]);
+    const { constructMayRoll } = await import("../scripts/dependents/construct-limits.mjs");
+    const { aroundRadius } = await import("../scripts/vanilla/worn-terrain.mjs");
+    check("the adjacent squares, and none further", [aroundRadius(1, 5, 100, 5), aroundRadius(2, 5, 100, 5)], [150, 200]);
+    const { concealableBonus } = await import("../scripts/weapons/concealable.mjs");
+    check("concealable: +2 to Conceal an Object", [concealableBonus(["action:conceal-an-object"], [["concealable"]]), concealableBonus(["action:hide"], [["concealable"]]), concealableBonus(["action:conceal-an-object"], [["agile"]])], [2, 0, 0]);
+    const { offeredFor: offered2 } = await import("../scripts/dependents/index.mjs");
+    check("Manifold Modifications' slot offers the initial tier, less what is taken", [offered2("manifold", ["wonder-gears"]).includes("wonder-gears"), offered2("manifold", []).includes("advanced-weaponry"), offered2("manifold", []).length], [false, false, 7]);
+    const { lockOnBonus } = await import("../scripts/dependents/lock-on.mjs");
+    check("Lock On's bonus", [lockOnBonus(1, 3), lockOnBonus(2, 3), lockOnBonus(2, 4)], [2, 3, 4]);
+    const { mayRide } = await import("../scripts/dependents/construct-limits.mjs");
+    const CM = await import("../scripts/dependents/construct-modifications.mjs");
+    check("construct modifications: traits granted, the attack's options, the rules, the limbs",
+        [CM.traitsGranted([{ key: "ItemAlteration", property: "traits", value: "trip" }, { key: "ItemAlteration", property: "traits", value: "two-hand-d8", predicate: ["x"] }, { key: "ItemAlteration", property: "traits", value: "{item|x}" }]),
+            CM.attackOptions({ ranged: true, traits: ["propulsive"] }).includes("weapon-innovation:ranged"),
+            CM.modificationRules(["antimagic-construction"]).length, CM.modificationRules([]).length,
+            CM.constructMayAct({ traits: ["manipulate"] }), CM.constructMayAct({ traits: ["manipulate"], mods: ["manual-dexterity"] }), CM.constructMayAct({ traits: ["manipulate"], granted: true }),
+            CM.constructMayHold({ type: "weapon", traits: [] }), CM.constructMayHold({ type: "weapon", traits: ["companion"] }), CM.constructMayHold({ type: "effect" })],
+        [["trip"], true, 2, 0, false, true, true, false, true, true]);
+    const { constructStatistics: cs2 } = await import("../scripts/dependents/construct-statistics.mjs");
+    const turret = cs2({ level: 15, tier: "advanced", modifications: ["projectile-launcher", "turret-configuration", "marvelous-gears", "wonder-gears", "miracle-gears", "advanced-weaponry"], turret: true, miracleSkills: ["arcana", "diplomacy"], language: "draconic", weaponry: { strike: "fist", traits: ["trip"] } });
+    check("turret, Miracle Gears and Advanced Weaponry in the construct's statistics",
+        [turret.strikes.find((s) => s.slug === "launcher").damage, turret.strikes.find((s) => s.slug === "launcher").range.increment, "arcana" in turret.skills, "diplomacy" in turret.skills, turret.languages, turret.strikes.find((s) => s.slug === "fist").traits.includes("trip")],
+        ["2d6", 60, true, true, ["draconic"], true]);
+    check("a construct is ridden only by something smaller", [mayRide("med", "med"), mayRide("med", "lg"), mayRide("sm", "med")], [false, true, true]);
+    check("a construct may not Coerce, unless it has Miracle Gears", [constructMayRoll(["action:coerce"]), constructMayRoll(["action:demoralize"]), constructMayRoll(["action:coerce"], ["miracle-gears"])], [false, true, true]);
+    const { refusesHealing } = await import("../scripts/vanilla/healing-immunity.mjs");
+    check("healing refused only to a creature immune to it", [refusesHealing({ amount: -20, immunities: ["healing"] }), refusesHealing({ amount: -20, immunities: [] }), refusesHealing({ amount: 20, immunities: ["healing"] })], [true, false, false]);
+    const { isForeign } = await import("../scripts/vanilla/foreign-innovation.mjs");
+    const { specializationOf } = await import("../scripts/vanilla/foreign-innovation.mjs");
+    check("weapon specialization as pf2e adds it", [specializationOf({ rank: 1, specialization: true }), specializationOf({ rank: 2, specialization: true }), specializationOf({ rank: 3, specialization: true, greater: true }), specializationOf({ rank: 4 })], [0, 2, 6, 0]);
+    check("an innovation is foreign only to someone other than its inventor", [isForeign("Actor.a", "Actor.a"), isForeign("Actor.a", "Actor.b"), isForeign(undefined, "Actor.b")], [false, true, false]);
+    const { mayOccupy } = await import("../scripts/vanilla/fills-slot.mjs");
+    const fillers = [{ id: "mmd", slot: "class-2" }];
+    check("a slot filler stays, and its slot is refused to any other feat",
+        [mayOccupy({ id: "mmd", location: "class-2", fillers }), mayOccupy({ id: "mmd", location: null, fillers }), mayOccupy({ id: "ff", location: "class-2", fillers }), mayOccupy({ id: "ff", location: "class-4", fillers }), mayOccupy({ id: "ff", location: null, fillers })],
+        [true, false, false, true, true]);
+    const { halfLevelOption } = await import("../scripts/lib/half-level.mjs");
+    check("half the level, rounded down", [halfLevelOption(8), halfLevelOption(7), halfLevelOption(1)], ["self:half-level:4", "self:half-level:3", "self:half-level:0"]);
+    const { formulasOwed } = await import("../scripts/vanilla/formula-grant.mjs");
+    const gadgets = { count: 3, byRank: { 3: 3, 4: 3 } };
+    check("Gadget Specialist owes 3 formulas, 6 at master, 9 at legendary", [formulasOwed(gadgets, 2), formulasOwed(gadgets, 3), formulasOwed(gadgets, 4)], [3, 6, 9]);
+    const { repairAmount } = await import("../scripts/riders/repair.mjs");
+    check("Haphazard Repair restores as Repair does: 5 + 5 per rank, 10 + 10 on a critical success, nothing otherwise",
+        [repairAmount("success", 2), repairAmount("criticalSuccess", 2), repairAmount("failure", 4), repairAmount("criticalFailure", 1)], [15, 30, 0, 0]);
+    const { highestWithin } = await import("../scripts/riders/leap.mjs");
+    const flight = (a, b) => { const d = [Math.abs(b.x - a.x) / 20, Math.abs(b.y - a.y) / 20, Math.abs((b.elevation ?? 0) - (a.elevation ?? 0)) / 5].sort((p, q) => q - p);
+        return 5 * (d[0] + Math.floor(d[1] / 2) + Math.floor(d[2] / 2)); };
+    check("Explosive Leap: straight up 30, 15 up after 20 across, nothing 35 away",
+        [highestWithin(flight, { x: 0, y: 0 }, { x: 0, y: 0 }, 30), highestWithin(flight, { x: 0, y: 0 }, { x: 80, y: 0 }, 30), highestWithin(flight, { x: 0, y: 0 }, { x: 140, y: 0 }, 30)],
+        [30, 20, null]);
     check("Cleanse Affliction counteracts nothing at 2, a disease or poison at 3, a curse too at 4", [counteractKinds(2), counteractKinds(3), counteractKinds(4)], [[], ["disease", "poison"], ["disease", "poison", "curse"]]);
     check("an affliction is this module's, or an effect with the curse, disease or poison trait", [isAffliction({ type: "effect", flags: { [LIB_ID]: { affliction: {} } }, system: { traits: { value: [] } } }), isAffliction({ type: "effect", flags: {}, system: { traits: { value: ["curse"] } } }), isAffliction({ type: "effect", flags: {}, system: { traits: { value: ["fire"] } } })], [true, true, false]);
     const { resumedStart } = await import("../scripts/riders/set-aside.mjs");
@@ -1523,7 +1907,7 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
 
 {
     const api = buildApi();
-    check("the API names every pipeline", ["castPipeline", "damageBus", "checkPipeline", "actorPreparation", "detectionModes", "rerollPipeline"].every((k) => api[k]?.stages), true);
+    check("the API names every pipeline", ["castPipeline", "damageBus", "checkPipeline", "actorPreparation", "detectionModes", "rerollPipeline", "conditionGate"].every((k) => api[k]?.stages), true);
     check("the API offers the targeting registries", ["registerPreAim", "registerAimed", "registerAfterAim", "registerOriginResolver", "registerScopePredicate", "registerAreaCount"].every((k) => typeof api.targeting[k] === "function"), true);
     check("the API offers flag scopes, step providers and exemptions", [typeof api.flags.registerFlagScope, typeof api.heightening.registerStepProvider, typeof api.frequencyGuard.exempt], ["function", "function", "function"]);
 
@@ -1552,14 +1936,17 @@ const sources = mjsUnder(SCRIPTS).map((file) => ({ file, rel: path.relative(ROOT
     check("no method is wrapped twice", targets.filter((t, i) => targets.indexOf(t) !== i), []);
     check("every wrap the module owns is there", [...targets].sort(), [
         "CONFIG.PF2E.Actor.documentClasses.character.prototype.applyDamage",
+        "CONFIG.PF2E.Actor.documentClasses.character.prototype.increaseCondition",
         "CONFIG.PF2E.Actor.documentClasses.character.prototype.prepareDerivedData",
         "CONFIG.PF2E.Item.documentClasses.action.prototype.toMessage",
         "CONFIG.PF2E.Item.documentClasses.consumable.prototype.consume",
+        "CONFIG.PF2E.Item.documentClasses.feat.prototype.prepareRuleElements",
         "CONFIG.PF2E.Item.documentClasses.spellcastingEntry.prototype.cast",
         "CONFIG.Token.documentClass.prototype._prepareDetectionModes",
         "CONFIG.Token.objectClass.prototype._getMovementCostFunction",
         "game.pf2e.Check.rerollFromMessage",
         "game.pf2e.Check.roll",
+        "game.pf2e.rollItemMacro",
     ]);
 }
 
@@ -1622,7 +2009,7 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
         // Any quoted key, wherever it is chosen — a ternary picks between two, a map names three.
         for (const m of text.matchAll(groupKey)) used.add(`ISAACS_AUTOMATION.${m[1]}`);
         // A key spelled from a value: every key under that prefix is one the value can name.
-        for (const [spelled, prefix] of [["Frequency.Per.${per}", "Frequency.Per."], ["Outcome.${outcome}", "Outcome."], ["Indicator.Key.${key}", "Indicator.Key."]]) {
+        for (const [spelled, prefix] of [["Frequency.Per.${per}", "Frequency.Per."], ["Outcome.${outcome}", "Outcome."], ["Indicator.Key.${key}", "Indicator.Key."], ["Dependents.Mod.${slug}", "Dependents.Mod."], ["Dependents.Slot.${slot}", "Dependents.Slot."], ["ConditionCounteract.Degree.${degree}", "ConditionCounteract.Degree."], ["Mortar.Action.${kind}", "Mortar.Action."], ["Mortar.Text.${kind}", "Mortar.Text."], ["MortarMod.${slug}.Name", "MortarMod."], ["MortarMod.Slot.${slot}", "MortarMod.Slot."], ["Reconfigure.${kind}", "Reconfigure."]]) {
             if (text.includes(spelled)) for (const k of defined) if (k.startsWith(`ISAACS_AUTOMATION.${prefix}`)) used.add(k);
         }
     }
@@ -1779,6 +2166,127 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("the revealed mode sees a revealed creature, and an invisible one through undetected — not one hidden by other means", [revealedSees(actor([])), revealedSees(actor(["invisible", "undetected"])), revealedSees(actor(["undetected"])), revealedSees(actor([], false))], [true, true, false, false]);
     const c = (o) => concealment({ revealed: false, invisible: false, concealed: false, seesInvisibility: false, ...o });
     check("concealment: concealed; invisible to one who sees invisibility; revealed — only its invisibility", [c({ concealed: true }), c({ invisible: true }), c({ invisible: true, seesInvisibility: true }), c({ revealed: true, concealed: true }), c({ revealed: true, invisible: true })], [true, false, true, false, true]);
+}
+
+{
+    const { pendingAmount, restoredTemp } = await import("../scripts/vanilla/would-take-damage.mjs");
+    check("damage about to land: a number, a roll's total, nothing for healing", [pendingAmount({ damage: 12 }), pendingAmount({ damage: { total: 30 } }), pendingAmount({ damage: -5 }), pendingAmount({})], [12, 30, 0, 0]);
+    // Negate Damage lends 15 temporary Hit Points: 10 damage on 4 temp leaves 9 (4 + 15 − 10) → back to 4; 30 leaves 0 → 0, as 30 − 15 = 15 eats the 4.
+    check("a reduction lent as temporary Hit Points gives back only what it did not absorb", [restoredTemp(4, 9), restoredTemp(4, 0), restoredTemp(0, 5), restoredTemp(4, 2)], [4, 0, 0, 2]);
+    const { againstAc } = await import("../scripts/vanilla/attack-dc-swap.mjs");
+    check("an attack against AC, by the DC's slug or its statistic's", [againstAc({ slug: "ac" }), againstAc({ statistic: { slug: "ac" } }), againstAc({ slug: "reflex" }), againstAc(null)], [true, true, false, false]);
+    const { actOf, isHitWith } = await import("../scripts/economy/attack-ledger.mjs");
+    check("a message as an act: an attack roll is a Strike, a use or an action's check an action, a damage roll nothing", [actOf({ type: "attack-roll", itemId: "w", outcome: "success", map: -5 })?.kind, actOf({ isUse: true })?.kind, actOf({ type: "skill-check", options: ["action:trip"] })?.kind, actOf({ type: "damage-roll" })], ["strike", "action", "action", null]);
+    check("a hit with the weapon: success or better, with that weapon", [isHitWith({ kind: "strike", item: "w", outcome: "criticalSuccess" }, "w"), isHitWith({ kind: "strike", item: "w", outcome: "failure" }, "w"), isHitWith({ kind: "strike", item: "x", outcome: "success" }, "w"), isHitWith({ kind: "action", item: "w" }, "w")], [true, false, false, false]);
+    const { maneuversFor } = await import("../scripts/vanilla/follows-strike.mjs");
+    check("the maneuvers a weapon has a trait for", maneuversFor(["trip", "versatile-p", "grapple"], ["grapple", "shove", "trip"]), ["grapple", "trip"]);
+    const { tiedTo } = await import("../scripts/riders/journey.mjs");
+    const L = "isaacs-pf2e-automation";
+    const fx = (actorUuid, slug) => ({ flags: { [L]: { withEffect: { actorUuid, slug } } } });
+    check("an effect tied to another creature's effect: only that creature's, only that slug", tiedTo([fx("A", "effect-overdrive"), fx("B", "effect-overdrive"), fx("A", "other"), {}], "A", "effect-overdrive").length, 1);
+    const { answersMeet } = await import("../scripts/vanilla/shares-effect.mjs");
+    const when = { baseDamage: ["success", "critical-success"] };
+    check("an effect's answers meet `when`: success and critical success, not failure", [answersMeet({ baseDamage: "success" }, when), answersMeet({ baseDamage: "critical-success" }, when), answersMeet({ baseDamage: "failure" }, when), answersMeet({}, when)], [true, true, false, false]);
+    const { openSuboptions } = await import("../scripts/vanilla/grants-action.mjs");
+    const rule = { suboptions: [{ value: "cold", predicate: ["offensive-boost:cold"] }, { value: "fire", predicate: ["offensive-boost:fire"] }, { value: "acid", predicate: ["offensive-boost:acid"] }] };
+    const have = new Set(["offensive-boost:cold", "offensive-boost:fire"]);
+    check("the suboptions open: those the holder's options allow", openSuboptions(rule, (p) => p.every((o) => have.has(o))).map((s) => s.value), ["cold", "fire"]);
+    const { swappable } = await import("../scripts/vanilla/skill-swap.mjs");
+    const swapSpec = { actions: ["disable-device", "pick-a-lock"], from: "thievery", to: "crafting" };
+    check("a swappable check: the listed action rolled with the skill it replaces", [swappable(new Set(["action:pick-a-lock"]), ["thievery", "skill-check"], swapSpec), swappable(new Set(["action:pick-a-lock"]), ["crafting"], swapSpec), swappable(new Set(["action:steal"]), ["thievery"], swapSpec)], ["pick-a-lock", null, null]);
+    const { selectionIn, offers } = await import("../scripts/vanilla/carries-choice.mjs");
+    check("a ChoiceSet's answer, and whether it offers a value", [selectionIn([{ key: "ChoiceSet", flag: "variableCore", selection: "cold" }], "variableCore"), selectionIn([], "x"), offers({ choices: [{ value: "cold" }] }, "cold"), offers({ choices: [{ value: "fire" }] }, "cold")], ["cold", null, true, false]);
+    const { contingencyMax, fitPrepared } = await import("../scripts/vanilla/contingency.mjs");
+    check("contingencies: one, two at legendary Crafting", [contingencyMax({ count: 1, legendary: 2 }, 3), contingencyMax({ count: 1, legendary: 2 }, 4)], [1, 2]);
+    check("declared formulas trimmed from the end to fit", fitPrepared([{ uuid: "a", quantity: 1 }, { uuid: "b", quantity: 2 }, { uuid: "c", quantity: 1 }], 2).map((e) => `${e.uuid}${e.quantity}`), ["a1", "b1"]);
+    const { compactBulk, constructBulk } = await import("../scripts/vanilla/collapses.mjs");
+    check("compact Bulk: one lower, at least light; a construct's by size", [compactBulk(3), compactBulk(1), compactBulk(0.1), constructBulk("sm"), constructBulk("med"), constructBulk("lg")], [2, 0.1, 0.1, 2, 4, 8]);
+    const { fits } = await import("../scripts/vanilla/built-in.mjs");
+    const toolSpec = { count: 2, maxBulk: 2 };
+    check("built-in tools: two, 2 Bulk or less", [fits([1, 1], toolSpec), fits([1, 0.1], toolSpec), fits([2, 1], toolSpec), fits([0.1, 0.1, 0.1], toolSpec)], [true, true, false, false]);
+    const { ridesOn } = await import("../scripts/vanilla/mounted.mjs");
+    check("an effect says which mount its holder rides", [ridesOn({ slug: "effect-mounted", flags: { [L]: { mountedOn: "M" } } }, "M"), ridesOn({ slug: "effect-mounted", flags: { [L]: { mountedOn: "N" } } }, "M"), ridesOn({ slug: "other" }, "M")], [true, false, false]);
+    const { profileOf, profileUpdate, runeFits, profileDamageTypes } = await import("../scripts/vanilla/dual-form.mjs");
+    check("a rune fits a configuration by its usage; versatile types count", [runeFits("etched-onto-piercing-or-slashing-melee-weapon", { melee: true, damageTypes: ["bludgeoning"] }), runeFits("etched-onto-piercing-or-slashing-melee-weapon", { melee: true, damageTypes: profileDamageTypes({ damage: { damageType: "bludgeoning" }, traits: ["versatile-p"] }) }), runeFits("etched-onto-a-weapon", {}), runeFits("etched-onto-thrown-weapon", { traits: ["thrown-20"] })], [false, true, true, true]);
+    const prof = profileOf({ baseItem: "whip", category: "martial", group: "flail", damage: { die: "d4", damageType: "slashing" }, traits: { value: ["reach"] }, reload: { value: null }, usage: { value: "held-in-one-hand" }, bulk: { value: 1 } }, "Whip", "w.png");
+    check("a configuration's Bulk is the greater of the two", [profileUpdate(prof, 2)["system.bulk.value"], profileUpdate(prof, 0.1)["system.bulk.value"], profileUpdate(prof, 0)["system.damage.die"]], [2, 1, "d4"]);
+    const { mergedFormula, leapFeet } = await import("../scripts/vanilla/duo-kick.mjs");
+    check("two Strikes' damage merged by type into one roll, persistent damage carried as written", mergedFormula([{ type: "bludgeoning", total: 7 }, { type: "fire", total: 3 }, { type: "bludgeoning", total: 9 }, { type: "cold", total: 0, persistent: true, head: "1d6[persistent,cold]" }]), "{16[bludgeoning],3[fire],1d6[persistent,cold]}");
+    check("pf2e's Leap: 10 feet, 15 at Speed 30, and an unstable 10 more", [leapFeet(25), leapFeet(30), leapFeet(25, 10)], [10, 15, 20]);
+    const { detonatesFor, mineDice, mayLay } = await import("../scripts/vanilla/mines.mjs");
+    check("a mine: Small or larger sets it off; 1d4 per two levels; stable needs one left, unstable not", [detonatesFor("tiny"), detonatesFor("sm"), detonatesFor("lg"), mineDice(6), mineDice(7), mineDice(8), mayLay(0, false), mayLay(0, true), mayLay(1, false)], [false, true, true, 3, 3, 4, false, true, true]);
+    const { playbackState } = await import("../scripts/vanilla/information.mjs");
+    check("a recording: early, ready, then crumbled", [playbackState(10, { readyAt: 20, expiresAt: 30 }), playbackState(20, { readyAt: 20, expiresAt: 30 }), playbackState(31, { readyAt: 20, expiresAt: 30 })], ["early", "ready", "late"]);
+    const { entrenchKinds } = await import("../scripts/weapons/entrench.mjs");
+    check("entrench: each kind the armor names, only when trained", [entrenchKinds(["bulwark", "entrench-melee", "entrench-ranged"], true), entrenchKinds(["entrench-ranged"], true), entrenchKinds(["entrench-melee"], false)], [["melee", "ranged"], ["ranged"], []]);
+    const { resolveActorInjections } = await import("../scripts/vanilla/arms-strike.mjs");
+    check("an armed Strike's injections written out, none where nothing is held", resolveActorInjections([{ predicate: ["item:id:{actor|flags.system.innovationId}", "item:id:{actor|flags.x.missing}"] }], { flags: { system: { innovationId: "abc" } } }), [{ predicate: ["item:id:abc", "item:id:none"] }]);
+    const { turnAllowed } = await import("../scripts/vanilla/skates.mjs");
+    const { stepCost } = await import("../scripts/vanilla/skates.mjs");
+    check("a diagonal step costs 5, then 10, by turns", [stepCost(false, 3), stepCost(true, 0), stepCost(true, 1), stepCost(true, 2)], [5, 5, 10, 5]);
+    check("a skater turns once, 90 degrees at most", [turnAllowed("n", "e"), turnAllowed("n", "ne"), turnAllowed("n", "se"), turnAllowed("n", "n"), turnAllowed("nw", "ne")], [true, true, false, false, true]);
+    const { corpseRefusal, animatedTraits } = await import("../scripts/vanilla/animates-corpse.mjs");
+    const gspec = { sizes: ["med", "sm"], traits: ["humanoid"] };
+    check("a corpse beside you, Medium or Small, humanoid; the zombie a construct minion", [corpseRefusal({ targets: 1, dead: true, size: "med", traits: ["humanoid"], distance: 5 }, gspec), corpseRefusal({ targets: 1, dead: false, size: "med", traits: ["humanoid"], distance: 5 }, gspec), corpseRefusal({ targets: 1, dead: true, size: "lg", traits: ["humanoid"], distance: 5 }, gspec), corpseRefusal({ targets: 1, dead: true, size: "med", traits: ["humanoid"], distance: 10 }, gspec), animatedTraits(["mindless", "undead", "unholy", "zombie"], { swapTraits: { undead: "construct" }, dropTraits: ["unholy"] })], [null, "Animate.NotCorpse", "Animate.Size", "Animate.NotAdjacent", ["mindless", "construct", "zombie", "minion"]]);
+    const { sealOutcome } = await import("../scripts/vanilla/seal.mjs");
+    const { toSegment } = await import("../scripts/targeting/clear-space.mjs");
+    check("a seal: success passes, failure stops and grants the round, critical failure only stops; a wall's distance", [sealOutcome("success"), sealOutcome("failure"), sealOutcome("criticalFailure"), toSegment({ x: 0, y: 0 }, { x: -10, y: 5 }, { x: 10, y: 5 })], [{ passes: true, immune: true }, { passes: false, immune: true }, { passes: false, immune: false }, 5]);
+    const { lifted, pushOffFeet } = await import("../scripts/vanilla/gravity.mjs");
+    check("a well lifts 10 feet to its top; Push Off is half the Speed", [lifted(0, 10, 40), lifted(35, 10, 40), pushOffFeet(25), pushOffFeet(30)], [10, 40, 10, 15]);
+    const { cushioned } = await import("../scripts/riders/cushion.mjs");
+    check("a fall cushioned: the foam takes up to what it reduces and what it has", [cushioned(15, { reduces: 20, hp: 20 }), cushioned(30, { reduces: 20, hp: 20 }), cushioned(30, { reduces: 50, hp: 40 })], [{ damage: 0, took: 15, foamLeft: 5 }, { damage: 10, took: 20, foamLeft: 0 }, { damage: 0, took: 30, foamLeft: 10 }]);
+    const { dealsType } = await import("../scripts/targeting/melts.mjs");
+    check("an item deals fire: by its damage or its trait", [dealsType({ system: { damage: { a: { type: "fire" } } } }, "fire"), dealsType({ system: { traits: { value: ["fire"] } } }, "fire"), dealsType({ system: { damage: { a: { type: "cold" } } } }, "fire")], [true, true, false]);
+    const { takesIt } = await import("../scripts/riders/emanates.mjs");
+    check("an emanation passes over its holder and the immune", [takesIt({ isHolder: true }, "spirit"), takesIt({ immunities: ["spirit"] }, "spirit"), takesIt({ immunities: ["fire"] }, "spirit")], [false, false, true]);
+    const { goesAhead } = await import("../scripts/vanilla/asks-first.mjs");
+    check("asked first: refused on its answer, and on no answer", [goesAhead(true, "yes"), goesAhead(false, "yes"), goesAhead(true, "no"), goesAhead(null)], [false, true, true, false]);
+    const { shaken } = await import("../scripts/riders/wake.mjs");
+    check("a sleeper wakes at the Interacts it needs", [shaken({ need: 1, done: 0 }).awake, shaken({ need: 3, done: 0 }), shaken({ need: 3, done: 2 }).awake], [true, { need: 3, done: 1, awake: false }, true]);
+    const { stepped, heightAfter } = await import("../scripts/vanilla/placed-object.mjs");
+    const { loadAfter } = await import("../scripts/vanilla/placed-object.mjs");
+    check("a load in Bulk, Light a tenth", [loadAfter([{ bulk: 1, quantity: 2 }, { bulk: 0.1, quantity: 3 }], { bulk: 1 }), loadAfter([], { bulk: 0.1, quantity: 5 })], [3.3, 0.5]);
+    check("a placed object moves along its heading and falls by the round", [stepped({ x: 0, y: 0 }, "e", 5, 100), stepped({ x: 0, y: 0 }, "nw", 30, 100), heightAfter(60, 10, 2.5), heightAfter(15, 10, 3)], [{ x: 100, y: 0 }, { x: -600, y: -600 }, 40, 0]);
+    const { jumpReach } = await import("../scripts/riders/leap.mjs");
+    check("a High or Long Jump by its degree, a device's feet added", [jumpReach("high", "success", { extra: 30 }), jumpReach("long", "success", { total: 27, speed: 25, extra: 45 }), jumpReach("long", "criticalSuccess", { total: 40, speed: 30 }), jumpReach("high", "failure", { speed: 30 }), jumpReach("high", "criticalFailure").none, jumpReach("long", "criticalFailure").prone], [{ horizontal: 5, vertical: 35, prone: false, none: false }, { horizontal: 70, vertical: 0, prone: false, none: false }, { horizontal: 30, vertical: 0, prone: false, none: false }, { horizontal: 15, vertical: 0, prone: false, none: false }, true, true]);
+    const { setupRefusal, absorbed } = await import("../scripts/economy/setup-time.mjs");
+    check("attaching: refused in an encounter, and onto a shield that carries something", [setupRefusal({ minutes: 10 }, { inEncounter: true }), setupRefusal({ minutes: 10, bareShield: true }, { shield: { system: { subitems: [{}] } } }), setupRefusal({ minutes: 10, bareShield: true }, { shield: { system: { subitems: [] } } }), setupRefusal(null, { inEncounter: true })], ["SetupTime.InEncounter", "SetupTime.ShieldNotBare", null, null]);
+    check("a shield's plating takes the blow first, as far as it lasts", [absorbed(3, 5), absorbed(8, 5), absorbed(0, 5)], [{ absorbed: 3, left: 2 }, { absorbed: 5, left: 0 }, { absorbed: 0, left: 5 }]);
+    const { along, remainingFeet } = await import("../scripts/vanilla/bounces.mjs");
+    const pt = along({ x: 0, y: 0 }, 90, 100);
+    check("a point along a heading; what a line has left after a leg", [Math.round(pt.x), Math.round(pt.y), remainingFeet(1200, 400, 100, 5), remainingFeet(1200, 1160, 100, 5)], [0, 100, 40, 0]);
+    const { segmentCrossesRect, holed } = await import("../scripts/dependents/construct-wall.mjs");
+    const { crosses } = await import("../scripts/dependents/construct-wall.mjs");
+    check("a line through a wall segment, or past it", [crosses({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 5, y: -5 }, { x: 5, y: 5 }), crosses({ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 5, y: -5 }, { x: 5, y: 5 })], [true, false]);
+    const space = { x: 100, y: 100, w: 100, h: 100 };
+    check("a wall through the construct's space, and holed at half its Hit Points", [segmentCrossesRect({ x: 0, y: 150 }, { x: 300, y: 150 }, space), segmentCrossesRect({ x: 0, y: 50 }, { x: 300, y: 50 }, space), segmentCrossesRect({ x: 150, y: 150 }, { x: 150, y: 400 }, space), holed(50, 100), holed(51, 100)], [true, false, true, true, false]);
+    const { usagePredicate, runeRules } = await import("../scripts/dependents/runic-keystone.mjs");
+    check("a rune's requirement as a predicate", [usagePredicate("etched-onto-slashing-melee-weapon"), usagePredicate("etched-onto-a-weapon")], [["item:melee", "item:damage:type:slashing"], []]);
+    check("a rune's rules: an energy die, a resistance, raiment nothing", [runeRules({ slug: "flaming", kind: "weapon", usage: "etched-onto-a-weapon" }, "F")[0].damageType, runeRules({ slug: "energy-resistant", kind: "armor", choice: "cold" }, "E")[0].value, runeRules({ slug: "raiment", kind: "armor" }, "R").length], ["fire", 5, 0]);
+    const { runeSlots, runeKey } = await import("../scripts/vanilla/rune-capacity.mjs");
+    check("rune slots: potency + 1, at most four; pf2e's rune keys", [runeSlots(1), runeSlots(3), runeKey("flaming"), runeKey("ghost-touch"), runeKey("flaming-greater"), runeKey("energy-resistant-major")], [2, 4, "flaming", "ghostTouch", "greaterFlaming", "majorEnergyResistant"]);
+    const { mayHideUnasked, specApplies } = await import("../scripts/vanilla/hiding.mjs");
+    check("hides anywhere: Hide alone when it says so, with the armor innovation when it says so", [specApplies({ actions: ["hide"] }, "hide", []), specApplies({ actions: ["hide"] }, "sneak", []), specApplies({ while: "armor-innovation" }, "sneak", []), specApplies({ while: "armor-innovation" }, "sneak", ["armor:granter:armor-innovation"]), specApplies(null, "hide", [])], [true, false, false, true, false]);
+    check("Hide unasked: with cover or concealment, or worn and still", [mayHideUnasked({ coverOrConcealment: true }), mayHideUnasked({ anywhere: true, still: true, moved: false }), mayHideUnasked({ anywhere: true, still: true, moved: true }), mayHideUnasked({})], [true, true, false, false]);
+    const { aimedAtArmor } = await import("../scripts/vanilla/armor-spell-bonus.mjs");
+    check("a spell aimed at the armor: listed, and the armor worn", [aimedAtArmor("heat-metal", ["heat-metal"], true), aimedAtArmor("fireball", ["heat-metal"], true), aimedAtArmor("heat-metal", ["heat-metal"], false)], [true, false, false]);
+    const { hamperEnds } = await import("../scripts/weapons/hampering.mjs");
+    check("hampering ends: the target moves, the attacker's turn, its next attack, out of reach", [hamperEnds({ targetMoved: true }), hamperEnds({ attackerTurnStart: true }), hamperEnds({ attackedWithWeapon: true }), hamperEnds({ distance: 10, reach: 5 }), hamperEnds({ distance: 5, reach: 5 })], [true, true, true, true, false]);
+    const { disarmable } = await import("../scripts/weapons/disarm-outcome.mjs");
+    check("what a Disarm reaches: held items, not free-hand weapons", disarmable([{ held: true, traits: ["free-hand"] }, { held: true, traits: [] }, { held: false, traits: [] }]).length, 1);
+    const { retrievable } = await import("../scripts/weapons/tethered.mjs");
+    check("tethered weapons to pull back: tethered, not in hand", retrievable([{ traits: ["tethered"], carryType: "dropped" }, { traits: ["tethered"], carryType: "held" }, { traits: [], carryType: "dropped" }]).length, 1);
+    const { mayParry } = await import("../scripts/weapons/parry.mjs");
+    check("Parry: a wielded parry weapon the holder is trained in", [mayParry([{ equipped: true, traits: ["parry"], proficiency: 9 }]), mayParry([{ equipped: true, traits: ["parry"], proficiency: 0 }]), mayParry([{ equipped: false, traits: ["parry"], proficiency: 9 }])], [true, false, false]);
+    const { asksLethal } = await import("../scripts/weapons/lethal-choice.mjs");
+    check("a nonlethal weapon asks about a lethal attack", [asksLethal(["nonlethal", "finesse"]), asksLethal(["finesse"])], [true, false]);
+    const { razingBonus } = await import("../scripts/weapons/razing.mjs");
+    check("razing: twice the dice against an object, nothing against a creature", [razingBonus(["razing"], 2, ["target:type:hazard"]), razingBonus(["razing"], 2, ["target:type:npc"]), razingBonus([], 2, ["target:type:hazard"])], [4, 0, 0]);
+    const { climbHands } = await import("../scripts/weapons/climbing.mjs");
+    check("hands for a Climb: free ones, and those holding a climbing weapon", [climbHands(0, [{ traits: ["climbing"], hands: 1 }, { traits: [], hands: 1 }]), climbHands(1, [{ traits: ["climbing"], hands: 1 }]), climbHands(0, [{ traits: [], hands: 2 }])], [1, 2, 0]);
+    const { fatalAimSwitchDown } = await import("../scripts/weapons/fatal-aim.mjs");
+    check("fatal aim's switch down is an Interact", [fatalAimSwitchDown(["fatal-aim-d10"], 2, 1), fatalAimSwitchDown(["two-hand-d12"], 2, 1), fatalAimSwitchDown(["fatal-aim-d10"], 1, 2)], [true, false, false]);
+    check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 
 {

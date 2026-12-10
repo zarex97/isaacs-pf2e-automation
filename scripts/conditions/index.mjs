@@ -6,7 +6,6 @@ import { CheckPipeline } from "../lib/check-pipeline.mjs";
 import { combatantOf } from "../lib/combat.mjs";
 import { DamageBus } from "../lib/damage-bus.mjs";
 import { MovementCost } from "../lib/movement-cost.mjs";
-import { wrap } from "../lib/wrap.mjs";
 import { concealmentOf } from "../riders/reveal.mjs";
 import * as R from "./rules.mjs";
 
@@ -464,6 +463,15 @@ export const Conditions = {
             return condition ? !refuse(spell.actor, spell.name, condition) : true;
         });
         CastPipeline.before("a condition's flat check before a spell", 45, (spell) => flatCheckPassed(spell, { spell: true }));
+        // CND-35c: a potion or an elixir, refused while sickened — at the consumable's door of the use pipeline.
+        CastPipeline.before("what sickened refuses", 3, (item) => {
+            const traits = item?.system?.traits?.value ?? [];
+            if (conditionsAutomated() && holds(item?.actor, "sickened") && traits.some((tr) => INGESTED.includes(tr))) {
+                refuse(item.actor, item.name, "sickened");
+                return false;
+            }
+            return true;
+        }, { doors: ["consumable"] });
         DamageBus.after("confused: a flat check on being hurt", 61, confusedRecovery);
 
         // CND-13d: "this can't reduce your Speed below 5 feet".
@@ -519,20 +527,5 @@ export const Conditions = {
 
     },
 
-    /** After `init`, so the system's document classes exist to be wrapped. */
-    install() {
-        // CND-35c: a potion or an elixir, refused while sickened.
-        wrap(
-            "CONFIG.PF2E.Item.documentClasses.consumable.prototype.consume",
-            async function (wrapped, ...args) {
-                const traits = this.system?.traits?.value ?? [];
-                if (conditionsAutomated() && holds(this.actor, "sickened") && traits.some((tr) => INGESTED.includes(tr))) {
-                    refuse(this.actor, this.name, "sickened");
-                    return undefined;
-                }
-                return wrapped(...args);
-            },
-            { feature: "what sickened refuses", type: "MIXED" },
-        );
-    },
+
 };

@@ -8,6 +8,7 @@
     "test": "node build/test-automation.mjs",
     "link:foundry": "node build/link-foundry.mjs",
     "index:pf2e": "node build/index-pf2e.mjs",
+    "snapshot:aon": "node build/snapshot-aon.mjs",
     "build:vanilla": "node build/build-vanilla.mjs",
     "build:patterns": "node build/build-patterns.mjs",
     "precedent": "node build/precedent.mjs",

@@ -1,3 +1,11 @@
+import { degreeOf } from "../lib/degree.mjs";
+import { ConditionGate, GATED } from "../lib/condition-gate.mjs";
+import { equippedTarget } from "./while-equipped.mjs";
+import { applyBlink, applyJump, applyLeap } from "./leap.mjs";
+import { applyRepair } from "./repair.mjs";
+import { tellSpellcasting } from "./tell-spellcasting.mjs";
+import { weaponStatistic } from "./weapon-statistic.mjs";
+import { standardDC } from "../lib/level-dc.mjs";
 import { conditionsAutomated } from "../conditions/index.mjs";
 import { flagOf, mergedFlag } from "../lib/flags.mjs";
 import { configOf } from "../lib/config-of.mjs";
@@ -11,6 +19,7 @@ import { LIB_ID } from "../id.mjs";
 import { Banish, durationSeconds } from "./banish.mjs";
 import { collectRiders, itemFor, riderAt, usedOptions } from "./data.mjs";
 import { t } from "../i18n.mjs";
+import { attacherOf } from "../economy/setup-time.mjs";
 import { Sustain } from "./sustain.mjs";
 import { Dismiss } from "./dismiss.mjs";
 import { OriginAction } from "./origin-action.mjs";
@@ -159,7 +168,7 @@ async function applyToTarget(target, candidates, context, payload) {
         // `eventItem` last: it is the only one that can belong to somebody else, so it fills in only when
         // the event named no item of the origin's own. See `resolveContext` for why the two are separate.
         item: castItemOf(context) ?? context.eventItem,
-        extra: [...(payload.damage ? describeDamage(payload.damage) : []), ...shapeOptions(context.message, context.item ?? context.messageItem), ...triggerSide(context), ...castChoiceOptions(context), ...usedOptions(payload.used)],
+        extra: [...(payload.damage ? describeDamage(payload.damage) : []), ...shapeOptions(context.message, context.item ?? context.messageItem), ...triggerSide(context), ...castChoiceOptions(context), ...usedOptions(payload.used), ...saveOptions(context.message)],
     });
 
     // Most riders are chosen against the snapshot. A `live` rider is chosen against the world as this pass
@@ -189,6 +198,11 @@ async function applyToTarget(target, candidates, context, payload) {
         eventAlly: context.eventAlly,
         outcome: payload.outcome ?? null,
         event: payload.event,
+        // The option snapshot this pass chose by, for a nested branch that is predicated too (1.8.0) — the unstable
+        // check's critical failure, sonic for *Guardian Lion Roar* (`rider:used:slug:…`).
+        snapshot: options,
+        // The creature that took the action, when it is not the one hearing it (1.8.0): a construct using its owner's.
+        usedBy: payload.used?.by ?? null,
         adjustments: [],
         prompts: [],
         notes: [],
@@ -391,17 +405,44 @@ async function spendBadge(rider, context) {
  */
 async function applyFlatCheck(rider, context) {
     const dc = Number(rider.apply.dc) || 5;
+    const label = rider.apply.label ?? `DC ${dc} flat check`;
+    // `waivable`: a check an ability of its holder's may pass without a roll — *Unstable Redundancies*: "You automatically
+    // succeed at the triggering flat check" (1.8.0). The holder's item authoring `waivesCheck: { check }` for this kind,
+    // if it is set up, is offered before the roll; taken, the check succeeds and the item is spent until set up again.
+    if (rider.apply.waivable) {
+        const holder = context.originActor ?? context.actor;
+        const waiver = holder?.items?.find((item) => configOf(item, "waivesCheck")?.check === rider.apply.waivable && !item.getFlag(LIB_ID, "waiverSpent"));
+        if (waiver) {
+            const take = await foundry.applications.api.DialogV2.confirm({
+                window: { title: waiver.name },
+                content: `<p>${t("FlatCheck.Waive", { item: waiver.name, label: game.i18n.localize(label) })}</p>`,
+                rejectClose: false,
+            });
+            if (take) {
+                await waiver.setFlag(LIB_ID, "waiverSpent", true);
+                await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: holder }), flavor: t("FlatCheck.Waived", { item: waiver.name, label: game.i18n.localize(label) }) });
+                for (const [index, inner] of (rider.apply.onSuccess ?? []).entries()) {
+                    await applyOne(inner, { ...context, riderIndex: [context.riderIndex, "riders", index].flat() });
+                }
+                return;
+            }
+        }
+    }
     const roll = await new Roll(rider.apply.formula ?? "1d20").evaluate();
     const passed = roll.total >= dc;
-    const label = rider.apply.label ?? `DC ${dc} flat check`;
+
+    // A critical failure with a branch of its own — the unstable check's "On a critical failure, you also take …
+    // fire damage": judged by pf2e's degrees (10 under, or a natural 1). Without the branch it is a failure, as before.
+    const critical = !passed && Array.isArray(rider.apply.onCriticalFailure)
+        && degreeOf({ dieValue: roll.dice?.[0]?.total ?? roll.total, total: roll.total, dc }).key === "criticalFailure";
 
     await roll.toMessage({
         speaker: ChatMessage.getSpeaker({ actor: context.originActor ?? context.actor }),
-        flavor: t("FlatCheck.Flavor", { label, result: outcomeLabel(passed ? "success" : "failure"), dc }),
+        flavor: t("FlatCheck.Flavor", { label, result: outcomeLabel(passed ? "success" : critical ? "criticalFailure" : "failure"), dc }),
     });
-
-    const branch = passed ? rider.apply.onSuccess : rider.apply.onFailure;
+    const branch = passed ? rider.apply.onSuccess : critical ? rider.apply.onCriticalFailure : rider.apply.onFailure;
     for (const [index, inner] of (branch ?? []).entries()) {
+        if (inner.predicate && !testPredicate(inner.predicate, context.snapshot ?? new Set())) continue;
         await applyOne(inner, { ...context, riderIndex: [context.riderIndex, "riders", index].flat() });
     }
 }
@@ -414,6 +455,14 @@ export async function applyRiderList(riders, context) {
 
 async function applyOne(rider, context) {
     const apply = rider.apply ?? {};
+    // `toDependent: "construct"` — the rider lands on the origin's construct (Docs/adr/0005): *Construct Innovation*'s
+    // "it also takes the same amount of fire damage on a critical failure". No construct, nothing happens. Since 1.8.0.
+    if (rider.toDependent) {
+        const { constructOf } = await import("../dependents/index.mjs");
+        const dependent = constructOf(context.originActor);
+        if (!dependent) return;
+        context = { ...context, actor: dependent, target: dependent.getActiveTokens?.(true, true)?.[0] ?? null };
+    }
     // A **nested** rider may name the creature the event was about, rather than the one the outer rider
     // landed on.
     //
@@ -477,6 +526,8 @@ async function applyOne(rider, context) {
             return applyDeath(rider, context);
         case "persistent-damage":
             return applyPersistent(rider, context);
+        case "recover-persistent":
+            return recoverPersistent(rider, context);
         case "effect":
             return applyEffect(rider, context);
         case "condition":
@@ -600,7 +651,26 @@ async function applyOne(rider, context) {
         case "unobserve":
             return Unobserved.apply(rider, context);
         case "fall":
-            return Fall.apply(rider, context);
+            return Fall.apply(rider, context, applyRiderList);
+        case "leap":
+            return applyLeap(rider, context, applyRiderList);
+        case "jump":
+            return applyJump(rider, context, applyRiderList);
+        // `note` (1.8.0): words for the table, posted with the rider's other notes — a limit pf2e cannot enforce, said
+        // when it matters (*Electromuscular Stimulator*'s "can use the extra action each round only to Stride or Strike").
+        case "note":
+        {
+            const data = { actor: context.actor?.name ?? "", name: context.item?.name ?? "" };
+            const text = String(rider.apply.text ?? "");
+            context.notes.push(game.i18n.has(text) ? game.i18n.format(text, data) : text.replace(/\{(\w+)\}/g, (whole, key) => (data[key] ?? whole)));
+        }
+            return;
+        case "repair":
+            return applyRepair(rider, context);
+        case "blink":
+            return applyBlink(rider, context);
+        case "tell-spellcasting":
+            return tellSpellcasting(rider, context);
         case "elevation":
             return elevate(rider, context);
         case "cleanse":
@@ -615,6 +685,8 @@ async function applyOne(rider, context) {
             return applyAreaDamage(rider, context);
         case "pull":
             return applyPull(rider, context);
+        case "cooldown":
+            return applyCooldown(rider, context);
         case "contest":
             return applyContest(rider, context);
         case "disarm":
@@ -660,7 +732,11 @@ async function targetsFor(rider, context) {
     // live, a 13th-level Senbonzakura rolled its own Reflex save at its own DC and took its own 5d6.
     //
     // So an area always fans out. `self` keeps its meaning where there is no area: fire once, at me.
-    if (rider.self && !rider.area) return context.originToken ? [context.originToken] : [];
+    // With no token on the board, a tokenless target that is the origin itself stands in (1.8.0) — an item used from the sheet.
+    if (rider.self && !rider.area) {
+        if (context.originToken) return [context.originToken];
+        return context.target?.isTokenless && context.target.actor === context.originActor ? [context.target] : [];
+    }
     if (!rider.area) return context.target ? [context.target] : [];
 
     const originToken = context.originToken;
@@ -997,9 +1073,13 @@ async function applyTeleport(rider, context) {
  * afterward": pf2e does not count a turn's attacks, the player picks the variant. That stays in the text.
  */
 async function applyStrikes(rider, context) {
-    const actor = context.originActor;
+    // `striker: "construct"` (1.8.0): the origin's construct makes the volley, the use counting as its Command — one
+    // Commanded action per Strike and no other — *Engine of Destruction*.
+    const dependents = rider.apply.striker === "construct" ? await import("../dependents/index.mjs") : null;
+    const actor = dependents ? dependents.constructOf(context.originActor) : context.originActor;
     const targets = context.targets ?? [];
     if (!actor || targets.length === 0) return;
+    if (dependents) await actor.setFlag(LIB_ID, "commanded", { turn: dependents.turnKey(), actions: strikeCount(rider, context, targets.length) });
 
     // Which Strike, or Strikes. A volley is usually one weapon repeated; *Athena's Arsenal: Overdrive* is
     // the exception the list form exists for — "six Strikes, one with a weapon from each of the six Arms".
@@ -1031,7 +1111,12 @@ async function applyStrikes(rider, context) {
     // multiple attack penalty" until 8th level, and the Strike that triggered it was an attack, so the
     // second variant is the honest default for the common case.
     const rawIndex = rider.apply.mapIndex ?? 0;
-    const mapIndex = Math.max(0, Math.min(2, Number(resolveFromOrigin(rawIndex, context) ?? rawIndex) || 0));
+    // `mapIndex: "turn"` (1.8.0): the penalty the attacks already made this turn have earned, held for the whole volley —
+    // *Devastating Weaponry*'s "Don't increase your multiple attack penalty until after making all the attacks."
+    const { AttackLedger } = rawIndex === "turn" ? await import("../economy/attack-ledger.mjs") : {};
+    const mapIndex = rawIndex === "turn"
+        ? Math.min(2, AttackLedger.attacksThisTurn(actor))
+        : Math.max(0, Math.min(2, Number(resolveFromOrigin(rawIndex, context) ?? rawIndex) || 0));
 
     // The volley's own buff — the damage it deals, and the ladder of penalties it walks down.
     let effect = null;
@@ -1048,7 +1133,11 @@ async function applyStrikes(rider, context) {
     }
 
     const slug = rider.apply.option ?? "volley";
-    const count = strikes ? strikes.length : strikeCount(rider, context, targets.length);
+    // "As normal, if your weapon innovation requires one or more actions to reload between Strikes, you can't use it to
+    // make multiple attacks" — *Devastating Weaponry*. `reloadLimits`: a weapon with a reload of 1 or more Strikes once.
+    const reload = Number(strike.item?.system?.reload?.value);
+    const reloads = rider.apply.reloadLimits && !strikes && Number.isFinite(reload) && reload > 0;
+    const count = strikes ? strikes.length : reloads ? Math.min(1, targets.length) : strikeCount(rider, context, targets.length);
     let allHit = count > 0;
     let lastToken = null;
     try {
@@ -1059,7 +1148,8 @@ async function applyStrikes(rider, context) {
             // four. They are dealt round-robin so a single target takes all of them.
             const token = targets[index % targets.length];
             lastToken = token;
-            const options = [`${slug}:strike:${index + 1}`];
+            // `rider:volley`: the ability chose these targets, so the reach gate leaves them alone (`weapons/strike-gates.mjs`).
+            const options = [`${slug}:strike:${index + 1}`, "rider:volley"];
             const variant = thisStrike.variants[mapIndex] ?? thisStrike.variants[0];
             await variant.roll({ target: token.object ?? null, options, createMessage: true });
 
@@ -1249,7 +1339,8 @@ async function applyHeal(rider, context) {
     const charged = rider.apply.byCharge ? await chargedFormula(rider.apply.byCharge, context) : null;
     if (typeof rider.apply.formula === "string" || charged) {
         const dice = charged ?? growByStep(rider.apply.formula, rider.apply.perStep ?? rider.apply.formula, riderSteps(rider, context));
-        const roll = await new Roll(String(dice)).evaluate();
+        // `@origin.level` in a formula — *Searing Restoration*'s `max(1,ceil(@actor.level/2))d10`, the healer's level (1.8.0).
+        const roll = await new Roll(String(dice).replace(/@origin\.level/g, String(context.originActor?.level ?? 0))).evaluate();
         const healed = Math.max(0, Math.min(roll.total, hp.max - hp.value));
         if (healed > 0) await actor.update({ "system.attributes.hp.value": hp.value + healed });
         // "You prevent the target from dying" — *Breath of Life*: dying, dead and defeated undone.
@@ -1448,7 +1539,11 @@ async function applyCounteract(rider, context) {
             if (conditions) {
                 if (!imposesListed(item, actor, conditions)) continue;
             } else if (spellEffects) {
-                if (!isSpellEffect(item, originItemOf(item)?.type)) continue;
+                const origin = originItemOf(item);
+                if (!isSpellEffect(item, origin?.type)) continue;
+                // `traditions` — *Etheric Essence Disruptor*'s "an active divine or occult spell" (1.8.0). A spell with none
+                // of them, or whose spell is gone and cannot say, is not offered.
+                if (Array.isArray(rider.apply.traditions) && !rider.apply.traditions.some((tr) => (origin?.system?.traits?.traditions ?? []).includes(tr))) continue;
             } else {
                 const itemTraits = item.system?.traits?.value ?? [];
                 if (!traits.some((trait) => itemTraits.includes(trait))) continue;
@@ -1472,7 +1567,8 @@ async function applyCounteract(rider, context) {
         for (const uuid of buttons.map((b) => /data-effect="([^"]+)"/.exec(b)?.[1]).filter(Boolean)) {
             await resolveCounteract({ originUuid: context.originActor?.uuid ?? null, effectUuid: uuid,
                 itemUuid: (context.item ?? context.riderItem)?.uuid ?? null, statistic, suppress: rider.apply.suppress ?? false, dcFrom: rider.apply.dcFrom ?? null,
-                rank: castItemOf(context)?.rank ?? null, nearMiss: rider.apply.nearMiss ?? null });
+                rank: rider.apply.rank ?? castItemOf(context)?.rank ?? null, nearMiss: rider.apply.nearMiss ?? null,
+                modifier: Number.isFinite(Number(rider.apply.modifier)) && rider.apply.modifier !== null ? Number(rider.apply.modifier) : null, fixedRank: Number(rider.apply.rank) > 0 });
         }
         return;
     }
@@ -1493,8 +1589,12 @@ async function applyCounteract(rider, context) {
                     statistic: rider.apply.statistic ?? RiderExtensions.defaultStatistic(context.originActor),
                     suppress: rider.apply.suppress ?? false,
                     dcFrom: rider.apply.dcFrom ?? null,
-                    // The rank it was cast at: the item named above is the sheet's, at its own rank.
-                    rank: castItemOf(context)?.rank ?? null,
+                    // The rank it was cast at: the item named above is the sheet's, at its own rank. A fixed `rank`
+                    // and `modifier` are a device's own — *Etheric Essence Disruptor*'s "+7 counteract modifier and a
+                    // counteract rank of 2" (1.8.0) — not its user's.
+                    rank: rider.apply.rank ?? castItemOf(context)?.rank ?? null,
+                    modifier: Number.isFinite(Number(rider.apply.modifier)) && rider.apply.modifier !== null ? Number(rider.apply.modifier) : null,
+                    fixedRank: Number(rider.apply.rank) > 0,
                     // "If you didn't counteract the effect, but you would have if its counteract rank were 2 lower" — *Sound Body*.
                     nearMiss: rider.apply.nearMiss ?? null,
                 },
@@ -1628,10 +1728,12 @@ export async function resolveCounteract(payload) {
     const actor = origin?.actor ?? origin;
     if (!actor || !effect) return;
 
+    // A device's own modifier rolls a plain d20 and no statistic of its user's (1.8.0).
+    const fixed = typeof payload.modifier === "number" && Number.isFinite(payload.modifier);
     const slug = payload.statistic ?? RiderExtensions.defaultStatistic(actor);
     // Registered resolvers first — a borrowed class counteracts with its lender's statistic.
-    const statistic = RiderExtensions.statistic(actor, slug);
-    if (!statistic) {
+    const statistic = fixed ? null : RiderExtensions.statistic(actor, slug);
+    if (!statistic && !fixed) {
         ui.notifications.warn(t("Counteract.NoStatistic", { actor: actor.name, slug }));
         return;
     }
@@ -1646,16 +1748,24 @@ export async function resolveCounteract(payload) {
             content: `<p>${t("Counteract.Floor", { effect: effect.name, floor, rank: counteractRank(actor, item, payload.rank) })}</p>` });
         return;
     }
-    const roll = await statistic.roll({
-        // An affliction's own DC when it has one (`cleanse.mjs`).
-        dc: { value: Number(payload.dc) || ((payload.dcFrom === "effect" ? spellDcOf(effect) : null) ?? dcByLevel(effect.system?.level?.value ?? actor.level)) },
-        skipDialog: true,
-        label: `Counteract — ${effect.name}`,
-        extraRollOptions: [`${LIB_ID}:counteract`],
-    });
-    const outcome = DEGREES[roll?.degreeOfSuccess ?? -1];
+    // An affliction's own DC when it has one (`cleanse.mjs`).
+    const dcValue = Number(payload.dc) || ((payload.dcFrom === "effect" ? spellDcOf(effect) : null) ?? dcByLevel(effect.system?.level?.value ?? actor.level));
+    let outcome;
+    if (fixed) {
+        const plain = await new Roll(`1d20 + ${payload.modifier}`).evaluate();
+        outcome = degreeOf({ dieValue: plain.dice[0]?.total, total: plain.total, dc: dcValue }).key;
+        await plain.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: t("Counteract.Fixed", { item: item?.name ?? t("Counteract.Title"), effect: effect.name, dc: dcValue, outcome: t(`Outcome.${outcome}`) }) });
+    } else {
+        const roll = await statistic.roll({
+            dc: { value: dcValue },
+            skipDialog: true,
+            label: `Counteract — ${effect.name}`,
+            extraRollOptions: [`${LIB_ID}:counteract`],
+        });
+        outcome = DEGREES[roll?.degreeOfSuccess ?? -1];
+    }
 
-    const ourRank = counteractRank(actor, item, payload.rank);
+    const ourRank = payload.fixedRank ? Math.max(1, Number(payload.rank) || 1) : counteractRank(actor, item, payload.rank);
     const reach = { criticalSuccess: 3, success: 1, failure: -1, criticalFailure: -Infinity }[outcome] ?? -Infinity;
     const counteracted = targetRank <= ourRank + reach;
     // Anything that answers a counteract hears it here: `(actor, { effect, counteracted, outcome })`.
@@ -1906,6 +2016,15 @@ async function applyCondition(rider, context) {
         return;
     }
 
+    // The condition gate (1.8.0) hears every condition a rider gives, timed or not — a timed one is granted through an
+    // effect, which pf2e creates without `increaseCondition`. *Visual Fidelity*: "If an effect would give you the Blinded
+    // condition, the effect must attempt a counteract check". Asked once here; the call below is marked as asked.
+    const origin = { actor: context.originActor ?? null, item: castItemOf(context) ?? context.item ?? null };
+    if (!(await ConditionGate.allows(context.actor, { slug, value, origin }))) {
+        context.notes.push(t("Condition.Prevented", { actor: context.actor.name, slug }));
+        return;
+    }
+
     if (!rider.duration) {
         // "cumulative to enfeebled 4" — the cap belongs on the increment, not on a predicate that would
         // have to be rewritten every time the ceiling moves. `max` is also the *declaration* that this
@@ -2045,6 +2164,13 @@ async function grantEscape(rider, context, release) {
  * so a rider can retire either kind without knowing which one made it.
  */
 async function applyExpire(rider, context) {
+    // By slug, which a translated world leaves alone — pf2e's own *Effect: Overdrive* is *Efecto: Sobremarcha* under
+    // foundryvtt-es, and a name never matches it there.
+    for (const slug of [rider.apply.slug].flat().filter(Boolean)) {
+        for (const effect of context.actor.itemTypes.effect.filter((e) => e.slug === slug)) {
+            if (context.actor.items.has(effect.id)) await effect.delete();
+        }
+    }
     const wanted = [rider.apply.effect].flat().filter(Boolean).map((name) => game.i18n.localize(name));
     for (const name of wanted) {
         const gone = context.actor.itemTypes.effect.filter(
@@ -2099,6 +2225,19 @@ async function applyEffect(rider, context) {
         // *Guiding Star*: where it was cast, and by whom, on the effect's own name.
         if (rider.apply.namesPlace) source.name = `${source.name} — ${t("Rider.Toward", { scene: canvas?.scene?.name ?? "", caster: context.originActor?.name ?? "" })}`;
         if (rider.apply.endsOnHostileFrom) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { endsOnHostileFrom: true } });
+        // What it forbids its holder — the unstable **Lockout**'s "incapable of being used for further unstable actions"
+        // (`forbids.mjs`), as a pf2e effect's does below.
+        if (Array.isArray(rider.apply.forbids)) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { forbids: rider.apply.forbids } });
+        // `config` (1.8.0): authored keys the effect carries as an item's own flags would, for as long as it lasts —
+        // *Chameleon Suit*'s `hidesAnywhere` for 1 minute.
+        // `emanates` (1.8.0): an emanation moving with the holder that gives everyone else inside rules of their own (`emanates.mjs`).
+        if (rider.apply.emanates && typeof rider.apply.emanates === "object") source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { emanates: rider.apply.emanates } });
+        if (rider.apply.config && typeof rider.apply.config === "object") source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: rider.apply.config });
+        // *Moritype* (1.8.0): its holder's highest one or two spell ranks, or all, taken as the effect lands (`forbids.mjs`).
+        if (rider.apply.forbidsRanks !== undefined) {
+            const { forbiddenRanks, ranksHeld } = await import("./forbids.mjs");
+            source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { forbidsRanks: forbiddenRanks(ranksHeld(context.actor ?? context.target?.actor), rider.apply.forbidsRanks) } });
+        }
         // *Glimpse Weakness*: the mark an ally's first hit cashes, at the cast's rank (`glimpse.mjs`). *Air Walk* (`airwalk.mjs`).
         if (rider.apply.glimpse) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { glimpse: { rank: Number(castItemOf(context)?.rank) || 1 } } });
         if (rider.apply.airWalk) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { airWalk: true } });
@@ -2108,6 +2247,14 @@ async function applyEffect(rider, context) {
         if (rider.apply.endsWithArea) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { endsWithArea: true } });
         if (rider.apply.together) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { together: true } });
         if (rider.apply.endNote) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { endNote: rider.apply.endNote } });
+        // "The effect ends if you cease wearing your armor innovation" — *Electrify Armor* (`while-equipped.mjs`, 1.8.0).
+        if (rider.apply.whileEquipped) {
+            const id = equippedTarget(context.actor, rider.apply.whileEquipped);
+            if (id) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { whileEquipped: id } });
+        }
+        // What happens when it ends, as for a pf2e effect below — *Nap Gas Dispenser*: "At the end of their next turn, they
+        // fall Prone and fall Unconscious for 1 minute" (`riders/on-end.mjs`).
+        if (Array.isArray(rider.apply.onEnd)) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { onEnd: rider.apply.onEnd } });
         // *Enhance Senses*: senses read off the creature as it lands (`senses.mjs`) — without a previous casting's, which
         // a new one replaces rather than doubling again.
         if (rider.apply.enhanceSenses) {
@@ -2132,7 +2279,12 @@ async function applyEffect(rider, context) {
         if (badge > 0) source.system.badge = { type: "counter", value: badge };
         // "If you cast nudge fate while a previous casting of this hex is still in effect, the previous effect ends."
         if (rider.apply.endsPrevious && rider.apply.slug) await endPreviousEffects(rider.apply.slug, context.originActor);
-        const [created] = await context.actor.createEmbeddedDocuments("Item", [source]);
+        // *Krasovnatype* (1.8.0): `marksTarget: <slug>` — the effect lands on the origin and marks the creature it was aimed
+        // at with pf2e's TokenMark, so `target:mark:<slug>` names that one creature in the origin's own rolls.
+        const markedToken = rider.apply.marksTarget ? (context.target?.document ?? context.target) : null;
+        if (markedToken?.uuid) source.system.rules = [...(source.system.rules ?? []), { key: "TokenMark", slug: rider.apply.marksTarget, uuid: markedToken.uuid }];
+        const recipient = markedToken?.uuid && context.originActor ? context.originActor : context.actor;
+        const [created] = await recipient.createEmbeddedDocuments("Item", [source]);
         record(context, created);
         // *Creation*: the object asked for as the spell was cast, gone when the effect goes (`conjure.mjs`).
         if (created && rider.apply.conjures) await Conjure.make(created, castChoicesOf(context)[rider.apply.conjures.flag ?? "object"]);
@@ -2195,6 +2347,16 @@ async function applyEffect(rider, context) {
     const standing = context.actor.itemTypes.effect.find((e) => e.sourceId === uuid);
     if (rider.apply.once && standing) return;
 
+    // An effect upgraded where it stands — *Overdrive*: "you can't extend your Overdrive's duration this way, but you can
+    // turn an overdrive into a critical overdrive": the standing effect's choices are answered again, its start kept.
+    if (rider.apply.upgrade && standing) {
+        const rules = rider.apply.preselect
+            ? preselected(standing.toObject().system?.rules, rider.apply.preselect, context.outcome, castChoicesOf(context))
+            : standing.toObject().system?.rules;
+        await standing.update({ "system.rules": rules });
+        return;
+    }
+
     // A choice that replaces yesterday's. *Athena's Temper* is re-chosen each morning, and two tempers on
     // one sheet would be two property runes on every Arm — which is not what "one of your choice" says.
     if (rider.apply.replace && standing) {
@@ -2227,6 +2389,9 @@ async function applyEffect(rider, context) {
         const bound = withCast(rider.apply.carries, cast, riderSteps({ apply: { perStepInterval: rider.apply.perStepInterval } }, context));
         source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { riders: carried(bound, RiderExtensions.resolveDC(undefined, context)) } });
     }
+    // What happens when it ends, however it ends — *Overdrive*: "After the Overdrive ends … you can't use Overdrive for 1
+    // minute" (`riders/on-end.mjs`).
+    if (Array.isArray(rider.apply.onEnd)) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { onEnd: rider.apply.onEnd } });
     // *Shield*: the spell ends when its shield blocks (`shield-block.mjs`).
     if (rider.apply.endsOnBlock) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { endsOnBlock: rider.apply.endsOnBlock } });
     // A shield the spell makes — *Fire Shield*: raised by an action, its own Hit Points (`spell-shield.mjs`).
@@ -2400,6 +2565,29 @@ async function applyPersistent(rider, context) {
 }
 
 /**
+ * A flat check to end persistent damage at once, at a DC of the rider's (1.8.0). *Cauterizing Torch*: "The target attempts
+ * an immediate flat check to end any persistent bleed effect with the lower DC for particularly effective assistance."
+ * `{ damageType, dc }` — each persistent damage of that type on the target rolls on its own, and ends on a success.
+ */
+async function recoverPersistent(rider, context) {
+    const actor = context.actor;
+    const type = rider.apply.damageType ?? null;
+    const dc = Number(rider.apply.dc) || 15;
+    const held = (actor?.itemTypes?.condition ?? []).filter((c) => c.slug === "persistent-damage" && (!type || c.system?.persistent?.damageType === type));
+    if (held.length === 0) {
+        context.notes.push(t("Persistent.None", { actor: actor?.name ?? "", type: type ?? "" }));
+        return;
+    }
+    // `limit` — *Searing Restoration*: "a single source of persistent bleed damage".
+    for (const condition of held.slice(0, Number(rider.apply.limit) > 0 ? Number(rider.apply.limit) : held.length)) {
+        const roll = await new Roll("1d20").evaluate();
+        const ends = roll.total >= dc;
+        await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: t(ends ? "Persistent.Ended" : "Persistent.Stays", { name: condition.name, dc }) });
+        if (ends && actor.items.has(condition.id)) await condition.delete();
+    }
+}
+
+/**
  * Put persistent damage on a creature, replacing whatever this module put there last.
  *
  * A stacking bleed is one growing wound, not a new one per needle — and a burning region that sets the same
@@ -2440,7 +2628,17 @@ export async function inflictPersistent(actor, { formula, damageType = "bleed", 
  * would let a rider's own damage trigger another rider.
  */
 async function applyDamageRider(rider, context) {
-    const { damageType = "untyped", perStep = null, perCounter = null } = rider.apply;
+    // *(1.8.0)* `to: "user"` — the creature that took the action, when another hears its use: *Unstable*'s "the minion
+    // takes the damage instead of you", the construct's use being heard by its owner's innovation.
+    if (rider.apply.to === "user" && context.usedBy && context.usedBy !== context.actor?.uuid) {
+        const user = fromUuidSync(context.usedBy);
+        if (user) context = { ...context, actor: user, target: user.getActiveTokens?.(true, true)?.[0] ?? null };
+    }
+    const { perStep = null, perCounter = null } = rider.apply;
+    // A type the origin carries — *Variable Core*'s "change the damage type" of every explosion the innovation makes
+    // (`damageTypeFrom: "flags.system.inventor.explode"`), else the rider's own.
+    const fromOrigin = rider.apply.damageTypeFrom ? foundry.utils.getProperty(context.originActor ?? {}, rider.apply.damageTypeFrom) : null;
+    const damageType = (typeof fromOrigin === "string" && fromOrigin) || rider.apply.damageType || "untyped";
     const DamageRoll = CONFIG.Dice.rolls.find((cls) => cls.name === "DamageRoll");
     if (!DamageRoll) {
         console.warn("Isaac's PF2e Automation | pf2e's DamageRoll is not registered; damage rider skipped.");
@@ -2450,9 +2648,14 @@ async function applyDamageRider(rider, context) {
     // The formula is usually a literal — "1d6" — but may itself be a resolvable, for the one shape none
     // of the others cover: a *granted action*'s damage that has to track a different Technique's own
     // heightening, because the action carries no rank of its own for `perStep` to scale from.
-    const formula = typeof rider.apply.formula === "string" && isResolvable(rider.apply.formula)
-        ? (resolveFromOrigin(rider.apply.formula, context) ?? "1d6")
-        : (rider.apply.formula ?? "1d6");
+    // *(1.8.0)* `template` writes a resolved answer into a formula: wood armor's "3 + the armor's potency rune value" is
+    // `{ formula: "origin.path:wornArmor.system.runes.potency", template: "3+{value}" }`.
+    const resolved = typeof rider.apply.formula === "string" && isResolvable(rider.apply.formula)
+        ? resolveFromOrigin(rider.apply.formula, context)
+        : null;
+    const formula = resolved !== null && resolved !== undefined
+        ? (rider.apply.template ? String(rider.apply.template).replaceAll("{value}", String(resolved)) : resolved)
+        : (typeof rider.apply.formula === "string" && isResolvable(rider.apply.formula) ? "1d6" : (rider.apply.formula ?? "1d6"));
 
     // Damage measured in something the target is already carrying. *Crimson Mirage* deals "1d6 mental per
     // needle it currently has at the end of each of its turns", so the die count is read off the needle
@@ -2510,7 +2713,10 @@ async function applyDamageRider(rider, context) {
         },
         { rollMode: game.settings.get("core", "rollMode") },
     );
-    await context.actor.applyDamage({ damage: roll, token: context.target });
+    // A creature with no token on this scene — a construct Dependent off the board — still takes the damage: pf2e's
+    // applyDamage reads only its token's name and combatant, which the prototype token answers (since 1.8.0).
+    const token = context.target ?? context.actor.getActiveTokens?.(true, true)?.[0] ?? context.actor.prototypeToken ?? null;
+    await context.actor.applyDamage({ damage: roll, token });
 }
 
 /**
@@ -2730,13 +2936,26 @@ export async function runSave(spec, context) {
     const value = RiderExtensions.resolveDC(dc, context);
     if (!value) return;
 
+    // `traits` the save is against (1.8.0) — *Nap Gas Dispenser*: "This is a poison and incapacitation effect." A creature
+    // immune to one of them is not asked at all; the rest reach pf2e's check, which steps incapacitation's degree.
+    const traits = Array.isArray(spec.traits) ? spec.traits : [];
+    // pf2e's `isImmuneTo` reads a string as a condition's slug, and its poison immunity's predicate names only poison
+    // damage: an immunity whose type is the trait, or whose predicate takes the trait, is what answers.
+    const immune = traits.find((trait) => (context.actor.attributes?.immunities ?? [])
+        .some((entry) => entry.type === trait || entry.test?.(new Set([`item:trait:${trait}`]))));
+    if (immune) {
+        context.notes?.push(t("Save.Immune", { actor: context.actor.name, trait: immune }));
+        return;
+    }
+
     const roll = await statistic.roll({
         dc: { value },
         skipDialog: true,
         item: context.item ?? null,
         origin: context.originActor ?? null,
         modifiers,
-        extraRollOptions: [`${LIB_ID}:rider-save`],
+        ...(traits.length ? { traits } : {}),
+        extraRollOptions: [`${LIB_ID}:rider-save`, ...traits.map((trait) => `item:trait:${trait}`)],
     });
     const outcome = DEGREES[roll?.degreeOfSuccess ?? -1];
     if (!outcome) return;
@@ -2784,21 +3003,60 @@ export function areaParts(parts, zones, tokenId) {
  * the spell attack (`statistic: "spell-attack"`, the spell's own) against the target's `against` DC (Reflex for Disarm
  * and Trip, Fortitude for Shove and Reposition). Nested riders land on the target, or on the caster with `toOrigin`.
  */
+/**
+ * A **Cooldown** (CONTEXT.md): a span during which an ability's use is refused — *Overdrive*'s "can't use Overdrive again
+ * for 1d4 rounds". An effect on the creature naming what it refuses (`refuses`: slugs, else the item the rider rode in
+ * on); the use pipeline's cooldown stage reads it (`economy/cooldown.mjs`). `rounds` may be a formula, rolled and said.
+ */
+async function applyCooldown(rider, context) {
+    const actor = context.actor;
+    if (!actor) return;
+    const refuses = rider.apply.refuses ?? [context.item?.slug].filter(Boolean);
+    if (refuses.length === 0) return;
+    let duration = rider.apply.duration ?? null;
+    if (!duration && rider.apply.rounds !== undefined) {
+        const roll = await new Roll(String(rider.apply.rounds)).evaluate();
+        duration = { value: roll.total, unit: "rounds" };
+        context.notes.push(t("Cooldown.Rolled", { rounds: roll.total, name: rider.apply.label ? game.i18n.localize(rider.apply.label) : (context.item?.name ?? "") }));
+    }
+    if (!duration) return;
+    const source = effectSource(t("Cooldown.Label"), [], rider, context);
+    // Named for the ability it refuses — not for whatever it rode in on (an Overdrive ending names itself otherwise).
+    if (rider.apply.label) source.name = `${game.i18n.localize(rider.apply.label)}: ${t("Cooldown.Label")}`;
+    source.img = "icons/svg/clockwork.svg";
+    source.system.duration = durationData({ value: duration.value, unit: duration.unit, expiry: "turn-start" });
+    source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { cooldown: { refuses } } });
+    const [created] = await actor.createEmbeddedDocuments("Item", [source]);
+    record(context, created);
+}
+
 async function applyContest(rider, context) {
     const origin = context.originActor;
     const target = context.actor;
     if (!origin || !target) return;
     const item = castItemOf(context);
+    // `rolledBy: "attacher"` (1.8.0): the check is the attacher's, against the DC for the wearer's level —
+    // *Electromuscular Stimulator*'s "using the Crafting modifier of the creature who attached the stimulator to you".
+    const roller = rider.apply.rolledBy === "attacher" ? (attacherOf(item) ?? attacherOf(context.item) ?? origin) : origin;
     const statistic = rider.apply.statistic === "spell-attack" || !rider.apply.statistic
         ? (item?.spellcasting?.statistic ?? RiderExtensions.statistic(origin, "spellcasting"))
-        : origin.getStatistic?.(rider.apply.statistic);
-    const dc = target.getStatistic?.(rider.apply.against ?? "reflex")?.dc?.value;
+        : String(rider.apply.statistic).startsWith("weapon:")
+            ? weaponStatistic(origin, rider.apply.statistic)
+            : roller.getStatistic?.(rider.apply.statistic);
+    // `dc: "level"` — a check against the standard DC for the roller's own level (*Overdrive*'s Crafting check), not a
+    // target's defence.
+    // `dcAdjustment` (1.8.0): "a high DC for your level" — *Helpful Tinkering* — is the level's DC + 2.
+    const base = rider.apply.dc === "level" ? standardDC(origin.level) : target.getStatistic?.(rider.apply.against ?? "reflex")?.dc?.value;
+    const dc = base ? base + (Number(rider.apply.dcAdjustment) || 0) : base;
     if (!statistic || !dc) return;
-    const roll = await statistic.roll({ dc: { value: dc }, skipDialog: true, item, traits: ["attack"], extraRollOptions: ["attack", `action:${rider.apply.action ?? "maneuver"}`], label: rider.apply.label ?? item?.name });
+    // An attack unless the rider says otherwise: a skill check at use is not one, and must not feed the multiple attack penalty.
+    const traits = rider.apply.traits ?? ["attack"];
+    const roll = await statistic.roll({ dc: { value: dc }, skipDialog: true, item, traits, extraRollOptions: [...traits.filter((tr) => tr === "attack"), `action:${rider.apply.action ?? "maneuver"}`], label: rider.apply.label ?? item?.name });
     const outcome = DEGREES[roll?.degreeOfSuccess ?? -1];
     if (!outcome) return;
     const nested = (rider.apply.riders ?? []).map((r, index) => ({ rider: r, item: context.item, index }));
-    const options = riderOptions({ originActor: origin, targetActor: target, item: context.item });
+    // What was chosen at use reaches the outcome's riders — *Tamper*'s weapon or armor.
+    const options = riderOptions({ originActor: origin, targetActor: target, item: context.item, extra: castChoiceOptions(context) });
     for (const { rider: inner, index } of selectRiders(nested, { outcome, options })) {
         await applyOne(inner, { ...context, outcome, riderIndex: [context.riderIndex, "riders", index].flat() });
     }
@@ -3031,10 +3289,14 @@ async function applyAreaDamage(rider, context) {
             rolled.weapon = weapon;
             for (const part of rider.apply.parts ?? []) {
                 if (part.weaponDice && !weapon) continue;
+                // `typeFrom`: a type the origin carries — *Variable Core*'s explosion type. Since 1.8.0.
+                const carried = part.typeFrom ? foundry.utils.getProperty(context.originActor ?? {}, part.typeFrom) : null;
                 const type = part.weaponDice ? weapon.system.damage.damageType
-                    : (part.typeFromSpell && item?.system?.damage?.[part.typeFromSpell]?.type) || part.type || "untyped";
+                    : (part.typeFromSpell && item?.system?.damage?.[part.typeFromSpell]?.type) || (typeof carried === "string" && carried) || part.type || "untyped";
+                // `@origin.level` in a formula — *Explode*'s `(max(2, @origin.level))d6`. Since 1.8.0.
+                const own = String(part.formula ?? "").replace(/@origin\.level/g, String(context.originActor?.level ?? 0));
                 const formula = part.weaponDice ? `${Number(part.weaponDice) + (Number(part.perStepDice) || 0) * steps}${dieAsHeld(weapon)}`
-                    : part.perStep ? growByStep(part.formula, part.perStep, steps) : part.formula;
+                    : part.perStep ? growByStep(own, part.perStep, steps) : own;
                 const roll = await new DamageRoll(`(${formula})[${type}]`).evaluate();
                 await roll.toMessage({ flavor: t("AreaDamage.Flavor", { item: item?.name ?? t("Rider.Name"), type }), speaker: ChatMessage.getSpeaker({ actor: context.originActor }) });
                 rolled.push({ total: roll.total, type, zone: part.zone ?? null });
@@ -3046,13 +3308,16 @@ async function applyAreaDamage(rider, context) {
     const reaching = areaParts(rolled, context.message?.flags?.[LIB_ID]?.zones, token.id);
     if (reaching.length === 0) return;
     // A DC fixed when the rider was granted — an action spent from a spell's effect has no spellcasting of its own.
-    const dc = Number(rider.apply.dc) || RiderExtensions.resolveDC("spell", context);
+    // …or a DC word the resolvers answer: `"class"` — *Explode* (since 1.8.0).
+    const dc = Number(rider.apply.dc) || RiderExtensions.resolveDC(typeof rider.apply.dc === "string" ? rider.apply.dc : "spell", context);
     const statistic = actor.getStatistic?.(rider.apply.save ?? "reflex");
     const save = statistic && dc ? await statistic.roll({ dc: { value: dc }, skipDialog: true, item, extraRollOptions: ["damaging-effect"] }) : null;
     const multiplier = [2, 1, 0.5, 0][save?.degreeOfSuccess ?? 1];
     // What the save's result brings besides damage — *Blazing Fissure*'s "it falls prone" on a failure or worse.
     const outcome = DEGREES[save?.degreeOfSuccess ?? 1];
-    const following = (rider.apply.riders ?? []).filter((r) => !r.outcomes || r.outcomes.includes(outcome));
+    // By outcome, and since 1.8.0 by predicate too, against the pass's snapshot — *Guardian Lion Roar*'s unstable success.
+    const following = (rider.apply.riders ?? []).filter((r) => (!r.outcomes || r.outcomes.includes(outcome))
+        && (!r.predicate || testPredicate(r.predicate, context.snapshot ?? new Set(castChoiceOptions(context)))));
     if (following.length > 0) await applyRiderList(following, { ...context, outcome });
     if (!multiplier) return;
     const DamageRoll = CONFIG.Dice.rolls.find((cls) => cls.name === "DamageRoll");
@@ -3111,10 +3376,36 @@ async function undo(actor, receipt) {
     }
 }
 
+/**
+ * The consumable a card was the last use of, rebuilt from the copy the card carries (`USED_ITEM`, `cast-pipeline.mjs`), when
+ * the item itself is gone. Only for the uuid the card names. Cached per message, so every target sees the same item.
+ */
+const usedItems = new Map();
+export function usedItemOf(message, uuid = null) {
+    const data = message?.flags?.[LIB_ID]?.usedItem;
+    const actor = message?.actor;
+    if (!data || !actor) return null;
+    if (uuid && !String(uuid).endsWith(`Item.${data._id}`)) return null;
+    if (!usedItems.has(message.id)) {
+        if (usedItems.size > 20) usedItems.delete(usedItems.keys().next().value);
+        usedItems.set(message.id, new CONFIG.Item.documentClass(foundry.utils.deepClone(data), { parent: actor }));
+    }
+    return usedItems.get(message.id);
+}
+
+/** An actor standing in for a token it does not have on the board. */
+export function tokenless(actor) {
+    return { actor, uuid: actor.uuid, id: actor.id, name: actor.name, object: null, parent: null, isTokenless: true };
+}
+
 async function resolveContext(payload) {
     const message = payload.messageId ? game.messages.get(payload.messageId) : null;
-    const item = payload.itemUuid ? await fromUuid(payload.itemUuid) : null;
-    const target = payload.targetUuid ? await fromUuid(payload.targetUuid) : null;
+    // A consumable used up as it was used is gone by the time its riders resolve; its card carries a copy (1.8.0).
+    const item = (payload.itemUuid ? await fromUuid(payload.itemUuid) : null) ?? usedItemOf(message, payload.itemUuid);
+    const found = payload.targetUuid ? await fromUuid(payload.targetUuid) : null;
+    // An actor with no token on the board — an item used from its sheet — is still the creature its own `self` riders
+    // land on (1.8.0): it stands in for a token with no placeable.
+    const target = found?.documentName === "Actor" ? tokenless(found) : found;
 
     const originDoc = payload.originUuid ? await fromUuid(payload.originUuid) : null;
     const originActor = originDoc?.actor ?? originDoc ?? item?.actor ?? message?.actor ?? null;
@@ -3141,7 +3432,7 @@ async function resolveContext(payload) {
     const originIsSpeaker = message?.actor && message.actor === originActor;
     const context = message?.flags?.pf2e?.context;
     const originFlagsIt = context?.type === "saving-throw" && context.origin?.actor === originActor.uuid;
-    const messageItem = originIsSpeaker || originFlagsIt ? itemFor(message) : null;
+    const messageItem = originIsSpeaker || originFlagsIt ? (itemFor(message) ?? usedItemOf(message)) : null;
 
     // ...but it is the only thing the *predicate* can be about. "Any creature that hits you with an unarmed
     // or non-reach melee attack takes 1d6 poison" is a question about the attacker's weapon, and answering
@@ -3188,13 +3479,14 @@ function applySubstitutions(source, substitutions, context) {
         ? substitutions
         : Object.entries(substitutions ?? {}).map(([path, value]) => ({ path, value }));
 
-    for (const { path, value: expression } of list) {
+    for (const { path, value: expression, template } of list) {
         const value = resolveFromOrigin(expression, context);
         if (value === null) {
             console.warn(`Isaac's PF2e Automation | could not resolve "${expression}" for ${path}`);
             continue;
         }
-        foundry.utils.setProperty(source, path, value);
+        // `template` writes the answer into a formula — *Overdrive*'s "@actor.flags.system.overdriveBaseDamage+{value}" (1.8.0).
+        foundry.utils.setProperty(source, path, typeof template === "string" ? template.replaceAll("{value}", String(value)) : value);
     }
 }
 
@@ -3242,6 +3534,20 @@ function resolveFromOrigin(expression, context) {
         const ceiling = Number(expression.max);
         return Number.isFinite(ceiling) && Number.isFinite(Number(grown)) ? Math.min(Number(grown), ceiling) : grown;
     }
+    // How far along a ladder of features the origin is: 0 with none, 1 with the first, … the last held — *Overdrive*'s
+    // "on a successful use … increase the additional damage by 1 … by a total of 2, replacing … by a total of 3", granted
+    // by the Expert, Master and Legendary Overdrive features rather than by level (1.8.0).
+    // A property of the origin, by path — *Overdrive Ally*'s `flags.system.inventor.overdriveAlly.damage`, baked in where an
+    // effect timed on its target's turns no longer carries its origin to ask (1.8.0).
+    if (typeof expression === "string" && expression.startsWith("origin.path:")) {
+        const value = foundry.utils.getProperty(originActor ?? {}, expression.slice("origin.path:".length));
+        return value === undefined ? null : value;
+    }
+    if (typeof expression === "string" && expression.startsWith("origin.highest-feature:")) {
+        const ladder = expression.slice("origin.highest-feature:".length).split("|").filter(Boolean);
+        const held = new Set((originActor?.items ?? []).map((item) => item.slug));
+        return ladder.reduce((best, slug, i) => (held.has(slug) ? i + 1 : best), 0);
+    }
     // A value another module answers — a class's own ladder (`registerOriginValue`).
     const registered = RiderExtensions.originValue(expression, context);
     if (registered !== undefined) return registered;
@@ -3270,6 +3576,9 @@ function resolveFromOrigin(expression, context) {
     const match = /^origin\.statistic\.([\w-]+)\.rank$/.exec(String(expression));
     if (match) return originActor?.getStatistic?.(match[1])?.rank ?? null;
     if (expression === "origin.level") return originActor?.level ?? null;
+    // "Half your level" — rounded down unless the rule says up (*Overdrive*'s critical failure: "rounded up").
+    if (expression === "origin.half-level") return originActor ? Math.floor(originActor.level / 2) : null;
+    if (expression === "origin.half-level-up") return originActor ? Math.ceil(originActor.level / 2) : null;
 
     /**
      * How much damage the event was, as a number.
@@ -3534,6 +3843,17 @@ export function withCast(value, cast = {}, steps = 0) {
 }
 
 /** The cast's choices as roll options, for a rider to be predicated on: `rider:cast:<flag>:<value>` — *Protection*'s extent. */
+/**
+ * `rider:save:<fortitude|reflex|will>` when the event's message is a saving throw — *Static Muscular Relay*'s "until you
+ * … fail a Reflex saving throw", on a `save-made` rider. Read off the roll's own domains.
+ */
+export function saveOptions(message) {
+    const context = message?.flags?.pf2e?.context;
+    if (context?.type !== "saving-throw") return [];
+    const save = ["fortitude", "reflex", "will"].find((slug) => (context.domains ?? []).includes(slug));
+    return save ? [`rider:save:${save}`] : [];
+}
+
 export function castChoiceOptions(context) {
     return Object.entries(castChoicesOf(context)).map(([flag, value]) => `rider:cast:${flag}:${value}`);
 }
@@ -3835,7 +4155,7 @@ function record(context, ...documents) {
  */
 async function increaseRecorded(actor, slug, options, context) {
     const had = new Set(actor.itemTypes.condition.filter((c) => c.slug === slug).map((c) => c.id));
-    await actor.increaseCondition(slug, options);
+    await actor.increaseCondition(slug, { ...options, [GATED]: true });
     record(context, actor.itemTypes.condition.filter((c) => c.slug === slug && !had.has(c.id)));
 }
 
@@ -3871,7 +4191,10 @@ function contextData({ originActor, originToken, item, actor, target }) {
     };
 }
 
-function riderFlags(rider, { message, item, outcome }) {
+function riderFlags(rider, { message, item, outcome, originActor, actor, target }) {
+    // *Shared Overdrive* (1.8.0): "lasts for the remainder of the duration of your Overdrive" — `withEffect` ends it when
+    // its origin (or its holder) no longer carries an effect of that slug (`journey.mjs`).
+    const tied = rider.apply?.withEffect?.slug ? (rider.apply.withEffect.of === "holder" ? (actor ?? target?.actor) : originActor) : null;
     return {
         [LIB_ID]: {
             rider: {
@@ -3880,8 +4203,25 @@ function riderFlags(rider, { message, item, outcome }) {
                 source: item?.uuid ?? null,
                 note: rider.note ?? "",
             },
+            ...(tied?.uuid ? { withEffect: { slug: rider.apply.withEffect.slug, actorUuid: tied.uuid } } : {}),
+            ...withItemFlags(rider, actor ?? target?.actor),
+            // `wakeBy: N` (1.8.0): N Interacts by a creature beside the holder end it (`riders/wake.mjs`) — *Nap Gas Dispenser*.
+            ...(Number(rider.apply?.wakeBy) > 0 ? { wakeBy: { need: Number(rider.apply.wakeBy), done: 0 } } : {}),
         },
     };
+}
+
+/**
+ * `withItem: "armor" | "shield"` (1.8.0) — the effect ends when the armor its holder wears, or the shield it holds, comes
+ * off (`economy/setup-time.mjs`): *Ablative Armor Plating*'s "Removing the plating early destroys it." `shieldTempHp`:
+ * the effect is that shield's temporary Hit Points.
+ */
+function withItemFlags(rider, actor) {
+    const kind = rider.apply?.withItem;
+    const held = kind === "armor" ? actor?.wornArmor : kind === "shield" ? actor?.heldShield : null;
+    if (!held?.uuid) return {};
+    const temp = Number(rider.apply.shieldTempHp) || 0;
+    return { withItem: held.uuid, ...(kind === "shield" && temp > 0 ? { shieldTempHp: temp } : {}) };
 }
 
 /**

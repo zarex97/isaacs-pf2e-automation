@@ -66,6 +66,11 @@ export function describeActor(actor, prefix = "target") {
         const slug = effect.slug;
         if (!slug) continue;
         options.push(`${at}:effect:${slug}`);
+        // What pf2e asked when it landed — *Effect: Overdrive*'s degree — as `effect:<slug>:<flag>:<answer>`, so a rider
+        // can tell a success Overdrive from a failure one.
+        for (const [flag, answer] of Object.entries(effect.flags?.pf2e?.rulesSelections ?? {})) {
+            if (typeof answer === "string" || typeof answer === "number") options.push(`${at}:effect:${slug}:${flag}:${answer}`);
+        }
         const badge = effect.system?.badge;
         if (badge?.type === "counter" && typeof badge.value === "number") {
             options.push(`${at}:effect:${slug}:${badge.value}`);

@@ -1,0 +1,27 @@
+{
+    "placesObject": {
+        "stats": {
+            "ac": 15,
+            "hp": 24,
+            "hardness": 2,
+            "brokenThreshold": 12,
+            "save": 0,
+            "size": "med",
+            "actorType": "vehicle"
+        },
+        "heading": true,
+        "moves": {
+            "perTurn": 30,
+            "turns": 10
+        },
+        "lasts": {
+            "value": 1,
+            "unit": "minutes"
+        },
+        "pushes": {
+            "athletics": 5
+        },
+        "riderTurn": "ISAACS_AUTOMATION.Vanilla.WindUpCartRider",
+        "capacity": 4
+    }
+}

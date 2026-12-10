@@ -1,0 +1,49 @@
+{
+    "setupTime": {
+        "minutes": 1,
+        "on": "equip"
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "apply": {
+                "type": "jump",
+                "highExtra": 50,
+                "longExtra": 75
+            }
+        },
+        {
+            "event": "action-used",
+            "self": true,
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.blast-boots-greater.Boost",
+                "rules": [],
+                "originAction": {
+                    "name": "ISAACS_AUTOMATION.Vanilla.blast-boots-greater.Leap",
+                    "holder": true,
+                    "actions": 1,
+                    "traits": [
+                        "move"
+                    ],
+                    "spends": false,
+                    "riders": [
+                        {
+                            "event": "action-used",
+                            "self": true,
+                            "apply": {
+                                "type": "leap",
+                                "distance": 30
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

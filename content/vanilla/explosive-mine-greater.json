@@ -1,0 +1,13 @@
+{
+    "mines": {
+        "minSize": "sm",
+        "damage": [
+            {
+                "formula": "12d6",
+                "type": "fire"
+            }
+        ],
+        "dc": 29,
+        "radius": 5
+    }
+}

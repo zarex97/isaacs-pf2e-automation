@@ -356,6 +356,95 @@
                         "a date and time",
                         "delivered at a delayed time"
                     ]
+                },
+                "condition-received": {
+                    "meaning": "Before a condition lands on the holder, while it can still be prevented.",
+                    "precedent": "INF-04b",
+                    "modules": [
+                        "scripts/lib/condition-gate.mjs",
+                        "scripts/vanilla/condition-counteract.mjs"
+                    ],
+                    "authored": [
+                        "conditionCounteract (a condition-gate stage)",
+                        "api.conditionGate.before(name, priority, fn)"
+                    ],
+                    "phrases": [
+                        "would become",
+                        "If an effect would give you the"
+                    ]
+                },
+                "attack-declared": {
+                    "meaning": "When a creature targets the holder with an attack, before the attack is rolled.",
+                    "precedent": "INF-49a",
+                    "modules": [
+                        "scripts/vanilla/attack-dc-swap.mjs",
+                        "scripts/lib/check-pipeline.mjs"
+                    ],
+                    "authored": [
+                        "swapsAttackDc"
+                    ],
+                    "phrases": [
+                        "targets you with an attack"
+                    ]
+                },
+                "next-action": {
+                    "meaning": "Depends on what the holder's next action is, or happens after it.",
+                    "precedent": "INF-02c",
+                    "modules": [
+                        "scripts/riders/leap.mjs",
+                        "scripts/riders/sources.mjs"
+                    ],
+                    "authored": [
+                        "riders[].event: holder-acted, on an effect's `carries` (heard after the next use's own riders)"
+                    ],
+                    "phrases": [
+                        "your next action",
+                        "after using your next action"
+                    ]
+                },
+                "earlier-attack": {
+                    "meaning": "Depends on attacks the holder already made this turn with the weapon: a miss, a second attack, another target.",
+                    "precedent": "WT-03a",
+                    "phrases": [
+                        "already attempted an attack",
+                        "After missing",
+                        "attack with it more than once"
+                    ],
+                    "modules": [
+                        "scripts/economy/attack-ledger.mjs"
+                    ],
+                    "authored": [
+                        "nothing — the ledger sets pf2e's own roll options (backswing-bonus, sweep-bonus) from this turn's attacks"
+                    ]
+                },
+                "mounted": {
+                    "meaning": "While the holder rides its mount or its construct.",
+                    "precedent": "INV-25g",
+                    "modules": [
+                        "scripts/dependents/construct-limits.mjs"
+                    ],
+                    "authored": [
+                        "the Mount action (code)"
+                    ],
+                    "phrases": [
+                        "when mounted on",
+                        "riding"
+                    ]
+                },
+                "falls": {
+                    "meaning": "When the holder falls a distance.",
+                    "precedent": "GAD-19a",
+                    "modules": [
+                        "scripts/riders/cushion.mjs",
+                        "scripts/riders/fall.mjs"
+                    ],
+                    "authored": [
+                        "cushionsFall"
+                    ],
+                    "phrases": [
+                        "whenever you fall",
+                        "fall at least"
+                    ]
                 }
             }
         },
@@ -491,6 +580,20 @@
                             "phrases": [
                                 "square",
                                 "contiguous squares"
+                            ]
+                        },
+                        "cylinder": {
+                            "meaning": "A cylinder, placed at a point in range: a burst with a height.",
+                            "precedent": "GAD-18c",
+                            "phrases": [
+                                "-foot cylinder",
+                                "cylinder"
+                            ],
+                            "modules": [
+                                "scripts/vanilla/gravity.mjs"
+                            ],
+                            "authored": [
+                                "gravityWell"
                             ]
                         }
                     }
@@ -941,6 +1044,33 @@
                         "Your movements leave",
                         "glowing path behind you",
                         "The path fades"
+                    ]
+                },
+                "bounced": {
+                    "meaning": "A line that bounces off a barrier and continues for the length it has left.",
+                    "precedent": "INF-41a",
+                    "modules": [
+                        "scripts/vanilla/bounces.mjs"
+                    ],
+                    "authored": [
+                        "bouncesLines"
+                    ],
+                    "phrases": [
+                        "bounces off"
+                    ]
+                },
+                "excluded-squares": {
+                    "meaning": "Squares chosen inside the area that catch nobody.",
+                    "precedent": "INM-74a",
+                    "modules": [
+                        "scripts/dependents/mortar-modifications.mjs"
+                    ],
+                    "authored": [
+                        "the light mortar's Precise Blast (code)"
+                    ],
+                    "phrases": [
+                        "to exclude",
+                        "exclude"
                     ]
                 }
             }
@@ -2875,6 +3005,185 @@
                         "sort a group of objects",
                         "into neat stacks"
                     ]
+                },
+                "disrupt": {
+                    "meaning": "The triggering action is disrupted: it fails, and the actions spent on it are lost.",
+                    "precedent": "INF-32e",
+                    "modules": [
+                        "scripts/vanilla/distracts.mjs"
+                    ],
+                    "authored": [
+                        "distracts"
+                    ],
+                    "phrases": [
+                        "you disrupt",
+                        "is disrupted"
+                    ]
+                },
+                "damage-combined": {
+                    "meaning": "Two creatures' damage counted as one instance against resistances and weaknesses.",
+                    "precedent": "INF-17d",
+                    "modules": [
+                        "scripts/vanilla/duo-kick.mjs"
+                    ],
+                    "authored": [
+                        "duoKick"
+                    ],
+                    "phrases": [
+                        "combine their damage"
+                    ]
+                },
+                "companion-stowed": {
+                    "meaning": "A companion collapses into a carried item: it can't act, and it has a Bulk.",
+                    "precedent": "INF-09a",
+                    "modules": [
+                        "scripts/vanilla/collapses.mjs"
+                    ],
+                    "authored": [
+                        "collapses"
+                    ],
+                    "phrases": [
+                        "compact form",
+                        "Collapse your Construct"
+                    ]
+                },
+                "breathing": {
+                    "meaning": "The holder can breathe where it otherwise couldn't — underwater.",
+                    "precedent": "INV-26q",
+                    "proposed": true,
+                    "phrases": [
+                        "breathe underwater"
+                    ]
+                },
+                "repair": {
+                    "meaning": "An object or a construct regains Hit Points or stops being broken.",
+                    "precedent": "INV-03c",
+                    "modules": [
+                        "scripts/riders/repair.mjs",
+                        "scripts/dependents/construct-dying.mjs",
+                        "scripts/vanilla/innovation-rebuild.mjs"
+                    ],
+                    "authored": [
+                        "riders[].apply.type: \"repair\""
+                    ],
+                    "phrases": [
+                        "Repair",
+                        "fix your innovation"
+                    ]
+                },
+                "armor-profile": {
+                    "meaning": "Armor's statistics change: category, AC bonus, Dex cap, Strength, Bulk, group or traits.",
+                    "precedent": "INV-20b",
+                    "phrases": [
+                        "becomes heavy armor",
+                        "adjusted statistics"
+                    ],
+                    "modules": [
+                        "scripts/vanilla/innovation-item.mjs",
+                        "scripts/vanilla/rules-patch.mjs"
+                    ],
+                    "authored": [
+                        "pf2e: the armor item's own statistics (acBonus, dexCap, strength, bulk, group, category); a rulesPatch for what changes them"
+                    ]
+                },
+                "deferred-item": {
+                    "meaning": "A daily item left undeclared at preparations, chosen when it is drawn.",
+                    "precedent": "INF-39a",
+                    "modules": [
+                        "scripts/vanilla/contingency.mjs"
+                    ],
+                    "authored": [
+                        "contingency"
+                    ],
+                    "phrases": [
+                        "rather than declaring"
+                    ]
+                },
+                "placed-object": {
+                    "meaning": "An object the holder deploys on the board with its own AC, Hit Points and saves.",
+                    "precedent": "INF-25d",
+                    "modules": [
+                        "scripts/vanilla/mines.mjs"
+                    ],
+                    "authored": [
+                        "mines"
+                    ],
+                    "phrases": [
+                        "deploy it",
+                        "Hit Points",
+                        "Hardness"
+                    ]
+                },
+                "hp-max": {
+                    "meaning": "Maximum Hit Points raised.",
+                    "precedent": "INV-26j",
+                    "phrases": [
+                        "maximum Hit Points"
+                    ],
+                    "modules": [
+                        "scripts/dependents/construct-statistics.mjs",
+                        "scripts/dependents/npc-data.mjs",
+                        "scripts/dependents/index.mjs"
+                    ],
+                    "authored": [
+                        "a Dependent's statistics, from its owner (Docs/adr/0005)"
+                    ]
+                },
+                "attribute": {
+                    "meaning": "An attribute modifier raised.",
+                    "precedent": "INV-26i",
+                    "phrases": [
+                        "Intelligence modifier increases"
+                    ],
+                    "modules": [
+                        "scripts/dependents/construct-statistics.mjs",
+                        "scripts/dependents/npc-data.mjs",
+                        "scripts/dependents/index.mjs"
+                    ],
+                    "authored": [
+                        "a Dependent's statistics, from its owner (Docs/adr/0005)"
+                    ]
+                },
+                "hide-anywhere": {
+                    "meaning": "Hide is allowed without cover or concealment.",
+                    "precedent": "INM-35b",
+                    "modules": [
+                        "scripts/vanilla/hiding.mjs"
+                    ],
+                    "authored": [
+                        "hidesAnywhere"
+                    ],
+                    "phrases": [
+                        "Hide even without cover",
+                        "Hide without needing cover"
+                    ]
+                },
+                "shield-temp-hp": {
+                    "meaning": "Temporary Hit Points on a shield, spent before its own.",
+                    "precedent": "GAD-03c",
+                    "modules": [
+                        "scripts/economy/setup-time.mjs"
+                    ],
+                    "authored": [
+                        "riders[].apply.shieldTempHp"
+                    ],
+                    "phrases": [
+                        "grants the shield"
+                    ]
+                },
+                "actions-made": {
+                    "meaning": "The use performs other named actions in turn — Aim, then Load or Launch.",
+                    "precedent": "INA-09c",
+                    "modules": [
+                        "scripts/dependents/mortar.mjs"
+                    ],
+                    "authored": [
+                        "mortarEfficiency (an Aim, then a Load or a Launch, in one action)",
+                        "launchesMortar (a feat that runs a Launch)"
+                    ],
+                    "phrases": [
+                        "and then either"
+                    ]
                 }
             }
         },
@@ -3207,6 +3516,74 @@
                         "passes through it",
                         "is automatically dispersed"
                     ]
+                },
+                "activity": {
+                    "meaning": "Ends when its owner spends an activity on it — ten minutes retuning.",
+                    "precedent": "INV-24e",
+                    "phrases": [
+                        "spend 10 minutes retuning"
+                    ],
+                    "modules": [
+                        "scripts/riders/origin-action.mjs",
+                        "scripts/riders/apply.mjs"
+                    ],
+                    "authored": [
+                        "riders[].apply.originAction on an effect with one charge"
+                    ]
+                },
+                "interact": {
+                    "meaning": "Ends when the affected creature Interacts to remove it.",
+                    "precedent": "INF-06f",
+                    "phrases": [
+                        "Interacts to remove it"
+                    ],
+                    "modules": [
+                        "scripts/riders/data.mjs",
+                        "scripts/riders/sources.mjs"
+                    ],
+                    "authored": [
+                        "riders[].apply.carries: a holder-acts rider on rider:used:slug:interact that expires the effect by slug"
+                    ]
+                },
+                "item-unequipped": {
+                    "meaning": "Ends when the holder stops wearing or wielding the item it depends on.",
+                    "precedent": "INF-33c",
+                    "phrases": [
+                        "cease wearing",
+                        "if you stop wielding"
+                    ],
+                    "modules": [
+                        "scripts/riders/while-equipped.mjs"
+                    ],
+                    "authored": [
+                        "riders[].apply.whileEquipped: \"innovation\" or an item id"
+                    ]
+                },
+                "by-damage-type": {
+                    "meaning": "Ends when the area or the effect takes damage of a named type.",
+                    "precedent": "GAD-10e",
+                    "modules": [
+                        "scripts/targeting/melts.mjs"
+                    ],
+                    "authored": [
+                        "lingering.clearedBy"
+                    ],
+                    "phrases": [
+                        "takes fire damage"
+                    ]
+                },
+                "target-moves": {
+                    "meaning": "Ends when the affected creature takes a move action.",
+                    "precedent": "GAD-07d",
+                    "modules": [
+                        "scripts/vanilla/hiding.mjs"
+                    ],
+                    "authored": [
+                        "hidesAnywhere.still"
+                    ],
+                    "phrases": [
+                        "takes a move action"
+                    ]
                 }
             }
         },
@@ -3356,6 +3733,21 @@
                         "treat the result as though you had spent",
                         "counts as a",
                         "may stand in for"
+                    ]
+                },
+                "from-proficiency": {
+                    "meaning": "Grows with a proficiency rank — more at master or legendary.",
+                    "precedent": "INV-24b",
+                    "phrases": [
+                        "If you're legendary in",
+                        "if you're a master in"
+                    ],
+                    "modules": [
+                        "scripts/lib/roll-options.mjs",
+                        "scripts/riders/sources.mjs"
+                    ],
+                    "authored": [
+                        "riders[].predicate on the origin's skill:<slug>:rank:<n>"
                     ]
                 }
             }
@@ -3546,6 +3938,83 @@
                         "usable only for",
                         "quickened 1",
                         "extra action each turn"
+                    ]
+                },
+                "cooldown": {
+                    "meaning": "A use refused for a span of time after the ability ends or goes wrong.",
+                    "precedent": "INV-05f",
+                    "phrases": [
+                        "can't use Overdrive for",
+                        "can't use Overdrive again"
+                    ],
+                    "modules": [
+                        "scripts/economy/cooldown.mjs",
+                        "scripts/riders/apply.mjs",
+                        "scripts/riders/on-end.mjs"
+                    ],
+                    "authored": [
+                        "riders[].apply.type: cooldown",
+                        "riders[].apply.onEnd"
+                    ]
+                },
+                "minion-actions": {
+                    "meaning": "Commanding a minion spends the owner's actions and gives the minion its own; a 2-action Command gives one more.",
+                    "precedent": "INV-21e",
+                    "phrases": [
+                        "Command",
+                        "can then use an additional action"
+                    ],
+                    "modules": [
+                        "scripts/dependents/index.mjs"
+                    ],
+                    "authored": [
+                        "the Dependent's granted Command a Construct (1 or 2 actions)"
+                    ]
+                },
+                "flourish": {
+                    "meaning": "Only one flourish action per round, across every item.",
+                    "precedent": "AT-01a",
+                    "modules": [
+                        "scripts/economy/flourish.mjs"
+                    ],
+                    "authored": [
+                        "the flourish trait on an action or feat (one per the creature's round)"
+                    ],
+                    "phrases": [
+                        "flourish"
+                    ]
+                },
+                "setup-time": {
+                    "meaning": "A use that takes minutes of preparation before it is ready — attaching, inserting.",
+                    "precedent": "INV-08a",
+                    "modules": [
+                        "scripts/economy/reconfigure.mjs",
+                        "scripts/economy/invent.mjs",
+                        "scripts/vanilla/innovation-rebuild.mjs",
+                        "scripts/economy/setup-time.mjs"
+                    ],
+                    "authored": [
+                        "reconfigures",
+                        "invents",
+                        "setupTime"
+                    ],
+                    "phrases": [
+                        "takes 10 minutes",
+                        "1 minute to"
+                    ]
+                },
+                "last-action": {
+                    "meaning": "Refused unless the holder's previous action was of a named kind.",
+                    "precedent": "INF-43a",
+                    "modules": [
+                        "scripts/economy/attack-ledger.mjs",
+                        "scripts/vanilla/follows-strike.mjs"
+                    ],
+                    "authored": [
+                        "followsStrike"
+                    ],
+                    "phrases": [
+                        "Your last action was"
                     ]
                 }
             }

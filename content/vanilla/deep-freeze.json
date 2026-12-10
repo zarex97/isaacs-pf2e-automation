@@ -1,0 +1,241 @@
+{
+    "traitChoice": {
+        "trait": "unstable",
+        "prompt": "ISAACS_AUTOMATION.Vanilla.deep-freeze.Prompt",
+        "with": "ISAACS_AUTOMATION.Vanilla.deep-freeze.With",
+        "without": "ISAACS_AUTOMATION.Vanilla.deep-freeze.Without"
+    },
+    "areaTargeting": {
+        "maxTargets": 1,
+        "range": 60,
+        "affects": "all",
+        "anchor": "caster"
+    },
+    "areaTargetingShapes": [
+        {
+            "type": "cone",
+            "value": 60,
+            "label": "ISAACS_AUTOMATION.Vanilla.deep-freeze.Sixty",
+            "predicate": [
+                "cast:trait:with"
+            ],
+            "maxTargets": 0,
+            "range": 0
+        },
+        {
+            "type": "cone",
+            "value": 90,
+            "label": "ISAACS_AUTOMATION.Vanilla.deep-freeze.Ninety",
+            "predicate": [
+                "cast:trait:with",
+                "feature:revolutionary-innovation"
+            ],
+            "maxTargets": 0,
+            "range": 0
+        }
+    ],
+    "riders": [
+        {
+            "event": "action-used",
+            "predicate": [
+                {
+                    "not": "rider:cast:trait:with"
+                }
+            ],
+            "apply": {
+                "type": "area-damage",
+                "save": "reflex",
+                "dc": "class",
+                "parts": [
+                    {
+                        "formula": "@origin.level",
+                        "type": "cold"
+                    }
+                ],
+                "riders": [
+                    {
+                        "outcomes": [
+                            "success"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "deep-freeze-speed",
+                            "label": "ISAACS_AUTOMATION.Vanilla.deep-freeze.Slowed5",
+                            "rules": [
+                                {
+                                    "key": "FlatModifier",
+                                    "selector": "all-speeds",
+                                    "type": "status",
+                                    "value": -5
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "failure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "deep-freeze-speed",
+                            "label": "ISAACS_AUTOMATION.Vanilla.deep-freeze.Slowed10",
+                            "rules": [
+                                {
+                                    "key": "FlatModifier",
+                                    "selector": "all-speeds",
+                                    "type": "status",
+                                    "value": -10
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "deep-freeze-speed",
+                            "label": "ISAACS_AUTOMATION.Vanilla.deep-freeze.Slowed15",
+                            "rules": [
+                                {
+                                    "key": "FlatModifier",
+                                    "selector": "all-speeds",
+                                    "type": "status",
+                                    "value": -15
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "slowed",
+                            "value": 1
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "event": "action-used",
+            "predicate": [
+                "rider:cast:trait:with"
+            ],
+            "apply": {
+                "type": "area-damage",
+                "save": "reflex",
+                "dc": "class",
+                "parts": [
+                    {
+                        "formula": "(2 * @origin.level)",
+                        "type": "cold"
+                    }
+                ],
+                "riders": [
+                    {
+                        "outcomes": [
+                            "success"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "deep-freeze-speed",
+                            "label": "ISAACS_AUTOMATION.Vanilla.deep-freeze.Slowed5",
+                            "rules": [
+                                {
+                                    "key": "FlatModifier",
+                                    "selector": "all-speeds",
+                                    "type": "status",
+                                    "value": -5
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "failure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "deep-freeze-speed",
+                            "label": "ISAACS_AUTOMATION.Vanilla.deep-freeze.Slowed10",
+                            "rules": [
+                                {
+                                    "key": "FlatModifier",
+                                    "selector": "all-speeds",
+                                    "type": "status",
+                                    "value": -10
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "deep-freeze-speed",
+                            "label": "ISAACS_AUTOMATION.Vanilla.deep-freeze.Slowed15",
+                            "rules": [
+                                {
+                                    "key": "FlatModifier",
+                                    "selector": "all-speeds",
+                                    "type": "status",
+                                    "value": -15
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "slowed",
+                            "value": 1
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "fromDependent": true,
+    "minionUse": true
+}

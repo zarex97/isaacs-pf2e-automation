@@ -1,0 +1,52 @@
+{
+    "riders": [
+        {
+            "event": "strike-resolved",
+            "outcomes": [
+                "success",
+                "criticalSuccess"
+            ],
+            "predicate": [
+                "self:effect:armed-megaton-strike-unstable"
+            ],
+            "apply": {
+                "type": "save",
+                "statistic": "fortitude",
+                "dc": "class",
+                "riders": [
+                    {
+                        "outcomes": [
+                            "success"
+                        ],
+                        "apply": {
+                            "type": "teleport",
+                            "distance": 5,
+                            "stopsAtWalls": true
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "failure"
+                        ],
+                        "apply": {
+                            "type": "teleport",
+                            "distance": 10,
+                            "stopsAtWalls": true
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "apply": {
+                            "type": "teleport",
+                            "distance": 20,
+                            "stopsAtWalls": true
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "minionCarries": true
+}

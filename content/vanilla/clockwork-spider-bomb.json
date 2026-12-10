@@ -1,0 +1,33 @@
+{
+    "placesObject": {
+        "stats": {
+            "ac": 10,
+            "hp": 5,
+            "save": 0,
+            "size": "tiny"
+        },
+        "heading": true,
+        "moves": {
+            "atUse": 5,
+            "perTurn": 5,
+            "turns": 4
+        },
+        "lasts": {
+            "value": 4,
+            "unit": "rounds"
+        },
+        "detonates": {
+            "onDamage": true,
+            "command": true,
+            "radius": 5,
+            "damage": [
+                {
+                    "formula": "5d6",
+                    "type": "fire"
+                }
+            ],
+            "save": "reflex",
+            "dc": 24
+        }
+    }
+}

@@ -1,0 +1,35 @@
+{
+    "traitChoice": {
+        "trait": "unstable",
+        "prompt": "ISAACS_AUTOMATION.Vanilla.negate-damage.Prompt",
+        "with": "ISAACS_AUTOMATION.Vanilla.negate-damage.With",
+        "without": "ISAACS_AUTOMATION.Vanilla.negate-damage.Without"
+    },
+    "wouldTakeDamage": {
+        "reduce": 15,
+        "reduceWith": 50,
+        "inUse": "flags.pf2e.innovationId"
+    },
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "remove",
+                "note": "ISAACS_AUTOMATION.Vanilla.negate-damage.Patch1",
+                "match": {
+                    "key": "RollOption",
+                    "option": "unstable-state"
+                }
+            },
+            {
+                "op": "remove",
+                "note": "ISAACS_AUTOMATION.Vanilla.negate-damage.Patch2",
+                "match": {
+                    "key": "ItemAlteration",
+                    "property": "traits",
+                    "value": "unstable"
+                }
+            }
+        ]
+    }
+}

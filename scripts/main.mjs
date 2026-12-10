@@ -1,4 +1,88 @@
 import { CastPipeline } from "./cast-pipeline.mjs";
+import { UseDoor } from "./use-door.mjs";
+import { ConditionGate } from "./lib/condition-gate.mjs";
+import { Dependents } from "./dependents/index.mjs";
+import { RulesPatch } from "./vanilla/rules-patch.mjs";
+import { Cooldown } from "./economy/cooldown.mjs";
+import { OnEnd } from "./riders/on-end.mjs";
+import { TraitRequires } from "./vanilla/trait-requires.mjs";
+import { ConditionCounteract } from "./vanilla/condition-counteract.mjs";
+import { Usage } from "./economy/usage.mjs";
+import { InnovationItem } from "./vanilla/innovation-item.mjs";
+import { HalfLevel } from "./lib/half-level.mjs";
+import { FillsSlot } from "./vanilla/fills-slot.mjs";
+import { Invent } from "./economy/invent.mjs";
+import { ForeignInnovation } from "./vanilla/foreign-innovation.mjs";
+import { HealingImmunity } from "./vanilla/healing-immunity.mjs";
+import { ConstructDying } from "./dependents/construct-dying.mjs";
+import { InnovationRebuild } from "./vanilla/innovation-rebuild.mjs";
+import { ConstructLimits } from "./dependents/construct-limits.mjs";
+import { CompanionKind } from "./vanilla/companion-kind.mjs";
+import { AsksToggle } from "./vanilla/asks-toggle.mjs";
+import { WouldTakeDamage } from "./vanilla/would-take-damage.mjs";
+import { AttackDcSwap } from "./vanilla/attack-dc-swap.mjs";
+import { FollowsStrike } from "./vanilla/follows-strike.mjs";
+import { SkillActionVia } from "./vanilla/skill-action-via.mjs";
+import { SharesEffect } from "./vanilla/shares-effect.mjs";
+import { SkillSwap } from "./vanilla/skill-swap.mjs";
+import { CarriesChoice } from "./vanilla/carries-choice.mjs";
+import { Contingency } from "./vanilla/contingency.mjs";
+import { Collapses } from "./vanilla/collapses.mjs";
+import { BuiltIn } from "./vanilla/built-in.mjs";
+import { StridesFirst } from "./vanilla/strides-first.mjs";
+import { Mounted } from "./vanilla/mounted.mjs";
+import { Distracts } from "./vanilla/distracts.mjs";
+import { DualForm } from "./vanilla/dual-form.mjs";
+import { DuoKick } from "./vanilla/duo-kick.mjs";
+import { Mines } from "./vanilla/mines.mjs";
+import { Bounces } from "./vanilla/bounces.mjs";
+import { SetupTime } from "./economy/setup-time.mjs";
+import { PlacedObject } from "./vanilla/placed-object.mjs";
+import { Wake } from "./riders/wake.mjs";
+import { Emanates } from "./riders/emanates.mjs";
+import { Melts } from "./targeting/melts.mjs";
+import { Cushion } from "./riders/cushion.mjs";
+import { Gravity } from "./vanilla/gravity.mjs";
+import { Seal } from "./vanilla/seal.mjs";
+import { AnimatesCorpse } from "./vanilla/animates-corpse.mjs";
+import { Skates } from "./vanilla/skates.mjs";
+import { Entrench } from "./weapons/entrench.mjs";
+import { AsksFirst } from "./vanilla/asks-first.mjs";
+import { Information } from "./vanilla/information.mjs";
+import { RuneCapacity } from "./vanilla/rune-capacity.mjs";
+import { Hiding } from "./vanilla/hiding.mjs";
+import { ArmorSpellBonus } from "./vanilla/armor-spell-bonus.mjs";
+import { ItemPreparation } from "./lib/item-preparation.mjs";
+import { Nonlethal } from "./conditions/nonlethal.mjs";
+import { Reconfigure } from "./economy/reconfigure.mjs";
+import { InfiniteInvention } from "./vanilla/infinite-invention.mjs";
+import { PreparesEffect } from "./vanilla/prepares-effect.mjs";
+import { VersatileRechoice } from "./vanilla/versatile-rechoice.mjs";
+import { GrantsAction } from "./vanilla/grants-action.mjs";
+import { Concealable } from "./weapons/concealable.mjs";
+import { Hampering } from "./weapons/hampering.mjs";
+import { DisarmOutcome } from "./weapons/disarm-outcome.mjs";
+import { Tethered } from "./weapons/tethered.mjs";
+import { Parry } from "./weapons/parry.mjs";
+import { LethalChoice } from "./weapons/lethal-choice.mjs";
+import { Razing } from "./weapons/razing.mjs";
+import { Climbing } from "./weapons/climbing.mjs";
+import { FatalAim } from "./weapons/fatal-aim.mjs";
+import { WornTerrain } from "./vanilla/worn-terrain.mjs";
+import { LockOn } from "./dependents/lock-on.mjs";
+import { WhileEquipped } from "./riders/while-equipped.mjs";
+import { AttackLedger } from "./economy/attack-ledger.mjs";
+import { Mortar } from "./dependents/mortar.mjs";
+import { Waivers } from "./riders/waivers.mjs";
+import { FormulaGrant } from "./vanilla/formula-grant.mjs";
+import { TakenAgain } from "./vanilla/taken-again.mjs";
+import { ManeuverWeapon } from "./weapons/maneuver-weapon.mjs";
+import { StrikeGates } from "./weapons/strike-gates.mjs";
+import { TargetMarks } from "./lib/target-marks.mjs";
+import { Fortification } from "./vanilla/fortification.mjs";
+import { OfferedAt } from "./economy/offered-at.mjs";
+import { Flourish } from "./economy/flourish.mjs";
+import { ArmsStrike } from "./vanilla/arms-strike.mjs";
 import { FrequencyGuard } from "./economy/frequency-guard.mjs";
 import { Recharge } from "./economy/recharge.mjs";
 import { SpellFrequency } from "./economy/spell-frequency.mjs";
@@ -105,6 +189,87 @@ import { Vanilla } from "./vanilla/table.mjs";
 export const INIT = [
     ["area targeting's settings", () => AreaTargeting.registerSettings()],
     ["the cast pipeline's own stages", () => CastPipeline.registerDefaults()],
+    ["the use door: an action or a feat used from the sheet", () => UseDoor.registerHooks()],
+    ["Dependents: a construct companion kept in step with its inventor", () => { Dependents.registerHooks(); Dependents.register(); }],
+    ["cooldowns: a use refused while one runs", () => Cooldown.register()],
+    ["riders an effect runs when it ends", () => OnEnd.registerHooks()],
+    ["what a trait needs of its holder", () => TraitRequires.register()],
+    ["a condition that must counteract its holder", () => ConditionCounteract.register()],
+    ["what a consumable's usage needs", () => Usage.register()],
+    ["an innovation's level and Price", () => { InnovationItem.register(); InnovationItem.registerHooks(); }],
+    ["an effect that lasts while an item is worn", () => WhileEquipped.registerHooks()],
+    ["backswing and sweep, from this turn's attacks", () => { AttackLedger.register(); AttackLedger.registerHooks(); }],
+    ["the light mortar's actions", () => { Mortar.register(); Mortar.registerHooks(); }],
+    ["a check waiver set up again", () => { Waivers.register(); Waivers.registerHooks(); }],
+    ["formulas an item grants", () => FormulaGrant.registerHooks()],
+    ["a feat taken again only from a level", () => TakenAgain.registerHooks()],
+    ["a maneuver made with a weapon", () => { ManeuverWeapon.register(); ManeuverWeapon.registerHooks(); }],
+    ["a Strike within reach, with the hand it needs", () => { StrikeGates.register(); StrikeGates.registerHooks(); }],
+    ["marks of the one creature targeted", () => TargetMarks.register()],
+    ["a critical hit turned by fortification", () => Fortification.register()],
+    ["a free action offered as its trigger comes", () => OfferedAt.registerHooks()],
+    ["one flourish a round", () => Flourish.register()],
+    ["half the character's level, as a roll option", () => HalfLevel.register()],
+    ["a feat that must fill its slot", () => FillsSlot.registerHooks()],
+    ["the Invent downtime activity", () => { Invent.register(); Invent.registerHooks(); }],
+    ["someone else's innovation, used untrained", () => { ForeignInnovation.register(); ForeignInnovation.registerHooks(); }],
+    ["no healing for a creature immune to it", () => HealingImmunity.register()],
+    ["a construct at 0 Hit Points: broken, dying, destroyed, rebuilt", () => { ConstructDying.register(); ConstructDying.registerHooks(); }],
+    ["an innovation rebuilt, and fixed at daily preparations", () => { InnovationRebuild.register(); InnovationRebuild.registerHooks(); }],
+    ["what a construct companion cannot do", () => ConstructLimits.register()],
+    ["a construct companion or an animal companion, not both", () => CompanionKind.registerHooks()],
+    ["a toggle asked for as its moment comes", () => { AsksToggle.register(); AsksToggle.registerHooks(); }],
+    ["a reaction to damage about to land", () => { WouldTakeDamage.register(); WouldTakeDamage.registerHooks(); }],
+    ["an attack against AC answered with another DC", () => AttackDcSwap.register()],
+    ["a maneuver after a Strike that hit", () => FollowsStrike.register()],
+    ["a skill action with another statistic", () => SkillActionVia.register()],
+    ["an effect shared with allies chosen at preparations", () => SharesEffect.registerHooks()],
+    ["a skill rolled in place of another", () => SkillSwap.register()],
+    ["a choice carried to another item", () => CarriesChoice.registerHooks()],
+    ["daily items left undeclared", () => { Contingency.register(); Contingency.registerHooks(); }],
+    ["an innovation folded into its compact form", () => Collapses.register()],
+    ["tools built into the innovation", () => BuiltIn.registerHooks()],
+    ["a Stride before the rest", () => StridesFirst.register()],
+    ["riding a construct", () => Mounted.register()],
+    ["a reaction to a concentrate action", () => Distracts.register()],
+    ["a weapon innovation with two configurations", () => { DualForm.register(); DualForm.registerHooks(); }],
+    ["a Leap with the construct, Striking", () => DuoKick.register()],
+    ["mines laid on the board", () => { Mines.register(); Mines.registerHooks(); }],
+    ["a line that bounces off walls", () => Bounces.register()],
+    ["minutes to attach, and what comes off with its armor or shield", () => SetupTime.register()],
+    ["an object set down on the board", () => { PlacedObject.register(); PlacedObject.registerHooks(); }],
+    ["a sleeper shaken awake", () => Wake.registerHooks()],
+    ["an emanation that moves with its holder", () => Emanates.registerHooks()],
+    ["a lingering area a damage type clears", () => Melts.register()],
+    ["a fall caught by something worn", () => Cushion.registerHooks()],
+    ["a well of upturned gravity", () => { Gravity.register(); Gravity.registerHooks(); }],
+    ["a seal against the summoned", () => { Seal.register(); Seal.registerHooks(); }],
+    ["a corpse made to walk", () => { AnimatesCorpse.register(); AnimatesCorpse.registerHooks(); }],
+    ["wheels that carry their wearer", () => { Skates.register(); Skates.registerHooks(); }],
+    ["the entrench armor traits", () => { Entrench.register(); Entrench.registerHooks(); }],
+    ["a condition only the table knows, asked first", () => AsksFirst.register()],
+    ["what a gadget gathers, told to the GM", () => { Information.register(); Information.registerHooks(); }],
+    ["one more property rune on the innovation", () => { RuneCapacity.register(); RuneCapacity.registerHooks(); }],
+    ["Hide and Sneak need cover or concealment", () => { Hiding.register(); Hiding.registerHooks(); }],
+    ["a bonus against spells aimed at the armor", () => ArmorSpellBonus.register()],
+    ["nonlethal damage knocks out", () => Nonlethal.register()],
+    ["Reconfigure: a choice made again", () => { Reconfigure.register(); Reconfigure.registerHooks(); }],
+    ["Infinite Invention, and a feat whose innovation is gone", () => { InfiniteInvention.register(); InfiniteInvention.registerHooks(); }],
+    ["an effect taken at daily preparations", () => PreparesEffect.registerHooks()],
+    ["a versatile trait for a type the weapon already deals, chosen again", () => VersatileRechoice.registerHooks()],
+    ["an action an item gives its holder", () => { GrantsAction.register(); GrantsAction.registerHooks(); }],
+    ["a concealable weapon", () => { Concealable.register(); Concealable.registerHooks(); }],
+    ["a hampering weapon slows what it hits", () => Hampering.registerHooks()],
+    ["what a Disarm reaches and takes", () => { DisarmOutcome.register(); DisarmOutcome.registerHooks(); }],
+    ["a tethered weapon pulled back", () => { Tethered.register(); Tethered.registerHooks(); }],
+    ["Parry needs training in the weapon", () => Parry.registerHooks()],
+    ["a lethal attack with a nonlethal weapon", () => { LethalChoice.register(); LethalChoice.registerHooks(); }],
+    ["a razing weapon against objects", () => Razing.register()],
+    ["Climb needs both hands", () => Climbing.register()],
+    ["fatal aim changes grip with an Interact", () => FatalAim.registerHooks()],
+    ["difficult terrain around a worn innovation", () => WornTerrain.registerHooks()],
+    ["Lock On", () => { LockOn.register(); LockOn.registerHooks(); }],
+    ["a trait chosen at use, and a Strike armed by a use", () => { ArmsStrike.register(); ArmsStrike.registerHooks(); }],
     ["recharging", () => Recharge.registerHooks()],
     ["spell frequency", () => SpellFrequency.registerHooks()],
     ["feat and action frequency", () => FrequencyGuard.registerHooks()],
@@ -211,11 +376,14 @@ export const SETUP = [
     ["the damage bus", () => DamageBus.install()],
     ["the check pipeline", () => CheckPipeline.install()],
     ["the cast pipeline", () => CastPipeline.install()],
+    ["the use door: an item macro", () => UseDoor.install()],
+    ["the condition gate", () => ConditionGate.install()],
+    ["rules patches on pf2e's own rule elements", () => RulesPatch.install()],
     ["character preparation", () => ActorPreparation.install()],
+    ["weapon and armor preparation", () => ItemPreparation.install()],
     ["detection modes", () => DetectionModes.install()],
     ["movement cost", () => MovementCost.install()],
     ["the reroll pipeline", () => RerollPipeline.install()],
-    ["what sickened refuses", () => Conditions.install()],
 ];
 
 export const RIDER_SETUP = [

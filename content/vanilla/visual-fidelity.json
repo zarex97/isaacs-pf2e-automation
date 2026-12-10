@@ -1,0 +1,38 @@
+{
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.visual-fidelity.Patch1",
+                "rule": {
+                    "key": "Sense",
+                    "selector": "darkvision"
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.visual-fidelity.Patch2",
+                "rule": {
+                    "key": "Sense",
+                    "selector": "low-light-vision"
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.visual-fidelity.Patch3",
+                "rule": {
+                    "key": "Sense",
+                    "selector": "see-invisibility"
+                }
+            }
+        ]
+    },
+    "conditionCounteract": {
+        "conditions": [
+            "blinded"
+        ],
+        "dc": "class",
+        "rank": "half-level-up"
+    }
+}

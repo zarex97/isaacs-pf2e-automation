@@ -1,0 +1,8 @@
+{
+    "armorSpellBonus": {
+        "spells": [
+            "heat-metal"
+        ],
+        "value": 4
+    }
+}

@@ -9,7 +9,7 @@
  * reads another copy of the list, and `--top <n>` changes how many are shown (10).
  */
 import path from "node:path";
-import { TRACKERS, allowedTags, rank, readTrackers, readVocabulary, report, suggest, tagsOf } from "./lib/patterns.mjs";
+import { TRACKERS, allowedTags, proposedTags, rank, readTrackers, readVocabulary, report, suggest, tagsOf } from "./lib/patterns.mjs";
 
 const args = process.argv.slice(2);
 const option = (name) => {
@@ -46,4 +46,4 @@ if (unknown.length > 0) {
     console.error(`Not in the vocabulary: ${unknown.join(", ")} — see Docs/patterns.md.`);
     process.exit(1);
 }
-console.log(report(vocabulary, rank(rows, tags, { exclude, top }), { suggested, rows }));
+console.log(report(vocabulary, rank(rows, tags, { exclude, top, proposed: proposedTags(vocabulary) }), { suggested, rows }));

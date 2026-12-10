@@ -1,0 +1,46 @@
+{
+    "requires": {
+        "targetWithin": 5,
+        "targetNotTraits": [
+            "construct",
+            "undead"
+        ]
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "predicate": [
+                {
+                    "gte": [
+                        "skill:occultism:rank",
+                        1
+                    ]
+                }
+            ],
+            "apply": {
+                "type": "tell-spellcasting"
+            }
+        },
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "effect",
+                "slug": "krasovnatype-bound",
+                "label": "ISAACS_AUTOMATION.Vanilla.krasovnatype.Bound",
+                "marksTarget": "krasovnatype",
+                "rules": [
+                    {
+                        "key": "FlatModifier",
+                        "selector": "skill-check",
+                        "type": "item",
+                        "value": 1,
+                        "predicate": [
+                            "action:recall-knowledge",
+                            "target:mark:krasovnatype"
+                        ]
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -1,6 +1,8 @@
 import { CastPipeline } from "./cast-pipeline.mjs";
+import { ItemPreparation } from "./lib/item-preparation.mjs";
 import { buildRidersApi } from "./riders-api.mjs";
 import { FrequencyGuard, mayPost } from "./economy/frequency-guard.mjs";
+import { Usage, unmetUsage } from "./economy/usage.mjs";
 import { Recharge, intervalSeconds } from "./economy/recharge.mjs";
 import { SpellFrequency } from "./economy/spell-frequency.mjs";
 import { ActorPreparation } from "./lib/actor-preparation.mjs";
@@ -16,6 +18,7 @@ import { rowsFor } from "./vanilla/describe.mjs";
 import { Indicator } from "./vanilla/indicator.mjs";
 import { Vanilla } from "./vanilla/table.mjs";
 import { RerollPipeline } from "./lib/reroll-pipeline.mjs";
+import { ConditionGate } from "./lib/condition-gate.mjs";
 import { describeActor, describeDamage, riderOptions, targetingOptions, testPredicate } from "./lib/roll-options.mjs";
 import { catchTokens } from "./targeting/catch.mjs";
 import { canRotate, configFor, feetOf, originTokenFor } from "./targeting/config.mjs";
@@ -48,8 +51,10 @@ export function buildApi() {
         damageBus: DamageBus,
         checkPipeline: CheckPipeline,
         actorPreparation: ActorPreparation,
+        itemPreparation: ItemPreparation,
         detectionModes: DetectionModes,
         rerollPipeline: RerollPipeline,
+        conditionGate: ConditionGate,
 
         // Area targeting and its registries (`registerPreAim`, `registerAfterAim`, …).
         targeting: AreaTargeting,
@@ -83,6 +88,7 @@ export function buildApi() {
         spellFrequency: SpellFrequency,
         frequencyGuard: FrequencyGuard,
         economy: { intervalSeconds, mayPost },
+        usage: { enforceTrait: (trait) => Usage.enforceTrait(trait), traits: () => Usage.traits(), unmetUsage },
 
         // Roll options, degrees and the encounter's damage mark.
         rollOptions: { testPredicate, targetingOptions, riderOptions, describeActor, describeDamage },

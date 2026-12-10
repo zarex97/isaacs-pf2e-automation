@@ -1,0 +1,182 @@
+{
+    "areaTargeting": {
+        "area": {
+            "type": "burst",
+            "value": 15
+        },
+        "range": 30,
+        "affects": "all"
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "save",
+                "statistic": "fortitude",
+                "dc": 23,
+                "traits": [
+                    "poison",
+                    "incapacitation"
+                ],
+                "riders": [
+                    {
+                        "outcomes": [
+                            "success"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "label": "ISAACS_AUTOMATION.Vanilla.nap-gas-dispenser.Groggy",
+                            "slug": "nap-gas-groggy",
+                            "rules": [
+                                {
+                                    "key": "FlatModifier",
+                                    "selector": "perception",
+                                    "type": "status",
+                                    "value": -2
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "success"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "slowed",
+                            "value": 1
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "failure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "minutes"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "slowed",
+                            "value": 1
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "hours"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "slowed",
+                            "value": 1
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "failure"
+                        ],
+                        "apply": {
+                            "type": "effect",
+                            "label": "ISAACS_AUTOMATION.Vanilla.nap-gas-dispenser.Drowsy",
+                            "slug": "nap-gas-drowsy",
+                            "rules": [],
+                            "carries": [
+                                {
+                                    "event": "turn-end",
+                                    "self": true,
+                                    "apply": {
+                                        "type": "condition",
+                                        "slug": "prone"
+                                    }
+                                },
+                                {
+                                    "event": "turn-end",
+                                    "self": true,
+                                    "duration": {
+                                        "value": 1,
+                                        "unit": "minutes"
+                                    },
+                                    "apply": {
+                                        "type": "condition",
+                                        "slug": "unconscious",
+                                        "wakeBy": 1
+                                    }
+                                },
+                                {
+                                    "event": "turn-end",
+                                    "self": true,
+                                    "apply": {
+                                        "type": "expire",
+                                        "slug": "nap-gas-drowsy"
+                                    }
+                                }
+                            ]
+                        },
+                        "duration": {
+                            "value": 1,
+                            "unit": "minutes"
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "apply": {
+                            "type": "effect",
+                            "label": "ISAACS_AUTOMATION.Vanilla.nap-gas-dispenser.Drowsy",
+                            "slug": "nap-gas-drowsy",
+                            "rules": [],
+                            "carries": [
+                                {
+                                    "event": "turn-end",
+                                    "self": true,
+                                    "apply": {
+                                        "type": "condition",
+                                        "slug": "prone"
+                                    }
+                                },
+                                {
+                                    "event": "turn-end",
+                                    "self": true,
+                                    "duration": {
+                                        "value": 1,
+                                        "unit": "minutes"
+                                    },
+                                    "apply": {
+                                        "type": "condition",
+                                        "slug": "unconscious",
+                                        "wakeBy": 3
+                                    }
+                                },
+                                {
+                                    "event": "turn-end",
+                                    "self": true,
+                                    "apply": {
+                                        "type": "expire",
+                                        "slug": "nap-gas-drowsy"
+                                    }
+                                }
+                            ]
+                        },
+                        "duration": {
+                            "value": 1,
+                            "unit": "minutes"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}
