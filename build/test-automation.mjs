@@ -2243,6 +2243,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     const { shaken } = await import("../scripts/riders/wake.mjs");
     check("a sleeper wakes at the Interacts it needs", [shaken({ need: 1, done: 0 }).awake, shaken({ need: 3, done: 0 }), shaken({ need: 3, done: 2 }).awake], [true, { need: 3, done: 1, awake: false }, true]);
     const { stepped, heightAfter } = await import("../scripts/vanilla/placed-object.mjs");
+    const { loadAfter } = await import("../scripts/vanilla/placed-object.mjs");
+    check("a load in Bulk, Light a tenth", [loadAfter([{ bulk: 1, quantity: 2 }, { bulk: 0.1, quantity: 3 }], { bulk: 1 }), loadAfter([], { bulk: 0.1, quantity: 5 })], [3.3, 0.5]);
     check("a placed object moves along its heading and falls by the round", [stepped({ x: 0, y: 0 }, "e", 5, 100), stepped({ x: 0, y: 0 }, "nw", 30, 100), heightAfter(60, 10, 2.5), heightAfter(15, 10, 3)], [{ x: 100, y: 0 }, { x: -600, y: -600 }, 40, 0]);
     const { jumpReach } = await import("../scripts/riders/leap.mjs");
     check("a High or Long Jump by its degree, a device's feet added", [jumpReach("high", "success", { extra: 30 }), jumpReach("long", "success", { total: 27, speed: 25, extra: 45 }), jumpReach("long", "criticalSuccess", { total: 40, speed: 30 }), jumpReach("high", "failure", { speed: 30 }), jumpReach("high", "criticalFailure").none, jumpReach("long", "criticalFailure").prone], [{ horizontal: 5, vertical: 35, prone: false, none: false }, { horizontal: 70, vertical: 0, prone: false, none: false }, { horizontal: 30, vertical: 0, prone: false, none: false }, { horizontal: 15, vertical: 0, prone: false, none: false }, true, true]);

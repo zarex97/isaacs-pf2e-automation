@@ -18957,7 +18957,8 @@
                     "hardness": 2,
                     "brokenThreshold": 12,
                     "save": 0,
-                    "size": "med"
+                    "size": "med",
+                    "actorType": "vehicle"
                 },
                 "heading": true,
                 "moves": {
@@ -18971,7 +18972,8 @@
                 "pushes": {
                     "athletics": 5
                 },
-                "riderTurn": "ISAACS_AUTOMATION.Vanilla.WindUpCartRider"
+                "riderTurn": "ISAACS_AUTOMATION.Vanilla.WindUpCartRider",
+                "capacity": 4
             }
         },
         "wrapped-in-smoke": {

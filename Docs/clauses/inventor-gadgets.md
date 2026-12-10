@@ -36,8 +36,8 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 0 |
-| ✅ | 181 |
-| ⚠️ | 3 |
+| ✅ | 182 |
+| ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 4 |
@@ -433,7 +433,7 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | GAD-34a | "Activate 1 (manipulate)" | when:cast · economy:requires | The use costs 1 action with manipulate, refused unless held in two hands | partial: `consume()` posts the card — no action cost, no usage check | Cloud, world pf, ZZ Inv — Weapon L7: Wind-Up Cart worn on the belt; and held in one hand → the two-hand refusal and used → "Wind-Up Cart must be held in both hands to be used", no card, the gadget kept. Control: carried as its usage says, the same gate (`api.usage.unmetUsage`) answered nothing. **Ruling:** the action count is the table's, as for every pf2e use; the module refuses only what the gadget's usage forbids. | ✅ |
-| GAD-34b | "It can be loaded with up to 4 Bulk of items." | effect:placed-object | The cart carries up to 4 Bulk; more is refused | nothing | Cloud, world pf: the cart is placed as a hazard object (GAD-34f) and carries its rider (GAD-34d). **Gap:** a hazard actor holds no inventory, so items cannot be loaded into it and 4 Bulk is not enforced. | ⚠️ |
+| GAD-34b | "It can be loaded with up to 4 Bulk of items." | effect:placed-object | The cart carries up to 4 Bulk; more is refused | nothing | Cloud, world pf: the cart is now set down as pf2e's vehicle (`stats.actorType: "vehicle"`: AC 15, Hardness 2, 24 Hit Points, Broken Threshold 12) with an inventory; two 2-Bulk crates loaded (4 Bulk), a third crate of 1 → "Wind-Up Cart carries 4 Bulk at most; that would make 5", refused (`capacity`). Control: up to 4 went in unasked. | ✅ |
 | GAD-34c | "while riding the cart, a creature gains two actions at the start of each of its turns, instead of three" | when:turn-start · when:mounted · effect:condition | A creature riding the cart has one action fewer each turn it starts riding | nothing | Cloud, world pf: ZZ Inv — Weapon L1, mounted on the cart with pf2e's Mount, was told at the start of its turn "rides Wind-Up Cart: it has two actions this turn, not three." Control: Weapon L7, not riding, was told nothing. **Ruling:** the action count is the table's, as for every pf2e use — pf2e counts no actions. | ✅ |
 | GAD-34d | "Once activated, the cart moves forward at a speed of 30 feet per round on your turn for up to 1 minute." | effect:placed-object · effect:object-moved · ending:duration | The cart is placed beside the user facing a chosen direction and moves 30 feet forward on each of the user's turns for 1 minute, carrying its rider and load | nothing | Cloud, world pf, ZZ Inv — Weapon L7: the cart placed beside the user facing East, and at the end of its turn it went 30 feet (2800 → 3400) with its rider, Weapon L1, carried the same 30 feet. Control: the dummy's turn ending moved it nowhere. | ✅ |
 | GAD-34e | "If it strikes an obstruction, it attempts to continue its movement, pushing with an Athletics bonus of +5, once per round." | check:skill · economy:once-per-round | Blocked, the cart rolls Athletics at +5 once per round to push on (against the obstruction's DC, the GM's call) | nothing | Cloud, world pf: a wall put 2½ squares ahead → on Weapon L7's next turn end the cart went 5 feet to the wall and stopped, posting "Wind-Up Cart pushes against what blocks it (Athletics): the GM sets the DC" — 1d20 + 5 = 13, once that round. Control: the turn with no wall rolled nothing. **Ruling:** the obstruction's DC is the GM's. | ✅ |

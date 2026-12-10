@@ -23,6 +23,7 @@ import { placeSquare } from "./mines.mjs";
  * - `aura: { radius, statistic, dc, condition, critical }`: each creature within `radius` feet of it (in three dimensions)
  *   rolls `statistic` against `dc` once — as it is set down or on first coming near — and on a failure has `condition`
  *   while it stays within; on a critical failure also `critical` (`{ slug, rounds }`) — *Flare Beacon*'s dazzle;
+ * - `capacity` (Bulk, with `stats.actorType: "vehicle"`): what it may be loaded with;
  * - `riderTurn: <lang key>`: what a creature riding it is told at the start of its turn (*Wind-Up Cart*'s two actions).
  */
 
@@ -85,8 +86,26 @@ async function askToss(title, up) {
     });
 }
 
+/** The Bulk a load would weigh with one more item: Light counts a tenth. Pure. */
+export function loadAfter(items, added) {
+    const weight = (entry) => (Number(entry?.bulk) || 0) * Math.max(1, Number(entry?.quantity) || 1);
+    return Math.round(((items ?? []).reduce((sum, entry) => sum + weight(entry), 0) + weight(added)) * 10) / 10;
+}
+
 function hazardSource(spec, item, owner) {
     const s = spec.stats ?? {};
+    // `stats.actorType: "vehicle"` — an object that carries a load (*Wind-Up Cart*): pf2e's vehicle has an inventory.
+    if (s.actorType === "vehicle") {
+        return {
+            name: item.name, type: "vehicle", img: item.img, ownership: { ...owner.ownership },
+            system: {
+                attributes: { ac: { value: Number(s.ac) || 10 }, hardness: Number(s.hardness) || 0, hp: { value: Number(s.hp) || 1, max: Number(s.hp) || 1, brokenThreshold: Number(s.brokenThreshold) || 0 } },
+                details: { level: { value: item.level ?? 0 } },
+                traits: { size: { value: s.size ?? "med" } },
+            },
+            prototypeToken: { actorLink: true, disposition: owner.prototypeToken?.disposition ?? 1 },
+        };
+    }
     return {
         name: item.name,
         type: "hazard",
@@ -309,6 +328,16 @@ export const PlacedObject = {
     },
 
     registerHooks() {
+        // `capacity` (Bulk): a load past it is refused — *Wind-Up Cart*'s "It can be loaded with up to 4 Bulk of items."
+        Hooks.on("preCreateItem", (item, data) => {
+            const capacity = Number(item.parent?.getFlag?.(LIB_ID, FLAG)?.spec?.capacity);
+            if (!Number.isFinite(capacity) || capacity <= 0 || !item.isOfType?.("physical")) return true;
+            const held = item.parent.items.filter((i) => i.isOfType?.("physical")).map((i) => ({ bulk: i.system?.bulk?.value, quantity: i.system?.quantity }));
+            const after = loadAfter(held, { bulk: data?.system?.bulk?.value ?? item.system?.bulk?.value, quantity: data?.system?.quantity ?? item.system?.quantity });
+            if (after <= capacity) return true;
+            ui.notifications?.warn(t("PlacedObject.Overloaded", { name: item.parent.name, capacity, after }));
+            return false;
+        });
         Hooks.on("pf2e.endTurn", async (combatant) => {
             if (!isActiveGM() || !combatant?.actor) return;
             for (const { token, record } of placed()) {
