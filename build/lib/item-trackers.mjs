@@ -1,6 +1,6 @@
 /**
  * Item trackers: clause trackers whose rows quote items, traits or Archives of Nethys pages, rather than one
- * spell or one condition each — the Inventor's five and the generic trackers they cite.
+ * spell or one condition each — the Inventor's five, the Witch's seven (1.9.0) and the generic trackers they cite.
  *
  * A tracker lists its **items** in a table headed `| ID | Item | Name | Source |`: the item's slugs (one or
  * more, in backticks — a gadget family lists every tier), and the texts its clauses quote, separated by ` · `:
@@ -32,10 +32,23 @@ export const ITEM_TRACKERS = {
     "pf2e-weapon-traits.md": "WT",
     "pf2e-armor-specialization.md": "AS",
     "pf2e-action-traits.md": "AT",
+    "witch-class.md": "WIT",
+    "witch-patrons-lessons.md": "WPL",
+    "witch-hexes.md": "WHX",
+    "witch-spells.md": "WSP",
+    "witch-feats.md": "WIF",
+    "witch-archetypes.md": "WIA",
+    "familiar-abilities.md": "FAM",
 };
 
 /** The trackers that between them must list every Inventor item pf2e ships. */
 export const INVENTOR_TRACKERS = ["inventor-class.md", "inventor-modifications.md", "inventor-feats.md", "inventor-archetypes.md", "inventor-gadgets.md"];
+
+/** The trackers that between them must list every Witch item the snapshot holds (1.9.0). */
+export const WITCH_TRACKERS = ["witch-class.md", "witch-patrons-lessons.md", "witch-hexes.md", "witch-spells.md", "witch-feats.md", "witch-archetypes.md", "familiar-abilities.md"];
+
+/** Each class's trackers, by the class the snapshot files an item under. */
+export const CLASS_TRACKERS = { inventor: INVENTOR_TRACKERS, witch: WITCH_TRACKERS };
 
 export const MARKS = ["☐", "✅", "⚠️", "❌", "🔧", "—"];
 
@@ -120,16 +133,17 @@ export function checkTracker(name, markdown, texts) {
     return { problems, items: [...byId.values()].flatMap((i) => i.slugs), clauses: clauses.length, counts };
 }
 
-/** What the Inventor's trackers leave out, or list twice, of the items pf2e ships. */
-export function coverage(listed, texts) {
+/** What one class's trackers leave out, or list twice, of the items the snapshot files under that class. */
+export function coverage(listed, texts, klass = "inventor") {
     const problems = [];
     const counted = new Map();
     for (const slug of listed) counted.set(slug, (counted.get(slug) ?? 0) + 1);
     for (const [slug, n] of counted) if (n > 1) problems.push(`${slug} is listed ${n} times`);
-    const missing = Object.keys(texts.items).filter((slug) => !counted.has(slug));
+    const label = klass[0].toUpperCase() + klass.slice(1);
+    const missing = Object.keys(texts.items).filter((slug) => (texts.items[slug].class ?? "inventor") === klass && !counted.has(slug));
     // A long list is one line: a tracker still being written leaves out hundreds.
-    if (missing.length > 10) problems.push(`${missing.length} Inventor items are in no tracker, among them ${missing.slice(0, 5).join(", ")}`);
-    else for (const slug of missing) problems.push(`${slug} (${texts.items[slug].name}) is in no Inventor tracker`);
+    if (missing.length > 10) problems.push(`${missing.length} ${label} items are in no tracker, among them ${missing.slice(0, 5).join(", ")}`);
+    else for (const slug of missing) problems.push(`${slug} (${texts.items[slug].name}) is in no ${label} tracker`);
     return problems;
 }
 
@@ -137,7 +151,7 @@ export function coverage(listed, texts) {
 export function checkAll({ root = ROOT, requireAll = false } = {}) {
     const texts = readTexts(root);
     const problems = [];
-    const inventorListed = [];
+    const listed = Object.fromEntries(Object.keys(CLASS_TRACKERS).map((k) => [k, []]));
     const summary = {};
     for (const name of Object.keys(ITEM_TRACKERS)) {
         const file = path.join(root, "Docs", "clauses", name);
@@ -147,10 +161,10 @@ export function checkAll({ root = ROOT, requireAll = false } = {}) {
         }
         const result = checkTracker(name, fs.readFileSync(file, "utf8"), texts);
         problems.push(...result.problems.map((p) => `${name}: ${p}`));
-        if (INVENTOR_TRACKERS.includes(name)) inventorListed.push(...result.items);
+        for (const [klass, files] of Object.entries(CLASS_TRACKERS)) if (files.includes(name)) listed[klass].push(...result.items);
         summary[name] = { clauses: result.clauses, counts: result.counts };
     }
-    if (requireAll) problems.push(...coverage(inventorListed, texts));
+    if (requireAll) for (const klass of Object.keys(CLASS_TRACKERS)) problems.push(...coverage(listed[klass], texts, klass));
     // Every row's tags, from the closed list — the vocabulary's own problems (precedents) are npm test's.
     const rows = Object.keys(summary).flatMap((name) => trackerRows(fs.readFileSync(path.join(root, "Docs", "clauses", name), "utf8"), name));
     const ids = new Set(rows.map((r) => r.id));

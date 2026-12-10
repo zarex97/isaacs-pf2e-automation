@@ -120,17 +120,35 @@ console.log(`pf2e ${index.pf2e}: ${Object.keys(index.spells).length} spells, ${O
     // The words of the Inventor and everything it leans on — the class, its features, feats and actions, the
     // archetypes built on it, every gadget — and of every trait, for the Inventor trackers and the generic
     // trackers they cite (pf2e-weapon-traits, pf2e-action-traits).
-    const ARCHETYPE_ROOTS = /inventor dedication|munitions master dedication|basic breakthrough/i;
+    // …and of the Witch (1.9.0): its class, features, feats and actions, the two archetypes built on it (Witch, Seneschal
+    // Witch), the familiar every witch has (the Familiar and Pet feats) and the whole familiar-abilities pack, and Refocus,
+    // which ADR-0010 makes restore a point.
+    // …and of the Witch (1.9.0): its class, features, feats and actions, the two archetypes built on it (Witch, Seneschal
+    // Witch), the familiar every witch has (the Familiar and Pet feats) and the whole familiar-abilities pack, Refocus —
+    // which ADR-0010 makes restore a point — every hex, and the spells a patron or lesson teaches the familiar that no
+    // vanilla-spell tracker holds yet. `inScope` answers which class's trackers must list the item, or false.
+    const INVENTOR_ROOTS = /inventor dedication|munitions master dedication|basic breakthrough/i;
+    const WITCH_ROOTS = /witch dedication|basic witchcraft|basic witch spellcasting|expert witch spellcasting/i;
+    const WITCH_SPELLS = ["summon-plant-or-fungus", "déjà-vu", "share-lore", "pest-form", "gentle-landing", "pummeling-rubble", "mystic-armor",
+        "mad-monkeys", "chilling-darkness", "wall-of-wind", "mind-of-menace", "insect-form", "feet-to-fins", "ring-of-truth", "raise-dead",
+        "field-of-life", "subconscious-suggestion"];
     const inScope = (doc, pack) => {
         const traits = doc.system?.traits?.value ?? [];
         const prerequisites = (doc.system?.prerequisites?.value ?? []).map((p) => p.value ?? "").join("; ");
+        const slug = itemSlug(doc);
         switch (pack) {
-            case "classes": return itemSlug(doc) === "inventor";
-            case "classfeatures": return traits.includes("inventor");
-            case "feats-srd": return traits.includes("inventor") || ARCHETYPE_ROOTS.test(prerequisites)
-                || ["inventor-dedication", "munitions-master-dedication", "inventor"].includes(itemSlug(doc));
-            case "actionspf2e": return traits.includes("inventor") || itemSlug(doc) === "engineers-efficiency";
-            case "equipment-srd": return traits.includes("gadget");
+            case "classes": return slug === "inventor" ? "inventor" : slug === "witch" ? "witch" : false;
+            case "classfeatures": return traits.includes("inventor") ? "inventor" : traits.includes("witch") ? "witch" : false;
+            case "feats-srd":
+                if (traits.includes("inventor") || INVENTOR_ROOTS.test(prerequisites) || ["inventor-dedication", "munitions-master-dedication", "inventor"].includes(slug)) return "inventor";
+                if (traits.includes("witch") || WITCH_ROOTS.test(prerequisites) || ["witch-dedication", "seneschal-witch-dedication", "familiar", "pet"].includes(slug)) return "witch";
+                return false;
+            case "actionspf2e":
+                if (traits.includes("inventor") || slug === "engineers-efficiency") return "inventor";
+                return traits.includes("witch") || ["patrons-presence", "patrons-claim", "refocus"].includes(slug) ? "witch" : false;
+            case "equipment-srd": return traits.includes("gadget") ? "inventor" : false;
+            case "familiar-abilities": return "witch";
+            case "spells-srd": return traits.includes("hex") || WITCH_SPELLS.includes(slug) ? "witch" : false;
             default: return false;
         }
     };
@@ -140,7 +158,7 @@ console.log(`pf2e ${index.pf2e}: ${Object.keys(index.spells).length} spells, ${O
     // Slugs repeat across packs — the Overdrive feature and the Overdrive action, the Inventor class and the
     // Inventor skill feat — so a slug already taken is keyed with its kind (`action:overdrive`), and a class
     // always is (`class:inventor`). Packs are read in a fixed order, so the keys are stable.
-    const KIND = { classes: "class", classfeatures: "feature", "feats-srd": "feat", actionspf2e: "action", "equipment-srd": "equipment" };
+    const KIND = { classes: "class", classfeatures: "feature", "feats-srd": "feat", actionspf2e: "action", "equipment-srd": "equipment", "familiar-abilities": "ability", "spells-srd": "spell" };
     for (const name of Object.keys(KIND)) {
         const { items: docs } = await itemsOf(name);
         for (const doc of docs.filter((d) => itemSlug(d) && inScope(d, name)).sort((a, b) => itemSlug(a).localeCompare(itemSlug(b)))) {
@@ -153,6 +171,9 @@ console.log(`pf2e ${index.pf2e}: ${Object.keys(index.spells).length} spells, ${O
                 type: doc.type,
                 level: doc.system?.level?.value ?? null,
                 traits: [...(doc.system?.traits?.value ?? [])].sort(),
+                class: inScope(doc, name),
+                // A legacy item (pre-remaster) is listed and marked —, not automated (1.9.0).
+                remaster: doc.system?.publication?.remaster ?? null,
                 text: plainText(localized(doc.system?.description?.value ?? "")),
             };
         }
@@ -171,7 +192,7 @@ console.log(`pf2e ${index.pf2e}: ${Object.keys(index.spells).length} spells, ${O
     // Plus pf2e items a table entry carries riders for that are no Inventor's own: `armor-expertise` is pf2e's armor
     // specialization, where the wood group's rider lives.
     const CITED = { "armor-expertise": "classfeatures", "animal-companion-ranger": "feats-srd", "cavalier-dedication": "feats-srd", "faithful-steed": "feats-srd", "spirit-companion": "feats-srd", "mammoth-lord-dedication": "feats-srd", "demon-hunting-companion": "feats-srd", "commanders-companion": "feats-srd", "animal-companion": "feats-srd", "drake-rider-dedication": "feats-srd", "animal-trainer-dedication": "feats-srd", "beastmaster-dedication": "feats-srd" };
-    index.items = Object.fromEntries([...Object.entries(itemText.items).map(([key, item]) => [key.replace(/^[a-z]+:/, ""), item.pack]), ...Object.entries(CITED)].sort(([a], [b]) => a.localeCompare(b)));
+    index.items = Object.fromEntries([...Object.entries(itemText.items).filter(([, item]) => item.pack !== "spells-srd").map(([key, item]) => [key.replace(/^[a-z]+:/, ""), item.pack]), ...Object.entries(CITED)].sort(([a], [b]) => a.localeCompare(b)));
     fs.writeFileSync(OUT, `${JSON.stringify(index, null, 1)}\n`);
     console.log(`${Object.keys(itemText.items).length} items' and ${Object.keys(itemText.traits).length} traits' text → ${path.relative(ROOT, ITEM_TEXT_OUT)}`);
 }

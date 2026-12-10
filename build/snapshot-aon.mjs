@@ -42,6 +42,13 @@ export const PAGES = {
     "armor-cloth": "ArmorGroups.aspx?ID=5",
     "armor-skeletal": "ArmorGroups.aspx?ID=6",
     "armor-wood": "ArmorGroups.aspx?ID=7",
+    // The Witch (1.9.0): the class page, its patron themes and lessons, and the familiar rules pf2e ships no text for.
+    "witch": "Classes.aspx?ID=38",
+    "patron-themes": "Patrons.aspx",
+    "lessons": "Lessons.aspx",
+    "familiars": "Rules.aspx?ID=2121",
+    "familiar-abilities-rules": "Rules.aspx?ID=2125",
+    "selecting-familiar-abilities": "Rules.aspx?ID=2124",
 };
 
 const decode = (text) => text
@@ -64,8 +71,13 @@ export function entryText(html) {
 }
 
 if (import.meta.url === url.pathToFileURL(process.argv[1]).href) {
-    const pages = {};
+    // Only pages not yet snapshotted are fetched, unless `--all`: a page re-fetched could change under a tracker already
+    // driven against it.
+    const all = process.argv.includes("--all");
+    const kept = !all && fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")).pages : {};
+    const pages = { ...kept };
     for (const [key, page] of Object.entries(PAGES)) {
+        if (pages[key]) continue;
         const response = await fetch(BASE + page);
         if (!response.ok) throw new Error(`${page} answered ${response.status}`);
         pages[key] = { url: BASE + page, text: entryText(await response.text()) };
