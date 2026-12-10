@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 76 |
-| ✅ | 148 |
+| ☐ | 71 |
+| ✅ | 153 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -526,11 +526,11 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-43a | "Your last action was a successful Strike against a foe using your weapon innovation." | economy:last-action | Refused unless the inventor's previous action was a Strike with the weapon innovation that hit | nothing |  | ☐ |
-| INF-43b | "When you use Explosive Maneuver, choose Grapple, Shove, or Trip." | check:caster-choice · check:maneuver | Grapple, Shove or Trip chosen at use | nothing |  | ☐ |
-| INF-43c | "Your weapon innovation must have a weapon trait that matches the action you chose" | economy:requires | A maneuver the weapon has no trait for is refused | nothing |  | ☐ |
-| INF-43d | "You take the chosen action against the same foe as your previous successful Strike, using the same multiple attack penalty as your previous successful Strike." | check:maneuver · economy:attack-penalty · reach:single | The maneuver rolls against the Strike's target at that Strike's MAP | nothing |  | ☐ |
-| INF-43e | "You still increase your multiple attack penalty after the Grapple, Shove, or Trip, as normal." | economy:attack-penalty | The maneuver still adds to MAP | nothing |  | ☐ |
+| INF-43a | "Your last action was a successful Strike against a foe using your weapon innovation." | economy:last-action | Refused unless the inventor's previous action was a Strike with the weapon innovation that hit | nothing | Cloud, world pf, ZZ Inv — Weapon L7: used cold → refused "last action was not a Strike with Warhammer that hit" (`followsStrike`, the attack ledger's new last act). After a Warhammer Strike that hit the dummy, it went through. Controls: after a Strike that critically failed, refused again; the hit's own card is what lets it through. | ✅ |
+| INF-43b | "When you use Explosive Maneuver, choose Grapple, Shove, or Trip." | check:caster-choice · check:maneuver | Grapple, Shove or Trip chosen at use | nothing | Cloud, world pf: Weapon L7's prepared Warhammer (grapple, shove, trip among its traits) asked "which maneuver? Grapple / Shove / Trip"; Shove and Trip were each rolled as chosen. | ✅ |
+| INF-43c | "Your weapon innovation must have a weapon trait that matches the action you chose" | economy:requires | A maneuver the weapon has no trait for is refused | nothing | Cloud, world pf: Weapon L1's Warhammer (shove, trip — no grapple) was offered "Shove / Trip" only. Control: Weapon L7's, with grapple, offered all three. | ✅ |
+| INF-43d | "You take the chosen action against the same foe as your previous successful Strike, using the same multiple attack penalty as your previous successful Strike." | check:maneuver · economy:attack-penalty · reach:single | The maneuver rolls against the Strike's target at that Strike's MAP | nothing | Cloud, world pf, Weapon L7: a hit, then a second hit at −5, then Explosive Maneuver → Shove rolled at the same dummy (the second Strike's target) with "Multiple attack penalty (the Strike's)" −5. Control: after a first hit at 0, the Trip rolled at 0. | ✅ |
+| INF-43e | "You still increase your multiple attack penalty after the Grapple, Shove, or Trip, as normal." | economy:attack-penalty | The maneuver still adds to MAP | nothing | Cloud, world pf, Weapon L7 in an encounter: a hit, the Trip, then a Strike rolled as the first attack was raised to −10 (the maneuver counted as the second attack). Control: the next round, a hit and then a Strike rolled as the first attack stayed at 0. | ✅ |
 
 ### INF-44 Paragon Companion
 

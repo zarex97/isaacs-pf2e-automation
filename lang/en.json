@@ -632,7 +632,8 @@
                 "wornTerrain": "Terrain around the wearer",
                 "locksOn": "Locks on",
                 "wouldTakeDamage": "A reaction before damage lands",
-                "swapsAttackDc": "An attack judged against another DC"
+                "swapsAttackDc": "An attack judged against another DC",
+                "followsStrike": "A maneuver after a Strike that hit"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -675,7 +676,8 @@
             "WornTerrain": "While the armor innovation is worn, the squares within {feet} feet are difficult terrain for enemies",
             "LocksOn": "Designates a targeted enemy; a Command next gives the construct a circumstance bonus to attacks against it until the end of the turn",
             "WouldTakeDamage": "Offered as damage is about to land{reduce}",
-            "SwapsAttackDc": "Offered as an attack against AC is declared: judged against the {statistic} DC instead"
+            "SwapsAttackDc": "Offered as an attack against AC is declared: judged against the {statistic} DC instead",
+            "FollowsStrike": "Only after a hit with the {weapon}: {maneuvers}, at the same foe and multiple attack penalty"
         },
         "Vanilla": {
             "command": {
@@ -2272,6 +2274,12 @@
             "Question": "{attacker} attacks {actor} (AC {ac}). Use {item}, so the attack targets DC {dc} instead?",
             "Take": "Use {item} (DC {dc})",
             "Label": "{statistic} DC ({item})"
+        },
+        "FollowsStrike": {
+            "NoHit": "{name}: {actor}'s last action was not a Strike with {weapon} that hit.",
+            "NoTrait": "{name}: {weapon} has no trait for Grapple, Shove or Trip.",
+            "Question": "{name}: which maneuver?",
+            "Map": "Multiple attack penalty (the Strike's)"
         }
     }
 }

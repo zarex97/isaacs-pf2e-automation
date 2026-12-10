@@ -1,0 +1,10 @@
+{
+    "followsStrike": {
+        "weapon": "innovation",
+        "maneuvers": [
+            "grapple",
+            "shove",
+            "trip"
+        ]
+    }
+}

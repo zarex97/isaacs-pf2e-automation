@@ -2175,6 +2175,11 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("a reduction lent as temporary Hit Points gives back only what it did not absorb", [restoredTemp(4, 9), restoredTemp(4, 0), restoredTemp(0, 5), restoredTemp(4, 2)], [4, 0, 0, 2]);
     const { againstAc } = await import("../scripts/vanilla/attack-dc-swap.mjs");
     check("an attack against AC, by the DC's slug or its statistic's", [againstAc({ slug: "ac" }), againstAc({ statistic: { slug: "ac" } }), againstAc({ slug: "reflex" }), againstAc(null)], [true, true, false, false]);
+    const { actOf, isHitWith } = await import("../scripts/economy/attack-ledger.mjs");
+    check("a message as an act: an attack roll is a Strike, a use or an action's check an action, a damage roll nothing", [actOf({ type: "attack-roll", itemId: "w", outcome: "success", map: -5 })?.kind, actOf({ isUse: true })?.kind, actOf({ type: "skill-check", options: ["action:trip"] })?.kind, actOf({ type: "damage-roll" })], ["strike", "action", "action", null]);
+    check("a hit with the weapon: success or better, with that weapon", [isHitWith({ kind: "strike", item: "w", outcome: "criticalSuccess" }, "w"), isHitWith({ kind: "strike", item: "w", outcome: "failure" }, "w"), isHitWith({ kind: "strike", item: "x", outcome: "success" }, "w"), isHitWith({ kind: "action", item: "w" }, "w")], [true, false, false, false]);
+    const { maneuversFor } = await import("../scripts/vanilla/follows-strike.mjs");
+    check("the maneuvers a weapon has a trait for", maneuversFor(["trip", "versatile-p", "grapple"], ["grapple", "shove", "trip"]), ["grapple", "trip"]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

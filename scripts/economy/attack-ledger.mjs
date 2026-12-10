@@ -1,6 +1,7 @@
 import { CheckPipeline } from "../lib/check-pipeline.mjs";
 import { ActorPreparation } from "../lib/actor-preparation.mjs";
 import { t } from "../i18n.mjs";
+import { isAbilityUse } from "../riders/data.mjs";
 
 /**
  * The attacks a creature has made this turn, and the weapon traits that count them (1.8.0). pf2e builds *backswing*'s
@@ -14,6 +15,27 @@ import { t } from "../i18n.mjs";
 
 /** In memory, on the client that rolls: actor uuid → { turn, attacks: [{ item, target, outcome }] }. */
 const ledger = new Map();
+
+/**
+ * The last thing each creature did, on the client that did it (1.8.0): actor uuid → { turn, kind, item, target, outcome,
+ * map }. *Explosive Maneuver*: "Requirements Your last action was a successful Strike against a foe using your weapon
+ * innovation." An attack roll is a `strike`; an ability's use card or an action's skill check is an `action`. Outside an
+ * encounter the turn is `null`, and the last act is simply the last one.
+ */
+const lastActs = new Map();
+
+/** What a message says its author's creature just did, or null when it is not an act (a damage roll, a save). Pure. */
+export function actOf({ type, isUse = false, itemId = null, target = null, outcome = null, map = 0, options = [] } = {}) {
+    if (type === "attack-roll") return { kind: "strike", item: itemId, target, outcome, map };
+    if (isUse) return { kind: "action", item: itemId };
+    if (type === "skill-check" && options.some((option) => option.startsWith("action:"))) return { kind: "action", item: itemId };
+    return null;
+}
+
+/** Whether `act` is a hit with the item `itemId`. Pure. */
+export function isHitWith(act, itemId) {
+    return !!act && act.kind === "strike" && !!itemId && act.item === itemId && (act.outcome === "success" || act.outcome === "criticalSuccess");
+}
 
 /** The options a new attack earns from this turn's earlier ones. Pure. */
 export function earnedOptions(attacks, { item, target }) {
@@ -86,6 +108,12 @@ export const AttackLedger = {
         ledger.set(actor.uuid, { turn, attacks });
     },
 
+    /** The actor's last act this turn (outside an encounter, its last act), or null. */
+    lastAct(actor) {
+        const entry = lastActs.get(actor?.uuid);
+        return entry && entry.turn === turnOf(actor) ? entry : null;
+    },
+
     /** How many attack rolls the actor made this turn with the item. */
     attacksWith(actor, itemId) {
         return attacksOf(actor).attacks.filter((attack) => attack.item === itemId).length;
@@ -138,6 +166,14 @@ export const AttackLedger = {
     registerHooks() {
         Hooks.on("createChatMessage", (message) => {
             const context = message.flags?.pf2e?.context;
+            if (message.author?.id === game.user.id && message.actor) {
+                const map = (message.flags?.pf2e?.modifiers ?? []).find((m) => m.slug === "multiple-attack-penalty" && m.enabled !== false)?.modifier ?? 0;
+                const act = actOf({
+                    type: context?.type, isUse: isAbilityUse(message), itemId: message.item?.id ?? itemOf(context),
+                    target: context?.target?.token ?? null, outcome: context?.outcome ?? null, map, options: context?.options ?? [],
+                });
+                if (act) lastActs.set(message.actor.uuid, { ...act, turn: turnOf(message.actor) });
+            }
             if (context?.type !== "attack-roll" || message.author?.id !== game.user.id) return;
             const actor = message.actor;
             const turn = turnOf(actor);

@@ -3943,7 +3943,13 @@
                 "last-action": {
                     "meaning": "Refused unless the holder's previous action was of a named kind.",
                     "precedent": "INF-43a",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/economy/attack-ledger.mjs",
+                        "scripts/vanilla/follows-strike.mjs"
+                    ],
+                    "authored": [
+                        "followsStrike"
+                    ],
                     "phrases": [
                         "Your last action was"
                     ]

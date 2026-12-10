@@ -5461,6 +5461,16 @@
                 }
             ]
         },
+        "explosive-maneuver": {
+            "followsStrike": {
+                "weapon": "innovation",
+                "maneuvers": [
+                    "grapple",
+                    "shove",
+                    "trip"
+                ]
+            }
+        },
         "extensible-weapon": {
             "rulesPatch": {
                 "pf2e": "8.4.1",

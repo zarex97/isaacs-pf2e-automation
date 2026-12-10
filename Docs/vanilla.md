@@ -124,6 +124,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Evil Eye | 1 |  | failure: sickened 1; crit. failure: sickened 2; failure / crit. failure: evil eye (1 minutes, while Sustained) |  |
 | explode |  | choose: 5-ft emanation or 10-ft emanation or 15-ft emanation, 5-ft emanation, all | rolled once: (max(2, @origin.level))d6 fire, one basic reflex each |  |
 | explosive-leap |  |  | leap (on you) |  |
+| explosive-maneuver |  |  |  |  |
 | extensible-weapon |  |  |  |  |
 | Extract Poison | 2 |  | extract |  |
 | faithful-steed |  |  |  |  |
