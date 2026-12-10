@@ -4148,7 +4148,10 @@ function contextData({ originActor, originToken, item, actor, target }) {
     };
 }
 
-function riderFlags(rider, { message, item, outcome }) {
+function riderFlags(rider, { message, item, outcome, originActor, actor, target }) {
+    // *Shared Overdrive* (1.8.0): "lasts for the remainder of the duration of your Overdrive" — `withEffect` ends it when
+    // its origin (or its holder) no longer carries an effect of that slug (`journey.mjs`).
+    const tied = rider.apply?.withEffect?.slug ? (rider.apply.withEffect.of === "holder" ? (actor ?? target?.actor) : originActor) : null;
     return {
         [LIB_ID]: {
             rider: {
@@ -4157,6 +4160,7 @@ function riderFlags(rider, { message, item, outcome }) {
                 source: item?.uuid ?? null,
                 note: rider.note ?? "",
             },
+            ...(tied?.uuid ? { withEffect: { slug: rider.apply.withEffect.slug, actorUuid: tied.uuid } } : {}),
         },
     };
 }

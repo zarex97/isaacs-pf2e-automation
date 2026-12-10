@@ -240,7 +240,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | offensive-boost |  |  |  |  |
 | oil-fire |  |  | save |  |
 | omnirange-stabilizers |  |  |  |  |
-| overdrive-ally |  |  | effect (until its next turn) |  |
+| overdrive-ally |  |  | effect (until its next turn); effect (until it ends); Shared Overdrive: this Overdrive's first Overdrive Ally given (until it ends) |  |
 | overdrive |  |  | contest (on you) |  |
 | pacification-tools |  |  |  |  |
 | Pack Attack | 2 |  | pack attack (1 minutes, on you); pack attack (1 minutes) |  |

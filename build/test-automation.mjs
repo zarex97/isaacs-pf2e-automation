@@ -2180,6 +2180,10 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("a hit with the weapon: success or better, with that weapon", [isHitWith({ kind: "strike", item: "w", outcome: "criticalSuccess" }, "w"), isHitWith({ kind: "strike", item: "w", outcome: "failure" }, "w"), isHitWith({ kind: "strike", item: "x", outcome: "success" }, "w"), isHitWith({ kind: "action", item: "w" }, "w")], [true, false, false, false]);
     const { maneuversFor } = await import("../scripts/vanilla/follows-strike.mjs");
     check("the maneuvers a weapon has a trait for", maneuversFor(["trip", "versatile-p", "grapple"], ["grapple", "shove", "trip"]), ["grapple", "trip"]);
+    const { tiedTo } = await import("../scripts/riders/journey.mjs");
+    const L = "isaacs-pf2e-automation";
+    const fx = (actorUuid, slug) => ({ flags: { [L]: { withEffect: { actorUuid, slug } } } });
+    check("an effect tied to another creature's effect: only that creature's, only that slug", tiedTo([fx("A", "effect-overdrive"), fx("B", "effect-overdrive"), fx("A", "other"), {}], "A", "effect-overdrive").length, 1);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

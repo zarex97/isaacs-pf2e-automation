@@ -1519,6 +1519,9 @@
             },
             "full-automation": {
                 "Patch1": "quickened always — an armor inventor is quickened only while wearing the armor innovation"
+            },
+            "overdrive-ally": {
+                "SharedSpent": "Shared Overdrive: this Overdrive's first Overdrive Ally given"
             }
         },
         "Conditions": {

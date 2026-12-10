@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 65 |
-| ✅ | 159 |
+| ☐ | 63 |
+| ✅ | 161 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -519,8 +519,8 @@ Three things recur and are written once here:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INF-42a | "The first time you use Overdrive Ally during a given Overdrive, the effect lasts for the remainder of the duration of your Overdrive, instead of just until the end of the target's next turn." | ending:with-condition | The first Overdrive Ally of each Overdrive ends when that Overdrive ends | partial: Effect: Overdrive Ally (Shared Overdrive), dragged by hand; pf2e bug: it lasts a fixed minute — a rules patch ties it to the Overdrive |  | ☐ |
-| INF-42b | "Any further uses of Overdrive Ally during the same Overdrive have their normal duration, per Overdrive Ally." | ending:next-turn | Later uses in the same Overdrive get Overdrive Ally's own duration | nothing — which effect is dragged is the player's choice |  | ☐ |
+| INF-42a | "The first time you use Overdrive Ally during a given Overdrive, the effect lasts for the remainder of the duration of your Overdrive, instead of just until the end of the target's next turn." | ending:with-condition | The first Overdrive Ally of each Overdrive ends when that Overdrive ends | partial: Effect: Overdrive Ally (Shared Overdrive), dragged by hand; pf2e bug: it lasts a fixed minute — a rules patch ties it to the Overdrive | Cloud, world pf, ZZ Inv — Weapon L7 with Shared Overdrive, critical Overdrive (1 minute): the first Overdrive Ally on Weapon L1 gave Effect: Overdrive Ally with no duration of its own, tied to the Overdrive (`withEffect`), and marked the Overdrive's first use on the inventor; the Overdrive deleted → that Overdrive Ally and the mark ended at once. Control: without Shared Overdrive the first Overdrive Ally lasted 1 round and nothing ended with the Overdrive. | ✅ |
+| INF-42b | "Any further uses of Overdrive Ally during the same Overdrive have their normal duration, per Overdrive Ally." | ending:next-turn | Later uses in the same Overdrive get Overdrive Ally's own duration | nothing — which effect is dragged is the player's choice | Cloud, world pf, the same Overdrive: the second Overdrive Ally gave the normal effect, 1 round (until the end of the target's next turn), which outlived the Overdrive's end. Control: the first use in that Overdrive was the tied one; the mark is what tells them apart, and it ends with the Overdrive so the next Overdrive's first use is tied again. | ✅ |
 
 ### INF-43 Explosive Maneuver
 
