@@ -1,0 +1,9 @@
+{
+    "carriesChoice": {
+        "flag": "variableCore",
+        "to": {
+            "slug": "offensive-boost",
+            "flag": "offensiveBoostDamage"
+        }
+    }
+}

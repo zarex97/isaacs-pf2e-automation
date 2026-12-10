@@ -16711,6 +16711,15 @@
                 }
             ]
         },
+        "variable-core": {
+            "carriesChoice": {
+                "flag": "variableCore",
+                "to": {
+                    "slug": "offensive-boost",
+                    "flag": "offensiveBoostDamage"
+                }
+            }
+        },
         "ventriloquism": {
             "riders": [
                 {

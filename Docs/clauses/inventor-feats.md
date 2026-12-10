@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 51 |
-| ✅ | 173 |
+| ☐ | 50 |
+| ✅ | 174 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -169,7 +169,7 @@ Three things recur and are written once here:
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INF-07a | "When you choose this feat, select acid, cold, or electricity." | check:caster-choice | A choice of acid, cold or electricity when the feat is taken | pf2e: Variable Core's ChoiceSet writes `flags.system.inventor.explode` | Cloud, world pf: taking Variable Core asked acid, cold or electricity; acid set the 7th-level inventor's explosion type from fire to acid. | ✅ |
 | INF-07b | "When using the Explode action, or any time your innovation explodes on a critical failure and damages you, change the damage type from fire damage to the type you chose." | effect:damage-type | Explode, and every unstable critical failure's damage, deal the chosen type instead of fire | module: Explode's area damage and the unstable critical failure's damage read the type from `flags.system.inventor.explode` (`typeFrom`, `damageTypeFrom`) | Cloud, world pf, after choosing acid: Explode rolled 7d6 acid, and the unstable check's critical failure dealt 3 acid to the inventor. Control: before the feat, both were fire (INV-07, INV-24). | ✅ |
-| INF-07c | "If you have the offensive boost class feature and retrain Variable Core to a different damage type, you can also switch to a different offensive boost that deals the same damage type if you wish." | check:caster-choice | Changing the Variable Core choice reopens the offensive boost choice, offering the boost of the new type | nothing |  | ☐ |
+| INF-07c | "If you have the offensive boost class feature and retrain Variable Core to a different damage type, you can also switch to a different offensive boost that deals the same damage type if you wish." | check:caster-choice | Changing the Variable Core choice reopens the offensive boost choice, offering the boost of the new type | nothing | Cloud, world pf, ZZ Inv — Weapon L15 (Ignition): taking Variable Core (acid) asked nothing and the boost stayed fire; retraining it to cold (its ChoiceSet answered again) asked "Switch Offensive Boost to cold as well?" → yes: explosion cold, boost cold, the innovation Strike 1d6 cold (`carriesChoice`). Control: retrained to electricity and declined → the explosion electricity, the boost still cold. | ✅ |
 
 ### INF-08 Collapse Armor
 

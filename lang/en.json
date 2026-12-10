@@ -637,7 +637,8 @@
                 "skillActionVia": "A skill action with another statistic",
                 "sharesEffect": "An effect shared with allies chosen at daily preparations",
                 "skillSwap": "A skill rolled in place of another",
-                "preparesWeapon": "A weapon prepared at daily preparations"
+                "preparesWeapon": "A weapon prepared at daily preparations",
+                "carriesChoice": "A choice carried to another item"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -685,7 +686,8 @@
             "SkillActionVia": "A skill action of a minute or less, rolled with {statistic}",
             "SharesEffect": "Up to {count} allies chosen at daily preparations share {effect} within {within} feet",
             "SkillSwap": "{to} may be rolled instead of {from} to {actions}",
-            "PreparesWeapon": "One melee weapon named at daily preparations"
+            "PreparesWeapon": "One melee weapon named at daily preparations",
+            "CarriesChoice": "Answered again, it offers the same answer to {other}"
         },
         "Vanilla": {
             "command": {
@@ -2318,6 +2320,9 @@
         },
         "SkillSwap": {
             "Question": "{name}: roll {to} instead of {from}?"
+        },
+        "CarriesChoice": {
+            "Question": "{name} is now {value}. Switch {other} to {value} as well?"
         }
     }
 }
