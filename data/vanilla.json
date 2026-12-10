@@ -2561,7 +2561,8 @@
         },
         "camouflage-pigmentation": {
             "hidesAnywhere": {
-                "still": true
+                "still": true,
+                "while": "armor-innovation"
             }
         },
         "casters-imposition": {
@@ -2787,6 +2788,81 @@
                     "link": 30
                 }
             }
+        },
+        "chameleon-suit-greater": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 10,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.ChameleonSuit",
+                        "rules": [],
+                        "config": {
+                            "hidesAnywhere": {
+                                "still": true,
+                                "actions": [
+                                    "hide"
+                                ]
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "chameleon-suit-major": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 1,
+                        "unit": "hours"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.ChameleonSuit",
+                        "rules": [],
+                        "config": {
+                            "hidesAnywhere": {
+                                "still": true,
+                                "actions": [
+                                    "hide"
+                                ]
+                            }
+                        }
+                    }
+                }
+            ]
+        },
+        "chameleon-suit": {
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.ChameleonSuit",
+                        "rules": [],
+                        "config": {
+                            "hidesAnywhere": {
+                                "still": true,
+                                "actions": [
+                                    "hide"
+                                ]
+                            }
+                        }
+                    }
+                }
+            ]
         },
         "chilling-spray": {
             "areaTargeting": {

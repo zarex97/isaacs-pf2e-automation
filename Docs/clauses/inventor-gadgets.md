@@ -35,8 +35,8 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 64 |
-| ✅ | 118 |
+| ☐ | 61 |
+| ✅ | 121 |
 | ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -148,9 +148,9 @@ stages as a spell's cast, and `consume()`'s deletion waits for the after-stages.
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | GAD-07a | "Activate 2 (manipulate)" | when:cast · economy:requires | The use costs 2 actions with manipulate, refused unless the suit is worn (`worngarment`) | partial: `consume()` posts the card — no action cost, no usage check | Cloud, world pf, ZZ Inv — Weapon L7: Chameleon Suit stowed and used → "Chameleon Suit must be worn to be used", no card, the gadget kept. Control: carried as its usage says, the same gate (`api.usage.unmetUsage`) answered nothing. **Ruling:** the action count is the table's, as for every pf2e use; the module refuses only what the gadget's usage forbids. | ✅ |
-| GAD-07b | "For 1 minute, you can Hide without needing cover or concealment to do so." | reach:self · effect:hide-anywhere · ending:duration | Hide is not refused for want of cover or concealment for 1 minute (standard), 10 minutes (greater), 1 hour (major) | nothing — no effect item |  | ☐ |
-| GAD-07c | "This doesn't allow you to Sneak without ending your movement in cover or concealment" | — | Sneak keeps its own requirement: ending a Sneak in the open still breaks it | nothing needed — the suit must not lift Sneak's rule |  | ☐ |
-| GAD-07d | "allowing you to blend in as long as you stay still" | when:self-moves · ending:target-moves | Moving ends the suit's Hide allowance for that Hide: a Stride or Step reveals the wearer as Sneak would | nothing | **Ruling:** "stay still" ends the hidden state on any move action, not the suit — the duration runs on | ☐ |
+| GAD-07b | "For 1 minute, you can Hide without needing cover or concealment to do so." | reach:self · effect:hide-anywhere · ending:duration | Hide is not refused for want of cover or concealment for 1 minute (standard), 10 minutes (greater), 1 hour (major) | nothing — no effect item | Cloud, world pf, ZZ Inv — Weapon L7 in the open: Hide before the suit → "Does … have cover or concealment?", answered no → refused, nothing rolled. Chameleon Suit used → "Blends in" for 1 minute (greater 10 minutes, major 1 hour, by tier), carrying `hidesAnywhere: { still, actions: [hide] }`; Hide then rolled with no question. Control: the same Hide, moved within the same 6 seconds, was asked again (stillness, GAD-07d). | ✅ |
+| GAD-07c | "This doesn't allow you to Sneak without ending your movement in cover or concealment" | — | Sneak keeps its own requirement: ending a Sneak in the open still breaks it | nothing needed — the suit must not lift Sneak's rule | Cloud, world pf, the suit's effect on and the wearer still: Sneak still asked "Does … have cover or concealment?" and a no refused it, while Hide in the same moment went ahead unasked (`actions: ["hide"]`). | ✅ |
+| GAD-07d | "allowing you to blend in as long as you stay still" | when:self-moves · ending:target-moves | Moving ends the suit's Hide allowance for that Hide: a Stride or Step reveals the wearer as Sneak would | nothing | Cloud, world pf: hidden with the suit and nothing to hide behind, the wearer moved 5 feet → "moves with nothing to hide behind and is no longer hidden", hidden gone; the suit's effect stayed. Control: hidden and concealed, the same move left it hidden. | ✅ |
 
 ### GAD-08 Clockwork Goggles
 

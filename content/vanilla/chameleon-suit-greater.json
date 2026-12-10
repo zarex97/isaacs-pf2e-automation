@@ -1,0 +1,25 @@
+{
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "duration": {
+                "value": 10,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.ChameleonSuit",
+                "rules": [],
+                "config": {
+                    "hidesAnywhere": {
+                        "still": true,
+                        "actions": [
+                            "hide"
+                        ]
+                    }
+                }
+            }
+        }
+    ]
+}

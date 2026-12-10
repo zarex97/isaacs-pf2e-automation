@@ -1604,7 +1604,8 @@
             "blast-boots-greater": {
                 "Boost": "Boosted jumps",
                 "Leap": "Leap (blast boots, 30 feet)"
-            }
+            },
+            "ChameleonSuit": "Blends in (Hide without cover while still)"
         },
         "Conditions": {
             "Actions": "{actor} regains {regained} of {offered} actions ({stunned} lost to stunned, {slowed} to slowed).",
@@ -2502,7 +2503,8 @@
             "Title": "Hide or Sneak",
             "Ask": "Does {actor} have cover or concealment to Hide or Sneak behind?",
             "Moved": "{actor} has moved this turn. Does it have cover or concealment to Hide or Sneak behind?",
-            "Refused": "{actor} has no cover or concealment to Hide or Sneak behind."
+            "Refused": "{actor} has no cover or concealment to Hide or Sneak behind.",
+            "Seen": "{actor} moves with nothing to hide behind and is no longer hidden."
         },
         "ArmorSpellBonus": {
             "Label": "{name} (a spell aimed at the armor)"

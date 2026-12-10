@@ -2214,6 +2214,9 @@ async function applyEffect(rider, context) {
         // What it forbids its holder — the unstable **Lockout**'s "incapable of being used for further unstable actions"
         // (`forbids.mjs`), as a pf2e effect's does below.
         if (Array.isArray(rider.apply.forbids)) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { forbids: rider.apply.forbids } });
+        // `config` (1.8.0): authored keys the effect carries as an item's own flags would, for as long as it lasts —
+        // *Chameleon Suit*'s `hidesAnywhere` for 1 minute.
+        if (rider.apply.config && typeof rider.apply.config === "object") source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: rider.apply.config });
         // *Moritype* (1.8.0): its holder's highest one or two spell ranks, or all, taken as the effect lands (`forbids.mjs`).
         if (rider.apply.forbidsRanks !== undefined) {
             const { forbiddenRanks, ranksHeld } = await import("./forbids.mjs");

@@ -3559,7 +3559,12 @@
                 "target-moves": {
                     "meaning": "Ends when the affected creature takes a move action.",
                     "precedent": "GAD-07d",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/vanilla/hiding.mjs"
+                    ],
+                    "authored": [
+                        "hidesAnywhere.still"
+                    ],
                     "phrases": [
                         "takes a move action"
                     ]
