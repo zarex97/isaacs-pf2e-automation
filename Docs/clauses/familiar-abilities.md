@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 182 |
-| ✅ | 67 |
+| ☐ | 178 |
+| ✅ | 71 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -305,7 +305,7 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-021a | "Your familiar gains the fire elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the fire trait | partial: pf2e's ActorTraits adds `fire` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. (Fire) → `self:trait:fire`. | ✅ |
-| FAM-021b | "Your familiar sheds bright light in a 20-foot radius (and dim light for the next 20 feet)" | effect:light | The familiar's token sheds bright light 20 feet and dim light to 40 | pf2e's TokenLight (bright 20, dim 40) |  | ☐ |
+| FAM-021b | "Your familiar sheds bright light in a 20-foot radius (and dim light for the next 20 feet)" | effect:light | The familiar's token sheds bright light 20 feet and dim light to 40 | pf2e's TokenLight (bright 20, dim 40) | Cloud, world pf, ZZ Witch L9's familiar (master level 9, Int +1), each ability added and taken off again: Elemental Familiar (Fire) → the familiar's token sheds bright light 20 feet and dim to 40; before, none. | ✅ |
 | FAM-021c | "Creatures who remain within a 15-foot emanation don't take damage from severe environmental cold." | area:aura/region · effect:resistance | Severe environmental cold deals no damage to a creature within 15 feet of the familiar | nothing |  | ☐ |
 
 ### FAM-022 Elemental Familiar (Metal)
@@ -652,7 +652,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-066a | "Your familiar increases the resistance it gains from its Resistance familiar ability to a value equal to your level." | effect:resistance · scaling:from-level | With Resistance also picked, the familiar's two chosen resistances read its master's level instead of half; without Resistance it gains nothing | pf2e's two Resistance rules typed from `flags.system.resistance.resistanceOne/Two` (written by Resistance) at `@actor.level` — a familiar's level is its master's; with no Resistance the types are empty |  | ☐ |
+| FAM-066a | "Your familiar increases the resistance it gains from its Resistance familiar ability to a value equal to your level." | effect:resistance · scaling:from-level | With Resistance also picked, the familiar's two chosen resistances read its master's level instead of half; without Resistance it gains nothing | pf2e's two Resistance rules typed from `flags.system.resistance.resistanceOne/Two` (written by Resistance) at `@actor.level` — a familiar's level is its master's; with no Resistance the types are empty | Cloud, world pf, ZZ Witch L9's familiar (master level 9, Int +1), each ability added and taken off again: Resistance (acid, cold) → acid 4, cold 4; with Major Resistance too → acid 9, cold 9 (the master's level). Control: Resistance alone, 4. | ✅ |
 | FAM-066b | "To select this you must be at least 8th level." | economy:requires | Picking it below 8th level is refused | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Major Resistance: for a 1st-level master refused ("level 8"); a 9th-level master's familiar took it. | ✅ |
 
 ### FAM-067 Manual Dexterity
@@ -845,8 +845,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-090a | "Choose a skill other than Acrobatics or Stealth." | check:caster-choice | Picking it asks for one skill, Acrobatics and Stealth not offered | pf2e's ChoiceSet of fourteen skills, without Acrobatics or Stealth |  | ☐ |
-| FAM-090b | "Your familiar's modifier for that skill is equal to your level plus your spellcasting attribute modifier, rather than just your level." | effect:bonus · scaling:from-level | The familiar's modifier in that skill reads its master's level plus the master's spellcasting attribute modifier | pf2e's FlatModifier `@actor.masterAttributeModifier` on the chosen skill, over the familiar's level-based modifier |  | ☐ |
+| FAM-090a | "Choose a skill other than Acrobatics or Stealth." | check:caster-choice | Picking it asks for one skill, Acrobatics and Stealth not offered | pf2e's ChoiceSet of fourteen skills, without Acrobatics or Stealth | Cloud, world pf, ZZ Witch L9's familiar (master level 9, Int +1), each ability added and taken off again: Skilled asked for a skill (answered Arcana). | ✅ |
+| FAM-090b | "Your familiar's modifier for that skill is equal to your level plus your spellcasting attribute modifier, rather than just your level." | effect:bonus · scaling:from-level | The familiar's modifier in that skill reads its master's level plus the master's spellcasting attribute modifier | pf2e's FlatModifier `@actor.masterAttributeModifier` on the chosen skill, over the familiar's level-based modifier | Cloud, world pf, ZZ Witch L9's familiar (master level 9, Int +1), each ability added and taken off again: Skilled → Arcana 9 → 10 (level 9 + the master's spellcasting attribute, Int +1); the other skills unchanged. | ✅ |
 | FAM-090c | "You can select this ability repeatedly, choosing a different skill each time." | economy:requires | A second Skilled may be picked, each counting against the daily picks; a skill an earlier copy took is not offered | nothing — pf2e's ChoiceSet does not exclude another copy's skill |  | ☐ |
 
 ### FAM-091 Snoop
