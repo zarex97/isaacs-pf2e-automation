@@ -535,6 +535,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | ubiquitous-overdrive |  |  |  |  |
 | Umbral Journey | 5 | up to 10 | journey (on you); umbral journey (8 hours, on you); umbral journey (8 hours) |  |
 | Unfettered Movement | 4 |  | spell-effect-unfettered-movement |  |
+| unstable-patronage |  |  |  |  |
 | unstable-redundancies |  |  |  |  |
 | Vampiric Feast | 3 |  | temp-hp (1 minutes, on you) |  |
 | vanishing-shocker-greater |  | 10-ft emanation, all, includes you, placed, no targets |  | moves with you, while inside: concealed, reflex on entering / turn start — failure / crit. failure: off-guard (1 rounds); crit. failure: clumsy 1 (1 rounds), 1 rounds |

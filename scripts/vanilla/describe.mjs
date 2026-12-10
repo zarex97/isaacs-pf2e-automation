@@ -121,6 +121,7 @@ const SUMMARIES = {
     extraCantrips: (n) => [t("Indicator.ExtraCantrips", { n })],
     extraSlotBelow: (n) => [t("Indicator.ExtraSlotBelow", { n })],
     asksSuboption: () => [t("Indicator.AsksSuboption")],
+    lendsSpell: () => [t("Indicator.LendsSpell")],
     centersOnCharge: (spec) => [t("Indicator.CentersOnCharge", { feet: spec?.within ?? 30 })],
     designatesCharge: (spec) => [t("Indicator.DesignatesCharge", { count: spec?.count ?? 1 })],
     spellcastingBenefit: (tier) => [t("Indicator.SpellcastingBenefit", { tier })],

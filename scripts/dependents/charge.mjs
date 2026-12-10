@@ -3,6 +3,7 @@ import { t } from "../i18n.mjs";
 import { configOf } from "../lib/config-of.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
 import { AreaTargeting } from "../targeting/index.mjs";
+import { familiarEntryOf } from "./familiar.mjs";
 
 /**
  * A charge (1.9.0). *Witch's Charge*: "During your daily preparations, you can designate one willing creature as your
@@ -103,6 +104,62 @@ async function designate(actor) {
     await grantSense(actor);
 }
 
+const LENT = "lentSpellBy";
+
+/** The highest rank of spells the holder can cast: the highest slot of any entry, or half its level rounded up. Pure. */
+export function highestRank(slotRanks, level) {
+    const ranks = (slotRanks ?? []).filter((r) => Number(r) > 0);
+    return ranks.length ? Math.max(...ranks) : Math.max(1, Math.ceil((Number(level) || 1) / 2));
+}
+
+/**
+ * A spell lent to a charge (1.9.0). *Unstable Patronage*: "When you finish your daily preparations, choose a spell your
+ * familiar knows and one of your charges. Once before your next daily preparations, that creature can Cast the Spell as an
+ * innate spell; this spell can be of no higher a rank than the highest rank of spells you can cast –2." `lendsSpell:
+ * { below }` — after the charges are named at the night's rest, the owner picks a spell from the familiar's entry of rank
+ * no higher than the highest − `below`, and a charge; the charge gets it in an innate entry, once, and the spell lent the
+ * day before is taken back first.
+ */
+async function lendSpell(actor) {
+    const spec = [...actor.items].map((item) => configOf(item, "lendsSpell")).find(Boolean);
+    // Yesterday's loan ends at these preparations, whatever comes next.
+    for (const holder of game.actors) {
+        const ids = holder.itemTypes.spellcastingEntry.filter((e) => e.getFlag(LIB_ID, LENT) === actor.uuid).map((e) => e.id);
+        if (ids.length) await holder.deleteEmbeddedDocuments("Item", ids);
+    }
+    if (!spec) return;
+    const charges = (actor.getFlag(LIB_ID, FLAG) ?? []).map((uuid) => fromUuidSync(uuid)).filter(Boolean);
+    const entry = familiarEntryOf(actor);
+    if (!charges.length || !entry) return;
+    const slotRanks = actor.itemTypes.spellcastingEntry.flatMap((e) => Object.entries(e.system?.slots ?? {})
+        .filter(([key, slot]) => key !== "slot0" && slot?.max > 0).map(([key]) => Number(key.slice(4))));
+    const cap = highestRank(slotRanks, actor.level) - (Number(spec.below) || 2);
+    const spells = actor.itemTypes.spell.filter((s) => s.system?.location?.value === entry.id && !s.isCantrip && s.rank <= cap);
+    if (!spells.length) return;
+    const spellOptions = spells.map((s) => `<option value="${s.id}">${s.name} (${s.rank})</option>`).join("");
+    const chargeOptions = charges.map((c) => `<option value="${c.uuid}">${c.name}</option>`).join("");
+    const picked = await foundry.applications.api.DialogV2.prompt({
+        window: { title: t("Charge.LendTitle", { actor: actor.name }) },
+        content: `<p>${t("Charge.LendAsk", { cap })}</p><select name="spell">${spellOptions}</select><select name="charge">${chargeOptions}</select>`,
+        ok: { callback: (_event, button) => ({ spell: button.form.elements.spell.value, charge: button.form.elements.charge.value }) },
+        rejectClose: false,
+    });
+    const spell = picked ? actor.items.get(picked.spell) : null;
+    const charge = picked ? await fromUuid(picked.charge) : null;
+    if (!spell || !charge) return;
+    const tradition = entry.system?.tradition?.value ?? "arcane";
+    const [innate] = await charge.createEmbeddedDocuments("Item", [{
+        type: "spellcastingEntry",
+        name: t("Charge.LentEntry", { actor: actor.name }),
+        system: { prepared: { value: "innate" }, tradition: { value: tradition }, ability: { value: "cha" }, proficiency: { value: 1 } },
+        flags: { [LIB_ID]: { [LENT]: actor.uuid } },
+    }]);
+    const source = spell.toObject();
+    delete source._id;
+    source.system.location = { value: innate.id, uses: { value: 1, max: 1 }, heightenedLevel: spell.rank };
+    await charge.createEmbeddedDocuments("Item", [source]);
+}
+
 async function grantSense(actor) {
     if (actor.itemTypes.action.some((item) => item.getFlag(LIB_ID, SENSE_FLAG))) return;
     await actor.createEmbeddedDocuments("Item", [{
@@ -141,7 +198,8 @@ export const Charge = {
     },
     registerHooks() {
         Hooks.on("pf2e.restForTheNight", (actor) => {
-            if (chargeCount(actor)) designate(actor).catch((error) => console.error("Isaac's PF2e Automation | a charge", error));
+            if (!chargeCount(actor)) return;
+            designate(actor).then(() => lendSpell(actor)).catch((error) => console.error("Isaac's PF2e Automation | a charge", error));
         });
     },
 };

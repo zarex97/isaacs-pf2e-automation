@@ -155,6 +155,9 @@ the master's daily count is refused, and once the day's picks are made they chan
   offered (*Witch's Charge*, *Witch's Communion*, *Seneschal Witch Dedication*).
 - `asksSuboption: { spell, effect, option }` — on the cast of that spell and each Sustain, the caster is asked which of the
   `option` toggle's suboptions holds on its effect (compendium source `effect`), wherever the effect stands (*Multifaceted Will*).
+- `lendsSpell: { below }` — after the charges are named at the night's rest, the owner picks a spell its familiar knows, of
+  rank no higher than its highest − `below`, and a charge, who holds it as a once-a-day innate spell until the next rest
+  (*Unstable Patronage*).
 - `centersOnCharge: { spell, within, effect }` — on the cast of that spell and each Sustain, with a charge within `within`
   feet, the caster is asked where the emanation stands, and its aura effect (`effect`, a compendium UUID) is moved there,
   still ending with the spell (*Seneschal Witch Dedication*'s Manifest Will).

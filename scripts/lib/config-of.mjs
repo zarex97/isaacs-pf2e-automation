@@ -157,6 +157,7 @@ export const AUTHORED_KEYS = Object.freeze([
     // Charges designated at the night's rest, sensed at will — *Witch's Charge*, *Witch's Communion* (`dependents/charge.mjs`). Since 1.9.0.
     "designatesCharge",
     "centersOnCharge",
+    "lendsSpell",
     "asksSuboption",
 ]);
 

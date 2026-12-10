@@ -22212,6 +22212,12 @@
                 }
             ]
         },
+        "unstable-patronage": {
+            "type": "feat",
+            "lendsSpell": {
+                "below": 2
+            }
+        },
         "unstable-redundancies": {
             "waivesCheck": {
                 "check": "unstable"

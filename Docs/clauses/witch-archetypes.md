@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 9 |
-| ✅ | 63 |
+| ☐ | 5 |
+| ✅ | 67 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -195,10 +195,10 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WIA-15a | "You can act as a magical patron for your charges." | — | Nothing to automate: it summarises WIA-15b–e | nothing |  | — |
-| WIA-15b | "When you finish your daily preparations, choose a spell your familiar knows" | when:preparations · check:caster-choice | At the night's rest the seneschal is asked for one spell, offered only from those the familiar knows | nothing — the feat has no rules |  | ☐ |
-| WIA-15c | "and one of your charges" | check:caster-choice | The seneschal picks one of the creatures that are its charges today | nothing |  | ☐ |
-| WIA-15d | "Once before your next daily preparations, that creature can Cast the Spell as an innate spell" | effect:feature-granted · economy:frequency · ending:preparations | The charge gets the spell as a once-a-day innate spell; a second cast is refused, and it is gone at the seneschal's next daily preparations | nothing |  | ☐ |
-| WIA-15e | "this spell can be of no higher a rank than the highest rank of spells you can cast –2" | economy:requires · scaling:from-level | A spell above the seneschal's highest rank − 2 is not offered | nothing |  | ☐ |
+| WIA-15b | "When you finish your daily preparations, choose a spell your familiar knows" | when:preparations · check:caster-choice | At the night's rest the seneschal is asked for one spell, offered only from those the familiar knows | nothing — the feat has no rules | `lendsSpell: { below: 2 }` on `unstable-patronage`: right after the charges are named at the night's rest, the owner is asked for a spell from the familiar's entry. Cloud, world pf, ZZ Seneschal (9th, familiar knowing 16 non-cantrips): Rest for the Night asked "a spell for a charge" offering the familiar's spells only; Fear chosen. Control: before the feat, the rest asked only for the charge | ✅ |
+| WIA-15c | "and one of your charges" | check:caster-choice | The seneschal picks one of the creatures that are its charges today | nothing | The same ask offers only today's charges. Same drive: with ZZ Witch L9 designated at that rest, the charge list held her alone | ✅ |
+| WIA-15d | "Once before your next daily preparations, that creature can Cast the Spell as an innate spell" | effect:feature-granted · economy:frequency · ending:preparations | The charge gets the spell as a once-a-day innate spell; a second cast is refused, and it is gone at the seneschal's next daily preparations | nothing | The charge gets an innate entry of the seneschal's tradition holding the spell, uses 1/1 (pf2e counts innate uses); the next rest takes it back before asking again. Same drive: ZZ Witch L9 got "Lent by ZZ Seneschal" (occult) with Fear 1/1; her cast posted and spent it (1 → 0); a second was refused by pf2e ("slot is already expended"); the seneschal's next rest asked again and left one fresh entry, the spent one gone | ✅ |
+| WIA-15e | "this spell can be of no higher a rank than the highest rank of spells you can cast –2" | economy:requires · scaling:from-level | A spell above the seneschal's highest rank − 2 is not offered | nothing | The offer stops at the highest slot rank of the seneschal's entries − 2. Same drive: highest rank 5, so 3 at most — Insect Form, Feet to Fins and Chilling Darkness (3) were offered and Subconscious Suggestion (5), which the familiar knows, was not | ✅ |
 
 ### WIA-16 Patron Reborn
 

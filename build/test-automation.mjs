@@ -1640,6 +1640,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
          fitsShape(undefined, {})], [true, false, false, true]);
     const { offeredSuboptions } = await import("../scripts/vanilla/asks-suboption.mjs");
     check("the suboptions offered are pf2e's prepared ones", offeredSuboptions({ suboptions: [{ value: "arcane", label: "A", selected: true }, { value: "occult", label: "O" }] }).map((s) => s.value), ["arcane", "occult"]);
+    const { highestRank } = await import("../scripts/dependents/charge.mjs");
+    check("Unstable Patronage: the highest rank a caster casts", [highestRank([1, 2, 5], 9), highestRank([], 9)], [5, 5]);
     const { everCharge } = await import("../scripts/dependents/charge.mjs");
     check("Patron's Whisper: a creature ever a charge, not one never named", [everCharge(["A", "B"], "B"), everCharge(["A"], "C"), everCharge(undefined, "A")], [true, false, false]);
     const { centres } = await import("../scripts/dependents/charge-aura.mjs");
