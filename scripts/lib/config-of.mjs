@@ -153,6 +153,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "commandsFamiliar",
     // One more slot that many ranks below the highest, in the kept entry — *Spell Battery* (`dependents/familiar.mjs`). Since 1.9.0.
     "extraSlotBelow",
+    // Charges designated at the night's rest, sensed at will — *Witch's Charge*, *Witch's Communion* (`dependents/charge.mjs`). Since 1.9.0.
+    "designatesCharge",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

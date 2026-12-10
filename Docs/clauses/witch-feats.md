@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 133 |
-| ✅ | 36 |
+| ☐ | 130 |
+| ✅ | 39 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -311,10 +311,10 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-26a | "During your daily preparations, you can designate one willing creature as your charge." | when:preparations · check:caster-choice · reach:single | At the night's rest the witch is asked for one creature as its charge, recorded on the feat; the previous charge is cleared | nothing — the feat's only rule adds the tradition trait; precedent `sharesEffect` (allies chosen at rest) |  | ☐ |
-| WIF-26b | "You are always aware of your charge's direction from you, its distance from you, and any conditions affecting it." | effect:info | The witch's owner can see the charge's direction, distance and conditions at any time, on any scene | nothing |  | ☐ |
+| WIF-26a | "During your daily preparations, you can designate one willing creature as your charge." | when:preparations · check:caster-choice · reach:single | At the night's rest the witch is asked for one creature as its charge, recorded on the feat; the previous charge is cleared | nothing — the feat's only rule adds the tradition trait; precedent `sharesEffect` (allies chosen at rest) | Cloud, world pf, ZZ Witch L9 with Witch's Charge: Rest for the Night → asked for her charge among the creatures on the scene; ZZ Witch L1 chosen and kept on the witch (`designatesCharge`, `dependents/charge.mjs`). | ✅ |
+| WIF-26b | "You are always aware of your charge's direction from you, its distance from you, and any conditions affecting it." | effect:info | The witch's owner can see the charge's direction, distance and conditions at any time, on any scene | nothing | Cloud, world pf, ZZ Witch L9 with Witch's Charge: her granted *Sense your Charge* whispered "ZZ Witch L1: 10 feet north; Frightened 1" — direction, distance and the frightened put on L1 for the drive. | ✅ |
 | WIF-26c | "In addition, you can cast spells with a range of touch on your charge from a range of 30 feet." | effect:range | A touch spell targeting the charge alone reaches 30 feet; the range check refuses it on anyone else beyond touch | nothing |  | ☐ |
-| WIF-26d | "These effects persist until your next daily preparations." | ending:preparations | The charge ends at the next night's rest, when a new one is asked | nothing |  | ☐ |
+| WIF-26d | "These effects persist until your next daily preparations." | ending:preparations | The charge ends at the next night's rest, when a new one is asked | nothing | Cloud, world pf, ZZ Witch L9 with Witch's Charge: the next Rest for the Night asked again; the dummy chosen → the charge is the dummy alone, L1 no longer. | ✅ |
 | WIF-26e | "Special This feat has the trait corresponding to the tradition of spells you cast (arcane, divine, occult, or primal)." | effect:trait-gained | The feat carries the witch's tradition trait | pf2e: ItemAlteration adds `proficiencies.aliases.witch` to its traits | Cloud, world pf, the feat taken by ZZ Witch L9 (occult patron) and ZZ Witch L19 (primal): Witch's Charge's traits detection, witch, occult — and detection, witch, primal on L19. | ✅ |
 
 ### WIF-27 Chaotic Spell

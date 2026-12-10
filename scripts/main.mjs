@@ -87,6 +87,7 @@ import { TurnLimit } from "./economy/turn-limit.mjs";
 import { Familiar } from "./dependents/familiar.mjs";
 import { SustainAnother } from "./riders/sustain-another.mjs";
 import { Spellshape } from "./economy/spellshape.mjs";
+import { Charge } from "./dependents/charge.mjs";
 import { ArmsStrike } from "./vanilla/arms-strike.mjs";
 import { FrequencyGuard } from "./economy/frequency-guard.mjs";
 import { Recharge } from "./economy/recharge.mjs";
@@ -218,6 +219,7 @@ export const INIT = [
     ["the familiar, a minion kept like a Dependent", () => { Familiar.register(); Familiar.registerHooks(); }],
     ["a Sustain of another spell", () => SustainAnother.register()],
     ["a spellshape arms the next cast", () => { Spellshape.register(); Spellshape.registerHooks(); }],
+    ["a charge designated at the night's rest", () => { Charge.register(); Charge.registerHooks(); }],
     ["half the character's level, as a roll option", () => HalfLevel.register()],
     ["a feat that must fill its slot", () => FillsSlot.registerHooks()],
     ["the Invent downtime activity", () => { Invent.register(); Invent.registerHooks(); }],

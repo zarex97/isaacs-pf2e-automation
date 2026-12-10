@@ -1610,6 +1610,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     const { asksFor } = await import("../scripts/dependents/familiar-spells.mjs");
     const learns = { cantrips: 10, first: 5, perLevel: 2 };
     check("a witch's familiar learns 10 cantrips and five 1st-rank spells, then 2 a level", [asksFor({ askedAt: null, level: 1, learns }), asksFor({ askedAt: null, level: 3, learns }).at(-1), asksFor({ askedAt: 3, level: 4, learns }), asksFor({ askedAt: 4, level: 4, learns })], [[{ count: 10, ranks: [0] }, { count: 5, ranks: [1] }], { count: 4, ranks: "slots" }, [{ count: 2, ranks: "slots" }], []]);
+    const { bearing } = await import("../scripts/dependents/charge.mjs");
+    check("a charge's bearing: feet and a compass direction", [bearing({ x: 0, y: 0 }, { x: 600, y: 0 }), bearing({ x: 0, y: 0 }, { x: 0, y: -200 })], [{ feet: 30, direction: "east" }, { feet: 10, direction: "north" }]);
     check("a familiar ability past the day's picks is refused", [fitsCount({ chosen: 2, count: 3 }), fitsCount({ chosen: 3, count: 3 })], [true, false]);
     const { slugsFor } = await import("../scripts/dependents/granted-spells.mjs");
     check("granted spells: fixed ones and an answered choice", [slugsFor({ focus: ["nudge-fate"], familiar: ["sure-strike"] }), slugsFor({ chooseFocus: ["a", "b"] }, { focus: "b" }), slugsFor({ chooseFamiliar: ["a"] }, { familiar: "z" })], [{ focus: ["nudge-fate"], familiar: ["sure-strike"] }, { focus: ["b"], familiar: [] }, { focus: [], familiar: [] }]);

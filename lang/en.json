@@ -682,7 +682,8 @@
                 "spellshape": "Spellshape",
                 "pickRequires": "What a pick needs",
                 "commandsFamiliar": "Commands the familiar",
-                "extraSlotBelow": "One more slot"
+                "extraSlotBelow": "One more slot",
+                "designatesCharge": "Charges"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -769,7 +770,8 @@
             "Spellshape": "Arms the next Cast a Spell only; any other action wastes it",
             "PickRequires": "Picking it is refused until its prerequisite is met",
             "CommandsFamiliar": "Using it Commands the familiar: it may act this turn",
-            "ExtraSlotBelow": "One more spell slot {n} ranks below the highest, in the kept entry"
+            "ExtraSlotBelow": "One more spell slot {n} ranks below the highest, in the kept entry",
+            "DesignatesCharge": "Designates {count} charge(s) at the night's rest"
         },
         "Vanilla": {
             "command": {
@@ -3025,6 +3027,17 @@
         "FamiliarSpells": {
             "Title": "{actor}'s familiar learns spells",
             "Ask": "Choose {count} spells for the familiar to learn."
+        },
+        "Charge": {
+            "Title": "{actor}'s charge",
+            "Ask": "Choose up to {count} willing creature(s) as your charge.",
+            "TooMany": "Only {count} charge(s) can be designated; the rest were left out.",
+            "Sense": "Sense your Charge",
+            "SenseText": "You are aware of your charge's direction, distance and conditions.",
+            "Line": "{name}: {feet} feet {direction}; {conditions}",
+            "LineAway": "{name}: elsewhere; {conditions}",
+            "NoConditions": "no conditions",
+            "None": "You have no charge."
         }
     }
 }

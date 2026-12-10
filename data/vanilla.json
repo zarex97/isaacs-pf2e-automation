@@ -23564,6 +23564,18 @@
                 }
             }
         },
+        "witchs-charge": {
+            "type": "feat",
+            "designatesCharge": {
+                "count": 1
+            }
+        },
+        "witchs-communion": {
+            "type": "feat",
+            "designatesCharge": {
+                "count": "int"
+            }
+        },
         "wrapped-in-smoke": {
             "fromDependent": true,
             "areaTargeting": {

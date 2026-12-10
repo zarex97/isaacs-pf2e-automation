@@ -563,6 +563,8 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Wilding Word | 1 |  | success / failure / crit. failure: wilding word's speaker (1 minutes, carries damage-received condition, damage-received condition, on you); success: wilding word (1 minutes); failure: wilding word (1 minutes); crit. failure: wilding word (1 minutes) |  |
 | wind-up-cart |  |  |  |  |
 | witch-dedication |  |  |  |  |
+| witchs-charge |  |  |  |  |
+| witchs-communion |  |  |  |  |
 | wrapped-in-smoke |  | 5-ft emanation, all, includes you, placed, no targets |  | while inside: concealed, its rules, 1 minutes |
 | wukong-extension |  |  |  |  |
 | xidao-sea-mine-drop |  |  |  |  |
