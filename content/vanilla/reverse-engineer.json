@@ -1,0 +1,24 @@
+{
+    "skillSwap": {
+        "actions": [
+            "disable-device",
+            "pick-a-lock"
+        ],
+        "from": "thievery",
+        "to": "crafting"
+    },
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "remove",
+                "note": "ISAACS_AUTOMATION.Vanilla.reverse-engineer.Patch1",
+                "match": {
+                    "key": "FlatModifier",
+                    "selector": "crafting",
+                    "type": "circumstance"
+                }
+            }
+        ]
+    }
+}

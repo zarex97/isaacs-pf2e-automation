@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 54 |
-| ✅ | 170 |
+| ☐ | 53 |
+| ✅ | 171 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -205,7 +205,7 @@ Three things recur and are written once here:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INF-11a | "If you are using the Critical Crafting alternate rules and you get a critical success on your Crafting check to reverse engineer an item, you can reassemble the original item with one of the critical success crafting benefits (as determined by your GM)." | — | Nothing to automate: an alternate rule and the GM's call | nothing |  | — |
-| INF-11b | "you can use Crafting instead of Thievery to disable-device skill=crafting or pick-a-lock skill=crafting" | check:skill-swap | Disable a Device and Pick a Lock offer Crafting in place of Thievery wherever they are rolled; no bonus is added | partial: inline action links in the feat's description roll Crafting; the sheet's own actions do not offer it. pf2e bug: a +2 circumstance FlatModifier on `crafting` (`action:reverse-engineer`) the text never grants — a rules patch removes it |  | ☐ |
+| INF-11b | "you can use Crafting instead of Thievery to disable-device skill=crafting or pick-a-lock skill=crafting" | check:skill-swap | Disable a Device and Pick a Lock offer Crafting in place of Thievery wherever they are rolled; no bonus is added | partial: inline action links in the feat's description roll Crafting; the sheet's own actions do not offer it. pf2e bug: a +2 circumstance FlatModifier on `crafting` (`action:reverse-engineer`) the text never grants — a rules patch removes it | Cloud, world pf, ZZ Inv — Weapon L15 with Reverse Engineer: pf2e's own Pick a Lock asked "roll Crafting instead of Thievery?" (a check gate, `skillSwap`); yes → the Thievery roll withdrawn and "Pick a Lock (Crafting Check)" rolled, Intelligence +1, Legendary +23, nothing added; the owned copy carries no rules (the unearned +2 patched away). Control: answered no → "Pick a Lock (Thievery Check)", +0. | ✅ |
 
 ### INF-12 Searing Restoration
 

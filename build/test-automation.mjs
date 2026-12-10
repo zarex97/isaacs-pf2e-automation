@@ -2191,6 +2191,9 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     const rule = { suboptions: [{ value: "cold", predicate: ["offensive-boost:cold"] }, { value: "fire", predicate: ["offensive-boost:fire"] }, { value: "acid", predicate: ["offensive-boost:acid"] }] };
     const have = new Set(["offensive-boost:cold", "offensive-boost:fire"]);
     check("the suboptions open: those the holder's options allow", openSuboptions(rule, (p) => p.every((o) => have.has(o))).map((s) => s.value), ["cold", "fire"]);
+    const { swappable } = await import("../scripts/vanilla/skill-swap.mjs");
+    const swapSpec = { actions: ["disable-device", "pick-a-lock"], from: "thievery", to: "crafting" };
+    check("a swappable check: the listed action rolled with the skill it replaces", [swappable(new Set(["action:pick-a-lock"]), ["thievery", "skill-check"], swapSpec), swappable(new Set(["action:pick-a-lock"]), ["crafting"], swapSpec), swappable(new Set(["action:steal"]), ["thievery"], swapSpec)], ["pick-a-lock", null, null]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

@@ -24,6 +24,7 @@ import { AttackDcSwap } from "./vanilla/attack-dc-swap.mjs";
 import { FollowsStrike } from "./vanilla/follows-strike.mjs";
 import { SkillActionVia } from "./vanilla/skill-action-via.mjs";
 import { SharesEffect } from "./vanilla/shares-effect.mjs";
+import { SkillSwap } from "./vanilla/skill-swap.mjs";
 import { Nonlethal } from "./conditions/nonlethal.mjs";
 import { Reconfigure } from "./economy/reconfigure.mjs";
 import { InfiniteInvention } from "./vanilla/infinite-invention.mjs";
@@ -187,6 +188,7 @@ export const INIT = [
     ["a maneuver after a Strike that hit", () => FollowsStrike.register()],
     ["a skill action with another statistic", () => SkillActionVia.register()],
     ["an effect shared with allies chosen at preparations", () => SharesEffect.registerHooks()],
+    ["a skill rolled in place of another", () => SkillSwap.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],
     ["Reconfigure: a choice made again", () => { Reconfigure.register(); Reconfigure.registerHooks(); }],
     ["Infinite Invention, and a feat whose innovation is gone", () => { InfiniteInvention.register(); InfiniteInvention.registerHooks(); }],
