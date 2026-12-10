@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 147 |
-| ✅ | 22 |
+| ☐ | 146 |
+| ✅ | 23 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -533,7 +533,7 @@
 | WIF-50b | "Your familiar's mouth opens impossibly wide before your patron's grasping limb stretches forth from it at a creature within 30 feet" | reach:single | One target within 30 feet of the familiar, measured from the familiar; a farther one is refused | nothing |  | ☐ |
 | WIF-50c | "dealing 10d10[spirit] damage with a fortitude save against your spell DC" | check:basic-save · effect:damage | The target rolls a basic Fortitude save against the witch's spell DC and takes 10d10 spirit by its degree | pf2e: inline `@Damage` and `@Check[fortitude\|basic]` links on the card, rolled by hand, the DC not tied to the witch | Cloud, world pf, ZZ Witch L9's familiar used Patron's Claim at the dummy: its Fortitude rolled by itself against the witch's DC (30, a success) and half of 59 spirit, 29, landed by itself; no drained on that success (`content/vanilla/patrons-claim.json`). | ✅ |
 | WIF-50d | "If the creature fails its save and takes damage, it is also Drained 2 (or Drained 4 on a critical failure)" | effect:condition | A failure that dealt damage leaves it drained 2, a critical failure drained 4; a success, or a failure the damage did not reach, leaves none | nothing |  | ☐ |
-| WIF-50e | "you regain 1 Focus Point, up to your usual maximum" | effect:resource-regained | On that same failure the witch regains 1 Focus Point, never above her maximum | nothing |  | ☐ |
+| WIF-50e | "you regain 1 Focus Point, up to your usual maximum" | effect:resource-regained | On that same failure the witch regains 1 Focus Point, never above her maximum | nothing | Cloud, world pf, ZZ Witch L9's familiar used Patron's Claim at the dummy with the witch at 0 Focus Points: a critical failure (15) → 112 spirit damage, drained 4, and the witch's focus 0 → 1 (a `master: true` pool gain nested in the save's outcomes). Control: a critical success → no damage, no drained, focus stayed 0. | ✅ |
 
 ### WIF-51 Split Hex
 

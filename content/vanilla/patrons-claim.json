@@ -39,6 +39,17 @@
                                     "slug": "drained",
                                     "value": 4
                                 }
+                            },
+                            {
+                                "outcomes": [
+                                    "failure",
+                                    "criticalFailure"
+                                ],
+                                "master": true,
+                                "apply": {
+                                    "type": "pool",
+                                    "gain": 1
+                                }
                             }
                         ]
                     }

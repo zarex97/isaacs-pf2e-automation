@@ -456,6 +456,15 @@ export async function applyRiderList(riders, context) {
 
 async function applyOne(rider, context) {
     const apply = rider.apply ?? {};
+    // `master: true` anywhere a rider nests — inside a save's or an area's outcomes — lands on the familiar's master (1.9.0).
+    if (rider.master && context.originActor?.type === "familiar") {
+        const master = context.originActor.master ?? game.actors.get(context.originActor.system?.master?.id ?? "");
+        if (!master) return;
+        if (context.actor !== master) {
+            const token = master.getActiveTokens?.(true, true)?.at(0) ?? tokenless(master);
+            context = { ...context, actor: master, target: token };
+        }
+    }
     // `toDependent: "construct"` — the rider lands on the origin's construct (Docs/adr/0005): *Construct Innovation*'s
     // "it also takes the same amount of fire damage on a critical failure". No construct, nothing happens. Since 1.8.0.
     if (rider.toDependent) {
