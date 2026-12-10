@@ -2943,7 +2943,8 @@
             "type": "action",
             "pickRequires": {
                 "cantrips": true
-            }
+            },
+            "extraCantrips": 1
         },
         "cantrip-expansion": {
             "type": "feat",
@@ -19449,7 +19450,8 @@
             "type": "action",
             "pickRequires": {
                 "slotRank": 4
-            }
+            },
+            "extraSlotBelow": 3
         },
         "spell-immunity": {
             "castChoice": {

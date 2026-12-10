@@ -681,7 +681,8 @@
                 "spellcastingBreadth": "More archetype slots",
                 "spellshape": "Spellshape",
                 "pickRequires": "What a pick needs",
-                "commandsFamiliar": "Commands the familiar"
+                "commandsFamiliar": "Commands the familiar",
+                "extraSlotBelow": "One more slot"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -767,7 +768,8 @@
             "SpellcastingBreadth": "One more archetype slot of every rank but the two highest",
             "Spellshape": "Arms the next Cast a Spell only; any other action wastes it",
             "PickRequires": "Picking it is refused until its prerequisite is met",
-            "CommandsFamiliar": "Using it Commands the familiar: it may act this turn"
+            "CommandsFamiliar": "Using it Commands the familiar: it may act this turn",
+            "ExtraSlotBelow": "One more spell slot {n} ranks below the highest, in the kept entry"
         },
         "Vanilla": {
             "command": {

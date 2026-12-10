@@ -119,6 +119,7 @@ const SUMMARIES = {
     pickRequires: () => [t("Indicator.PickRequires")],
     commandsFamiliar: () => [t("Indicator.CommandsFamiliar")],
     extraCantrips: (n) => [t("Indicator.ExtraCantrips", { n })],
+    extraSlotBelow: (n) => [t("Indicator.ExtraSlotBelow", { n })],
     spellcastingBenefit: (tier) => [t("Indicator.SpellcastingBenefit", { tier })],
     spellcastingBreadth: () => [t("Indicator.SpellcastingBreadth")],
     familiarActions: (slugs) => [t("Indicator.FamiliarActions", { actions: [slugs].flat().join(", ").replace(/-/g, " ") })],

@@ -2,5 +2,6 @@
     "type": "action",
     "pickRequires": {
         "cantrips": true
-    }
+    },
+    "extraCantrips": 1
 }

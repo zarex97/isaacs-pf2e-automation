@@ -232,8 +232,18 @@ async function syncEntry(master, keeper) {
     const slots = keeper.slots === "archetype"
         ? archetypeSlotsAt(master.level ?? 1, { basic: benefits.has("basic"), expert: benefits.has("expert"), master: benefits.has("master"), breadth: (master.items ?? []).some((item) => configOf(item, "spellcastingBreadth") === true) })
         : slotsAt(master.level ?? 1);
-    // *Cantrip Expansion*: "Your prepared spellcasting has two additional cantrip slots" — `extraCantrips` (1.9.0).
-    slots[0] += (master.items ?? []).reduce((sum, item) => sum + (Number(configOf(item, "extraCantrips")) || 0), 0);
+    // *Cantrip Expansion*: "Your prepared spellcasting has two additional cantrip slots" — `extraCantrips` (1.9.0). A master
+    // ability on the familiar counts as the master's own: *Cantrip Connection*'s cantrip, *Spell Battery*'s slot.
+    const familiar = familiarOf(master);
+    const holders = [...(master.items ?? []), ...(familiar?.items ?? [])];
+    slots[0] += holders.reduce((sum, item) => sum + (Number(configOf(item, "extraCantrips")) || 0), 0);
+    // *Spell Battery*: "one additional spell slot at least 3 ranks lower than your highest-rank spell slot" —
+    // `extraSlotBelow: 3`, put at that rank (1.9.0).
+    const top = Math.max(0, ...Object.keys(slots).map(Number).filter((rank) => rank > 0 && slots[rank] > 0));
+    for (const below of holders.map((item) => Number(configOf(item, "extraSlotBelow"))).filter((n) => n > 0)) {
+        const rank = top - below;
+        if (rank >= 1) slots[rank] = (slots[rank] ?? 0) + 1;
+    }
     const slotData = Object.fromEntries(Array.from({ length: 12 }, (_, rank) => {
         const max = slots[rank] ?? 0;
         const prepared = entry?.system?.slots?.[`slot${rank}`]?.prepared ?? [];
@@ -560,6 +570,12 @@ export const Familiar = {
         const schedule = (actor) => {
             if (actor?.isOfType?.("character") && (keeperOf(actor) || familiarOf(actor))) Familiar.sync(actor);
         };
+        // A familiar's master ability that changes the kept entry: the master is brought in step.
+        const onFamiliarItem = (item) => {
+            if (item.parent?.type === "familiar" && (configOf(item, "extraCantrips") || configOf(item, "extraSlotBelow"))) schedule(masterOf(item.parent));
+        };
+        Hooks.on("createItem", onFamiliarItem);
+        Hooks.on("deleteItem", onFamiliarItem);
         Hooks.on("createItem", (item) => {
             if (configOf(item, KEEPER_KEY) || configOf(item, ABILITY_KEY) || configOf(item, ACTIONS_KEY) || configOf(item, GRANTS_KEY) || configOf(item, "extraCantrips") || configOf(item, "spellcastingBenefit") || configOf(item, "spellcastingBreadth")) schedule(item.parent);
         });

@@ -151,6 +151,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "pickRequires",
     // The use Commands the holder's familiar — *Patron's Puppet* (`dependents/familiar.mjs`). Since 1.9.0.
     "commandsFamiliar",
+    // One more slot that many ranks below the highest, in the kept entry — *Spell Battery* (`dependents/familiar.mjs`). Since 1.9.0.
+    "extraSlotBelow",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */
