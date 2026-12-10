@@ -530,6 +530,24 @@ export const Familiar = {
             return undefined;
         });
         Hooks.on("pf2e.restForTheNight", (actor) => void Familiar.rest(actor));
+        // An effect whose origin is a familiar — *Familiar of Balanced Luck*'s "until the start of your next turn" — is
+        // expired by pf2e on the master's turn and never removed: pf2e removes it at its origin's turn, and a familiar has
+        // none. The master's turn start and end take them away (1.9.0).
+        const sweep = async (combatant, when) => {
+            const master = combatant?.actor;
+            if (!isActiveGM() || !master?.isOfType?.("character")) return;
+            const origins = new Set(game.actors.filter((a) => a.type === "familiar" && a.system?.master?.id === master.id).map((a) => a.uuid));
+            if (origins.size === 0) return;
+            for (const token of combatant.parent?.scene?.tokens ?? canvas.scene?.tokens ?? []) {
+                const actor = token.actor;
+                // pf2e counts the rounds down but expires a turn-start effect only at its origin's turn, which never comes.
+                const due = (e) => e.isExpired || (e.system?.duration?.expiry === when && (e.remainingDuration?.remaining ?? 1) <= 0);
+                const ids = (actor?.itemTypes?.effect ?? []).filter((e) => origins.has(e.system?.context?.origin?.actor) && due(e)).map((e) => e.id);
+                if (ids.length) await actor.deleteEmbeddedDocuments("Item", ids);
+            }
+        };
+        Hooks.on("pf2e.startTurn", (combatant) => void sweep(combatant, "turn-start"));
+        Hooks.on("pf2e.endTurn", (combatant) => void sweep(combatant, "turn-end"));
         const schedule = (actor) => {
             if (actor?.isOfType?.("character") && (keeperOf(actor) || familiarOf(actor))) Familiar.sync(actor);
         };

@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 189 |
-| ✅ | 60 |
+| ☐ | 188 |
+| ✅ | 61 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -367,7 +367,7 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-029a | "When you Cast or Sustain a hex, one creature within 15 feet of your familiar" | when:cast · when:sustain · reach:single · area:from-target | Each time the master casts or Sustains a hex, it is asked for one creature within 15 feet of the familiar; one farther is refused | nothing — the ability has no rule elements; the patron's ItemAlteration only appends this text to its hexes | Cloud, world pf, ZZ Witch Clone (L19) with the patron swapped in, its familiar on the board beside the dummy and ZZ Witch L1; casting Patron's Puppet (a hex) through `master-acts`; control: a non-hex use offered nothing (Stalking Night drive), and before the cast each creature had nothing. Balanced Luck: a pick card of creatures within 15 feet of the familiar. | ✅ |
 | FAM-029b | "gets your choice of either a +1 status bonus to its AC or a –1 status penalty to its AC" | check:caster-choice · effect:bonus · effect:penalty | The chosen creature gets the effect with +1 or −1 status to AC, as the master chose | partial: pf2e's Effect: Familiar of Balanced Luck (ChoiceSet, ±1 status to AC) — linked from the patron, dragged by hand | Cloud, world pf, ZZ Witch Clone (L19) with the patron swapped in, its familiar on the board beside the dummy and ZZ Witch L1; casting Patron's Puppet (a hex) through `master-acts`; control: a non-hex use offered nothing (Stalking Night drive), and before the cast each creature had nothing. pf2e's effect on ZZ Witch L1 with the −1 answered: its AC 13 → 12. | ✅ |
-| FAM-029c | "until the start of your next turn." | ending:next-turn | The effect ends at the start of the master's next turn | partial: the effect lasts 1 round, to turn start |  | ☐ |
+| FAM-029c | "until the start of your next turn." | ending:next-turn | The effect ends at the start of the master's next turn | partial: the effect lasts 1 round, to turn start | Cloud, world pf, in an active encounter (ZZ Witch Clone with Spinner of Threads, then ZZ Witch L1, then the dummy): the clone cast a hex in round 1 and picked L1 → *Effect: Familiar of Balanced Luck (−1)*, AC 13 → 12; it stayed through L1's turn and the dummy's, and went at the start of the clone's round-2 turn (AC 13). pf2e counted it down but never removed it — it expires an effect at its origin's turn, and the familiar has none — so the master's turn now sweeps them (`dependents/familiar.mjs`). | ✅ |
 
 ### FAM-030 Familiar of Bolstering Aid
 
