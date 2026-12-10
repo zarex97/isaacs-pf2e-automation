@@ -390,6 +390,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | patrons-glamour |  |  |  |  |
 | patrons-presence |  |  |  |  |
 | Patron's Puppet | 1 |  |  |  |
+| patrons-truth |  |  |  |  |
 | patrons-whisper |  |  |  |  |
 | Peaceful Rest | 2 |  | peaceful rest (until it ends); peaceful rest (until it ends, from rank 5) |  |
 | perfect-fortification |  |  |  |  |

@@ -245,7 +245,13 @@ async function syncEntry(master, keeper) {
     const top = Math.max(0, ...Object.keys(slots).map(Number).filter((rank) => rank > 0 && slots[rank] > 0));
     for (const below of holders.map((item) => Number(configOf(item, "extraSlotBelow"))).filter((n) => n > 0)) {
         const rank = top - below;
-        if (rank >= 1) slots[rank] = (slots[rank] ?? 0) + 1;
+        // "You can't use 10th-rank slots with abilities that give you more spell slots" (Player Core).
+        if (rank >= 1 && rank < 10) slots[rank] = (slots[rank] ?? 0) + 1;
+    }
+    // *Patron's Truth*: "You gain a second 10th-rank spell slot" — `extraSlots: { <rank>: n }`, added only to a rank the
+    // entry already has (1.9.0).
+    for (const extra of holders.map((item) => configOf(item, "extraSlots")).filter((e) => e && typeof e === "object")) {
+        for (const [rank, n] of Object.entries(extra)) if ((slots[rank] ?? 0) > 0) slots[rank] += Number(n) || 0;
     }
     const slotData = Object.fromEntries(Array.from({ length: 12 }, (_, rank) => {
         const max = slots[rank] ?? 0;
@@ -544,7 +550,12 @@ export const Familiar = {
                     if (!prepared?.id) continue;
                     if ((entry.system.slots?.[key]?.prepared ?? []).some((p) => p?.id === prepared.id)) continue;
                     const spell = master.items.get(prepared.id);
-                    if (!spell || known.has(sourceIdOf(spell))) continue;
+                    // A spell that is not the master's own — another witch's familiar's — is not one this familiar knows.
+                    if (!spell) {
+                        ui.notifications?.warn(t("Familiar.NotTheirs"));
+                        return false;
+                    }
+                    if (known.has(sourceIdOf(spell))) continue;
                     ui.notifications?.warn(t("Familiar.Unknown", { name: spell.name }));
                     return false;
                 }
@@ -580,10 +591,10 @@ export const Familiar = {
         Hooks.on("createItem", onFamiliarItem);
         Hooks.on("deleteItem", onFamiliarItem);
         Hooks.on("createItem", (item) => {
-            if (configOf(item, KEEPER_KEY) || configOf(item, ABILITY_KEY) || configOf(item, ACTIONS_KEY) || configOf(item, GRANTS_KEY) || configOf(item, "extraCantrips") || configOf(item, "spellcastingBenefit") || configOf(item, "spellcastingBreadth")) schedule(item.parent);
+            if (configOf(item, KEEPER_KEY) || configOf(item, ABILITY_KEY) || configOf(item, ACTIONS_KEY) || configOf(item, GRANTS_KEY) || configOf(item, "extraCantrips") || configOf(item, "extraSlots") || configOf(item, "spellcastingBenefit") || configOf(item, "spellcastingBreadth")) schedule(item.parent);
         });
         Hooks.on("deleteItem", (item) => {
-            if (configOf(item, ABILITY_KEY) || configOf(item, ACTIONS_KEY) || configOf(item, GRANTS_KEY) || configOf(item, "extraCantrips") || configOf(item, "spellcastingBenefit") || configOf(item, "spellcastingBreadth")) schedule(item.parent);
+            if (configOf(item, ABILITY_KEY) || configOf(item, ACTIONS_KEY) || configOf(item, GRANTS_KEY) || configOf(item, "extraCantrips") || configOf(item, "extraSlots") || configOf(item, "spellcastingBenefit") || configOf(item, "spellcastingBreadth")) schedule(item.parent);
         });
         Hooks.on("updateActor", (actor, changes) => {
             if (foundry.utils.hasProperty(changes, "system.details.level")) schedule(actor);

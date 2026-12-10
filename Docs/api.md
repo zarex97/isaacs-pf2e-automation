@@ -128,7 +128,8 @@ the master's daily count is refused, and once the day's picks are made they chan
   Familiar*'s Shed Spirit, *Patron's Presence*).
 - `keepsFamiliar.slots: "archetype"` — the kept entry has a multiclass archetype's slots: one cantrip, then by the
   `spellcastingBenefit` (`"basic"`, `"expert"`, `"master"`) its holder's feats carry, one more of every rank but the two
-  highest with `spellcastingBreadth`. `extraCantrips: n` adds cantrip slots to the kept entry (*Cantrip Expansion*).
+  highest with `spellcastingBreadth`. `extraCantrips: n` adds cantrip slots to the kept entry (*Cantrip Expansion*); `extraSlotBelow: n` one slot `n` ranks below its
+  highest, never at 10th (*Spell Battery*); `extraSlots: { <rank>: n }` more slots of a rank it already has (*Patron's Truth*).
 - `refocusRefills: true` — Refocus refills the whole pool (*Hex Focus*). `sustainsAnother: { trait, allWithTrait, allIfHolds }`
   — the use Sustains one of the holder's running spells, or every one with the trait (*Cackle*, *Hex Master*).
 - `spellshape: { range, touch, widen }` — the item, used or posted, arms its creature's next use only: a Cast a Spell takes

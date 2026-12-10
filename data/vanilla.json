@@ -15671,6 +15671,12 @@
             "offeredAt": "turn-start",
             "commandsFamiliar": true
         },
+        "patrons-truth": {
+            "type": "feat",
+            "extraSlots": {
+                "10": 1
+            }
+        },
         "patrons-whisper": {
             "type": "feat",
             "grantsSpells": {

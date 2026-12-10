@@ -158,6 +158,7 @@ export const AUTHORED_KEYS = Object.freeze([
     "designatesCharge",
     "centersOnCharge",
     "lendsSpell",
+    "extraSlots",
     "fooledDetection",
     "chargesByPatron",
     "impartsRitual",
