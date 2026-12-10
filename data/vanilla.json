@@ -4654,7 +4654,8 @@
                         "type": "strikes",
                         "strike": "innovation",
                         "option": "devastating-weaponry",
-                        "reloadLimits": true
+                        "reloadLimits": true,
+                        "mapIndex": "turn"
                     }
                 }
             ]

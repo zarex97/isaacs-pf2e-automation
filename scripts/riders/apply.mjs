@@ -1102,7 +1102,12 @@ async function applyStrikes(rider, context) {
     // multiple attack penalty" until 8th level, and the Strike that triggered it was an attack, so the
     // second variant is the honest default for the common case.
     const rawIndex = rider.apply.mapIndex ?? 0;
-    const mapIndex = Math.max(0, Math.min(2, Number(resolveFromOrigin(rawIndex, context) ?? rawIndex) || 0));
+    // `mapIndex: "turn"` (1.8.0): the penalty the attacks already made this turn have earned, held for the whole volley —
+    // *Devastating Weaponry*'s "Don't increase your multiple attack penalty until after making all the attacks."
+    const { AttackLedger } = rawIndex === "turn" ? await import("../economy/attack-ledger.mjs") : {};
+    const mapIndex = rawIndex === "turn"
+        ? Math.min(2, AttackLedger.attacksThisTurn(actor))
+        : Math.max(0, Math.min(2, Number(resolveFromOrigin(rawIndex, context) ?? rawIndex) || 0));
 
     // The volley's own buff — the damage it deals, and the ladder of penalties it walks down.
     let effect = null;

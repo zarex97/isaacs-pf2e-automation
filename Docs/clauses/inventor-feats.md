@@ -43,8 +43,8 @@ Three things recur and are written once here:
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 0 |
-| ✅ | 225 |
-| ⚠️ | 6 |
+| ✅ | 226 |
+| ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 12 |
@@ -583,7 +583,7 @@ Three things recur and are written once here:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INF-50a | "Make a Strike with your weapon innovation against each foe within 30 feet of you." | effect:strikes-made · reach:enemies · reach:area/emanation | The use catches every foe within 30 feet and arms one Strike with the weapon innovation per foe | module: `areaTargeting` 30-foot emanation of enemies; a `strikes` rider with `strike: "innovation"` (a strike selector on pf2e's `innovationId`), one Strike per creature confirmed | Cloud, world pf, 7th-level weapon inventor: the emanation caught three foes (the dummy, the construct NPC, a Ghoul Soldier) and listed D4 as "already dead"; three warhammer Strikes followed, one at each, a hit following through to damage. Control: party creatures within 30 feet were not caught. | ✅ |
-| INF-50b | "Don't increase your multiple attack penalty until after making all the attacks." | economy:attack-penalty | Every Strike of the volley rolls at the MAP the volley began with; MAP rises after the last | nothing | Cloud, world pf: all three Strikes rolled at +11, none at a multiple attack penalty. **Gap:** the volley always starts at no penalty — pf2e keeps no count of attacks made this turn, so a volley made after another attack does not begin at that penalty, and nothing raises it afterwards. | ⚠️ |
+| INF-50b | "Don't increase your multiple attack penalty until after making all the attacks." | economy:attack-penalty | Every Strike of the volley rolls at the MAP the volley began with; MAP rises after the last | nothing | Cloud, world pf, ZZ Inv — Weapon L7 in an encounter: one Strike at no penalty (+11), then Devastating Weaponry → all six volley Strikes rolled at +6, the −5 that one earlier attack earns, none higher (`strikes` `mapIndex: "turn"`, read from the attack ledger). Afterwards the ledger counts 7 attacks this turn, so what reads the count (a light mortar's Launch) is at the third step. Control: the volley with no attack before it (the earlier drive) rolled every Strike at +11. **Ruling:** a later Strike's penalty is the roller's pick, as pf2e leaves it everywhere; the module counts, it does not choose the button. | ✅ |
 | INF-50c | "If your innovation is a melee weapon and any of the attacks are outside your reach, you Release the weapon before the Strikes, and it returns to your grasp after all of them." | effect:range | A melee innovation's volley Strikes foes beyond reach; the weapon ends back in hand | nothing | Cloud, world pf: the Ghoul Soldier 20 feet away, beyond the warhammer's 5-foot reach, was struck in the volley, and the warhammer was still held in one hand afterwards. | ✅ |
 | INF-50d | "If your hands are full when the weapon returns, it falls to the ground in your space." | — | Nothing to automate: the GM's call on what is in hand | nothing |  | — |
 | INF-50e | "if your weapon innovation requires one or more actions to reload between Strikes, you can't use it to make multiple attacks with Devastating Weaponry" | economy:requires | A weapon with reload 1 or more arms only one Strike | module: `reloadLimits` on the `strikes` rider: a weapon whose reload is 1 or more makes one Strike | Cloud, world pf: with the warhammer's reload set to 1 the same three-foe emanation made one Strike (at the dummy). Control: reload unset, three Strikes. | ✅ |
