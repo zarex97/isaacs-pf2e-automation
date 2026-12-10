@@ -585,10 +585,15 @@
                         "cylinder": {
                             "meaning": "A cylinder, placed at a point in range: a burst with a height.",
                             "precedent": "GAD-18c",
-                            "proposed": true,
                             "phrases": [
                                 "-foot cylinder",
                                 "cylinder"
+                            ],
+                            "modules": [
+                                "scripts/vanilla/gravity.mjs"
+                            ],
+                            "authored": [
+                                "gravityWell"
                             ]
                         }
                     }

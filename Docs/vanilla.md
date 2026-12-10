@@ -192,6 +192,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Glamorize | 1 |  | glamorize (1 hours, on you) |  |
 | Glimpse Weakness | 1 |  | glimpse weakness (1 minutes) |  |
 | Glowing Trail | 1 |  | glowing trail (1 hours, on you) |  |
+| gravity-inverter |  | 10-ft burst, all, includes you |  |  |
 | Gravity Well | 3 | 30-ft burst (pf2e's), all | pulled toward the centre on a reflex save: criticalSuccess 0 ft, success 5 ft, failure 15 ft, criticalFailure 30 ft |  |
 | Grease | 1 | choose: 10-ft square or no area, all | failure / crit. failure: prone (no end); failure: GM note: “The holder or wielder takes a –2 circumstance penalty to checks that involve using the greased object.”; crit. failure: GM note: “The holder or wielder releases the greased object; it lands in an adjacent square of the GM's choice.” | reflex on entering — failure: GM note: “Moving onto the grease, it failed to Balance: it must stop, or fall prone to keep going.”; crit. failure: prone (no end), 1 minutes |
 | guardian-lion-roar |  | choose: 20-ft line or 60-ft line, 20-ft line, from you, all | rolled once: (max(2,(floor(@origin.level/2)-2)))d8 sonic, one basic fortitude each |  |

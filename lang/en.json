@@ -658,7 +658,8 @@
                 "asksFirst": "A question before it is used",
                 "records": "A recording played back later",
                 "revealsAround": "Reveals what is unseen nearby",
-                "cushionsFall": "Catches a fall"
+                "cushionsFall": "Catches a fall",
+                "gravityWell": "A well of upturned gravity"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -727,7 +728,8 @@
             "AsksFirst": "Asks before it is used",
             "Records": "Records for {hours} hour(s); played back within {playback} hour(s)",
             "RevealsAround": "Reveals the area within {feet} feet to the GM",
-            "CushionsFall": "A fall of 10 feet or more: up to {reduces} damage taken by the foam"
+            "CushionsFall": "A fall of 10 feet or more: up to {reduces} damage taken by the foam",
+            "GravityWell": "A {radius}-foot cylinder {height} feet tall lifts creatures for {rounds} rounds"
         },
         "Vanilla": {
             "command": {
@@ -2632,6 +2634,16 @@
             "Pull": "Pull the foam away (Interact)",
             "Pulled": "{waker} pulls the foam away from {sleeper}.",
             "Pulling": "Foam is pulled away from {sleeper} ({done} of {need})."
+        },
+        "Gravity": {
+            "Floating": "{name}: floating",
+            "PushOff": "Push Off",
+            "PushOffText": "Move half your Speed in a straight line through the well.",
+            "Which": "Push off which way ({feet} feet)?",
+            "CannotMove": "{actor} is floating: it can only Push Off or Fly.",
+            "Falls": "{actor} falls.",
+            "FallsFlying": "{actor} falls, but can fly: no falling damage.",
+            "Fades": "{name}'s well of gravity fades."
         }
     }
 }

@@ -101,6 +101,8 @@ export const AUTHORED_KEYS = Object.freeze([
     "records",
     // A worn item that catches a fall, then holds its wearer in foam (`riders/cushion.mjs`). Since 1.8.0.
     "cushionsFall",
+    // A cylinder that lifts creatures and drops them when it ends (`vanilla/gravity.mjs`). Since 1.8.0.
+    "gravityWell",
     "revealsAround",
     "extraPropertyRune",
     "hidesAnywhere",

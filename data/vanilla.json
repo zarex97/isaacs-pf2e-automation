@@ -7433,6 +7433,23 @@
                 }
             ]
         },
+        "gravity-inverter": {
+            "areaTargeting": {
+                "area": {
+                    "type": "burst",
+                    "value": 10
+                },
+                "range": 30,
+                "affects": "all",
+                "includesSelf": true
+            },
+            "gravityWell": {
+                "radius": 10,
+                "height": 40,
+                "rounds": 4,
+                "lift": 10
+            }
+        },
         "gravity-well": {
             "areaTargeting": {
                 "affects": "all",
