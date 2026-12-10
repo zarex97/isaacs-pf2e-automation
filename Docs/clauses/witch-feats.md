@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 150 |
-| ✅ | 19 |
+| ☐ | 147 |
+| ✅ | 22 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -523,15 +523,15 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-49a | "Your familiar gains the Patron's Claim activity." | effect:feature-granted · reach:companion | Taking the feat puts pf2e's Patron's Claim action (WIF-50) on the witch's familiar; removing it takes it away; a replacement familiar gets it too | nothing — the feat has no rule elements; the action is only linked |  | ☐ |
+| WIF-49a | "Your familiar gains the Patron's Claim activity." | effect:feature-granted · reach:companion | Taking the feat puts pf2e's Patron's Claim action (WIF-50) on the witch's familiar; removing it takes it away; a replacement familiar gets it too | nothing — the feat has no rule elements; the action is only linked | Cloud, world pf, ZZ Witch L9: Patron's Claim taken → pf2e's Patron's Claim action on her familiar by itself (`byType.feat.familiarActions`). | ✅ |
 
 ### WIF-50 Patron's Claim (familiar's activity)
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-50a | "Frequency once per hour" | economy:frequency | A second use by the familiar within the hour is refused; it refills as an hour of world time passes | pf2e: frequency `PT1H` on the action; module: `api.recharge` refills ISO intervals — untested on a familiar's sheet |  | ☐ |
+| WIF-50a | "Frequency once per hour" | economy:frequency | A second use by the familiar within the hour is refused; it refills as an hour of world time passes | pf2e: frequency `PT1H` on the action; module: `api.recharge` refills ISO intervals — untested on a familiar's sheet | Cloud, world pf, ZZ Witch L9's familiar: Patron's Claim used → posted, frequency 1 → 0; a second use refused; one hour of world time later, 1 again. | ✅ |
 | WIF-50b | "Your familiar's mouth opens impossibly wide before your patron's grasping limb stretches forth from it at a creature within 30 feet" | reach:single | One target within 30 feet of the familiar, measured from the familiar; a farther one is refused | nothing |  | ☐ |
-| WIF-50c | "dealing 10d10[spirit] damage with a fortitude save against your spell DC" | check:basic-save · effect:damage | The target rolls a basic Fortitude save against the witch's spell DC and takes 10d10 spirit by its degree | pf2e: inline `@Damage` and `@Check[fortitude\|basic]` links on the card, rolled by hand, the DC not tied to the witch |  | ☐ |
+| WIF-50c | "dealing 10d10[spirit] damage with a fortitude save against your spell DC" | check:basic-save · effect:damage | The target rolls a basic Fortitude save against the witch's spell DC and takes 10d10 spirit by its degree | pf2e: inline `@Damage` and `@Check[fortitude\|basic]` links on the card, rolled by hand, the DC not tied to the witch | Cloud, world pf, ZZ Witch L9's familiar used Patron's Claim at the dummy: its Fortitude rolled by itself against the witch's DC (30, a success) and half of 59 spirit, 29, landed by itself; no drained on that success (`content/vanilla/patrons-claim.json`). | ✅ |
 | WIF-50d | "If the creature fails its save and takes damage, it is also Drained 2 (or Drained 4 on a critical failure)" | effect:condition | A failure that dealt damage leaves it drained 2, a critical failure drained 4; a success, or a failure the damage did not reach, leaves none | nothing |  | ☐ |
 | WIF-50e | "you regain 1 Focus Point, up to your usual maximum" | effect:resource-regained | On that same failure the witch regains 1 Focus Point, never above her maximum | nothing |  | ☐ |
 

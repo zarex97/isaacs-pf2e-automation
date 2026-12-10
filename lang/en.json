@@ -2987,7 +2987,8 @@
             "Unknown": "Your familiar does not know {name}, so it cannot be prepared.",
             "OneTraitChange": "{familiar} already has an ability that changes its creature trait; a familiar can have only one.",
             "NoAttacks": "{familiar} cannot take attack actions, except to Escape or Force Open.",
-            "NoHands": "{familiar} has no Manual Dexterity and cannot take manipulate actions."
+            "NoHands": "{familiar} has no Manual Dexterity and cannot take manipulate actions.",
+            "NoUses": "{familiar} has no uses of {name} left; it refills with time."
         },
         "GrantedSpells": {
             "Choose": "{item} gives {actor} one spell of a choice:",

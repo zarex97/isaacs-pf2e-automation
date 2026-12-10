@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 209 |
-| ✅ | 40 |
+| ☐ | 206 |
+| ✅ | 43 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -357,7 +357,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-028a | "Once per day, your familiar can use 2 actions with the concentrate trait" | economy:frequency · economy:minion-actions | The familiar has a 2-action concentrate use, once per day: spent on use, refused at zero, refilled at the night's rest; in an encounter it spends the familiar's two Commanded actions | partial: pf2e's frequency once per day on the item, spent only through a character sheet's use button — never from a familiar's |  | ☐ |
+| FAM-028a | "Once per day, your familiar can use 2 actions with the concentrate trait" | economy:frequency · economy:minion-actions | The familiar has a 2-action concentrate use, once per day: spent on use, refused at zero, refilled at the night's rest; in an encounter it spends the familiar's two Commanded actions | partial: pf2e's frequency once per day on the item, spent only through a character sheet's use button — never from a familiar's | Cloud, world pf, on a witch's familiar (frequency set to 1): Familiar Focus (per day): the familiar's use posted and spent the frequency to 0; a second use was refused ("no uses left"), nothing posted (`dependents/familiar.mjs`, the familiar's frequency stage). Refill: `economy/recharge.mjs`, driven on Patron's Claim (an hour of world time → 1). | ✅ |
 | FAM-028b | "to restore 1 Focus Point to your focus pool, up to your usual maximum." | effect:resource-regained | The use gives the master 1 Focus Point, never above the pool's maximum | nothing |  | ☐ |
 | FAM-028c | "You must have a focus pool to select this." | economy:requires | Picking the ability for a familiar whose master has no focus pool is refused with a reason | nothing |  | ☐ |
 
@@ -707,7 +707,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-073a | "Frequency once per 10 minutes" | economy:frequency | The familiar's 2-action use, once per 10 minutes: spent at the use, refused at zero, refilled by world time | pf2e's `frequency` (1 per `PT10M`) on the action, spent only by the character sheets' use button; `api.recharge` refills such an interval |  | ☐ |
+| FAM-073a | "Frequency once per 10 minutes" | economy:frequency | The familiar's 2-action use, once per 10 minutes: spent at the use, refused at zero, refilled by world time | pf2e's `frequency` (1 per `PT10M`) on the action, spent only by the character sheets' use button; `api.recharge` refills such an interval | Cloud, world pf, on a witch's familiar (frequency set to 1): Path of the Tempest (10 minutes): the familiar's use posted and spent the frequency to 0; a second use was refused ("no uses left"), nothing posted (`dependents/familiar.mjs`, the familiar's frequency stage). Refill: `economy/recharge.mjs`, driven on Patron's Claim (an hour of world time → 1). | ✅ |
 | FAM-073b | "You gain a +10-foot status bonus to your Speed until the end of your turn." | effect:speed · ending:duration · reach:self | The use puts the effect on the master, not the familiar: every Speed +10 feet (status) until the end of the master's turn | pf2e's *Effect: Path of the Tempest* (feat-effects): a status FlatModifier +10 on `all-speeds`, to turn end — a link on the card, dragged on by hand |  | ☐ |
 | FAM-073c | "When you Stride this turn, you don't trigger reactions." | effect:self-move | The master's Strides this turn offer no reaction to anyone they pass (no Reactive Strike prompt) | nothing |  | ☐ |
 | FAM-073d | "In addition, you don't need to Stride before a Long Jump this turn." | economy:action-cost | A Long Jump this turn needs no Stride before it | nothing — pf2e's Long Jump checks no Stride either |  | ☐ |
@@ -837,7 +837,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-089a | "Once every 10 minutes, you can use a single action with the concentrate trait to project your senses into your familiar." | economy:frequency · economy:granted-action | Picked (a master ability), the master has a 1-action use once every 10 minutes: refused within 10 minutes of the last, refilled by world time | pf2e's `frequency` (1 per `PT10M`) on the item — which sits on the familiar, not the master |  | ☐ |
+| FAM-089a | "Once every 10 minutes, you can use a single action with the concentrate trait to project your senses into your familiar." | economy:frequency · economy:granted-action | Picked (a master ability), the master has a 1-action use once every 10 minutes: refused within 10 minutes of the last, refilled by world time | pf2e's `frequency` (1 per `PT10M`) on the item — which sits on the familiar, not the master | Cloud, world pf, on a witch's familiar (frequency set to 1): Share Senses (10 minutes): the familiar's use posted and spent the frequency to 0; a second use was refused ("no uses left"), nothing posted (`dependents/familiar.mjs`, the familiar's frequency stage). Refill: `economy/recharge.mjs`, driven on Patron's Claim (an hour of world time → 1). | ✅ |
 | FAM-089b | "When you do, you lose all sensory information from your own body, but can sense through your familiar's body for up to 1 minute." | effect:sense · reach:companion · ending:duration | For 1 minute the master's players see what the familiar's token sees, and the master's own token sees nothing | nothing for this slug; precedent `sharesSenses` (`scripts/riders/senses-link.mjs`, *Animal Vision*) |  | ☐ |
 | FAM-089c | "You can Dismiss this effect." | ending:dismiss | The master's Dismiss ends it at once and gives back its own senses | nothing; precedent the `dismiss` apply type |  | ☐ |
 

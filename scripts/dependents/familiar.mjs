@@ -360,6 +360,21 @@ export const Familiar = {
             if (dc === undefined || dc === null || dc === "higher") return Math.max(classDC ?? 0, spellDC ?? 0) || null;
             return undefined;
         });
+        // A familiar's action with a frequency — *Patron's Claim* "once per hour" — is spent when the familiar uses it and
+        // refused at zero: pf2e spends a frequency only from a character sheet's use button, and a familiar's has none.
+        // `economy/recharge.mjs` refills it as world time passes.
+        CastPipeline.before("a familiar's frequency", 14, (item) => {
+            const frequency = item?.system?.frequency;
+            if (item?.actor?.type !== "familiar" || typeof frequency?.value !== "number") return true;
+            if (frequency.value > 0) return true;
+            ui.notifications?.warn(t("Familiar.NoUses", { familiar: item.actor.name, name: item.name }));
+            return false;
+        }, { doors: ["action", "feat"] });
+        CastPipeline.after("a familiar's frequency", 14, async (_cast, item) => {
+            const frequency = item?.system?.frequency;
+            if (item?.actor?.type !== "familiar" || typeof frequency?.value !== "number" || frequency.value <= 0) return;
+            await item.update({ "system.frequency.value": frequency.value - 1 });
+        }, { doors: ["action", "feat"] });
         // A witch's Refocus is a commune with the familiar.
         Refocus.registerRequirement("a living familiar to commune with", (actor) => {
             const keeper = keeperOf(actor);
