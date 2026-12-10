@@ -1524,6 +1524,10 @@
             },
             "overdrive-ally": {
                 "SharedSpent": "Shared Overdrive: this Overdrive's first Overdrive Ally given"
+            },
+            "boost-modulation": {
+                "Name": "Modulate Boost",
+                "Text": "Interact to change the offensive boost affecting your weapon, between your class feature's and the two Boost Modulation added."
             }
         },
         "Conditions": {
@@ -2299,6 +2303,10 @@
             "Prepare": "{name}: choose up to {count} willing allies.",
             "Grant": "{name}: share {effect} with which of them?",
             "Choose": "Choose"
+        },
+        "GrantsAction": {
+            "SwitchQuestion": "{name}: which offensive boost?",
+            "SwitchRefused": "{name}: change it with the {action} action."
         }
     }
 }

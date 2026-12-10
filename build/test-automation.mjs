@@ -2187,6 +2187,10 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     const { answersMeet } = await import("../scripts/vanilla/shares-effect.mjs");
     const when = { baseDamage: ["success", "critical-success"] };
     check("an effect's answers meet `when`: success and critical success, not failure", [answersMeet({ baseDamage: "success" }, when), answersMeet({ baseDamage: "critical-success" }, when), answersMeet({ baseDamage: "failure" }, when), answersMeet({}, when)], [true, true, false, false]);
+    const { openSuboptions } = await import("../scripts/vanilla/grants-action.mjs");
+    const rule = { suboptions: [{ value: "cold", predicate: ["offensive-boost:cold"] }, { value: "fire", predicate: ["offensive-boost:fire"] }, { value: "acid", predicate: ["offensive-boost:acid"] }] };
+    const have = new Set(["offensive-boost:cold", "offensive-boost:fire"]);
+    check("the suboptions open: those the holder's options allow", openSuboptions(rule, (p) => p.every((o) => have.has(o))).map((s) => s.value), ["cold", "fire"]);
     check("the damage bus has an awaited interrupt stage", Array.isArray(DamageBus.stages().interrupt), true);
 }
 

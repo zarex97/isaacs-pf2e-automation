@@ -48,6 +48,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Blister | 5 |  | success: Blisters (1 minutes); failure: Blisters (1 minutes); crit. failure: Blisters (1 minutes) |  |
 | Blood Duplicate | 2 |  | 1 piercing (on you); blood duplicate (1 hours, on you) |  |
 | Blur | 2 |  | concealed (1 minutes) |  |
+| boost-modulation |  |  |  |  |
 | Bracing Tendrils | 3 |  | bracing tendrils (1 minutes, on you) |  |
 | Breadcrumbs | 1 |  | breadcrumbs (1 hours); breadcrumbs (8 hours, from rank 2); breadcrumbs (until it ends, from rank 3) |  |
 | breakthrough-innovation |  |  |  |  |

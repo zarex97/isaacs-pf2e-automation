@@ -1778,6 +1778,22 @@
                 }
             ]
         },
+        "boost-modulation": {
+            "grantsAction": {
+                "name": "ISAACS_AUTOMATION.Vanilla.boost-modulation.Name",
+                "text": "ISAACS_AUTOMATION.Vanilla.boost-modulation.Text",
+                "actionType": "action",
+                "actions": 1,
+                "traits": [
+                    "manipulate"
+                ],
+                "switchesSuboption": {
+                    "option": "boost-modulation",
+                    "alsoOnModular": true,
+                    "initial": "flags.system.inventor.offensiveBoost"
+                }
+            }
+        },
         "bracing-tendrils": {
             "riders": [
                 {

@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 56 |
-| ✅ | 168 |
+| ☐ | 54 |
+| ✅ | 170 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -469,8 +469,8 @@ Three things recur and are written once here:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INF-37a | "Choose two additional offensive boosts." | check:caster-choice | Two more offensive boosts chosen when the feat is taken | pf2e: two ChoiceSets excluding the class's boost | Cloud, world pf: Boost Modulation taken on a copy of Weapon L15 (offensive boost fire) — pf2e's first prompt offered the six other boosts, not fire; after Chill, the second offered five, neither fire nor cold; Jolt chosen. The copy's options read offensive-boost:fire, :cold and :electricity. | ✅ |
-| INF-37b | "You can use an Interact action to change the offensive boost currently affecting your weapon, choosing between the one you chose for the class feature and the two you chose for this modification." | economy:granted-action · effect:damage-type | A granted Interact switches the active boost among the three | partial: a sheet suboption on the roll option `boost-modulation` — free, instant, no action spent |  | ☐ |
-| INF-37c | "If your weapon has the modular trait, you can swap the offensive boost as part of the Interact action you take to use that trait." | economy:action-cost | With a modular weapon, the modular switch's Interact may also switch the boost, for no further action | nothing |  | ☐ |
+| INF-37b | "You can use an Interact action to change the offensive boost currently affecting your weapon, choosing between the one you chose for the class feature and the two you chose for this modification." | economy:granted-action · effect:damage-type | A granted Interact switches the active boost among the three | partial: a sheet suboption on the roll option `boost-modulation` — free, instant, no action spent | Cloud, world pf, ZZ Inv — Weapon L15 (Ignition) taking Boost Modulation (Chill, Jolt): the feat came in still on fire (`initial`), and granted "Modulate Boost" (1 action, manipulate); used, it asked "Chill / Ignition / Jolt" → Chill, and the innovation's Strike read 1d6 cold instead of 1d6 fire. Control: pf2e's own sheet toggle to Jolt was refused ("change it with the Modulate Boost action") and the boost stayed cold. | ✅ |
+| INF-37c | "If your weapon has the modular trait, you can swap the offensive boost as part of the Interact action you take to use that trait." | economy:action-cost | With a modular weapon, the modular switch's Interact may also switch the boost, for no further action | nothing | Cloud, world pf, Weapon L15 with the modular trait put on its innovation: switching the modular configuration to piercing asked the same question at once, with no action of its own → Jolt, Strike 1d6 electricity. Control: the sheet toggle with no modular switch was refused (INF-37b). | ✅ |
 
 ### INF-38 Celestial Cacophony
 
