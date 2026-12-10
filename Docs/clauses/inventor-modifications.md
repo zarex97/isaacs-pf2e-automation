@@ -41,8 +41,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 | Mark | Clauses |
 | :-- | --: |
 | ☐ | 0 |
-| ✅ | 166 |
-| ⚠️ | 6 |
+| ✅ | 167 |
+| ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 1 |
@@ -527,7 +527,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| INM-52a | "Your innovation gains a ranged unarmed attack that deals 1d4 bludgeoning or piercing damage (you choose when you pick this modification)." | effect:strikes-granted · reach:companion | The Dependent has a ranged Strike, 1d4 of the type chosen at the pick | module: Dependents ask each open construct modification slot and fold the answer into the construct's statistics (`dependents/index.mjs`, `construct-statistics.mjs`) | Cloud, world pf, ZZ Inv — Construct L7: its construct Dependent asked for each open slot (initial; breakthrough, the inventor having Breakthrough Innovation) and folded the answers into its statistics: Projectile Launcher added a ranged unarmed Strike, +12 for 1d4. The gap: bludgeoning or piercing is never asked; it defaults to bludgeoning. | ⚠️ |
+| INM-52a | "Your innovation gains a ranged unarmed attack that deals 1d4 bludgeoning or piercing damage (you choose when you pick this modification)." | effect:strikes-granted · reach:companion | The Dependent has a ranged Strike, 1d4 of the type chosen at the pick | module: Dependents ask each open construct modification slot and fold the answer into the construct's statistics (`dependents/index.mjs`, `construct-statistics.mjs`) | Cloud, world pf: a construct with Projectile Launcher was asked once "its ranged attack deals bludgeoning or piercing damage": Construct L7's answered piercing → Projectile Launcher deals piercing (bludgeoning before), range increment 30; ZZ Door Test's answered piercing likewise; Construct L15's answered bludgeoning and kept it. Reloaded, nothing asked again. | ✅ |
 | INM-52b | "The attack has the propulsive trait and a range increment of 30 feet." | effect:weapon-profile | The Strike carries propulsive (half Strength to damage) and range increment 30 | module: Dependents ask each open construct modification slot and fold the answer into the construct's statistics (`dependents/index.mjs`, `construct-statistics.mjs`) | Cloud, world pf, ZZ Inv — Construct L7: its construct Dependent asked for each open slot (initial; breakthrough, the inventor having Breakthrough Innovation) and folded the answers into its statistics: the launcher carries propulsive (damage 1d4 + 1, half of Str +3) and range increment 30. Control: before the slot was answered, the construct had no ranged Strike. | ✅ |
 
 #### INM-53 Sensory Array

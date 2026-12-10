@@ -101,6 +101,32 @@ async function fillSlots(owner, construct) {
     return Object.values(slots);
 }
 
+const damageLabel = (type) => game.i18n.localize(CONFIG.PF2E?.damageTypes?.[type] ?? type);
+
+async function askType(construct, question, types, current) {
+    const options = types.map((type) => `<option value="${type}" ${type === current ? "selected" : ""}>${damageLabel(type)}</option>`).join("");
+    return foundry.applications.api.DialogV2.prompt({
+        window: { title: construct.name },
+        content: `<p>${question}</p><select name="type">${options}</select>`,
+        ok: { callback: (_event, button) => button.form.elements.type.value },
+        rejectClose: false,
+    });
+}
+
+/** The two choices made "when you first gain the companion": its size, and its agile attack's damage type. */
+async function askFirst(construct, choices) {
+    // A size already chosen at the advanced tier stands: only the attack's type is asked.
+    const sizeAsked = !!choices.sizeAsked;
+    const sizes = ["sm", "med"].map((size) => `<option value="${size}" ${size === (choices.size ?? "med") ? "selected" : ""}>${game.i18n.localize(CONFIG.PF2E.actorSizes?.[size] ?? size)}</option>`).join("");
+    const types = ["slashing", "piercing"].map((type) => `<option value="${type}" ${type === (choices.secondDamage ?? "piercing") ? "selected" : ""}>${damageLabel(type)}</option>`).join("");
+    return foundry.applications.api.DialogV2.prompt({
+        window: { title: t("Dependents.FirstTitle", { name: construct.name }) },
+        content: `<p>${t("Dependents.FirstAsk")}</p>${sizeAsked ? "" : `<div class="form-group"><label>${t("Dependents.FirstSize")}</label><select name="size">${sizes}</select></div>`}<div class="form-group"><label>${t("Dependents.FirstDamage")}</label><select name="type">${types}</select></div>`,
+        ok: { callback: (_event, button) => ({ ...(sizeAsked ? {} : { size: button.form.elements.size.value }), secondDamage: button.form.elements.type.value }) },
+        rejectClose: false,
+    });
+}
+
 /** Bring one construct in line with its owner: its statistics and its Strikes. */
 async function syncConstruct(owner, construct) {
     let choices = construct.getFlag(LIB_ID, DEPENDENT_FLAG) ?? {};
@@ -118,6 +144,13 @@ async function syncConstruct(owner, construct) {
         await construct.setFlag(LIB_ID, DEPENDENT_FLAG, { ...choices, size: picked ?? choices.size ?? "med", sizeAsked: true });
         choices = construct.getFlag(LIB_ID, DEPENDENT_FLAG) ?? {};
     }
+    // "Your construct companion is either Small or Medium, chosen by you when you first gain the companion" and "Its other
+    // unarmed attack deals 1d6 slashing or piercing damage (choose when you first gain the companion)" — asked once (1.8.0).
+    if (!choices.firstAsked) {
+        const answer = await askFirst(construct, choices);
+        await construct.setFlag(LIB_ID, DEPENDENT_FLAG, { ...choices, ...(answer ?? {}), firstAsked: true });
+        choices = construct.getFlag(LIB_ID, DEPENDENT_FLAG) ?? {};
+    }
     // A Large size chosen at advanced falls back to Medium if the tier is lost.
     const size = choices.size === "lg" && tier === "prototype" ? "med" : (choices.size ?? "med");
     // Modifications are the innovation's: a Prototype Companion's construct has none and is asked for none.
@@ -128,6 +161,12 @@ async function syncConstruct(owner, construct) {
         ...(modifications.includes("projectile-launcher") ? [{ slug: "launcher", ranged: true, traits: ["propulsive"], label: t("Dependents.Launcher") }] : [])];
     choices = await askConstructChoices(owner, construct, modifications, tier, askStrikes);
     if (hasSlug(owner, "construct-innovation") && Object.values(choices.slots ?? {}).length < modifications.length) modifications = await fillSlots(owner, construct);
+    // Projectile Launcher: "1d4 bludgeoning or piercing damage (you choose when you pick this modification)" (1.8.0).
+    if (modifications.includes("projectile-launcher") && !choices.launcherAsked) {
+        const type = await askType(construct, t("Dependents.LauncherAsk"), ["bludgeoning", "piercing"], choices.launcherDamage ?? "bludgeoning");
+        await construct.setFlag(LIB_ID, DEPENDENT_FLAG, { ...choices, launcherDamage: type ?? choices.launcherDamage ?? "bludgeoning", launcherAsked: true });
+        choices = construct.getFlag(LIB_ID, DEPENDENT_FLAG) ?? {};
+    }
     const stats = constructStatistics({ level: owner.level, tier, size, secondDamage: choices.secondDamage ?? "piercing", modifications,
         launcherDamage: choices.launcherDamage ?? "bludgeoning", revolutionary: hasSlug(owner, "revolutionary-innovation"),
         // The type pf2e's Offensive Boost feature records on its owner (its ChoiceSet's answer).
