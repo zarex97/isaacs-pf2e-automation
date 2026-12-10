@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 153 |
-| ✅ | 18 |
+| ☐ | 149 |
+| ✅ | 22 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -111,11 +111,11 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WSP-05a | "The rubble deals 2d4 bludgeoning damage to each creature in the area" | when:cast · reach:area/cone · effect:damage | A 15-ft cone aimed from the caster catches the creatures in it; the card's 2d4 bludgeoning reaches each | pf2e's area `cone 15` and damage `2d4` bludgeoning; no entry, so the module aims it only under the `all` scope setting |  | ☐ |
-| WSP-05b | "Each creature must attempt a Reflex save" | check:save | Each caught creature rolls Reflex from the card's target row | pf2e's `defense.save.statistic: reflex`, `basic: false` |  | ☐ |
+| WSP-05a | "The rubble deals 2d4 bludgeoning damage to each creature in the area" | when:cast · reach:area/cone · effect:damage | A 15-ft cone aimed from the caster catches the creatures in it; the card's 2d4 bludgeoning reaches each | pf2e's area `cone 15` and damage `2d4` bludgeoning; no entry, so the module aims it only under the `all` scope setting | Cloud, world pf, ZZ Witch L9 casting Pummeling Rubble at rank 1 from her prepared entry, the cone aimed from her space toward the training dummy (`build/aim.mjs`): a 15-foot cone caught the dummy and five others; the damage rolled once (5) and reached each. | ✅ |
+| WSP-05b | "Each creature must attempt a Reflex save" | check:save | Each caught creature rolls Reflex from the card's target row | pf2e's `defense.save.statistic: reflex`, `basic: false` | Cloud, world pf, ZZ Witch L9 casting Pummeling Rubble at rank 1 from her prepared entry, the cone aimed from her space toward the training dummy (`build/aim.mjs`): each caught creature rolled its Reflex by itself (30, 26, 16, 19, 16, 13). | ✅ |
 | WSP-05c | "Critical Success The creature is unaffected" | check:save | Nothing | nothing — the save is not basic, so pf2e's card offers no degree-by-degree damage |  | ☐ |
-| WSP-05d | "Success The creature takes half damage" | check:save · effect:damage | Half the damage | nothing — the card's half button is the table's |  | ☐ |
-| WSP-05e | "Failure The creature takes full damage and is pushed 5 feet away from you" | check:save · effect:damage · effect:forced-move/push | Full damage and a push 5 ft straight away from the caster | nothing |  | ☐ |
+| WSP-05d | "Success The creature takes half damage" | check:save · effect:damage | Half the damage | nothing — the card's half button is the table's | Cloud, world pf, ZZ Witch L9 casting Pummeling Rubble at rank 1 from her prepared entry, the cone aimed from her space toward the training dummy (`build/aim.mjs`): the dummy succeeded (30) → 2 damage, half of 5, and was not pushed. | ✅ |
+| WSP-05e | "Failure The creature takes full damage and is pushed 5 feet away from you" | check:save · effect:damage · effect:forced-move/push | Full damage and a push 5 ft straight away from the caster | nothing | Cloud, world pf, ZZ Witch L9 casting Pummeling Rubble at rank 1 from her prepared entry, the cone aimed from her space toward the training dummy (`build/aim.mjs`): ZZ Inv — Weapon L7, Weapon L1 and the piercing-resistant fixture failed → 5 damage each and pushed 5 feet away from the caster; the dummy, succeeding, stayed at (2600, 1700). A first aim also showed a critical failure pushed 10 feet ("pushed 7 feet — something stopped the 10-foot push"). | ✅ |
 | WSP-05f | "Critical Failure The creature takes double damage and is pushed 10 feet away from you" | check:save · effect:damage · effect:forced-move/push | Double damage and a push 10 ft away from the caster | nothing |  | ☐ |
 | WSP-05g | "Heightened (+1) Increase the damage by 2d4" | scaling:dice-per-rank · effect:damage | Rank 2 deals 4d4 | pf2e's heightening, interval 1, `2d4` |  | ☐ |
 
