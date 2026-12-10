@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 155 |
-| ✅ | 67 |
+| ☐ | 154 |
+| ✅ | 68 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -233,7 +233,7 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WHX-16a | "Trigger Your familiar would take damage." | when:damage-taken · economy:reaction · reach:companion | Before damage lands on the witch's familiar within 60 feet, the witch is asked whether to cast it; taken, her reaction and a Focus Point are spent first | nothing — `wouldTakeDamage` (`vanilla/would-take-damage.mjs`, INF-52a) asks only for damage to its holder | Cloud, world pf, ZZ Witch L9 (Phase Familiar in her Hexes entry), 10 bludgeoning applied to her familiar: before it landed she was asked "Phase Familiar: take/decline"; taken → Phase Familiar cast after (Focus 3 → 2) and the familiar lost 0 (resistance 5 + 2 a rank above 1, rank 5: 13). Control: declined → it lost 10 and no Focus was spent (`wouldTakeDamage.forFamiliar`). | ✅ |
 | WHX-16b | "Against the triggering damage, your familiar gains resistance 5 to all damage and is immune to precision damage." | effect:resistance · ending:spent | The triggering damage is 5 lower and loses its precision part; the next damage is not reduced | pf2e's *Spell Effect: Phase Familiar* (`Resistance` all-damage `2×rank+3`, `Immunity` precision, 1 round) — dragged on by hand, after the damage, and kept for the round |  | ☐ |
-| WHX-16c | "Heightened (+1) Increase the resistance by 2." | scaling:dice-per-rank · effect:resistance | Rank 3: resistance 9 | pf2e's formula |  | ☐ |
+| WHX-16c | "Heightened (+1) Increase the resistance by 2." | scaling:dice-per-rank · effect:resistance | Rank 3: resistance 9 | pf2e's formula | Cloud, world pf, ZZ Witch L9's familiar, Phase Familiar taken at rank 5 against 30 bludgeoning: it lost 17 — 13 kept off (5 + 2 for each of the 4 ranks above 1), the next hit unreduced (the reduction is undone after the one blow). Control: declined, 10 of 10 landed. | ✅ |
 
 ### WHX-17 Scrounger's Glee
 
