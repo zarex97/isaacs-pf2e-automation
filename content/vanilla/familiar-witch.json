@@ -9,5 +9,6 @@
             "first": 5,
             "perLevel": 2
         }
-    }
+    },
+    "familiarLearns": true
 }

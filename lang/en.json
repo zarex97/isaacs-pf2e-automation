@@ -691,6 +691,7 @@
                 "designatesCharge": "Charges",
                 "centersOnCharge": "Emanation on a charge",
                 "lendsSpell": "A spell lent to a charge",
+                "familiarLearns": "The familiar learns spells",
                 "extraSlots": "Extra spell slots",
                 "fooledDetection": "Fools lesser detection",
                 "chargesByPatron": "Witches of a patron as charges",
@@ -787,6 +788,7 @@
             "DesignatesCharge": "Designates {count} charge(s) at the night's rest",
             "CentersOnCharge": "Its emanation can stand on a charge within {feet} feet",
             "LendsSpell": "Lends a familiar's spell to a charge at each night's rest",
+            "FamiliarLearns": "Teach your familiar: a scroll, or another witch's familiar",
             "ExtraSlots": "Extra slots in the familiar's entry: {slots}",
             "FooledDetection": "A detection spell of lower rank reads something else: the GM is told",
             "ChargesByPatron": "Allied witches of the chosen patron in sight count as charges",
@@ -3065,6 +3067,24 @@
         "FamiliarSpells": {
             "Title": "{actor}'s familiar learns spells",
             "Ask": "Choose {count} spells for the familiar to learn."
+        },
+        "FamiliarLearning": {
+            "Action": "Teach your familiar",
+            "ActionText": "Your familiar learns a spell of your tradition over an hour: by consuming a scroll of it, or through Learn a Spell from another witch's familiar, both present.",
+            "How": "From a scroll you carry, or from another witch's familiar?",
+            "FromScroll": "A scroll",
+            "FromFamiliar": "Another witch's familiar",
+            "NoScroll": "You carry no scroll of a spell your familiar does not already know.",
+            "NoneToLearn": "No other witch's familiar here knows a spell yours does not.",
+            "BothPresent": "Both familiars must be present.",
+            "NoFamiliar": "{actor} has no living familiar to teach.",
+            "OffList": "{name} is not on the {tradition} spell list: your familiar cannot learn it.",
+            "Cost": "{actor} teaches their familiar {name} through Learn a Spell: an offering of {gp} gp is owed.",
+            "Check": "Learn a Spell: {name}",
+            "Failed": "The familiar did not learn {name}.",
+            "Learned": "The familiar learned {name}, {how}.",
+            "ByScroll": "consuming {name}",
+            "ByFamiliar": "from {name}"
         },
         "FooledDetection": {
             "Note": "{spell} reaches {actor}, under {effect} of a higher rank."

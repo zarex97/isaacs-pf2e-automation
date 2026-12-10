@@ -122,6 +122,9 @@ the master's daily count is refused, and once the day's picks are made they chan
   rest; `refocusNeedsFamiliar` adds a Refocus requirement (*Familiar (Witch)*); `learns: { cantrips, first, perLevel }` asks
   the master, as the entry is made, for that many cantrips and 1st-rank spells, then `perLevel` at each level gained, of
   ranks it has slots for — common spells of its tradition — and puts them in the entry.
+- `familiarLearns: true` — the familiar's keeper has *Teach your familiar*: a scroll of its tradition consumed, or Learn a Spell from
+  another witch's familiar present (the offering told to the GM, the tradition's skill against the spell's DC); an hour passes
+  and the spell is put in the familiar's entry; a spell off the tradition is refused.
 - `familiarAbility: "<familiar-abilities slug>"` or `{ slug, predicate }` — the holder's familiar always has it, outside the
   day's picks (a patron; `class:witch`, so a dedicant's familiar does not).
 - `familiarActions: [<actionspf2e slug>]` — pf2e actions put on the holder's familiar and kept on a replacement (*Spirit

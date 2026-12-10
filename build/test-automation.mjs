@@ -1644,6 +1644,9 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("Unstable Patronage: the highest rank a caster casts", [highestRank([1, 2, 5], 9), highestRank([], 9)], [5, 5]);
     const { fooled } = await import("../scripts/vanilla/fooled-detection.mjs");
     check("a detection spell below the disguise's rank is fooled", [fooled(4, 5), fooled(5, 5), fooled(6, 5)], [true, false, false]);
+    const { learnDc, onList } = await import("../scripts/dependents/familiar-learning.mjs");
+    check("Learn a Spell's DC by rank", [learnDc(1), learnDc(3), learnDc(9)], [15, 20, 36]);
+    check("a familiar learns only its tradition's spells", [onList(["arcane", "occult"], "occult"), onList(["primal"], "occult")], [true, false]);
     const { everCharge } = await import("../scripts/dependents/charge.mjs");
     check("Patron's Whisper: a creature ever a charge, not one never named", [everCharge(["A", "B"], "B"), everCharge(["A"], "C"), everCharge(undefined, "A")], [true, false, false]);
     const { centres } = await import("../scripts/dependents/charge-aura.mjs");
