@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 44 |
-| ✅ | 120 |
+| ☐ | 43 |
+| ✅ | 121 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -265,7 +265,7 @@ pf2e's own class text is flavour only; the chassis it encodes is quoted from Arc
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WIT-14a | "Your proficiency rank for Will saves increases to master." | effect:class-profile · scaling:from-level | Will master from 17th | pf2e: `subfeatures.proficiencies.will` rank 3 | Cloud, world pf, the standing witches ZZ Witch L1, L9 and L19 (pf2e's Witch class, human): Will master at 19th (rank 3), expert at 9th. | ✅ |
-| WIT-14b | "When you roll a success on a Will save, you get a critical success instead." | check:degree-shift | A Will save that succeeds is a critical success | pf2e: `AdjustDegreeOfSuccess` on `will`, success one degree better |  | ☐ |
+| WIT-14b | "When you roll a success on a Will save, you get a critical success instead." | check:degree-shift | A Will save that succeeds is a critical success | pf2e: `AdjustDegreeOfSuccess` on `will`, success one degree better | Cloud, world pf: a Will save with the d20 forced to 10 against a DC one under the total — ZZ Witch L19 (Will of the Pupil, 17th) 35 vs 34 → a critical success; ZZ Witch L9 23 vs 22 → a success (pf2e's own rule). | ✅ |
 
 ### WIT-15 Legendary Spellcaster
 
