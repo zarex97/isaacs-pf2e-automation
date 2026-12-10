@@ -23561,7 +23561,8 @@
                 "slots": "archetype",
                 "learns": {
                     "cantrips": 2
-                }
+                },
+                "overrides": true
             }
         },
         "witchs-charge": {

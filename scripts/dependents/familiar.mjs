@@ -47,7 +47,10 @@ const isActiveGM = () => game.user?.isGM && game.users.activeGM?.id === game.use
 export function keeperOf(master) {
     const specs = (master?.items ?? []).map((item) => configOf(item, KEEPER_KEY)).filter(Boolean);
     if (specs.length === 0) return null;
-    return Object.assign({}, ...specs.map((spec) => (spec === true ? {} : spec)));
+    // A spec marked `overrides` — a dedication's, over the class feature it grants — is merged last, whatever the order the
+    // items arrived in (1.9.0).
+    const ordered = [...specs.filter((spec) => !spec?.overrides), ...specs.filter((spec) => spec?.overrides)];
+    return Object.assign({}, ...ordered.map((spec) => (spec === true ? {} : spec)));
 }
 
 /** The master a familiar serves. */
