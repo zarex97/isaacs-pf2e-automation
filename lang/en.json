@@ -1516,6 +1516,9 @@
                 "Without": "Stable: reduce by 15",
                 "Patch1": "the sheet's sticky Unstable Function toggle — asked as the reaction is taken instead",
                 "Patch2": "the unstable trait the toggle added — added only to the use that chose it"
+            },
+            "full-automation": {
+                "Patch1": "quickened always — an armor inventor is quickened only while wearing the armor innovation"
             }
         },
         "Conditions": {

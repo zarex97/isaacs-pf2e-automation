@@ -6085,6 +6085,36 @@
                 }
             ]
         },
+        "full-automation": {
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "replace",
+                        "note": "ISAACS_AUTOMATION.Vanilla.full-automation.Patch1",
+                        "match": {
+                            "key": "GrantItem",
+                            "uuid": "Compendium.pf2e.conditionitems.Item.nlCjDvLMf2EkV2dl"
+                        },
+                        "rule": {
+                            "inMemoryOnly": true,
+                            "key": "GrantItem",
+                            "uuid": "Compendium.pf2e.conditionitems.Item.nlCjDvLMf2EkV2dl",
+                            "predicate": [
+                                {
+                                    "or": [
+                                        {
+                                            "not": "feature:armor-innovation"
+                                        },
+                                        "armor:granter:armor-innovation"
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
         "gadget-specialist": {
             "grantsFormulas": {
                 "pack": "pf2e.equipment-srd",

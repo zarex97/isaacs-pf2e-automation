@@ -42,8 +42,8 @@ Three things recur and are written once here:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 69 |
-| ✅ | 155 |
+| ☐ | 65 |
+| ✅ | 159 |
 | ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -609,10 +609,10 @@ Three things recur and are written once here:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INF-53a | "You're permanently Quickened." | effect:condition · economy:extra-action · ending:permanent | The inventor is always quickened | pf2e: GrantItem quickened, in memory | Cloud, world pf: a copy of Weapon L15 was not quickened; with Full Automation it was. | ✅ |
-| INF-53b | "Armor Your armor responds to the most subtle stimuli to move you in the right direction as long as you are wearing it." | economy:requires | Armor: the extra action only while the armor innovation is worn | nothing |  | ☐ |
-| INF-53c | "You can use the extra action to Stride, Step, or use a form of movement provided by your innovation (such as Fly or Swim)." | economy:extra-action | Armor: the condition names Stride, Step or an innovation's movement | partial: an ItemAlteration writes the limit into quickened's description; nothing enforces it |  | ☐ |
-| INF-53d | "You can use the extra action to Command your construct innovation (or to provide 1 of the actions if you choose to spend 2 actions to Command your construct)." | economy:extra-action · economy:minion-actions | Construct: the condition names Command | partial: as INF-53c |  | ☐ |
-| INF-53e | "You can use the extra action to Strike with your innovation." | economy:extra-action | Weapon: the condition names a Strike with the innovation, only while it is held | partial: as INF-53c |  | ☐ |
+| INF-53b | "Armor Your armor responds to the most subtle stimuli to move you in the right direction as long as you are wearing it." | economy:requires | Armor: the extra action only while the armor innovation is worn | nothing | Cloud, world pf, ZZ Inv — Armor L15 given Full Automation: quickened with the Power Suit worn; taken off → not quickened; worn again → quickened (a rules patch predicates pf2e's GrantItem on `armor:granter:armor-innovation` for an armor inventor). Control: Construct L7 and Weapon L7, wearing no armor innovation, were quickened. | ✅ |
+| INF-53c | "You can use the extra action to Stride, Step, or use a form of movement provided by your innovation (such as Fly or Swim)." | economy:extra-action | Armor: the condition names Stride, Step or an innovation's movement | partial: an ItemAlteration writes the limit into quickened's description; nothing enforces it | Cloud, world pf, Armor L15: the quickened condition's description (pf2e's ItemAlteration, as rendered) reads "extra action to Stride, Step, or use a form of movement provided by your innovation (such as Fly or Swim)." Control: Weapon L7's names a Strike instead — the text follows the innovation. | ✅ |
+| INF-53d | "You can use the extra action to Command your construct innovation (or to provide 1 of the actions if you choose to spend 2 actions to Command your construct)." | economy:extra-action · economy:minion-actions | Construct: the condition names Command | partial: as INF-53c | Cloud, world pf, ZZ Inv — Construct L7: the quickened condition reads "extra action to Command your construct innovation (or to provide 1 of the actions if you choose to spend 2 actions to Command your construct)." Control: Armor L15's names movement. | ✅ |
+| INF-53e | "You can use the extra action to Strike with your innovation." | economy:extra-action | Weapon: the condition names a Strike with the innovation | partial: as INF-53c | Cloud, world pf, Weapon L7: the quickened condition reads "extra action to Strike with your innovation." Control: Construct L7's names Command. (The row once asked for "only while it is held", which the clause does not say; corrected to the clause.) | ✅ |
 
 ### INF-54 Ubiquitous Overdrive
 
