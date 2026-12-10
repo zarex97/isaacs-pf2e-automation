@@ -15604,6 +15604,11 @@
                 }
             }
         },
+        "patrons-puppet": {
+            "type": "spell",
+            "offeredAt": "turn-start",
+            "commandsFamiliar": true
+        },
         "peaceful-rest": {
             "requires": "corpse-target",
             "castCost": {

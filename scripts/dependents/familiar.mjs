@@ -280,12 +280,17 @@ async function grantCommand(master) {
     }]);
 }
 
-/** This turn, as a key: the encounter's round and turn, or out of combat a six-second round of world time. */
-export function turnKey() {
-    const combat = game.combat;
+/**
+ * This turn, as a key: the round and turn of the encounter the familiar or its master is in — not `game.combat`, which is
+ * whichever encounter the GM is looking at — or out of combat a six-second round of world time.
+ */
+export function turnKey(familiar = null) {
+    const master = familiar ? masterOf(familiar) : null;
+    const combat = game.combats?.find((c) => c.started && c.combatants.some((x) => x.actor && (x.actor === familiar || x.actor === master)))
+        ?? game.combat;
     return combat?.started ? `${combat.id}:${combat.round}:${combat.turn}` : `t${Math.floor(game.time.worldTime / 6)}`;
 }
-export const isCommanded = (familiar) => familiar?.getFlag?.(LIB_ID, "commanded")?.turn === turnKey();
+export const isCommanded = (familiar) => familiar?.getFlag?.(LIB_ID, "commanded")?.turn === turnKey(familiar);
 const inEncounterOf = (actor) => !!game.combats?.some((c) => c.started && c.combatants.some((combatant) => combatant.actor === actor || combatant.actor === masterOf(actor)));
 
 const running = new Map();
@@ -351,16 +356,30 @@ export const Familiar = {
             if (!item?.getFlag?.(LIB_ID, COMMAND_FLAG)) return;
             const familiar = familiarOf(item.actor);
             if (!familiar) return;
-            await familiar.setFlag(LIB_ID, "commanded", { turn: turnKey(), actions: 2 });
+            await familiar.setFlag(LIB_ID, "commanded", { turn: turnKey(familiar), actions: 2 });
             ui.notifications?.info(t("Familiar.Commanded", { familiar: familiar.name }));
         }, { doors: ["action"] });
+        // `commandsFamiliar: true` — the use is a Command of the holder's familiar (*Patron's Puppet*: "You Command your
+        // familiar … Your Command does not have the auditory or concentrate traits"), on every door (1.9.0).
+        CastPipeline.after("a use that Commands the familiar", 71, async (_cast, item) => {
+            if (configOf(item, "commandsFamiliar") !== true) return;
+            const familiar = familiarOf(item.actor);
+            if (!isLiving(familiar)) return;
+            await familiar.setFlag(LIB_ID, "commanded", { turn: turnKey(familiar), actions: 2 });
+            ui.notifications?.info(t("Familiar.Commanded", { familiar: familiar.name }));
+        }, { doors: ["spell", "action", "feat"] });
         CastPipeline.before("a Command needs a familiar", 12, (item) => {
+            if (configOf(item, "commandsFamiliar") === true) {
+                if (isLiving(familiarOf(item.actor))) return true;
+                ui.notifications?.warn(t("Familiar.NoneToCommand", { actor: item.actor?.name ?? "" }));
+                return false;
+            }
             if (!item?.getFlag?.(LIB_ID, COMMAND_FLAG)) return true;
             const familiar = familiarOf(item.actor);
             if (isLiving(familiar)) return true;
             ui.notifications?.warn(t("Familiar.NoneToCommand", { actor: item.actor?.name ?? "" }));
             return false;
-        }, { doors: ["action"] });
+        }, { doors: ["action", "spell", "feat"] });
         // Uncommanded, it takes no action in an encounter: its checks are refused (not its saves, nor a flat check).
         CheckPipeline.gate("an uncommanded familiar does nothing", 28, (_check, context) => {
             const actor = context?.actor;

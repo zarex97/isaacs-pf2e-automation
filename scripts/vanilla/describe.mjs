@@ -117,6 +117,7 @@ const SUMMARIES = {
     refocusRefills: () => [t("Indicator.RefocusRefills")],
     spellshape: () => [t("Indicator.Spellshape")],
     pickRequires: () => [t("Indicator.PickRequires")],
+    commandsFamiliar: () => [t("Indicator.CommandsFamiliar")],
     extraCantrips: (n) => [t("Indicator.ExtraCantrips", { n })],
     spellcastingBenefit: (tier) => [t("Indicator.SpellcastingBenefit", { tier })],
     spellcastingBreadth: () => [t("Indicator.SpellcastingBreadth")],

@@ -680,7 +680,8 @@
                 "spellcastingBenefit": "An archetype's spellcasting",
                 "spellcastingBreadth": "More archetype slots",
                 "spellshape": "Spellshape",
-                "pickRequires": "What a pick needs"
+                "pickRequires": "What a pick needs",
+                "commandsFamiliar": "Commands the familiar"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -765,7 +766,8 @@
             "SpellcastingBenefit": "The {tier} spellcasting benefit: the archetype entry's slots",
             "SpellcastingBreadth": "One more archetype slot of every rank but the two highest",
             "Spellshape": "Arms the next Cast a Spell only; any other action wastes it",
-            "PickRequires": "Picking it is refused until its prerequisite is met"
+            "PickRequires": "Picking it is refused until its prerequisite is met",
+            "CommandsFamiliar": "Using it Commands the familiar: it may act this turn"
         },
         "Vanilla": {
             "command": {

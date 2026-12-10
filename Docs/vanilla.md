@@ -386,6 +386,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | patrons-breadth |  |  |  |  |
 | patrons-claim |  |  |  |  |
 | patrons-presence |  |  |  |  |
+| Patron's Puppet | 1 |  |  |  |
 | Peaceful Rest | 2 |  | peaceful rest (until it ends); peaceful rest (until it ends, from rank 5) |  |
 | perfect-fortification |  |  |  |  |
 | periscopic-viewfinder |  |  |  |  |

@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 159 |
-| ✅ | 63 |
+| ☐ | 156 |
+| ✅ | 66 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -222,9 +222,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-15a | "Trigger Your turn begins." | when:turn-start | As the witch's turn begins, with her familiar alive, she is offered Patron's Puppet (free action, 1 Focus Point) | nothing — pf2e's spell is a free action with no trigger; `offeredAt: "turn-start"` (INF-20b) is the precedent |  | ☐ |
-| WHX-15b | "At your unspoken plea, your patron temporarily assumes control over your familiar." | reach:companion | Only the witch's own familiar; without one it is refused with a reason | nothing — `requires: "own-familiar"` (`vanilla/requires.mjs`) is the precedent |  | ☐ |
-| WHX-15c | "You Command your familiar, allowing it to take its normal actions this turn." | economy:minion-actions · reach:companion | The familiar counts as Commanded this turn: its checks and moves are no longer refused in the encounter, and the witch has spent none of her actions | nothing — the familiar's Command gate does not exist; `animates-corpse.mjs` (GAD-16e, GAD-16f) is the template |  | ☐ |
+| WHX-15a | "Trigger Your turn begins." | when:turn-start | As the witch's turn begins, with her familiar alive, she is offered Patron's Puppet (free action, 1 Focus Point) | nothing — pf2e's spell is a free action with no trigger; `offeredAt: "turn-start"` (INF-20b) is the precedent | Cloud, world pf, in an encounter (the dummy first, then ZZ Witch L9): as the witch's turn began she was asked "Patron's Puppet" (`offeredAt: turn-start`, a spell cast through its entry) and taking it cast the hex, Focus 3 → 2. | ✅ |
+| WHX-15b | "At your unspoken plea, your patron temporarily assumes control over your familiar." | reach:companion | Only the witch's own familiar; without one it is refused with a reason | nothing — `requires: "own-familiar"` (`vanilla/requires.mjs`) is the precedent | Cloud, world pf, in an encounter (the dummy first, then ZZ Witch L9): with the familiar at 0 HP the same offer, taken, was refused ("no living familiar to Command"), no card, Focus unspent (`commandsFamiliar`). | ✅ |
+| WHX-15c | "You Command your familiar, allowing it to take its normal actions this turn." | economy:minion-actions · reach:companion | The familiar counts as Commanded this turn: its checks and moves are no longer refused in the encounter, and the witch has spent none of her actions | nothing — the familiar's Command gate does not exist; `animates-corpse.mjs` (GAD-16e, GAD-16f) is the template | Cloud, world pf, in an encounter (the dummy first, then ZZ Witch L9): cast with the familiar alive, it counted as Commanded this turn: its Stealth check rolled (18) where an uncommanded familiar's is refused in an encounter (WIT-18b); no action of the witch's was spent (a free-action cast). | ✅ |
 | WHX-15d | "Your Command does not have the auditory or concentrate traits; your patron simply moves its agent directly." | economy:minion-actions | This Command carries neither trait, so it goes through where an auditory or concentrate action would be refused (deafened, silenced, a concentrate gate) | nothing |  | ☐ |
 
 ### WHX-16 Phase Familiar

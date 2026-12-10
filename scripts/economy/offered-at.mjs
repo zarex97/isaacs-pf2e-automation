@@ -33,7 +33,9 @@ export async function offer(actor, trigger, key) {
             content: `<p>${t(trigger === "turn-start" ? "OfferedAt.TurnStart" : "OfferedAt.Trigger", { actor: actor.name, item: item.name })}</p>`,
             rejectClose: false,
         });
-        if (take) await game.pf2e.rollItemMacro(item.uuid);
+        // A spell is cast, through its entry (1.9.0) — *Patron's Puppet*'s "Trigger Your turn begins".
+        if (take && item.type === "spell") await item.spellcasting?.cast(item, { message: true });
+        else if (take) await game.pf2e.rollItemMacro(item.uuid);
     }
 }
 
