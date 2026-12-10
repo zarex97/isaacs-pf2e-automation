@@ -40,8 +40,8 @@ Three things hold across the whole tracker and are not repeated on every row:
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 5 |
-| ✅ | 161 |
+| ☐ | 4 |
+| ✅ | 162 |
 | ⚠️ | 6 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -189,7 +189,7 @@ Three things hold across the whole tracker and are not repeated on every row:
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | INM-08a | "Your innovation gains the modular trait for bludgeoning, piercing, and slashing." | effect:trait-gained · economy:granted-action | Trait granted; switching the damage type is a granted Interact that costs 1 action; WT (modular) | pf2e: the modification adds modular; pf2e's Modular auxiliary action switches the type | Cloud, world pf, 15th-level warhammer inventor: with Modular Head the warhammer carried modular and its Strike gained a Modular action. Control: without it, neither (shove only; Change Grip, Sheathe, Drop). | ✅ |
-| INM-08b | "When you Interact to use the modular trait, you can also choose to give the weapon the nonlethal trait if it doesn't currently have it, or to remove that trait if it's currently nonlethal." | effect:trait-gained · economy:granted-action | The same Interact offers nonlethal on / off; nonlethal changes only through it | partial: a free sheet toggle `nonlethal-modular-head` — no Interact, no action spent |  | ☐ |
+| INM-08b | "When you Interact to use the modular trait, you can also choose to give the weapon the nonlethal trait if it doesn't currently have it, or to remove that trait if it's currently nonlethal." | effect:trait-gained · economy:granted-action | The same Interact offers nonlethal on / off; nonlethal changes only through it | partial: a free sheet toggle `nonlethal-modular-head` — no Interact, no action spent | Cloud, world pf, a clone of ZZ Inv — Weapon L15 with Modular Head: switching the warhammer's modular configuration to piercing asked "make the weapon nonlethal (yes) or lethal (no)?" → yes: the warhammer gained nonlethal; switching to slashing → no: it lost it (`asksToggle.onModular`). Control: pf2e's own sheet toggle was refused ("change it as you switch the weapon's modular configuration") and the trait stayed. | ✅ |
 
 #### INM-09 Pacification Tools
 

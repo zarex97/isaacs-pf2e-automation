@@ -10339,6 +10339,13 @@
                 }
             }
         },
+        "modular-head": {
+            "asksToggle": {
+                "option": "nonlethal-modular-head",
+                "onModular": true,
+                "question": "ISAACS_AUTOMATION.Vanilla.modular-head.Question"
+            }
+        },
         "momentum-enhancer": {
             "grantsAction": {
                 "name": "ISAACS_AUTOMATION.Vanilla.momentum-enhancer.Reload",

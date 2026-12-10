@@ -13,7 +13,21 @@ import { CheckPipeline } from "../lib/check-pipeline.mjs";
  *
  * `onAttack: "innovation"` asks instead before every attack roll with the holder's innovation (*Pacification Tools*: "You
  * can choose whether to apply the nonlethal trait on each attack with your innovation").
+ *
+ * `onModular: true` asks as the innovation's modular configuration is switched, and only then: the sheet's own toggle is
+ * refused (*Modular Head*: "When you Interact to use the modular trait, you can also choose to give the weapon the
+ * nonlethal trait if it doesn't currently have it, or to remove that trait if it's currently nonlethal").
  */
+const TOGGLING = "togglingAsked";
+
+/** Set an item's toggleable RollOption the sanctioned way, past the `onModular` guard. */
+async function setToggle(item, option, on) {
+    const rules = foundry.utils.deepClone(item._source.system.rules ?? []);
+    const rule = rules.find((r) => r.key === "RollOption" && r.option === option);
+    if (!rule) return;
+    rule.value = !!on;
+    await item.update({ "system.rules": rules }, { "isaacs-pf2e-automation": { [TOGGLING]: true } });
+}
 
 export async function askToggle(item, spec) {
     const actor = item.actor;
@@ -44,6 +58,30 @@ export const AsksToggle = {
     },
 
     registerHooks() {
+        // `onModular`: asked when the innovation's modular configuration is switched.
+        Hooks.on("updateItem", async (weapon, changes, _options, userId) => {
+            if (userId !== game.user.id || !foundry.utils.hasProperty(changes, "system.traits.toggles.modular")) return;
+            const actor = weapon.actor;
+            if (!actor || weapon.id !== actor.flags?.pf2e?.innovationId) return;
+            for (const item of actor.items) {
+                const spec = configOf(item, "asksToggle");
+                if (!spec?.onModular) continue;
+                const yes = await foundry.applications.api.DialogV2.confirm({
+                    window: { title: item.name }, content: `<p>${game.i18n.localize(spec.question ?? "")}</p>`, rejectClose: false,
+                });
+                await setToggle(item, spec.option, yes);
+            }
+        });
+        // …and the sheet's toggle may not change it.
+        Hooks.on("preUpdateItem", (item, changes, options) => {
+            const spec = configOf(item, "asksToggle");
+            if (!spec?.onModular || options?.["isaacs-pf2e-automation"]?.[TOGGLING] || !foundry.utils.hasProperty(changes, "system.rules")) return true;
+            const before = (item._source.system.rules ?? []).find((r) => r.key === "RollOption" && r.option === spec.option)?.value;
+            const after = (changes.system.rules ?? []).find((r) => r?.key === "RollOption" && r.option === spec.option)?.value;
+            if (after === undefined || !!after === !!before) return true;
+            ui.notifications?.warn(t("AsksToggle.OnlyModular", { name: item.name }));
+            return false;
+        });
         Hooks.on("createItem", (effect, _options, userId) => {
             if (userId !== game.user.id || effect.type !== "effect" || !effect.slug) return;
             const actor = effect.actor;

@@ -1588,6 +1588,9 @@
                 "Without": "Stable: one mine",
                 "Patch1": "the sheet's sticky Unstable Function toggle — asked at use instead",
                 "Patch2": "the unstable trait the toggle added — added only to the use that chose it"
+            },
+            "modular-head": {
+                "Question": "Modular Head: make the weapon nonlethal (yes) or lethal (no)?"
             }
         },
         "Conditions": {
@@ -2472,6 +2475,9 @@
             "Full": "{name} has no room for another property rune.",
             "Ask": "Which property rune for {name}?",
             "Etch": "Etch"
+        },
+        "AsksToggle": {
+            "OnlyModular": "{name}: change it as you switch the weapon's modular configuration."
         }
     }
 }
