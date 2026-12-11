@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 15 |
-| ✅ | 220 |
+| ☐ | 14 |
+| ✅ | 221 |
 | ⚠️ | 11 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -639,7 +639,7 @@
 | FAM-064a | "Requirements You Cast a Spell that had the air or electricity traits this turn" | when:cast-this-turn · economy:requires | The familiar's use is refused with a reason unless its master Cast an air or electricity spell this turn | nothing — pf2e prints the requirement and checks nothing | Cloud, world pf, an encounter: Lightning Needles with nothing cast → refused, 'needs its master to have cast a spell with air, electricity this turn'; after Chilling Darkness (cold) → refused; after Electric Arc → posted (control) | ✅ |
 | FAM-064b | "Your familiar absorbs excess electrical charge and unleashes a 5-foot type:emanation of static electricity that flows into creatures' meridians." | reach:area/emanation | The use places a 5-foot emanation around the familiar's token and catches every creature in it | nothing — the description's `@Template` is a chat-card button | Cloud, world pf, ZZ Witch L9's familiar and the training dummy alone at (700, 700), the ability used from the familiar out of an encounter, the dummy's save forced (master's DC 24): Lightning Needles placed a 5-foot emanation on the familiar and caught the adjacent dummy. | ✅ |
 | FAM-064c | "Creatures in the emanation that fail a fortitude save against your spell DC become Clumsy 1 until the end of their next turn." | check:save · effect:condition · ending:next-turn | Each caught creature rolls Fortitude against the master's spell DC; on a failure it is clumsy 1 until the end of its next turn | pf2e's inline `@Check[fortitude]` names no DC, and the condition is a link | Cloud, world pf, ZZ Witch L9's familiar and the training dummy alone at (700, 700), the ability used from the familiar out of an encounter, the dummy's save forced (master's DC 24): its Fortitude rolled against the master's spell DC (20, a failure) → clumsy 1 (*Lightning Needles: Clumsy 1*). | ✅ |
-| FAM-064d | "If a creature is soaked or standing over or in water inside the emanation, it also takes 1d4[persistent,electricity]" | reach:filtered · effect:persistent | A failing creature the user marks as soaked or in or over water also takes 1d4 persistent electricity; a dry one does not | pf2e's inline `@Damage` button, rolled and applied by hand |  | ☐ |
+| FAM-064d | "If a creature is soaked or standing over or in water inside the emanation, it also takes 1d4[persistent,electricity]" | reach:filtered · effect:persistent | A failing creature the user marks as soaked or in or over water also takes 1d4 persistent electricity; a dry one does not | pf2e's inline `@Damage` button, rolled and applied by hand | Cloud, world pf: a creature in the needles' emanation failing its Fortitude (ZZ Witch Clone, beside her familiar, critical failure) → a card whispered to the caster, 'Is this creature soaked, or standing over or in water?', naming it; 'Soaked or in water' → persistent electricity on her; 'Dry' → none, a note; a critical success → no card at all (control) | ✅ |
 
 ### FAM-065 Luminous
 

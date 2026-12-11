@@ -2238,6 +2238,12 @@
             "absorb-familiar": {
                 "Name": "Absorb or release your familiar",
                 "Text": "1 minute, concentrate: your familiar becomes a mark on your flesh, or steps out of it."
+            },
+            "lightning-needles": {
+                "Wet": "Is this creature soaked, or standing over or in water?",
+                "Soaked": "Soaked or in water: 1d4 persistent electricity",
+                "Dry": "Dry",
+                "DryNote": "Dry: no persistent electricity."
             }
         },
         "Conditions": {
