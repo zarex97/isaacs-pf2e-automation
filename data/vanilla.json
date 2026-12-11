@@ -13280,7 +13280,120 @@
                         "label": "ISAACS_AUTOMATION.Vanilla.manifest-will.Will",
                         "slug": "manifest-will",
                         "rules": [],
-                        "sustained": true
+                        "sustained": true,
+                        "startAura": {
+                            "radius": 10,
+                            "options": {
+                                "arcane": [
+                                    {
+                                        "duration": {
+                                            "value": 1,
+                                            "unit": "rounds",
+                                            "expiry": "turn-start"
+                                        },
+                                        "apply": {
+                                            "type": "effect",
+                                            "label": "ISAACS_AUTOMATION.Vanilla.manifest-will.Arcane",
+                                            "slug": "manifest-will-arcane",
+                                            "endsPrevious": false,
+                                            "rules": [
+                                                {
+                                                    "key": "Weakness",
+                                                    "type": "spells",
+                                                    "value": "{rank}"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                ],
+                                "divine": [
+                                    {
+                                        "predicate": [
+                                            {
+                                                "or": [
+                                                    "target:mode:living",
+                                                    "target:mode:undead"
+                                                ]
+                                            }
+                                        ],
+                                        "duration": {
+                                            "value": 1,
+                                            "unit": "rounds",
+                                            "expiry": "turn-start"
+                                        },
+                                        "apply": {
+                                            "type": "effect",
+                                            "label": "ISAACS_AUTOMATION.Vanilla.manifest-will.Divine",
+                                            "slug": "manifest-will-divine",
+                                            "traits": [
+                                                "spirit"
+                                            ],
+                                            "rules": [
+                                                {
+                                                    "key": "TempHP",
+                                                    "value": "{rank2}"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                ],
+                                "occult": [
+                                    {
+                                        "predicate": [
+                                            "rider:target:ally"
+                                        ],
+                                        "duration": {
+                                            "value": 1,
+                                            "unit": "rounds",
+                                            "expiry": "turn-start"
+                                        },
+                                        "apply": {
+                                            "type": "effect",
+                                            "label": "ISAACS_AUTOMATION.Vanilla.manifest-will.Occult",
+                                            "slug": "manifest-will-occult",
+                                            "rules": [
+                                                {
+                                                    "key": "FlatModifier",
+                                                    "selector": "ac",
+                                                    "type": "circumstance",
+                                                    "value": 1,
+                                                    "slug": "cover"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                ],
+                                "primal": [
+                                    {
+                                        "duration": {
+                                            "value": 1,
+                                            "unit": "rounds",
+                                            "expiry": "turn-start"
+                                        },
+                                        "apply": {
+                                            "type": "effect",
+                                            "label": "ISAACS_AUTOMATION.Vanilla.manifest-will.Primal",
+                                            "slug": "manifest-will-primal",
+                                            "traits": [
+                                                "fungus",
+                                                "plant",
+                                                "wood"
+                                            ],
+                                            "rules": [
+                                                {
+                                                    "key": "FlatModifier",
+                                                    "selector": "all-speeds",
+                                                    "type": "status",
+                                                    "value": -10
+                                                }
+                                            ],
+                                            "escapeDc": "spell"
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        "concealedBeyond": 10
                     }
                 },
                 {

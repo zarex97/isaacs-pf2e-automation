@@ -3716,7 +3716,8 @@ function effectSource(label, rules, rider, context) {
             level: { value: item?.level ?? item?.system?.level?.value ?? 1 },
             start: startData(context.actor),
             tokenIcon: { show: true },
-            traits: { value: [], rarity: "common" },
+            // Its own traits (1.9.0) — *Manifest Will*'s "This effect has the spirit trait".
+            traits: { value: Array.isArray(rider.apply?.traits) ? [...rider.apply.traits] : [], rarity: "common" },
             context: contextData(context),
             rules,
             // "Sustained" — it lasts while its caster keeps Sustaining it (`sustain.mjs`).
@@ -3754,6 +3755,11 @@ function effectSource(label, rules, rider, context) {
         source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { vengeance: { ...rider.apply.vengeance,
             casterUuid: context.originActor?.uuid ?? null, dc: RiderExtensions.resolveDC("spell", context), rank: Number(castItemOf(context)?.rank) || 1 } } });
     }
+    // An emanation that acts at a turn's start — *Manifest Will* (1.9.0, `start-aura.mjs`): the caster's tradition and rank.
+    if (rider.apply?.startAura) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { startAura: { ...rider.apply.startAura,
+        tradition: castItemOf(context)?.spellcasting?.tradition ?? castItemOf(context)?.traditions?.first?.() ?? null, rank: Number(castItemOf(context)?.rank) || 1, itemUuid: castItemOf(context)?.uuid ?? null } } });
+    // Concealed beyond a radius — *Manifest Will*'s "You are Concealed from creatures beyond the edge of the emanation".
+    if (rider.apply?.concealedBeyond) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { concealedBeyond: Number(rider.apply.concealedBeyond) } });
     // Hurt for drawing nearer — *Murmuration* (1.9.0, `approach.mjs`): the caster, DC and rank kept.
     if (rider.apply?.approach) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { approach: { ...rider.apply.approach,
         casterUuid: context.originActor?.uuid ?? null, dc: RiderExtensions.resolveDC("spell", context), rank: Number(castItemOf(context)?.rank) || 1 } } });

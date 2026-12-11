@@ -1693,6 +1693,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     const { approachDamage } = await import("../scripts/riders/approach.mjs");
     const spec9 = { die: "d4", damageType: "piercing", critTypes: ["sonic", "piercing"] };
     check("Murmuration: damage by degree at rank 3", [approachDamage(spec9, 3, "criticalSuccess"), approachDamage(spec9, 3, "failure"), approachDamage(spec9, 3, "criticalFailure").length], [[], ["(3d4)[piercing]"], 2]);
+    const { ridersFor } = await import("../scripts/riders/start-aura.mjs");
+    check("Manifest Will: the tradition's riders, the rank written in", ridersFor({ options: { arcane: [{ apply: { rules: [{ value: "{rank}" }, { value: "{rank2}" }] } }] } }, "arcane", 3)[0].apply.rules.map((r) => r.value), [3, 6]);
     const { lessActions } = await import("../scripts/economy/spellshape.mjs");
     check("Quickened Casting: a cantrip or a spell 2 ranks below the highest slot, from a class entry",
         [fitsShape({ belowHighest: 2 }, { rank: 3, highest: 5 }), fitsShape({ belowHighest: 2 }, { rank: 4, highest: 5 }),

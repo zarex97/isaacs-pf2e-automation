@@ -1812,7 +1812,11 @@
                 "Betrayal": "elemental betrayal"
             },
             "manifest-will": {
-                "Will": "manifest will"
+                "Will": "manifest will",
+                "Arcane": "manifest will: weak to spells",
+                "Divine": "manifest will: spirit's ward",
+                "Occult": "manifest will: lesser cover",
+                "Primal": "manifest will: tangled"
             },
             "scroungers-glee": {
                 "Glee": "scrounger's glee",

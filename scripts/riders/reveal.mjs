@@ -37,11 +37,19 @@ export function concealment({ revealed, invisible, concealed, seesInvisibility }
 }
 
 /** The facts `concealment` reads, off the two actors. */
+/** Concealed from an attacker beyond a radius (1.9.0): an effect's `concealedBeyond` feet — *Manifest Will*. */
+function concealedBeyond(attacker, target) {
+    const feet = Math.max(0, ...(target?.itemTypes?.effect ?? []).map((e) => Number(e.flags?.[LIB_ID]?.concealedBeyond) || 0));
+    if (!feet) return false;
+    const a = attacker?.getActiveTokens?.(true, false)?.[0], b = target?.getActiveTokens?.(true, false)?.[0];
+    return !!(a && b && a.distanceTo(b) > feet);
+}
+
 export function concealmentOf(attacker, target) {
     return concealment({
         revealed: isRevealed(target),
         invisible: !!target?.hasCondition?.("invisible"),
-        concealed: !!target?.hasCondition?.("concealed"),
+        concealed: !!target?.hasCondition?.("concealed") || concealedBeyond(attacker, target),
         seesInvisibility: seesInvisible(attacker),
     });
 }
