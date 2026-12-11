@@ -193,6 +193,11 @@ the master's daily count is refused, and once the day's picks are made they chan
   untrained skill and an upgrade to trained is written onto the item (*Witch Dedication*).
 - `repertoireCantrips: n` — as the item arrives, the user picks `n` common cantrips of each spontaneous entry's tradition it does
   not hold, put in that repertoire and gone with the item (*Cantrip Expansion*'s spontaneous half; `extraCantrips` the prepared).
+- `turnsBack: { trait, save, condition, bonus, endsSource }` — on a reaction: before a spell or action with `trait` is used on its
+  holder, who sees the user and has its reaction, the holder's owner is asked; taken, the user rolls `save` against the holder's
+  spell DC — a failure gives the user `condition` and the holder a `bonus` status bonus to saves and AC against that item for
+  the round, a critical failure the condition and the holder dropped from the targets; `endsSource` ends the effect that granted
+  the reaction (*Fight with Fear*). A spell with the contingency trait ends its caster's effects from any other as it is cast.
 - `unarmoredProficiency: true` — on an effect: while it is on its holder, AC uses the unarmored proficiency even in worn armor, and
   the armor's item bonus and the effect's do not add (*Spell Effect: Mystic Armor*).
 - `siphonsPower: { below }` — refused once its holder has acted this turn (in an encounter, its own turn only); used, the user

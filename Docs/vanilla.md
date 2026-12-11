@@ -233,6 +233,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Feet to Fins | 3 | up to 1 | Feet to Fins (10 minutes, below rank 6); Feet to Fins (until it ends, from rank 6) |  |
 | Fetch | 4 |  |  |  |
 | Field of Life | 6 | 20-ft burst (pf2e's), all, placed, no targets |  | ends if not Sustained, while inside: its rules, 1d8 vitality on turn start, 1 minutes; from rank 8, ends if not Sustained, while inside: its rules, 1d10 vitality on turn start, 1 minutes; from rank 9, ends if not Sustained, while inside: its rules, 1d12 vitality on turn start, 1 minutes |
+| fight-with-fear |  |  |  |  |
 | Final Sacrifice | 2 | 20-ft emanation (pf2e's), all |  |  |
 | Fire Shield | 4 |  | spell-effect-fire-shield (carries damage-received damage) |  |
 | Fire's Pathway | 5 |  | pathway (on you) |  |

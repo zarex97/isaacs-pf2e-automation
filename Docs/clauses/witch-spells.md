@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 54 |
-| ✅ | 114 |
+| ☐ | 49 |
+| ✅ | 119 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -227,11 +227,11 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WSP-12a | "When the spell is complete, you gain the Fight with Fear reaction" | when:cast · reach:self · effect:feature-granted · economy:reaction · ending:duration | The 10-minute cast puts the effect on the caster by itself, with the Fight with Fear reaction, for 24 hours | pf2e's *Spell Effect: Mind of Menace*: GrantItem of *Fight with Fear* (`actionspf2e` `hi56uHG1aAb84Zzu`), 24 hours; dragged from the card, not applied by the cast |  | ☐ |
-| WSP-12b | "This spell wards against those who attempt to subvert your mind and turns mental magic back on them" | when:spell-received · economy:reaction · check:save | Fight with Fear is offered when a mental effect is aimed at the caster, and its source then attempts the Will save the spell names (`defense: will`), with the reaction's own degrees | nothing — the reaction posts its text; pf2e 8.4.1's text index holds no copy of it to quote |  | ☐ |
-| WSP-12c | "once you use the reaction, the spell ends" | ending:spent | Using Fight with Fear removes the effect and the reaction with it | nothing — pf2e leaves the effect and the reaction after a use |  | ☐ |
-| WSP-12d | "You can have only one spell with the contingency trait, or one contingency spell, active at a time" | ending:replaces-previous | A caster never carries two contingency effects at once | nothing |  | ☐ |
-| WSP-12e | "If you cast another spell with the contingency trait or contingency, the newer casting supersedes the older" | ending:replaces-previous | Casting a second contingency spell removes the first one's effect and its reaction | nothing |  | ☐ |
+| WSP-12a | "When the spell is complete, you gain the Fight with Fear reaction" | when:cast · reach:self · effect:feature-granted · economy:reaction · ending:duration | The 10-minute cast puts the effect on the caster by itself, with the Fight with Fear reaction, for 24 hours | pf2e's *Spell Effect: Mind of Menace*: GrantItem of *Fight with Fear* (`actionspf2e` `hi56uHG1aAb84Zzu`), 24 hours; dragged from the card, not applied by the cast | Cloud, world pf: ZZ Witch Clone (spell DC 37) cast Mind of Menace from her familiar's prepared entry, and ZZ Witch L9 (Will +13), two squares away, cast Fear at her: the cast put *Spell Effect: Mind of Menace* on the clone by itself, with *Fight with Fear* among her actions | ✅ |
+| WSP-12b | "This spell wards against those who attempt to subvert your mind and turns mental magic back on them" | when:spell-received · economy:reaction · check:save | Fight with Fear is offered when a mental effect is aimed at the caster, and its source then attempts the Will save the spell names (`defense: will`), with the reaction's own degrees | nothing — the reaction posts its text; pf2e 8.4.1's text index holds no copy of it to quote | Cloud, world pf: ZZ Witch Clone (spell DC 37) cast Mind of Menace from her familiar's prepared entry, and ZZ Witch L9 (Will +13), two squares away, cast Fear at her: as Fear was cast, the clone's owner was asked "ZZ Witch L9 uses Fear against you. Use Fight with Fear?"; taken, her reaction was spent, the reaction posted, and L9 rolled Will against DC 37 — critical failure (14) → L9 frightened 2 and the clone dropped from Fear's targets (0); failure (31) → frightened 2, and the clone's own Will save against that Fear carried "against Fear +2" (status); success (42) → nothing; declined → nothing rolled, Fear went on at her (control) (`turnsBack` on *Fight with Fear*) | ✅ |
+| WSP-12c | "once you use the reaction, the spell ends" | ending:spent | Using Fight with Fear removes the effect and the reaction with it | nothing — pf2e leaves the effect and the reaction after a use | Cloud, world pf: ZZ Witch Clone (spell DC 37) cast Mind of Menace from her familiar's prepared entry, and ZZ Witch L9 (Will +13), two squares away, cast Fear at her: after each use the Mind of Menace effect and the Fight with Fear action were gone; declined, both stayed | ✅ |
+| WSP-12d | "You can have only one spell with the contingency trait, or one contingency spell, active at a time" | ending:replaces-previous | A caster never carries two contingency effects at once | nothing | Cloud, world pf: ZZ Witch Clone (spell DC 37) cast Mind of Menace from her familiar's prepared entry, and ZZ Witch L9 (Will +13), two squares away, cast Fear at her: cast twice, the clone carried one Mind of Menace effect, never two | ✅ |
+| WSP-12e | "If you cast another spell with the contingency trait or contingency, the newer casting supersedes the older" | ending:replaces-previous | Casting a second contingency spell removes the first one's effect and its reaction | nothing | Cloud, world pf: ZZ Witch Clone (spell DC 37) cast Mind of Menace from her familiar's prepared entry, and ZZ Witch L9 (Will +13), two squares away, cast Fear at her: the second cast posted "ZZ Witch Clone's newer contingency supersedes Spell Effect: Mind of Menace", the old effect removed before the new one landed (cast stage "one contingency at a time") | ✅ |
 
 ### WSP-13 Ring of Truth
 

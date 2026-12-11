@@ -51,6 +51,7 @@ import { AsksFirst } from "./vanilla/asks-first.mjs";
 import { Information } from "./vanilla/information.mjs";
 import { RuneCapacity } from "./vanilla/rune-capacity.mjs";
 import { UnarmoredProficiency } from "./vanilla/unarmored-proficiency.mjs";
+import { TurnsBack } from "./vanilla/turns-back.mjs";
 import { Hiding } from "./vanilla/hiding.mjs";
 import { ArmorSpellBonus } from "./vanilla/armor-spell-bonus.mjs";
 import { ItemPreparation } from "./lib/item-preparation.mjs";
@@ -312,6 +313,7 @@ export const INIT = [
     ["what a gadget gathers, told to the GM", () => { Information.register(); Information.registerHooks(); }],
     ["one more property rune on the innovation", () => { RuneCapacity.register(); RuneCapacity.registerHooks(); }],
     ["AC on the unarmored proficiency", () => UnarmoredProficiency.register()],
+    ["a mental effect turned back; one contingency at a time", () => TurnsBack.register()],
     ["Hide and Sneak need cover or concealment", () => { Hiding.register(); Hiding.registerHooks(); }],
     ["a bonus against spells aimed at the armor", () => ArmorSpellBonus.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],

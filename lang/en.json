@@ -723,7 +723,8 @@
                 "swapsSlot": "A prepared slot swapped",
                 "offeredWithin": "Offered within reach",
                 "spiritObject": "An object brought to life",
-                "unarmoredProficiency": "AC on the unarmored proficiency"
+                "unarmoredProficiency": "AC on the unarmored proficiency",
+                "turnsBack": "Turned back on its source"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -834,7 +835,8 @@
             "SwapsSlot": "A {minutes}-minute communion with the familiar puts its spell in a prepared slot",
             "OfferedWithin": "Offered when an ally moves within {feet} feet",
             "SpiritObject": "Animates the object targeted: it moves where you place it, and your command moves it again or has it Strike",
-            "UnarmoredProficiency": "While this effect lasts, AC uses the unarmored proficiency, even in armor"
+            "UnarmoredProficiency": "While this effect lasts, AC uses the unarmored proficiency, even in armor",
+            "TurnsBack": "Offered when a {trait} effect targets its holder; the source rolls {save}"
         },
         "Vanilla": {
             "command": {
@@ -3412,6 +3414,14 @@
             "Where": "Where do the stolen items fall?",
             "Square": "{dx}, {dy} squares from the caster",
             "Pile": "{name}: stolen items"
+        },
+        "TurnsBack": {
+            "Take": "Use {name}",
+            "Decline": "Let it be",
+            "Question": "{user} uses {item} against you. Use {name}?",
+            "Save": "{name}",
+            "Bonus": "{name}: against {item}",
+            "Superseded": "{actor}'s newer contingency supersedes {names}."
         }
     }
 }
