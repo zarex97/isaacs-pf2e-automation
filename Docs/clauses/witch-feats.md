@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 59 |
-| ✅ | 108 |
+| ☐ | 57 |
+| ✅ | 110 |
 | ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -395,8 +395,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-35a | "For each temporary oil or potion you brew during your daily preparations, you brew two copies of it." | when:preparations · effect:item-granted | Each oil or potion prepared in the Cauldron's daily slots is crafted twice | pf2e: ActiveEffectLike `upgrade` of `system.crafting.entries.cauldron.batchSize` to 2 |  | ☐ |
-| WIF-35b | "This allows you to brew two temporary oils or potions each day, four if you have master proficiency in spell DC, or six if you have legendary proficiency." | scaling:from-proficiency | Two items a day below master spell DC, four at master, six at legendary | pf2e: Cauldron's CraftingAbility `maxSlots` 1/2/3 by spellcasting rank, times the batch size 2 |  | ☐ |
+| WIF-35a | "For each temporary oil or potion you brew during your daily preparations, you brew two copies of it." | when:preparations · effect:item-granted | Each oil or potion prepared in the Cauldron's daily slots is crafted twice | pf2e: ActiveEffectLike `upgrade` of `system.crafting.entries.cauldron.batchSize` to 2 | Cloud, world pf: ZZ Witch L9 with Cauldron and Double, Double, Tentacle Potion (Lesser) prepared in pf2e's Cauldron crafting ability: the daily crafting made *Tentacle Potion (Lesser)* ×2 (batch size 2); the feat removed → batch 1 (control) | ✅ |
+| WIF-35b | "This allows you to brew two temporary oils or potions each day, four if you have master proficiency in spell DC, or six if you have legendary proficiency." | scaling:from-proficiency | Two items a day below master spell DC, four at master, six at legendary | pf2e: Cauldron's CraftingAbility `maxSlots` 1/2/3 by spellcasting rank, times the batch size 2 | Cloud, world pf: ZZ Witch L9 with Cauldron and Double, Double, Tentacle Potion (Lesser) prepared in pf2e's Cauldron crafting ability: at expert, 1 slot × 2 = two a day; with her spellcasting set to master, 2 slots × 2 (a second formula, Ration Tonic, crafted ×2 in the second slot) — four; legendary's 3 slots (WIF-02g) make six | ✅ |
 
 ### WIF-36 Major Lesson
 
