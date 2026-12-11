@@ -12793,6 +12793,10 @@
                 }
             ]
         },
+        "levitator": {
+            "type": "action",
+            "ignoresDifficultTerrain": true
+        },
         "liberating-command": {
             "riders": [
                 {

@@ -219,6 +219,8 @@ the master's daily count is refused, and once the day's picks are made they chan
 - `revivesAtRest` *(1.9.0)* — on a familiar ability: dead at its master's night's rest, the master is asked whether to bring it back,
   abilities and all (*Mass-Produced*). `asksMasterLanguage` — as it arrives, one of the master's languages is picked and the familiar
   speaks it (*Speech*).
+- `ignoresDifficultTerrain` *(1.9.0)* — on any item: this module's difficult terrain (a lingering area's, an enemies-only one) costs its
+  holder nothing extra (*Levitator*). Every lingering terrain is now the module's region behavior, which reads it.
 - `burstsOnDeath: { below, plantBonusPerRank, radius }` *(1.9.0)* — on a familiar ability: as the familiar drops to 0 Hit Points, a 3-action
   Heal `below` ranks under its master's highest slot heals the living within `radius` feet, plants by `plantBonusPerRank` × rank more, and
   harms the undead there on a basic Fortitude save (*Verdant Burst*).

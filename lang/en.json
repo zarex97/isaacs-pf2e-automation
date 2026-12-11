@@ -757,7 +757,8 @@
                 "familiarCasts": "Casts one of its master's spells",
                 "deliversTouch": "Delivers touch spells",
                 "burstsOnDeath": "A heal when it dies",
-                "inscribesSeal": "A seal at the day's preparations"
+                "inscribesSeal": "A seal at the day's preparations",
+                "ignoresDifficultTerrain": "Ignores difficult terrain"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -902,7 +903,8 @@
             "FamiliarCasts": "One of its master's spells, picked as it arrives, cast once a day from the familiar with the master's attack and DC",
             "DeliversTouch": "In its master's space, it may carry its master's touch spell to a target within its Speed, spending its actions",
             "BurstsOnDeath": "Dying, it heals the living around it with a 3-action Heal a rank below its master's highest slot",
-            "InscribesSeal": "At each night's rest an element is inscribed; Kindling answers that element's spells too"
+            "InscribesSeal": "At each night's rest an element is inscribed; Kindling answers that element's spells too",
+            "IgnoresDifficultTerrain": "The module's difficult terrain costs its holder nothing extra"
         },
         "Vanilla": {
             "command": {

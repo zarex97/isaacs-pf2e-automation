@@ -276,8 +276,11 @@ export const Lingering = {
                 // *(1.8.0)* `terrainOnlyWith`: difficult only for a creature carrying that effect — *Aetheric Irritant*'s
                 // "Those who fail the save treat the area as difficult terrain".
                 const enemiesOnly = (spec.affects === "enemies" || spec.disbelief || spec.terrainOnlyWith || spec.terrainExceptWith) && CONFIG.RegionBehavior.dataModels[TERRAIN_TYPE];
+                // *(1.9.0)* Every lingering terrain is the module's subclass when there is one, so a creature that ignores
+                // difficult terrain (*Levitator*) is spared whatever the area; whose side it slows is read off the payload.
+                const subclass = !!CONFIG.RegionBehavior.dataModels[TERRAIN_TYPE];
                 behaviors.push({
-                    type: enemiesOnly ? TERRAIN_TYPE : "modifyMovementCost",
+                    type: subclass ? TERRAIN_TYPE : "modifyMovementCost",
                     name: t(enemiesOnly ? "Lingering.TerrainEnemies" : "Lingering.Terrain"),
                     system: { difficulties: Object.fromEntries(actions.map((action) => [action, cost])) },
                 });
@@ -344,6 +347,9 @@ export const Lingering = {
                             followsCaster: spec.followsCaster === true,
                             terrainOnlyWith: spec.terrainOnlyWith ?? null,
                             terrainExceptWith: spec.terrainExceptWith ?? null,
+                            // Whether the terrain slows only the origin's opponents (1.9.0); absent on older areas, which
+                            // were the module's subclass only when it did.
+                            terrainEnemies: spec.affects === "enemies",
                             // *Cryomister* (1.8.0): fire damage into it clears those squares (`melts.mjs`).
                             clearedBy: spec.clearedBy ?? null,
                             drifts: spec.drifts ?? null,

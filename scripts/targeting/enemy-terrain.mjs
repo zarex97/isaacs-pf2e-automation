@@ -1,3 +1,4 @@
+import { configOf } from "../lib/config-of.mjs";
 import { LIB_ID } from "../id.mjs";
 import { flagOf } from "../lib/flags.mjs";
 
@@ -79,6 +80,9 @@ export function registerEnemyTerrain() {
         _getTerrainEffects(token, segment, options) {
             // *Phantom Crowd*: no terrain to whoever has disbelieved it, and terrain to everyone else on either side.
             const payload = flagOf(this.parent?.parent, LINGERING_FLAG);
+            // *(1.9.0)* A creature holding an item with `ignoresDifficultTerrain` — *Levitator*'s "This allows it to ignore
+            // difficult terrain".
+            if ((token?.actor?.items ?? []).some((item) => configOf(item, "ignoresDifficultTerrain") === true)) return [];
             // *(1.8.0)* Difficult only to a creature carrying the named effect (*Aetheric Irritant*).
             if (payload?.terrainOnlyWith) {
                 const slowed = (token?.actor?.itemTypes?.effect ?? []).some((effect) => effect.slug === payload.terrainOnlyWith);
@@ -90,6 +94,8 @@ export function registerEnemyTerrain() {
                 return sure ? [] : super._getTerrainEffects(token, segment, options);
             }
             if (payload?.disbelief) return (payload.disbelieved ?? []).includes(token?.actor?.uuid) ? [] : super._getTerrainEffects(token, segment, options);
+            // Terrain for everyone, the module's subclass only for the exemption above.
+            if (payload && payload.terrainEnemies === false) return super._getTerrainEffects(token, segment, options);
             const origin = originOf(this.parent?.parent);
             const mine = allianceOf(origin);
             const theirs = allianceOf(token?.actor);

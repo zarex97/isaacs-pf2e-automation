@@ -350,6 +350,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | lesson-of-vengeance |  |  |  |  |
 | lesson-of-vows |  |  |  |  |
 | Levitate | 3 |  | elevation; spell-effect-levitate (carries turn-end toggle) |  |
+| levitator |  |  |  |  |
 | Liberating Command | 1 |  | liberate |  |
 | Life Boost | 1 | up to 1 | spell-effect-life-boost |  |
 | lifelink |  |  |  |  |

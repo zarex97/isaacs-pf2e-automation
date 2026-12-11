@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 14 |
-| ✅ | 221 |
-| ⚠️ | 11 |
+| ☐ | 11 |
+| ✅ | 223 |
+| ⚠️ | 12 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 65 |
@@ -610,9 +610,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-061a | "your familiar can float up to 3 feet above solid and liquid surfaces while moving at a Speed of 25 feet" | effect:speed · effect:elevation/lift | Picked, the familiar's land Speed reads 25 feet, over water as over ground, and it may stand up to 3 feet up | nothing — the ability has no rule elements |  | ☐ |
-| FAM-061b | "This allows it to ignore difficult terrain" | effect:terrain | The familiar's moves through difficult terrain, a module area's included, cost it nothing extra | nothing |  | ☐ |
-| FAM-061c | "damaging effects related to coming into direct contact with the surface" | effect:resistance | A lingering area's damage dealt by touching the ground (a burning floor, spikes) skips the familiar | nothing |  | ☐ |
+| FAM-061a | "your familiar can float up to 3 feet above solid and liquid surfaces while moving at a Speed of 25 feet" | effect:speed · effect:elevation/lift | Picked, the familiar's land Speed reads 25 feet, over water as over ground, and it may stand up to 3 feet up | nothing — the ability has no rule elements | Cloud, world pf: the familiar's land Speed reads 25 with Levitator (pf2e's familiar base; nothing here refuses a move over water or a token standing 3 feet up) | ✅ |
+| FAM-061b | "This allows it to ignore difficult terrain" | effect:terrain | The familiar's moves through difficult terrain, a module area's included, cost it nothing extra | nothing | Cloud, world pf, a 25-foot move through a 15-foot band of this module's difficult terrain: Foundry's plain behavior → cost 40, the module's terrain for everyone → 40 (unchanged), with Levitator → 25; an enemies-only band from its own side → 25, from a foe's → 40 (controls: the alliance filter kept) | ✅ |
+| FAM-061c | "damaging effects related to coming into direct contact with the surface" | effect:resistance | A lingering area's damage dealt by touching the ground (a burning floor, spikes) skips the familiar | nothing | Gap: a lingering area does not record whether its damage comes from touching the ground, so a levitating familiar is not spared it; the GM leaves it out | ⚠️ |
 | FAM-061d | "It typically allows the familiar to also avoid triggering the reactions of hazards that require you to step on them or an attached pressure plate." | — | Nothing to automate: whether a hazard is set off by stepping is the GM's ruling ("typically") | nothing |  | — |
 
 ### FAM-062 Lifelink

@@ -169,6 +169,7 @@ const SUMMARIES = {
     accompanies: () => [t("Indicator.Accompanies")],
     revivesAtRest: () => [t("Indicator.RevivesAtRest")],
     asksMasterLanguage: () => [t("Indicator.AsksMasterLanguage")],
+    ignoresDifficultTerrain: () => [t("Indicator.IgnoresDifficultTerrain")],
     burstsOnDeath: () => [t("Indicator.BurstsOnDeath")],
     deliversTouch: () => [t("Indicator.DeliversTouch")],
     familiarCasts: () => [t("Indicator.FamiliarCasts")],
