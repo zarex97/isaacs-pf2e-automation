@@ -496,7 +496,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Share Lore | 1 | up to 3, +2 at rank 3 |  |  |
 | Share Vision | 1 | up to 1 | shared vision (10 minutes); shared vision (10 minutes, on you) |  |
 | Shattering Gem | 1 |  | shattering gem (1 minutes) |  |
-| Sheltering Wings | 3 | up to 1 |  |  |
+| Sheltering Wings | 3 | up to 1 | familiar-flies-to |  |
 | Shield | 1 |  | spell-effect-shield (on you); GM note: “You can't cast shield again yet: it ended with a Shield Block less than 10 minutes ago.” (on you) |  |
 | Shift Perspective | 2 | 5-ft square, all, placed, no targets | throw-view (1 minutes, on you) |  |
 | Shillelagh | 1 |  | spell-effect-shillelagh (on you) |  |

@@ -716,7 +716,8 @@
                 "asksSuboption": "A choice asked on cast and Sustain",
                 "repertoireCantrips": "Cantrips added to a repertoire",
                 "siphonsPower": "A patron's spell without a slot",
-                "swapsSlot": "A prepared slot swapped"
+                "swapsSlot": "A prepared slot swapped",
+                "offeredWithin": "Offered within reach"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -824,7 +825,8 @@
             "AsksSuboption": "Asks for its choice on every cast and Sustain",
             "RepertoireCantrips": "Asks for {count} cantrips for a spontaneous repertoire",
             "SiphonsPower": "Casts a patron's or lesson's spell, {below} rank or more below the highest slot, spending no slot; refused once you have acted this turn in an encounter",
-            "SwapsSlot": "A {minutes}-minute communion with the familiar puts its spell in a prepared slot"
+            "SwapsSlot": "A {minutes}-minute communion with the familiar puts its spell in a prepared slot",
+            "OfferedWithin": "Offered when an ally moves within {feet} feet"
         },
         "Vanilla": {
             "command": {
@@ -2588,7 +2590,8 @@
         "OfferedAt": {
             "TurnStart": "{actor}'s turn begins: use {item}?",
             "Trigger": "{item}'s trigger: use it now ({actor})?",
-            "AllyReaction": "{ally}'s reaction helped {actor}. Use {item} on {ally}?"
+            "AllyReaction": "{ally}'s reaction helped {actor}. Use {item} on {ally}?",
+            "AllyMovesNear": "{ally} moved near {actor}. Use {item} on {ally}?"
         },
         "Flourish": {
             "Refused": "{actor} has already used a flourish action this round: {name} is refused."
@@ -3290,6 +3293,12 @@
         },
         "Vengeance": {
             "Flavor": "{name}: {actor} turned on {target}"
+        },
+        "Wings": {
+            "NoFamiliar": "{actor} has no familiar on the board to send.",
+            "Short": "{familiar} flew toward {ally} but did not reach them.",
+            "Landed": "{familiar} lands on {ally}'s back: carried, its wings give them cover until its master's next turn.",
+            "Cover": "Sheltering wings ({familiar})"
         }
     }
 }

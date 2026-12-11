@@ -175,6 +175,9 @@ the master's daily count is refused, and once the day's picks are made they chan
 - `pickRequires: { abilities, masterLevel, masterHas, focusPool, slotRank, familiarTrait, cantrips, crafting }` — on a familiar
   ability: picking it is refused, with the reason, until the familiar has those abilities, its master that level or item, a
   focus pool, slots of that rank, cantrips or that Crafting rank, and the familiar that creature trait.
+- `offeredAt: "ally-moves-near"` with `offeredWithin` (feet) — an ally moving through a square that near offers the item aimed at it; the
+  rider apply type `familiar-flies-to` (`{ feet }`) flies the caster's familiar toward it and, ending adjacent, has it carried, the ally
+  in standard cover, until the caster's next turn (*Sheltering Wings*).
 - `wouldTakeDamage.forFamiliar: true` (with `reduce`, `reducePerRank`, `immuneTo`) — damage about to land on the holder's familiar is put
   to its master; taken, the master's reaction is spent, the damage lowered, immune to `immuneTo` for that damage alone, and the
   item used after (*Phase Familiar*).

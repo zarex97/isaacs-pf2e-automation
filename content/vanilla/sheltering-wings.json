@@ -1,5 +1,16 @@
 {
     "areaTargeting": {
         "maxTargets": 1
-    }
+    },
+    "offeredAt": "ally-moves-near",
+    "offeredWithin": 15,
+    "riders": [
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "familiar-flies-to",
+                "feet": 30
+            }
+        }
+    ]
 }

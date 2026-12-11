@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 83 |
-| ✅ | 135 |
+| ☐ | 78 |
+| ✅ | 140 |
 | ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -439,11 +439,11 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-34a | "Trigger An ally moves through a square within 15 feet of you or uses an action that has the move trait." | economy:reaction · reach:allies · when:holder-acts | When an ally moves through a square within 15 feet of the witch, or uses a move action, she is offered Sheltering Wings | nothing |  | ☐ |
-| WHX-34b | "You cause immense wings to sprout from your familiar." | reach:companion | Only with the witch's own familiar on the board | nothing |  | ☐ |
-| WHX-34c | "Your familiar Flies up to 30 feet, though it must move toward the triggering ally." | effect:self-move · reach:companion | The familiar's token flies up to 30 feet, nearer the ally; a farther or away destination is refused | nothing |  | ☐ |
-| WHX-34d | "If your familiar ends this movement adjacent to the triggering ally, it lands on their back; until the beginning of your next turn, the familiar automatically is carried by the ally, and its wings provide them cover." | when:mounted · effect:cover · ending:next-turn | Adjacent at the end: until the witch's next turn begins, the familiar's token moves with the ally and the ally has cover | nothing |  | ☐ |
-| WHX-34e | "When the spell ends, the familiar hops off your ally into an adjacent square." | effect:self-move | As it ends the familiar's token is set in a square adjacent to the ally | nothing |  | ☐ |
+| WHX-34a | "Trigger An ally moves through a square within 15 feet of you or uses an action that has the move trait." | economy:reaction · reach:allies · when:holder-acts | When an ally moves through a square within 15 feet of the witch, or uses a move action, she is offered Sheltering Wings | nothing | Cloud, world pf, in an encounter, ZZ Witch Clone and her ally ZZ Witch L1: L1 moving 5 feet far from the witch offered nothing (control); L1 moving to 15 feet from her → "ZZ Witch L1 moved near ZZ Witch Clone. Use Sheltering Wings on ZZ Witch L1?" (`offeredAt: "ally-moves-near"`, `offeredWithin: 15`) | ✅ |
+| WHX-34b | "You cause immense wings to sprout from your familiar." | reach:companion | Only with the witch's own familiar on the board | nothing | Taken with her familiar on the board, it was the one sent; with its token removed, the cast posted "ZZ Witch Clone has no familiar on the board to send" and nothing else happened (control) | ✅ |
+| WHX-34c | "Your familiar Flies up to 30 feet, though it must move toward the triggering ally." | effect:self-move · reach:companion | The familiar's token flies up to 30 feet, nearer the ally; a farther or away destination is refused | nothing | The familiar, 4 squares from L1, flew straight toward L1 and stopped in the square beside it (`familiar-flies-to`, 30 feet at most, never past the ally) | ✅ |
+| WHX-34d | "If your familiar ends this movement adjacent to the triggering ally, it lands on their back; until the beginning of your next turn, the familiar automatically is carried by the ally, and its wings provide them cover." | when:mounted · effect:cover · ending:next-turn | Adjacent at the end: until the witch's next turn begins, the familiar's token moves with the ally and the ally has cover | nothing | Ending adjacent: "lands on ZZ Witch L1's back"; L1 carried "Sheltering wings" (+2 circumstance AC, Reflex against areas); L1 moved 3 squares down and the familiar's token moved with it, still beside it. At the witch's next turn start both ended | ✅ |
+| WHX-34e | "When the spell ends, the familiar hops off your ally into an adjacent square." | effect:self-move | As it ends the familiar's token is set in a square adjacent to the ally | nothing | As it ended the familiar stood in the square beside L1 where it had ridden (2,3 against L1's 3,3), no longer following | ✅ |
 
 ### WHX-35 Unravel Knowledge
 
