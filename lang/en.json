@@ -729,7 +729,8 @@
                 "familiarLanguage": "Speaks with the familiar's kin",
                 "scatterSwarm": "A swarm scattered by the familiar",
                 "portent": "A portent read in a fall",
-                "ceremonialKnife": "A knife made a wand"
+                "ceremonialKnife": "A knife made a wand",
+                "bottlesHex": "A hex in a bottle"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -846,7 +847,8 @@
             "FamiliarLanguage": "The GM is told whose kin; a new familiar suspends it {days} days",
             "ScatterSwarm": "Refused without a swarm in the familiar's space; it takes its area weakness as {types}",
             "Portent": "Offered when a creature within {within} feet drops to 0 HP; a d12 picks the type its next blow is weak to",
-            "CeremonialKnife": "At the night's rest a knife holds one of the familiar's spells, cast once a day"
+            "CeremonialKnife": "At the night's rest a knife holds one of the familiar's spells, cast once a day",
+            "BottlesHex": "{minutes} minutes and a Focus Point brew a potion that casts a hex at whoever drinks it"
         },
         "Vanilla": {
             "command": {
@@ -3494,6 +3496,25 @@
             "Breaks": "the knife breaks",
             "Holds": "the knife holds",
             "Destroyed": "{knife} is destroyed."
+        },
+        "WitchsBottle": {
+            "Brew": "Brew a witch's bottle",
+            "BrewText": "10 minutes and 1 Focus Point: a potion holding one of your hexes that targets a creature.",
+            "Inert": "Render a witch's bottle inert",
+            "InertText": "One of the witch's bottles you carry loses its magic.",
+            "Encounter": "A witch's bottle takes 10 minutes: not in an encounter.",
+            "NoFocus": "{actor} has no Focus Point to brew a bottle.",
+            "NoHex": "No hex that targets a creature to bottle.",
+            "Which": "Which hex goes into the bottle?",
+            "Cancel": "Cancel",
+            "AddCackle": "Cackle into it",
+            "NoCackle": "Not this time",
+            "Cackle": "{hex} is sustained: cast cackle into the bottle (1 more Focus Point)?",
+            "Name": "Witch's Bottle: {hex}",
+            "Text": "A potion holding {caster}'s {hex}: whoever drinks it is targeted by the hex.",
+            "Brewed": "{actor} brews a bottle of {hex} ({points} Focus Point(s) held until it is drunk or loses its magic).",
+            "NoneCarried": "You carry no witch's bottle.",
+            "WhichInert": "Which bottle loses its magic?"
         }
     }
 }

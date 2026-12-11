@@ -59,6 +59,7 @@ import { FamiliarLanguage } from "./dependents/familiar-language.mjs";
 import { ScatterSwarm } from "./vanilla/scatter-swarm.mjs";
 import { Portents } from "./vanilla/portents.mjs";
 import { CeremonialKnife } from "./dependents/ceremonial-knife.mjs";
+import { WitchsBottle } from "./vanilla/witchs-bottle.mjs";
 import { Hiding } from "./vanilla/hiding.mjs";
 import { ArmorSpellBonus } from "./vanilla/armor-spell-bonus.mjs";
 import { ItemPreparation } from "./lib/item-preparation.mjs";
@@ -328,6 +329,7 @@ export const INIT = [
     ["a swarm scattered by the familiar", () => { ScatterSwarm.register(); ScatterSwarm.registerHooks(); }],
     ["a portent read in a fall", () => Portents.register()],
     ["a knife made a wand", () => { CeremonialKnife.register(); CeremonialKnife.registerHooks(); }],
+    ["a hex in a bottle", () => { WitchsBottle.register(); WitchsBottle.registerHooks(); }],
     ["Hide and Sneak need cover or concealment", () => { Hiding.register(); Hiding.registerHooks(); }],
     ["a bonus against spells aimed at the armor", () => ArmorSpellBonus.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],

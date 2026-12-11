@@ -26046,6 +26046,12 @@
                 "skill": "granted"
             }
         },
+        "witchs-bottle": {
+            "bottlesHex": {
+                "minutes": 10,
+                "cackle": "cackle"
+            }
+        },
         "witchs-charge": {
             "type": "feat",
             "designatesCharge": {

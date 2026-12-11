@@ -196,6 +196,11 @@ the master's daily count is refused, and once the day's picks are made they chan
 - Temporary items *(1.9.0)* — an effect put on by one of a character's temporary items (pf2e's daily crafting) ends at that
   character's next Rest for the Night, wherever it is (*Cauldron*). `grantsFormulas` takes `anyTraits`, a `maxLevel` for its
   base formulas, and `byLevel: { from, every, count }`, one more formula of at most that level as each is reached.
+- `bottlesHex: { minutes, cackle }` — its holder has *Brew a witch's bottle* (refused in an encounter or with no Focus Point): a hex
+  that targets a creature, and Cackle for a sustained one, are put in a potion for 1 or 2 Focus Points and `minutes`; drunk, the
+  hex is cast at the drinker by its brewer at no cost, Sustained once the round after when it carries the Cackle; the points are off
+  the brewer's focus pool's maximum while it stands; at the brewer's next rest it goes; while carried, *Render a witch's bottle
+  inert* ends it (*Witch's Bottle*).
 - `ceremonialKnife: { rank, from, every }` — at the night's rest, with a living familiar, a knife-group weapon is made a wand of one
   of the familiar's spells, at a rank up to `rank` (one more at `from` and every `every` levels); its maker's *Activate* casts it
   once a day with no slot, a second use offers the overcharge (DC 10 flat, a failure breaks it; a broken one is destroyed), and a
