@@ -3104,6 +3104,25 @@
                 }
             ]
         },
+        "cauldron": {
+            "grantsFormulas": {
+                "pack": "pf2e.equipment-srd",
+                "anyTraits": [
+                    "oil",
+                    "potion"
+                ],
+                "rarities": [
+                    "common"
+                ],
+                "count": 4,
+                "maxLevel": 1,
+                "byLevel": {
+                    "from": 4,
+                    "every": 2,
+                    "count": 1
+                }
+            }
+        },
         "cauterizing-torch": {
             "requires": {
                 "targetWithin": 5

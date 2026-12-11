@@ -82,6 +82,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | cantrip-connection |  |  |  |  |
 | cantrip-expansion |  |  |  |  |
 | Caster's Imposition | 3 |  | failure / crit. failure: caster's imposition (1 minutes); failure / crit. failure: caster's imposition (1 hours, from rank 4); failure / crit. failure: caster's imposition (1 days, from rank 5) |  |
+| cauldron |  |  |  |  |
 | cauterizing-torch |  |  | recover-persistent |  |
 | cavalier-dedication |  |  |  |  |
 | celestial-cacophony |  | choose: 15-ft cone or 30-ft cone, 15-ft cone, from you, all | rolled once: (max(3,(floor(@origin.level / 2) - 3)))d4 fire + (max(3,(floor(@origin.level / 2) - 3)))d4 sonic, one basic fortitude each; rolled once: (max(3,(floor(@origin.level / 2) - 3)))d8 fire + (max(3,(floor(@origin.level / 2) - 3)))d8 sonic, one basic fortitude each | difficult terrain, until your next turn, reflex on entering — failure / crit. failure: 2d4 persistent fire, 1 rounds |
