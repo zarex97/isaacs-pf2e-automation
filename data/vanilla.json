@@ -18194,12 +18194,40 @@
                 ]
             }
         },
+        "rites-of-convocation": {
+            "type": "feat",
+            "grantsAction": {
+                "name": "ISAACS_AUTOMATION.Vanilla.rites-of-convocation.Name",
+                "text": "ISAACS_AUTOMATION.Vanilla.rites-of-convocation.Text",
+                "actionType": "passive",
+                "traits": [
+                    "exploration"
+                ]
+            },
+            "swapsSlot": {
+                "chooseTrait": "summon",
+                "minutes": 10
+            }
+        },
         "rites-of-transfiguration": {
             "type": "feat",
             "grantsSpells": {
                 "familiar": [
                     "cursed-metamorphosis"
                 ]
+            },
+            "grantsAction": {
+                "name": "ISAACS_AUTOMATION.Vanilla.rites-of-transfiguration.Name",
+                "text": "ISAACS_AUTOMATION.Vanilla.rites-of-transfiguration.Text",
+                "actionType": "passive",
+                "traits": [
+                    "exploration"
+                ]
+            },
+            "swapsSlot": {
+                "spell": "cursed-metamorphosis",
+                "minRank": 6,
+                "minutes": 10
             }
         },
         "ritual-obstruction": {

@@ -3292,7 +3292,12 @@
                 "slot-swapped": {
                     "meaning": "A spell already prepared in a slot is replaced by another, at the same rank, outside daily preparations — the slot kept, its spell changed.",
                     "precedent": "WIF-16c",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/dependents/swaps-slot.mjs"
+                    ],
+                    "authored": [
+                        "swapsSlot: { spell, chooseTrait, minRank, minutes }"
+                    ],
                     "phrases": [
                         "replace one spell you've prepared",
                         "with the spell you chose, heightened to the same rank"

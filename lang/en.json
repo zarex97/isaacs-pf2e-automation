@@ -713,7 +713,8 @@
                 "impartsRitual": "A ritual given to a charge",
                 "asksSuboption": "A choice asked on cast and Sustain",
                 "repertoireCantrips": "Cantrips added to a repertoire",
-                "siphonsPower": "A patron's spell without a slot"
+                "siphonsPower": "A patron's spell without a slot",
+                "swapsSlot": "A prepared slot swapped"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -820,7 +821,8 @@
             "ImpartsRitual": "Can give a ritual it knows to a charge",
             "AsksSuboption": "Asks for its choice on every cast and Sustain",
             "RepertoireCantrips": "Asks for {count} cantrips for a spontaneous repertoire",
-            "SiphonsPower": "Casts a patron's or lesson's spell, {below} rank or more below the highest slot, spending no slot; refused once you have acted this turn in an encounter"
+            "SiphonsPower": "Casts a patron's or lesson's spell, {below} rank or more below the highest slot, spending no slot; refused once you have acted this turn in an encounter",
+            "SwapsSlot": "A {minutes}-minute communion with the familiar puts its spell in a prepared slot"
         },
         "Vanilla": {
             "command": {
@@ -1986,6 +1988,14 @@
             },
             "path-of-the-tempest": {
                 "Tempest": "Path of the Tempest"
+            },
+            "rites-of-convocation": {
+                "Name": "Rites of Convocation",
+                "Text": "Spend 10 minutes in communion with your familiar to replace one prepared spell in a witch slot with your chosen summon spell, heightened to that slot's rank."
+            },
+            "rites-of-transfiguration": {
+                "Name": "Rites of Transfiguration",
+                "Text": "Spend 10 minutes in communion with your familiar to replace one prepared spell of 6th rank or higher in a witch slot with cursed metamorphosis of the same rank."
             }
         },
         "Conditions": {
@@ -3241,6 +3251,15 @@
             "Nothing": "{actor}'s familiar knows no spell from the patron or a lesson low enough to siphon.",
             "Ask": "Which spell does {actor} cast, spending no slot?",
             "Rank": "rank {rank}"
+        },
+        "SwapsSlot": {
+            "Choose": "{item}: which spell can you swap in?",
+            "Encounter": "{actor} cannot spend 10 minutes in communion during an encounter.",
+            "NoFamiliar": "{actor} needs a living familiar to commune with.",
+            "NoSlot": "{actor} has no prepared, unexpended slot of high enough rank for {spell}.",
+            "Which": "Which prepared spell does {spell} replace?",
+            "Rank": "rank {rank}",
+            "Done": "{actor}'s rank {rank} slot now holds {spell}."
         }
     }
 }

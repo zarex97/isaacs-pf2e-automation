@@ -4,5 +4,18 @@
         "familiar": [
             "cursed-metamorphosis"
         ]
+    },
+    "grantsAction": {
+        "name": "ISAACS_AUTOMATION.Vanilla.rites-of-transfiguration.Name",
+        "text": "ISAACS_AUTOMATION.Vanilla.rites-of-transfiguration.Text",
+        "actionType": "passive",
+        "traits": [
+            "exploration"
+        ]
+    },
+    "swapsSlot": {
+        "spell": "cursed-metamorphosis",
+        "minRank": 6,
+        "minutes": 10
     }
 }

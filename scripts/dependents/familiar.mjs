@@ -153,6 +153,9 @@ export function chosenCount(master, familiar) {
 }
 
 /** The entry that holds the familiar's spells. */
+/** The flag on a spell put in the entry by a slot swap (`dependents/swaps-slot.mjs`): prepared, not learned. */
+const SWAPPED_IN = "swappedInBy";
+
 export const familiarEntryOf = (master) => master?.itemTypes?.spellcastingEntry?.find((entry) => entry.getFlag(LIB_ID, ENTRY_FLAG)) ?? null;
 
 /** The spells the familiar knows, by source id. */
@@ -287,7 +290,8 @@ async function syncKnown(familiar, entry) {
     if (!entry || !familiar) return;
     const known = new Set(knownSpells(familiar));
     const inEntry = entry.spells?.contents ?? entry.actor.itemTypes.spell.filter((spell) => spell.system?.location?.value === entry.id);
-    const learned = inEntry.map(sourceIdOf).filter((id) => id && !known.has(id));
+    // A spell swapped into a slot by communion (*Rites of Convocation*) is cast from the entry, never learned.
+    const learned = inEntry.filter((spell) => !spell.getFlag?.(LIB_ID, SWAPPED_IN)).map(sourceIdOf).filter((id) => id && !known.has(id));
     if (learned.length === 0) return;
     await familiar.setFlag(LIB_ID, FAMILIAR_FLAG, { ...(familiar.getFlag(LIB_ID, FAMILIAR_FLAG) ?? {}), spells: [...known, ...learned] });
 }
@@ -564,7 +568,7 @@ export const Familiar = {
                         ui.notifications?.warn(t("Familiar.NotTheirs"));
                         return false;
                     }
-                    if (known.has(sourceIdOf(spell))) continue;
+                    if (known.has(sourceIdOf(spell)) || spell.getFlag(LIB_ID, SWAPPED_IN)) continue;
                     ui.notifications?.warn(t("Familiar.Unknown", { name: spell.name }));
                     return false;
                 }

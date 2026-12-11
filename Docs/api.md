@@ -185,6 +185,10 @@ the master's daily count is refused, and once the day's picks are made they chan
 - `siphonsPower: { below }` — refused once its holder has acted this turn (in an encounter, its own turn only); used, the user
   picks a spell an item granted into the familiar's entry and a rank from its own to `below` under that entry's highest slot,
   and it is cast at once, spending no slot (*Siphon Power*).
+- `swapsSlot: { spell, chooseTrait, minRank, minutes }` — with its `grantsAction` as the activity: refused in an encounter or with no
+  living familiar; used, a prepared, unexpended slot of the familiar's entry of at least `minRank` and the spell's own rank holds
+  `spell` — or the one picked as the item arrived, a common spell with `chooseTrait` on the witch tradition's list — from then on,
+  the clock `minutes` on (*Rites of Convocation*, *Rites of Transfiguration*).
 - `designatesCharge: { count, excludes }` — at the night's rest the owner names `count` creatures (`"int"`: the Intelligence
   modifier) as charges, kept on the holder, with *Sense your Charge* granted; `excludes` (`"familiar"`, `"minion"`) are never
   offered (*Witch's Charge*, *Witch's Communion*, *Seneschal Witch Dedication*).

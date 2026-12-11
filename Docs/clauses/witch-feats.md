@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 83 |
-| ✅ | 84 |
+| ☐ | 77 |
+| ✅ | 90 |
 | ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -225,10 +225,10 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-16a | "Choose one summon spell (such as Summon Animal, Summon Construct, and so forth) that appears on the spell list of your spellcasting tradition." | check:caster-choice | Taking the feat asks for one summon spell on the witch's tradition's list and records it | nothing — the feat has no rule elements |  | ☐ |
-| WIF-16b | "You can spend 10 minutes in communion with your familiar" | economy:setup-time · economy:requires | A granted 10-minute activity, refused in an encounter and without a living familiar, moves the world clock on 10 minutes | nothing |  | ☐ |
-| WIF-16c | "to replace one spell you've prepared in one of your witch spell slots with the spell you chose, heightened to the same rank" | effect:slot-swapped · check:caster-choice | The witch picks one prepared, unexpended witch slot; it now holds the chosen summon spell at that slot's rank | nothing |  | ☐ |
-| WIF-16d | "The spell you replaced must be of at least the summon spell's minimum spell rank." | economy:requires | A slot below the summon spell's own rank is not offered | nothing |  | ☐ |
+| WIF-16a | "Choose one summon spell (such as Summon Animal, Summon Construct, and so forth) that appears on the spell list of your spellcasting tradition." | check:caster-choice | Taking the feat asks for one summon spell on the witch's tradition's list and records it | nothing — the feat has no rule elements | Cloud, world pf, ZZ Witch Clone (occult): taking Rites of Convocation asked at once for a common summon spell on the occult list — Phantasmal Minion, Summon Dragon, Summon Entity, Summon Fey, Summon Undead — and kept the answer on the feat (`swapsSlot.chooseTrait: "summon"`) | ✅ |
+| WIF-16b | "You can spend 10 minutes in communion with your familiar" | economy:setup-time · economy:requires | A granted 10-minute activity, refused in an encounter and without a living familiar, moves the world clock on 10 minutes | nothing | The feat granted a Rites of Convocation activity; used, the world clock moved 600 s (10 minutes). Controls: used in an encounter → refused "cannot spend 10 minutes in communion during an encounter"; with the familiar at 0 HP → refused "needs a living familiar"; nothing posted either time | ✅ |
+| WIF-16c | "to replace one spell you've prepared in one of your witch spell slots with the spell you chose, heightened to the same rank" | effect:slot-swapped · check:caster-choice | The witch picks one prepared, unexpended witch slot; it now holds the chosen summon spell at that slot's rank | nothing | Used, the witch was offered her prepared, unexpended witch slots and the first picked held the chosen spell: "rank 1 slot now holds Phantasmal Minion", the slot read Phantasmal Minion where Command had been, heightened by the slot. The familiar did not learn it (its known list unchanged) | ✅ |
+| WIF-16d | "The spell you replaced must be of at least the summon spell's minimum spell rank." | economy:requires | A slot below the summon spell's own rank is not offered | nothing | With Summon Dragon (5th rank) chosen, the slots offered started at rank 5 (5–9), and the rank 5 slot took it; with Phantasmal Minion (1st), ranks 1–9 were offered (control) | ✅ |
 
 ### WIF-17 Sympathetic Strike
 
@@ -498,8 +498,8 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WIF-46a | "Your familiar learns Cursed Metamorphosis, even if cursed metamorphosis isn't on your tradition's spell list." | effect:feature-granted · reach:companion | Taking the feat adds Cursed Metamorphosis to the familiar's known spells, preparable by a witch of any patron's tradition | nothing — the feat has no rule elements | Cloud, world pf, ZZ Witch L9: Rites of Transfiguration taken → Cursed Metamorphosis in the familiar's entry (and so its known spells), by itself (`grantsSpells.familiar`); removed → gone. | ✅ |
-| WIF-46b | "By spending 10 minutes in communion with your familiar" | economy:setup-time · economy:requires | The swap is a 10-minute use that moves the world clock and is refused without a living familiar | nothing |  | ☐ |
-| WIF-46c | "you can replace one spell of 6th-rank or higher you've prepared in one of your witch spell slots with a cursed metamorphosis spell of the same rank" | check:caster-choice · effect:slot-swapped | The witch picks one prepared witch slot of 6th rank or higher, and it holds Cursed Metamorphosis at that rank; a lower slot is not offered | nothing |  | ☐ |
+| WIF-46b | "By spending 10 minutes in communion with your familiar" | economy:setup-time · economy:requires | The swap is a 10-minute use that moves the world clock and is refused without a living familiar | nothing | Rites of Transfiguration granted its activity with the same refusals and clock as WIF-16b (one `swapsSlot` stage): used out of an encounter with a living familiar, it went through and the clock moved 10 minutes | ✅ |
+| WIF-46c | "you can replace one spell of 6th-rank or higher you've prepared in one of your witch spell slots with a cursed metamorphosis spell of the same rank" | check:caster-choice · effect:slot-swapped | The witch picks one prepared witch slot of 6th rank or higher, and it holds Cursed Metamorphosis at that rank; a lower slot is not offered | nothing | Used, the slots offered were ranks 6–9 only (Convocation, the control, offered 1–9 from the same slots); the rank 6 slot picked then held Cursed Metamorphosis (`swapsSlot: { spell, minRank: 6 }`) | ✅ |
 
 ### WIF-47 Effortless Concentration
 
