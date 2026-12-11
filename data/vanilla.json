@@ -22031,6 +22031,18 @@
                 }
             }
         },
+        "split-hex": {
+            "spellshape": {
+                "toggle": true,
+                "rankLess": 2,
+                "extraTargets": 1,
+                "requiresSpell": {
+                    "trait": "hex",
+                    "singleTarget": true,
+                    "harmful": true
+                }
+            }
+        },
         "spontaneous-cartography": {
             "riders": [
                 {

@@ -2474,4 +2474,13 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("ceremonial knife: 1st rank to 7th level, 2nd at 8th, 3rd at 10th, 7th at 18th", [1, 7, 8, 9, 10, 18].map((level) => knifeRank({ rank: 1, from: 8, every: 2 }, level)), [1, 1, 2, 2, 3, 7]);
 }
 
+{
+    const { fitsShape, shapeConfig } = await import("../scripts/economy/spellshape.mjs");
+    const split = { trait: "hex", singleTarget: true, harmful: true };
+    check("split hex: a harmful single-target hex fits; an area hex, a harmless one or a non-hex does not; a second target",
+        [fitsShape(split, { traits: ["hex"], singleTarget: true, harmful: true }), fitsShape(split, { traits: ["hex"], singleTarget: false, harmful: true }),
+         fitsShape(split, { traits: ["hex"], singleTarget: true, harmful: false }), fitsShape(split, { traits: [], singleTarget: true, harmful: true }),
+         shapeConfig({ maxTargets: 1 }, { extraTargets: 1 }).maxTargets], [true, false, false, false, 2]);
+}
+
 report("Automation tests");

@@ -165,7 +165,7 @@ the master's daily count is refused, and once the day's picks are made they chan
 - `spellshape: { range, touch, widen }` — the item, used or posted, arms its creature's next use only: a Cast a Spell takes
   the shape (an authored range `range` feet longer, a touch spell reaching `touch`, a burst of 10 feet or more 5 feet wider, a
   cone or line of 15 feet or less 5 longer and a longer one 10), anything else wastes it, the turn's end clears it (*Reach
-  Spell*, *Widen Spell*); `toggle: true` switches pf2e's own spellshape toggle on while armed and through the shaped spell's
+  Spell*, *Widen Spell*); *1.9.0* `rankLess: n` casts the shaped spell `n` ranks below the highest its caster can cast, `extraTargets: n` lets it take `n` more targets, and `requiresSpell` may ask `{ trait, singleTarget, harmful }` (*Split Hex*); `toggle: true` switches pf2e's own spellshape toggle on while armed and through the shaped spell's
   damage, off at the next use or the turn's end, and `requiresSpell: { damaging, tradition: "witch" }` refuses another spell
   (*Spiritual Secret*); `actionsLess: n` casts the spell `n` actions cheaper, never under one, and with `requiresSpell:
   { belowHighest }` only a class cantrip or a spell that many ranks below its entry's highest slot — another is cast at full

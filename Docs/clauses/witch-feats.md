@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 35 |
-| ✅ | 132 |
-| ⚠️ | 2 |
+| ☐ | 32 |
+| ✅ | 134 |
+| ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 55 |
@@ -539,9 +539,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-51a | "If the next action you use is to Cast a Spell to cast a harmful hex with a single target" | when:next-action · economy:requires | After the use, the witch's next action, if it casts a harmful single-target hex, is split; any other next action wastes it, and a hex with no target or an area is refused | pf2e: a spellcasting toggle (`spellshape:split-hex`) that adds a description note to hexes; nothing reads the next action |  | ☐ |
-| WIF-51b | "reduce its rank by 2 (making it 2 ranks lower than the maximum spell rank you can cast)" | scaling:from-rank | The split hex is cast 2 ranks below the highest rank the witch can cast, its heightened effects falling with it | nothing |  | ☐ |
-| WIF-51c | "If you do, you can select a second target for that hex to affect." | reach:up-to-n | The split hex takes a second target, each resolving it separately | nothing |  | ☐ |
+| WIF-51a | "If the next action you use is to Cast a Spell to cast a harmful hex with a single target" | when:next-action · economy:requires | After the use, the witch's next action, if it casts a harmful single-target hex, is split; any other next action wastes it, and a hex with no target or an area is refused | pf2e: a spellcasting toggle (`spellshape:split-hex`) that adds a description note to hexes; nothing reads the next action | Cloud, world pf: ZZ Witch Clone (highest rank 10) using Split Hex, then casting: Cackle (no target) next → refused, "Split Hex shapes only the spells it names: not Cackle", the shape kept; Evil Eye (a harmful single-target hex) took it (`requiresSpell: { trait: hex, singleTarget, harmful }`). Gap: a Strike as the next action does not waste it — Strikes do not pass through the cast pipeline, where an action, a feat or a consumable does | ⚠️ |
+| WIF-51b | "reduce its rank by 2 (making it 2 ranks lower than the maximum spell rank you can cast)" | scaling:from-rank | The split hex is cast 2 ranks below the highest rank the witch can cast, its heightened effects falling with it | nothing | Cloud, world pf: ZZ Witch Clone (highest rank 10) using Split Hex, then casting Evil Eye: the card read "Cantrip 8" — two ranks below her highest; the same Evil Eye unarmed, "Cantrip 10" (control) (`spellshape.rankLess: 2`; a cantrip's or focus spell's auto-heightened rank set on the copy cast) | ✅ |
+| WIF-51c | "If you do, you can select a second target for that hex to affect." | reach:up-to-n | The split hex takes a second target, each resolving it separately | nothing | Cloud, world pf: ZZ Witch Clone (highest rank 10) using Split Hex, then casting Evil Eye at D2 and ZZ Witch L1: both on the card, no question; unarmed, the same two → "2 targeted, and it reaches 1. Cast anyway?" (control) (`extraTargets: 1`) | ✅ |
 
 ### WIF-52 Demon's Hair
 

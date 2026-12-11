@@ -539,6 +539,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Spiritual Armament | 2 |  | Spiritual Armament (1 minutes, while Sustained, on you) |  |
 | Spiritual Renewal | 4 |  | spell-effect-spiritual-renewal |  |
 | spiritual-secret |  |  |  |  |
+| split-hex |  |  |  |  |
 | Spontaneous Cartography | 3 |  | map (on you) |  |
 | spring-loaded-net-launcher |  |  | contest |  |
 | Stabilize | 1 |  | dying (no end); unconscious (no end) |  |

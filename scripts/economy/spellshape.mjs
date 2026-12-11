@@ -38,8 +38,12 @@ export function armedShape(actor) {
 }
 
 /** Does this spell fit the shape's `requiresSpell`? Pure over what the stage reads off the spell. */
-export function fitsShape(requires, { damaging = false, tradition = null, witchTradition = null, cantrip = false, rank = null, highest = null, classSpell = true } = {}) {
+export function fitsShape(requires, { damaging = false, tradition = null, witchTradition = null, cantrip = false, rank = null, highest = null, classSpell = true, traits = [], singleTarget = false, harmful = false } = {}) {
     if (!requires) return true;
+    // *Split Hex* (1.9.0): "a harmful hex with a single target".
+    if (requires.trait && !traits.includes(requires.trait)) return false;
+    if (requires.singleTarget && !singleTarget) return false;
+    if (requires.harmful && !harmful) return false;
     if (requires.damaging && !damaging) return false;
     if (requires.tradition === "witch" && (!witchTradition || tradition !== witchTradition)) return false;
     if (requires.belowHighest) {
@@ -77,6 +81,11 @@ export function spellFacts(actor, item, options) {
         rank: Number(options?.rank ?? item.rank) || 0,
         highest: ranks.length ? Math.max(...ranks) : null,
         classSpell: CLASS_ENTRIES.has(entry?.system?.prepared?.value),
+        traits: [...(item.system?.traits?.value ?? [])],
+        // One creature, by its target text, and no area.
+        singleTarget: !item.system?.area && /^\s*(1|one) (creature|enemy|ally)/i.test(String(item.system?.target?.value ?? "")),
+        // Something that harms: a save, an attack, or damage.
+        harmful: !!item.system?.defense?.save || (item.system?.traits?.value ?? []).includes("attack") || Object.keys(item.system?.damage ?? {}).length > 0,
     };
 }
 
@@ -112,6 +121,8 @@ export function shapeConfig(config, spec) {
     const next = { ...config };
     if (spec.range && Number(next.range) > 0) next.range = Number(next.range) + Number(spec.range);
     else if (spec.touch && !(Number(next.range) > 0)) next.range = Number(spec.touch);
+    // *Split Hex* (1.9.0): "you can select a second target".
+    if (Number(spec.extraTargets) > 0 && Number(next.maxTargets) > 0) next.maxTargets = Number(next.maxTargets) + Number(spec.extraTargets);
     if (spec.widen && next.area) {
         const area = { ...next.area };
         const size = Number(area.value) || 0;
@@ -159,6 +170,24 @@ export const Spellshape = {
                     return false;
                 }
                 if (options) options[SPELLSHAPE] = { ...(options[SPELLSHAPE] ?? {}), ...armed.spec };
+                // *Split Hex* (1.9.0): "reduce its rank by 2 (making it 2 ranks lower than the maximum spell rank you can
+                // cast)" — set before it is aimed, so the heightened variant, its area and its card all fall with it.
+                if (options && Number(armed.spec?.rankLess) > 0) {
+                    const highest = spellFacts(actor, item, options).highest ?? Math.ceil((Number(actor.level) || 1) / 2);
+                    options.rank = Math.max(1, highest - Number(armed.spec.rankLess));
+                    // pf2e heightens a focus spell or a cantrip to its maximum whatever rank it is handed: the variant
+                    // loaded at the lower rank is what is cast (`CastPipeline` reads it back off `options`).
+                    if (!options[VARIANT] && typeof item.clone === "function") {
+                        // A cantrip or a focus spell heightens itself: its auto-heightened rank is set on a copy.
+                        const lower = item.isCantrip || item.isFocusSpell
+                            ? item.clone({ "system.location.autoHeightenLevel": options.rank }, { keepId: true })
+                            : item.loadVariant?.({ castRank: options.rank });
+                        if (lower) {
+                            lower.original ??= item.original ?? item;
+                            options[VARIANT] = lower;
+                        }
+                    }
+                }
                 // Spent once the spell reaches the table (the after stage below): one refused later keeps it armed.
                 if (armed.spec?.toggle) return true;
             } else {
