@@ -754,7 +754,8 @@
                 "familiarAura": "An aura from the familiar",
                 "revivesAtRest": "Brought back at rest",
                 "asksMasterLanguage": "Speaks a master's language",
-                "familiarCasts": "Casts one of its master's spells"
+                "familiarCasts": "Casts one of its master's spells",
+                "deliversTouch": "Delivers touch spells"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -896,7 +897,8 @@
             "FamiliarAura": "Creatures within its emanation carry an effect of its rules",
             "RevivesAtRest": "Dead, its master is asked at the night's rest whether to bring it back",
             "AsksMasterLanguage": "As it arrives, one of the master's languages is picked and the familiar speaks it",
-            "FamiliarCasts": "One of its master's spells, picked as it arrives, cast once a day from the familiar with the master's attack and DC"
+            "FamiliarCasts": "One of its master's spells, picked as it arrives, cast once a day from the familiar with the master's attack and DC",
+            "DeliversTouch": "In its master's space, it may carry its master's touch spell to a target within its Speed, spending its actions"
         },
         "Vanilla": {
             "command": {
@@ -3743,6 +3745,12 @@
             "None": "{actor} has no spell of rank {cap} or lower prepared today or in a repertoire.",
             "Question": "Which spell (rank {cap} or lower) can {familiar} cast?",
             "Entry": "{familiar}'s Spellcasting"
+        },
+        "Delivery": {
+            "Question": "Have {familiar} deliver {spell}?",
+            "Take": "{familiar} delivers it",
+            "Done": "{familiar} carries {spell} to {target}.",
+            "NoReach": "{familiar} cannot reach the target within {feet} feet: {spell} has no effect."
         }
     }
 }

@@ -545,6 +545,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Speak with Animals | 2 |  | speak with animals (1 hours, on you) |  |
 | speech |  |  |  |  |
 | spell-battery |  |  |  |  |
+| spell-delivery |  |  |  |  |
 | spell-effect-mystic-armor |  |  |  |  |
 | Spell Immunity | 4 |  | spell immunity (until it ends) |  |
 | spellcasting |  |  |  |  |

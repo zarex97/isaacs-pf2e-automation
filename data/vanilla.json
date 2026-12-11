@@ -22201,6 +22201,10 @@
             },
             "extraSlotBelow": 3
         },
+        "spell-delivery": {
+            "type": "action",
+            "deliversTouch": true
+        },
         "spell-effect-mystic-armor": {
             "unarmoredProficiency": true
         },

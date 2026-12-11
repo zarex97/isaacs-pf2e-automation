@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 45 |
-| ✅ | 192 |
-| ⚠️ | 9 |
+| ☐ | 42 |
+| ✅ | 194 |
+| ⚠️ | 10 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 65 |
@@ -888,9 +888,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-096a | "If your familiar is in your space, you can cast a spell with a range of touch, transfer its power to your familiar, and command the familiar to deliver the spell." | economy:requires · reach:companion · effect:range | Casting a touch spell with the familiar in the master's space asks whether to deliver it; yes measures the target from the familiar; a familiar elsewhere asks nothing | nothing — the ability has no rule elements; `registerOriginResolver` (`api.targeting`) is where the origin would move |  | ☐ |
-| FAM-096b | "If you do, the familiar uses its 2 actions for the round to move to a target of your choice and touch that target." | economy:minion-actions · effect:self-move | Delivering spends the familiar's two actions for the round and moves its token beside the target | nothing |  | ☐ |
-| FAM-096c | "If it doesn't reach the target to touch it this turn, the spell has no effect." | economy:requires | A target the familiar cannot reach with its Speed this turn gets nothing from the spell, and the spell is still spent | nothing |  | ☐ |
+| FAM-096a | "If your familiar is in your space, you can cast a spell with a range of touch, transfer its power to your familiar, and command the familiar to deliver the spell." | economy:requires · reach:companion · effect:range | Casting a touch spell with the familiar in the master's space asks whether to deliver it; yes measures the target from the familiar; a familiar elsewhere asks nothing | nothing — the ability has no rule elements; `registerOriginResolver` (`api.targeting`) is where the origin would move | Cloud, world pf: ZZ Witch Clone casting Physical Boost (touch) at ZZ Witch L1 with the familiar in her square and Spell Delivery picked → asked; the familiar beside her (not in her space) → nothing asked; without the ability → nothing asked (controls) | ✅ |
+| FAM-096b | "If you do, the familiar uses its 2 actions for the round to move to a target of your choice and touch that target." | economy:minion-actions · effect:self-move | Delivering spends the familiar's two actions for the round and moves its token beside the target | nothing | Same drive: delivered to L1 20 feet off → the familiar's token stands beside her ('carries Physical Boost to ZZ Witch L1') and its Command for the round reads 0 actions; declined → the familiar stays in the master's square (control) | ✅ |
+| FAM-096c | "If it doesn't reach the target to touch it this turn, the spell has no effect." | economy:requires | A target the familiar cannot reach with its Speed this turn gets nothing from the spell, and the spell is still spent | nothing | Cloud, world pf: L1 50 feet off (beyond the familiar's 25-foot Speed and touch) → 'cannot reach the target within 30 feet: Physical Boost has no effect', the familiar stays, its actions spent, the spell spent; 20 feet off it was carried (control). Gap: the spell's own card is still posted, so its effects stay one click away rather than refused | ⚠️ |
 
 ### FAM-097 Spellcasting
 

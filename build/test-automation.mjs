@@ -2540,6 +2540,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     const { highestSlot } = await import("../scripts/dependents/familiar-spellcasting.mjs");
     check("familiar spellcasting: the highest slot of any prepared or spontaneous entry, cantrips aside",
         [highestSlot([{ system: { slots: { slot0: { max: 5 }, slot1: { max: 3 }, slot9: { max: 2 } } } }, { system: { slots: { slot10: { max: 1 } } } }]), highestSlot([])], [10, 0]);
+    const { deliveryReach } = await import("../scripts/dependents/familiar-delivery.mjs");
+    check("spell delivery: a Stride and a touch", [deliveryReach(25), deliveryReach(40)], [30, 45]);
 }
 
 report("Automation tests");

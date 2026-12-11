@@ -215,6 +215,8 @@ the master's daily count is refused, and once the day's picks are made they chan
 - `revivesAtRest` *(1.9.0)* — on a familiar ability: dead at its master's night's rest, the master is asked whether to bring it back,
   abilities and all (*Mass-Produced*). `asksMasterLanguage` — as it arrives, one of the master's languages is picked and the familiar
   speaks it (*Speech*).
+- `deliversTouch` *(1.9.0)* — on a familiar ability: a touch spell cast with the familiar in its master's space may be delivered by it —
+  a target within its land Speed and touch passes the range check, its token moves beside the target and its actions are spent (*Spell Delivery*).
 - `familiarCasts: { below }` *(1.9.0)* — on a familiar ability: as it arrives, one of the master's spells prepared today or in a repertoire,
   `below` ranks under its highest slot, is put in an innate entry of the master's tradition, attribute and proficiency, once a day, measured
   from the familiar's token (*Spellcasting*).
