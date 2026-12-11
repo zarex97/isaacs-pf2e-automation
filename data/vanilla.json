@@ -20457,6 +20457,10 @@
                 "maxTargets": 1
             }
         },
+        "seal-bearer": {
+            "type": "action",
+            "inscribesSeal": true
+        },
         "seal-fate": {
             "castChoice": {
                 "flag": "damageType",

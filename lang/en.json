@@ -756,7 +756,8 @@
                 "asksMasterLanguage": "Speaks a master's language",
                 "familiarCasts": "Casts one of its master's spells",
                 "deliversTouch": "Delivers touch spells",
-                "burstsOnDeath": "A heal when it dies"
+                "burstsOnDeath": "A heal when it dies",
+                "inscribesSeal": "A seal at the day's preparations"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -900,7 +901,8 @@
             "AsksMasterLanguage": "As it arrives, one of the master's languages is picked and the familiar speaks it",
             "FamiliarCasts": "One of its master's spells, picked as it arrives, cast once a day from the familiar with the master's attack and DC",
             "DeliversTouch": "In its master's space, it may carry its master's touch spell to a target within its Speed, spending its actions",
-            "BurstsOnDeath": "Dying, it heals the living around it with a 3-action Heal a rank below its master's highest slot"
+            "BurstsOnDeath": "Dying, it heals the living around it with a 3-action Heal a rank below its master's highest slot",
+            "InscribesSeal": "At each night's rest an element is inscribed; Kindling answers that element's spells too"
         },
         "Vanilla": {
             "command": {
@@ -3784,7 +3786,9 @@
             "Question": "Sacrifice {familiar} to {spell}, for +{bonus} status damage?",
             "Take": "Sacrifice (+{bonus})",
             "Effect": "Kindling: {spell}",
-            "Done": "{familiar} burns into {spell}: +{bonus} status damage."
+            "Done": "{familiar} burns into {spell}: +{bonus} status damage.",
+            "SealTitle": "Seal-Bearer",
+            "SealQuestion": "Which element's seal is inscribed on {familiar} today?"
         },
         "Dormant": {
             "Refused": "{actor} can take no actions now.",

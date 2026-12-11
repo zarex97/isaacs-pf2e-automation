@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 17 |
-| ✅ | 218 |
+| ☐ | 15 |
+| ✅ | 220 |
 | ⚠️ | 11 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -805,8 +805,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-085a | "During your daily preparations, you can inscribe a symbol or seal upon your shikigami that corresponds to the air, earth, fire, metal, water, or wood element." | when:preparations · check:caster-choice | At the master's night's rest the master is asked for one of the six elements, recorded until the next | nothing — the ability has no rule elements |  | ☐ |
-| FAM-085b | "If you use the shikigami's kindling ability that day, it applies to a spell that deals damage with the relevant trait to the chosen element, instead of only the fire trait." | when:cast · effect:bonus | Kindling (FAM-058) is offered for a damaging spell with the chosen element's trait, as well as for a fire one | nothing |  | ☐ |
+| FAM-085a | "During your daily preparations, you can inscribe a symbol or seal upon your shikigami that corresponds to the air, earth, fire, metal, water, or wood element." | when:preparations · check:caster-choice | At the master's night's rest the master is asked for one of the six elements, recorded until the next | nothing — the ability has no rule elements | Cloud, world pf, a fresh 5th-level master and familiar with Kindling and Seal-Bearer: the master's night's rest → asked, the six elements offered (air, earth, fire, metal, water, wood); water chosen → recorded on the familiar until the next rest | ✅ |
+| FAM-085b | "If you use the shikigami's kindling ability that day, it applies to a spell that deals damage with the relevant trait to the chosen element, instead of only the fire trait." | when:cast · effect:bonus | Kindling (FAM-058) is offered for a damaging spell with the chosen element's trait, as well as for a fire one | nothing | Same drive: Spout (water, damage, no duration) → Kindling offered; Ignition (fire) → offered; Slashing Gust (air) → not offered (control); the seal cleared, Spout → not offered (control) | ✅ |
 
 ### FAM-086 Second Opinion
 

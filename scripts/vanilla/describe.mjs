@@ -174,6 +174,7 @@ const SUMMARIES = {
     familiarCasts: () => [t("Indicator.FamiliarCasts")],
     familiarAura: () => [t("Indicator.FamiliarAura")],
     needsMasterCast: (spec) => [t("Indicator.NeedsMasterCast", { traits: [spec?.traits ?? []].flat().join(", ") })],
+    inscribesSeal: () => [t("Indicator.InscribesSeal")],
     sacrificedForSpell: () => [t("Indicator.SacrificedForSpell")],
     aidsMaster: () => [t("Indicator.AidsMaster")],
     avoidsDamageOnSave: () => [t("Indicator.AvoidsDamageOnSave")],

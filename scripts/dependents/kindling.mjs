@@ -16,6 +16,8 @@ import { askOwner } from "../vanilla/would-take-damage.mjs";
  */
 
 const EFFECT = "kindlingBonus";
+const SEAL = "seal";
+const ELEMENTS = ["air", "earth", "fire", "metal", "water", "wood"];
 
 /** Whether a spell qualifies: the trait, damage, no duration. Pure on its facts. */
 export function kindles({ traits = [], damaging = false, duration = "" }, trait = "fire") {
@@ -33,7 +35,9 @@ export const Kindling = {
             const spec = ability && configOf(ability, "sacrificedForSpell");
             if (!spec) return true;
             const facts = { traits: spell.system?.traits?.value ?? [], damaging: Object.keys(spell.system?.damage ?? {}).length > 0, duration: spell.system?.duration?.value };
-            if (!kindles(facts, spec.trait ?? "fire")) return true;
+            // `seal` (1.9.0) — *Seal-Bearer*: the element inscribed at the day's preparations counts as well as fire.
+            const seal = familiar.getFlag(LIB_ID, SEAL);
+            if (![spec.trait ?? "fire", seal].filter(Boolean).some((trait) => kindles(facts, trait))) return true;
             const rank = Number(options?.rank ?? spell.rank) || 1;
             const bonus = (Number(spec.perRank) || 2) * rank;
             const answer = await askOwner(caster, {
@@ -58,6 +62,19 @@ export const Kindling = {
         }, { doors: ["spell"] });
     },
     registerHooks() {
+        // `inscribesSeal: true` — *Seal-Bearer*: "During your daily preparations, you can inscribe a symbol or seal upon your
+        // shikigami that corresponds to the air, earth, fire, metal, water, or wood element." Asked at the master's night's rest.
+        Hooks.on("pf2e.restForTheNight", async (master) => {
+            if (game.users?.activeGM?.id !== game.user?.id) return;
+            const familiar = game.actors.find((a) => a.type === "familiar" && a.system?.master?.id === master?.id && a.items.some((i) => configOf(i, "inscribesSeal") === true));
+            if (!familiar) return;
+            const element = await askOwner(master, {
+                actorName: master.name, itemName: t("Kindling.SealTitle"), amount: 0, choices: ELEMENTS,
+                labels: Object.fromEntries(ELEMENTS.map((e) => [e, game.i18n.localize(CONFIG.PF2E?.traits?.[e] ?? e)])), question: t("Kindling.SealQuestion", { familiar: familiar.name }),
+            });
+            if (ELEMENTS.includes(element)) await familiar.setFlag(LIB_ID, SEAL, element);
+            else await familiar.unsetFlag(LIB_ID, SEAL);
+        });
         // The bonus is that cast's alone: its first damage roll spends it.
         Hooks.on("createChatMessage", async (message) => {
             if (message.flags?.pf2e?.context?.type !== "damage-roll") return;

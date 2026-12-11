@@ -231,6 +231,8 @@ the master's daily count is refused, and once the day's picks are made they chan
   `rules` (*Purify Air*).
 - `needsMasterCast: { traits }` *(1.9.0)* — a familiar's action is refused unless its master cast a spell with one of `traits` this turn
   (*Lightning Needles*).
+- `inscribesSeal` *(1.9.0)* — on a familiar ability: at its master's night's rest an element is asked (air, earth, fire, metal, water, wood),
+  and `sacrificedForSpell` answers spells of that element's trait too (*Seal-Bearer*).
 - `sacrificedForSpell: { trait, perRank }` *(1.9.0)* — on a familiar ability: casting a damaging spell with `trait` and no duration asks
   the master's owner; taken, the familiar dies before anything is rolled and that spell's damage takes `perRank` × rank status (*Kindling*).
 - `aidsMaster: { skills, recallKnowledge, skilled }` *(1.9.0)* — on a familiar ability, with a `masterAction` carrying `preparesAid`: prepared,
