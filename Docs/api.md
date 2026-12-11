@@ -196,6 +196,10 @@ the master's daily count is refused, and once the day's picks are made they chan
 - Temporary items *(1.9.0)* — an effect put on by one of a character's temporary items (pf2e's daily crafting) ends at that
   character's next Rest for the Night, wherever it is (*Cauldron*). `grantsFormulas` takes `anyTraits`, a `maxLevel` for its
   base formulas, and `byLevel: { from, every, count }`, one more formula of at most that level as each is reached.
+- `ceremonialKnife: { rank, from, every }` — at the night's rest, with a living familiar, a knife-group weapon is made a wand of one
+  of the familiar's spells, at a rank up to `rank` (one more at `from` and every `every` levels); its maker's *Activate* casts it
+  once a day with no slot, a second use offers the overcharge (DC 10 flat, a failure breaks it; a broken one is destroyed), and a
+  new knife ends the last (*Ceremonial Knife*).
 - `portent: { within, table }` with `offeredAt: "creature-drops"` — a creature dropping to 0 Hit Points within `offeredWithin` feet
   offers the reaction; used, a d12 picks the type on `table`, and the first damage of that type the holder or an ally deals an
   enemy before the end of the holder's next turn takes the holder's level more (*Portents of the Haruspex*).

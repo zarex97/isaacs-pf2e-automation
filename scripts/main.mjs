@@ -58,6 +58,7 @@ import { TemporaryEffects } from "./economy/temporary-effects.mjs";
 import { FamiliarLanguage } from "./dependents/familiar-language.mjs";
 import { ScatterSwarm } from "./vanilla/scatter-swarm.mjs";
 import { Portents } from "./vanilla/portents.mjs";
+import { CeremonialKnife } from "./dependents/ceremonial-knife.mjs";
 import { Hiding } from "./vanilla/hiding.mjs";
 import { ArmorSpellBonus } from "./vanilla/armor-spell-bonus.mjs";
 import { ItemPreparation } from "./lib/item-preparation.mjs";
@@ -326,6 +327,7 @@ export const INIT = [
     ["speaking with the familiar's kin", () => FamiliarLanguage.registerHooks()],
     ["a swarm scattered by the familiar", () => { ScatterSwarm.register(); ScatterSwarm.registerHooks(); }],
     ["a portent read in a fall", () => Portents.register()],
+    ["a knife made a wand", () => { CeremonialKnife.register(); CeremonialKnife.registerHooks(); }],
     ["Hide and Sneak need cover or concealment", () => { Hiding.register(); Hiding.registerHooks(); }],
     ["a bonus against spells aimed at the armor", () => ArmorSpellBonus.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],

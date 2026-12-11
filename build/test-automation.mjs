@@ -2469,4 +2469,9 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
         [6, 7, 8, 9, 10].flatMap((rank, i) => [allowed(rank, 13 + 2 * i), allowed(rank, 14 + 2 * i)]), [true, false, true, false, true, false, true, false, true, false]);
 }
 
+{
+    const { knifeRank } = await import("../scripts/dependents/ceremonial-knife.mjs");
+    check("ceremonial knife: 1st rank to 7th level, 2nd at 8th, 3rd at 10th, 7th at 18th", [1, 7, 8, 9, 10, 18].map((level) => knifeRank({ rank: 1, from: 8, every: 2 }, level)), [1, 1, 2, 2, 3, 7]);
+}
+
 report("Automation tests");

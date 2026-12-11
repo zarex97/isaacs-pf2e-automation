@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 57 |
-| ✅ | 110 |
+| ☐ | 51 |
+| ✅ | 116 |
 | ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -252,12 +252,12 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-19a | "During your daily preparations, you and your familiar can perform a short ritual over a weapon in the knife group—typically a dagger." | when:preparations · check:caster-choice · reach:weapon · economy:requires | At the night's rest the witch, with a living familiar, is asked for one of its knife-group weapons | nothing — the feat has no rule elements; precedent `preparesEffect` (melee weapon chosen at rest) |  | ☐ |
-| WIF-19b | "This causes the knife to function as a magic wand, containing any one 1st-rank spell your familiar knows." | effect:item-changed · check:caster-choice | The witch is asked for a 1st-rank spell the familiar holds; the knife can then cast it as a wand does | nothing |  | ☐ |
-| WIF-19c | "You, and only you, can Activate the knife to Cast the Spell within it, as normal for a wand." | economy:requires · economy:frequency | Activating the knife casts its spell once a day, as a wand; any other creature's Activate is refused | nothing |  | ☐ |
-| WIF-19d | "You can attempt to overcharge the knife, and this can break or destroy the knife as normal." | check:flat-check · effect:backlash | A second activation the same day offers to overcharge: the DC 10 flat check rolls by itself, failure breaks the knife; overcharging a broken one destroys it | nothing |  | ☐ |
-| WIF-19e | "You can have only one ceremonial knife at a time." | ending:replaces-previous | Choosing a new knife ends the previous one's wand | nothing |  | ☐ |
-| WIF-19f | "At 8th level, and every 2 levels thereafter, the maximum rank of spell your ceremonial knife can hold increases by 1." | scaling:from-level | At 8th level the knife may hold a 2nd-rank spell, 3rd at 10th, and so on; a higher rank is not offered | nothing |  | ☐ |
+| WIF-19a | "During your daily preparations, you and your familiar can perform a short ritual over a weapon in the knife group—typically a dagger." | when:preparations · check:caster-choice · reach:weapon · economy:requires | At the night's rest the witch, with a living familiar, is asked for one of its knife-group weapons | nothing — the feat has no rule elements; precedent `preparesEffect` (melee weapon chosen at rest) | Cloud, world pf: ZZ Witch L9 (level 9) with Ceremonial Knife, two daggers and a living familiar, at a night's rest: she was asked "Which knife do you and your familiar perform the ritual over?" — ZZ Knife A, ZZ Knife B, or not today (`ceremonialKnife`); her other weapons not offered | ✅ |
+| WIF-19b | "This causes the knife to function as a magic wand, containing any one 1st-rank spell your familiar knows." | effect:item-changed · check:caster-choice | The witch is asked for a 1st-rank spell the familiar holds; the knife can then cast it as a wand does | nothing | Cloud, world pf: ZZ Witch L9 (level 9) with Ceremonial Knife, two daggers and a living familiar, at a night's rest: she was asked for one of the spells her familiar's entry holds — Fear, Déjà Vu, Mystic Armor, Pest Form, Share Lore, Dizzying Colors… at rank 1 or 2; Fear at 2 chosen, written on the knife | ✅ |
+| WIF-19c | "You, and only you, can Activate the knife to Cast the Spell within it, as normal for a wand." | economy:requires · economy:frequency | Activating the knife casts its spell once a day, as a wand; any other creature's Activate is refused | nothing | Cloud, world pf: ZZ Witch L9 (level 9) with Ceremonial Knife, two daggers and a living familiar, at a night's rest: *Activate ZZ Knife A* cast Fear at rank 2 at once, no slot spent; with the knife moved to ZZ Witch L1, the Activate → "Only the witch who made it can Activate this knife", nothing cast | ✅ |
+| WIF-19d | "You can attempt to overcharge the knife, and this can break or destroy the knife as normal." | check:flat-check · effect:backlash | A second activation the same day offers to overcharge: the DC 10 flat check rolls by itself, failure breaks the knife; overcharging a broken one destroys it | nothing | Cloud, world pf: ZZ Witch L9 (level 9) with Ceremonial Knife, two daggers and a living familiar, at a night's rest: a second Activate that day asked to overcharge; taken, Fear was cast and the DC 10 flat check (1) failed → "the knife breaks"; Activating the broken knife asked again, and overcharging it → "ZZ Knife A is destroyed", the dagger gone | ✅ |
+| WIF-19e | "You can have only one ceremonial knife at a time." | ending:replaces-previous | Choosing a new knife ends the previous one's wand | nothing | Cloud, world pf: ZZ Witch L9 (level 9) with Ceremonial Knife, two daggers and a living familiar, at a night's rest: the next rest's ritual over ZZ Knife B left *Activate ZZ Knife B* in place of the old action, Knife A's wand ended | ✅ |
+| WIF-19f | "At 8th level, and every 2 levels thereafter, the maximum rank of spell your ceremonial knife can hold increases by 1." | scaling:from-level | At 8th level the knife may hold a 2nd-rank spell, 3rd at 10th, and so on; a higher rank is not offered | nothing | Cloud, world pf: ZZ Witch L9 (level 9) with Ceremonial Knife, two daggers and a living familiar, at a night's rest: at level 9 the spells were offered at ranks 1 and 2, none at 3; the cap — 1 below 8th, 2 at 8th, 3 at 10th, 7 at 18th — checked in `npm test` ("ceremonial knife: …") | ✅ |
 
 ### WIF-20 Detonating Spell
 

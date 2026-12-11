@@ -3355,6 +3355,13 @@
                 "refusal": "ISAACS_AUTOMATION.Vanilla.censure-falsehoods.Refusal"
             }
         },
+        "ceremonial-knife": {
+            "ceremonialKnife": {
+                "rank": 1,
+                "from": 8,
+                "every": 2
+            }
+        },
         "chain-lightning": {
             "areaTargeting": {
                 "chain": {

@@ -156,6 +156,7 @@ const SUMMARIES = {
     offeredWithin: (feet) => [t("Indicator.OfferedWithin", { feet })],
     swapsSlot: (spec) => [t("Indicator.SwapsSlot", { minutes: spec?.minutes ?? 10 })],
     unarmoredProficiency: () => [t("Indicator.UnarmoredProficiency")],
+    ceremonialKnife: () => [t("Indicator.CeremonialKnife")],
     portent: (spec) => [t("Indicator.Portent", { within: spec?.within ?? 30 })],
     scatterSwarm: (spec) => [t("Indicator.ScatterSwarm", { types: (spec?.types ?? []).join(", ") })],
     familiarLanguage: (spec) => [t("Indicator.FamiliarLanguage", { days: spec?.suspendDays ?? 7 })],

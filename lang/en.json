@@ -728,7 +728,8 @@
                 "raisesDead": "Raises the dead",
                 "familiarLanguage": "Speaks with the familiar's kin",
                 "scatterSwarm": "A swarm scattered by the familiar",
-                "portent": "A portent read in a fall"
+                "portent": "A portent read in a fall",
+                "ceremonialKnife": "A knife made a wand"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -844,7 +845,8 @@
             "RaisesDead": "A creature dead no longer than {days} days; its cost paid and its daily resources emptied only if it returns",
             "FamiliarLanguage": "The GM is told whose kin; a new familiar suspends it {days} days",
             "ScatterSwarm": "Refused without a swarm in the familiar's space; it takes its area weakness as {types}",
-            "Portent": "Offered when a creature within {within} feet drops to 0 HP; a d12 picks the type its next blow is weak to"
+            "Portent": "Offered when a creature within {within} feet drops to 0 HP; a d12 picks the type its next blow is weak to",
+            "CeremonialKnife": "At the night's rest a knife holds one of the familiar's spells, cast once a day"
         },
         "Vanilla": {
             "command": {
@@ -3477,6 +3479,21 @@
             "Roll": "{name}: the portent favors {type}",
             "Effect": "{name}: {type}",
             "Struck": "{target} is weak to the portent: +{value} {type} damage."
+        },
+        "CeremonialKnife": {
+            "Skip": "Not today",
+            "Which": "Which knife do you and your familiar perform the ritual over?",
+            "Spell": "Which of your familiar's spells does {knife} hold (rank {rank} at most)?",
+            "Activate": "Activate {knife}",
+            "Text": "Cast {spell} at rank {rank} from {knife}, as a wand: once a day, or overcharged.",
+            "Made": "{knife} holds {spell} (rank {rank}) until the next daily preparations.",
+            "NotYours": "Only the witch who made it can Activate this knife.",
+            "Overcharge": "{knife} has been used today. Overcharge it (DC 10 flat check, or it breaks)?",
+            "OverchargeBroken": "{knife} is broken: overcharging it destroys it. Do it?",
+            "Flat": "{knife}: overcharge flat check — {result}",
+            "Breaks": "the knife breaks",
+            "Holds": "the knife holds",
+            "Destroyed": "{knife} is destroyed."
         }
     }
 }
