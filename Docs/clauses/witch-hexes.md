@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 99 |
-| ✅ | 121 |
+| ☐ | 94 |
+| ✅ | 126 |
 | ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -363,14 +363,14 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-28a | "You call on your patron to reprimand a creature that has attempted a Deception or Stealth check against you or an ally within the past month." | economy:requires · effect:gm-note | The cast asks whether the target attempted such a check in the past month; a no refuses it | nothing |  | ☐ |
-| WHX-28b | "You must be aware they did so." | economy:requires | Asked with the requirement: unaware, refused | nothing |  | ☐ |
+| WHX-28a | "You call on your patron to reprimand a creature that has attempted a Deception or Stealth check against you or an ally within the past month." | economy:requires · effect:gm-note | The cast asks whether the target attempted such a check in the past month; a no refuses it | nothing | Cloud, world pf, ZZ Witch L9's Censure Falsehoods at the dummy: the cast asked "Has … attempted a Deception or Stealth check against you or an ally within the past month, and are you aware that it did?"; answered no → refused, no card (control); yes → cast (`asksFirst`, now on the spell door too) | ✅ |
+| WHX-28b | "You must be aware they did so." | economy:requires | Asked with the requirement: unaware, refused | nothing | The same question asks for awareness: "and are you aware that it did?" — a no, unaware, refused the cast as above | ✅ |
 | WHX-28c | "The target attempts a Fortitude saving throw." | when:cast · reach:single · check:save | One creature within 30 feet rolls Fortitude from the card | pf2e: 30 feet, 1 creature, Fortitude, no duration; no table entry | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: Fortitude from the card. | ✅ |
-| WHX-28d | "The spell lasts as long as the target remains sickened by it." | ending:with-condition | The hex ends when the sickened it gave is gone, with no Sustain | nothing |  | ☐ |
+| WHX-28d | "The spell lasts as long as the target remains sickened by it." | ending:with-condition | The hex ends when the sickened it gave is gone, with no Sustain | nothing | After a failure (sickened 2 and the hex's effect), the dummy's sickened deleted → the hex's effect gone with it, no Sustain anywhere (`whileCondition`); its auditory action then rolled no flat check (control) | ✅ |
 | WHX-28e | "Critical Success A few animals fall from their lips, but they're otherwise unaffected." | check:save | Nothing | pf2e's card rolls the save from the target row | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: critical success: no condition. | ✅ |
 | WHX-28f | "Success The target is Sickened 1." | check:save · effect:condition | Sickened 1 | the condition by hand | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: success: sickened 1. | ✅ |
-| WHX-28g | "Failure The target is Sickened 2 and if they perform an action that has the auditory trait or attempt to Cast a Spell, they must succeed at a flat, or the action is disrupted as they choke on an animal." | check:save · effect:condition · when:holder-acts · check:flat-check · effect:disrupt | Sickened 2; while the hex lasts, each auditory action or Cast a Spell rolls a flat check first, and a failure disrupts it | nothing |  | ☐ |
-| WHX-28h | "Critical Failure As failure, and if the target attempts a Deception or Stealth check, their sickened value increases by 1 (to a maximum of Sickened 4)." | when:check-rolled · effect:condition-climbs | As failure, and each Deception or Stealth check it attempts raises its sickened by 1, to 4 | nothing |  | ☐ |
+| WHX-28g | "Failure The target is Sickened 2 and if they perform an action that has the auditory trait or attempt to Cast a Spell, they must succeed at a flat, or the action is disrupted as they choke on an animal." | check:save · effect:condition · when:holder-acts · check:flat-check · effect:disrupt | Sickened 2; while the hex lasts, each auditory action or Cast a Spell rolls a flat check first, and a failure disrupts it | nothing | Failure: sickened 2; the dummy's auditory action rolled the DC 5 flat check first — a 1 failed it and no card was posted, a 20 posted it (`flatCheck` with `spells: true`, which also reaches its Cast a Spell) | ✅ |
+| WHX-28h | "Critical Failure As failure, and if the target attempts a Deception or Stealth check, their sickened value increases by 1 (to a maximum of Sickened 4)." | when:check-rolled · effect:condition-climbs | As failure, and each Deception or Stealth check it attempts raises its sickened by 1, to 4 | nothing | Critical failure: sickened 2; its Lie (Deception) → sickened 3; Demoralize (Intimidation) → still 3 (control); Hide (Stealth) → 4; Hide again → still 4, the maximum (`holder-acts` with `rider:used:statistic:*`, `climb` to 4) | ✅ |
 
 ### WHX-29 Deceiver's Cloak
 

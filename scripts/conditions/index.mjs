@@ -404,7 +404,7 @@ export async function flatCheckPassed(item, { spell = false } = {}) {
         spell,
         effects: actor.itemTypes.effect.flatMap((effect) => {
             const spec = effect.flags?.[LIB_ID]?.flatCheck;
-            return spec ? [{ slug: effect.name, traits: spec.traits ?? [], dc: spec.dc }] : [];
+            return spec ? [{ slug: effect.name, traits: spec.traits ?? [], dc: spec.dc, spells: spec.spells === true }] : [];
         }),
     });
     if (!owed) return true;

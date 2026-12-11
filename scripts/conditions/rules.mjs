@@ -59,7 +59,8 @@ export function flatCheckOwed({ conditions = {}, traits = [], spell = false, eff
     const owed = [];
     // An effect's own (1.9.0): `{ slug, traits, dc }` — *Veil of Dreams*' "any time the target uses a concentrate action, it
     // must succeed at a flat check or the action is disrupted".
-    for (const effect of effects) if ((effect.traits ?? []).some((trait) => traits.includes(trait))) owed.push({ slug: effect.slug, dc: Number(effect.dc) || 5 });
+    // `spells: true` — before a Cast a Spell too (*Censure Falsehoods*).
+    for (const effect of effects) if ((effect.traits ?? []).some((trait) => traits.includes(trait)) || (effect.spells && spell)) owed.push({ slug: effect.slug, dc: Number(effect.dc) || 5 });
     if (conditions.deafened && traits.includes("auditory")) owed.push({ slug: "deafened", dc: 5 });
     if (conditions.grabbed && traits.includes("manipulate")) owed.push({ slug: "grabbed", dc: 5 });
     if (conditions.stupefied && spell) owed.push({ slug: "stupefied", dc: 5 + conditions.stupefied });

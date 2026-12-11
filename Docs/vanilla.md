@@ -85,7 +85,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | cauterizing-torch |  |  | recover-persistent |  |
 | cavalier-dedication |  |  |  |  |
 | celestial-cacophony |  | choose: 15-ft cone or 30-ft cone, 15-ft cone, from you, all | rolled once: (max(3,(floor(@origin.level / 2) - 3)))d4 fire + (max(3,(floor(@origin.level / 2) - 3)))d4 sonic, one basic fortitude each; rolled once: (max(3,(floor(@origin.level / 2) - 3)))d8 fire + (max(3,(floor(@origin.level / 2) - 3)))d8 sonic, one basic fortitude each | difficult terrain, until your next turn, reflex on entering — failure / crit. failure: 2d4 persistent fire, 1 rounds |
-| Censure Falsehoods | 3 | up to 1 | success: sickened 1; failure / crit. failure: sickened 2 |  |
+| Censure Falsehoods | 3 | up to 1 | success: sickened 1; failure / crit. failure: sickened 2; success: censured; failure: censured: choking on an animal; crit. failure: censured: choking on an animal (carries holder-acts climb) |  |
 | Chain Lightning | 6 | a chain, each within 30 ft of the last |  |  |
 | chameleon-suit-greater |  |  | Blends in (Hide without cover while still) (10 minutes, on you) |  |
 | chameleon-suit-major |  |  | Blends in (Hide without cover while still) (1 hours, on you) |  |

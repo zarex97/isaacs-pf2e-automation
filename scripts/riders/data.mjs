@@ -77,7 +77,9 @@ export function usedBy(item) {
  */
 export function usedOptions(used) {
     if (!used?.type) return [];
-    return [`rider:used:${used.type}`, ...(used.traits ?? []).map((trait) => `rider:used:trait:${trait}`), ...(used.slug ? [`rider:used:slug:${used.slug}`] : [])];
+    return [`rider:used:${used.type}`, ...(used.traits ?? []).map((trait) => `rider:used:trait:${trait}`), ...(used.slug ? [`rider:used:slug:${used.slug}`] : []),
+        // The skill a check was rolled with (1.9.0) — *Censure Falsehoods*' "if the target attempts a Deception or Stealth check".
+        ...(used.statistic ? [`rider:used:statistic:${used.statistic}`] : [])];
 }
 
 /** Every rider declared on an item, or an empty list. */

@@ -1,4 +1,5 @@
 import { DamageBus } from "../lib/damage-bus.mjs";
+import { statisticOfDomains } from "./use-action.mjs";
 import { describeActor, describeDamage } from "../lib/roll-options.mjs";
 import { LIB_ID } from "../id.mjs";
 import {
@@ -435,7 +436,7 @@ export const Sources = {
         const traits = (context?.traits ?? []).map((trait) => trait?.name ?? trait).filter((trait) => typeof trait === "string");
         const used = isAbilityUse(message) && message.item
             ? usedBy(message.item)
-            : isAction(context) && traits.length > 0 && !context.isReroll ? { type: "action", traits } : null;
+            : isAction(context) && traits.length > 0 && !context.isReroll ? { type: "action", traits, statistic: statisticOfDomains(context.domains, Object.keys(CONFIG.PF2E?.skills ?? {})) } : null;
         // A trait chosen at use — *Megaton Strike*'s Unstable Function (`vanilla/arms-strike.mjs`) — is heard like the item's own.
         const added = message.flags?.[LIB_ID]?.addedTraits;
         if (used && Array.isArray(added)) used.traits = [...new Set([...used.traits, ...added])];

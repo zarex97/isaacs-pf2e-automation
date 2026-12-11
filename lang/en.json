@@ -2011,6 +2011,12 @@
                 "Prompt": "An ally may choose its result without rolling. Is it shrouded?",
                 "Shrouded": "Shrouded (the failure)",
                 "Unaffected": "Unaffected (the success)"
+            },
+            "censure-falsehoods": {
+                "Question": "Has {name}'s target attempted a Deception or Stealth check against you or an ally within the past month, and are you aware that it did?",
+                "Refusal": "{name} reprimands only a creature you know tried to deceive you or an ally this past month.",
+                "Censured": "censured",
+                "Choking": "censured: choking on an animal"
             }
         },
         "Conditions": {
