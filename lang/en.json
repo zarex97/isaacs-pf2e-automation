@@ -758,7 +758,10 @@
                 "deliversTouch": "Delivers touch spells",
                 "burstsOnDeath": "A heal when it dies",
                 "inscribesSeal": "A seal at the day's preparations",
-                "ignoresDifficultTerrain": "Ignores difficult terrain"
+                "ignoresDifficultTerrain": "Ignores difficult terrain",
+                "swallowsBomb": "Swallows a bomb",
+                "deliversItem": "Takes an item to deliver",
+                "handsOver": "Hands an item over"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -904,7 +907,10 @@
             "DeliversTouch": "In its master's space, it may carry its master's touch spell to a target within its Speed, spending its actions",
             "BurstsOnDeath": "Dying, it heals the living around it with a 3-action Heal a rank below its master's highest slot",
             "InscribesSeal": "At each night's rest an element is inscribed; Kindling answers that element's spells too",
-            "IgnoresDifficultTerrain": "The module's difficult terrain costs its holder nothing extra"
+            "IgnoresDifficultTerrain": "The module's difficult terrain costs its holder nothing extra",
+            "SwallowsBomb": "Its master's bomb, fed to it, comes back distilled a minute later",
+            "DeliversItem": "A Command that has the familiar take a held item of light Bulk or less",
+            "HandsOver": "The familiar gives what it carries to a creature within 5 feet, or administers an elixir"
         },
         "Vanilla": {
             "command": {
@@ -2252,6 +2258,16 @@
                 "InstillText": "Two Interacts: one of your injury poisons goes into your familiar's reservoir.",
                 "Apply": "Apply the reservoir's poison",
                 "ApplyText": "Your familiar coats an adjacent ally's weapon with the poison in its reservoir."
+            },
+            "alchemical-gut": {
+                "Name": "Feed a bomb to your familiar",
+                "Text": "Your familiar swallows one of your bombs with splash damage and brings it back distilled a minute later."
+            },
+            "item-delivery": {
+                "Command": "Command: deliver an item",
+                "CommandText": "Your adjacent familiar takes an item of light Bulk or less you hold, to deliver it.",
+                "Hand": "Hand over the item",
+                "HandText": "Your familiar gives the item it carries to a creature within reach, or administers an elixir."
             }
         },
         "Conditions": {
@@ -3826,6 +3842,20 @@
             "Take": "{familiar} delivers it",
             "Done": "{familiar} carries {spell} to {target}.",
             "NoReach": "{familiar} cannot reach the target within {feet} feet: {spell} has no effect."
+        },
+        "FamiliarCarries": {
+            "NoBomb": "{actor} has no bomb with splash damage to feed it.",
+            "WhichBomb": "Which bomb does {familiar} swallow?",
+            "TooStrong": "{item} is too strong for {familiar}: it takes the blast.",
+            "Swallowed": "{familiar} swallows the {item}.",
+            "Regurgitated": "The {item} comes back to {actor}, distilled: no splash, its persistent damage greater.",
+            "NothingHeld": "{actor} holds nothing of light Bulk or less to deliver.",
+            "NothingCarried": "{familiar} carries nothing to hand over.",
+            "WhichItem": "Which item does {familiar} take?",
+            "Taken": "{familiar} takes the {item}.",
+            "Delivered": "{familiar} hands the {item} to {actor}.",
+            "Administered": "{familiar} administers the {item} to {actor}.",
+            "NeedsCommand": "{familiar} needs both its Commanded actions to swallow a bomb."
         }
     }
 }

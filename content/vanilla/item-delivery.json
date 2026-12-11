@@ -4,5 +4,34 @@
         "abilities": [
             "manual-dexterity"
         ]
-    }
+    },
+    "masterAction": [
+        {
+            "name": "ISAACS_AUTOMATION.Vanilla.item-delivery.Command",
+            "text": "ISAACS_AUTOMATION.Vanilla.item-delivery.CommandText",
+            "actions": 1,
+            "traits": [
+                "auditory",
+                "concentrate"
+            ],
+            "keys": {
+                "deliversItem": true
+            }
+        },
+        {
+            "on": "familiar",
+            "name": "ISAACS_AUTOMATION.Vanilla.item-delivery.Hand",
+            "text": "ISAACS_AUTOMATION.Vanilla.item-delivery.HandText",
+            "actions": 1,
+            "traits": [
+                "manipulate"
+            ],
+            "requires": {
+                "targetWithin": 5
+            },
+            "keys": {
+                "handsOver": true
+            }
+        }
+    ]
 }

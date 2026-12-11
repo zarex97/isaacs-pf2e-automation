@@ -71,6 +71,7 @@ import { CastThisTurn } from "./economy/cast-this-turn.mjs";
 import { Dormant } from "./riders/dormant.mjs";
 import { FamiliarSpellcasting } from "./dependents/familiar-spellcasting.mjs";
 import { FamiliarDelivery } from "./dependents/familiar-delivery.mjs";
+import { FamiliarCarries } from "./dependents/familiar-carries.mjs";
 import { FamiliarMaster } from "./dependents/familiar-master.mjs";
 import { FamiliarElements } from "./dependents/familiar-elements.mjs";
 import { Hiding } from "./vanilla/hiding.mjs";
@@ -356,6 +357,7 @@ export const INIT = [
     ["a dormant creature", () => { Dormant.register(); Dormant.registerHooks(); }],
     ["a familiar casting its master's spell", () => { FamiliarSpellcasting.register(); FamiliarSpellcasting.registerHooks(); }],
     ["a familiar delivers a touch spell", () => FamiliarDelivery.register()],
+    ["what a familiar carries", () => { FamiliarCarries.register(); FamiliarCarries.registerHooks(); }],
     ["Hide and Sneak need cover or concealment", () => { Hiding.register(); Hiding.registerHooks(); }],
     ["a bonus against spells aimed at the armor", () => ArmorSpellBonus.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],

@@ -29,6 +29,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | aetheric-irritant-moderate |  | 15-ft emanation, all, placed, no targets |  | difficult terrain, Dismiss, will on entering / turn start — failure / crit. failure: Aetheric Irritant: the hum is difficult terrain (until its next turn); crit. success: Aetheric Irritant: immune for 24 hours (24 hours), 10 minutes |
 | Air Bubble | 1 |  | air bubble (1 minutes) |  |
 | Air Walk | 4 |  | air walk (5 minutes) |  |
+| alchemical-gut |  |  |  |  |
 | Allfood | 2 |  | allfood |  |
 | amphibious |  |  |  |  |
 | animal-companion-ranger |  |  |  |  |

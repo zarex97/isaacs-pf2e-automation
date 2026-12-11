@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 7 |
-| ✅ | 227 |
-| ⚠️ | 12 |
+| ☐ | 0 |
+| ✅ | 233 |
+| ⚠️ | 13 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 65 |
@@ -171,9 +171,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-003a | "Your familiar can act as a Bomb Coagulant Alembic by swallowing the bomb to be affected, which takes two Interact actions from it and one from you." | effect:item-changed · economy:minion-actions | Feeding a bomb to the familiar spends one action of the master and two of the familiar's (Commanded in an encounter); the bomb moves from the master's inventory into the familiar's | nothing — the ability has no rule elements |  | ☐ |
-| FAM-003b | "Your familiar regurgitates the concentrated item 1 minute later." | when:at-time · effect:item-changed | One minute of world time later the bomb comes back to the master, changed as a Bomb Coagulant Alembic changes it | nothing |  | ☐ |
-| FAM-003c | "If your familiar tries to distill a bomb that's level is higher than your own –1, it instead takes damage as though it were successfully struck with the bomb." | economy:requires · effect:damage | A bomb above the master's level − 1 is not concentrated: the familiar takes the bomb's damage on a hit and the bomb is spent | nothing |  | ☐ |
+| FAM-003a | "Your familiar can act as a Bomb Coagulant Alembic by swallowing the bomb to be affected, which takes two Interact actions from it and one from you." | effect:item-changed · economy:minion-actions | Feeding a bomb to the familiar spends one action of the master and two of the familiar's (Commanded in an encounter); the bomb moves from the master's inventory into the familiar's | nothing — the ability has no rule elements | Cloud, world pf: Alchemical Gut → ZZ Witch Clone holds *Feed a bomb to your familiar* (1 action); with no bomb → refused; in an encounter with the familiar uncommanded → refused, 'needs both its Commanded actions'; fed Alchemist's Fire (Lesser) → the bomb off her person (`dropped`) and marked as the familiar's, its Command spent | ✅ |
+| FAM-003b | "Your familiar regurgitates the concentrated item 1 minute later." | when:at-time · effect:item-changed | One minute of world time later the bomb comes back to the master, changed as a Bomb Coagulant Alembic changes it | nothing | Same drive: 30 seconds on → still swallowed; 65 seconds on → back on her person, distilled: splash 0, persistent fire 1 → 2, the splash trait gone | ✅ |
+| FAM-003c | "If your familiar tries to distill a bomb that's level is higher than your own –1, it instead takes damage as though it were successfully struck with the bomb." | economy:requires · effect:damage | A bomb above the master's level − 1 is not concentrated: the familiar takes the bomb's damage on a hit and the bomb is spent | nothing | Cloud, world pf, ZZ Witch L9 (9th): Alchemist's Fire (Greater), 11th level → not swallowed: the familiar took 13 fire and 3 persistent fire as from a hit, the bomb spent. Control: on the 19th-level clone, Alchemist's Fire (Major) at 17th was swallowed | ✅ |
 
 ### FAM-004 Ambassador
 
@@ -558,10 +558,10 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-055a | "If your familiar is adjacent to you, you can Command it to deliver an item." | economy:requires · economy:minion-actions | A delivery is a Command of the familiar, refused unless it is adjacent to the master | nothing — the ability has no rule elements |  | ☐ |
-| FAM-055b | "Instead of its normal 2 actions, your familiar Interacts to take an item you're holding of light Bulk or less, then takes one move action, then finally Interacts to pass off the item to another willing creature." | effect:actions-made | The Command takes an item of light Bulk or less from the master's hands into the familiar's inventory, lets it move once, then hands the item to a willing creature it reaches | nothing |  | ☐ |
-| FAM-055c | "It can instead administer the item to the creature if it can do so with 1 action and has an appropriate type of item (such as alchemical elixir)." | effect:actions-made | A 1-action consumable such as an elixir is used on the creature instead of handed over: its effect lands on that creature and the item is spent | nothing |  | ☐ |
-| FAM-055d | "If your familiar doesn't reach the target this turn, it holds the item until commanded otherwise." | — | An item not delivered stays in the familiar's inventory until a later Command | nothing |  | ☐ |
+| FAM-055a | "If your familiar is adjacent to you, you can Command it to deliver an item." | economy:requires · economy:minion-actions | A delivery is a Command of the familiar, refused unless it is adjacent to the master | nothing — the ability has no rule elements | Cloud, world pf: Item Delivery → *Command: deliver an item*; the familiar 20 feet off → refused, 'must be adjacent to you'; adjacent → goes ahead, the familiar's Command for the round spent on it (0 actions left) | ✅ |
+| FAM-055b | "Instead of its normal 2 actions, your familiar Interacts to take an item you're holding of light Bulk or less, then takes one move action, then finally Interacts to pass off the item to another willing creature." | effect:actions-made | The Command takes an item of light Bulk or less from the master's hands into the familiar's inventory, lets it move once, then hands the item to a willing creature it reaches | nothing | Same drive: of the Rope (light) and the Club (1 Bulk) she held, only the Rope was taken (off her person, marked as the familiar's); the familiar's *Hand over the item* at ZZ Witch L1 within 5 feet → L1 holds the Rope, hers gone; with nothing carried → refused | ✅ |
+| FAM-055c | "It can instead administer the item to the creature if it can do so with 1 action and has an appropriate type of item (such as alchemical elixir)." | effect:actions-made | A 1-action consumable such as an elixir is used on the creature instead of handed over: its effect lands on that creature and the item is spent | nothing | Cloud, world pf: an Elixir of Life (Minor) handed over is drunk there and then — created on L1 and consumed, her card posted, the master's spent. Gap: pf2e's elixir heals through its card's roll, which is not applied by itself (L1 stayed at 1 HP) | ⚠️ |
+| FAM-055d | "If your familiar doesn't reach the target this turn, it holds the item until commanded otherwise." | — | An item not delivered stays in the familiar's inventory until a later Command | nothing | Same drive: until handed over the Rope stays marked as the familiar's, across turns, for a later *Hand over* | ✅ |
 | FAM-055e | "Your familiar must have the manual dexterity ability to select this." | economy:requires | Picking the ability for a familiar without Manual Dexterity is refused with a reason | nothing | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Item Delivery: without Manual Dexterity refused; with it taken. | ✅ |
 
 ### FAM-056 Jet

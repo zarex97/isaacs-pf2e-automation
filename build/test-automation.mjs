@@ -2549,6 +2549,10 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
         [true, false, false, false]);
     const { burstRank } = await import("../scripts/dependents/familiar-elements.mjs");
     check("verdant burst: one rank below the highest slot, at least 1", [burstRank([1, 2, 3, 4, 5, 10]), burstRank([1]), burstRank([])], [9, 1, 1]);
+    const { distilled } = await import("../scripts/dependents/familiar-carries.mjs");
+    check("alchemical gut: splash added to persistent damage, or made persistent of the bomb's type",
+        [distilled({ damageType: "fire", persistent: { faces: null, number: 1, type: "fire" } }, 1).persistent.number, distilled({ damageType: "acid", persistent: null }, 2).persistent],
+        [2, { faces: null, number: 2, type: "acid" }]);
 }
 
 report("Automation tests");

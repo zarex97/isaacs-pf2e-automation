@@ -103,7 +103,9 @@ async function syncNow(familiar) {
                 flags: { [LIB_ID]: { [SOURCE]: ability.id, [ACTION]: { abilityId: ability.id, familiarId: familiar.id, index },
                     ...(action.riders ? { riders: action.riders } : {}), ...(action.requires ? { requires: action.requires } : {}),
                     // A form's own action turns it back, even from a shape that otherwise holds the familiar still.
-                    ...(action.toggleForm ? { wakes: true } : {}) } },
+                    ...(action.toggleForm ? { wakes: true } : {}),
+                    // `keys`: authored keys the granted action carries itself (*Item Delivery*'s `deliversItem`).
+                    ...(action.keys ?? {}) } },
             }]);
         }
     }
