@@ -519,6 +519,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Sound Body | 2 |  | counteract (on you) |  |
 | Speak with Animals | 2 |  | speak with animals (1 hours, on you) |  |
 | spell-battery |  |  |  |  |
+| spell-effect-mystic-armor |  |  |  |  |
 | Spell Immunity | 4 |  | spell immunity (until it ends) |  |
 | spellcasting |  |  |  |  |
 | Spider Sting | 1 |  | success: 1d4 poison; failure: affliction; crit. failure: affliction |  |

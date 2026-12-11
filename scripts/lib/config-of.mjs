@@ -58,6 +58,7 @@ export const AUTHORED_KEYS = Object.freeze([
     "ifTrainedChoose",
     "repertoireCantrips",
     "siphonsPower",
+    "unarmoredProficiency",
     "swapsSlot",
     "offeredWithin",
     "spiritObject",

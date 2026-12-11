@@ -21437,6 +21437,9 @@
             },
             "extraSlotBelow": 3
         },
+        "spell-effect-mystic-armor": {
+            "unarmoredProficiency": true
+        },
         "spell-immunity": {
             "castChoice": {
                 "prompt": "ISAACS_AUTOMATION.Vanilla.spell-immunity.Prompt",

@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 138 |
-| ✅ | 32 |
+| ☐ | 132 |
+| ✅ | 38 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -81,12 +81,12 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WSP-03a | "You ward yourself with shimmering magical energy, gaining a +1 item bonus to AC" | when:cast · reach:self · effect:bonus · ending:preparations | The cast puts *Spell Effect: Mystic Armor* on the caster by itself: +1 item bonus to AC, until the caster's next daily preparations | pf2e's *Spell Effect: Mystic Armor*: FlatModifier item `ac`, +1; dragged from the card, not applied by the cast; its duration is 1 day, not "until your next daily preparations" | Cloud, world pf, ZZ Witch L9 (AC 21, land 25, Medium) casting from her familiar's prepared entry at the base rank, on herself: Mystic Armor → *Spell Effect: Mystic Armor* by itself, AC 21 → 22. | ✅ |
-| WSP-03b | "and a maximum Dexterity modifier of +5" | effect:armor-profile | AC's Dexterity cap is +5 while it lasts | pf2e's DexterityModifierCap 5 on the effect |  | ☐ |
-| WSP-03c | "While wearing mystic armor , you use your unarmored proficiency to calculate your AC" | effect:armor-profile | AC is built on the caster's unarmored proficiency; worn armor's own item bonus does not stack with the spell's | nothing in the effect — pf2e uses unarmored proficiency only when no armor is worn, and keeps the higher of two item bonuses |  | ☐ |
-| WSP-03d | "Heightened (4th) You gain a +1 item bonus to saving throws" | scaling:from-rank · effect:bonus | Rank 4: +1 item bonus to all saves, AC still +1 | pf2e's FlatModifier `saving-throw`, predicated `parent:level` ≥ 4 |  | ☐ |
-| WSP-03e | "Heightened (6th) The item bonus to AC increases to +2, and you gain a +1 item bonus to saving throws" | scaling:from-rank · effect:bonus | Rank 6: AC +2, saves +1 | pf2e's ternaries on `@item.level` (AC +2 from 6, saves +1 below 8) |  | ☐ |
-| WSP-03f | "Heightened (8th) The item bonus to AC increases to +2, and you gain a +2 item bonus to saving throws" | scaling:from-rank · effect:bonus | Rank 8: AC +2, saves +2 | pf2e's ternaries on `@item.level` |  | ☐ |
-| WSP-03g | "Heightened (10th) The item bonus to AC increases to +3, and you gain a +3 item bonus to saving throws" | scaling:from-rank · effect:bonus | Rank 10: AC +3, saves +3 | pf2e's ternaries on `@item.level` |  | ☐ |
+| WSP-03b | "and a maximum Dexterity modifier of +5" | effect:armor-profile | AC's Dexterity cap is +5 while it lasts | pf2e's DexterityModifierCap 5 on the effect | Cloud, world pf, ZZ Witch Clone (level 19, unarmored expert, AC 33) casting Mystic Armor from her familiar's prepared entry: with Dex set to +7, the AC's Dexterity counted +5 under the spell (cap 5 from *Spell Effect: Mystic Armor*), +7 once it was removed (control) | ✅ |
+| WSP-03c | "While wearing mystic armor , you use your unarmored proficiency to calculate your AC" | effect:armor-profile | AC is built on the caster's unarmored proficiency; worn armor's own item bonus does not stack with the spell's | nothing in the effect — pf2e uses unarmored proficiency only when no armor is worn, and keeps the higher of two item bonuses | Cloud, world pf, ZZ Witch Clone (level 19, unarmored expert, AC 33) casting Mystic Armor from her familiar's prepared entry, then in full plate (heavy: untrained): AC proficiency +23 (unarmored, expert) and one item bonus, the plate's +6 (the spell's +3 dropped) → AC 39; control: the same plate without the spell → proficiency +0, AC 16 (`unarmoredProficiency`, `scripts/vanilla/unarmored-proficiency.mjs`) | ✅ |
+| WSP-03d | "Heightened (4th) You gain a +1 item bonus to saving throws" | scaling:from-rank · effect:bonus | Rank 4: +1 item bonus to all saves, AC still +1 | pf2e's FlatModifier `saving-throw`, predicated `parent:level` ≥ 4 | Cloud, world pf, ZZ Witch Clone (level 19, unarmored expert, AC 33) casting Mystic Armor from her familiar's prepared entry at rank 4: AC +1 item (34), +1 item to Fortitude, Reflex and Will; control: rank 1 → AC +1 and no save bonus | ✅ |
+| WSP-03e | "Heightened (6th) The item bonus to AC increases to +2, and you gain a +1 item bonus to saving throws" | scaling:from-rank · effect:bonus | Rank 6: AC +2, saves +1 | pf2e's ternaries on `@item.level` (AC +2 from 6, saves +1 below 8) | Cloud, world pf, ZZ Witch Clone (level 19, unarmored expert, AC 33) casting Mystic Armor from her familiar's prepared entry at rank 6: AC +2 item (35), saves +1 item each | ✅ |
+| WSP-03f | "Heightened (8th) The item bonus to AC increases to +2, and you gain a +2 item bonus to saving throws" | scaling:from-rank · effect:bonus | Rank 8: AC +2, saves +2 | pf2e's ternaries on `@item.level` | Cloud, world pf, ZZ Witch Clone (level 19, unarmored expert, AC 33) casting Mystic Armor from her familiar's prepared entry at rank 8: AC +2 (35), saves +2 item each | ✅ |
+| WSP-03g | "Heightened (10th) The item bonus to AC increases to +3, and you gain a +3 item bonus to saving throws" | scaling:from-rank · effect:bonus | Rank 10: AC +3, saves +3 | pf2e's ternaries on `@item.level` | Cloud, world pf, ZZ Witch Clone (level 19, unarmored expert, AC 33) casting Mystic Armor from her familiar's prepared entry at rank 10: AC +3 (36), saves +3 item each | ✅ |
 
 ### WSP-04 Pest Form
 

@@ -50,6 +50,7 @@ import { Entrench } from "./weapons/entrench.mjs";
 import { AsksFirst } from "./vanilla/asks-first.mjs";
 import { Information } from "./vanilla/information.mjs";
 import { RuneCapacity } from "./vanilla/rune-capacity.mjs";
+import { UnarmoredProficiency } from "./vanilla/unarmored-proficiency.mjs";
 import { Hiding } from "./vanilla/hiding.mjs";
 import { ArmorSpellBonus } from "./vanilla/armor-spell-bonus.mjs";
 import { ItemPreparation } from "./lib/item-preparation.mjs";
@@ -308,6 +309,7 @@ export const INIT = [
     ["a condition only the table knows, asked first", () => AsksFirst.register()],
     ["what a gadget gathers, told to the GM", () => { Information.register(); Information.registerHooks(); }],
     ["one more property rune on the innovation", () => { RuneCapacity.register(); RuneCapacity.registerHooks(); }],
+    ["AC on the unarmored proficiency", () => UnarmoredProficiency.register()],
     ["Hide and Sneak need cover or concealment", () => { Hiding.register(); Hiding.registerHooks(); }],
     ["a bonus against spells aimed at the armor", () => ArmorSpellBonus.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],

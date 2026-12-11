@@ -718,7 +718,8 @@
                 "siphonsPower": "A patron's spell without a slot",
                 "swapsSlot": "A prepared slot swapped",
                 "offeredWithin": "Offered within reach",
-                "spiritObject": "An object brought to life"
+                "spiritObject": "An object brought to life",
+                "unarmoredProficiency": "AC on the unarmored proficiency"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -828,7 +829,8 @@
             "SiphonsPower": "Casts a patron's or lesson's spell, {below} rank or more below the highest slot, spending no slot; refused once you have acted this turn in an encounter",
             "SwapsSlot": "A {minutes}-minute communion with the familiar puts its spell in a prepared slot",
             "OfferedWithin": "Offered when an ally moves within {feet} feet",
-            "SpiritObject": "Animates the object targeted: it moves where you place it, and your command moves it again or has it Strike"
+            "SpiritObject": "Animates the object targeted: it moves where you place it, and your command moves it again or has it Strike",
+            "UnarmoredProficiency": "While this effect lasts, AC uses the unarmored proficiency, even in armor"
         },
         "Vanilla": {
             "command": {
