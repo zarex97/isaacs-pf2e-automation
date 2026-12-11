@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 42 |
-| ✅ | 194 |
+| ☐ | 37 |
+| ✅ | 199 |
 | ⚠️ | 10 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -544,7 +544,7 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-053a | "In an encounter, if you don't Command your familiar, it still gains 1 action each round." | economy:minion-actions | In an encounter an uncommanded familiar may take one action a round; its second is refused, and a Command gives it its two as usual | nothing — the module's uncommanded-minion gate (`vanilla/animates-corpse.mjs`) refuses everything uncommanded | Cloud, world pf, an encounter, the familiar uncommanded: without Independent its Perception check → refused (control); with it → the first check goes ahead ('takes its one uncommanded action this round'), a second check and a move → refused; next round a move goes ahead and the check after it is refused | ✅ |
 | FAM-053b | "Typically, you still decide how it spends that action, but, the GM might determine that your familiar chooses its own tactics rather than performing your preferred action." | — | Nothing to automate: a GM ruling on who directs the action | — |  | — |
-| FAM-053c | "This doesn't work with Valet or similar abilities that require a command, if you're capable of riding your familiar, or similar situations." | economy:requires | The uncommanded action cannot be Valet or another ability that needs a Command, and a familiar its master can ride gets none | nothing |  | ☐ |
+| FAM-053c | "This doesn't work with Valet or similar abilities that require a command, if you're capable of riding your familiar, or similar situations." | economy:requires | The uncommanded action cannot be Valet or another ability that needs a Command, and a familiar its master can ride gets none | nothing | Same drive: Independent picked and the familiar uncommanded → Valet refused, 'no Commanded actions left' — Independent's lone action sets no Command. A familiar its master rides is the GM's (pf2e has no riding familiar) | ✅ |
 
 ### FAM-054 Innate Surge
 
@@ -973,10 +973,10 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-107a | "Your familiar doesn't use its 2 actions immediately upon your command." | economy:minion-actions | Picked, the master's Command can be given as a valet Command: the familiar's actions are held rather than spent | nothing — the ability has no rule elements |  | ☐ |
-| FAM-107b | "Instead, up to twice before the end of your turn, you can have your familiar Interact to retrieve an item of light or negligible Bulk you are wearing and place it into one of your free hands." | economy:granted-action · economy:charges · effect:item-changed | Up to twice before the master's turn ends, the master's Interact moves one worn item of light or negligible Bulk into a free hand, at no action of the master's; a third, a heavier item or no free hand is refused | nothing |  | ☐ |
-| FAM-107c | "The familiar can't use this ability to retrieve stowed items." | economy:requires | An item stowed in a container is not offered | nothing |  | ☐ |
-| FAM-107d | "If the familiar has a different number of actions, it can retrieve one item for each action it has when commanded this way." | economy:minion-actions · economy:charges | The number of retrievals is the familiar's actions when Commanded, not always two | nothing |  | ☐ |
+| FAM-107a | "Your familiar doesn't use its 2 actions immediately upon your command." | economy:minion-actions | Picked, the master's Command can be given as a valet Command: the familiar's actions are held rather than spent | nothing — the ability has no rule elements | Cloud, world pf, an encounter: Valet picked → ZZ Witch Clone holds *Valet: retrieve an item* (free); before any Command → refused, 'no Commanded actions left'; her Command a Familiar → the familiar's 2 actions held (`commanded.actions: 2`), spent one per retrieval | ✅ |
+| FAM-107b | "Instead, up to twice before the end of your turn, you can have your familiar Interact to retrieve an item of light or negligible Bulk you are wearing and place it into one of your free hands." | economy:granted-action · economy:charges · effect:item-changed | Up to twice before the master's turn ends, the master's Interact moves one worn item of light or negligible Bulk into a free hand, at no action of the master's; a third, a heavier item or no free hand is refused | nothing | Same drive: the first retrieval → a worn Dagger into her hand, 1 left; the second → the next, 0 left; a third → refused, 'no Commanded actions left'; the Club (1 Bulk) is never offered; with a two-handed Club and a Dagger held → refused, 'no free hand' | ✅ |
+| FAM-107c | "The familiar can't use this ability to retrieve stowed items." | economy:requires | An item stowed in a container is not offered | nothing | Same drive: a Torch stowed in her Backpack is not offered while a worn one is (`valetMay` refuses an item with a container — and the unit check: worn and light yes, in a container no, held no, 1 Bulk no) | ✅ |
+| FAM-107d | "If the familiar has a different number of actions, it can retrieve one item for each action it has when commanded this way." | economy:minion-actions · economy:charges | The number of retrievals is the familiar's actions when Commanded, not always two | nothing | Same drive: a Command holding one action → one retrieval, the next refused; with two, two (control) | ✅ |
 
 ### FAM-108 Verdant Burst
 

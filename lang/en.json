@@ -2207,6 +2207,10 @@
                 "Name": "Synchronize Spirit",
                 "Text": "Once per round (Sustain): until the start of your next turn, your Strikes and your damaging spells with no duration deal spirit damage.",
                 "Synced": "Synchronized with your familiar"
+            },
+            "valet": {
+                "Name": "Valet: retrieve an item",
+                "Text": "With your familiar Commanded, it hands you an item of light Bulk or less from your person, once per action it was given."
             }
         },
         "Conditions": {
@@ -3716,7 +3720,12 @@
             "NotInEncounter": "{item} takes minutes: not in an encounter.",
             "NoPot": "{familiar} has no pot of tea brewed.",
             "PotCold": "{familiar}'s pot has gone cold.",
-            "OutOfOrder": "{item} must wait its turn: the infusions are poured in order."
+            "OutOfOrder": "{item} must wait its turn: the infusions are poured in order.",
+            "ValetNoActions": "{familiar} has no Commanded actions left to retrieve with.",
+            "ValetNoHand": "{actor} has no free hand.",
+            "ValetNothing": "{actor} has nothing of light Bulk or less on their person that is not stowed.",
+            "ValetQuestion": "Which item does {familiar} hand you?",
+            "ValetDone": "{familiar} hands {actor} the {item}."
         },
         "FamiliarElements": {
             "Still": "Still as the air: invisible",

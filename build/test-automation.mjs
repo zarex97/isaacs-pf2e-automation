@@ -2542,6 +2542,11 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
         [highestSlot([{ system: { slots: { slot0: { max: 5 }, slot1: { max: 3 }, slot9: { max: 2 } } } }, { system: { slots: { slot10: { max: 1 } } } }]), highestSlot([])], [10, 0]);
     const { deliveryReach } = await import("../scripts/dependents/familiar-delivery.mjs");
     check("spell delivery: a Stride and a touch", [deliveryReach(25), deliveryReach(40)], [30, 45]);
+    const { valetMay } = await import("../scripts/dependents/familiar-master.mjs");
+    check("valet: a worn light item; not a stowed one, a held one or one heavier than light",
+        [valetMay({ system: { equipped: { carryType: "worn" }, bulk: { value: 0.1 } } }), valetMay({ system: { equipped: { carryType: "worn" }, bulk: { value: 0.1 }, containerId: "x" } }),
+         valetMay({ system: { equipped: { carryType: "held" }, bulk: { value: 0 } } }), valetMay({ system: { equipped: { carryType: "worn" }, bulk: { value: 1 } } })],
+        [true, false, false, false]);
 }
 
 report("Automation tests");

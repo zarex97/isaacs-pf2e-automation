@@ -610,6 +610,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Unravel Knowledge | 3 | up to 1 | failure: unravelled knowledge (1 minutes, while Sustained); crit. failure: unravelled knowledge (1 minutes, while Sustained) |  |
 | unstable-patronage |  |  |  |  |
 | unstable-redundancies |  |  |  |  |
+| valet |  |  |  |  |
 | Vampiric Feast | 3 |  | temp-hp (1 minutes, on you) |  |
 | vanishing-shocker-greater |  | 10-ft emanation, all, includes you, placed, no targets |  | moves with you, while inside: concealed, reflex on entering / turn start — failure / crit. failure: off-guard (1 rounds); crit. failure: clumsy 1 (1 rounds), 1 rounds |
 | vanishing-shocker-lesser |  | 10-ft emanation, all, includes you, placed, no targets |  | moves with you, while inside: concealed, reflex on entering / turn start — failure / crit. failure: off-guard (1 rounds); crit. failure: clumsy 1 (1 rounds), 1 rounds |

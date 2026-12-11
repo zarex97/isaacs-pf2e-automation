@@ -6,6 +6,7 @@ import { REFOCUSED_HOOK } from "../economy/refocus.mjs";
 import { CheckPipeline } from "../lib/check-pipeline.mjs";
 import { FamiliarAid } from "./familiar-aid.mjs";
 import { castTraitThisTurn } from "../economy/cast-this-turn.mjs";
+import { isCommanded, turnKey } from "./familiar.mjs";
 
 /**
  * What a familiar ability gives its master (1.9.0). pf2e keeps a familiar ability's rules on the familiar, where they cannot
@@ -107,6 +108,23 @@ async function syncNow(familiar) {
 }
 
 
+/** Hands left free: two less those its held items take. */
+function freeHands(actor) {
+    return 2 - (actor?.items ?? []).filter((i) => i.system?.equipped?.carryType === "held").reduce((n, i) => n + (Number(i.system.equipped.handsHeld) || 0), 0);
+}
+
+/** What a valet may hand over: worn on its master's person, not in a container, of light Bulk or less. */
+export function valetMay(item, maxBulk = 0.1) {
+    const equipped = item?.system?.equipped;
+    if (!equipped || equipped.carryType !== "worn" || item.system?.containerId) return false;
+    const bulk = Number(item.system?.bulk?.value ?? 0);
+    return bulk <= (Number(maxBulk) || 0.1);
+}
+
+function valetItems(actor, spec) {
+    return (actor?.items ?? []).filter((i) => ["weapon", "equipment", "consumable", "shield", "treasure"].includes(i.type) && valetMay(i, spec?.maxBulk));
+}
+
 const POT = "pot";
 const POT_REFUSALS = { NoPot: "FamiliarMaster.NoPot", PotCold: "FamiliarMaster.PotCold", OutOfOrder: "FamiliarMaster.OutOfOrder" };
 
@@ -207,6 +225,41 @@ export const FamiliarMaster = {
             if (master && castTraitThisTurn(master, spec.traits)) return true;
             ui.notifications.warn(t("FamiliarMaster.NeedsCast", { item: item.name, traits: [spec.traits].flat().join(", ") }));
             return false;
+        }, { doors: ["action"] });
+        // `valet: { maxBulk }` (1.9.0) — *Valet*: "Instead, up to twice before the end of your turn, you can have your familiar
+        // Interact to retrieve an item of light or negligible Bulk from your person and place it into your hand." A Commanded
+        // familiar's actions are held for it; each retrieval spends one, needs a free hand, and is refused with none left.
+        CastPipeline.before("a familiar's valet retrieval", 4, (item) => {
+            const spec = item?.flags?.[LIB_ID]?.[ACTION];
+            const familiar = spec ? game.actors.get(spec.familiarId) : null;
+            const action = spec ? actionSpec(familiar, spec) : null;
+            if (!action?.valet) return true;
+            const master = item.actor;
+            const held = familiar.getFlag(LIB_ID, "commanded");
+            const reason = !isCommanded(familiar) || !(Number(held?.actions) > 0) ? "FamiliarMaster.ValetNoActions"
+                : freeHands(master) <= 0 ? "FamiliarMaster.ValetNoHand"
+                    : !valetItems(master, action.valet).length ? "FamiliarMaster.ValetNothing" : null;
+            if (!reason) return true;
+            ui.notifications.warn(t(reason, { familiar: familiar.name, actor: master.name }));
+            return false;
+        }, { doors: ["action"] });
+        CastPipeline.after("a familiar's valet retrieval", 41, async (_cast, item) => {
+            const spec = item?.flags?.[LIB_ID]?.[ACTION];
+            const familiar = spec ? game.actors.get(spec.familiarId) : null;
+            const action = spec ? actionSpec(familiar, spec) : null;
+            if (!action?.valet) return;
+            const master = item.actor;
+            const items = valetItems(master, action.valet);
+            const id = items.length === 1 ? items[0].id : await foundry.applications.api.DialogV2.wait({
+                window: { title: item.name }, content: `<p>${t("FamiliarMaster.ValetQuestion", { familiar: familiar.name })}</p>`,
+                buttons: items.map((i) => ({ action: i.id, label: i.name })), rejectClose: false,
+            });
+            const chosen = master.items.get(id);
+            if (!chosen) return;
+            await chosen.update({ "system.equipped.carryType": "held", "system.equipped.handsHeld": 1 });
+            const held = familiar.getFlag(LIB_ID, "commanded");
+            await familiar.setFlag(LIB_ID, "commanded", { ...held, actions: Math.max(0, (Number(held?.actions) || 0) - 1) });
+            await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: familiar }), content: `<p>${t("FamiliarMaster.ValetDone", { familiar: familiar.name, item: chosen.name, actor: master.name })}</p>` });
         }, { doors: ["action"] });
         // A brew and what it pours (1.9.0, *Pot of Tea*): `minutes` (an activity the clock pays, never in an encounter),
         // `brews: { lasts }` (a pot standing `lasts` minutes), `serves: n` (the pot's n-th infusion, in order, once).
