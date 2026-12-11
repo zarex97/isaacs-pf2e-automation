@@ -700,6 +700,7 @@
                 "asksAquatic": "An aquatic pet",
                 "objectFamiliar": "An object familiar",
                 "flanksFor": "Flanks for its allies",
+                "counterspell": "Counterspell",
                 "extraSlots": "Extra spell slots",
                 "fooledDetection": "Fools lesser detection",
                 "chargesByPatron": "Witches of a patron as charges",
@@ -801,6 +802,7 @@
             "AsksAquatic": "Asks whether the pet is aquatic",
             "ObjectFamiliar": "Asks whether the familiar is an object: no Speed until animated, construct each day",
             "FlanksFor": "Its holder flanks for its allies, though it cannot attack",
+            "Counterspell": "Offered when a foe it sees casts a spell it has prepared",
             "ExtraSlots": "Extra slots in the familiar's entry: {slots}",
             "FooledDetection": "A detection spell of lower rank reads something else: the GM is told",
             "ChargesByPatron": "Allied witches of the chosen patron in sight count as charges",
@@ -3113,6 +3115,15 @@
         "SkillRules": {
             "Prerequisite": "{name} needs {prerequisite}.",
             "Rank": "{skill} can rise one rank at a time, to rank {cap} at most at level {level}."
+        },
+        "Counterspell": {
+            "Name": "Counterspell",
+            "Question": "{caster} casts {spell}, which you have prepared. Expend it to counter the casting?",
+            "Take": "Counterspell {spell}",
+            "Decline": "Let it be cast",
+            "Check": "Counterspell: {spell}",
+            "Countered": "{holder} counters {caster}'s {spell}: it is disrupted.",
+            "Failed": "{holder} fails to counter {caster}'s {spell}."
         },
         "Prolong": {
             "Title": "Prolong which of {name}'s conditions?",

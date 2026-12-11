@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 125 |
-| ✅ | 42 |
-| ⚠️ | 2 |
+| ☐ | 120 |
+| ✅ | 48 |
+| ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 55 |
@@ -116,11 +116,11 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-03a | "Trigger A creature Casts a Spell that you have prepared" | when:holder-acts · economy:reaction | When another creature casts a spell the witch has prepared and unexpended, the witch is offered the reaction before the spell resolves | nothing — the feat has no rule elements; precedent INF-32a (a trigger on another creature's action) |  | ☐ |
-| WIF-03b | "When a foe Casts a Spell and you can see its manifestations, you can use your magic to disrupt it." | economy:requires | Not offered for a caster the witch cannot see, or a spell cast with the subtle trait | nothing |  | ☐ |
-| WIF-03c | "You expend a prepared spell to counter the triggering creature's casting of that same spell." | economy:requires | Offered only when the same spell is prepared in an unexpended slot; refused otherwise | nothing |  | ☐ |
-| WIF-03d | "You lose your spell slot as if you had cast the triggering spell." | economy:charges | Taken, one prepared slot holding that spell is marked expended | nothing |  | ☐ |
-| WIF-03e | "You then attempt to counteract the triggering spell." | check:counteract · effect:disrupt | A counteract check against the triggering spell rolls by itself; success → the spell is disrupted and its card never resolves; failure → it goes ahead | nothing |  | ☐ |
+| WIF-03a | "Trigger A creature Casts a Spell that you have prepared" | when:holder-acts · economy:reaction | When another creature casts a spell the witch has prepared and unexpended, the witch is offered the reaction before the spell resolves | nothing — the feat has no rule elements; precedent INF-32a (a trigger on another creature's action) | `counterspell: "prepared"` on Counterspell (prepared): a cast-pipeline before stage, ahead of the spell resolving, offers each holder on the scene the reaction. Cloud, world pf: ZZ Witch L1 made an enemy cast Fear at ZZ Witch L9, who has Counterspell and Fear prepared — L9 was asked "casts Fear, which you have prepared. Expend it to counter the casting?" before any card was posted | ✅ |
+| WIF-03b | "When a foe Casts a Spell and you can see its manifestations, you can use your magic to disrupt it." | economy:requires | Not offered for a caster the witch cannot see, or a spell cast with the subtle trait | nothing | Offered only to an enemy of the caster who sees it (line of sight, not blinded, the caster not invisible), and never for a subtle cast. Same drive: L9 blinded — no offer; L1's Fear shaped by Conceal Spell (subtle) — no offer. Control: L9 seeing, the plain Fear — offered | ✅ |
+| WIF-03c | "You expend a prepared spell to counter the triggering creature's casting of that same spell." | economy:requires | Offered only when the same spell is prepared in an unexpended slot; refused otherwise | nothing | Offered only with the same spell (by slug) in an unexpended slot of a prepared entry. Same drive: with L9's Fear slots expended, nothing was offered. Control: unexpended, offered | ✅ |
+| WIF-03d | "You lose your spell slot as if you had cast the triggering spell." | economy:charges | Taken, one prepared slot holding that spell is marked expended | nothing | Taken, the prepared slot holding that spell is expended, whatever the check does. Same drive: L9's rank-1 slot went [unexpended → expended] when taken; declined, it stayed unexpended; on a failed check it was still spent | ✅ |
+| WIF-03e | "You then attempt to counteract the triggering spell." | check:counteract · effect:disrupt | A counteract check against the triggering spell rolls by itself; success → the spell is disrupted and its card never resolves; failure → it goes ahead | nothing | Taken, the holder's spellcasting rolls against the caster's spell DC at the slot's rank against the cast's (`counteracts`); counteracted, the cast is refused — disrupted, no card. Same drive: the die forced to 20 — "counters ZZ Witch L1's Fear: it is disrupted", no Fear card; forced to 1 — "fails to counter", the Fear card posted | ✅ |
 | WIF-03f | "Special This feat has the trait corresponding to the tradition of spells you cast (arcane, divine, primal, or occult)." | effect:trait-gained | The feat carries the witch's tradition trait — its patron's tradition | nothing — unlike Familiar's Language, no ItemAlteration adds the tradition | Cloud, world pf, ZZ Witch L9 (occult patron): Counterspell (Prepared) taken → its traits witch, wizard, occult (rules patch adding the patron's tradition). | ✅ |
 
 ### WIF-04 Reach Spell
@@ -179,7 +179,7 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WIF-10a | "If the next action you use is to Cast a Spell, the spell gains the subtle trait" | when:next-action · effect:trait-gained | Using Conceal Spell arms the next action only: a cast that follows carries the subtle trait; any other next action spends it | partial: pf2e's spellshape RollOption `spellshape:conceal-spell` adds the subtle trait by ItemAlteration — a manual toggle that stays on for every later cast | `spellshape: { toggle: true }` on Conceal Spell: arming switches pf2e's toggle on (`spellshape:conceal-spell`), and pf2e's ItemAlteration gives the next cast subtle; the next use switches it off. Same fixture: after Conceal Spell's card, Fear's card carried the Subtle trait. Control: after another shape's card took over, the next Fear carried no Subtle (before the fix to re-arming, it still did) | ✅ |
-| WIF-10b | "hiding the shining runes, sparks of magic, and other manifestations that would usually give away your spellcasting" | effect:disguised | A subtle cast's card does not show the players who do not own the caster which spell was cast; reactions triggered by seeing a cast (Counterspell) are not offered | nothing | A spell's card carrying the subtle trait is whispered to the caster's owners and the GMs (`economy/subtle.mjs`). Cloud, world pf, ZZ Witch L9: Fear after Conceal Spell — its card whispered to the GM alone (the caster's only owner here); the same Fear unshaped — posted to everyone. Gap: no Counterspell offer exists yet to refuse (WIF-03); when it does it reads the same trait | ⚠️ |
+| WIF-10b | "hiding the shining runes, sparks of magic, and other manifestations that would usually give away your spellcasting" | effect:disguised | A subtle cast's card does not show the players who do not own the caster which spell was cast; reactions triggered by seeing a cast (Counterspell) are not offered | nothing | A spell's card carrying the subtle trait is whispered to the caster's owners and the GMs (`economy/subtle.mjs`), and Counterspell is not offered against it. Cloud, world pf: ZZ Witch L9's Fear after Conceal Spell — whispered to the GM alone; unshaped — posted to everyone. Counterspell (WIF-03b): ZZ Witch L1's Fear shaped by Conceal Spell offered L9 nothing; the plain Fear was offered | ✅ |
 | WIF-10c | "The trait hides only the spell's spellcasting actions and manifestations, not its effects, so an observer might still see a ray streak out from you or see you vanish into thin air." | — | Nothing to automate: what observers notice of the effects is the GM's description | nothing |  | — |
 
 ### WIF-11 Enhanced Familiar

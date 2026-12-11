@@ -104,6 +104,9 @@ each), at named character levels (`at: { level: gains }`), and — since 1.2.0 �
   fn)` — `(actor)` → a reason it is refused, or null (a witch: a living familiar); `registerAmount(name, fn)` — `(actor)` →
   points restored, the most any answers; `refusalFor(actor)`; `registered()`; `HOOK`, the hook fired after,
   `(actor, { restored, message })`. The world setting `refocusRestores` switches the restoration off, not the requirements.
+- `counterspell: "prepared"` *(1.9.0)* — before a spell is cast, an enemy who sees the caster and holds the same spell prepared
+  and unexpended is offered the reaction; taken, the slot is expended and its spellcasting rolls against the cast's DC; a
+  counteract refuses the cast. A subtle cast offers nothing.
 - A subtle cast *(1.9.0)* — a spell's card carrying the subtle trait is whispered to the caster's owners and the GMs.
 - Skills *(1.9.0)* — with the world setting `skillRules` (on by default), a feat taken by hand whose prerequisite reads "<rank> in
   <skill>" (or several, joined by "or") is refused while unmet, and a character's source skill rank rises one step at a time,

@@ -97,6 +97,7 @@ import { FamiliarRelease } from "./dependents/familiar-release.mjs";
 import { ObjectFamiliar } from "./dependents/object-familiar.mjs";
 import { SkillRules } from "./economy/skill-rules.mjs";
 import { Subtle } from "./economy/subtle.mjs";
+import { Counterspell } from "./economy/counterspell.mjs";
 import { ArmsStrike } from "./vanilla/arms-strike.mjs";
 import { FrequencyGuard } from "./economy/frequency-guard.mjs";
 import { Recharge } from "./economy/recharge.mjs";
@@ -370,6 +371,7 @@ export const INIT = [
     ["Refocus restores a Focus Point", () => { Refocus.registerSettings(); Refocus.registerHooks(); }],
     ["skills as Player Core builds them", () => { SkillRules.registerSettings(); SkillRules.registerHooks(); }],
     ["a subtle cast seen by no one else", () => Subtle.registerHooks()],
+    ["a foe's Counterspell", () => Counterspell.register()],
 ];
 
 /**

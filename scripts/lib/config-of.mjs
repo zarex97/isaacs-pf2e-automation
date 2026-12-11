@@ -163,6 +163,7 @@ export const AUTHORED_KEYS = Object.freeze([
     "asksAquatic",
     "objectFamiliar",
     "flanksFor",
+    "counterspell",
     "extraSlots",
     "fooledDetection",
     "chargesByPatron",
