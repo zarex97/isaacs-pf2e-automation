@@ -21536,6 +21536,14 @@
                 }
             ]
         },
+        "spirit-object": {
+            "spiritObject": {
+                "stride": 25,
+                "range": 30,
+                "dice": 2,
+                "bulkPerRank": 1
+            }
+        },
         "spiritual-armament": {
             "requires": "held-weapon",
             "variantFromWeapon": {

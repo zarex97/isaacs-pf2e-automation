@@ -152,6 +152,7 @@ const SUMMARIES = {
     fortification: (spec) => [t("Indicator.Fortification", { dc: spec?.dc ?? "" })],
     takenAgainAt: (level) => [t("Indicator.TakenAgainAt", { level })],
     ifTrainedChoose: () => [t("Indicator.IfTrainedChoose")],
+    spiritObject: () => [t("Indicator.SpiritObject")],
     offeredWithin: (feet) => [t("Indicator.OfferedWithin", { feet })],
     swapsSlot: (spec) => [t("Indicator.SwapsSlot", { minutes: spec?.minutes ?? 10 })],
     siphonsPower: (spec) => [t("Indicator.SiphonsPower", { below: spec?.below ?? 1 })],

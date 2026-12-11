@@ -525,6 +525,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | spirit-companion |  |  |  |  |
 | spirit-familiar-witch |  |  |  |  |
 | Spirit Link | 1 |  | transfer; spirit link (10 minutes, carries turn-start transfer, on you) |  |
+| Spirit Object | 1 |  |  |  |
 | Spiritual Armament | 2 |  | Spiritual Armament (1 minutes, while Sustained, on you) |  |
 | Spiritual Renewal | 4 |  | spell-effect-spiritual-renewal |  |
 | spiritual-secret |  |  |  |  |

@@ -1,0 +1,8 @@
+{
+    "spiritObject": {
+        "stride": 25,
+        "range": 30,
+        "dice": 2,
+        "bulkPerRank": 1
+    }
+}

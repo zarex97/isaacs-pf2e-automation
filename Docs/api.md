@@ -197,6 +197,10 @@ the master's daily count is refused, and once the day's picks are made they chan
   living familiar; used, a prepared, unexpended slot of the familiar's entry of at least `minRank` and the spell's own rank holds
   `spell` — or the one picked as the item arrived, a common spell with `chooseTrait` on the witch tradition's list — from then on,
   the clock `minutes` on (*Rites of Convocation*, *Rites of Transfiguration*).
+- `spiritObject: { stride, range, dice, bulkPerRank }` — refused unless its one target is an object of at most `bulkPerRank` × rank
+  Bulk; cast, the type is asked and the object placed `stride` feet away within `range` of the caster, who holds a once-a-round
+  *Command* — move it again, or Strike an adjacent creature with her spell attack for (`dice` × rank)d4 — and a *Dismiss*; a new
+  cast puts the old one to rest (*Spirit Object*).
 - `designatesCharge: { count, excludes }` — at the night's rest the owner names `count` creatures (`"int"`: the Intelligence
   modifier) as charges, kept on the holder, with *Sense your Charge* granted; `excludes` (`"familiar"`, `"minion"`) are never
   offered (*Witch's Charge*, *Witch's Communion*, *Seneschal Witch Dedication*).

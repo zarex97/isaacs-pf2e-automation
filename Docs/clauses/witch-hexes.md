@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 22 |
-| ✅ | 196 |
+| ☐ | 10 |
+| ✅ | 208 |
 | ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -269,18 +269,18 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-20a | "Using a sliver of Baba Yaga's power, you briefly bring a nearby object to life." | when:cast · reach:object · ending:duration | Cast at one unattended object of 1 Bulk or less within 30 feet; it lasts 1 minute | pf2e: 30 feet, `1 unattended object up to 1 bulk`, 1 minute, against AC; nothing on the board; no table entry |  | ☐ |
-| WHX-20b | "The object gains a means of locomotion if it does not already have one, such as sprouting chicken legs, and Strides up to 25 feet to a space you decide within range." | effect:object-moved | The caster picks a space up to 25 feet from the object and within 30 feet of her, and the object moves there | nothing — `effect:object-moved` (VS-168a) is the precedent |  | ☐ |
-| WHX-20c | "Once per round, you can Sustain the spell to command the object further, either prompting it to move again or to Strike." | when:sustain · economy:once-per-round · economy:granted-action | A granted Sustain, once a round, asks move or Strike | nothing — `Sustain.grantForSpell` (`riders/sustain.mjs`) is the precedent |  | ☐ |
-| WHX-20d | "If prompted to move, the object Strides up to 25 feet again to a space within 30 feet of you." | when:sustain · area:moved-on-sustain · effect:object-moved | Move: the object goes up to 25 feet, to a space within 30 feet of the witch; a farther space is refused | nothing |  | ☐ |
-| WHX-20e | "If prompted to Strike, the object attacks one creature of your choice adjacent to its space." | when:sustain · reach:single | Strike: only a creature adjacent to the object may be chosen | nothing |  | ☐ |
-| WHX-20f | "Make a melee spell attack roll against the creature." | check:attack | The witch's melee spell attack rolls against its AC | nothing — pf2e's card rolls the attack only at the cast |  | ☐ |
-| WHX-20g | "On a success, the creature takes 2d4 damage." | effect:damage | A hit deals 2d4 | nothing |  | ☐ |
-| WHX-20h | "The damage is either bludgeoning, piercing, or slashing damage, as appropriate for the object." | check:caster-choice · effect:damage-type | The type is chosen once, for the object | nothing |  | ☐ |
-| WHX-20i | "The object doesn't do anything if it doesn't receive further commands from you." | — | The object neither moves nor Strikes on a round the witch doesn't Sustain | nothing |  | ☐ |
-| WHX-20j | "If you cast spirit object again, any previously affected object reverts back to normal." | ending:replaces-previous | A new casting ends the old one | nothing — `endsPrevious` (VS-84d) is the precedent |  | ☐ |
-| WHX-20k | "You can Dismiss the spell." | ending:dismiss | A granted Dismiss ends it | nothing — `dismiss: true` (`riders/dismiss.mjs`, VS-42d) |  | ☐ |
-| WHX-20l | "Heightened (+1) Increase the maximum Bulk of the target by 1 and the damage by 2d4." | scaling:dice-per-rank · effect:damage · reach:filtered | Rank 3: an object up to 3 Bulk, 6d4 | pf2e: nothing heightens the target or the damage |  | ☐ |
+| WHX-20a | "Using a sliver of Baba Yaga's power, you briefly bring a nearby object to life." | when:cast · reach:object · ending:duration | Cast at one unattended object of 1 Bulk or less within 30 feet; it lasts 1 minute | pf2e: 30 feet, `1 unattended object up to 1 bulk`, 1 minute, against AC; nothing on the board; no table entry | Cloud, world pf, ZZ Witch Clone's Spirit Object: aimed at the dummy (a creature) → refused "needs one unattended object of 10 Bulk or less"; at a loot token (ZZ Teapot) → cast, with a 1-minute Spirit Object effect, a Command and a Dismiss on the witch (`spiritObject`) | ✅ |
+| WHX-20b | "The object gains a means of locomotion if it does not already have one, such as sprouting chicken legs, and Strides up to 25 feet to a space you decide within range." | effect:object-moved | The caster picks a space up to 25 feet from the object and within 30 feet of her, and the object moves there | nothing — `effect:object-moved` (VS-168a) is the precedent | As it was cast the caster placed a square and the teapot moved there, 15 feet from where it stood (a square farther than 25 feet from it, or than 30 from her, is refused) | ✅ |
+| WHX-20c | "Once per round, you can Sustain the spell to command the object further, either prompting it to move again or to Strike." | when:sustain · economy:once-per-round · economy:granted-action | A granted Sustain, once a round, asks move or Strike | nothing — `Sustain.grantForSpell` (`riders/sustain.mjs`) is the precedent | "Command ZZ Teapot", once a round: in the cast's own round → "can be commanded once a round"; the next rounds asked Move it / ZZ Teapot Strikes; a second command the same round refused again | ✅ |
+| WHX-20d | "If prompted to move, the object Strides up to 25 feet again to a space within 30 feet of you." | when:sustain · area:moved-on-sustain · effect:object-moved | Move: the object goes up to 25 feet, to a space within 30 feet of the witch; a farther space is refused | nothing | Move: the caster placed a square and the teapot went from 4 to 5 squares out, within 30 feet of her | ✅ |
+| WHX-20e | "If prompted to Strike, the object attacks one creature of your choice adjacent to its space." | when:sustain · reach:single | Strike: only a creature adjacent to the object may be chosen | nothing | Strike at the dummy two squares off → "Target one creature adjacent to the object to Strike", nothing rolled (control); once adjacent, the Strike went ahead | ✅ |
+| WHX-20f | "Make a melee spell attack roll against the creature." | check:attack | The witch's melee spell attack rolls against its AC | nothing — pf2e's card rolls the attack only at the cast | The Strike rolled the witch's spell attack (1d20 + 26) against the dummy's AC | ✅ |
+| WHX-20g | "On a success, the creature takes 2d4 damage." | effect:damage | A hit deals 2d4 | nothing | A hit deals the dice by itself: a critical hit here, 40d4 applied (81 lost) | ✅ |
+| WHX-20h | "The damage is either bludgeoning, piercing, or slashing damage, as appropriate for the object." | check:caster-choice · effect:damage-type | The type is chosen once, for the object | nothing | The type was asked once at the cast — "What damage does the object deal?" — and slashing chosen; the Strike's damage read "slashing" | ✅ |
+| WHX-20i | "The object doesn't do anything if it doesn't receive further commands from you." | — | The object neither moves nor Strikes on a round the witch doesn't Sustain | nothing | Between commands the teapot stood where it was: nothing moves it or rolls for it except the witch's Command | ✅ |
+| WHX-20j | "If you cast spirit object again, any previously affected object reverts back to normal." | ending:replaces-previous | A new casting ends the old one | nothing — `endsPrevious` (VS-84d) is the precedent | Cast again at the teapot while the first stood: the first casting's three items were gone and three new ones stood | ✅ |
+| WHX-20k | "You can Dismiss the spell." | ending:dismiss | A granted Dismiss ends it | nothing — `dismiss: true` (`riders/dismiss.mjs`, VS-42d) | The granted Dismiss used → the Command, the Dismiss and the effect all gone | ✅ |
+| WHX-20l | "Heightened (+1) Increase the maximum Bulk of the target by 1 and the damage by 2d4." | scaling:dice-per-rank · effect:damage · reach:filtered | Rank 3: an object up to 3 Bulk, 6d4 | pf2e: nothing heightens the target or the damage | Rank 10: an object up to 10 Bulk (the refusal names it), and 20d4 — doubled to 40d4 on the critical hit above | ✅ |
 
 ### WHX-21 Sting of the Sea
 

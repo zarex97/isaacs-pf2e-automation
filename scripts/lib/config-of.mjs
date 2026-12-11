@@ -60,6 +60,7 @@ export const AUTHORED_KEYS = Object.freeze([
     "siphonsPower",
     "swapsSlot",
     "offeredWithin",
+    "spiritObject",
     // A DC for a flat check that turns a critical hit into a hit (`vanilla/fortification.mjs`). Since 1.8.0.
     "fortification",
     // A feat that runs a light mortar Launch, and how it shapes it (`dependents/mortar.mjs`). Since 1.8.0.
