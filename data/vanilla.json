@@ -18279,14 +18279,6 @@
             "riders": [
                 {
                     "event": "action-used",
-                    "apply": {
-                        "type": "heal",
-                        "formula": "1",
-                        "revive": true
-                    }
-                },
-                {
-                    "event": "action-used",
                     "duration": {
                         "value": 7,
                         "unit": "days"
@@ -18310,8 +18302,18 @@
                                     "grantee": "restrict"
                                 }
                             }
-                        ]
-                    }
+                        ],
+                        "floor": {
+                            "slug": "clumsy",
+                            "value": 2,
+                            "sight": false
+                        }
+                    },
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:raise-dead-refused"
+                        }
+                    ]
                 },
                 {
                     "event": "action-used",
@@ -18338,8 +18340,18 @@
                                     "grantee": "restrict"
                                 }
                             }
-                        ]
-                    }
+                        ],
+                        "floor": {
+                            "slug": "drained",
+                            "value": 2,
+                            "sight": false
+                        }
+                    },
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:raise-dead-refused"
+                        }
+                    ]
                 },
                 {
                     "event": "action-used",
@@ -18366,18 +18378,43 @@
                                     "grantee": "restrict"
                                 }
                             }
-                        ]
-                    }
+                        ],
+                        "floor": {
+                            "slug": "enfeebled",
+                            "value": 2,
+                            "sight": false
+                        }
+                    },
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:raise-dead-refused"
+                        }
+                    ]
                 },
                 {
                     "event": "action-used",
-                    "self": true,
                     "apply": {
-                        "type": "prompt",
-                        "text": "ISAACS_AUTOMATION.Vanilla.raise-dead.Asked"
-                    }
+                        "type": "heal",
+                        "formula": "1",
+                        "revive": true
+                    },
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:raise-dead-refused"
+                        }
+                    ]
                 }
-            ]
+            ],
+            "raisesDead": {
+                "withinDays": 3,
+                "costPerLevel": {
+                    "6": 200,
+                    "7": 400,
+                    "8": 800,
+                    "9": 1600,
+                    "10": 3200
+                }
+            }
         },
         "reach-spell": {
             "type": "feat",

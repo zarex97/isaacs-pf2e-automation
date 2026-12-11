@@ -3287,7 +3287,12 @@
                 "revive": {
                     "meaning": "A dead creature brought back to life, at a set number of Hit Points and with its daily resources in a stated state.",
                     "precedent": "WSP-17e",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/vanilla/raise-dead.mjs"
+                    ],
+                    "authored": [
+                        "raisesDead; the heal rider's revive"
+                    ],
                     "phrases": [
                         "returns to life",
                         "call forth the dead creature's soul",
@@ -4219,7 +4224,12 @@
                 "material-cost": {
                     "meaning": "The cast needs material components of a stated value, perhaps by the target's level, spent from the caster's coins or items — and when it is spent, on success only or always.",
                     "precedent": "WSP-17d",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/vanilla/raise-dead.mjs"
+                    ],
+                    "authored": [
+                        "raisesDead.costPerLevel"
+                    ],
                     "phrases": [
                         "the cost isn't consumed",
                         "The cost increases to",

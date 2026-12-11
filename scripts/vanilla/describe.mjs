@@ -156,6 +156,7 @@ const SUMMARIES = {
     offeredWithin: (feet) => [t("Indicator.OfferedWithin", { feet })],
     swapsSlot: (spec) => [t("Indicator.SwapsSlot", { minutes: spec?.minutes ?? 10 })],
     unarmoredProficiency: () => [t("Indicator.UnarmoredProficiency")],
+    raisesDead: (spec) => [t("Indicator.RaisesDead", { days: spec?.withinDays ?? 3 })],
     turnsBack: (spec) => [t("Indicator.TurnsBack", { trait: spec?.trait ?? "mental", save: spec?.save ?? "will" })],
     siphonsPower: (spec) => [t("Indicator.SiphonsPower", { below: spec?.below ?? 1 })],
     repertoireCantrips: (n) => [t("Indicator.RepertoireCantrips", { count: n })],

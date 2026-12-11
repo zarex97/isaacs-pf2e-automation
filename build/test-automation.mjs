@@ -2457,4 +2457,16 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("detect magic: an illusion only below the spell's rank, known magic left out when chosen", [detected(found, { rank: 3 }).length, detected(found, { rank: 6 }).length, detected(found, { rank: 3, ignore: (m) => m.friendly }).length], [3, 4, 2]);
 }
 
+{
+    // *Raise Dead*: the cost doubles from rank 7, and the level cap rises two each rank (1.9.0).
+    const { raiseCost } = await import("../scripts/vanilla/raise-dead.mjs");
+    const vanilla = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "vanilla", "raise-dead.json"), "utf8"));
+    const spec = vanilla.raisesDead;
+    check("raise dead: level × 200 gp at 6th, doubling each rank to 3,200 at 10th; level 0 counts as 1",
+        [6, 7, 8, 9, 10].map((rank) => raiseCost(spec, 5, rank)).concat(raiseCost(spec, 0, 6)), [1000, 2000, 4000, 8000, 16000, 200]);
+    const allowed = (rank, level) => testPredicate(vanilla.areaTargeting.predicate, new Set([`item:rank:${rank}`, `target:level:${level}`]));
+    check("raise dead: the highest level each rank reaches — 13, 15, 17, 19, 21 — and not one above",
+        [6, 7, 8, 9, 10].flatMap((rank, i) => [allowed(rank, 13 + 2 * i), allowed(rank, 14 + 2 * i)]), [true, false, true, false, true, false, true, false, true, false]);
+}
+
 report("Automation tests");

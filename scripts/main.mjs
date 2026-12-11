@@ -53,6 +53,7 @@ import { RuneCapacity } from "./vanilla/rune-capacity.mjs";
 import { UnarmoredProficiency } from "./vanilla/unarmored-proficiency.mjs";
 import { TurnsBack } from "./vanilla/turns-back.mjs";
 import { WindWall } from "./targeting/wind-wall.mjs";
+import { RaiseDead } from "./vanilla/raise-dead.mjs";
 import { Hiding } from "./vanilla/hiding.mjs";
 import { ArmorSpellBonus } from "./vanilla/armor-spell-bonus.mjs";
 import { ItemPreparation } from "./lib/item-preparation.mjs";
@@ -316,6 +317,7 @@ export const INIT = [
     ["AC on the unarmored proficiency", () => UnarmoredProficiency.register()],
     ["a mental effect turned back; one contingency at a time", () => TurnsBack.register()],
     ["a wall of wind", () => { WindWall.register(); WindWall.registerHooks(); }],
+    ["a soul called back", () => { RaiseDead.register(); RaiseDead.registerHooks(); }],
     ["Hide and Sneak need cover or concealment", () => { Hiding.register(); Hiding.registerHooks(); }],
     ["a bonus against spells aimed at the armor", () => ArmorSpellBonus.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],

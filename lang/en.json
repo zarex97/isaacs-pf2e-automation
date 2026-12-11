@@ -724,7 +724,8 @@
                 "offeredWithin": "Offered within reach",
                 "spiritObject": "An object brought to life",
                 "unarmoredProficiency": "AC on the unarmored proficiency",
-                "turnsBack": "Turned back on its source"
+                "turnsBack": "Turned back on its source",
+                "raisesDead": "Raises the dead"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -836,7 +837,8 @@
             "OfferedWithin": "Offered when an ally moves within {feet} feet",
             "SpiritObject": "Animates the object targeted: it moves where you place it, and your command moves it again or has it Strike",
             "UnarmoredProficiency": "While this effect lasts, AC uses the unarmored proficiency, even in armor",
-            "TurnsBack": "Offered when a {trait} effect targets its holder; the source rolls {save}"
+            "TurnsBack": "Offered when a {trait} effect targets its holder; the source rolls {save}",
+            "RaisesDead": "A creature dead no longer than {days} days; its cost paid and its daily resources emptied only if it returns"
         },
         "Vanilla": {
             "command": {
@@ -1798,8 +1800,7 @@
             "raise-dead": {
                 "Clumsy": "Raise Dead: Clumsy 2",
                 "Drained": "Raise Dead: Drained 2",
-                "Enfeebled": "Raise Dead: Enfeebled 2",
-                "Asked": "Raise Dead: the target must have died within the past 3 days, its soul must be willing to return and its time must not have come (the GM's ruling); the gemstones (target's level, minimum 1, × 200 gp, doubling each rank above 6th) are spent only if it succeeds. Its spells, slots, pools and daily resources stay empty until its next daily preparations."
+                "Enfeebled": "Raise Dead: Enfeebled 2"
             },
             "blood-ward": {
                 "Prompt": "Ward against creatures with which trait?",
@@ -3439,6 +3440,18 @@
             "Success": "{name} may fly through {wall} this turn, as difficult terrain.",
             "Failure": "{wall} stops {name}'s flight; the rest of the move is wasted.",
             "CriticalFailure": "{wall} stops {name}'s flight and pushes it 10 feet back."
+        },
+        "RaiseDead": {
+            "NotDead": "{name} is not dead.",
+            "TooLong": "{name} died more than {days} days ago.",
+            "Cost": "{caster} lacks the {gp} gp of gemstones this needs.",
+            "AskGm": "Has Pharasma decided that {name}'s time has come?",
+            "AskSoul": "{caster} calls {name}'s soul back. Does it wish to return?",
+            "Return": "Return to life",
+            "Stay": "Stay in the Boneyard",
+            "Refused": "{name}: the soul does not return",
+            "Fails": "{spell} fails: {name} does not return. Nothing is paid.",
+            "Paid": "{gp} gp of gemstones spent; {name} returns."
         }
     }
 }
