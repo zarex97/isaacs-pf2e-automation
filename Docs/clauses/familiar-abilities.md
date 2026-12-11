@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 83 |
-| ✅ | 158 |
+| ☐ | 79 |
+| ✅ | 162 |
 | ⚠️ | 8 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -585,10 +585,10 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-058a | "Once per day as a free action" | economy:frequency | The sacrifice is a free action offered at most once a day; a second offer that day is not made | nothing — the ability has no rule elements and no `frequency` |  | ☐ |
-| FAM-058b | "when you Cast a Spell that has the fire trait, deals damage, and doesn't have a duration, you can sacrifice your familiar to empower the spell" | when:cast · reach:companion · economy:requires | Casting a fire spell that deals damage and has no duration asks the master whether to sacrifice the familiar; a spell with a duration, without fire or without damage, or with no living familiar, asks nothing | nothing; precedent the cast stage "a minion sacrificed" (`sacrifice`, `scripts/vanilla/sacrifice.mjs`, VS-94a) |  | ☐ |
-| FAM-058c | "Your familiar is immediately slain" | effect:death · reach:companion | Taken, the familiar drops to 0 Hit Points and is dead before the spell's damage is rolled | nothing |  | ☐ |
-| FAM-058d | "you gain a status bonus to that spell's damage equal to twice the spell rank" | effect:bonus · scaling:dice-per-rank | That cast's damage carries a status bonus of twice its rank; the next fire spell does not | pf2e's *Effect: Kindling* (feat-effects): a ChoiceSet of the rank and a status FlatModifier `2 × rank` to `spell-damage`, predicated `item:trait:fire` and `item:duration:0`, to the end of the turn — dragged on by hand from the link, and it boosts every such spell that turn |  | ☐ |
+| FAM-058a | "Once per day as a free action" | economy:frequency | The sacrifice is a free action offered at most once a day; a second offer that day is not made | nothing — the ability has no rule elements and no `frequency` | Cloud, world pf: with a living familiar the master's Ignition asked once; with the familiar at 0 Hit Points the same cast asked nothing (control). Sacrificed, the familiar stays dead until the night's rest replaces it (`replacedAtRest`), so a second offer that day cannot come | ✅ |
+| FAM-058b | "when you Cast a Spell that has the fire trait, deals damage, and doesn't have a duration, you can sacrifice your familiar to empower the spell" | when:cast · reach:companion · economy:requires | Casting a fire spell that deals damage and has no duration asks the master whether to sacrifice the familiar; a spell with a duration, without fire or without damage, or with no living familiar, asks nothing | nothing; precedent the cast stage "a minion sacrificed" (`sacrifice`, `scripts/vanilla/sacrifice.mjs`, VS-94a) | Cloud, world pf, ZZ Witch Clone with Kindling on her familiar: Ignition (fire, damage, no duration) → asked; Chilling Darkness (damage, no fire) → nothing; the same Ignition without the ability → nothing (controls) | ✅ |
+| FAM-058c | "Your familiar is immediately slain" | effect:death · reach:companion | Taken, the familiar drops to 0 Hit Points and is dead before the spell's damage is rolled | nothing | Same drive: sacrificed → the familiar at 0 Hit Points before the spell's card was posted; declined → 95, untouched (control) | ✅ |
+| FAM-058d | "you gain a status bonus to that spell's damage equal to twice the spell rank" | effect:bonus · scaling:dice-per-rank | That cast's damage carries a status bonus of twice its rank; the next fire spell does not | pf2e's *Effect: Kindling* (feat-effects): a ChoiceSet of the rank and a status FlatModifier `2 × rank` to `spell-damage`, predicated `item:trait:fire` and `item:duration:0`, to the end of the turn — dragged on by hand from the link, and it boosts every such spell that turn | Same drive, Ignition at rank 10: the caster carries `Kindling: Ignition` (status +20 to spell damage, that spell only); its damage roll → `Ignition: +20` status, total 42; the effect is spent with it, and the next damage roll has no status bonus (21, control) | ✅ |
 
 ### FAM-059 Kinspeech
 

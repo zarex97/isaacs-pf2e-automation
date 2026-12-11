@@ -748,7 +748,8 @@
                 "avoidsDamageOnSave": "No damage on a success",
                 "choiceExcludesOwn": "Another copy's answer left out",
                 "accompanies": "Accompanies its master",
-                "aidsMaster": "Aids its master"
+                "aidsMaster": "Aids its master",
+                "sacrificedForSpell": "Sacrificed to a spell"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -884,7 +885,8 @@
             "AvoidsDamageOnSave": "A success on the chosen save leaves it no damage; what else the save brings still lands",
             "ChoiceExcludesOwn": "Its choice leaves out what another copy of it already chose",
             "Accompanies": "The master's check in that skill takes a circumstance bonus while the familiar is near and able",
-            "AidsMaster": "Prepared, its one reaction a round Aids its master's check in these skills, succeeding by itself (critically at master proficiency)"
+            "AidsMaster": "Prepared, its one reaction a round Aids its master's check in these skills, succeeding by itself (critically at master proficiency)",
+            "SacrificedForSpell": "Casting a damaging fire spell with no duration, its master may sacrifice it for twice the rank in status damage"
         },
         "Vanilla": {
             "command": {
@@ -3672,6 +3674,12 @@
             "Question": "{familiar} is ready to Aid this check. Spend its reaction?",
             "Success": "{familiar} aids",
             "Critical": "{familiar} aids (critical success)"
+        },
+        "Kindling": {
+            "Question": "Sacrifice {familiar} to {spell}, for +{bonus} status damage?",
+            "Take": "Sacrifice (+{bonus})",
+            "Effect": "Kindling: {spell}",
+            "Done": "{familiar} burns into {spell}: +{bonus} status damage."
         }
     }
 }

@@ -66,6 +66,7 @@ import { WitchsHut } from "./vanilla/witchs-hut.mjs";
 import { ContinuedUse } from "./vanilla/continued-use.mjs";
 import { DamageAvoidance } from "./dependents/damage-avoidance.mjs";
 import { FamiliarAid } from "./dependents/familiar-aid.mjs";
+import { Kindling } from "./dependents/kindling.mjs";
 import { FamiliarMaster } from "./dependents/familiar-master.mjs";
 import { FamiliarElements } from "./dependents/familiar-elements.mjs";
 import { Hiding } from "./vanilla/hiding.mjs";
@@ -346,6 +347,7 @@ export const INIT = [
     ["a use continued the next round", () => ContinuedUse.register()],
     ["a success that avoids damage", () => { DamageAvoidance.register(); DamageAvoidance.registerHooks(); }],
     ["a familiar aids its master", () => FamiliarAid.register()],
+    ["a familiar sacrificed to a spell", () => { Kindling.register(); Kindling.registerHooks(); }],
     ["Hide and Sneak need cover or concealment", () => { Hiding.register(); Hiding.registerHooks(); }],
     ["a bonus against spells aimed at the armor", () => ArmorSpellBonus.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],

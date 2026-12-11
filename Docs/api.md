@@ -211,6 +211,8 @@ the master's daily count is refused, and once the day's picks are made they chan
 - `accompanies: { skill, bonus, masterBonus }` *(1.9.0)* — on a familiar ability: its master's check in `skill` takes a circumstance `bonus`
   (`masterBonus` at master proficiency) while the familiar is on the master's scene and able to act (*Accompanist*).
 - `choiceExcludesOwn: { flag }` *(1.9.0)* — as a copy is created, its listed `ChoiceSet` leaves out what its other copies chose (*Skilled*).
+- `sacrificedForSpell: { trait, perRank }` *(1.9.0)* — on a familiar ability: casting a damaging spell with `trait` and no duration asks
+  the master's owner; taken, the familiar dies before anything is rolled and that spell's damage takes `perRank` × rank status (*Kindling*).
 - `aidsMaster: { skills, recallKnowledge, skilled }` *(1.9.0)* — on a familiar ability, with a `masterAction` carrying `preparesAid`: prepared,
   the familiar's one reaction a round Aids its master's check in `skills` (or a Recall Knowledge with a skill its Skilled chose),
   asked of the master's owner, +1 circumstance, +2 at master proficiency (*Partner in Crime*, *Second Opinion*).

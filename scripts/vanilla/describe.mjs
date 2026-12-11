@@ -167,6 +167,7 @@ const SUMMARIES = {
     actsUncommanded: () => [t("Indicator.ActsUncommanded")],
     choiceExcludesOwn: () => [t("Indicator.ChoiceExcludesOwn")],
     accompanies: () => [t("Indicator.Accompanies")],
+    sacrificedForSpell: () => [t("Indicator.SacrificedForSpell")],
     aidsMaster: () => [t("Indicator.AidsMaster")],
     avoidsDamageOnSave: () => [t("Indicator.AvoidsDamageOnSave")],
     continuesNextRound: () => [t("Indicator.ContinuesNextRound")],

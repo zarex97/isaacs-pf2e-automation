@@ -2518,6 +2518,11 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
          covers({ recallKnowledge: true, skilled: true }, { skill: "nature", recallKnowledge: true, skilled: ["arcana"] }),
          covers({ recallKnowledge: true, skilled: true }, { skill: "arcana", recallKnowledge: false, skilled: ["arcana"] })],
         [true, false, false, true, false, true, false, false]);
+    const { kindles } = await import("../scripts/dependents/kindling.mjs");
+    check("kindling: a damaging fire spell with no duration; not one with a duration, without fire or without damage",
+        [kindles({ traits: ["fire"], damaging: true, duration: "" }), kindles({ traits: ["fire"], damaging: true, duration: "1 minute" }),
+         kindles({ traits: ["cold"], damaging: true, duration: "" }), kindles({ traits: ["fire"], damaging: false, duration: "" })],
+        [true, false, false, false]);
 }
 
 report("Automation tests");

@@ -324,6 +324,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | just-the-thing |  |  |  |  |
 | Juvenile Companion | 1 |  |  |  |
 | kick-up-dust |  | 5-ft emanation, all | save |  |
+| kindling |  |  |  |  |
 | King's Castle | 5 |  | swap |  |
 | kinspeech |  |  |  |  |
 | Know the Way | 1 |  | know-way (on you) |  |
