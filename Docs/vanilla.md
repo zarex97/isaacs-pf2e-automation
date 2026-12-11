@@ -392,7 +392,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Mystic Armor | 1 |  | spell-effect-mystic-armor (until it ends, on you) |  |
 | nap-gas-dispenser |  | 15-ft burst, all | save |  |
 | Nature's Pathway | 5 |  | pathway (on you) |  |
-| Needle of Vengeance | 1 | up to 1 |  |  |
+| Needle of Vengeance | 1 | up to 1 | needle of vengeance (1 minutes, while Sustained); pick (on you) |  |
 | negate-damage |  |  |  |  |
 | Nettleskin | 1 |  | nettleskin (10 rounds, carries damage-received damage, damage-received shorten, on you) |  |
 | no-no-i-created-you |  |  |  |  |

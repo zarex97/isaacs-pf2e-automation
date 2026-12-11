@@ -1,5 +1,53 @@
 {
     "areaTargeting": {
         "maxTargets": 1
-    }
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.needle-of-vengeance.Needle",
+                "slug": "needle-of-vengeance",
+                "rules": [],
+                "sustained": true,
+                "vengeance": {
+                    "mark": "needle-of-vengeance-named",
+                    "perRank": 2,
+                    "statistic": "will",
+                    "damageType": "mental"
+                }
+            }
+        },
+        {
+            "event": "action-used",
+            "self": true,
+            "apply": {
+                "type": "pick",
+                "range": 1000,
+                "affects": "allies",
+                "includesSelf": true,
+                "prompt": "ISAACS_AUTOMATION.Vanilla.needle-of-vengeance.Pick",
+                "riders": [
+                    {
+                        "duration": {
+                            "value": 1,
+                            "unit": "minutes"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "label": "ISAACS_AUTOMATION.Vanilla.needle-of-vengeance.Named",
+                            "slug": "needle-of-vengeance-named",
+                            "rules": [],
+                            "markedBy": true
+                        }
+                    }
+                ]
+            }
+        }
+    ]
 }

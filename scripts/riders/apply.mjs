@@ -3736,6 +3736,13 @@ function effectSource(label, rules, rider, context) {
             : entry);
         source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { riders: carried(grown, dc), steps: riderSteps(rider, context) } });
     }
+    // Harm turned back on its doer — *Needle of Vengeance* (1.9.0, `vengeance.mjs`): the caster's DC and rank kept.
+    if (rider.apply?.vengeance) {
+        source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { vengeance: { ...rider.apply.vengeance,
+            casterUuid: context.originActor?.uuid ?? null, dc: RiderExtensions.resolveDC("spell", context), rank: Number(castItemOf(context)?.rank) || 1 } } });
+    }
+    // The mark another effect's `vengeance` looks for, with who set it.
+    if (rider.apply?.markedBy) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { markedBy: context.originActor?.uuid ?? null } });
     // Two creatures' sight shared — *Share Vision* (1.9.0, `vision-link.mjs`): the caster's own effect partners the creature
     // the cast was aimed at, the target's partners the caster.
     if (rider.apply?.visionLink) {

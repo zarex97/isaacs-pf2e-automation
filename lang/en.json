@@ -1998,6 +1998,11 @@
             "rites-of-transfiguration": {
                 "Name": "Rites of Transfiguration",
                 "Text": "Spend 10 minutes in communion with your familiar to replace one prepared spell of 6th rank or higher in a witch slot with cursed metamorphosis of the same rank."
+            },
+            "needle-of-vengeance": {
+                "Needle": "needle of vengeance",
+                "Named": "named by the needle",
+                "Pick": "Name yourself or an ally: the target is hurt whenever it acts against them."
             }
         },
         "Conditions": {
@@ -3264,6 +3269,9 @@
             "Which": "Which prepared spell does {spell} replace?",
             "Rank": "rank {rank}",
             "Done": "{actor}'s rank {rank} slot now holds {spell}."
+        },
+        "Vengeance": {
+            "Flavor": "{name}: {actor} turned on {target}"
         }
     }
 }

@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 116 |
-| ✅ | 106 |
+| ☐ | 112 |
+| ✅ | 110 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -188,10 +188,10 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-12a | "A long, jagged needle jabs into the target foe's psyche whenever it tries to attack a creature your patron holds in special regard." | when:cast · reach:enemies · reach:single · ending:sustained | Cast at one enemy within 30 feet; lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 enemy, basic Will, 2 mental, sustained 1 minute; no table entry |  | ☐ |
-| WHX-12b | "Name yourself or one of your allies." | check:caster-choice | The caster names herself or an ally at the cast | nothing |  | ☐ |
-| WHX-12c | "The target takes 2 mental damage any time it uses a hostile action against the named creature, with a basic Will save." | when:holder-acts · check:basic-save · effect:damage | Each hostile action the target aims at the named creature rolls its basic Will save by itself against 2 mental; a hostile action at anyone else rolls nothing | nothing — pf2e's card rolls once, at the cast; a `holder-acted` rider (`riders/sources.mjs`, VS-206d) is the precedent |  | ☐ |
-| WHX-12d | "Heightened (+1) Increase the damage by 2." | scaling:dice-per-rank · effect:damage | Rank 3: 6 mental | pf2e's interval heightening |  | ☐ |
+| WHX-12a | "A long, jagged needle jabs into the target foe's psyche whenever it tries to attack a creature your patron holds in special regard." | when:cast · reach:enemies · reach:single · ending:sustained | Cast at one enemy within 30 feet; lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 enemy, basic Will, 2 mental, sustained 1 minute; no table entry | Cloud, world pf, ZZ Witch Clone's Needle of Vengeance at the dummy: refused at 35 feet, cast at 30 (the single-target sweep); the dummy carried the Sustained needle, a Sustain action on the witch, 1 minute at most | ✅ |
+| WHX-12b | "Name yourself or one of your allies." | check:caster-choice | The caster names herself or an ally at the cast | nothing | As it was cast the witch was whispered "Name yourself or an ally", listing herself and her allies on the scene (`pick` with `includesSelf`); ZZ Witch L1 picked carried "named by the needle" | ✅ |
+| WHX-12c | "The target takes 2 mental damage any time it uses a hostile action against the named creature, with a basic Will save." | when:holder-acts · check:basic-save · effect:damage | Each hostile action the target aims at the named creature rolls its basic Will save by itself against 2 mental; a hostile action at anyone else rolls nothing | nothing — pf2e's card rolls once, at the cast; a `holder-acted` rider (`riders/sources.mjs`, VS-206d) is the precedent | The dummy's Strike at L1 (the named) → its Will rolled by itself against DC 38, a critical failure, and it took 40 mental; its Strike at the witch, not named → no save, no damage (control) (`vengeance`) | ✅ |
+| WHX-12d | "Heightened (+1) Increase the damage by 2." | scaling:dice-per-rank · effect:damage | Rank 3: 6 mental | pf2e's interval heightening | The clone casts at rank 10: 2 + 2 × 9 = 20 mental, doubled on that critical failure to 40 | ✅ |
 
 ### WHX-13 Nudge Fate
 
