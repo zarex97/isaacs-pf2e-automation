@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 61 |
-| ✅ | 157 |
+| ☐ | 52 |
+| ✅ | 166 |
 | ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -208,15 +208,15 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-14a | "You offer to broker a pact of peace." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; the pact lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, Will, 2d4 mental, sustained 1 minute; no table entry |  | ☐ |
-| WHX-14b | "If the target accepts and doesn't take hostile actions against you and your allies during the hex's duration, you take a –1 status penalty to Deception checks to Lie to them." | reach:self · effect:penalty · effect:gm-note | The target's owner is asked at the cast whether it accepts; accepted and kept, the witch's Deception to Lie to it is −1 status for the hex | nothing |  | ☐ |
-| WHX-14c | "If they refuse and take a hostile action against you or an ally during the hex's duration, they must first attempt a Will save." | when:holder-acts · check:save | Refused: its first hostile action at the witch or an ally rolls the Will save before the action resolves | nothing — pf2e's card offers the save at the cast |  | ☐ |
-| WHX-14d | "If they accepted the offer and then take a hostile action against you or an ally during the hex's duration, they must first attempt a Will save and treat the result as one category worse." | when:holder-acts · check:save · check:degree-shift | Accepted then broken: the same save, its degree one step worse | nothing |  | ☐ |
-| WHX-14e | "Regardless of the outcome, the target is then temporarily immune for 1 minute." | ending:immunity-after | After the save, a 1-minute immunity: a new Pact Broker at it does nothing | nothing |  | ☐ |
-| WHX-14f | "Success The target is unaffected." | check:save | Nothing | nothing |  | ☐ |
-| WHX-14g | "Failure The target takes 2d4 mental damage and a –1 status penalty to attack and damage rolls against you and your allies for the hex's duration." | check:save · effect:damage · effect:penalty · ending:sustained | 2d4 mental, and −1 status to its attack and damage rolls against the witch and her allies, not against anyone else, until the hex ends | pf2e's *Spell Effect: Pact Broker* (a `ChoiceSet` −1/−2, `FlatModifier` on `attack-roll` and `damage`) — against everyone, dragged by hand |  | ☐ |
-| WHX-14h | "Critical Failure As failure, but the penalty is –2." | check:save · effect:damage · effect:penalty | As failure, −2 | pf2e's effect, answered by hand |  | ☐ |
-| WHX-14i | "Heightened (+1) The damage increases by 1d4." | scaling:dice-per-rank · effect:damage | Rank 3: 4d4 | pf2e's interval heightening |  | ☐ |
+| WHX-14a | "You offer to broker a pact of peace." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; the pact lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, Will, 2d4 mental, sustained 1 minute; no table entry | Cloud, world pf, ZZ Witch Clone's Pact Broker at the dummy: refused at 35 feet, cast at 30 (the single-target sweep); a Sustained pact effect landed on it with a Sustain action, 1 minute at most | ✅ |
+| WHX-14b | "If the target accepts and doesn't take hostile actions against you and your allies during the hex's duration, you take a –1 status penalty to Deception checks to Lie to them." | reach:self · effect:penalty · effect:gm-note | The target's owner is asked at the cast whether it accepts; accepted and kept, the witch's Deception to Lie to it is −1 status for the hex | nothing | The cast whispered "Does the target accept the pact of peace?" — It accepts / It refuses. Accepted: the witch's Lie to the dummy carried "Pact Broker: a pact kept −1"; before any pact, the same Lie carried none (control) | ✅ |
+| WHX-14c | "If they refuse and take a hostile action against you or an ally during the hex's duration, they must first attempt a Will save." | when:holder-acts · check:save | Refused: its first hostile action at the witch or an ally rolls the Will save before the action resolves | nothing — pf2e's card offers the save at the cast | Refused, with a +30 Will test effect: the dummy's Strike at ZZ Witch L1 (an enemy of its) rolled its Will first, a natural 1 — "breaks the pact: Failure" | ✅ |
+| WHX-14d | "If they accepted the offer and then take a hostile action against you or an ally during the hex's duration, they must first attempt a Will save and treat the result as one category worse." | when:holder-acts · check:save · check:degree-shift | Accepted then broken: the same save, its degree one step worse | nothing | Accepted, the same +30 and the same natural 1: "breaks the pact: Critical Failure" — one step worse than the refused pact's Failure (control) | ✅ |
+| WHX-14e | "Regardless of the outcome, the target is then temporarily immune for 1 minute." | ending:immunity-after | After the save, a 1-minute immunity: a new Pact Broker at it does nothing | nothing | After each save the dummy carried "Pact Broker: immune" (1 minute); a new cast at it posted "The target is temporarily immune to Pact Broker" and offered no pact; its second Strike rolled no save | ✅ |
+| WHX-14f | "Success The target is unaffected." | check:save | Nothing | nothing | Refused, with +20 Will and a 10: "breaks the pact: Success" — no damage, and its next Strike took no penalty | ✅ |
+| WHX-14g | "Failure The target takes 2d4 mental damage and a –1 status penalty to attack and damage rolls against you and your allies for the hex's duration." | check:save · effect:damage · effect:penalty · ending:sustained | 2d4 mental, and −1 status to its attack and damage rolls against the witch and her allies, not against anyone else, until the hex ends | pf2e's *Spell Effect: Pact Broker* (a `ChoiceSet` −1/−2, `FlatModifier` on `attack-roll` and `damage`) — against everyone, dragged by hand | The refused pact's Failure: 11d4 mental by itself (rank 10) and its next Strike at L1 carried −1 status (`target:enemy` attack and damage) | ✅ |
+| WHX-14h | "Critical Failure As failure, but the penalty is –2." | check:save · effect:damage · effect:penalty | As failure, −2 | pf2e's effect, answered by hand | A critical failure (refused, no bonus, a natural 1): damage again and −2 on its next Strike | ✅ |
+| WHX-14i | "Heightened (+1) The damage increases by 1d4." | scaling:dice-per-rank · effect:damage | Rank 3: 4d4 | pf2e's interval heightening | Rank 10, nine steps over 1st: 2d4 → 11d4 (a forced roll of all 1s read 11 lost, the minimum of 11d4) | ✅ |
 
 ### WHX-15 Patron's Puppet
 

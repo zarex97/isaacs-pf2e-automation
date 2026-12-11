@@ -3754,6 +3754,9 @@ function effectSource(label, rules, rider, context) {
         source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { vengeance: { ...rider.apply.vengeance,
             casterUuid: context.originActor?.uuid ?? null, dc: RiderExtensions.resolveDC("spell", context), rank: Number(castItemOf(context)?.rank) || 1 } } });
     }
+    // A pact offered — *Pact Broker* (1.9.0, `pact.mjs`): the caster, DC and rank kept.
+    if (rider.apply?.pact) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { pact: { ...rider.apply.pact,
+        casterUuid: context.originActor?.uuid ?? null, dc: RiderExtensions.resolveDC("spell", context), steps: riderSteps(rider, context), resolved: false } } });
     // One of the holder's abilities made to hurt it — *Unravel Knowledge* (1.9.0, `unravel.mjs`): the steps kept, the ability
     // asked of the caster once the effect exists.
     if (rider.apply?.unravel) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { unravel: { ...rider.apply.unravel, steps: riderSteps(rider, context) } } });

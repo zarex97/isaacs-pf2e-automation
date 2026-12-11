@@ -407,7 +407,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Overload Connection | 3 |  |  |  |
 | pacification-tools |  |  |  |  |
 | Pack Attack | 2 |  | pack attack (1 minutes, on you); pack attack (1 minutes) |  |
-| Pact Broker | 1 | up to 1 |  |  |
+| Pact Broker | 1 | up to 1 | choice; GM note: “The target is temporarily immune to Pact Broker.” |  |
 | paradox-of-opposites |  |  |  |  |
 | Paralyze | 3 |  | success: stunned 1; failure: paralyzed (1 rounds); crit. failure: paralyzed (4 rounds, carries turn-end will save) |  |
 | path-of-the-tempest |  |  | Path of the Tempest (0 rounds) |  |

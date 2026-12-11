@@ -85,6 +85,7 @@ import { Vengeance } from "./riders/vengeance.mjs";
 import { SustainOnDamage } from "./riders/sustain-on-damage.mjs";
 import { FamiliarWings } from "./dependents/familiar-wings.mjs";
 import { Unravel } from "./riders/unravel.mjs";
+import { Pact } from "./riders/pact.mjs";
 import { ManeuverWeapon } from "./weapons/maneuver-weapon.mjs";
 import { StrikeGates } from "./weapons/strike-gates.mjs";
 import { TargetMarks } from "./lib/target-marks.mjs";
@@ -249,6 +250,7 @@ export const INIT = [
     ["damage that Sustains a spell", () => SustainOnDamage.registerHooks()],
     ["a familiar flying to an ally and riding along", () => { FamiliarWings.register(); FamiliarWings.registerHooks(); }],
     ["an ability unravelled", () => { Unravel.register(); Unravel.registerHooks(); }],
+    ["a pact offered, kept or broken", () => { Pact.register(); Pact.registerHooks(); }],
     ["a spellshape arms the next cast", () => { Spellshape.register(); Spellshape.registerHooks(); }],
     ["a charge designated at the night's rest", () => { Charge.register(); Charge.registerHooks(); }],
     ["an emanation centred on a charge", () => { ChargeAura.register(); ChargeAura.registerHooks(); }],

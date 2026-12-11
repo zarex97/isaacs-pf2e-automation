@@ -2029,6 +2029,14 @@
             },
             "unravel-knowledge": {
                 "Unravel": "unravelled knowledge"
+            },
+            "pact-broker": {
+                "Prompt": "Does the target accept the pact of peace?",
+                "Accepts": "It accepts",
+                "Refuses": "It refuses",
+                "Accepted": "pact accepted",
+                "Refused": "pact refused",
+                "AlreadyImmune": "The target is temporarily immune to Pact Broker."
             }
         },
         "Conditions": {
@@ -3310,6 +3318,11 @@
             "Title": "Unravel {target}'s knowledge",
             "Ask": "Which action, activity or spell of {target}'s do you unravel?",
             "Hurts": "{name}: {actor} fumbles the unravelled ability"
+        },
+        "Pact": {
+            "Result": "{actor} breaks the pact: {degree}.",
+            "Immune": "Pact Broker: immune",
+            "Lie": "Pact Broker: a pact kept"
         }
     }
 }
