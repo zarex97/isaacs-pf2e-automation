@@ -181,6 +181,9 @@ the master's daily count is refused, and once the day's picks are made they chan
   untrained skill and an upgrade to trained is written onto the item (*Witch Dedication*).
 - `repertoireCantrips: n` — as the item arrives, the user picks `n` common cantrips of each spontaneous entry's tradition it does
   not hold, put in that repertoire and gone with the item (*Cantrip Expansion*'s spontaneous half; `extraCantrips` the prepared).
+- `siphonsPower: { below }` — refused once its holder has acted this turn (in an encounter, its own turn only); used, the user
+  picks a spell an item granted into the familiar's entry and a rank from its own to `below` under that entry's highest slot,
+  and it is cast at once, spending no slot (*Siphon Power*).
 - `designatesCharge: { count, excludes }` — at the night's rest the owner names `count` creatures (`"int"`: the Intelligence
   modifier) as charges, kept on the holder, with *Sense your Charge* granted; `excludes` (`"familiar"`, `"minion"`) are never
   offered (*Witch's Charge*, *Witch's Communion*, *Seneschal Witch Dedication*).

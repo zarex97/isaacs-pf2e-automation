@@ -709,7 +709,8 @@
                 "chargesByPatron": "Witches of a patron as charges",
                 "impartsRitual": "A ritual given to a charge",
                 "asksSuboption": "A choice asked on cast and Sustain",
-                "repertoireCantrips": "Cantrips added to a repertoire"
+                "repertoireCantrips": "Cantrips added to a repertoire",
+                "siphonsPower": "A patron's spell without a slot"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -815,7 +816,8 @@
             "ChargesByPatron": "Allied witches of the chosen patron in sight count as charges",
             "ImpartsRitual": "Can give a ritual it knows to a charge",
             "AsksSuboption": "Asks for its choice on every cast and Sustain",
-            "RepertoireCantrips": "Asks for {count} cantrips for a spontaneous repertoire"
+            "RepertoireCantrips": "Asks for {count} cantrips for a spontaneous repertoire",
+            "SiphonsPower": "Casts a patron's or lesson's spell, {below} rank or more below the highest slot, spending no slot; refused once you have acted this turn in an encounter"
         },
         "Vanilla": {
             "command": {
@@ -3229,6 +3231,13 @@
         "RepertoireCantrips": {
             "Ask": "Choose {count} cantrips to add to {entry}.",
             "Fewer": "{picked} of {count} cantrips were chosen: pick different ones to fill the rest."
+        },
+        "SiphonPower": {
+            "NotYourTurn": "{actor} can siphon power only on their own turn.",
+            "Acted": "{actor} has already acted this turn: siphon power only before acting.",
+            "Nothing": "{actor}'s familiar knows no spell from the patron or a lesson low enough to siphon.",
+            "Ask": "Which spell does {actor} cast, spending no slot?",
+            "Rank": "rank {rank}"
         }
     }
 }

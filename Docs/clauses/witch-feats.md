@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 92 |
-| ✅ | 75 |
+| ☐ | 86 |
+| ✅ | 81 |
 | ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -512,12 +512,12 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-48a | "Frequency once per day" | economy:frequency | A second use the same day is refused; the night's rest refills it | pf2e: frequency 1/day, spent through the sheet's use; module: `frequencyGuard` refuses the use card at 0 |  | ☐ |
-| WIF-48b | "Requirements You haven't acted yet on your turn." | economy:requires | Refused once the witch has used any action this turn | nothing |  | ☐ |
-| WIF-48c | "During your turn, you can cast one spell your familiar knows that was granted by your patron or lessons" | economy:requires · reach:companion | This turn, one spell the familiar knows from the patron or a lesson may be cast through it; a spell from anywhere else is not, and the allowance ends with the turn | nothing |  | ☐ |
-| WIF-48d | "without spending a spell slot to do so (or even having it prepared)" | economy:cost-waived | That one cast spends no slot and needs none prepared; a second cast that turn spends as usual | nothing; precedent free cast with `consume: false` (`isaacsHBPF2e:S-65e`) |  | ☐ |
-| WIF-48e | "The spell must be at least 1 rank lower than your highest-rank witch spell slot." | economy:requires | A spell at the rank of the witch's highest slot is refused the free cast | nothing |  | ☐ |
-| WIF-48f | "This feat has the trait corresponding to the tradition of spells you cast (arcane, divine, occult, or primal)." | effect:trait-gained | The feat carries the patron's tradition trait | pf2e: ItemAlteration adds `{actor\|system.proficiencies.aliases.witch}` to the feat's traits |  | ☐ |
+| WIF-48a | "Frequency once per day" | economy:frequency | A second use the same day is refused; the night's rest refills it | pf2e: frequency 1/day, spent through the sheet's use; module: `frequencyGuard` refuses the use card at 0 | Cloud, world pf, ZZ Witch Clone outside an encounter: used, frequency 1→0; a second use refused ("Siphon Power: no uses left (1 per day)"); the night's rest refilled it to 1 | ✅ |
+| WIF-48b | "Requirements You haven't acted yet on your turn." | economy:requires | Refused once the witch has used any action this turn | nothing | In an encounter on the clone's own turn, before acting: the use went through. Round 2, after casting Evil Eye first: refused "has already acted this turn: siphon power only before acting" (frequency kept at 1); on the dummy's turn: refused "only on their own turn". Outside an encounter there is no turn and it is not refused (`siphonsPower`) | ✅ |
+| WIF-48c | "During your turn, you can cast one spell your familiar knows that was granted by your patron or lessons" | economy:requires · reach:companion | This turn, one spell the familiar knows from the patron or a lesson may be cast through it; a spell from anywhere else is not, and the allowance ends with the turn | nothing | Used, the witch is asked for a spell from the familiar's entry that the patron or a lesson granted, and it is cast at once: Command (granted by the patron) was offered and cast; Fear, put in the same entry by hand, was not offered (control) | ✅ |
+| WIF-48d | "without spending a spell slot to do so (or even having it prepared)" | economy:cost-waived | That one cast spends no slot and needs none prepared; a second cast that turn spends as usual | nothing; precedent free cast with `consume: false` (`isaacsHBPF2e:S-65e`) | The siphoned Command was cast unprepared and its card posted; the familiar entry's slots read 0 expended of 33 before and after (pf2e's cast with `consume: false`) | ✅ |
+| WIF-48e | "The spell must be at least 1 rank lower than your highest-rank witch spell slot." | economy:requires | A spell at the rank of the witch's highest slot is refused the free cast | nothing | The entry's highest slot is 10th: Command was offered at ranks 1 to 9 only, and cast at rank 9 when that was picked; rank 10 never offered | ✅ |
+| WIF-48f | "This feat has the trait corresponding to the tradition of spells you cast (arcane, divine, occult, or primal)." | effect:trait-gained | The feat carries the patron's tradition trait | pf2e: ItemAlteration adds `{actor\|system.proficiencies.aliases.witch}` to the feat's traits | pf2e's own ItemAlteration: the clone (witch tradition occult) holds the feat with traits witch and occult, and its card shows Occult · Witch | ✅ |
 
 ### WIF-49 Patron's Claim
 

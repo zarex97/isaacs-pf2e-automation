@@ -1,0 +1,6 @@
+{
+    "type": "feat",
+    "siphonsPower": {
+        "below": 1
+    }
+}

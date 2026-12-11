@@ -152,6 +152,7 @@ const SUMMARIES = {
     fortification: (spec) => [t("Indicator.Fortification", { dc: spec?.dc ?? "" })],
     takenAgainAt: (level) => [t("Indicator.TakenAgainAt", { level })],
     ifTrainedChoose: () => [t("Indicator.IfTrainedChoose")],
+    siphonsPower: (spec) => [t("Indicator.SiphonsPower", { below: spec?.below ?? 1 })],
     repertoireCantrips: (n) => [t("Indicator.RepertoireCantrips", { count: n })],
     waivesCheck: (spec) => [t("Indicator.WaivesCheck", { check: spec?.check ?? "" })],
     conditionCounteract: (spec) => [t("Indicator.ConditionCounteract", { conditions: (spec?.conditions ?? []).join(", "), dc: spec?.dc ?? "" })],

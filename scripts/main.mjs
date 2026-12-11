@@ -78,6 +78,7 @@ import { FormulaGrant } from "./vanilla/formula-grant.mjs";
 import { TakenAgain } from "./vanilla/taken-again.mjs";
 import { IfTrainedChoose } from "./vanilla/if-trained-choose.mjs";
 import { RepertoireCantrips } from "./vanilla/repertoire-cantrips.mjs";
+import { SiphonPower } from "./vanilla/siphon-power.mjs";
 import { ManeuverWeapon } from "./weapons/maneuver-weapon.mjs";
 import { StrikeGates } from "./weapons/strike-gates.mjs";
 import { TargetMarks } from "./lib/target-marks.mjs";
@@ -235,6 +236,7 @@ export const INIT = [
     ["one hex a turn", () => TurnLimit.register()],
     ["the familiar, a minion kept like a Dependent", () => { Familiar.register(); Familiar.registerHooks(); }],
     ["a Sustain of another spell", () => SustainAnother.register()],
+    ["a patron's spell cast without a slot", () => SiphonPower.register()],
     ["a spellshape arms the next cast", () => { Spellshape.register(); Spellshape.registerHooks(); }],
     ["a charge designated at the night's rest", () => { Charge.register(); Charge.registerHooks(); }],
     ["an emanation centred on a charge", () => { ChargeAura.register(); ChargeAura.registerHooks(); }],

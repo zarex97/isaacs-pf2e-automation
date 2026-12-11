@@ -19411,6 +19411,12 @@
             },
             "minionUse": true
         },
+        "siphon-power": {
+            "type": "feat",
+            "siphonsPower": {
+                "below": 1
+            }
+        },
         "sky-sight": {
             "riders": [
                 {

@@ -1647,6 +1647,10 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
             { _id: "d", name: "Fear", system: { slug: "fear", traits: { rarity: "common", traditions: ["occult"], value: [] } } },
             { _id: "e", name: "Evil Eye", system: { slug: "evil-eye", traits: { rarity: "common", traditions: ["occult"], value: ["cantrip", "focus"] } } },
         ], "occult", ["shield"]).map((e) => e._id), ["a"]);
+    const { highestSlot, siphonRanks } = await import("../scripts/vanilla/siphon-power.mjs");
+    check("Siphon Power: a spell from its own rank to one under the highest slot",
+        [highestSlot({ slot0: { max: 5 }, slot1: { max: 3 }, slot9: { max: 2 }, slot10: { max: 0 } }), siphonRanks(3, 5), siphonRanks(5, 5), siphonRanks(1, 2)],
+        [9, [3, 4], [], [1]]);
     const { lessActions } = await import("../scripts/economy/spellshape.mjs");
     check("Quickened Casting: a cantrip or a spell 2 ranks below the highest slot, from a class entry",
         [fitsShape({ belowHighest: 2 }, { rank: 3, highest: 5 }), fitsShape({ belowHighest: 2 }, { rank: 4, highest: 5 }),
