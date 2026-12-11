@@ -206,6 +206,8 @@ the master's daily count is refused, and once the day's picks are made they chan
   `actsUncommanded` — in an encounter an uncommanded familiar still makes one check or move a round (*Independent*);
   `wouldTakeDamage: { forFamiliar, takesAll, ifDropping }` on the familiar's ability — a blow that would drop it is put to its master,
   who may spend a reaction to take the whole of it while the familiar's Hit Points do not move (*Lifelink*).
+- `avoidsDamageOnSave: true` *(1.9.0)* — the item's `ChoiceSet` names a save; its holder's success on that save empties the next damage
+  it takes, within a minute, and nothing else (*Damage Avoidance*).
 - `continuesNextRound: { option }` *(1.9.0)* — a use made the round right after the last continues it: no frequency spent (the refill
   stamped from the last round), and its creature carries the roll option `option` for its riders (*Vina Song*).
 - `animatesHut: { hp, hardness, guardFeet, speed, size, rank }` — *Animate a hut* (a day; not in an encounter) makes an NPC hut on the

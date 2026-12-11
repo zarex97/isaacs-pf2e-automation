@@ -134,6 +134,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | cryomister-major |  | 20-ft burst, all, includes you | 8 cold | difficult terrain, acrobatics on entering — success / crit. success: Sure footing on the ice (1 minutes, ends on leaving), 1 minutes |
 | cryomister-moderate |  | 10-ft burst, all, includes you | 3 cold | difficult terrain, acrobatics on entering — success / crit. success: Sure footing on the ice (1 minutes, ends on leaving), 1 minutes |
 | Curse of Death | 5 | up to 1 | GM note: “The target is temporarily immune to curses of death.”; success / failure / crit. failure: curse of death (1 minutes, while Sustained); success: affliction; failure: affliction; crit. failure: affliction; crit. success / success / failure / crit. failure: immune to curses of death (1 days) |  |
+| damage-avoidance |  |  |  |  |
 | Darkness | 2 | 20-ft burst (pf2e's), all, placed, no targets |  | darkness, outshining light up to its rank, 1 minutes; from rank 4, while inside: concealed, its rules, 1 minutes |
 | Darkvision | 2 |  | spell-effect-darkvision (below rank 3, on you); spell-effect-darkvision (from rank 3, below rank 5); spell-effect-darkvision (until it ends, from rank 5) |  |
 | Daze | 1 |  | crit. failure: stunned 1 |  |

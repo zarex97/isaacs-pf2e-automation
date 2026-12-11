@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 106 |
-| ✅ | 138 |
-| ⚠️ | 5 |
+| ☐ | 103 |
+| ✅ | 140 |
+| ⚠️ | 6 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 62 |
@@ -237,9 +237,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-012a | "Choose one type of save." | check:caster-choice | Picking the ability asks Fortitude, Reflex or Will | pf2e's ChoiceSet (fortitude, reflex, will) |  | ☐ |
-| FAM-012b | "Your familiar takes no damage when it rolls a success on that type of save" | when:save-made · effect:damage-reduced | A success or critical success on the chosen save applies no damage to the familiar, where a basic save would apply half | partial: pf2e's Note on a success or critical success of the chosen save — text only; the half damage still lands |  | ☐ |
-| FAM-012c | "this doesn't prevent effects other than damage." | — | On that success, a rider's effect other than damage still lands on the familiar | nothing |  | ☐ |
+| FAM-012a | "Choose one type of save." | check:caster-choice | Picking the ability asks Fortitude, Reflex or Will | pf2e's ChoiceSet (fortitude, reflex, will) | pf2e's own ChoiceSet (`save`: fortitude, reflex, will) asks as the ability is picked; `avoidsDamageOnSave` reads its answer. Cloud, world pf: answered reflex → a reflex success spares the familiar, a will success does not (control) | ✅ |
+| FAM-012b | "Your familiar takes no damage when it rolls a success on that type of save" | when:save-made · effect:damage-reduced | A success or critical success on the chosen save applies no damage to the familiar, where a basic save would apply half | partial: pf2e's Note on a success or critical success of the chosen save — text only; the half damage still lands | Cloud, world pf, ZZ Witch Clone's familiar, 20 fire through a damage card after a save at DC 20: no ability, reflex success → 20 lost (control); reflex chosen, reflex success → 0; the next blow with no new save → 20 (spent once); a reflex critical failure → 20; a will success → 20 | ✅ |
+| FAM-012c | "this doesn't prevent effects other than damage." | — | On that success, a rider's effect other than damage still lands on the familiar | nothing | Only `params.damage` is emptied in a damage-bus stage; the save's other riders are applied from its outcome before the damage and are not touched. Gap: no save carrying both damage and an effect was driven against the familiar | ⚠️ |
 
 ### FAM-013 Darkeater
 

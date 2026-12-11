@@ -71,6 +71,7 @@ export const AUTHORED_KEYS = Object.freeze([
     "anointsBroom",
     "animatesHut",
     "continuesNextRound",
+    "avoidsDamageOnSave",
     "healsOnRefocus",
     "actsUncommanded",
     "masterEffect",

@@ -2492,6 +2492,12 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
         [continues({ key: "c", round: 3 }, { key: "c", round: 4 }), continues({ key: "c", round: 3 }, { key: "c", round: 3 }),
          continues({ key: "c", round: 3 }, { key: "c", round: 5 }), continues({ key: "c", round: 3 }, { key: "d", round: 4 }), continues(null, { key: "c", round: 1 })],
         [true, false, false, false, false]);
+    const { spares } = await import("../scripts/dependents/damage-avoidance.mjs");
+    check("damage avoidance: a success or critical success on the chosen save, within a minute; not a failure, another save or later",
+        [spares({ statistic: "reflex", outcome: "success", at: 0 }, "reflex", 1000), spares({ statistic: "reflex", outcome: "criticalSuccess", at: 0 }, "reflex", 1000),
+         spares({ statistic: "reflex", outcome: "failure", at: 0 }, "reflex", 1000), spares({ statistic: "will", outcome: "success", at: 0 }, "reflex", 1000),
+         spares({ statistic: "reflex", outcome: "success", at: 0 }, "reflex", 120000), spares(null, "reflex", 0)],
+        [true, true, false, false, false, false]);
 }
 
 report("Automation tests");

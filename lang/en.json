@@ -744,7 +744,8 @@
                 "lightHeals": "Heals in bright light",
                 "healsOnRefocus": "Healed by Refocus",
                 "actsUncommanded": "One action uncommanded",
-                "continuesNextRound": "Continued the next round"
+                "continuesNextRound": "Continued the next round",
+                "avoidsDamageOnSave": "No damage on a success"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -876,7 +877,8 @@
             "LightHeals": "After a round in bright light it gains fast healing of half its master's level, lost out of it",
             "HealsOnRefocus": "The master's Refocus heals the familiar by the master's level",
             "ActsUncommanded": "In an encounter, uncommanded, it still takes one action a round",
-            "ContinuesNextRound": "Used again the very next round, it continues: no frequency spent, and its riders know it"
+            "ContinuesNextRound": "Used again the very next round, it continues: no frequency spent, and its riders know it",
+            "AvoidsDamageOnSave": "A success on the chosen save leaves it no damage; what else the save brings still lands"
         },
         "Vanilla": {
             "command": {

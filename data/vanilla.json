@@ -5204,6 +5204,10 @@
                 }
             ]
         },
+        "damage-avoidance": {
+            "type": "action",
+            "avoidsDamageOnSave": true
+        },
         "darkness": {
             "areaTargeting": {
                 "affects": "all",
