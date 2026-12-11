@@ -1836,7 +1836,8 @@
                 "Dragged": "dragged down: water is difficult terrain"
             },
             "malicious-shadow": {
-                "Shadow": "malicious shadow"
+                "Shadow": "malicious shadow",
+                "NoShadow": "The shadow vanishes if the target stops casting one (complete darkness or light); if another effect already controls its shadow, counteract that effect to take it for the hex's duration."
             },
             "mycological-malady": {
                 "Spores": "Voidcap Spores",

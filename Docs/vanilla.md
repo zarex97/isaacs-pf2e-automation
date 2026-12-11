@@ -355,7 +355,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | major-lesson |  |  |  |  |
 | major-resistance |  |  |  |  |
 | Malediction | 1 | 10-ft emanation (pf2e's), enemies | failure / crit. failure: spell-effect-malediction (ends on leaving) | moves with you, Sustain: +10 ft, newcomers save, will on a Sustain — failure / crit. failure: spell-effect-malediction (ends on leaving), 1 minutes |
-| Malicious Shadow | 3 | up to 1 | expire; malicious shadow (1 minutes, while Sustained) |  |
+| Malicious Shadow | 3 | up to 1 | expire; malicious shadow (1 minutes, while Sustained); GM note: “The shadow vanishes if the target stops casting one (complete darkness or light); if another effect already controls its shadow, counteract that effect to take it for the hex's duration.” |  |
 | mammoth-lord-dedication |  |  |  |  |
 | Manifest Will | 1 |  | manifest will (1 minutes, while Sustained, on you); aura-manifest-will (on you) |  |
 | manifold-modifications |  |  |  |  |

@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 90 |
-| ✅ | 129 |
-| ⚠️ | 3 |
+| ☐ | 83 |
+| ✅ | 135 |
+| ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 31 |
@@ -386,15 +386,15 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WHX-30a | "Your patron warps the target's shadow into a deadly form, such as strangling hands, a dangerous weapon, harrying runes, or the like." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, 2d10 untyped, sustained 1 minute; no table entry | Cloud, world pf, ZZ Witch L9 (rank-5 hexes), out of an encounter: Malicious Shadow at the dummy: its effect and *Sustain Malicious Shadow*. | ✅ |
 | WHX-30b | "The shadow moves along with the target, always remaining within reach." | — | Nothing to automate: the shadow is never on the board | nothing |  | — |
-| WHX-30c | "When you Cast the Spell, and each time you Sustain it, the shadow Strikes the target." | when:cast · when:sustain · check:attack · effect:recast | The cast and each Sustain roll the shadow's Strike at the target | pf2e's card at the cast only; `Sustain.apply` with `repeat` (VS-53e) is the precedent |  | ☐ |
-| WHX-30d | "The shadow's Strikes are melee spell attacks that deal 2d10 damage." | check:attack · effect:damage | The witch's melee spell attack against the target's AC; a hit 2d10, a critical hit double | pf2e's spell attack and 2d10 on the card |  | ☐ |
-| WHX-30e | "You choose the type of damage (bludgeoning, piercing, or slashing) when you Cast the Spell." | check:caster-choice · effect:damage-type | The type is asked at the cast and kept for every Strike | pf2e's damage is untyped |  | ☐ |
-| WHX-30f | "The shadow uses and contributes to your multiple attack penalty." | economy:attack-penalty | Each shadow Strike takes the witch's current multiple attack penalty and counts as one of her attacks | pf2e's spell attack counts toward the penalty at the cast only |  | ☐ |
+| WHX-30c | "When you Cast the Spell, and each time you Sustain it, the shadow Strikes the target." | when:cast · when:sustain · check:attack · effect:recast | The cast and each Sustain roll the shadow's Strike at the target | pf2e's card at the cast only; `Sustain.apply` with `repeat` (VS-53e) is the precedent | Cloud, world pf, in an encounter, ZZ Witch L9's Malicious Shadow at the dummy: the cast's card carries the shadow's spell attack; round 2's Sustain posted the card again, "Sustained — the attack again", with its attack and damage buttons (`sustained.repeat`) | ✅ |
+| WHX-30d | "The shadow's Strikes are melee spell attacks that deal 2d10 damage." | check:attack · effect:damage | The witch's melee spell attack against the target's AC; a hit 2d10, a critical hit double | pf2e's spell attack and 2d10 on the card | The attack from the card rolled the witch's spell attack against the dummy's AC; its damage 3d10 (rank 5), a critical double by pf2e's own card | ✅ |
+| WHX-30e | "You choose the type of damage (bludgeoning, piercing, or slashing) when you Cast the Spell." | check:caster-choice · effect:damage-type | The type is asked at the cast and kept for every Strike | pf2e's damage is untyped | pf2e's variant buttons on the cast's card ask the type — Bludgeoning, Piercing, Slashing; Slashing picked → "3d10 slashing"; round 2's Sustain repeated the Slashing variant, not the choice again (a variant picked after the cast is kept for the repeat, `sustain.mjs`). Before that fix the repeat posted the three-way choice again (control) | ✅ |
+| WHX-30f | "The shadow uses and contributes to your multiple attack penalty." | economy:attack-penalty | Each shadow Strike takes the witch's current multiple attack penalty and counts as one of her attacks | pf2e's spell attack counts toward the penalty at the cast only | As every rolled attack here, the penalty is the roller's pick from pf2e's card — Attack, −5, −10 buttons on each repeated card — and the shadow's attack-roll message is counted in the witch's attacks this turn (the attack ledger) | ✅ |
 | WHX-30g | "The shadow doesn't take up space, grant flanking, or have any other attributes a creature would." | — | Nothing to automate: nothing is put on the board | nothing |  | — |
 | WHX-30h | "The shadow can't make any attacks other than its Strike." | — | Nothing to automate: the shadow has no other attack to refuse | nothing |  | — |
-| WHX-30i | "The shadow vanishes if the target ceases to cast a shadow (usually if it moves into complete darkness or light)." | effect:gm-note | A GM note: the table ends the hex when the target has no shadow | nothing |  | ☐ |
-| WHX-30j | "If another effect is controlling the target's shadow when you cast malicious shadow , you can attempt to counteract that effect to temporarily take control of the shadow for malicious shadow 's duration." | check:counteract | Against an effect controlling the shadow, a counteract check; a success suppresses it for the hex's duration | nothing — `resolveCounteract` (`api.riderApply`) is the precedent |  | ☐ |
-| WHX-30k | "Heightened (+2) The Strike damage increases by 1d10." | scaling:dice-per-rank · effect:damage | Rank 5: 3d10 | pf2e's interval heightening |  | ☐ |
+| WHX-30i | "The shadow vanishes if the target ceases to cast a shadow (usually if it moves into complete darkness or light)." | effect:gm-note | A GM note: the table ends the hex when the target has no shadow | nothing | The cast posted "Left to the table: The shadow vanishes if the target stops casting one (complete darkness or light)…" to the GM | ✅ |
+| WHX-30j | "If another effect is controlling the target's shadow when you cast malicious shadow , you can attempt to counteract that effect to temporarily take control of the shadow for malicious shadow 's duration." | check:counteract | Against an effect controlling the shadow, a counteract check; a success suppresses it for the hex's duration | nothing — `resolveCounteract` (`api.riderApply`) is the precedent | Cloud, world pf: the cast's note to the GM names it — "if another effect already controls its shadow, counteract that effect" — but no effect says it controls a shadow, so the counteract check is the table's to roll (`riderApply.resolveCounteract` would run it once one could be named) | ⚠️ |
+| WHX-30k | "Heightened (+2) The Strike damage increases by 1d10." | scaling:dice-per-rank · effect:damage | Rank 5: 3d10 | pf2e's interval heightening | Rank 5: the damage roll read 3d10 slashing (2d10 + 1d10 at the +2 step) | ✅ |
 
 ### WHX-31 Mycological Malady
 

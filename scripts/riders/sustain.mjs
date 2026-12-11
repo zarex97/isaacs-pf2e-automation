@@ -215,6 +215,23 @@ export const Sustain = {
 
     /** An effect gone takes its Sustain action with it. Active GM only. */
     registerHooks() {
+        // A variant chosen after the cast — *Malicious Shadow*'s damage type, picked from pf2e's variant card — is the one
+        // each Sustain repeats (1.9.0): "You choose the type of damage … when you Cast the Spell."
+        // pf2e's variant button rewrites the cast's card in place, so an update is heard as well as a new card.
+        const keepVariant = async (message) => {
+            if (game.users.activeGM?.id !== game.user.id) return;
+            const origin = message.flags?.pf2e?.origin;
+            const overlays = origin?.variant?.overlays;
+            if (origin?.type !== "spell" || !Array.isArray(overlays) || !overlays.length) return;
+            const actor = message.actor;
+            const action = actor?.items?.find((i) => i.type === "action" && i.flags?.[LIB_ID]?.[FLAG]?.repeat && i.flags[LIB_ID][FLAG].spellUuid === origin.uuid);
+            if (!action) return;
+            const spec = action.flags[LIB_ID][FLAG];
+            if (JSON.stringify(spec.repeat.overlayIds ?? []) === JSON.stringify(overlays)) return;
+            await action.setFlag(LIB_ID, FLAG, { ...spec, repeat: { ...spec.repeat, overlayIds: overlays } });
+        };
+        Hooks.on("createChatMessage", keepVariant);
+        Hooks.on("updateChatMessage", keepVariant);
         Hooks.on("deleteItem", async (item) => {
             if (game.users.activeGM?.id !== game.user.id) return;
             const actor = item?.parent;
