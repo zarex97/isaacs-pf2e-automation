@@ -437,6 +437,9 @@ const { describeActor, describeDamage } = await import("../scripts/lib/roll-opti
     check("a Strike's riders are searched across the sheet, in any registered scope", ids(collectRiders({ event: "strike-resolved", item: fist, actor })), ["cloth#0"]);
     actor.flags[LIB_ID] = { strikeTechnique: { itemId: "tech" } };
     check("an armed spell's Strike rider joins that Strike", ids(collectRiders({ event: "strike-resolved", item: fist, actor })), ["cloth#0", "tech#0"]);
+    // pf2e's battle-form Strike carries its effect's id: the effect's own riders are still read.
+    const form = { id: "form", type: "effect", flags: { [LIB_ID]: { riders: [strikeRider] } } };
+    check("a battle form's Strike, sharing its effect's id, still reads the effect's riders", ids(collectRiders({ event: "strike-resolved", item: { id: "form", type: "weapon", flags: {} }, actor: { items: [form], flags: {} } })), ["form#0"]);
 
     const nested = spell("nested", [{ apply: { type: "save", riders: [saveRider, { apply: { type: "choice" } }] } }]);
     check("a nested rider is found by its address", riderAt(nested, [0, "riders", 1])?.apply?.type, "choice");

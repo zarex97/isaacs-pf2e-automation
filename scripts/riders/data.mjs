@@ -216,8 +216,11 @@ export function collectRiders({ event, item, actor }) {
     const sources = [];
     const candidates = ITEM_SCOPED_EVENTS.has(event) ? [item] : [item, ...(actor?.items ?? [])];
     for (const candidate of candidates) {
-        if (!candidate || seen.has(candidate.id)) continue;
-        seen.add(candidate.id);
+        // By type and id (1.9.0): pf2e gives a battle form's Strikes the id of the effect that grants them, and keyed by id
+        // alone the effect — and every rider it carries — was skipped as already seen (*Insect Form*'s web).
+        const key = `${candidate?.type}:${candidate?.id}`;
+        if (!candidate || seen.has(key)) continue;
+        seen.add(key);
         if (scopedAway(candidate, item, event, actor)) continue;
         sources.push(candidate);
     }
