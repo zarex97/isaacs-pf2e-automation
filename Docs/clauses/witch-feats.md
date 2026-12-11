@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 38 |
-| ✅ | 129 |
+| ☐ | 35 |
+| ✅ | 132 |
 | ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -489,9 +489,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-45a | "When you successfully use Counterspell to counteract a spell that affects targeted creatures or an area, you can turn that spell's effect back on its caster." | check:counteract · check:caster-choice | After a successful Counterspell against a spell with targets or an area, the witch is asked whether to reflect it; a failed counteract, or a spell with neither, asks nothing | nothing — the feat has no rule elements, and Counterspell itself is not automated (WIF-03) |  | ☐ |
-| WIF-45b | "When reflected, the spell affects only the original caster, even if it's an area spell or it would normally affect more than one creature." | reach:single | Reflected, the spell resolves against its caster alone: no area is placed and no other creature is affected | nothing |  | ☐ |
-| WIF-45c | "The original caster can attempt a save and use other defenses against the reflected spell as normal." | check:save | The original caster rolls the spell's save, with its own bonuses and resistances, against the spell's own DC | nothing |  | ☐ |
+| WIF-45a | "When you successfully use Counterspell to counteract a spell that affects targeted creatures or an area, you can turn that spell's effect back on its caster." | check:counteract · check:caster-choice | After a successful Counterspell against a spell with targets or an area, the witch is asked whether to reflect it; a failed counteract, or a spell with neither, asks nothing | nothing — the feat has no rule elements, and Counterspell itself is not automated (WIF-03) | Cloud, world pf: ZZ Witch Clone (Counterspell (Prepared), Reflect Spell, Fear prepared) beside ZZ Witch L9, made an enemy, casting Fear at ZZ Witch L1: the Counterspell succeeded (45 vs DC 24) → "You countered ZZ Witch L9's Fear. Turn it back on its caster?"; taken → "ZZ Witch Clone turns Fear back on ZZ Witch L9"; declined → no Fear card at all (control); a failed counteract (26) → only "fails to counter", the reflection not asked (`reflectsSpell`) | ✅ |
+| WIF-45b | "When reflected, the spell affects only the original caster, even if it's an area spell or it would normally affect more than one creature." | reach:single | Reflected, the spell resolves against its caster alone: no area is placed and no other creature is affected | nothing | Cloud, world pf: ZZ Witch Clone (Counterspell (Prepared), Reflect Spell, Fear prepared) beside ZZ Witch L9, made an enemy, casting Fear at ZZ Witch L1: the reflected Fear's card was posted with ZZ Witch L9 its only target — L1, the original target, not on it, and no area placed | ✅ |
+| WIF-45c | "The original caster can attempt a save and use other defenses against the reflected spell as normal." | check:save | The original caster rolls the spell's save, with its own bonuses and resistances, against the spell's own DC | nothing | Cloud, world pf: ZZ Witch Clone (Counterspell (Prepared), Reflect Spell, Fear prepared) beside ZZ Witch L9, made an enemy, casting Fear at ZZ Witch L1: the reflected card is the spell's own, at its rank and DC: L9's save is the card's target row, with his own bonuses and resistances as any save from a card | ✅ |
 
 ### WIF-46 Rites of Transfiguration
 

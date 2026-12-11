@@ -196,6 +196,8 @@ the master's daily count is refused, and once the day's picks are made they chan
 - Temporary items *(1.9.0)* — an effect put on by one of a character's temporary items (pf2e's daily crafting) ends at that
   character's next Rest for the Night, wherever it is (*Cauldron*). `grantsFormulas` takes `anyTraits`, a `maxLevel` for its
   base formulas, and `byLevel: { from, every, count }`, one more formula of at most that level as each is reached.
+- `reflectsSpell: true` — after a successful `counterspell`, a spell with a target or an area is offered back: taken, its card is posted
+  at its own rank with its caster the only target and no area, the caster saving from it (*Reflect Spell*).
 - `covenSpell: { within }` — on a reaction: before an ally's spell is aimed, each holder within `within` feet with a reaction is asked:
   a status bonus to that spell's damage equal to its rank (for a damaging spell with no duration), or one of its own `spellshape`
   items that fits the spell and has a use left (when the ally's spell takes no shape already); taken, the reaction is spent

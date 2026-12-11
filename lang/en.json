@@ -731,7 +731,8 @@
                 "portent": "A portent read in a fall",
                 "ceremonialKnife": "A knife made a wand",
                 "bottlesHex": "A hex in a bottle",
-                "covenSpell": "An ally's spell linked to the witch's"
+                "covenSpell": "An ally's spell linked to the witch's",
+                "reflectsSpell": "A countered spell turned back"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -850,7 +851,8 @@
             "Portent": "Offered when a creature within {within} feet drops to 0 HP; a d12 picks the type its next blow is weak to",
             "CeremonialKnife": "At the night's rest a knife holds one of the familiar's spells, cast once a day",
             "BottlesHex": "{minutes} minutes and a Focus Point brew a potion that casts a hex at whoever drinks it",
-            "CovenSpell": "Offered as an ally within {within} feet casts: a damage bonus equal to the rank, or one of your spellshapes"
+            "CovenSpell": "Offered as an ally within {within} feet casts: a damage bonus equal to the rank, or one of your spellshapes",
+            "ReflectsSpell": "After a successful Counterspell, a spell with targets or an area may be turned on its caster alone"
         },
         "Vanilla": {
             "command": {
@@ -3258,7 +3260,11 @@
             "Decline": "Let it be cast",
             "Check": "Counterspell: {spell}",
             "Countered": "{holder} counters {caster}'s {spell}: it is disrupted.",
-            "Failed": "{holder} fails to counter {caster}'s {spell}."
+            "Failed": "{holder} fails to counter {caster}'s {spell}.",
+            "Reflect": "Reflect Spell",
+            "ReflectIt": "Reflect {spell}",
+            "ReflectQuestion": "You countered {caster}'s {spell}. Turn it back on its caster?",
+            "Reflected": "{holder} turns {spell} back on {caster}."
         },
         "Prolong": {
             "Title": "Prolong which of {name}'s conditions?",

@@ -464,6 +464,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Read Omens | 4 |  | message (on you) |  |
 | recoiling-relocation |  |  |  |  |
 | reconfigure |  |  |  |  |
+| reflect-spell |  |  |  |  |
 | Reflected Beauty | 4 |  | spell-effect-illusory-disguise (1 hours, on you) |  |
 | Regenerate | 7 |  | spell-effect-regenerate |  |
 | Repulsion | 6 | choose: 5-ft emanation or 10-ft emanation or 15-ft emanation or 20-ft emanation or 25-ft emanation or 30-ft emanation or 35-ft emanation or 40-ft emanation, all, placed, no targets |  | moves with you, repels: a will save on being inside at the cast or entering, once — success: difficult terrain closing in, failure: can't close in, 1 minutes |

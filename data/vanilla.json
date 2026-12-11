@@ -18510,6 +18510,9 @@
         "reconfigure": {
             "reconfigures": "one"
         },
+        "reflect-spell": {
+            "reflectsSpell": true
+        },
         "reflected-beauty": {
             "requires": {
                 "targetSameSize": true,

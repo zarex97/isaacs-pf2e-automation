@@ -66,6 +66,27 @@ async function offer(holder, spell, caster, rank) {
     return countered;
 }
 
+/**
+ * Turned back on its caster (`reflectsSpell`, 1.9.0). *Reflect Spell*: "When you successfully use Counterspell to counteract
+ * a spell that affects targeted creatures or an area, you can turn that spell's effect back on its caster. When reflected,
+ * the spell affects only the original caster, even if it's an area spell … The original caster can attempt a save and use
+ * other defenses against the reflected spell as normal." A countered spell with a target or an area, its counterer holding
+ * `reflectsSpell`, asks the counterer; taken, the spell's card is posted at its own rank with its caster as the one target —
+ * no area placed — and the caster saves from it, at the spell's own DC.
+ */
+async function reflect(holder, spell, caster, rank) {
+    if (![...(holder?.items ?? [])].some((item) => configOf(item, "reflectsSpell"))) return;
+    const targeted = !!String(spell.system?.target?.value ?? "").trim() || !!spell.system?.area;
+    if (!targeted) return;
+    const answer = await askOwner(holder, { actorName: holder.name, itemName: t("Counterspell.Reflect"), choices: ["reflect"], labels: { reflect: t("Counterspell.ReflectIt", { spell: spell.name }) }, declineLabel: t("Counterspell.Decline"), question: t("Counterspell.ReflectQuestion", { caster: caster.name, spell: spell.name }) });
+    if (answer !== "reflect") return;
+    const token = caster.getActiveTokens?.(true, false)?.[0];
+    for (const target of [...game.user.targets]) target.setTarget(false, { releaseOthers: false });
+    token?.setTarget(true, { user: game.user, releaseOthers: true });
+    await spell.toMessage(undefined, { data: { castRank: rank } });
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: holder }), content: `<p>${t("Counterspell.Reflected", { holder: holder.name, caster: caster.name, spell: spell.name })}</p>` });
+}
+
 export const Counterspell = {
     register() {
         CastPipeline.before("a foe's Counterspell", 3, async (spell, options) => {
@@ -77,7 +98,11 @@ export const Counterspell = {
             for (const holder of holders) {
                 if (!holder.isEnemyOf?.(caster) || !sees(holder, caster) || !looksAbleToReact(holder) || reactionSpent(holder)) continue;
                 const countered = await offer(holder, spell, caster, rank);
-                if (countered) return !!(await resistsDisruption(caster, spell));
+                if (countered && !(await resistsDisruption(caster, spell))) {
+                    await reflect(holder, spell, caster, rank);
+                    return false;
+                }
+                if (countered) return true;
             }
             return true;
         });
