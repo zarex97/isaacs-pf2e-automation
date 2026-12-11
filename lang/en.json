@@ -733,7 +733,8 @@
                 "bottlesHex": "A hex in a bottle",
                 "covenSpell": "An ally's spell linked to the witch's",
                 "reflectsSpell": "A countered spell turned back",
-                "anointsBroom": "A broom anointed to fly"
+                "anointsBroom": "A broom anointed to fly",
+                "animatesHut": "A hut brought to life"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -854,7 +855,8 @@
             "BottlesHex": "{minutes} minutes and a Focus Point brew a potion that casts a hex at whoever drinks it",
             "CovenSpell": "Offered as an ally within {within} feet casts: a damage bonus equal to the rank, or one of your spellshapes",
             "ReflectsSpell": "After a successful Counterspell, a spell with targets or an area may be turned on its caster alone",
-            "AnointsBroom": "At the night's rest a staff, polearm or broom is anointed; held, it is ridden at a fly Speed of {fly} feet"
+            "AnointsBroom": "At the night's rest a staff, polearm or broom is anointed; held, it is ridden at a fly Speed of {fly} feet",
+            "AnimatesHut": "A day's rite animates a hut ({hp} HP) that takes its witch's commands"
         },
         "Vanilla": {
             "command": {
@@ -3549,6 +3551,41 @@
             "Crash": "{actor}'s broom carries more than 30 Bulk and crashes to the ground.",
             "Dropped": "{actor}'s broom is no longer held: the ride ends.",
             "NoStrike": "You can't wield {broom} while riding it."
+        },
+        "WitchsHut": {
+            "Animate": "Animate a hut",
+            "AnimateText": "A rite of one day: a hut, small house, wagon or tent becomes your witch's hut.",
+            "Command": "Command your hut",
+            "CommandText": "Guard, Hide, Leap, Lock or Move; it takes hold after a round of reconfiguring.",
+            "Encounter": "Animating a hut takes a day: not in an encounter.",
+            "Reverts": "{hut} reverts to a mundane hut.",
+            "Name": "{witch}'s Hut",
+            "Made": "{witch} animates {hut}.",
+            "NoHut": "You have no hut to command.",
+            "Which": "Which command do you give your hut?",
+            "Cancel": "Cancel",
+            "Where": "Leap to whom?",
+            "Direction": "Which way does it go (blank: it follows you)?",
+            "Given": "{hut} reconfigures itself: {command}, in a round.",
+            "Mundane": "Hut",
+            "Hidden": "A mundane hut (illusion)",
+            "Guarding": "{hut} watches for trespassers within {feet} feet.",
+            "Moving": "{hut} moves at a Speed of {speed} feet: {direction}.",
+            "Follow": "after its witch",
+            "Locked": "{hut}'s entrances are sealed by lock (DC {dc}).",
+            "Unlocked": "{hut}'s entrances are unlocked.",
+            "Leapt": "{hut} leaps beside {to}, with {count} creature(s) inside.",
+            "Cannot": "{hut} can't attack or attempt skill checks.",
+            "ArmorBroken": "Construct armor: AC −4",
+            "Screams": "{hut} spots {who} (Stealth DC {dc}) and screams!",
+            "Quiet": "{hut} misses {who} (Stealth DC {dc}).",
+            "Cmd": {
+                "Guard": "Guard",
+                "Hide": "Hide",
+                "Leap": "Leap",
+                "Lock": "Lock",
+                "Move": "Move"
+            }
         }
     }
 }

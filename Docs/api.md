@@ -196,6 +196,10 @@ the master's daily count is refused, and once the day's picks are made they chan
 - Temporary items *(1.9.0)* — an effect put on by one of a character's temporary items (pf2e's daily crafting) ends at that
   character's next Rest for the Night, wherever it is (*Cauldron*). `grantsFormulas` takes `anyTraits`, a `maxLevel` for its
   base formulas, and `byLevel: { from, every, count }`, one more formula of at most that level as each is reached.
+- `animatesHut: { hp, hardness, guardFeet, speed, size, rank }` — *Animate a hut* (a day; not in an encounter) makes an NPC hut on the
+  scene with its witch's AC, saves and Perception, `hp` Hit Points, `hardness` off each blow, construct armor, and no attacks or
+  skill checks; a new one ends the last. *Command your hut* (1 action, auditory, concentrate) gives Guard, Hide, Leap, Lock or
+  Move, in force a round later, kept by the hut whatever becomes of its witch (*Witch's Hut*).
 - `anointsBroom: { fly, laden, ladenPenalty, crash, broomstick, broomstickBonus, formula }` — at the night's rest a staff, polearm
   or broom its holder owns is anointed (the magical trait added, the last one's taken back); *Ride* starts and ends a fly Speed of
   `fly` (`broomstickBonus` status more on a flying broomstick, which may be let work for anyone) while it is held, `ladenPenalty`

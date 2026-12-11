@@ -628,6 +628,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | witchs-broom |  |  |  |  |
 | witchs-charge |  |  |  |  |
 | witchs-communion |  |  |  |  |
+| witchs-hut |  |  |  |  |
 | wrapped-in-smoke |  | 5-ft emanation, all, includes you, placed, no targets |  | while inside: concealed, its rules, 1 minutes |
 | wukong-extension |  |  |  |  |
 | xidao-sea-mine-drop |  |  |  |  |
