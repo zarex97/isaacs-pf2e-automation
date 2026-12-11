@@ -144,7 +144,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Detect Poison | 1 |  | detect-poison |  |
 | devastating-weaponry |  | 30-ft emanation, enemies | strikes (on you) |  |
 | devourer-of-decay |  |  |  |  |
-| Discern Secrets | 1 | up to 1, +1 at rank 5 | discern secrets (1 minutes, while Sustained); immune to Discern Secrets (1 minutes); GM note: “The target is temporarily immune to Discern Secrets: the hex does nothing.” |  |
+| Discern Secrets | 1 | up to 1, +2 at rank 5 | discern secrets (1 minutes, while Sustained); immune to Discern Secrets (1 minutes); use-action; GM note: “The target is temporarily immune to Discern Secrets: the hex does nothing.” |  |
 | Disguise Magic | 1 |  | disguise (on you) |  |
 | Disintegrate | 6 |  | rays (on you) |  |
 | Dispel Magic | 2 |  | counteract |  |

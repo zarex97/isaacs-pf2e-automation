@@ -5420,7 +5420,7 @@
                 "heightening": {
                     "atRank": {
                         "5": {
-                            "maxTargets": 1
+                            "maxTargets": 2
                         }
                     }
                 }
@@ -5480,6 +5480,26 @@
                         "label": "ISAACS_AUTOMATION.Vanilla.discern-secrets.Immune",
                         "slug": "discern-secrets-immunity",
                         "rules": []
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:discern-secrets-immunity"
+                        }
+                    ],
+                    "apply": {
+                        "type": "use-action",
+                        "actions": [
+                            "recall-knowledge",
+                            "seek",
+                            "sense-motive"
+                        ],
+                        "boost": {
+                            "effect": "discern-secrets",
+                            "value": 1
+                        }
                     }
                 },
                 {

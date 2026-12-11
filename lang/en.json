@@ -3165,7 +3165,8 @@
             "RecallTitle": "{familiar}: Recall Knowledge",
             "RecallAsk": "Which of your trained skills does your familiar use?",
             "RecallLabel": "Recall Knowledge ({familiar})",
-            "RecallTold": "{familiar} recalls knowledge with {master}'s {skill} and passes it on."
+            "RecallTold": "{familiar} recalls knowledge with {master}'s {skill} and passes it on.",
+            "Pick": "Which does {actor} use, for free?"
         },
         "LingeringRider": {
             "Name": "Lingering area",

@@ -180,7 +180,8 @@ rounds later, once a case, with `trait` added (*Familiar of Ongoing Misery*).
 (`maxStageSeconds`; a stage lasts a round unless the affliction's `stageLength` says otherwise), its stage moved as its own save
 would (*Restorative Moment*).
 
-*(1.9.0)* `use-action` (`{ action }`) has the rider's creature use that pf2e action now (*Familiar of Keen Senses*' Point Out), and
+*(1.9.0)* `use-action` (`{ action }`) has the rider's creature use that pf2e action now (*Familiar of Keen Senses*' Point Out) —
+`actions: [...]` asks which, and `boost: { effect, value }` sets that effect's status bonus on the statistic it rolled (*Discern Secrets*) —, and
 `master-recall` has a familiar Recall Knowledge, secretly, with one of its master's trained skills (*Familiar of Insightful
 Observation*).
 

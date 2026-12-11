@@ -1663,6 +1663,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("Restorative Moment: a stage of a day or less, not a week", [stageSeconds({ value: 1, unit: "days" }) <= 86400, stageSeconds({ value: 1, unit: "weeks" }) <= 86400, stageSeconds({ value: 6, unit: "rounds" })], [true, false, 36]);
     const { isReaction } = await import("../scripts/economy/offered-at.mjs");
     check("Return the Favor: a reaction action, a reaction spell, not an action", [isReaction({ system: { actionType: { value: "reaction" } } }), isReaction({ system: { time: { value: "reaction" } } }), isReaction({ system: { actionType: { value: "action" } } })], [true, true, false]);
+    const { statisticOfDomains } = await import("../scripts/riders/use-action.mjs");
+    check("Discern Secrets: the statistic a check rolled", [statisticOfDomains(["perception", "check"], ["arcana"]), statisticOfDomains(["arcana", "int-based", "skill-check"], ["arcana", "occultism"]), statisticOfDomains(["check"], ["arcana"])], ["perception", "arcana", null]);
     const { lessActions } = await import("../scripts/economy/spellshape.mjs");
     check("Quickened Casting: a cantrip or a spell 2 ranks below the highest slot, from a class entry",
         [fitsShape({ belowHighest: 2 }, { rank: 3, highest: 5 }), fitsShape({ belowHighest: 2 }, { rank: 4, highest: 5 }),
