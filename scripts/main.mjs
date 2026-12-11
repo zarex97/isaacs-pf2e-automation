@@ -80,6 +80,7 @@ import { IfTrainedChoose } from "./vanilla/if-trained-choose.mjs";
 import { RepertoireCantrips } from "./vanilla/repertoire-cantrips.mjs";
 import { SiphonPower } from "./vanilla/siphon-power.mjs";
 import { SwapsSlot } from "./dependents/swaps-slot.mjs";
+import { VisionLink } from "./riders/vision-link.mjs";
 import { ManeuverWeapon } from "./weapons/maneuver-weapon.mjs";
 import { StrikeGates } from "./weapons/strike-gates.mjs";
 import { TargetMarks } from "./lib/target-marks.mjs";
@@ -239,6 +240,7 @@ export const INIT = [
     ["a Sustain of another spell", () => SustainAnother.register()],
     ["a patron's spell cast without a slot", () => SiphonPower.register()],
     ["a prepared slot swapped with the familiar", () => { SwapsSlot.register(); SwapsSlot.registerHooks(); }],
+    ["two creatures sharing their sight", () => VisionLink.registerHooks()],
     ["a spellshape arms the next cast", () => { Spellshape.register(); Spellshape.registerHooks(); }],
     ["a charge designated at the night's rest", () => { Charge.register(); Charge.registerHooks(); }],
     ["an emanation centred on a charge", () => { ChargeAura.register(); ChargeAura.registerHooks(); }],

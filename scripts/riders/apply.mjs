@@ -1,4 +1,5 @@
 import { degreeOf } from "../lib/degree.mjs";
+import { linkSource } from "./vision-link.mjs";
 import { ConditionGate, GATED } from "../lib/condition-gate.mjs";
 import { equippedTarget } from "./while-equipped.mjs";
 import { applyBlink, applyJump, applyLeap } from "./leap.mjs";
@@ -3734,6 +3735,13 @@ function effectSource(label, rules, rider, context) {
             ? { ...entry, apply: (({ perStep, ...rest }) => ({ ...rest, formula: growByStep(entry.apply.formula, perStep, riderSteps(entry, context)) }))(entry.apply) }
             : entry);
         source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { riders: carried(grown, dc), steps: riderSteps(rider, context) } });
+    }
+    // Two creatures' sight shared — *Share Vision* (1.9.0, `vision-link.mjs`): the caster's own effect partners the creature
+    // the cast was aimed at, the target's partners the caster.
+    if (rider.apply?.visionLink) {
+        const others = [context.eventTarget, ...(context.targets ?? [])].map((t) => t?.actor ?? t).filter((a) => a?.uuid && a !== context.actor);
+        const partner = rider.self ? others[0] ?? null : context.originActor;
+        linkSource(source, rider.apply.visionLink, context.actor ?? context.target?.actor, partner);
     }
     // Who this effect is linked to — *Spirit Link*'s ally, kept on the caster's effect.
     if (rider.apply?.link) {

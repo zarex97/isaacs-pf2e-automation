@@ -3238,7 +3238,12 @@
                 "condition-shared": {
                     "meaning": "Two linked creatures share a condition: when it lands on either, the same lands on the other, and it goes when the first one's does.",
                     "precedent": "WHX-18d",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/riders/vision-link.mjs"
+                    ],
+                    "authored": [
+                        "riders[].apply.visionLink: { senses, conditions }"
+                    ],
                     "phrases": [
                         "if either of you are Blinded or Dazzled, you both are"
                     ]

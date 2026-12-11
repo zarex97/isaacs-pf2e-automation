@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 119 |
-| ✅ | 103 |
+| ☐ | 116 |
+| ✅ | 106 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -250,10 +250,10 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WHX-18a | "Your patron temporarily links your vision with that of another, causing both of you to be able to see through each other's eyes." | when:cast · reach:single · effect:sense · ending:duration | Cast at one willing creature within 30 feet; the link lasts 10 minutes, not Sustained | pf2e: 30 feet, 1 willing creature, 10 minutes; no table entry | Cloud, world pf, ZZ Witch L9 (rank-5 hexes), out of an encounter: Share Vision at ZZ Witch L1: the link on both, with no Sustain action (10 minutes, not Sustained). | ✅ |
-| WHX-18b | "For the duration of the hex, the two of you share any vision-based senses (such as darkvision or low-light vision)" | effect:sense | Each gets the other's vision senses: a witch without darkvision linked to one with it sees in the dark, and gives them back at the end | nothing — `senses.mjs` grants senses; `senses-link.mjs` (VS-139d) links two creatures |  | ☐ |
+| WHX-18b | "For the duration of the hex, the two of you share any vision-based senses (such as darkvision or low-light vision)" | effect:sense | Each gets the other's vision senses: a witch without darkvision linked to one with it sees in the dark, and gives them back at the end | nothing — `senses.mjs` grants senses; `senses-link.mjs` (VS-139d) links two creatures | Cloud, world pf, ZZ Witch L9 (no darkvision) cast Share Vision at ZZ Witch L1, given darkvision by a test effect: after the cast L9's senses read darkvision, L1's still darkvision; with the hex's effects gone L9's read none again (`visionLink`: a Sense rule for each of the partner's vision senses) | ✅ |
 | WHX-18c | "and gain a +2 status bonus to Perception checks" | effect:bonus | +2 status to Perception on both | pf2e's *Spell Effect: Share Vision* (+2 status Perception, 10 minutes), dragged on each by hand | Cloud, world pf, ZZ Witch L9 (rank-5 hexes), out of an encounter: Perception L1 3 → 5 and the witch 11 → 13. | ✅ |
-| WHX-18d | "but if either of you are Blinded or Dazzled, you both are." | effect:condition · effect:condition-shared | Blinded or dazzled landing on one puts the same on the other, and it goes when the first one's does | nothing |  | ☐ |
-| WHX-18e | "If you cast share vision while a previous casting of this hex is still in effect, the previous effect ends." | ending:replaces-previous | A new casting ends the old link | nothing — `endsPrevious` (VS-84d) is the precedent |  | ☐ |
+| WHX-18d | "but if either of you are Blinded or Dazzled, you both are." | effect:condition · effect:condition-shared | Blinded or dazzled landing on one puts the same on the other, and it goes when the first one's does | nothing | While linked: L1 blinded → L9 blinded; L1's removed → L9's removed; L9 dazzled → L1 dazzled. With the link ended, L1 blinded left L9 unblinded (control) | ✅ |
+| WHX-18e | "If you cast share vision while a previous casting of this hex is still in effect, the previous effect ends." | ending:replaces-previous | A new casting ends the old link | nothing — `endsPrevious` (VS-84d) is the precedent | Cast a second time at L1 while the first stood: one Share Vision effect on each after, not two (`endsPrevious`) | ✅ |
 
 ### WHX-19 Shroud of Night
 

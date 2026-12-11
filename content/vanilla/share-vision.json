@@ -18,7 +18,13 @@
                         "value": 2
                     }
                 ],
-                "endsPrevious": true
+                "endsPrevious": true,
+                "visionLink": {
+                    "conditions": [
+                        "blinded",
+                        "dazzled"
+                    ]
+                }
             }
         },
         {
@@ -40,7 +46,13 @@
                         "value": 2
                     }
                 ],
-                "endsPrevious": true
+                "endsPrevious": true,
+                "visionLink": {
+                    "conditions": [
+                        "blinded",
+                        "dazzled"
+                    ]
+                }
             }
         }
     ],
