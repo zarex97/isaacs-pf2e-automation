@@ -176,6 +176,10 @@ third), and `template` writes the answer into a formula: `"@actor.flags.system.o
 *(1.9.0)* `prolong` (`{ rounds, once, trait }`) offers the target's timed negative conditions and starts the one chosen that many
 rounds later, once a case, with `trait` added (*Familiar of Ongoing Misery*).
 
+*(1.9.0)* `affliction-saves` rolls one save at once against each affliction the target carries whose stage lasts a day or less
+(`maxStageSeconds`; a stage lasts a round unless the affliction's `stageLength` says otherwise), its stage moved as its own save
+would (*Restorative Moment*).
+
 *(1.9.0)* `use-action` (`{ action }`) has the rider's creature use that pf2e action now (*Familiar of Keen Senses*' Point Out), and
 `master-recall` has a familiar Recall Knowledge, secretly, with one of its master's trained skills (*Familiar of Insightful
 Observation*).

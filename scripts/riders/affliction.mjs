@@ -1,5 +1,6 @@
 import { t } from "../i18n.mjs";
 import { LIB_ID } from "../id.mjs";
+import { RiderExtensions } from "./extensions.mjs";
 
 /**
  * An affliction: stages, each with its damage and its conditions, and the save that moves between them.
@@ -96,22 +97,28 @@ export const Affliction = {
 
     /** The end of the creature's turn: a save against each affliction it carries. Active GM only. */
     async recover(actor) {
+        for (const effect of afflictionsOn(actor)) await recoverOne(actor, effect);
+    },
+
+    /**
+     * `affliction-saves` (1.9.0): a save at once against each affliction the target carries whose stage lasts a day or less,
+     * moving its stage as its own save would — *Restorative Moment*: "can immediately attempt one saving throw against each
+     * affliction it has with a stage length of 1 day or less". This module's afflictions, whose stages last a round unless
+     * their `stageLength` says otherwise (pf2e's own affliction items are not enabled in its release builds).
+     */
+    async savesNow(rider, context) {
+        const actor = context.actor;
+        if (!actor) return;
+        const limit = Number(rider.apply.maxStageSeconds) || 86400;
         for (const effect of afflictionsOn(actor)) {
-            const state = stateOf(effect);
-            const rounds = (Number(state.rounds) || 0) + 1;
-            const statistic = actor.getStatistic?.(state.save);
-            const roll = statistic ? await statistic.roll({ dc: { value: state.dc }, skipDialog: true, label: state.name, extraRollOptions: ["affliction", "poison"] }) : null;
-            const outcome = DEGREES[roll?.degreeOfSuccess ?? -1];
-            const stage = outcome ? nextStage(state.stage, outcome, state.stages.length) : state.stage;
-            if (stage === 0 || (state.maxRounds && rounds >= state.maxRounds)) {
-                await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p>${t(stage === 0 ? "Affliction.Cured" : "Affliction.Expired", { actor: actor.name, name: state.name })}</p>` });
-                await effect.delete();
-                continue;
-            }
-            await toStage(effect, stage, rounds);
+            if (stageSeconds(stateOf(effect).stageLength ?? { value: 1, unit: "rounds" }) > limit) continue;
+            await recoverOne(actor, effect, { advanceRounds: false });
         }
     },
 
+    register() {
+        RiderExtensions.registerApplyType("affliction-saves", (rider, context) => Affliction.savesNow(rider, context));
+    },
     registerHooks() {
         Hooks.on("pf2e.endTurn", (combatant) => {
             if (game.users.activeGM?.id === game.user.id) Affliction.recover(combatant?.actor);
@@ -158,4 +165,27 @@ async function stageDamage(actor, state, stage) {
     const roll = await new DamageRoll(parts.length === 1 ? parts[0] : `{${parts.join(",")}}`).evaluate();
     await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${state.name} — ${t("Affliction.Stage", { stage })}` });
     await actor.applyDamage({ damage: roll, token: actor.getActiveTokens?.(true, true)?.[0] ?? null });
+}
+
+/** One save against one of this module's afflictions, its stage moved; `advanceRounds` counts a turn's end toward its limit. */
+async function recoverOne(actor, effect, { advanceRounds = true } = {}) {
+    const state = stateOf(effect);
+    const rounds = (Number(state.rounds) || 0) + (advanceRounds ? 1 : 0);
+    const statistic = actor.getStatistic?.(state.save);
+    const roll = statistic ? await statistic.roll({ dc: { value: state.dc }, skipDialog: true, label: state.name, extraRollOptions: ["affliction", "poison"] }) : null;
+    const outcome = DEGREES[roll?.degreeOfSuccess ?? -1];
+    const stage = outcome ? nextStage(state.stage, outcome, state.stages.length) : state.stage;
+    if (stage === 0 || (state.maxRounds && rounds >= state.maxRounds)) {
+        await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p>${t(stage === 0 ? "Affliction.Cured" : "Affliction.Expired", { actor: actor.name, name: state.name })}</p>` });
+        await effect.delete();
+        return;
+    }
+    await toStage(effect, stage, rounds);
+}
+
+/** A pf2e duration `{ value, unit }` in seconds; an unknown unit counts as longer than any limit. Pure. */
+export function stageSeconds(duration) {
+    const per = { rounds: 6, round: 6, minutes: 60, minute: 60, hours: 3600, hour: 3600, days: 86400, day: 86400, weeks: 604800, week: 604800 };
+    const value = Number(duration?.value);
+    return per[duration?.unit] && Number.isFinite(value) ? value * per[duration.unit] : Infinity;
 }

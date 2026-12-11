@@ -35,6 +35,17 @@
                     "not": "rider:target:effect:restorative-moment-immunity"
                 }
             ],
+            "apply": {
+                "type": "affliction-saves"
+            }
+        },
+        {
+            "event": "action-used",
+            "predicate": [
+                {
+                    "not": "rider:target:effect:restorative-moment-immunity"
+                }
+            ],
             "duration": {
                 "value": 1,
                 "unit": "days"

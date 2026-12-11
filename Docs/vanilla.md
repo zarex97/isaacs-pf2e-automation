@@ -454,7 +454,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Regenerate | 7 |  | spell-effect-regenerate |  |
 | Repulsion | 6 | choose: 5-ft emanation or 10-ft emanation or 15-ft emanation or 20-ft emanation or 25-ft emanation or 30-ft emanation or 35-ft emanation or 40-ft emanation, all, placed, no targets |  | moves with you, repels: a will save on being inside at the cast or entering, once — success: difficult terrain closing in, failure: can't close in, 1 minutes |
 | Resist Energy | 2 | up to 1, +1 at rank 4, +3 at rank 7 | spell-effect-resist-energy |  |
-| Restorative Moment | 5 |  | climb; climb; immune to Restorative Moment (1 days); GM note: “The target is temporarily immune to Restorative Moment: the hex does nothing.” |  |
+| Restorative Moment | 5 |  | climb; climb; affliction-saves; immune to Restorative Moment (1 days); GM note: “The target is temporarily immune to Restorative Moment: the hex does nothing.” |  |
 | Restyle | 1 |  | restyle (on you) |  |
 | Return the Favor | 3 |  | spell-effect-return-the-favor |  |
 | Revealing Light | 2 | 10-ft burst (pf2e's), all | success: revealed (2 rounds); failure: revealed (1 minutes); crit. failure: revealed (10 minutes) |  |
@@ -598,7 +598,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | widen-spell |  |  |  |  |
 | wild-witchs-armaments |  |  | crit. success: save |  |
 | wilding-steward |  |  |  |  |
-| Wilding Word | 1 |  | success / failure / crit. failure: wilding word's speaker (1 minutes, carries damage-received condition, damage-received condition, on you); success: wilding word (1 minutes); failure: wilding word (1 minutes); crit. failure: wilding word (1 minutes) |  |
+| Wilding Word | 1 |  | success / failure / crit. failure: wilding word's speaker (1 minutes, while Sustained, carries damage-received condition, damage-received condition, on you); success: wilding word (1 minutes); failure: wilding word (1 minutes); crit. failure: wilding word (1 minutes) |  |
 | wind-up-cart |  |  |  |  |
 | witch-dedication |  |  |  |  |
 | witchs-charge |  |  |  |  |

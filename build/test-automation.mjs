@@ -1659,6 +1659,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("Veil of Dreams: an effect's own flat check before a concentrate action, none before another",
         [R9.flatCheckOwed({ traits: ["concentrate"], effects: [{ slug: "veil", traits: ["concentrate"], dc: 5 }] }), R9.flatCheckOwed({ traits: ["manipulate"], effects: [{ slug: "veil", traits: ["concentrate"], dc: 5 }] })],
         [{ slug: "veil", dc: 5 }, null]);
+    const { stageSeconds } = await import("../scripts/riders/affliction.mjs");
+    check("Restorative Moment: a stage of a day or less, not a week", [stageSeconds({ value: 1, unit: "days" }) <= 86400, stageSeconds({ value: 1, unit: "weeks" }) <= 86400, stageSeconds({ value: 6, unit: "rounds" })], [true, false, 36]);
     const { lessActions } = await import("../scripts/economy/spellshape.mjs");
     check("Quickened Casting: a cantrip or a spell 2 ranks below the highest slot, from a class entry",
         [fitsShape({ belowHighest: 2 }, { rank: 3, highest: 5 }), fitsShape({ belowHighest: 2 }, { rank: 4, highest: 5 }),

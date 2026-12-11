@@ -14,7 +14,7 @@
  * reached — the switch answers first — so it is refused instead. The tests keep this list and the switch equal.
  */
 /** Apply types this module registers itself through `registerApplyType` (1.9.0): its content may use them like the built-in ones. */
-export const MODULE_APPLY_TYPES = Object.freeze(["lingering", "use-action", "master-recall", "prolong"]);
+export const MODULE_APPLY_TYPES = Object.freeze(["lingering", "use-action", "master-recall", "prolong", "affliction-saves"]);
 
 export const BUILT_IN_APPLY_TYPES = Object.freeze([
     "prompt", "pick", "choice", "save", "pool", "damage", "death", "persistent-damage", "effect", "condition",

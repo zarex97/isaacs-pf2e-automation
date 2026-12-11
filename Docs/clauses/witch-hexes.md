@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 137 |
-| ✅ | 85 |
+| ☐ | 134 |
+| ✅ | 88 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -339,7 +339,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-26a | "Your patron's majesty—or their displeasure—comes in a growl from your throat, making other creatures reluctant to harm you." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; its effects last while the hex is Sustained, up to 1 minute | VS-117 — `content/vanilla/wilding-word.json`: its effects last a flat 1 minute, not Sustained |  | ☐ |
+| WHX-26a | "Your patron's majesty—or their displeasure—comes in a growl from your throat, making other creatures reluctant to harm you." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; its effects last while the hex is Sustained, up to 1 minute | VS-117 — `content/vanilla/wilding-word.json`: its effects last a flat 1 minute, not Sustained | Cloud, world pf, in an encounter, ZZ Witch L19's Wilding Word at the dummy (a failure): her source effect and the target's effect, with a Sustain action; Sustained in round 2, both still stood at round 3's start; round 3 ended without a Sustain → both gone (the source now `sustained`, the target's ending `withEffect` it) | ✅ |
 | WHX-26b | "The target must attempt a Will save; if the creature is an animal, fungus, or plant, it takes a –1 circumstance penalty to its save" | when:cast · reach:single · reach:filtered · check:save · effect:penalty | The save; −1 for an animal, fungus or plant | VS-117a — `wilding-word.json` `saveModifier` | VS-117a | ✅ |
 | WHX-26c | "Critical Success The target is unaffected" | check:save | Nothing | VS-117b | VS-117b | ✅ |
 | WHX-26d | "Success When the target attempts an attack roll or skill check that would harm you, it takes a -2 status penalty to its roll" | check:save · effect:penalty · ending:duration | −2 status to its attacks on the caster | VS-117c | VS-117c | ✅ |
@@ -519,6 +519,6 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WHX-39a | "Your patron weaves the threads of time around the target, giving them some of the benefits of a day's passage." | when:cast · reach:single | Cast at one creature within 30 feet | pf2e: 30 feet, 1 creature, no duration; no table entry | Cloud, world pf, ZZ Witch L9 (rank-5 hexes), out of an encounter: Restorative Moment at ZZ Witch L1: cast and landed (Focus 3 → 2). | ✅ |
-| WHX-39b | "The target decreases the values of any Doomed and Drained conditions it has by 1" | effect:condition-removed | The target's doomed and drained each drop by 1 | nothing |  | ☐ |
-| WHX-39c | "and can immediately attempt one saving throw against each affliction it has with a stage length of 1 day or less." | check:save · effect:cleanse | Each affliction it has with a stage of 1 day or less rolls one save at once, moving its stage as that affliction's own save would | nothing — `Affliction.recover` (`riders/affliction.mjs`, VS-59f) is the precedent |  | ☐ |
+| WHX-39b | "The target decreases the values of any Doomed and Drained conditions it has by 1" | effect:condition-removed | The target's doomed and drained each drop by 1 | nothing | Cloud, world pf, ZZ Witch L9's Restorative Moment at ZZ Witch L1 (doomed 2, drained 2): doomed 1, drained 1 after | ✅ |
+| WHX-39c | "and can immediately attempt one saving throw against each affliction it has with a stage length of 1 day or less." | check:save · effect:cleanse | Each affliction it has with a stage of 1 day or less rolls one save at once, moving its stage as that affliction's own save would | nothing — `Affliction.recover` (`riders/affliction.mjs`, VS-59f) is the precedent | Same cast, L1 carrying two of this module's afflictions at stage 2: ZZ Pox (stages a round long) rolled its Fortitude at once — a critical success, "recovers from ZZ Pox"; ZZ Rot (stages a week long) was not rolled and stayed at stage 2 (control) (`affliction-saves`) | ✅ |
 | WHX-39d | "The target is then temporarily immune for 1 day." | ending:immunity-after | A 1-day immunity: a new Restorative Moment on it does nothing | nothing | Cloud, world pf, ZZ Witch L9 (rank-5 hexes), out of an encounter: the target carries *immune to Restorative Moment* after; before the cast it had none. | ✅ |
