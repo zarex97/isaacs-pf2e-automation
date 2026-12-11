@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 120 |
-| ✅ | 48 |
+| ☐ | 113 |
+| ✅ | 55 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -144,10 +144,10 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WIF-06a | "You gain one of the following unarmed attacks." | check:caster-choice · effect:strikes-granted | Taking the feat asks nails, teeth or hair, and only the chosen attack appears | pf2e: ChoiceSet `witchs-armaments` | Cloud, world pf, ZZ Witch L9 (familiar count 5): Witch's Armaments taken → asked which armament (answered the first, nails) → only Eldritch Nails among the Strikes; before, only Unarmed Attack. | ✅ |
 | WIF-06b | "You gain a nails unarmed attack that deals 1d6 slashing damage, is in the brawling group, and has the agile and unarmed traits." | effect:strikes-granted | Nails: a 1d6 slashing brawling Strike, agile and unarmed, tagged a witch's armament | pf2e: Strike `nails`, predicated on the choice; ItemAlteration other-tag `witchs-armaments` | Cloud, world pf, ZZ Witch L9 (familiar count 5): Eldritch Nails appeared as a Strike (pf2e's own rules). | ✅ |
-| WIF-06c | "You gain a jaws unarmed attack that deals 1d8 piercing damage and is in the brawling group." | effect:strikes-granted | Teeth: a 1d8 piercing brawling Strike, unarmed | pf2e: Strike `jaws` |  | ☐ |
+| WIF-06c | "You gain a jaws unarmed attack that deals 1d8 piercing damage and is in the brawling group." | effect:strikes-granted | Teeth: a 1d8 piercing brawling Strike, unarmed | pf2e: Strike `jaws` | pf2e's Strike rule, on its ChoiceSet. Cloud, world pf, ZZ Witch Fresh taking Witch's Armaments and choosing teeth: an Iron Teeth Strike, 1d8 piercing, brawling, unarmed. Control: before, only the base fist | ✅ |
 | WIF-06d | "You can instantly grow or shrink your hair, eyebrows, beard, or mustache by up to several feet and manipulate your hair for use as a weapon, though your control isn't fine enough for more dexterous tasks." | — | Nothing to automate: the hair's appearance and dexterity are description | nothing |  | — |
-| WIF-06e | "You gain a hair unarmed attack that deals 1d4 bludgeoning damage; is in the brawling group; and has the agile, disarm, finesse, trip, and unarmed traits." | effect:strikes-granted | Hair: a 1d4 bludgeoning brawling Strike with agile, disarm, finesse, trip and unarmed | pf2e: Strike `hair` |  | ☐ |
-| WIF-06f | "Special You can take this feat more than once, gaining a different unarmed attack each time." | check:caster-choice | A second copy offers only the attacks not yet chosen, and both Strikes stand | pf2e: each choice predicated `not witchs-armaments:<choice>` |  | ☐ |
+| WIF-06e | "You gain a hair unarmed attack that deals 1d4 bludgeoning damage; is in the brawling group; and has the agile, disarm, finesse, trip, and unarmed traits." | effect:strikes-granted | Hair: a 1d4 bludgeoning brawling Strike with agile, disarm, finesse, trip and unarmed | pf2e: Strike `hair` | Same: a second copy choosing hair gave a Living Hair Strike, 1d4 bludgeoning, brawling, with agile, disarm, finesse, trip and unarmed | ✅ |
+| WIF-06f | "Special You can take this feat more than once, gaining a different unarmed attack each time." | check:caster-choice | A second copy offers only the attacks not yet chosen, and both Strikes stand | pf2e: each choice predicated `not witchs-armaments:<choice>` | pf2e's ChoiceSet leaves out what a copy already chose. Same drive: the first copy offered Nails, Teeth and Hair; the second only Nails and Hair; Iron Teeth and Living Hair both stood | ✅ |
 
 ### WIF-07 Wortwitch
 
@@ -300,12 +300,12 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-25a | "You gain additional effects for any of the unarmed Strikes you chose from Witch's Armaments." | economy:requires | Each additional effect appears only for an armament the witch chose | pf2e: every rule predicated on `witchs-armaments:<choice>` |  | ☐ |
-| WIF-25b | "If you took that feat multiple times to gain multiple attacks, you gain the appropriate additional effects." | economy:requires | Two armaments chosen → both armaments' effects | pf2e: the same predicates, one per choice |  | ☐ |
+| WIF-25a | "You gain additional effects for any of the unarmed Strikes you chose from Witch's Armaments." | economy:requires | Each additional effect appears only for an armament the witch chose | pf2e: every rule predicated on `witchs-armaments:<choice>` | pf2e's rules on Wild Witch's Armaments are each predicated on the armament chosen. Same drive (teeth and hair chosen): the hair's Quills Strike appeared and the nails' roll option (`wild-witchs-armaments:nails`) did not | ✅ |
+| WIF-25b | "If you took that feat multiple times to gain multiple attacks, you gain the appropriate additional effects." | economy:requires | Two armaments chosen → both armaments' effects | pf2e: the same predicates, one per choice | Same predicates, one per choice: with teeth and hair both chosen, both armaments' options (`witchs-armaments:teeth`, `witchs-armaments:hair`) held and the hair's Quills was granted beside Iron Teeth | ✅ |
 | WIF-25c | "If you hit the same enemy with two consecutive nails Strikes, that enemy takes additional slashing damage equal to half your level on the second Strike." | when:earlier-attack · effect:strike-damage · scaling:from-level | A nails hit right after a nails hit on the same enemy deals ⌊level/2⌋ more slashing by itself; a first hit, a different target or another attack between does not | partial: pf2e's manual toggle `wild-witchs-armaments:nails` and a FlatModifier `floor(level/2)` on nails damage — toggled by hand, never reset |  | ☐ |
 | WIF-25d | "A creature that you critically hit with a jaws Strike must succeed at a fortitude save against the higher of your class DC or spell DC or become Sickened 1." | when:strike-made · check:save · effect:condition | A jaws critical hit makes the target roll Fortitude against the higher of the witch's class DC and spell DC by itself; a failure leaves it sickened 1 | partial: pf2e's Note on a critical success, the save rolled and the condition applied by hand |  | ☐ |
-| WIF-25e | "You gain a quills ranged unarmed strike that deals 1d4 piercing damage with a range of 15 feet." | effect:strikes-granted | Living hair: a quills Strike, ranged 15 feet, 1d4 piercing | partial: pf2e's Strike has range 15 but deals **bludgeoning** — a rules patch to piercing |  | ☐ |
-| WIF-25f | "Your quills are in the dart group." | effect:weapon-profile | The quills Strike is in the dart group (its critical specialization) | nothing — pf2e's Strike names no group; a rules patch |  | ☐ |
+| WIF-25e | "You gain a quills ranged unarmed strike that deals 1d4 piercing damage with a range of 15 feet." | effect:strikes-granted | Living hair: a quills Strike, ranged 15 feet, 1d4 piercing | partial: pf2e's Strike has range 15 but deals **bludgeoning** — a rules patch to piercing | The module's rules patch makes the Quills Strike piercing. Same drive: Quills — 1d4 piercing, unarmed, maximum range 15 feet. Control: pf2e's own rule gives bludgeoning | ✅ |
+| WIF-25f | "Your quills are in the dart group." | effect:weapon-profile | The quills Strike is in the dart group (its critical specialization) | nothing — pf2e's Strike names no group; a rules patch | The same patch puts it in the dart group. Same drive: the Quills Strike's group read dart (its critical specialization). Control: pf2e's rule names no group | ✅ |
 
 ### WIF-26 Witch's Charge
 
