@@ -575,7 +575,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | ubiquitous-overdrive |  |  |  |  |
 | Umbral Journey | 5 | up to 10 | journey (on you); umbral journey (8 hours, on you); umbral journey (8 hours) |  |
 | Unfettered Movement | 4 |  | spell-effect-unfettered-movement |  |
-| Unravel Knowledge | 3 | up to 1 |  |  |
+| Unravel Knowledge | 3 | up to 1 | failure: unravelled knowledge (1 minutes, while Sustained); crit. failure: unravelled knowledge (1 minutes, while Sustained) |  |
 | unstable-patronage |  |  |  |  |
 | unstable-redundancies |  |  |  |  |
 | Vampiric Feast | 3 |  | temp-hp (1 minutes, on you) |  |

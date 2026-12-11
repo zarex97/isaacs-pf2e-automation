@@ -1686,6 +1686,8 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
         const { growByStep } = await import("../scripts/riders/apply.mjs");
         check("Personal Blizzard: dice growing by a flat amount", [growByStep("1d6", "1", 2), growByStep("2d6", 2, 2), growByStep("1d6+1", 1, 1), growByStep("1d6", "1", 0)], ["1d6+2", "2d6+4", "1d6+2", "1d6"]);
     }
+    const U9 = await import("../scripts/riders/unravel.mjs");
+    check("Unravel Knowledge: which ability a use is, and its dice", [U9.abilityOfUse({ type: "attack-roll" }), U9.abilityOfUse({ type: "skill-check", options: ["action:demoralize", "x"] }), U9.abilityOfUse({ itemSlug: "fireball", ability: true }), U9.unravelDice({}, false, 2), U9.unravelDice({}, true, 1)], ["strike", "demoralize", "fireball", "5d8", "4d4"]);
     const { lessActions } = await import("../scripts/economy/spellshape.mjs");
     check("Quickened Casting: a cantrip or a spell 2 ranks below the highest slot, from a class entry",
         [fitsShape({ belowHighest: 2 }, { rank: 3, highest: 5 }), fitsShape({ belowHighest: 2 }, { rank: 4, highest: 5 }),

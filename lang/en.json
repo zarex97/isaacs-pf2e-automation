@@ -2026,6 +2026,9 @@
             },
             "personal-blizzard": {
                 "Blizzard": "personal blizzard"
+            },
+            "unravel-knowledge": {
+                "Unravel": "unravelled knowledge"
             }
         },
         "Conditions": {
@@ -3302,6 +3305,11 @@
             "Short": "{familiar} flew toward {ally} but did not reach them.",
             "Landed": "{familiar} lands on {ally}'s back: carried, its wings give them cover until its master's next turn.",
             "Cover": "Sheltering wings ({familiar})"
+        },
+        "Unravel": {
+            "Title": "Unravel {target}'s knowledge",
+            "Ask": "Which action, activity or spell of {target}'s do you unravel?",
+            "Hurts": "{name}: {actor} fumbles the unravelled ability"
         }
     }
 }

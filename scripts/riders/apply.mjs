@@ -2338,6 +2338,8 @@ async function applyEffect(rider, context) {
         if (created && rider.apply.conjures) await Conjure.make(created, castChoicesOf(context)[rider.apply.conjures.flag ?? "object"]);
         // *Telepathic Bond*, *Ventriloquism*: an action for the holder, gone with the effect.
         if (created && rider.apply.telepathy) await Message.grantTelepathy(created);
+        // *Unravel Knowledge* (1.9.0): the ability is the caster's to choose, now the effect exists.
+        if (created && rider.apply.unravel) await (await import("./unravel.mjs")).Unravel.choose(created, context.originActor);
         if (created && rider.apply.ventriloquism) await Ventriloquism.grant(created);
         // *Blood Duplicate*: the copy, in the caster's hands (`duplicate.mjs`).
         if (created && rider.apply.duplicates) {
@@ -3752,6 +3754,9 @@ function effectSource(label, rules, rider, context) {
         source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { vengeance: { ...rider.apply.vengeance,
             casterUuid: context.originActor?.uuid ?? null, dc: RiderExtensions.resolveDC("spell", context), rank: Number(castItemOf(context)?.rank) || 1 } } });
     }
+    // One of the holder's abilities made to hurt it — *Unravel Knowledge* (1.9.0, `unravel.mjs`): the steps kept, the ability
+    // asked of the caster once the effect exists.
+    if (rider.apply?.unravel) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { unravel: { ...rider.apply.unravel, steps: riderSteps(rider, context) } } });
     // Damage that Sustains it — *Blood in the Water* (1.9.0, `sustain-on-damage.mjs`).
     if (rider.apply?.sustainedByDamage) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { sustainedByDamage: rider.apply.sustainedByDamage } });
     // The mark another effect's `vengeance` looks for, with who set it.

@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 69 |
-| ✅ | 149 |
+| ☐ | 61 |
+| ✅ | 157 |
 | ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -449,15 +449,15 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-35a | "Your patron reaches into the target's mind, plucking out their past training like pulling a thread from a cloth." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, Will, sustained 1 minute; no table entry |  | ☐ |
-| WHX-35b | "Choose a single action, activity, or spell you know the target can use, such as from seeing it previously or identifying the creature's capabilities with a Recall Knowledge check." | check:caster-choice | The caster picks one of the target's actions, activities or spells at the cast | nothing |  | ☐ |
+| WHX-35a | "Your patron reaches into the target's mind, plucking out their past training like pulling a thread from a cloth." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, Will, sustained 1 minute; no table entry | Cloud, world pf, ZZ Witch Clone's Unravel Knowledge: refused at 35 feet, cast at 30 (the single-target sweep); on a failure the Sustained effect landed on the dummy, 1 minute at most | ✅ |
+| WHX-35b | "Choose a single action, activity, or spell you know the target can use, such as from seeing it previously or identifying the creature's capabilities with a Recall Knowledge check." | check:caster-choice | The caster picks one of the target's actions, activities or spells at the cast | nothing | As the effect landed the caster was asked "Which action, activity or spell of ZZ Training Dummy's do you unravel?" — its Strike, its own actions (ZZ Howl) and the basic and untrained skill actions — and the effect took the name of the one picked (`unravel`) | ✅ |
 | WHX-35c | "You could select, for example, the Strike action, the Disarm action, a dragon's breath, or the Haste spell if you were aware the target could use them." | — | Nothing to automate: examples | nothing |  | — |
-| WHX-35d | "The target attempts a Will save." | check:save | The target saves from the card | pf2e's card rolls the save from the target row |  | ☐ |
-| WHX-35e | "Success The target is unaffected." | check:save | Nothing | pf2e's card rolls the save from the target row |  | ☐ |
-| WHX-35f | "Failure The target's memories of their ability grow foggy. The first time they use the chosen ability each round, they take 3d8 mental damage." | check:save · when:holder-acts · economy:once-per-round · effect:damage | The first use of the chosen ability each round deals the target 3d8 mental; a second use that round does not | nothing |  | ☐ |
-| WHX-35g | "This ability is less effective if you choose an ability almost anyone can use; the target takes 3d4 mental damage instead if you choose a basic action (such as Strike, Stride, or Raise a Shield) or a skill action that can be used untrained (such as Demoralize or Hide)." | reach:filtered · effect:damage | A basic action or an untrained skill action deals 3d4 instead | nothing |  | ☐ |
-| WHX-35h | "Critical Failure As failure, and the target takes a –2 status penalty to any check or DC for the ability the first time they use it each round." | check:save · effect:penalty · economy:once-per-round | As failure, and −2 status to the check or DC of that first use each round | pf2e's *Spell Effect: Unravel Knowledge* (a toggled −2 status on `all`), dragged and toggled by hand |  | ☐ |
-| WHX-35i | "Heightened (+1) The damage increases by 1d8, or by 1d4 for a basic action or untrained skill action." | scaling:dice-per-rank · effect:damage | Rank 4: 4d8, or 4d4 | nothing |  | ☐ |
+| WHX-35d | "The target attempts a Will save." | check:save | The target saves from the card | pf2e's card rolls the save from the target row | The dummy's Will rolled from the card's target row once pf2e's variant (Higher or Lower Damage) was picked | ✅ |
+| WHX-35e | "Success The target is unaffected." | check:save | Nothing | pf2e's card rolls the save from the target row | With a +15 Will test effect, a natural 20 (a success or better): no effect, its ability used twice dealt nothing (control) | ✅ |
+| WHX-35f | "Failure The target's memories of their ability grow foggy. The first time they use the chosen ability each round, they take 3d8 mental damage." | check:save · when:holder-acts · economy:once-per-round · effect:damage | The first use of the chosen ability each round deals the target 3d8 mental; a second use that round does not | nothing | A failure, ZZ Howl picked, in an encounter: its first use that round dealt "10d8 mental" (42 lost), its second nothing; the same holds for Strike across rounds — the next round's first Strike dealt again (20 lost) | ✅ |
+| WHX-35g | "This ability is less effective if you choose an ability almost anyone can use; the target takes 3d4 mental damage instead if you choose a basic action (such as Strike, Stride, or Raise a Shield) or a skill action that can be used untrained (such as Demoralize or Hide)." | reach:filtered · effect:damage | A basic action or an untrained skill action deals 3d4 instead | nothing | Strike picked (a basic action): the first use dealt "10d4 mental", not d8s | ✅ |
+| WHX-35h | "Critical Failure As failure, and the target takes a –2 status penalty to any check or DC for the ability the first time they use it each round." | check:save · effect:penalty · economy:once-per-round | As failure, and −2 status to the check or DC of that first use each round | pf2e's *Spell Effect: Unravel Knowledge* (a toggled −2 status on `all`), dragged and toggled by hand | A critical failure, Strike picked: the first Strike that round carried "unravelled knowledge (Strike) −2" (status) and dealt 10d4; the second Strike that round neither (control) | ✅ |
+| WHX-35i | "Heightened (+1) The damage increases by 1d8, or by 1d4 for a basic action or untrained skill action." | scaling:dice-per-rank · effect:damage | Rank 4: 4d8, or 4d4 | nothing | The clone casts at rank 10, seven steps over 3rd: 3d8 → 10d8, 3d4 → 10d4, read off the rolls above | ✅ |
 
 ### WHX-36 Curse of Death
 
