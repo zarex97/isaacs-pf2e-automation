@@ -1682,6 +1682,10 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("Sheltering Wings: a pass within reach, and a flight that stops beside the ally or short of it",
         [W9.segmentDistance({ x: 0, y: 0 }, { x: -5, y: 2 }, { x: 5, y: 2 }), W9.flyToward({ x: 0, y: 0 }, { x: 4, y: 0 }, 6), W9.flyToward({ x: 0, y: 0 }, { x: 10, y: 0 }, 6)],
         [2, { x: 3, y: 0, adjacent: true }, { x: 6, y: 0, adjacent: false }]);
+    {
+        const { growByStep } = await import("../scripts/riders/apply.mjs");
+        check("Personal Blizzard: dice growing by a flat amount", [growByStep("1d6", "1", 2), growByStep("2d6", 2, 2), growByStep("1d6+1", 1, 1), growByStep("1d6", "1", 0)], ["1d6+2", "2d6+4", "1d6+2", "1d6"]);
+    }
     const { lessActions } = await import("../scripts/economy/spellshape.mjs");
     check("Quickened Casting: a cantrip or a spell 2 ranks below the highest slot, from a class entry",
         [fitsShape({ belowHighest: 2 }, { rank: 3, highest: 5 }), fitsShape({ belowHighest: 2 }, { rank: 4, highest: 5 }),

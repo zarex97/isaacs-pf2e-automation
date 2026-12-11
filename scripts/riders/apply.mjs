@@ -2603,6 +2603,9 @@ async function applyPersistent(rider, context) {
 
     // "If the target recovers from being Sickened, the persistent damage ends" — *Phantom Pain*.
     const ending = Array.isArray(rider.apply.endsWith) ? { [LIB_ID]: { endsWith: rider.apply.endsWith } } : {};
+    // "The persistent damage automatically ends when the spell ends" — *Personal Blizzard* (1.9.0): `withEffect: { slug }`, the
+    // effect on the same creature it goes with (`on-end.mjs`).
+    if (rider.apply.withEffect?.slug) foundry.utils.mergeObject(ending, { [LIB_ID]: { endsWithEffect: rider.apply.withEffect.slug } });
     const persistent = await inflictPersistent(context.actor, {
         formula: scaled,
         damageType,
@@ -2719,7 +2722,8 @@ async function applyDamageRider(rider, context) {
     // sits outside `system.damage`, so pf2e never scales it. `perStep` is that growth, counted the same
     // way the Technique's own is: steps earned by rank, plus whatever the sky is worth today.
     const steps = perStep ? riderSteps(rider, context) : 0;
-    const growth = perStep ? scaleFormula(perStep, steps) : null;
+    // A flat amount grows too — *Personal Blizzard*'s "+1" per rank (1.9.0).
+    const growth = !perStep || steps <= 0 ? null : /^\d+$/.test(String(perStep).trim()) ? String(Number(perStep) * steps) : scaleFormula(perStep, steps);
     const scaled = growth ? `${counted} + ${growth}` : counted;
 
     // "Success: half damage" on a Technique whose save is not a basic one. pf2e halves automatically only
@@ -3384,6 +3388,13 @@ async function applyAreaDamage(rider, context) {
 
 export function growByStep(base, perStep, steps) {
     if (typeof base === "number" && typeof perStep === "number") return base + perStep * steps;
+    // Dice that grow by a flat amount — *Personal Blizzard*'s "1d6", "+1" per rank: 1d6+2 at rank 5 (1.9.0).
+    const flatPer = typeof perStep === "number" ? perStep : /^[+-]?\d+$/.test(String(perStep).trim()) ? Number(perStep) : null;
+    const diceWithFlat = /^(\d*d\d+)\s*(?:([+-])\s*(\d+))?$/.exec(String(base).trim());
+    if (flatPer !== null && diceWithFlat) {
+        const flat = (diceWithFlat[2] ? Number(`${diceWithFlat[2]}${diceWithFlat[3]}`) : 0) + flatPer * steps;
+        return flat === 0 ? diceWithFlat[1] : `${diceWithFlat[1]}${flat < 0 ? "" : "+"}${flat}`;
+    }
     const baseDice = /^(\d*)d(\d+)$/.exec(String(base).trim());
     const perDice = /^(\d*)d(\d+)$/.exec(String(perStep).trim());
     if (baseDice && perDice && baseDice[2] === perDice[2]) {

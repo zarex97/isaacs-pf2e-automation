@@ -2023,6 +2023,9 @@
                 "Refusal": "{name} reprimands only a creature you know tried to deceive you or an ally this past month.",
                 "Censured": "censured",
                 "Choking": "censured: choking on an animal"
+            },
+            "personal-blizzard": {
+                "Blizzard": "personal blizzard"
             }
         },
         "Conditions": {

@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 78 |
-| ✅ | 140 |
+| ☐ | 69 |
+| ✅ | 149 |
 | ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -417,15 +417,15 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-32a | "Your patron's breath becomes blizzard of obscuring, scouring ice that follows your target." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, Fortitude, 1d6 cold and 1d6 persistent cold, sustained 1 minute; no table entry |  | ☐ |
-| WHX-32b | "The target attempts a Fortitude save." | check:save | The target saves from the card | pf2e's card rolls the save from the target row |  | ☐ |
-| WHX-32c | "Critical Success The target is unaffected." | check:save | Nothing | pf2e's card rolls the save from the target row |  | ☐ |
-| WHX-32d | "Success The target takes 1d6[cold] damage, and the spell ends." | check:save · effect:damage | 1d6 cold, and the hex ends at once | pf2e's card's damage button, by hand |  | ☐ |
-| WHX-32e | "Failure The target takes 1d6[cold] damage and 1d6[persistent,cold] damage." | check:save · effect:damage · effect:persistent | 1d6 cold and 1d6 persistent cold | pf2e's card's damage button, by hand |  | ☐ |
-| WHX-32f | "The persistent damage automatically ends when the spell ends." | effect:persistent · ending:sustained | The persistent cold goes when the hex does | nothing |  | ☐ |
-| WHX-32g | "It is Concealed to other creatures, and other creatures are concealed to it." | effect:concealment | The target is concealed to everyone and everyone to it, while the hex lasts | nothing |  | ☐ |
-| WHX-32h | "Critical Failure As failure, but both the cold damage and the persistent cold damage increase to 2d6." | check:save · effect:damage · effect:persistent | 2d6 cold and 2d6 persistent cold | nothing — pf2e's card has one formula |  | ☐ |
-| WHX-32i | "Heightened (+1) The cold damage and persistent cold damage increase by 1 (2 on a critical failure)." | scaling:dice-per-rank · effect:damage · effect:persistent | Rank 4: 1d6+1 and 1d6+1 persistent (2d6+2 each on a critical failure) | pf2e's interval heightening (+1 each) |  | ☐ |
+| WHX-32a | "Your patron's breath becomes blizzard of obscuring, scouring ice that follows your target." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, Fortitude, 1d6 cold and 1d6 persistent cold, sustained 1 minute; no table entry | Cloud, world pf, ZZ Witch L9's Personal Blizzard: refused at 35 feet, cast at 30 (the single-target sweep); on a failure the Sustained blizzard landed on the dummy with a Sustain action, 1 minute at most | ✅ |
+| WHX-32b | "The target attempts a Fortitude save." | check:save | The target saves from the card | pf2e's card rolls the save from the target row | The dummy's Fortitude rolled from the card's target row, its die forced to each degree in turn | ✅ |
+| WHX-32c | "Critical Success The target is unaffected." | check:save | Nothing | pf2e's card rolls the save from the target row | A natural 20, a critical success: no damage, no condition, no effect (0 Hit Points lost) | ✅ |
+| WHX-32d | "Success The target takes 1d6[cold] damage, and the spell ends." | check:save · effect:damage | 1d6 cold, and the hex ends at once | pf2e's card's damage button, by hand | A success: 1d6+2 cold rolled and applied by itself (6 lost), and no blizzard left standing — the spell over | ✅ |
+| WHX-32e | "Failure The target takes 1d6[cold] damage and 1d6[persistent,cold] damage." | check:save · effect:damage · effect:persistent | 1d6 cold and 1d6 persistent cold | pf2e's card's damage button, by hand | A failure: "1d6 + 2 cold" rolled and applied (4 lost) and persistent-damage 1d6+2 cold on the dummy | ✅ |
+| WHX-32f | "The persistent damage automatically ends when the spell ends." | effect:persistent · ending:sustained | The persistent cold goes when the hex does | nothing | The blizzard's effect deleted → the persistent cold gone with it, and concealed too (`persistent-damage` with `withEffect`) | ✅ |
+| WHX-32g | "It is Concealed to other creatures, and other creatures are concealed to it." | effect:concealment | The target is concealed to everyone and everyone to it, while the hex lasts | nothing | With the blizzard on the dummy: ZZ Witch L1's Strike at it rolled "targets ZZ Training Dummy, concealed: the DC 5 flat check" first; the dummy's Strike at L1 rolled "finds ZZ Witch L1 (DC 5 flat check)"; with it ended, neither (pf2e's concealed granted, and `self:all-concealed`) | ✅ |
+| WHX-32h | "Critical Failure As failure, but both the cold damage and the persistent cold damage increase to 2d6." | check:save · effect:damage · effect:persistent | 2d6 cold and 2d6 persistent cold | nothing — pf2e's card has one formula | A critical failure: "2d6 + 4 cold" rolled (6) and persistent-damage 2d6+4 cold | ✅ |
+| WHX-32i | "Heightened (+1) The cold damage and persistent cold damage increase by 1 (2 on a critical failure)." | scaling:dice-per-rank · effect:damage · effect:persistent | Rank 4: 1d6+1 and 1d6+1 persistent (2d6+2 each on a critical failure) | pf2e's interval heightening (+1 each) | At rank 5 (two steps over 3rd): +2 to each, +4 on a critical failure — read off the rolls above. Before flat growth was counted, the damage read 1d6 + 1 against the persistent 1d6+2 (control) | ✅ |
 
 ### WHX-33 Return the Favor
 

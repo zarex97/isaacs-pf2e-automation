@@ -424,7 +424,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | perfect-fortification |  |  |  |  |
 | periscopic-viewfinder |  |  |  |  |
 | persistent-boost |  |  |  |  |
-| Personal Blizzard | 3 | up to 1 |  |  |
+| Personal Blizzard | 3 | up to 1 | success: 1d6 cold; failure: 1d6 cold; failure: personal blizzard (1 minutes, while Sustained); failure: 1d6 (+1 per rank) persistent cold; crit. failure: 2d6 cold; crit. failure: personal blizzard (1 minutes, while Sustained); crit. failure: 2d6 (+2 per rank) persistent cold |  |
 | Pest Form | 1 |  | spell-effect-pest-form (on you) |  |
 | Pet Cache | 1 |  |  |  |
 | pet |  |  |  |  |

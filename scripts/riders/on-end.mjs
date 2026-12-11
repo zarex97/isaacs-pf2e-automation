@@ -7,6 +7,12 @@ import { LIB_ID } from "../id.mjs";
  */
 export const OnEnd = {
     registerHooks() {
+        // Whatever goes with it on the same creature (1.9.0): a persistent damage made with `withEffect`.
+        Hooks.on("deleteItem", async (item) => {
+            if (item?.type !== "effect" || !item.slug || !item.parent || game.users.activeGM?.id !== game.user.id) return;
+            const ids = item.parent.items.filter((other) => other.flags?.[LIB_ID]?.endsWithEffect === item.slug).map((other) => other.id);
+            if (ids.length) await item.parent.deleteEmbeddedDocuments("Item", ids);
+        });
         Hooks.on("deleteItem", async (item) => {
             const riders = item?.flags?.[LIB_ID]?.onEnd;
             if (!Array.isArray(riders) || riders.length === 0 || item.type !== "effect") return;
