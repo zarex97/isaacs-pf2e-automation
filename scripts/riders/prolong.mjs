@@ -38,6 +38,12 @@ export const Prolong = {
             const actor = context.actor;
             if (!actor) return;
             const once = rider.apply.once !== false;
+            // "This is a curse effect": a creature immune to the trait is left alone.
+            const trait = rider.apply.trait;
+            if (trait && (actor.system?.attributes?.immunities ?? []).some((i) => i.type === trait)) {
+                context.notes?.push?.(t("Prolong.Immune", { name: actor.name, trait }));
+                return;
+            }
             const offered = actor.itemTypes.effect.filter((effect) => {
                 const condition = conditionOf(effect);
                 return prolongable({ durationValue: effect.system?.duration?.value, unit: effect.system?.duration?.unit, grantsCondition: !!condition, conditionSlug: condition?.slug, prolonged: !!effect.getFlag(LIB_ID, DONE) }, once);

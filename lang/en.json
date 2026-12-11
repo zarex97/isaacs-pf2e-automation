@@ -3273,7 +3273,8 @@
         "Prolong": {
             "Title": "Prolong which of {name}'s conditions?",
             "None": "{name} has no timed negative condition to prolong.",
-            "Done": "{condition} on {name} lasts {rounds} round(s) longer."
+            "Done": "{condition} on {name} lasts {rounds} round(s) longer.",
+            "Immune": "{name} is immune to {trait} effects: nothing is prolonged."
         },
         "UseAction": {
             "Free": "{actor} uses {action} as a free action.",
