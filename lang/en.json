@@ -312,7 +312,8 @@
             "TargetAlly": "{name} needs an ally targeted.",
             "Carries": "{name} needs the right tools on you.",
             "InnovationAdjacent": "{name} needs your innovation adjacent to you, or held or worn.",
-            "TargetMaxSize": "{name} needs one target no larger than {size}."
+            "TargetMaxSize": "{name} needs one target no larger than {size}.",
+            "StrikeTagged": "{name} needs a Strike with one of the weapons it names."
         },
         "Dismiss": {
             "Name": "Dismiss {name}",
@@ -505,7 +506,9 @@
         },
         "Strikes": {
             "MissingOne": "{item} could not find {missing} on the sheet, so that Strike was not made.",
-            "MissingMany": "{item} could not find {missing} on the sheet, so those Strikes were not made."
+            "MissingMany": "{item} could not find {missing} on the sheet, so those Strikes were not made.",
+            "NoTagged": "{item}: no Strike with the weapon it names.",
+            "WhichTagged": "Which does {actor} Strike with?"
         },
         "Heal": {
             "Regains": "{item}: <strong>{actor}</strong> regains {healed} Hit Points",

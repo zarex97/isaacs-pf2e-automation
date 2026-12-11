@@ -59,6 +59,13 @@ export function unmetRequirement(spell, options = {}) {
         const own = [...(spell?.actor?.traits ?? spell?.actor?.system?.traits?.value ?? [])];
         if (requires.casterNotTraits.some((trait) => own.includes(trait))) return t("Requires.CasterNotTraits", { name: spell.name, traits: requires.casterNotTraits.join(", ") });
     }
+    // `{ strikeTagged }` (1.9.0): the user has a Strike with an item carrying the tag — *Sympathetic Strike*'s witch's armaments.
+    if (requires && typeof requires === "object" && requires.strikeTagged) {
+        const actions = spell?.actor?.system?.actions ?? [];
+        if (!actions.some((action) => (action.item?.system?.traits?.otherTags ?? []).includes(requires.strikeTagged))) {
+            return t("Requires.StrikeTagged", { name: spell.name });
+        }
+    }
     // `{ targetsSelf }` (1.9.0): no target but the caster — *Patron's Glamour*'s Illusory Disguise, "only to disguise yourself".
     if (requires && typeof requires === "object" && requires.targetsSelf) {
         const targets = [...(globalThis.game?.user?.targets ?? [])];

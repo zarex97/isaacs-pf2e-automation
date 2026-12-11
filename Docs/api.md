@@ -108,6 +108,7 @@ each), at named character levels (`at: { level: gains }`), and — since 1.2.0 �
   Explosion), a flat check rolls; a success lets the cast go ahead (*Steady Spellcasting*).
 - `choiceExcludesHeld: { tag, flag }` *(1.9.0)* — as the feat is created its ChoiceSet leaves out what the actor already holds
   with that tag (*Major Lesson*). `takenAgainAt` may be a list: the level each further copy needs, none past it.
+- `requires: { strikeTagged }` *(1.9.0)* — the use is refused without a Strike whose item carries the tag (*Sympathetic Strike*).
 - `consecutiveHit: { slug, option }` *(1.9.0)* — an attack with that weapon right after a hit with it on the same creature switches
   the holder's toggle `option` on; any other attack or use switches it off (*Wild Witch's Armaments*' nails).
 - `counterspell: "prepared"` *(1.9.0)* — before a spell is cast, an enemy who sees the caster and holds the same spell prepared

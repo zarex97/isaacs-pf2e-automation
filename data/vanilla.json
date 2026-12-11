@@ -21037,7 +21037,21 @@
                         }
                     }
                 ]
-            }
+            },
+            "requires": {
+                "strikeTagged": "witchs-armaments"
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "strikes",
+                        "strike": "tag:witchs-armaments",
+                        "count": 1,
+                        "mapIndex": "turn"
+                    }
+                }
+            ]
         },
         "synesthesia": {
             "areaTargeting": {

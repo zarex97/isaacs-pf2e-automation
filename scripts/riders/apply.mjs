@@ -1118,7 +1118,11 @@ async function applyStrikes(rider, context) {
         }));
     }
     const strikes = sequence?.filter((entry) => entry.strike).map((entry) => entry.strike) ?? null;
-    const strike = strikes ? strikes[0] : findStrike(actor, rider.apply.strike ?? "unarmed");
+    // `strike: "tag:<tag>"` (1.9.0): a Strike with an item carrying that tag, the user asked which when there are several —
+    // *Sympathetic Strike*'s "Make an unarmed Strike with one of your witch's armaments".
+    const tagged = !strikes && String(rider.apply.strike ?? "").startsWith("tag:") ? await pickTagged(actor, rider.apply.strike.slice(4), context) : undefined;
+    if (tagged === null) return;
+    const strike = strikes ? strikes[0] : tagged ?? findStrike(actor, rider.apply.strike ?? "unarmed");
     if (!strike?.variants?.length) {
         console.warn(`Isaac's PF2e Automation | ${context.item?.name}: no Strike to make`);
         return;
@@ -1211,6 +1215,27 @@ async function applyStrikes(rider, context) {
     } finally {
         if (effect) await effect.delete();
     }
+}
+
+/** The Strikes whose item carries the tag. */
+export function taggedStrikes(actor, tag) {
+    return (actor?.system?.actions ?? []).filter((action) => (action.item?.system?.traits?.otherTags ?? []).includes(tag));
+}
+
+async function pickTagged(actor, tag, context) {
+    const options = taggedStrikes(actor, tag);
+    if (options.length === 0) {
+        context.notes.push(t("Strikes.NoTagged", { item: context.item?.name ?? t("Rider.ThisActivity") }));
+        return null;
+    }
+    if (options.length === 1) return options[0];
+    const picked = await foundry.applications.api.DialogV2.wait({
+        window: { title: context.item?.name ?? actor.name },
+        content: `<p>${t("Strikes.WhichTagged", { actor: actor.name })}</p>`,
+        buttons: options.map((action, i) => ({ action: String(i), label: action.label ?? action.item?.name })),
+        rejectClose: false,
+    });
+    return options[Number(picked)] ?? null;
 }
 
 /**

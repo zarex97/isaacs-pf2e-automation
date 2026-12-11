@@ -3276,7 +3276,13 @@
                 "area-widened": {
                     "meaning": "A spell's area made larger at the cast by a feat or effect rather than by its rank — a burst's radius, a cone's or line's length grown by a set amount, under conditions on its size.",
                     "precedent": "WIF-05b",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/economy/spellshape.mjs"
+                    ],
+                    "authored": [
+                        "spellshape: { widen }",
+                        "pf2e ItemAlteration area-size under a spellshape toggle"
+                    ],
                     "phrases": [
                         "Add 5 feet to the radius of a burst",
                         "add 10 feet to the length of a larger cone or line",
