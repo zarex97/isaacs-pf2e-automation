@@ -2,6 +2,7 @@ import { t } from "../i18n.mjs";
 import { LIB_ID } from "../id.mjs";
 import { configOf } from "../lib/config-of.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
+import { REFOCUSED_HOOK } from "../economy/refocus.mjs";
 
 /**
  * What a familiar ability gives its master (1.9.0). pf2e keeps a familiar ability's rules on the familiar, where they cannot
@@ -12,6 +13,9 @@ import { CastPipeline } from "../cast-pipeline.mjs";
  * - `masterAction: { name, text, actionType, actions, traits, frequency, adjacent, resource: { slug, amount } }` — the master
  *   has that action while it is held, with pf2e's own frequency; with `adjacent`, using it is refused unless the familiar
  *   stands beside the master; `resource` adds `amount` to that special resource, never past its maximum (*Extra Vial*).
+ *
+ * - `healsOnRefocus: true` — *Focused Rejuvenation*: "Your familiar regains 1 Hit Point per level whenever you Refocus."
+ *   The master's Refocus heals the familiar by the master's level, never past its maximum.
  *
  * And for a familiar's Speeds: `landSwimTop` on the familiar is the highest land or swim base Speed its other abilities set,
  * at least its own 25 feet, for a rule to read (*Amphibious*: "a land Speed and a swim Speed, each equal to its highest land Speed or swim Speed").
@@ -106,6 +110,18 @@ export const FamiliarMaster = {
         }, { doors: ["action"] });
     },
     registerHooks() {
+        // Called on the client that Refocused, which owns the master and, as a rule, its familiar.
+        Hooks.on(REFOCUSED_HOOK, async (master) => {
+            for (const familiar of game.actors.filter((a) => a.type === "familiar" && a.system?.master?.id === master?.id)) {
+                if (!familiar.isOwner || !familiar.items.some((i) => configOf(i, "healsOnRefocus") === true)) continue;
+                const hp = familiar.system.attributes.hp;
+                if (!(hp.value > 0)) continue;
+                const next = Math.min(Number(hp.max) || 0, (Number(hp.value) || 0) + (Number(master.level) || 1));
+                if (next <= hp.value) continue;
+                await familiar.update({ "system.attributes.hp.value": next });
+                await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: familiar }), content: `<p>${t("FamiliarMaster.Rejuvenated", { familiar: familiar.name, value: next - hp.value })}</p>` });
+            }
+        });
         for (const hook of ["createItem", "updateItem", "deleteItem"]) Hooks.on(hook, (item) => { if (item.parent?.type === "familiar") void sync(item.parent); });
         Hooks.on("createActor", (actor) => void sync(actor));
         Hooks.once("ready", () => { for (const actor of game.actors.filter((a) => a.type === "familiar")) void sync(actor); });

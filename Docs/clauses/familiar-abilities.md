@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 134 |
-| ✅ | 112 |
-| ⚠️ | 3 |
+| ☐ | 121 |
+| ✅ | 124 |
+| ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 62 |
@@ -194,8 +194,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-006a | "It gains a Speed of 25 feet." | effect:speed | Picking the ability on the familiar gives it a 25-foot land Speed | pf2e's BaseSpeed land 25 |  | ☐ |
-| FAM-006b | "You can select this ability only for object familiars." | economy:requires | Picking the ability for a familiar that is not an object familiar is refused with a reason | nothing |  | ☐ |
+| FAM-006a | "It gains a Speed of 25 feet." | effect:speed | Picking the ability on the familiar gives it a 25-foot land Speed | pf2e's BaseSpeed land 25 | Through the object-familiar flow (WPL-08h, WPL-08l): an object familiar reads land 0 until Animated is picked, then 25; pf2e's BaseSpeed gives the 25 and the object effect's override steps aside. Control: removed, back to 0; an ordinary familiar reads 25 either way | ✅ |
+| FAM-006b | "You can select this ability only for object familiars." | economy:requires | Picking the ability for a familiar that is not an object familiar is refused with a reason | nothing | Cloud, world pf, ZZ Witch Clone's ordinary familiar: picking Animated → refused, 'Animated cannot be picked: Only an object familiar can take this ability.'; flagged an object familiar → created (control) | ✅ |
 
 ### FAM-007 Augury
 
@@ -217,7 +217,7 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-009a | "You can prepare an additional cantrip, or if you have a repertoire, designate a cantrip to add to your repertoire every time you select this ability" | effect:resource-max · effect:feature-granted | While it is picked, the master's prepared entry holds one more cantrip; a spontaneous master is asked for a cantrip that joins the repertoire. Each pick of the ability adds one | nothing — the ability has no rule elements | Cloud, world pf, on ZZ Witch L9's familiar, her kept entry read before, with and after: Cantrip Connection → cantrip slots 5 → 6 (`extraCantrips` on the familiar's ability counted as the master's); taken off → 5. Gap: a spontaneous master is not asked for a repertoire cantrip. | ⚠️ |
 | FAM-009b | "you can retrain it but can't otherwise change it." | ending:permanent | The repertoire cantrip chosen stays the same across night's rests; only a retrain changes it | nothing |  | ☐ |
-| FAM-009c | "You must be able to prepare cantrips or add them to your repertoire to select this." | economy:requires | Picking the ability for a familiar whose master has no spellcasting entry with cantrips is refused with a reason | nothing |  | ☐ |
+| FAM-009c | "You must be able to prepare cantrips or add them to your repertoire to select this." | economy:requires | Picking the ability for a familiar whose master has no spellcasting entry with cantrips is refused with a reason | nothing | Cloud, world pf: Cantrip Connection picked for the clone's familiar → created; every prepared or spontaneous entry's cantrip slots set to 0 → refused, 'its master must prepare cantrips or have a repertoire.' (control); slots restored | ✅ |
 
 ### FAM-010 Climber
 
@@ -259,9 +259,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-015a | "Frequency once per minute" | economy:frequency | Once per minute: spent on use, refused at zero, refilled by world time | partial: pf2e's frequency once per PT1M on the item, spent only through a character sheet's use button — never from a familiar's; `api.recharge` refills ISO intervals |  | ☐ |
+| FAM-015a | "Frequency once per minute" | economy:frequency | Once per minute: spent on use, refused at zero, refilled by world time | partial: pf2e's frequency once per PT1M on the item, spent only through a character sheet's use button — never from a familiar's; `api.recharge` refills ISO intervals | Cloud, world pf, ZZ Witch L9's familiar: Dazzling Show at 1/1 → used, 0/1; a second use → nothing posted; world time +30 s → still 0; +65 s → 1/1 (`api.recharge` PT1M). The familiar frequency stage spends a familiar's own action, which pf2e never does | ✅ |
 | FAM-015b | "Each creature within a 30-foot type:emanation must attempt a will save against your class DC or spell DC, whichever is higher" | reach:area/emanation · check:save · check:class-dc | The use catches every creature in a 30-foot emanation around the familiar, with no aim, and each rolls Will against the higher of the master's class DC and spell DC | nothing — no area, no save on the item | Cloud, world pf, ZZ Witch L9's familiar and the training dummy alone at (700, 700), the ability used from the familiar out of an encounter, the dummy's save forced (master's DC 24): Dazzling Show caught the dummy with no aim (an emanation on the familiar); its Will rolled by itself (18) against the master's DC. | ✅ |
-| FAM-015c | "or be Dazzled for 2 rounds." | effect:condition · ending:duration | A creature that fails is dazzled for 2 rounds, removed by itself | nothing |  | ☐ |
+| FAM-015c | "or be Dazzled for 2 rounds." | effect:condition · ending:duration | A creature that fails is dazzled for 2 rounds, removed by itself | nothing | Same drive, the dummy's Will forced to a 1 → `dazzled` with an effect `Dazzling Show: Dazzled` lasting 2 rounds; 30 s of world time later it is gone by itself. Control: the save forced to a 20 → nothing | ✅ |
 
 ### FAM-016 Dragon
 
@@ -509,8 +509,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-048a | "When you Refocus, you generate magical energy that heals your familiar." | when:cast · effect:heal | The master's Refocus (the module's Refocus event, ADR-0010) heals the familiar | nothing — pf2e's Refocus restores nothing (trap) |  | ☐ |
-| FAM-048b | "Your familiar regains 1 Hit Point per level whenever you Refocus." | effect:heal · scaling:from-level | It regains Hit Points equal to the master's level, up to its maximum | nothing |  | ☐ |
+| FAM-048a | "When you Refocus, you generate magical energy that heals your familiar." | when:cast · effect:heal | The master's Refocus (the module's Refocus event, ADR-0010) heals the familiar | nothing — pf2e's Refocus restores nothing (trap) | Cloud, world pf, ZZ Witch Clone (19th) Refocusing with Focused Rejuvenation on her familiar at 10 HP → 29 HP and 'regains 19 Hit Points'. Control: the same Refocus without the ability → 10 | ✅ |
+| FAM-048b | "Your familiar regains 1 Hit Point per level whenever you Refocus." | effect:heal · scaling:from-level | It regains Hit Points equal to the master's level, up to its maximum | nothing | Same drive: 10 → 29 (the master's level 19); at 92 of 95 → 95, never past the maximum (control) | ✅ |
 
 ### FAM-049 Fungus
 
@@ -528,8 +528,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-051a | "Prerequisites Leshy Familiar Secrets" | economy:requires | Picking the ability for a familiar whose master lacks Leshy Familiar Secrets is refused with a reason | nothing |  | ☐ |
-| FAM-051b | "Your familiar can extend vines or similar tendrils, increasing its reach to 15 feet." | effect:range | The familiar's reach is 15 feet: what it Interacts with or touches may be 15 feet away | nothing — the ability has no rule elements |  | ☐ |
+| FAM-051a | "Prerequisites Leshy Familiar Secrets" | economy:requires | Picking the ability for a familiar whose master lacks Leshy Familiar Secrets is refused with a reason | nothing | Cloud, world pf: picking Grasping Tendrils → refused, 'its master needs leshy familiar secrets.'; with a feat `leshy-familiar-secrets` on the master → created (control) | ✅ |
+| FAM-051b | "Your familiar can extend vines or similar tendrils, increasing its reach to 15 feet." | effect:range | The familiar's reach is 15 feet: what it Interacts with or touches may be 15 feet away | nothing — the ability has no rule elements | Cloud, world pf: the familiar's reach read base 0, manipulate 0; with Grasping Tendrils (rulesPatch, two ActiveEffectLike upgrades) → 15 and 15, `getReach` 15; removed → 0 (control) | ✅ |
 
 ### FAM-052 Greater Resistance
 
@@ -542,7 +542,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-053a | "In an encounter, if you don't Command your familiar, it still gains 1 action each round." | economy:minion-actions | In an encounter an uncommanded familiar may take one action a round; its second is refused, and a Command gives it its two as usual | nothing — the module's uncommanded-minion gate (`vanilla/animates-corpse.mjs`) refuses everything uncommanded |  | ☐ |
+| FAM-053a | "In an encounter, if you don't Command your familiar, it still gains 1 action each round." | economy:minion-actions | In an encounter an uncommanded familiar may take one action a round; its second is refused, and a Command gives it its two as usual | nothing — the module's uncommanded-minion gate (`vanilla/animates-corpse.mjs`) refuses everything uncommanded | Cloud, world pf, an encounter, the familiar uncommanded: without Independent its Perception check → refused (control); with it → the first check goes ahead ('takes its one uncommanded action this round'), a second check and a move → refused; next round a move goes ahead and the check after it is refused | ✅ |
 | FAM-053b | "Typically, you still decide how it spends that action, but, the GM might determine that your familiar chooses its own tactics rather than performing your preferred action." | — | Nothing to automate: a GM ruling on who directs the action | — |  | — |
 | FAM-053c | "This doesn't work with Valet or similar abilities that require a command, if you're capable of riding your familiar, or similar situations." | economy:requires | The uncommanded action cannot be Valet or another ability that needs a Command, and a familiar its master can ride gets none | nothing |  | ☐ |
 
@@ -619,9 +619,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-062a | "If your familiar would be reduced to 0 HP by damage, as a reaction with the concentrate trait" | when:damage-taken · reach:companion · economy:reaction | Picked (a master ability), damage that would take the familiar to 0 Hit Points is put to the master's owner before it lands; smaller damage asks nothing, and nor does a master whose reaction is spent | nothing — no rule elements; `wouldTakeDamage` (`scripts/vanilla/would-take-damage.mjs`) listens only for its holder, and a familiar variant is still to come |  | ☐ |
-| FAM-062b | "you can take all the damage, and your familiar takes none" | effect:intercept | Taken, the master's Hit Points fall by the whole blow and the familiar's do not; declined, the familiar takes it | nothing; precedent `shareDamage` (`scripts/riders/share-damage.mjs`) moves part of a blow |  | ☐ |
-| FAM-062c | "However, special effects that would occur due to that damage (such as snake venom) still apply." | effect:intercept | The blow's riders — a poison, a condition — still land on the familiar after its damage is moved | nothing |  | ☐ |
+| FAM-062a | "If your familiar would be reduced to 0 HP by damage, as a reaction with the concentrate trait" | when:damage-taken · reach:companion · economy:reaction | Picked (a master ability), damage that would take the familiar to 0 Hit Points is put to the master's owner before it lands; smaller damage asks nothing, and nor does a master whose reaction is spent | nothing — no rule elements; `wouldTakeDamage` (`scripts/vanilla/would-take-damage.mjs`) listens only for its holder, and a familiar variant is still to come | Cloud, world pf, ZZ Witch Clone's familiar (95 HP) with Lifelink: 120 through a damage card's apply button → the master asked; 10 → nothing asked (control); 120 with no Lifelink → nothing asked, familiar 0 (control). A master left dying from an earlier blow is not asked | ✅ |
+| FAM-062b | "you can take all the damage, and your familiar takes none" | effect:intercept | Taken, the master's Hit Points fall by the whole blow and the familiar's do not; declined, the familiar takes it | nothing; precedent `shareDamage` (`scripts/riders/share-damage.mjs`) moves part of a blow | Same drive: taken → familiar loses 0, master loses 120, through the card and through a direct applyDamage alike; declined → familiar loses 95, master 0 (control). The card hands applyDamage a copy of the actor, so the blow is emptied rather than padded with temporary Hit Points | ✅ |
+| FAM-062c | "However, special effects that would occur due to that damage (such as snake venom) still apply." | effect:intercept | The blow's riders — a poison, a condition — still land on the familiar after its damage is moved | nothing | Only the blow's damage is emptied for the familiar; the familiar stays the one applyDamage runs on, so its riders still land on it by design. Gap: not separated live — pf2e's card adds no persistent condition to a familiar here even with no Lifelink (control), so the bleed probe could not tell the two apart | ⚠️ |
 
 ### FAM-063 Lightning Armillary
 

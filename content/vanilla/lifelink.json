@@ -1,0 +1,8 @@
+{
+    "type": "action",
+    "wouldTakeDamage": {
+        "forFamiliar": true,
+        "takesAll": true,
+        "ifDropping": true
+    }
+}

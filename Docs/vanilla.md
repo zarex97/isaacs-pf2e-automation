@@ -250,6 +250,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Floating Flame | 2 | 5-ft square (pf2e's), all |  | ends if not Sustained, Sustain: moves 10 ft, 3d6 fire to those it passes (basic reflex), once a round, 1 minutes |
 | Fly | 4 |  | spell-effect-fly (below rank 7); spell-effect-fly (1 hours, from rank 7) |  |
 | focused-fire |  |  |  |  |
+| focused-rejuvenation |  |  |  |  |
 | Force Barrage | 1 | up to 3, +3 per 2 ranks |  |  |
 | Friendfetch | 1 | up to 2 | fetch |  |
 | Frostbite | 1 |  | crit. failure: spell-effect-frostbite |  |
@@ -304,6 +305,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Impart Empathy | 2 |  | failure / crit. failure: impart empathy (1 days) |  |
 | impossible-alloy |  |  |  |  |
 | incredible-resistance |  |  |  |  |
+| independent |  |  |  |  |
 | infinite-invention |  |  |  |  |
 | Information Overload | 1 | up to 1 | failure: stupefied 1 (1 minutes, while Sustained); crit. failure: stupefied 2 (1 minutes, while Sustained) |  |
 | Infuse Vitality | 1 |  | spell-effect-infuse-vitality |  |
@@ -344,6 +346,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Levitate | 3 |  | elevation; spell-effect-levitate (carries turn-end toggle) |  |
 | Liberating Command | 1 |  | liberate |  |
 | Life Boost | 1 | up to 1 | spell-effect-life-boost |  |
+| lifelink |  |  |  |  |
 | Light | 1 | 5-ft square, an orb of light there, 20/40 ft, on a creature or the square; moved 60 ft by Sustain; 4 at most |  |  |
 | lightning-armillary |  |  | effect (1 rounds) |  |
 | Lightning Bolt | 3 | 120-ft line (pf2e's), from you, all |  |  |

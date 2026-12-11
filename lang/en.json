@@ -741,7 +741,9 @@
                 "stillInvisible": "Invisible when still",
                 "warmsAround": "Warms those around it",
                 "resistsMetal": "Resists metal weapons",
-                "lightHeals": "Heals in bright light"
+                "lightHeals": "Heals in bright light",
+                "healsOnRefocus": "Healed by Refocus",
+                "actsUncommanded": "One action uncommanded"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -870,7 +872,9 @@
             "StillInvisible": "A round without moving or acting makes it invisible until it moves or acts",
             "WarmsAround": "Creatures within its emanation take no damage from severe environmental cold",
             "ResistsMetal": "Physical damage from a metal weapon is reduced by half its master's level",
-            "LightHeals": "After a round in bright light it gains fast healing of half its master's level, lost out of it"
+            "LightHeals": "After a round in bright light it gains fast healing of half its master's level, lost out of it",
+            "HealsOnRefocus": "The master's Refocus heals the familiar by the master's level",
+            "ActsUncommanded": "In an encounter, uncommanded, it still takes one action a round"
         },
         "Vanilla": {
             "command": {
@@ -2122,6 +2126,9 @@
             "extra-vial": {
                 "Name": "Extra Vial",
                 "Text": "Once per day, with your familiar adjacent: gain a versatile vial."
+            },
+            "grasping-tendrils": {
+                "ReachPatch": "pf2e gives the familiar no reach; the patch gives it 15 feet"
             }
         },
         "Conditions": {
@@ -2897,7 +2904,8 @@
             "Question": "{actor} is about to take {amount} damage. Use {item}?",
             "Take": "Use {item}",
             "Decline": "Take the damage",
-            "Reduce": ", reducing it by {reduce}"
+            "Reduce": ", reducing it by {reduce}",
+            "TakeAll": "{actor} takes all the damage"
         },
         "AttackDcSwap": {
             "Question": "{attacker} attacks {actor} (AC {ac}). Use {item}, so the attack targets DC {dc} instead?",
@@ -3246,7 +3254,8 @@
             "ObjectOnly": "Only an object familiar can take this ability",
             "NeedsSpeed": "An object familiar with no Speed cannot take an ability that needs movement",
             "NeedsCrafting": "its master must be trained in Crafting",
-            "NoFocusInSlots": "{name} is a focus spell or a hex: it is cast from the focus pool, never from a spell slot."
+            "NoFocusInSlots": "{name} is a focus spell or a hex: it is cast from the focus pool, never from a spell slot.",
+            "Independent": "{familiar} takes its one uncommanded action this round."
         },
         "GrantedSpells": {
             "Choose": "{item} gives {actor} one spell of a choice:",
@@ -3609,7 +3618,8 @@
         "FamiliarMaster": {
             "NotAdjacent": "{familiar} must be adjacent to you.",
             "NoResource": "{actor} has no such resource.",
-            "Gained": "{actor} now has {value} of {max}."
+            "Gained": "{actor} now has {value} of {max}.",
+            "Rejuvenated": "{familiar} regains {value} Hit Points."
         },
         "FamiliarElements": {
             "Still": "Still as the air: invisible",

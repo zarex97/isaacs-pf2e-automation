@@ -327,6 +327,22 @@ const inEncounterOf = (actor) => !!game.combats?.some((c) => c.started && c.comb
 
 const running = new Map();
 
+/**
+ * `actsUncommanded: true` on a familiar ability (1.9.0) — *Independent*: "In an encounter, if you don't Command your
+ * familiar, it still gains 1 action each round." The first check or move an uncommanded familiar makes in a round goes
+ * ahead; the next is refused. A Command still gives it its two.
+ */
+const independentSpent = new Map();
+export function independentAction(familiar) {
+    if (!familiar?.items?.some((i) => configOf(i, "actsUncommanded") === true)) return false;
+    const round = turnKey(familiar).split(":").slice(0, 2).join(":");
+    if (familiar.getFlag(LIB_ID, "independentAction") === round || independentSpent.get(familiar.id) === round) return false;
+    independentSpent.set(familiar.id, round);
+    if (game.users?.activeGM?.id === game.user?.id || familiar.isOwner) void familiar.setFlag(LIB_ID, "independentAction", round);
+    ui.notifications?.info(t("Familiar.Independent", { familiar: familiar.name }));
+    return true;
+}
+
 export const Familiar = {
     keeperOf,
     familiarOf,
@@ -418,6 +434,7 @@ export const Familiar = {
             const actor = context?.actor;
             if (actor?.type !== "familiar" || !masterOf(actor) || !inEncounterOf(actor) || isCommanded(actor)) return true;
             if (["saving-throw", "flat-check", "initiative"].includes(context?.type)) return true;
+            if (independentAction(actor)) return true;
             ui.notifications?.warn(t("Familiar.NotCommanded", { familiar: actor.name }));
             return false;
         });
@@ -482,6 +499,7 @@ export const Familiar = {
             const actor = token.actor;
             // A move a rider makes for it (1.9.0) — *Familiar of Nimble Flight*'s Fly, its master's hex at work — is no action of its own.
             if (operation?.forcedMovement || operation?.riderMove || actor?.type !== "familiar" || !masterOf(actor) || !inEncounterOf(actor) || isCommanded(actor)) return;
+            if (independentAction(actor)) return;
             ui.notifications?.warn(t("Familiar.NotCommanded", { familiar: token.name }));
             return false;
         });

@@ -48,6 +48,26 @@ export function reactionSpent(actor) {
     return !!(mark && game.combat?.started && mark === game.combat.id);
 }
 
+/**
+ * Lend `reduce` temporary Hit Points for one blow, and return a function giving back what the blow left of them. The
+ * actor applying damage may be a copy — a chat card's apply button hands `applyDamage` one — so the loan is written to the
+ * document itself and into the copy, which pf2e reads and writes back from.
+ */
+async function lendTemp(actor, reduce) {
+    if (!(reduce > 0)) return async () => {};
+    const real = fromUuidSync(actor.uuid) ?? actor;
+    const originalTemp = Number(real.system.attributes.hp.temp) || 0;
+    await real.update({ "system.attributes.hp.temp": originalTemp + reduce });
+    if (real !== actor) {
+        actor.updateSource({ "system.attributes.hp.temp": originalTemp + reduce });
+        actor.reset();
+    }
+    return async () => {
+        const left = Number(real.system.attributes.hp.temp) || 0;
+        await real.update({ "system.attributes.hp.temp": restoredTemp(originalTemp, left) });
+    };
+}
+
 /** The choices the holder may make: `without`, and `with` when the trait is open to it. */
 async function offered(item, spec) {
     const actor = item.actor;
@@ -102,6 +122,28 @@ export async function askOwner(actor, data) {
 async function interruptForFamiliar(familiar, params, amount) {
     const master = familiar.master ?? game.actors.get(familiar.system?.master?.id ?? "");
     if (!master || !looksAbleToReact(master) || reactionSpent(master)) return undefined;
+    // `takesAll` (1.9.0) — on the familiar's own ability (*Lifelink*): "If your familiar would be reduced to 0 HP by
+    // damage … you can take all the damage, and your familiar takes none." With `ifDropping`, only a blow that would drop
+    // it is asked about. The blow's damage is emptied for the familiar alone, so what else the blow carries still lands
+    // on it; the master takes the same damage.
+    const hp = familiar.system.attributes.hp;
+    for (const item of familiar.items) {
+        const spec = configOf(item, "wouldTakeDamage");
+        if (!spec?.takesAll) continue;
+        if (spec.ifDropping && amount < (Number(hp.value) || 0) + (Number(hp.temp) || 0)) continue;
+        const labels = { take: t("WouldTakeDamage.TakeAll", { actor: master.name }) };
+        const answer = await askOwner(master, { actorName: familiar.name, itemName: item.name, amount, choices: ["take"], labels });
+        if (answer !== "take") continue;
+        await spendReaction(master);
+        // The blow itself is emptied — not the familiar's Hit Points padded, which a card's apply button reads from a
+        // copy of the actor that never sees the padding.
+        params.damage = typeof params.damage === "number" ? 0 : params.damage.alter(0, 0);
+        return async () => {
+            const token = master.getActiveTokens?.(true, false)?.[0] ?? null;
+            await master.applyDamage({ damage: amount, token, item: params.item, rollOptions: params.rollOptions });
+            await item.toMessage?.();
+        };
+    }
     for (const item of master.items) {
         const spec = configOf(item, "wouldTakeDamage");
         if (!spec?.forFamiliar) continue;
@@ -112,8 +154,7 @@ async function interruptForFamiliar(familiar, params, amount) {
         await spendReaction(master);
         const rank = Number(item.rank ?? 1) || 1;
         const reduce = (Number(spec.reduce) || 0) + (Number(spec.reducePerRank) || 0) * Math.max(0, rank - 1);
-        const originalTemp = Number(familiar.system.attributes.hp.temp) || 0;
-        if (reduce > 0) await familiar.update({ "system.attributes.hp.temp": originalTemp + reduce });
+        const giveBack = await lendTemp(familiar, reduce);
         // `immuneTo` (1.9.0): immunities against this damage alone — "and is immune to precision damage".
         const [shield] = spec.immuneTo?.length ? await familiar.createEmbeddedDocuments("Item", [{
             type: "effect", name: item.name, img: item.img,
@@ -121,7 +162,7 @@ async function interruptForFamiliar(familiar, params, amount) {
         }]) : [];
         return async () => {
             if (shield) await shield.delete().catch(() => null);
-            if (reduce > 0) await familiar.update({ "system.attributes.hp.temp": restoredTemp(originalTemp, Number(familiar.system.attributes.hp.temp) || 0) });
+            await giveBack();
             setTimeout(() => void (item.type === "spell" ? item.spellcasting?.cast(item, { message: true }) : game.pf2e.rollItemMacro(item.uuid)), 0);
         };
     }
@@ -169,14 +210,10 @@ async function take(actor, item, spec, answer) {
     }
 
     const reduce = Number(answer === "with" ? spec.reduceWith ?? spec.reduce : spec.reduce) || 0;
-    const originalTemp = Number(actor.system.attributes.hp.temp) || 0;
-    if (reduce > 0) await actor.update({ "system.attributes.hp.temp": originalTemp + reduce });
+    const giveBack = await lendTemp(actor, reduce);
 
     return async () => {
-        if (reduce > 0) {
-            const left = Number(actor.system.attributes.hp.temp) || 0;
-            await actor.update({ "system.attributes.hp.temp": restoredTemp(originalTemp, left) });
-        }
+        await giveBack();
         // The use itself, once the damage is in: its riders (the Unstable check, an emanation) as for any use.
         setTimeout(() => void game.pf2e.rollItemMacro(item.uuid), 0);
     };

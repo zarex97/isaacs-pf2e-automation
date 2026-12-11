@@ -9333,6 +9333,10 @@
                 "extraDice": 1
             }
         },
+        "focused-rejuvenation": {
+            "type": "action",
+            "healsOnRefocus": true
+        },
         "force-barrage": {
             "areaTargeting": {
                 "maxTargets": 3,
@@ -10058,6 +10062,31 @@
             "pickRequires": {
                 "masterHas": [
                     "leshy-familiar-secrets"
+                ]
+            },
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.grasping-tendrils.ReachPatch",
+                        "rule": {
+                            "key": "ActiveEffectLike",
+                            "mode": "upgrade",
+                            "path": "system.attributes.reach.base",
+                            "value": 15
+                        }
+                    },
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.grasping-tendrils.ReachPatch",
+                        "rule": {
+                            "key": "ActiveEffectLike",
+                            "mode": "upgrade",
+                            "path": "system.attributes.reach.manipulate",
+                            "value": 15
+                        }
+                    }
                 ]
             }
         },
@@ -11228,6 +11257,10 @@
                     }
                 ]
             }
+        },
+        "independent": {
+            "type": "action",
+            "actsUncommanded": true
         },
         "infinite-invention": {
             "changesAtPreparations": true
@@ -12719,6 +12752,14 @@
             ],
             "areaTargeting": {
                 "maxTargets": 1
+            }
+        },
+        "lifelink": {
+            "type": "action",
+            "wouldTakeDamage": {
+                "forFamiliar": true,
+                "takesAll": true,
+                "ifDropping": true
             }
         },
         "light": {
