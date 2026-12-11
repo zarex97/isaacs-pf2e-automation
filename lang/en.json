@@ -708,7 +708,8 @@
                 "fooledDetection": "Fools lesser detection",
                 "chargesByPatron": "Witches of a patron as charges",
                 "impartsRitual": "A ritual given to a charge",
-                "asksSuboption": "A choice asked on cast and Sustain"
+                "asksSuboption": "A choice asked on cast and Sustain",
+                "repertoireCantrips": "Cantrips added to a repertoire"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -813,7 +814,8 @@
             "FooledDetection": "A detection spell of lower rank reads something else: the GM is told",
             "ChargesByPatron": "Allied witches of the chosen patron in sight count as charges",
             "ImpartsRitual": "Can give a ritual it knows to a charge",
-            "AsksSuboption": "Asks for its choice on every cast and Sustain"
+            "AsksSuboption": "Asks for its choice on every cast and Sustain",
+            "RepertoireCantrips": "Asks for {count} cantrips for a spontaneous repertoire"
         },
         "Vanilla": {
             "command": {
@@ -3223,6 +3225,10 @@
             "LineAway": "{name}: elsewhere; {conditions}",
             "NoConditions": "no conditions",
             "None": "You have no charge."
+        },
+        "RepertoireCantrips": {
+            "Ask": "Choose {count} cantrips to add to {entry}.",
+            "Fewer": "{picked} of {count} cantrips were chosen: pick different ones to fill the rest."
         }
     }
 }

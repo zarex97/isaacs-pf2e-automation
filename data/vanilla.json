@@ -2972,7 +2972,8 @@
         },
         "cantrip-expansion": {
             "type": "feat",
-            "extraCantrips": 2
+            "extraCantrips": 2,
+            "repertoireCantrips": 2
         },
         "casters-imposition": {
             "riders": [

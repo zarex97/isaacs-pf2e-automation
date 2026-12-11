@@ -152,6 +152,7 @@ const SUMMARIES = {
     fortification: (spec) => [t("Indicator.Fortification", { dc: spec?.dc ?? "" })],
     takenAgainAt: (level) => [t("Indicator.TakenAgainAt", { level })],
     ifTrainedChoose: () => [t("Indicator.IfTrainedChoose")],
+    repertoireCantrips: (n) => [t("Indicator.RepertoireCantrips", { count: n })],
     waivesCheck: (spec) => [t("Indicator.WaivesCheck", { check: spec?.check ?? "" })],
     conditionCounteract: (spec) => [t("Indicator.ConditionCounteract", { conditions: (spec?.conditions ?? []).join(", "), dc: spec?.dc ?? "" })],
     traitRequires: (specs) => (Array.isArray(specs) ? specs : []).map((spec) => t("Indicator.TraitRequires", { trait: spec.trait })),

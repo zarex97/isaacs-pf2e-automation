@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 97 |
-| ✅ | 70 |
+| ☐ | 94 |
+| ✅ | 73 |
 | ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -172,7 +172,7 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WIF-09a | "Prepared You can prepare two additional cantrips each day." | effect:resource-max | A prepared caster's cantrip slots are two more while the feat is held, and two fewer when it goes | nothing — the feat has no rule elements; cantrip slots are set by hand in the entry | Cloud, world pf, ZZ Witch L9 (familiar count 5): Cantrip Expansion taken → the familiar's entry 5 → 7 cantrip slots (`extraCantrips`); removed → 5 again. | ✅ |
-| WIF-09b | "Spontaneous Add two additional cantrips from your spell list to your repertoire." | effect:feature-granted · check:caster-choice | A spontaneous caster taking the feat is asked for two cantrips from its list, added to its repertoire | nothing |  | ☐ |
+| WIF-09b | "Spontaneous Add two additional cantrips from your spell list to your repertoire." | effect:feature-granted · check:caster-choice | A spontaneous caster taking the feat is asked for two cantrips from its list, added to its repertoire | nothing | Cloud, world pf, ZZ Witch Clone with a spontaneous occult entry (ZZ Bard Spells) beside its prepared witch entry: before the feat the bard entry held no cantrips; taking Cantrip Expansion asked once, for that entry only, and the two picked (Approximate, Artistic Recollection) were put in it, both cantrips (`repertoireCantrips: 2`); removing the feat took them away again | ✅ |
 
 ### WIF-10 Conceal Spell
 
@@ -367,7 +367,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-32a | "Your familiar gains the Stitching Strike activity." | effect:feature-granted · reach:companion | Taking the feat puts pf2e's Stitching Strike action on the witch's familiar; removing the feat takes it away; a replacement familiar made at the night's rest gets it too | nothing — the feat has no rule elements; Stitching Strike is only linked in the text (its own text is not in the snapshot) |  | ☐ |
+| WIF-32a | "Your familiar gains the Stitching Strike activity." | effect:feature-granted · reach:companion | Taking the feat puts pf2e's Stitching Strike action on the witch's familiar; removing the feat takes it away; a replacement familiar made at the night's rest gets it too | nothing — the feat has no rule elements; Stitching Strike is only linked in the text (its own text is not in the snapshot) | Cloud, world pf, ZZ Witch L9: without the feat its familiar had no Stitching Strike; Stitched Familiar taken → the familiar had it (`familiarActions`); the familiar killed (0 HP) and the night's rest made a new one, which had it too; the feat removed → gone | ✅ |
 
 ### WIF-33 Syu Tak-nwa's Hexed Locks
 
@@ -566,7 +566,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-54a | "You gain an additional 10th-rank spell slot." | effect:spellcasting-entry | The witch's spellcasting entry has two 10th-rank slots; removing the feat leaves one | nothing — the feat has no rule elements, and pf2e's prepared entry has its slot counts set by hand (Patron's Gift has none either) |  | ☐ |
+| WIF-54a | "You gain an additional 10th-rank spell slot." | effect:spellcasting-entry | The witch's spellcasting entry has two 10th-rank slots; removing the feat leaves one | nothing — the feat has no rule elements, and pf2e's prepared entry has its slot counts set by hand (Patron's Gift has none either) | Same drive as WIT-16c: ZZ Witch Clone at 20th had one 10th-rank slot; with Patron's Truth (`extraSlots: { 10: 1 }`) two; removed, one again | ✅ |
 
 ### WIF-55 Witch's Hut
 

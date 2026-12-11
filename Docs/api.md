@@ -178,6 +178,8 @@ the master's daily count is refused, and once the day's picks are made they chan
 - `ifTrainedChoose: { skill }` — "you become trained in it; if you were already trained, a skill of your choice": `skill` a slug, or
   `"granted"`, the skill an item this one granted trains; when it was trained before the item arrived, the user picks an
   untrained skill and an upgrade to trained is written onto the item (*Witch Dedication*).
+- `repertoireCantrips: n` — as the item arrives, the user picks `n` common cantrips of each spontaneous entry's tradition it does
+  not hold, put in that repertoire and gone with the item (*Cantrip Expansion*'s spontaneous half; `extraCantrips` the prepared).
 - `designatesCharge: { count, excludes }` — at the night's rest the owner names `count` creatures (`"int"`: the Intelligence
   modifier) as charges, kept on the holder, with *Sense your Charge* granted; `excludes` (`"familiar"`, `"minion"`) are never
   offered (*Witch's Charge*, *Witch's Communion*, *Seneschal Witch Dedication*).

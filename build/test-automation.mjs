@@ -1638,6 +1638,15 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
          fitsShape({ damaging: true, tradition: "witch" }, { damaging: false, tradition: "occult", witchTradition: "occult" }),
          fitsShape({ damaging: true, tradition: "witch" }, { damaging: true, tradition: "arcane", witchTradition: "occult" }),
          fitsShape(undefined, {})], [true, false, false, true]);
+    const { cantripChoices } = await import("../scripts/vanilla/repertoire-cantrips.mjs");
+    check("Cantrip Expansion: common cantrips of the entry's tradition not already held",
+        cantripChoices([
+            { _id: "a", name: "Daze", system: { slug: "daze", traits: { rarity: "common", traditions: ["occult"], value: ["cantrip"] } } },
+            { _id: "b", name: "Shield", system: { slug: "shield", traits: { rarity: "common", traditions: ["occult"], value: ["cantrip"] } } },
+            { _id: "c", name: "Ignition", system: { slug: "ignition", traits: { rarity: "common", traditions: ["primal"], value: ["cantrip"] } } },
+            { _id: "d", name: "Fear", system: { slug: "fear", traits: { rarity: "common", traditions: ["occult"], value: [] } } },
+            { _id: "e", name: "Evil Eye", system: { slug: "evil-eye", traits: { rarity: "common", traditions: ["occult"], value: ["cantrip", "focus"] } } },
+        ], "occult", ["shield"]).map((e) => e._id), ["a"]);
     const { lessActions } = await import("../scripts/economy/spellshape.mjs");
     check("Quickened Casting: a cantrip or a spell 2 ranks below the highest slot, from a class entry",
         [fitsShape({ belowHighest: 2 }, { rank: 3, highest: 5 }), fitsShape({ belowHighest: 2 }, { rank: 4, highest: 5 }),
