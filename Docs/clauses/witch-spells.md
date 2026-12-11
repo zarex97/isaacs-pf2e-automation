@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 114 |
-| ✅ | 56 |
+| ☐ | 107 |
+| ✅ | 63 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -134,13 +134,13 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WSP-07a | "You summon a creature that has the plant or fungus trait and whose level is -1 to fight for you" | when:cast · reach:minion · effect:summon · ending:sustained | The cast offers plants and fungi of level −1 and places the chosen one within 30 ft, a minion of the caster, for as long as it is Sustained, up to 1 minute | no entry; `scripts/targeting/summon.mjs` does exactly this for VS-93a (`summon-animal`) given `areaTargeting.summon: { traits: [plant, fungus] }` |  | ☐ |
-| WSP-07b | "Heightened As listed in the summon trait" | scaling:level-cap · effect:summon | The level allowed grows with the rank: 1 at 2nd, 2 at 3rd, 3 at 4th, 5 at 5th … | `SUMMON_LEVELS` in `scripts/targeting/summon.mjs` (VS-93b, the same clause on Summon Animal) |  | ☐ |
-| WSP-07c | "Unless noted otherwise, the creature must be common" | reach:filtered | Only common creatures are offered | `summon.mjs` offers common creatures only (VS-93a) |  | ☐ |
-| WSP-07d | "it gains the summoned trait" | effect:trait-gained | The summoned creature carries the summoned trait | `summon.mjs` (VS-93a) |  | ☐ |
-| WSP-07e | "it must appear in an unoccupied space in range large enough to contain it" | area:clear-space | A square that is occupied, out of the 30-ft range or too small for the creature is refused | `summon.mjs`: the square is refused when occupied (VS-93a) |  | ☐ |
-| WSP-07f | "The highest level of creature the spell can summon depends on the rank of the spell, as listed below" | scaling:level-cap | No creature above the rank's level is offered | `SUMMON_LEVELS` (VS-93b) |  | ☐ |
-| WSP-07g | "The spell can still summon a creature of a lower level if you so choose" | reach:filtered | Creatures below the rank's level are offered too | `summon.mjs` (VS-93b: levels −1 and 1 offered at rank 2) |  | ☐ |
+| WSP-07a | "You summon a creature that has the plant or fungus trait and whose level is -1 to fight for you" | when:cast · reach:minion · effect:summon · ending:sustained | The cast offers plants and fungi of level −1 and places the chosen one within 30 ft, a minion of the caster, for as long as it is Sustained, up to 1 minute | no entry; `scripts/targeting/summon.mjs` does exactly this for VS-93a (`summon-animal`) given `areaTargeting.summon: { traits: [plant, fungus] }` | Cloud, world pf, ZZ Witch Clone casting Summon Plant or Fungus from her familiar's prepared entry, the square aimed 10 ft north of her (`build/aim.mjs`) at rank 3: the creatures offered were plants and fungi only — Fungus Leshy, Slime Mold, Gourd Leshy, Leaf Leshy, Sprigjack (`summon.anyTraits: [plant, fungus]`); the Fungus Leshy chosen appeared on that square, a minion, and the caster held *Summon Plant or Fungus: Fungus Leshy* | ✅ |
+| WSP-07b | "Heightened As listed in the summon trait" | scaling:level-cap · effect:summon | The level allowed grows with the rank: 1 at 2nd, 2 at 3rd, 3 at 4th, 5 at 5th … | `SUMMON_LEVELS` in `scripts/targeting/summon.mjs` (VS-93b, the same clause on Summon Animal) | Cloud, world pf, ZZ Witch Clone casting Summon Plant or Fungus from her familiar's prepared entry, the square aimed 10 ft north of her (`build/aim.mjs`): rank 1 offered level −1 only (Sprigjack), rank 2 up to 1, rank 3 up to 2 — fixed this session: the creature list read the sheet spell's rank, so a heightened cast offered rank 1's (the aimed variant's rank is now kept) | ✅ |
+| WSP-07c | "Unless noted otherwise, the creature must be common" | reach:filtered | Only common creatures are offered | `summon.mjs` offers common creatures only (VS-93a) | Cloud, world pf, ZZ Witch Clone casting Summon Plant or Fungus from her familiar's prepared entry, the square aimed 10 ft north of her (`build/aim.mjs`): no uncommon or rare creature among the offers at any rank (the packs' common plants and fungi at those levels, and only those) | ✅ |
+| WSP-07d | "it gains the summoned trait" | effect:trait-gained | The summoned creature carries the summoned trait | `summon.mjs` (VS-93a) | Cloud, world pf, ZZ Witch Clone casting Summon Plant or Fungus from her familiar's prepared entry, the square aimed 10 ft north of her (`build/aim.mjs`): the summoned Fungus Leshy carried fungus, leshy, minion, summoned; the Gourd Leshy, leshy, plant, minion, summoned | ✅ |
+| WSP-07e | "it must appear in an unoccupied space in range large enough to contain it" | area:clear-space | A square that is occupied, out of the 30-ft range or too small for the creature is refused | `summon.mjs`: the square is refused when occupied (VS-93a) | Cloud, world pf, ZZ Witch Clone casting Summon Plant or Fungus from her familiar's prepared entry, the square aimed 10 ft north of her (`build/aim.mjs`): aimed on the Ghoul Soldier's square → nothing summoned, no effect on the caster; aimed 80 ft away (range 30) → the placement stood again to be re-aimed, and cancelled, nothing summoned; aimed on the empty square → summoned (control) | ✅ |
+| WSP-07f | "The highest level of creature the spell can summon depends on the rank of the spell, as listed below" | scaling:level-cap | No creature above the rank's level is offered | `SUMMON_LEVELS` (VS-93b) | Cloud, world pf, ZZ Witch Clone casting Summon Plant or Fungus from her familiar's prepared entry, the square aimed 10 ft north of her (`build/aim.mjs`) at rank 2: Gourd Leshy (1), Leaf Leshy (0), Sprigjack (−1) offered, and no level-2 Fungus Leshy or Slime Mold, which rank 3 offered | ✅ |
+| WSP-07g | "The spell can still summon a creature of a lower level if you so choose" | reach:filtered | Creatures below the rank's level are offered too | `summon.mjs` (VS-93b: levels −1 and 1 offered at rank 2) | Cloud, world pf, ZZ Witch Clone casting Summon Plant or Fungus from her familiar's prepared entry, the square aimed 10 ft north of her (`build/aim.mjs`) at rank 3: levels −1, 0, 1 and 2 all offered | ✅ |
 
 ### WSP-08 Chilling Darkness
 

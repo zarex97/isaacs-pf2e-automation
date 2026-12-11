@@ -547,7 +547,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | subtle-dampeners |  |  |  |  |
 | Sudden Swarm | 4 |  |  |  |
 | Summon Animal | 1 | 5-ft square, summons a common animal creature there, of the rank's summon level |  |  |
-| Summon Plant or Fungus | 1 | 5-ft square, summons a common plant creature there, of the rank's summon level |  |  |
+| Summon Plant or Fungus | 1 | 5-ft square, summons a common  creature there, of the rank's summon level |  |  |
 | Sure Strike | 1 |  | spell-effect-sure-strike (on you); temporarily immune to sure strike (10 minutes, on you); GM note: “You are temporarily immune to sure strike: this casting has no effect.” (on you) |  |
 | sympathetic-strike |  |  | strikes |  |
 | Synesthesia | 5 | up to 1, +4 at rank 9 | success: spell-effect-synesthesia-success; failure: spell-effect-synesthesia-failure; crit. failure: spell-effect-synesthesia-failure; crit. failure: stunned 2 |  |

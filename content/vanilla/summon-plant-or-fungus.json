@@ -6,8 +6,9 @@
         },
         "range": 30,
         "summon": {
-            "traits": [
-                "plant"
+            "anyTraits": [
+                "plant",
+                "fungus"
             ]
         }
     }
