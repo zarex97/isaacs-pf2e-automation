@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 126 |
+| ☐ | 125 |
 | ✅ | 42 |
-| ⚠️ | 1 |
+| ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 55 |
@@ -179,7 +179,7 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WIF-10a | "If the next action you use is to Cast a Spell, the spell gains the subtle trait" | when:next-action · effect:trait-gained | Using Conceal Spell arms the next action only: a cast that follows carries the subtle trait; any other next action spends it | partial: pf2e's spellshape RollOption `spellshape:conceal-spell` adds the subtle trait by ItemAlteration — a manual toggle that stays on for every later cast | `spellshape: { toggle: true }` on Conceal Spell: arming switches pf2e's toggle on (`spellshape:conceal-spell`), and pf2e's ItemAlteration gives the next cast subtle; the next use switches it off. Same fixture: after Conceal Spell's card, Fear's card carried the Subtle trait. Control: after another shape's card took over, the next Fear carried no Subtle (before the fix to re-arming, it still did) | ✅ |
-| WIF-10b | "hiding the shining runes, sparks of magic, and other manifestations that would usually give away your spellcasting" | effect:disguised | A subtle cast's card does not show the players who do not own the caster which spell was cast; reactions triggered by seeing a cast (Counterspell) are not offered | nothing |  | ☐ |
+| WIF-10b | "hiding the shining runes, sparks of magic, and other manifestations that would usually give away your spellcasting" | effect:disguised | A subtle cast's card does not show the players who do not own the caster which spell was cast; reactions triggered by seeing a cast (Counterspell) are not offered | nothing | A spell's card carrying the subtle trait is whispered to the caster's owners and the GMs (`economy/subtle.mjs`). Cloud, world pf, ZZ Witch L9: Fear after Conceal Spell — its card whispered to the GM alone (the caster's only owner here); the same Fear unshaped — posted to everyone. Gap: no Counterspell offer exists yet to refuse (WIF-03); when it does it reads the same trait | ⚠️ |
 | WIF-10c | "The trait hides only the spell's spellcasting actions and manifestations, not its effects, so an observer might still see a ray streak out from you or see you vanish into thin air." | — | Nothing to automate: what observers notice of the effects is the GM's description | nothing |  | — |
 
 ### WIF-11 Enhanced Familiar
