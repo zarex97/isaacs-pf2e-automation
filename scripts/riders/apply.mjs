@@ -3754,6 +3754,9 @@ function effectSource(label, rules, rider, context) {
         source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { vengeance: { ...rider.apply.vengeance,
             casterUuid: context.originActor?.uuid ?? null, dc: RiderExtensions.resolveDC("spell", context), rank: Number(castItemOf(context)?.rank) || 1 } } });
     }
+    // Hurt for drawing nearer — *Murmuration* (1.9.0, `approach.mjs`): the caster, DC and rank kept.
+    if (rider.apply?.approach) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { approach: { ...rider.apply.approach,
+        casterUuid: context.originActor?.uuid ?? null, dc: RiderExtensions.resolveDC("spell", context), rank: Number(castItemOf(context)?.rank) || 1 } } });
     // A pact offered — *Pact Broker* (1.9.0, `pact.mjs`): the caster, DC and rank kept.
     if (rider.apply?.pact) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { pact: { ...rider.apply.pact,
         casterUuid: context.originActor?.uuid ?? null, dc: RiderExtensions.resolveDC("spell", context), steps: riderSteps(rider, context), resolved: false } } });

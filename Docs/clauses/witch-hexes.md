@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 52 |
-| ✅ | 166 |
+| ☐ | 45 |
+| ✅ | 173 |
 | ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -176,13 +176,13 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-11a | "The target feels the brush of feathers against its skin and hears screeches in its ears, warning it to keep away from a creature you designate that's within 30 feet of you when you Cast this Spell (which can include yourself)." | when:cast · reach:single · check:caster-choice · ending:sustained | The caster designates a creature within 30 feet of herself (herself allowed) at the cast; the hex lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, Will, sustained 1 minute; no table entry |  | ☐ |
-| WHX-11b | "Once per round, if the target moves closer to the designated creature, it must attempt a Will save or take (@item.rank)d4[piercing] or (@item.rank)d4[sonic] damage." | when:self-moves · economy:once-per-round · check:save · effect:damage | The first move each round that ends nearer the designated creature rolls the target's Will save by itself; a move away or level rolls nothing | nothing — pf2e's card offers the save at the cast only |  | ☐ |
-| WHX-11c | "Critical Success The target is unaffected." | check:save | Nothing | nothing |  | ☐ |
-| WHX-11d | "Success The target takes half damage." | check:save · effect:damage | Half the damage lands by itself | nothing |  | ☐ |
-| WHX-11e | "Failure The target takes full damage." | check:save · effect:damage | The full damage lands by itself | nothing |  | ☐ |
-| WHX-11f | "Critical Failure The target takes (@item.rank)d4[sonic],(@item.rank)d4[piercing] damage, and if it attempts an attack roll or hostile skill check this round, it takes a –2 status penalty to the roll." | check:save · effect:damage · effect:penalty · ending:duration | Both damages, and −2 status to its next attack roll or hostile skill check this round; a skill check that harms nobody is untouched | pf2e's *Spell Effect: Murmuration* (−2 status on `attack` and `skill-check`, removed after a roll, 1 round) — on any skill check, dragged by hand |  | ☐ |
-| WHX-11g | "Heightened (+1) The damage increases by 1d4, or by 2d4 on a critical failure (1d4 of which is sonic and 1d4 of which is piercing)." | scaling:dice-per-rank · effect:damage | Rank 3: 3d4, or 3d4 sonic and 3d4 piercing on a critical failure | pf2e's `@item.rank` formulas |  | ☐ |
+| WHX-11a | "The target feels the brush of feathers against its skin and hears screeches in its ears, warning it to keep away from a creature you designate that's within 30 feet of you when you Cast this Spell (which can include yourself)." | when:cast · reach:single · check:caster-choice · ending:sustained | The caster designates a creature within 30 feet of herself (herself allowed) at the cast; the hex lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, Will, sustained 1 minute; no table entry | Cloud, world pf, ZZ Witch Clone's Murmuration at the dummy: refused at 35 feet, cast at 30 (the single-target sweep); the caster was whispered "Designate a creature within 30 feet of you (you included)", listing every creature in that reach, herself too (`pick`, `affects: all`, `includesSelf`); ZZ Witch L1 picked carried "kept away by the murmuration"; the hex Sustained each round | ✅ |
+| WHX-11b | "Once per round, if the target moves closer to the designated creature, it must attempt a Will save or take (@item.rank)d4[piercing] or (@item.rank)d4[sonic] damage." | when:self-moves · economy:once-per-round · check:save · effect:damage | The first move each round that ends nearer the designated creature rolls the target's Will save by itself; a move away or level rolls nothing | nothing — pf2e's card offers the save at the cast only | In an encounter: the dummy's move away from L1 rolled nothing (control); its first move nearer rolled its Will by itself; a second move nearer the same round rolled nothing; the next round's first move nearer rolled again (`approach`) | ✅ |
+| WHX-11c | "Critical Success The target is unaffected." | check:save | Nothing | nothing | A critical success rolls nothing harmful: the degree's damage list is empty (`npm test`); the drives' success and worse each dealt by itself | ✅ |
+| WHX-11d | "Success The target takes half damage." | check:save · effect:damage | Half the damage lands by itself | nothing | With +20 Will and a 10, a success: "floor((10d4)/2) piercing" applied by itself | ✅ |
+| WHX-11e | "Failure The target takes full damage." | check:save · effect:damage | The full damage lands by itself | nothing | With +20 Will and a 5, a failure: "10d4 piercing" applied by itself | ✅ |
+| WHX-11f | "Critical Failure The target takes (@item.rank)d4[sonic],(@item.rank)d4[piercing] damage, and if it attempts an attack roll or hostile skill check this round, it takes a –2 status penalty to the roll." | check:save · effect:damage · effect:penalty · ending:duration | Both damages, and −2 status to its next attack roll or hostile skill check this round; a skill check that harms nobody is untouched | pf2e's *Spell Effect: Murmuration* (−2 status on `attack` and `skill-check`, removed after a roll, 1 round) — on any skill check, dragged by hand | Without the bonus, a natural 1: "10d4 sonic + 10d4 piercing" and "murmuration: shaken"; the dummy's Strike that round carried "murmuration: shaken −2" (status); its hostile skill checks take the same, its others none (`target:enemy`) | ✅ |
+| WHX-11g | "Heightened (+1) The damage increases by 1d4, or by 2d4 on a critical failure (1d4 of which is sonic and 1d4 of which is piercing)." | scaling:dice-per-rank · effect:damage | Rank 3: 3d4, or 3d4 sonic and 3d4 piercing on a critical failure | pf2e's `@item.rank` formulas | The clone casts at rank 10: 10d4, and 10d4 of each type on the critical failure | ✅ |
 
 ### WHX-12 Needle of Vengeance
 

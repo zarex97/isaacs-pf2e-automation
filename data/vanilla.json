@@ -14793,7 +14793,59 @@
         "murmuration": {
             "areaTargeting": {
                 "maxTargets": 1
-            }
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.murmuration.Murmuration",
+                        "slug": "murmuration",
+                        "sustained": true,
+                        "rules": [],
+                        "approach": {
+                            "mark": "murmuration-designated",
+                            "die": "d4",
+                            "damageType": "piercing",
+                            "critTypes": [
+                                "sonic",
+                                "piercing"
+                            ],
+                            "critPenalty": 2
+                        }
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "pick",
+                        "range": 30,
+                        "affects": "all",
+                        "includesSelf": true,
+                        "prompt": "ISAACS_AUTOMATION.Vanilla.murmuration.Pick",
+                        "riders": [
+                            {
+                                "duration": {
+                                    "value": 1,
+                                    "unit": "minutes"
+                                },
+                                "apply": {
+                                    "type": "effect",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.murmuration.Designated",
+                                    "slug": "murmuration-designated",
+                                    "rules": [],
+                                    "markedBy": true
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
         },
         "mycological-malady": {
             "riders": [

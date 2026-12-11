@@ -2037,6 +2037,11 @@
                 "Accepted": "pact accepted",
                 "Refused": "pact refused",
                 "AlreadyImmune": "The target is temporarily immune to Pact Broker."
+            },
+            "murmuration": {
+                "Murmuration": "murmuration",
+                "Designated": "kept away by the murmuration",
+                "Pick": "Designate a creature within 30 feet of you (you included) that the target must keep away from."
             }
         },
         "Conditions": {
@@ -3323,6 +3328,10 @@
             "Result": "{actor} breaks the pact: {degree}.",
             "Immune": "Pact Broker: immune",
             "Lie": "Pact Broker: a pact kept"
+        },
+        "Approach": {
+            "Flavor": "{name}: {actor} draws nearer",
+            "Shaken": "{name}: shaken"
         }
     }
 }

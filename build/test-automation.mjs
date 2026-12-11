@@ -1690,6 +1690,9 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("Unravel Knowledge: which ability a use is, and its dice", [U9.abilityOfUse({ type: "attack-roll" }), U9.abilityOfUse({ type: "skill-check", options: ["action:demoralize", "x"] }), U9.abilityOfUse({ itemSlug: "fireball", ability: true }), U9.unravelDice({}, false, 2), U9.unravelDice({}, true, 1)], ["strike", "demoralize", "fireball", "5d8", "4d4"]);
     const { pactDegree } = await import("../scripts/riders/pact.mjs");
     check("Pact Broker: one step worse when accepted", [pactDegree("success", true), pactDegree("success", false), pactDegree("criticalFailure", true)], ["failure", "success", "criticalFailure"]);
+    const { approachDamage } = await import("../scripts/riders/approach.mjs");
+    const spec9 = { die: "d4", damageType: "piercing", critTypes: ["sonic", "piercing"] };
+    check("Murmuration: damage by degree at rank 3", [approachDamage(spec9, 3, "criticalSuccess"), approachDamage(spec9, 3, "failure"), approachDamage(spec9, 3, "criticalFailure").length], [[], ["(3d4)[piercing]"], 2]);
     const { lessActions } = await import("../scripts/economy/spellshape.mjs");
     check("Quickened Casting: a cantrip or a spell 2 ranks below the highest slot, from a class entry",
         [fitsShape({ belowHighest: 2 }, { rank: 3, highest: 5 }), fitsShape({ belowHighest: 2 }, { rank: 4, highest: 5 }),
