@@ -1763,9 +1763,9 @@
             "ring-of-truth": {
                 "Ring": "Ring of Truth",
                 "Inside": "–2 status penalty to Deception checks while in the ring.",
-                "Rings": "Ring of Truth: the bell rings even on a lie",
-                "Deceives": "Ring of Truth: the bell rings on a lie that beats every listener's Perception",
-                "Sees": "Ring of Truth: the bell never rings on a lie",
+                "Rings": "the bell rings even on a lie",
+                "Deceives": "the bell rings on a lie that beats every listener's Perception",
+                "Sees": "the bell never rings on a lie",
                 "RingsNote": "Ring of Truth: the bell rings for this creature even when it lies.",
                 "DeceivesNote": "Ring of Truth: when this creature lies, the bell still rings if its Deception succeeds against everyone listening.",
                 "SeesNote": "Ring of Truth: the bell never rings when this creature lies."

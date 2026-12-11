@@ -3747,7 +3747,8 @@ function effectSource(label, rules, rider, context) {
     const name = item?.name ?? context.originActor?.name ?? t("Rider.Name");
     const source = {
         type: "effect",
-        name: `${name}: ${label}`,
+        // A label that already names its item is not prefixed again (1.9.0) — "Ring of Truth: the bell never rings".
+        name: label === name || String(label).startsWith(`${name}:`) ? label : `${name}: ${label}`,
         img: item?.img ?? "icons/svg/aura.svg",
         system: {
             description: {
