@@ -45,6 +45,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | automated-impediments |  |  |  |  |
 | baba-yaga |  |  |  |  |
 | Banishment | 5 |  | crit. success: stunned 1 (on you); failure / crit. failure: banished for good (until it ends); crit. failure: GM note: “It can't return by any means to the plane it was banished from for 1 week.”; GM note: “Paid the extra action and an anathema cost? The target takes a –2 circumstance penalty to its save — apply it before rolling. The spell fails if you aren't on your home plane.” (on you) |  |
+| basic-lesson |  |  |  |  |
 | basic-modification |  |  |  |  |
 | basic-witch-spellcasting |  |  |  |  |
 | beastmaster-dedication |  |  |  |  |
@@ -267,6 +268,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | gravity-inverter |  | 10-ft burst, all, includes you |  |  |
 | Gravity Well | 3 | 30-ft burst (pf2e's), all | pulled toward the centre on a reflex save: criticalSuccess 0 ft, success 5 ft, failure 15 ft, criticalFailure 30 ft |  |
 | Grease | 1 | choose: 10-ft square or no area, all | failure / crit. failure: prone (no end); failure: GM note: “The holder or wielder takes a –2 circumstance penalty to checks that involve using the greased object.”; crit. failure: GM note: “The holder or wielder releases the greased object; it lands in an adjacent square of the GM's choice.” | reflex on entering — failure: GM note: “Moving onto the grease, it failed to Balance: it must stop, or fall prone to keep going.”; crit. failure: prone (no end), 1 minutes |
+| greater-lesson |  |  |  |  |
 | guardian-lion-roar |  | choose: 20-ft line or 60-ft line, 20-ft line, from you, all | rolled once: (max(2,(floor(@origin.level/2)-2)))d8 sonic, one basic fortitude each |  |
 | Guidance | 1 |  | spell-effect-guidance; effect-guidance-immunity; GM note: “The target is temporarily immune to Guidance: the spell does nothing.” |  |
 | Guiding Star | 2 |  | guiding star (until it ends) |  |
@@ -348,6 +350,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | maelstromic-destabilizer-moderate |  |  | Maelstromic Destabilizer (1 minutes, on you) |  |
 | Magic Stone | 1 |  | magic stones (1 minutes, carries strike-resolved spend-badge) |  |
 | Magnetize | 4 |  | magnetized (1 minutes) |  |
+| major-lesson |  |  |  |  |
 | major-resistance |  |  |  |  |
 | Malediction | 1 | 10-ft emanation (pf2e's), enemies | failure / crit. failure: spell-effect-malediction (ends on leaving) | moves with you, Sustain: +10 ft, newcomers save, will on a Sustain — failure / crit. failure: spell-effect-malediction (ends on leaving), 1 minutes |
 | Malicious Shadow | 3 |  | expire; malicious shadow (1 minutes, while Sustained) |  |

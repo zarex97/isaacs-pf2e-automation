@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 111 |
-| ✅ | 57 |
+| ☐ | 106 |
+| ✅ | 62 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -402,11 +402,11 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-36a | "Choose a major, greater, or basic lesson." | check:caster-choice · effect:feature-granted | Taking the feat asks for one lesson of the witch's patron, basic, greater or major, and grants it | pf2e: ChoiceSet over `item:tag:witch-lesson` of level 10 or lower, then GrantItem of the answer |  | ☐ |
-| WIF-36b | "You gain its associated hex" | effect:feature-granted | The lesson's hex lands among the witch's focus spells | pf2e: the lesson's own grant, patched where pf2e lacks it — the Rules patch on the lesson (WPL) |  | ☐ |
-| WIF-36c | "your familiar learns the associated spell" | effect:feature-granted · reach:companion | The lesson's spell is added to the familiar's known spells, so the witch can prepare it | nothing on the feat; the lesson's own grant (WPL) — where pf2e puts the spell is undriven |  | ☐ |
-| WIF-36d | "You can select this feat a second time if you're 14th level or higher, and a third time if you're 18th level or higher." | scaling:from-level | A second copy is refused below 14th level and a third below 18th; a fourth is refused at any level | pf2e: `maxTakable: 3`, with no level gate; module precedent `takenAgainAt` (INF-31b, `vanilla/taken-again.mjs`) |  | ☐ |
-| WIF-36e | "Choose a different lesson each time." | check:caster-choice | A lesson the witch already holds is not offered by a second or third copy | pf2e: the ChoiceSet's filter excludes no lesson already held |  | ☐ |
+| WIF-36a | "Choose a major, greater, or basic lesson." | check:caster-choice · effect:feature-granted | Taking the feat asks for one lesson of the witch's patron, basic, greater or major, and grants it | pf2e: ChoiceSet over `item:tag:witch-lesson` of level 10 or lower, then GrantItem of the answer | pf2e's ChoiceSet over the witch lessons of level 10 or lower, and its GrantItem. Cloud, world pf, ZZ Witch Clone (19th, no lesson held): taking Major Lesson asked among 19 lessons; the first, Lesson of Bargains, was granted | ✅ |
+| WIF-36b | "You gain its associated hex" | effect:feature-granted | The lesson's hex lands among the witch's focus spells | pf2e: the lesson's own grant, patched where pf2e lacks it — the Rules patch on the lesson (WPL) | The lesson's `grantsSpells` (WPL). Same drive: Lesson of Bargains put Over the Coals in the Hexes focus entry | ✅ |
+| WIF-36c | "your familiar learns the associated spell" | effect:feature-granted · reach:companion | The lesson's spell is added to the familiar's known spells, so the witch can prepare it | nothing on the feat; the lesson's own grant (WPL) — where pf2e puts the spell is undriven | The lesson's `grantsSpells.familiar`. Same drive: Subconscious Suggestion went into the familiar's entry | ✅ |
+| WIF-36d | "You can select this feat a second time if you're 14th level or higher, and a third time if you're 18th level or higher." | scaling:from-level | A second copy is refused below 14th level and a third below 18th; a fourth is refused at any level | pf2e: `maxTakable: 3`, with no level gate; module precedent `takenAgainAt` (INF-31b, `vanilla/taken-again.mjs`) | `takenAgainAt: [14, 18]`: each further copy needs the next level, and none past the list; a copy refused asks nothing and grants nothing (its rules emptied as it is created; what it would grant is refused with it). Same drive: at 13th a second copy was refused ("only at 14th level or higher") with no prompt and no lesson; at 19th a second and a third were taken; a fourth was refused ("cannot be taken again"). Control: before the fix a refused copy still granted its lesson | ✅ |
+| WIF-36e | "Choose a different lesson each time." | check:caster-choice | A lesson the witch already holds is not offered by a second or third copy | pf2e: the ChoiceSet's filter excludes no lesson already held | `choiceExcludesHeld: { tag: "witch-lesson" }`: as a copy is created its ChoiceSet leaves out the lessons held. Same drive: the copies offered 19, 18 and 17 lessons, each without those already granted (Bargains, then Calamity). Control: pf2e's own filter offers every lesson each time | ✅ |
 
 ### WIF-37 Quickened Casting
 

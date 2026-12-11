@@ -1,0 +1,10 @@
+{
+    "type": "feat",
+    "takenAgainAt": [
+        14,
+        18
+    ],
+    "choiceExcludesHeld": {
+        "tag": "witch-lesson"
+    }
+}

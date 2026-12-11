@@ -126,6 +126,7 @@ const SUMMARIES = {
     fooledDetection: () => [t("Indicator.FooledDetection")],
     extraSlots: (spec) => [t("Indicator.ExtraSlots", { slots: Object.entries(spec ?? {}).map(([r, n]) => `${n} × ${r}`).join(", ") })],
     releasesFamiliar: () => [t("Indicator.ReleasesFamiliar")],
+    choiceExcludesHeld: () => [t("Indicator.ChoiceExcludesHeld")],
     consecutiveHit: () => [t("Indicator.ConsecutiveHit")],
     counterspell: () => [t("Indicator.Counterspell")],
     flanksFor: () => [t("Indicator.FlanksFor")],

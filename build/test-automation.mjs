@@ -1664,6 +1664,9 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("Counterspell: the same spell, prepared and unexpended", [preparedSlot([{ id: "e", slots: { slot1: { prepared: [{ id: "a", expended: true }, { id: "b" }] } } }], (id) => spells[id], "sleep")?.index, preparedSlot([{ id: "e", slots: { slot1: { prepared: [{ id: "a", expended: true }] } } }], (id) => spells[id], "fear")], [1, null]);
     const { follows } = await import("../scripts/riders/consecutive-hit.mjs");
     check("two nails hits in a row on one creature", [follows({ slug: "n", target: "A", hit: true }, { slug: "n", target: "A" }), follows({ slug: "n", target: "A", hit: false }, { slug: "n", target: "A" }), follows({ slug: "n", target: "A", hit: true }, { slug: "n", target: "B" }), follows({ slug: "t", target: "A", hit: true }, { slug: "n", target: "A" })], [true, false, false, false]);
+    const { heldExclusion } = await import("../scripts/vanilla/rules-patch.mjs");
+    check("a lesson already held is left out of the choice", heldExclusion(["item:tag:witch-lesson"], ["lesson-of-snow"]), ["item:tag:witch-lesson", { nor: ["item:slug:lesson-of-snow"] }]);
+    check("Major Lesson: a second copy from 14th, a third from 18th, no fourth", [mayTakeAgain({ copies: 1, level: 13, at: [14, 18] }), mayTakeAgain({ copies: 1, level: 14, at: [14, 18] }), mayTakeAgain({ copies: 2, level: 17, at: [14, 18] }), mayTakeAgain({ copies: 3, level: 20, at: [14, 18] })], [false, true, false, false]);
     const { everCharge } = await import("../scripts/dependents/charge.mjs");
     check("Patron's Whisper: a creature ever a charge, not one never named", [everCharge(["A", "B"], "B"), everCharge(["A"], "C"), everCharge(undefined, "A")], [true, false, false]);
     const { centres } = await import("../scripts/dependents/charge-aura.mjs");

@@ -1317,6 +1317,12 @@
                 }
             ]
         },
+        "basic-lesson": {
+            "type": "feat",
+            "choiceExcludesHeld": {
+                "tag": "witch-lesson"
+            }
+        },
         "basic-modification": {
             "rulesPatch": {
                 "pf2e": "8.4.1",
@@ -9630,6 +9636,12 @@
                 }
             }
         },
+        "greater-lesson": {
+            "type": "feat",
+            "choiceExcludesHeld": {
+                "tag": "witch-lesson"
+            }
+        },
         "guardian-lion-roar": {
             "traitChoice": {
                 "trait": "unstable",
@@ -12716,6 +12728,16 @@
                     }
                 }
             ]
+        },
+        "major-lesson": {
+            "type": "feat",
+            "takenAgainAt": [
+                14,
+                18
+            ],
+            "choiceExcludesHeld": {
+                "tag": "witch-lesson"
+            }
         },
         "major-resistance": {
             "type": "action",
