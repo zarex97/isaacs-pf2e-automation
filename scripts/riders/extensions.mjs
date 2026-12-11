@@ -122,6 +122,11 @@ export const RiderExtensions = {
         // `"spell"` says the same thing out loud — "an Escape against your spell DC".
         // `"class"`: the origin's class DC — *Explode*'s "basic Reflex save against your class DC". Since 1.8.0.
         if (dc === "class") return context?.originActor?.classDC?.dc?.value ?? null;
+        // `"best"` (1.9.0): the higher of the origin's class DC and its best spell DC — *Wild Witch's Armaments*.
+        if (dc === "best") {
+            const best = Math.max(Number(context?.originActor?.classDC?.dc?.value) || 0, Number(bestSpellcasting(context?.originActor)?.statistic?.dc?.value) || 0);
+            return best || null;
+        }
         if (dc === undefined || dc === null || dc === "spell") {
             const item = context?.item ?? context?.riderItem;
             const spellDC = item?.type === "spell" ? item.spellcasting?.statistic?.dc?.value : null;

@@ -171,6 +171,8 @@ third), and `template` writes the answer into a formula: `"@actor.flags.system.o
 
 ### Areas
 
+*(1.9.0)* A save's `dc: "best"` is the higher of the origin's class DC and its best spell DC (*Wild Witch's Armaments*).
+
 *(1.9.0)* `prolong` (`{ rounds, once, trait }`) offers the target's timed negative conditions and starts the one chosen that many
 rounds later, once a case, with `trait` added (*Familiar of Ongoing Misery*).
 

@@ -33,5 +33,39 @@
                 }
             }
         ]
+    },
+    "riders": [
+        {
+            "event": "strike-resolved",
+            "outcomes": [
+                "criticalSuccess"
+            ],
+            "predicate": [
+                "item:slug:iron-teeth"
+            ],
+            "apply": {
+                "type": "save",
+                "statistic": "fortitude",
+                "dc": "best",
+                "riders": [
+                    {
+                        "outcomes": [
+                            "failure",
+                            "criticalFailure"
+                        ],
+                        "apply": {
+                            "type": "condition",
+                            "slug": "sickened",
+                            "value": 1
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "type": "feat",
+    "consecutiveHit": {
+        "slug": "eldritch-nails",
+        "option": "wild-witchs-armaments:nails"
     }
 }

@@ -143,6 +143,7 @@ import { Lingering } from "./targeting/lingering.mjs";
 import { LingeringRider } from "./targeting/lingering-rider.mjs";
 import { UseAction } from "./riders/use-action.mjs";
 import { Prolong } from "./riders/prolong.mjs";
+import { ConsecutiveHit } from "./riders/consecutive-hit.mjs";
 import { Inside } from "./targeting/inside.mjs";
 import { Sustain } from "./riders/sustain.mjs";
 import { registerTargetTiming, registerEndsWith, registerHostileEnd } from "./riders/apply.mjs";
@@ -387,6 +388,7 @@ export const RIDER_INIT = [
     ["a lingering area a rider leaves", () => LingeringRider.register()],
     ["a familiar using an action, or its master's Recall Knowledge", () => UseAction.register()],
     ["a timed condition prolonged", () => Prolong.register()],
+    ["a second hit in a row", () => { ConsecutiveHit.register(); ConsecutiveHit.registerHooks(); }],
     ["areas held while inside", () => Inside.registerHooks()],
     ["sustaining a spell that grows", () => Sustain.registerHooks()],
     ["effects timed to their target's turn", () => registerTargetTiming()],
