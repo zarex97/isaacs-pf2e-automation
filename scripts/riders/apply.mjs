@@ -4379,7 +4379,9 @@ async function postPick({ rider, index, item }, context, payload) {
     const originActor = context.originActor;
     const candidates = canvas.tokens.placeables.filter((token) => {
         const actor = token.actor;
-        if (!actor || token === origin || token === centre) return false;
+        // `includesSelf` (1.9.0): the origin may pick itself — *Trade Death for Life*'s "a willing creature within the hex's range".
+        if (!actor || (token === origin && !spec.includesSelf) || (token === centre && token !== origin)) return false;
+        if (token === origin) return true;
         if (affects === "enemies" && !actor.isEnemyOf?.(originActor)) return false;
         if (affects === "allies" && !actor.isAllyOf?.(originActor)) return false;
         // A familiar's "ally" is its master's: the master is not its own ally (*Familiar of Bolstering Aid*, 1.9.0).

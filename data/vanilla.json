@@ -22684,7 +22684,8 @@
                                     }
                                 }
                             }
-                        ]
+                        ],
+                        "includesSelf": true
                     }
                 }
             ],

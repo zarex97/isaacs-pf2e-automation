@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 122 |
-| ✅ | 100 |
+| ☐ | 119 |
+| ✅ | 103 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -320,9 +320,9 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WHX-24a | "Your patron steals life from one of your enemies to grant it to another." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, basic Fortitude, 1d4 void, sustained 1 minute; no table entry | Cloud, world pf, ZZ Witch L9 (rank-5 hexes), out of an encounter: Trade Death for Life at a creature: *Sustain Trade Death for Life* on the witch. | ✅ |
 | WHX-24b | "The target takes 1d4 void damage (basic Fortitude save)." | check:basic-save · effect:damage | The target's basic Fortitude save against 1d4 void, damage landed by itself | pf2e's card rolls the save from the target row; damage by hand | Cloud, world pf, ZZ Witch L9 (rank-5 hexes), out of an encounter: the target's basic Fortitude from the card (a failure) → 22 void damage landed by itself (5d4 at rank 5). | ✅ |
-| WHX-24c | "If the target takes damage, a willing creature within the hex's range gains fast healing 1 for as long as you Sustain the hex." | check:caster-choice · effect:fast-healing · ending:sustained | If any damage landed, the witch picks a willing creature within 30 feet, which gains fast healing 1 until the hex is not Sustained; if none landed, nobody | pf2e's *Spell Effect: Trade Death for Life* (`FastHealing` equal to the rank), dragged by hand; nothing ends it unsustained — a `sustainedBy` effect with its granted Sustain (`riders/sustain.mjs`, VS-21) is the precedent |  | ☐ |
-| WHX-24d | "The target takes damage only once from this spell, whether or not you Sustain it." | economy:once-per-target | Sustaining deals the target no further damage | pf2e's card rolls once; nothing repeats it — holds by omission |  | ☐ |
-| WHX-24e | "Heightened (+1) The damage increases by 1d4 and the fast healing increases by 1." | scaling:dice-per-rank · effect:damage · effect:fast-healing | Rank 3: 3d4 void, fast healing 3 | pf2e's interval heightening and the effect's `@item.level` |  | ☐ |
+| WHX-24c | "If the target takes damage, a willing creature within the hex's range gains fast healing 1 for as long as you Sustain the hex." | check:caster-choice · effect:fast-healing · ending:sustained | If any damage landed, the witch picks a willing creature within 30 feet, which gains fast healing 1 until the hex is not Sustained; if none landed, nobody | pf2e's *Spell Effect: Trade Death for Life* (`FastHealing` equal to the rank), dragged by hand; nothing ends it unsustained — a `sustainedBy` effect with its granted Sustain (`riders/sustain.mjs`, VS-21) is the precedent | Cloud, world pf, in an encounter, ZZ Witch L9's Trade Death for Life at the dummy: its Fortitude a failure → 10 void lost and a card whispered to the witch, "Which willing creature gains the fast healing?", listing the creatures within 30 feet that she can count on, herself included (`pick` with `includesSelf`); ZZ Witch L1 picked got pf2e's Spell Effect: Trade Death for Life, level 5. A critical success: nothing lost and no card (control). Round 3 ended without a Sustain → the effect gone from L1 (`withEffect` the witch's Sustained one) | ✅ |
+| WHX-24d | "The target takes damage only once from this spell, whether or not you Sustain it." | economy:once-per-target | Sustaining deals the target no further damage | pf2e's card rolls once; nothing repeats it — holds by omission | Round 2, Sustained: the dummy lost 0 more; the fast-healing effect stayed on L1 | ✅ |
+| WHX-24e | "Heightened (+1) The damage increases by 1d4 and the fast healing increases by 1." | scaling:dice-per-rank · effect:damage · effect:fast-healing | Rank 3: 3d4 void, fast healing 3 | pf2e's interval heightening and the effect's `@item.level` | At rank 5 the damage was 5d4 (10 rolled) and the effect level 5, its FastHealing `@item.level` → fast healing 5: rank 3 would be 3d4 and 3 | ✅ |
 
 ### WHX-25 Veil of Dreams
 

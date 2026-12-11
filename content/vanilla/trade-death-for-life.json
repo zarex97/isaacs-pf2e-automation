@@ -78,7 +78,8 @@
                             }
                         }
                     }
-                ]
+                ],
+                "includesSelf": true
             }
         }
     ],
