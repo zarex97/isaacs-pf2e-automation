@@ -124,6 +124,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Coral Scourge | 3 |  | success: clumsy 1 (1 minutes); success: coral scourge (1 minutes); failure / crit. failure: clumsy 2 (1 minutes); failure: coral scourge (1 minutes, carries turn-start climb); crit. failure: coral scourge (1 minutes, carries turn-start climb) |  |
 | counterspell-prepared |  |  |  |  |
 | Countless Eyes | 4 |  | countless eyes (1 minutes) |  |
+| coven-spell |  |  |  |  |
 | Cozy Cabin | 3 | 20-ft square, all, placed, no targets |  | Dismiss, 12 hours |
 | Cradle Aloft | 1 |  | cradle (on you) |  |
 | Create Earthen Facsimile | 1 |  | earthen facsimile (10 minutes, on you) |  |

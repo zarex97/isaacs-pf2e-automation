@@ -730,7 +730,8 @@
                 "scatterSwarm": "A swarm scattered by the familiar",
                 "portent": "A portent read in a fall",
                 "ceremonialKnife": "A knife made a wand",
-                "bottlesHex": "A hex in a bottle"
+                "bottlesHex": "A hex in a bottle",
+                "covenSpell": "An ally's spell linked to the witch's"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -848,7 +849,8 @@
             "ScatterSwarm": "Refused without a swarm in the familiar's space; it takes its area weakness as {types}",
             "Portent": "Offered when a creature within {within} feet drops to 0 HP; a d12 picks the type its next blow is weak to",
             "CeremonialKnife": "At the night's rest a knife holds one of the familiar's spells, cast once a day",
-            "BottlesHex": "{minutes} minutes and a Focus Point brew a potion that casts a hex at whoever drinks it"
+            "BottlesHex": "{minutes} minutes and a Focus Point brew a potion that casts a hex at whoever drinks it",
+            "CovenSpell": "Offered as an ally within {within} feet casts: a damage bonus equal to the rank, or one of your spellshapes"
         },
         "Vanilla": {
             "command": {
@@ -3515,6 +3517,13 @@
             "Brewed": "{actor} brews a bottle of {hex} ({points} Focus Point(s) held until it is drunk or loses its magic).",
             "NoneCarried": "You carry no witch's bottle.",
             "WhichInert": "Which bottle loses its magic?"
+        },
+        "CovenSpell": {
+            "Damage": "+{rank} status to its damage",
+            "Decline": "Let it be",
+            "Question": "{ally} casts {spell}. Link your magic to it?",
+            "Effect": "{name}: {spell}",
+            "Shaped": "{holder} links {shape} to {spell}."
         }
     }
 }

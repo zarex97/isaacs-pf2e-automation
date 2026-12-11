@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 44 |
-| ✅ | 123 |
+| ☐ | 38 |
+| ✅ | 129 |
 | ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -429,12 +429,12 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-39a | "Trigger An ally within 30 feet Casts a Spell." | economy:reaction · when:holder-acts · reach:allies | An ally within 30 feet casting a spell offers the witch the reaction before the spell resolves; an ally farther away, or an enemy, offers nothing; no reaction left, no offer | nothing — the feat has no rule elements |  | ☐ |
-| WIF-39b | "linking your magic to empower their spell in one of two ways" | check:caster-choice | Taken, the witch chooses the damage bonus or a spellshape, and only the one chosen applies | nothing |  | ☐ |
-| WIF-39c | "If their spell deals damage and doesn't have a duration, you grant that spell a status bonus to damage equal to its rank." | effect:bonus | The ally's spell deals a status bonus to damage equal to its rank; a spell with a duration, or one dealing no damage, is not offered the bonus | pf2e: *Effect: Coven Spell* (FlatModifier status `@spell.rank` to `spell-damage`, predicate `item:duration:0`), only linked in the text and put on the ally by hand |  | ☐ |
-| WIF-39d | "If their spell doesn't have a spellshape effect applied to it, apply the effects of any one spellshape feat you know to the spell." | check:caster-choice | The witch picks one of her spellshape feats and its effect applies to the ally's spell; refused when the ally already spellshaped it | nothing |  | ☐ |
-| WIF-39e | "The spellshape feat must be one that can be applied to the triggering spell" | economy:requires | A spellshape whose own conditions the ally's spell does not meet is not offered | nothing |  | ☐ |
-| WIF-39f | "you must be able to use it (for instance, if the spellshape feat is usable only a limited number of times per day)." | economy:frequency | A spellshape at zero uses is not offered; applying one spends its use | nothing |  | ☐ |
+| WIF-39a | "Trigger An ally within 30 feet Casts a Spell." | economy:reaction · when:holder-acts · reach:allies | An ally within 30 feet casting a spell offers the witch the reaction before the spell resolves; an ally farther away, or an enemy, offers nothing; no reaction left, no offer | nothing — the feat has no rule elements | Cloud, world pf: ZZ Witch Clone (Coven Spell, Quickened Casting, Reach Spell) and ZZ Witch L9, an ally, casting 20 ft from her: before L9's spell was aimed, the clone's owner was asked "ZZ Witch L9 casts Force Barrage. Link your magic to it?"; with L9 75 ft away → nothing; in an encounter, the reaction taken, a second cast that round → nothing (`covenSpell`) | ✅ |
+| WIF-39b | "linking your magic to empower their spell in one of two ways" | check:caster-choice | Taken, the witch chooses the damage bonus or a spellshape, and only the one chosen applies | nothing | Cloud, world pf: ZZ Witch Clone (Coven Spell, Quickened Casting, Reach Spell) and ZZ Witch L9, an ally, casting: the choices were the damage bonus or a spellshape, and only the one picked applied — the bonus left no shape, Reach Spell left no bonus effect | ✅ |
+| WIF-39c | "If their spell deals damage and doesn't have a duration, you grant that spell a status bonus to damage equal to its rank." | effect:bonus | The ally's spell deals a status bonus to damage equal to its rank; a spell with a duration, or one dealing no damage, is not offered the bonus | pf2e: *Effect: Coven Spell* (FlatModifier status `@spell.rank` to `spell-damage`, predicate `item:duration:0`), only linked in the text and put on the ally by hand | Cloud, world pf: ZZ Witch Clone (Coven Spell, Quickened Casting, Reach Spell) and ZZ Witch L9, an ally, casting: Force Barrage (damaging, no duration) → +1 status bonus offered and taken: the damage card rolled 1d4 + 2 force (its own 1d4 + 1); Fear and Subconscious Suggestion (with durations) → no bonus offered | ✅ |
+| WIF-39d | "If their spell doesn't have a spellshape effect applied to it, apply the effects of any one spellshape feat you know to the spell." | check:caster-choice | The witch picks one of her spellshape feats and its effect applies to the ally's spell; refused when the ally already spellshaped it | nothing | Cloud, world pf: ZZ Witch Clone (Coven Spell, Quickened Casting, Reach Spell) and ZZ Witch L9, an ally, casting: Fear at D2 45 ft away (range 30): Reach Spell linked → no range question, cast; declined → "D2 beyond 30 ft. Cast anyway?" and refused (control); "ZZ Witch Clone links Quickened Casting to Force Barrage" posted for a shape | ✅ |
+| WIF-39e | "The spellshape feat must be one that can be applied to the triggering spell" | economy:requires | A spellshape whose own conditions the ally's spell does not meet is not offered | nothing | Cloud, world pf: ZZ Witch Clone (Coven Spell, Quickened Casting, Reach Spell) and ZZ Witch L9, an ally, casting: a rank-5 Subconscious Suggestion (L9's highest) → Quickened Casting (two ranks below the highest) not offered, Reach Spell offered; Force Barrage at rank 1 → both offered (control) | ✅ |
+| WIF-39f | "you must be able to use it (for instance, if the spellshape feat is usable only a limited number of times per day)." | economy:frequency | A spellshape at zero uses is not offered; applying one spends its use | nothing | Cloud, world pf: ZZ Witch Clone (Coven Spell, Quickened Casting, Reach Spell) and ZZ Witch L9, an ally, casting: Quickened Casting (1/day) linked → its uses 1 → 0, and the next cast offered only the bonus and Reach Spell | ✅ |
 
 ### WIF-40 Familiar's Eyes
 

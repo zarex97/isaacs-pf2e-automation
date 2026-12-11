@@ -196,6 +196,10 @@ the master's daily count is refused, and once the day's picks are made they chan
 - Temporary items *(1.9.0)* — an effect put on by one of a character's temporary items (pf2e's daily crafting) ends at that
   character's next Rest for the Night, wherever it is (*Cauldron*). `grantsFormulas` takes `anyTraits`, a `maxLevel` for its
   base formulas, and `byLevel: { from, every, count }`, one more formula of at most that level as each is reached.
+- `covenSpell: { within }` — on a reaction: before an ally's spell is aimed, each holder within `within` feet with a reaction is asked:
+  a status bonus to that spell's damage equal to its rank (for a damaging spell with no duration), or one of its own `spellshape`
+  items that fits the spell and has a use left (when the ally's spell takes no shape already); taken, the reaction is spent
+  (*Coven Spell*).
 - `bottlesHex: { minutes, cackle }` — its holder has *Brew a witch's bottle* (refused in an encounter or with no Focus Point): a hex
   that targets a creature, and Cackle for a sustained one, are put in a potion for 1 or 2 Focus Points and `minutes`; drunk, the
   hex is cast at the drinker by its brewer at no cost, Sustained once the round after when it carries the Cackle; the points are off

@@ -4550,6 +4550,11 @@
                 }
             ]
         },
+        "coven-spell": {
+            "covenSpell": {
+                "within": 30
+            }
+        },
         "cozy-cabin": {
             "areaTargeting": {
                 "area": {

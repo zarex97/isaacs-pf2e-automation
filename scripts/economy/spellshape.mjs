@@ -59,7 +59,7 @@ export function lessActions(time, less) {
 const CLASS_ENTRIES = new Set(["prepared", "spontaneous", "focus"]);
 
 /** What `fitsShape` reads off a spell about to be cast. */
-function spellFacts(actor, item, options) {
+export function spellFacts(actor, item, options) {
     const entry = actor.items.get(item.system?.location?.value ?? "");
     const tradition = entry?.system?.tradition?.value ?? null;
     // "The highest-rank witch spell slot you have": the entry's own slots — a bard's are not a witch's; a focus spell, which
