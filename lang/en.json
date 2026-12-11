@@ -755,7 +755,8 @@
                 "revivesAtRest": "Brought back at rest",
                 "asksMasterLanguage": "Speaks a master's language",
                 "familiarCasts": "Casts one of its master's spells",
-                "deliversTouch": "Delivers touch spells"
+                "deliversTouch": "Delivers touch spells",
+                "burstsOnDeath": "A heal when it dies"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -898,7 +899,8 @@
             "RevivesAtRest": "Dead, its master is asked at the night's rest whether to bring it back",
             "AsksMasterLanguage": "As it arrives, one of the master's languages is picked and the familiar speaks it",
             "FamiliarCasts": "One of its master's spells, picked as it arrives, cast once a day from the familiar with the master's attack and DC",
-            "DeliversTouch": "In its master's space, it may carry its master's touch spell to a target within its Speed, spending its actions"
+            "DeliversTouch": "In its master's space, it may carry its master's touch spell to a target within its Speed, spending its actions",
+            "BurstsOnDeath": "Dying, it heals the living around it with a 3-action Heal a rank below its master's highest slot"
         },
         "Vanilla": {
             "command": {
@@ -3743,7 +3745,8 @@
             "Still": "Still as the air: invisible",
             "Photosynthesis": "Bright light: fast healing {value}",
             "Warmth": "Warmth (15-foot emanation)",
-            "Warmed": "Warmed: no damage from severe environmental cold"
+            "Warmed": "Warmed: no damage from severe environmental cold",
+            "Burst": "{familiar} bursts with primal energy: Heal at rank {rank}"
         },
         "FamiliarAid": {
             "Title": "{familiar} aids",

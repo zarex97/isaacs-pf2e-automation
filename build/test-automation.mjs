@@ -2547,6 +2547,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
         [valetMay({ system: { equipped: { carryType: "worn" }, bulk: { value: 0.1 } } }), valetMay({ system: { equipped: { carryType: "worn" }, bulk: { value: 0.1 }, containerId: "x" } }),
          valetMay({ system: { equipped: { carryType: "held" }, bulk: { value: 0 } } }), valetMay({ system: { equipped: { carryType: "worn" }, bulk: { value: 1 } } })],
         [true, false, false, false]);
+    const { burstRank } = await import("../scripts/dependents/familiar-elements.mjs");
+    check("verdant burst: one rank below the highest slot, at least 1", [burstRank([1, 2, 3, 4, 5, 10]), burstRank([1]), burstRank([])], [9, 1, 1]);
 }
 
 report("Automation tests");

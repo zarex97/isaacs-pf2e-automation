@@ -25584,6 +25584,11 @@
                     "leshy-familiar-secrets"
                 ],
                 "slotRank": 2
+            },
+            "burstsOnDeath": {
+                "below": 1,
+                "plantBonusPerRank": 2,
+                "radius": 30
             }
         },
         "versatile-form": {

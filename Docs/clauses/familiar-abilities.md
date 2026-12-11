@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 34 |
-| ✅ | 202 |
+| ☐ | 32 |
+| ✅ | 204 |
 | ⚠️ | 10 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -983,8 +983,8 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-108a | "Prerequisites Leshy Familiar Secrets" | economy:requires | Picking it is refused unless the master has the feat *Leshy Familiar Secrets* | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf: picking Verdant Burst for ZZ Witch Clone's familiar → refused, 'its master needs leshy familiar secrets.'; with the feat → created (control) | ✅ |
-| FAM-108b | "When your familiar dies, it releases its primal energy to cast the 3-action version of Heal, heightened to a rank 1 lower than your highest-rank spell slot." | when:dying · effect:heal · reach:area/emanation · scaling:dice-per-rank | When the familiar dies, a 3-action *Heal* is cast from its space by itself, a 30-foot emanation at one rank below the master's highest slot | nothing — the ability has no rule elements |  | ☐ |
-| FAM-108c | "The heal spell gains a status bonus equal to twice the spell's rank to the Hit Points it restores to plants." | effect:bonus · reach:filtered | Plants it heals regain twice its rank more; other creatures do not | nothing |  | ☐ |
+| FAM-108b | "When your familiar dies, it releases its primal energy to cast the 3-action version of Heal, heightened to a rank 1 lower than your highest-rank spell slot." | when:dying · effect:heal · reach:area/emanation · scaling:dice-per-rank | When the familiar dies, a 3-action *Heal* is cast from its space by itself, a 30-foot emanation at one rank below the master's highest slot | nothing — the ability has no rule elements | Cloud, world pf, ZZ Witch Clone (highest slot 10th) with Verdant Burst on her familiar: the familiar dropped to 0 → 'Heal at rank 9', 9d8 = 43: the master 10 → 53, ZZ Witch L1 2 → 14 (her maximum), a ghoul 20 feet off rolled Fortitude against DC 37 and took it (28 → 0); an NPC 60 feet off stayed at 1. Controls: the same death without the ability healed nobody; a second drop while already at 0 did nothing | ✅ |
+| FAM-108c | "The heal spell gains a status bonus equal to twice the spell's rank to the Hit Points it restores to plants." | effect:bonus · reach:filtered | Plants it heals regain twice its rank more; other creatures do not | nothing | Same drive: the dummy given the plant trait 1 → 62 — the 43 and 18 more (twice rank 9); the master and the ally got the 43 alone | ✅ |
 | FAM-108d | "You must be able to cast 2nd-rank spells using spell slots to select this familiar ability." | economy:requires | Picking it is refused unless the master has 2nd-rank spell slots | nothing | Cloud, world pf: ZZ Witch L1 (1st-rank slots only) with Leshy Familiar Secrets → refused, 'its master must cast 2-rank spells from spell slots.'; the clone with the same feat → created (control) | ✅ |
 
 ### FAM-109 Versatile Form
