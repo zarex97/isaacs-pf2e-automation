@@ -2065,6 +2065,9 @@
                 "Hex": "curse of death",
                 "Immune": "immune to curses of death",
                 "AlreadyImmune": "The target is temporarily immune to curses of death."
+            },
+            "gentle-landing": {
+                "Landing": "gentle landing"
             }
         },
         "Conditions": {
@@ -2633,7 +2636,8 @@
             "TurnStart": "{actor}'s turn begins: use {item}?",
             "Trigger": "{item}'s trigger: use it now ({actor})?",
             "AllyReaction": "{ally}'s reaction helped {actor}. Use {item} on {ally}?",
-            "AllyMovesNear": "{ally} moved near {actor}. Use {item} on {ally}?"
+            "AllyMovesNear": "{ally} moved near {actor}. Use {item} on {ally}?",
+            "CreatureFalls": "{ally} is falling near {actor}. Use {item} on them?"
         },
         "Flourish": {
             "Refused": "{actor} has already used a flourish action this round: {name} is refused."

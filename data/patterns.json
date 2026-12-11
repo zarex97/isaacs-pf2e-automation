@@ -439,9 +439,11 @@
                         "scripts/riders/fall.mjs"
                     ],
                     "authored": [
-                        "cushionsFall"
+                        "cushionsFall",
+                        "slowsFall"
                     ],
                     "phrases": [
+                        "is falling",
                         "whenever you fall",
                         "fall at least"
                     ]

@@ -9554,6 +9554,29 @@
                 }
             ]
         },
+        "gentle-landing": {
+            "areaTargeting": {
+                "maxTargets": 1
+            },
+            "offeredAt": "creature-falls",
+            "offeredWithin": 60,
+            "riders": [
+                {
+                    "event": "action-used",
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.gentle-landing.Landing",
+                        "slug": "gentle-landing",
+                        "rules": [],
+                        "slowsFall": 60
+                    }
+                }
+            ]
+        },
         "geobukseon-retaliation": {
             "wouldTakeDamage": {
                 "selfEffect": true,

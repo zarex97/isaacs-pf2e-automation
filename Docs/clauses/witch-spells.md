@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 143 |
-| ✅ | 28 |
-| ⚠️ | 0 |
+| ☐ | 138 |
+| ✅ | 32 |
+| ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 5 |
@@ -70,11 +70,11 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WSP-02a | "Trigger a creature within range is falling" | when:falls · reach:single · economy:reaction | When a creature within 60 ft starts to fall, the caster's owner is offered the reaction, aimed at that creature; one out of range is not offered | nothing — pf2e has no fall event; the module's falls are its own (`scripts/riders/fall.mjs` for Earthbind, `cushionsFall` in `scripts/riders/cushion.mjs`, GAD-19a) |  | ☐ |
-| WSP-02b | "The target's fall slows to 60 feet per round" | effect:elevation/fall · ending:duration | While the spell lasts (1 minute) the target's token descends at most 60 ft each round | nothing |  | ☐ |
-| WSP-02c | "the portion of the fall during the spell's duration doesn't count when calculating falling damage" | effect:damage-reduced | Falling damage counts only the distance fallen before the spell or after its minute | nothing |  | ☐ |
-| WSP-02d | "If the target reaches the ground while the spell is in effect, it takes no damage from the fall" | effect:damage-reduced | Landing inside the minute deals no falling damage | nothing |  | ☐ |
-| WSP-02e | "The spell ends as soon as the target lands" | ending:spent | The effect is removed the moment the target's elevation reaches the ground | nothing |  | ☐ |
+| WSP-02a | "Trigger a creature within range is falling" | when:falls · reach:single · economy:reaction | When a creature within 60 ft starts to fall, the caster's owner is offered the reaction, aimed at that creature; one out of range is not offered | nothing — pf2e has no fall event; the module's falls are its own (`scripts/riders/fall.mjs` for Earthbind, `cushionsFall` in `scripts/riders/cushion.mjs`, GAD-19a) | Cloud, world pf: D2 dropped from 100 ft beside ZZ Witch Clone (15 ft across) — the witch's owner was asked "D2 is falling near ZZ Witch Clone. Use Gentle Landing?" and, taken, the spell was cast at D2 though it was 100 ft up (the drop passes within range); control: the same fall 75 ft across (out of range) offered nothing (`offeredAt: "creature-falls"`, `scripts/riders/fall.mjs`) | ✅ |
+| WSP-02b | "The target's fall slows to 60 feet per round" | effect:elevation/fall · ending:duration | While the spell lasts (1 minute) the target's token descends at most 60 ft each round | nothing | Taken: the fall stopped at 60 ft ("falls 60 feet, safely; still 40 feet up"), elevation 40; at D2's next turn start it went on and landed (elevation 0) (`slowsFall: 60`) | ✅ |
+| WSP-02c | "the portion of the fall during the spell's duration doesn't count when calculating falling damage" | effect:damage-reduced | Falling damage counts only the distance fallen before the spell or after its minute | nothing | Cloud, world pf: the slowed drop counted nothing (D2 at 400/400 after 100 ft, control 350/400). Gap: a fall still going when the minute ends (over 600 ft) is not continued with damage for the distance after it; the creature stays where the effect expired | ⚠️ |
+| WSP-02d | "If the target reaches the ground while the spell is in effect, it takes no damage from the fall" | effect:damage-reduced | Landing inside the minute deals no falling damage | nothing | Taken: D2 landed inside the minute at 400/400 HP, not prone; control: the same 100-ft fall declined → 50 bludgeoning (350/400) and prone | ✅ |
+| WSP-02e | "The spell ends as soon as the target lands" | ending:spent | The effect is removed the moment the target's elevation reaches the ground | nothing | On landing at the turn start the Gentle Landing effect was gone from D2 at once (effects listed: none) | ✅ |
 
 ### WSP-03 Mystic Armor
 

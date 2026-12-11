@@ -3755,6 +3755,8 @@ function effectSource(label, rules, rider, context) {
         source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { vengeance: { ...rider.apply.vengeance,
             casterUuid: context.originActor?.uuid ?? null, dc: RiderExtensions.resolveDC("spell", context), rank: Number(castItemOf(context)?.rank) || 1 } } });
     }
+    // A fall slowed to so many feet a round, harmless on landing — *Gentle Landing* (1.9.0, `fall.mjs`).
+    if (rider.apply?.slowsFall) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { slowsFall: Number(rider.apply.slowsFall) } });
     // A turn lived twice — *Déjà Vu* (1.9.0, `deja-vu.mjs`).
     if (rider.apply?.repeatsTurn) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { repeatsTurn: { acts: [], done: 0 } } });
     // An emanation that acts at a turn's start — *Manifest Will* (1.9.0, `start-aura.mjs`): the caster's tradition and rank.

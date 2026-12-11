@@ -257,6 +257,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Gecko Grip | 2 |  | spell-effect-gecko-grip (below rank 5); spell-effect-gecko-grip (1 hours, from rank 5) |  |
 | gecko-pads-greater |  |  | Gecko Pads (1 hours, on you) |  |
 | gecko-pads |  |  | Gecko Pads (10 minutes, on you) |  |
+| Gentle Landing | 1 | up to 1 | gentle landing (1 minutes) |  |
 | geobukseon-retaliation |  | 5-ft emanation, all | rolled once: 3d4 piercing, one basic reflex each |  |
 | Ghostly Weapon | 3 |  | spell-effect-ghostly-weapon |  |
 | Ghoulish Cravings | 2 |  | success: sickened 1; failure / crit. failure: sickened 2; failure: ghoulish hunger (until it ends); crit. failure: ghoulish hunger (until it ends) |  |
