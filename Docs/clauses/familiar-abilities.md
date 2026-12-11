@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 121 |
-| ✅ | 124 |
+| ☐ | 112 |
+| ✅ | 133 |
 | ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -575,11 +575,11 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-057a | "Frequency once per hour" | economy:frequency | Used from the familiar's sheet, once per hour: spent at the use, the next use refused at zero, refilled as world time passes | pf2e's `frequency` (1 per `PT1H`) on the action, spent only by the character sheets' use button — a familiar's sheet has none; `api.frequencyGuard` and `api.recharge` would answer once the use reaches them |  | ☐ |
+| FAM-057a | "Frequency once per hour" | economy:frequency | Used from the familiar's sheet, once per hour: spent at the use, the next use refused at zero, refilled as world time passes | pf2e's `frequency` (1 per `PT1H`) on the action, spent only by the character sheets' use button — a familiar's sheet has none; `api.frequencyGuard` and `api.recharge` would answer once the use reaches them | Cloud, world pf, ZZ Witch L9's familiar: Kick Up Dust at 1/1 → used, 0/1; again → nothing posted; world time +1 h → 1/1 (`api.recharge` PT1H) — the familiar frequency stage spends what pf2e never does from a familiar | ✅ |
 | FAM-057b | "Your dust bunny shakes and kicks to stir up dust in a 5-foot type:emanation" | reach:area/emanation | The use (2 actions, manipulate) places a 5-foot emanation around the familiar's token and catches every creature in it | nothing — the ability has no rule elements and no `areaTargeting` entry; the description's `@Template` is a chat-card button | Cloud, world pf, ZZ Witch L9's familiar beside the training dummy, the ability used from the familiar out of an encounter: Kick Up Dust → a 5-foot emanation on the familiar caught the dummy (its save card posted). | ✅ |
 | FAM-057c | "Each creature in the area must attempt a Fortitude save against the higher of your class DC or spell DC." | check:save · check:class-dc | Each caught creature rolls Fortitude from the card against the master's class DC or spell DC, whichever is higher | nothing — the description carries no `@Check`; a familiar has neither DC of its own | Cloud, world pf, ZZ Witch L9's familiar beside the training dummy, the ability used from the familiar out of an encounter: Kick Up Dust → the dummy's Fortitude rolled by itself against the master's DC (the familiar's DC resolver: the higher of class and spell DC), a 6 failing → slowed 1. | ✅ |
-| FAM-057d | "A creature that fails its save begins sneezing uncontrollably and is Slowed 1 and cannot take reactions for 1 round" | effect:condition · effect:forbid · ending:duration | On a failure: slowed 1, and its reactions refused, both for 1 round; on a success nothing | nothing |  | ☐ |
-| FAM-057e | "on a critical failure they are Slowed 2" | effect:condition | On a critical failure: slowed 2 instead, with its reactions still refused for 1 round | nothing |  | ☐ |
+| FAM-057d | "A creature that fails its save begins sneezing uncontrollably and is Slowed 1 and cannot take reactions for 1 round" | effect:condition · effect:forbid · ending:duration | On a failure: slowed 1, and its reactions refused, both for 1 round; on a success nothing | nothing | Same drive, the dummy's Fortitude at 19 against DC 24 (failure) → `slowed 1` and an effect `Kick Up Dust: sneezing — no reactions`, both 1 round; a round of world time later both gone. Control: a 20 on the die → nothing | ✅ |
+| FAM-057e | "on a critical failure they are Slowed 2" | effect:condition | On a critical failure: slowed 2 instead, with its reactions still refused for 1 round | nothing | Same drive, a natural 1 (critical failure) → `slowed 2` and the no-reactions effect for 1 round; the failure above gave `slowed 1` (control) | ✅ |
 
 ### FAM-058 Kindling
 
@@ -762,7 +762,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-079a | "Prerequisites Leshy Familiar Secrets" | economy:requires | Picking it is refused unless the master has the feat *Leshy Familiar Secrets* | nothing — pf2e's familiar sheet takes any ability |  | ☐ |
+| FAM-079a | "Prerequisites Leshy Familiar Secrets" | economy:requires | Picking it is refused unless the master has the feat *Leshy Familiar Secrets* | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf: picking Purify Air → refused, 'its master needs leshy familiar secrets.'; with a feat `leshy-familiar-secrets` on the master → created (control) | ✅ |
 | FAM-079b | "Your familiar recycles air, providing enough oxygen for a Medium creature in areas with stale air, such as a sealed chamber or extradimensional space." | — | Nothing to automate: pf2e tracks no air supply | nothing |  | — |
 | FAM-079c | "If the leshy is within the area of an inhaled poison effect or an effect that relies on smell, creatures within a 15-foot emanation from the leshy gain a +2 circumstance bonus to their saving throws against the effect." | area:aura/region · effect:bonus | Every creature within 15 feet of the familiar gets +2 circumstance to its saves against an inhaled poison or a smell effect; farther, or against anything else, nothing | nothing |  | ☐ |
 
@@ -912,9 +912,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-099a | "Frequency once per 10 minutes" | economy:frequency | The familiar's 1-action use, once per 10 minutes: refused within 10 minutes of the last, refilled by world time | pf2e's `frequency` (1 per `PT10M`) on the action, spent only by the character sheets' use button |  | ☐ |
+| FAM-099a | "Frequency once per 10 minutes" | economy:frequency | The familiar's 1-action use, once per 10 minutes: refused within 10 minutes of the last, refilled by world time | pf2e's `frequency` (1 per `PT10M`) on the action, spent only by the character sheets' use button | Cloud, world pf: Stunning Flare at 1/1 → used, 0/1; again → nothing posted; world time +10 min → 1/1 (PT10M). Control: before the period it stays 0 | ✅ |
 | FAM-099b | "Each creature within a 15-foot type:emanation must attempt a fortitude save against your class DC or spell DC, whichever is higher" | reach:area/emanation · check:save · check:class-dc | The use places a 15-foot emanation around the familiar and each caught creature rolls Fortitude against the master's class DC or spell DC, whichever is higher | nothing — the description's `@Template` and `@Check` name no DC | Cloud, world pf, ZZ Witch L9's familiar beside the training dummy, the ability used from the familiar out of an encounter: Stunning Flare → a 15-foot emanation on the familiar; the dummy's Fortitude rolled against the master's DC, failing → blinded and dazzled. | ✅ |
-| FAM-099c | "or be Blinded for 1 round and then Dazzled for 2 rounds after" | effect:condition · ending:duration | On a failure, blinded for 1 round, then dazzled for the 2 rounds after; on a success nothing | nothing |  | ☐ |
+| FAM-099c | "or be Blinded for 1 round and then Dazzled for 2 rounds after" | effect:condition · ending:duration | On a failure, blinded for 1 round, then dazzled for the 2 rounds after; on a success nothing | nothing | Same drive, a failed Fortitude → `blinded` for 1 round and `dazzled` for 3 rounds (the 2 after the blindness, which outweighs it while both stand); a critical failure the same; a 20 → nothing (control) | ✅ |
 
 ### FAM-100 Synchronize Spirit
 
@@ -982,17 +982,17 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-108a | "Prerequisites Leshy Familiar Secrets" | economy:requires | Picking it is refused unless the master has the feat *Leshy Familiar Secrets* | nothing — pf2e's familiar sheet takes any ability |  | ☐ |
+| FAM-108a | "Prerequisites Leshy Familiar Secrets" | economy:requires | Picking it is refused unless the master has the feat *Leshy Familiar Secrets* | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf: picking Verdant Burst for ZZ Witch Clone's familiar → refused, 'its master needs leshy familiar secrets.'; with the feat → created (control) | ✅ |
 | FAM-108b | "When your familiar dies, it releases its primal energy to cast the 3-action version of Heal, heightened to a rank 1 lower than your highest-rank spell slot." | when:dying · effect:heal · reach:area/emanation · scaling:dice-per-rank | When the familiar dies, a 3-action *Heal* is cast from its space by itself, a 30-foot emanation at one rank below the master's highest slot | nothing — the ability has no rule elements |  | ☐ |
 | FAM-108c | "The heal spell gains a status bonus equal to twice the spell's rank to the Hit Points it restores to plants." | effect:bonus · reach:filtered | Plants it heals regain twice its rank more; other creatures do not | nothing |  | ☐ |
-| FAM-108d | "You must be able to cast 2nd-rank spells using spell slots to select this familiar ability." | economy:requires | Picking it is refused unless the master has 2nd-rank spell slots | nothing |  | ☐ |
+| FAM-108d | "You must be able to cast 2nd-rank spells using spell slots to select this familiar ability." | economy:requires | Picking it is refused unless the master has 2nd-rank spell slots | nothing | Cloud, world pf: ZZ Witch L1 (1st-rank slots only) with Leshy Familiar Secrets → refused, 'its master must cast 2-rank spells from spell slots.'; the clone with the same feat → created (control) | ✅ |
 
 ### FAM-109 Versatile Form
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-109a | "Once per day, you can spend 10 minutes to change one familiar or master ability your familiar possesses." | economy:frequency · economy:setup-time | Once a day, outside an encounter, a 10-minute activity moves the world clock on and swaps one of today's picks for another, the count still enforced; a second that day is refused | nothing — the ability has no rule elements |  | ☐ |
-| FAM-109b | "To select this ability, your familiar must be a construct, and you must be at least trained in Crafting." | economy:requires | Picking it is refused unless the familiar is a construct and its master is trained in Crafting | nothing — pf2e's familiar sheet takes any ability |  | ☐ |
+| FAM-109b | "To select this ability, your familiar must be a construct, and you must be at least trained in Crafting." | economy:requires | Picking it is refused unless the familiar is a construct and its master is trained in Crafting | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf: Versatile Form on the clone's familiar → refused, 'the familiar must have the construct trait.'; with Construct → refused, 'its master must be trained in Crafting.'; trained in Crafting → created (control) | ✅ |
 
 ### FAM-110 Vina Song
 
