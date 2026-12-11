@@ -156,6 +156,7 @@ const SUMMARIES = {
     offeredWithin: (feet) => [t("Indicator.OfferedWithin", { feet })],
     swapsSlot: (spec) => [t("Indicator.SwapsSlot", { minutes: spec?.minutes ?? 10 })],
     unarmoredProficiency: () => [t("Indicator.UnarmoredProficiency")],
+    anointsBroom: (spec) => [t("Indicator.AnointsBroom", { fly: spec?.fly ?? 20 })],
     reflectsSpell: () => [t("Indicator.ReflectsSpell")],
     covenSpell: (spec) => [t("Indicator.CovenSpell", { within: spec?.within ?? 30 })],
     bottlesHex: (spec) => [t("Indicator.BottlesHex", { minutes: spec?.minutes ?? 10 })],

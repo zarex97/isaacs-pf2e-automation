@@ -732,7 +732,8 @@
                 "ceremonialKnife": "A knife made a wand",
                 "bottlesHex": "A hex in a bottle",
                 "covenSpell": "An ally's spell linked to the witch's",
-                "reflectsSpell": "A countered spell turned back"
+                "reflectsSpell": "A countered spell turned back",
+                "anointsBroom": "A broom anointed to fly"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -852,7 +853,8 @@
             "CeremonialKnife": "At the night's rest a knife holds one of the familiar's spells, cast once a day",
             "BottlesHex": "{minutes} minutes and a Focus Point brew a potion that casts a hex at whoever drinks it",
             "CovenSpell": "Offered as an ally within {within} feet casts: a damage bonus equal to the rank, or one of your spellshapes",
-            "ReflectsSpell": "After a successful Counterspell, a spell with targets or an area may be turned on its caster alone"
+            "ReflectsSpell": "After a successful Counterspell, a spell with targets or an area may be turned on its caster alone",
+            "AnointsBroom": "At the night's rest a staff, polearm or broom is anointed; held, it is ridden at a fly Speed of {fly} feet"
         },
         "Vanilla": {
             "command": {
@@ -3530,6 +3532,23 @@
             "Question": "{ally} casts {spell}. Link your magic to it?",
             "Effect": "{name}: {spell}",
             "Shaped": "{holder} links {shape} to {spell}."
+        },
+        "WitchsBroom": {
+            "None": "None today",
+            "Which": "Which broom, staff or polearm do you anoint?",
+            "Anyone": "Anyone",
+            "OnlyMe": "Only me",
+            "Whom": "{broom} is a flying broomstick: does it work for anyone, or only you?",
+            "Ride": "Ride {broom}",
+            "RideText": "Ride the anointed {broom} (fly Speed while held in at least one hand), or get off it.",
+            "Off": "{actor} gets off the broom.",
+            "NotYours": "This broom answers only to the witch who anointed it.",
+            "Hold": "Hold {broom} in at least one hand to ride it.",
+            "TooHeavy": "{broom} can't carry this much: more than 30 Bulk.",
+            "Riding": "Riding {broom}",
+            "Crash": "{actor}'s broom carries more than 30 Bulk and crashes to the ground.",
+            "Dropped": "{actor}'s broom is no longer held: the ride ends.",
+            "NoStrike": "You can't wield {broom} while riding it."
         }
     }
 }

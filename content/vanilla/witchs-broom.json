@@ -1,0 +1,11 @@
+{
+    "anointsBroom": {
+        "fly": 20,
+        "laden": 20,
+        "ladenPenalty": 10,
+        "crash": 30,
+        "broomstick": "flying-broomstick",
+        "broomstickBonus": 10,
+        "formula": "Compendium.pf2e.equipment-srd.Item.1erd18HS57aCyC6r"
+    }
+}

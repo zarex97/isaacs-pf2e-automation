@@ -61,6 +61,7 @@ import { Portents } from "./vanilla/portents.mjs";
 import { CeremonialKnife } from "./dependents/ceremonial-knife.mjs";
 import { WitchsBottle } from "./vanilla/witchs-bottle.mjs";
 import { CovenSpell } from "./economy/coven-spell.mjs";
+import { WitchsBroom } from "./vanilla/witchs-broom.mjs";
 import { Hiding } from "./vanilla/hiding.mjs";
 import { ArmorSpellBonus } from "./vanilla/armor-spell-bonus.mjs";
 import { ItemPreparation } from "./lib/item-preparation.mjs";
@@ -332,6 +333,7 @@ export const INIT = [
     ["a knife made a wand", () => { CeremonialKnife.register(); CeremonialKnife.registerHooks(); }],
     ["a hex in a bottle", () => { WitchsBottle.register(); WitchsBottle.registerHooks(); }],
     ["an ally's spell linked to the witch's", () => CovenSpell.register()],
+    ["a broom anointed to fly", () => { WitchsBroom.register(); WitchsBroom.registerHooks(); }],
     ["Hide and Sneak need cover or concealment", () => { Hiding.register(); Hiding.registerHooks(); }],
     ["a bonus against spells aimed at the armor", () => ArmorSpellBonus.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],

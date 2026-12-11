@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 27 |
-| ✅ | 139 |
+| ☐ | 16 |
+| ✅ | 150 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -455,17 +455,17 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-42a | "During your daily preparations, you can anoint a single broom, staff, polearm, or similarly shaped object with a flying ointment made of special herbs and oils." | when:preparations · check:caster-choice | At the night's rest the witch is asked for one broom, staff, polearm or similar item she owns, which is marked anointed; the previous one is no longer | nothing — the feat has no rule elements; precedent `preparesWeapon` (INF-19d) |  | ☐ |
-| WIF-42b | "Until the next time you make your daily preparations, it gains the magical trait" | effect:trait-gained · ending:preparations | The anointed item carries the magical trait until the next night's rest, then loses it | nothing |  | ☐ |
-| WIF-42c | "you can ride on it while you're holding it with at least 1 hand" | economy:requires | Riding it is allowed only while the anointed item is held in at least one hand; stowed or dropped, the ride ends | nothing |  | ☐ |
-| WIF-42d | "It moves at a fly Speed of 20 feet." | effect:speed | Riding, the witch has a fly Speed of 20 feet | nothing |  | ☐ |
-| WIF-42e | "The broom takes a –10-foot penalty to its Speed if laden with more than 20 Bulk" | effect:speed · effect:penalty | Carrying more than 20 Bulk, the broom's fly Speed is 10 feet | nothing |  | ☐ |
-| WIF-42f | "crashes to the ground if it carries more than 30 Bulk" | effect:elevation/fall | Over 30 Bulk, the broom and its rider fall to the ground and the ride ends | nothing |  | ☐ |
-| WIF-42g | "The broom can't be controlled by anyone but you." | economy:requires | Another creature holding the anointed item gains no fly Speed from it | nothing |  | ☐ |
-| WIF-42h | "If you anoint a weapon or other held item, you can't ride the broom and wield it at the same time." | economy:requires · effect:forbid | While the witch rides an anointed weapon, its Strikes are refused | nothing |  | ☐ |
-| WIF-42i | "You can Craft your broomstick into a Flying Broomstick as though you had the formula for that item." | effect:feature-granted | Crafting offers the Flying Broomstick as a known formula to the witch, without it in her formula book | nothing; precedent `grantsFormulas` (INF-18a) |  | ☐ |
-| WIF-42j | "If you anoint an item that's already a flying broomstick, the broom gains a +10-foot status bonus to its Speed" | effect:speed · effect:bonus | An anointed Flying Broomstick flies 10 feet faster, as a status bonus | nothing |  | ☐ |
-| WIF-42k | "you can choose whether it works for anyone or only you" | check:caster-choice | Anointing a Flying Broomstick asks whether it works for anyone; "only you" refuses its activation to others | nothing |  | ☐ |
+| WIF-42a | "During your daily preparations, you can anoint a single broom, staff, polearm, or similarly shaped object with a flying ointment made of special herbs and oils." | when:preparations · check:caster-choice | At the night's rest the witch is asked for one broom, staff, polearm or similar item she owns, which is marked anointed; the previous one is no longer | nothing — the feat has no rule elements; precedent `preparesWeapon` (INF-19d) | Cloud, world pf: ZZ Witch L9 with Witch's Broom, a Staff, a Glaive and a Flying Broomstick: at the night's rest she was asked "Which broom, staff or polearm do you anoint?" — ZZ Staff, ZZ Glaive, ZZ Broomstick or none; the staff chosen was marked and given *Ride ZZ Staff* (`anointsBroom`) | ✅ |
+| WIF-42b | "Until the next time you make your daily preparations, it gains the magical trait" | effect:trait-gained · ending:preparations | The anointed item carries the magical trait until the next night's rest, then loses it | nothing | Cloud, world pf: ZZ Witch L9 with Witch's Broom, a Staff, a Glaive and a Flying Broomstick: the staff gained the magical trait as anointed; at the next rest, the glaive anointed instead, the staff's magical trait was gone again | ✅ |
+| WIF-42c | "you can ride on it while you're holding it with at least 1 hand" | economy:requires | Riding it is allowed only while the anointed item is held in at least one hand; stowed or dropped, the ride ends | nothing | Cloud, world pf: ZZ Witch L9 with Witch's Broom, a Staff, a Glaive and a Flying Broomstick: Ride with the staff not in hand → "Hold ZZ Staff in at least one hand to ride it"; held → riding; put away → the ride ended | ✅ |
+| WIF-42d | "It moves at a fly Speed of 20 feet." | effect:speed | Riding, the witch has a fly Speed of 20 feet | nothing | Cloud, world pf: ZZ Witch L9 with Witch's Broom, a Staff, a Glaive and a Flying Broomstick: riding the staff, fly Speed 20; before, none | ✅ |
+| WIF-42e | "The broom takes a –10-foot penalty to its Speed if laden with more than 20 Bulk" | effect:speed · effect:penalty | Carrying more than 20 Bulk, the broom's fly Speed is 10 feet | nothing | Cloud, world pf: ZZ Witch L9 with Witch's Broom, a Staff, a Glaive and a Flying Broomstick: riding with 27.2 Bulk carried → fly Speed 10; with 5.2, 20 (control) | ✅ |
+| WIF-42f | "crashes to the ground if it carries more than 30 Bulk" | effect:elevation/fall | Over 30 Bulk, the broom and its rider fall to the ground and the ride ends | nothing | Cloud, world pf: ZZ Witch L9 with Witch's Broom, a Staff, a Glaive and a Flying Broomstick: at 36.2 Bulk → "ZZ Witch L9's broom carries more than 30 Bulk and crashes to the ground", the ride ended | ✅ |
+| WIF-42g | "The broom can't be controlled by anyone but you." | economy:requires | Another creature holding the anointed item gains no fly Speed from it | nothing | Cloud, world pf: ZZ Witch L9 with Witch's Broom, a Staff, a Glaive and a Flying Broomstick: the anointed broomstick handed to ZZ Witch L1 when it was set to work "only me" → L1 had no Ride | ✅ |
+| WIF-42h | "If you anoint a weapon or other held item, you can't ride the broom and wield it at the same time." | economy:requires · effect:forbid | While the witch rides an anointed weapon, its Strikes are refused | nothing | Cloud, world pf: ZZ Witch L9 with Witch's Broom, a Staff, a Glaive and a Flying Broomstick: riding the anointed Glaive, its Strike at D2 beside her → refused, "You can't wield ZZ Glaive while riding it"; off it, the Strike rolled (control) | ✅ |
+| WIF-42i | "You can Craft your broomstick into a Flying Broomstick as though you had the formula for that item." | effect:feature-granted | Crafting offers the Flying Broomstick as a known formula to the witch, without it in her formula book | nothing; precedent `grantsFormulas` (INF-18a) | Cloud, world pf: ZZ Witch L9 with Witch's Broom, a Staff, a Glaive and a Flying Broomstick: taking the feat put the Flying Broomstick formula in her formula book (it was not there before) | ✅ |
+| WIF-42j | "If you anoint an item that's already a flying broomstick, the broom gains a +10-foot status bonus to its Speed" | effect:speed · effect:bonus | An anointed Flying Broomstick flies 10 feet faster, as a status bonus | nothing | Cloud, world pf: ZZ Witch L9 with Witch's Broom, a Staff, a Glaive and a Flying Broomstick: riding the anointed Flying Broomstick → fly Speed 30 (20 and a +10 status bonus); the staff, 20 (control) | ✅ |
+| WIF-42k | "you can choose whether it works for anyone or only you" | check:caster-choice | Anointing a Flying Broomstick asks whether it works for anyone; "only you" refuses its activation to others | nothing | Cloud, world pf: ZZ Witch L9 with Witch's Broom, a Staff, a Glaive and a Flying Broomstick: anointing the Flying Broomstick asked whether it works for anyone; "anyone" → L1, holding it, had *Ride* and flew at 30; "only me" → L1 had none | ✅ |
 
 ### WIF-43 Patron's Presence
 
