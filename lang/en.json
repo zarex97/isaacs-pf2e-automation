@@ -749,7 +749,8 @@
                 "choiceExcludesOwn": "Another copy's answer left out",
                 "accompanies": "Accompanies its master",
                 "aidsMaster": "Aids its master",
-                "sacrificedForSpell": "Sacrificed to a spell"
+                "sacrificedForSpell": "Sacrificed to a spell",
+                "needsMasterCast": "Needs its master's spell"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -886,7 +887,8 @@
             "ChoiceExcludesOwn": "Its choice leaves out what another copy of it already chose",
             "Accompanies": "The master's check in that skill takes a circumstance bonus while the familiar is near and able",
             "AidsMaster": "Prepared, its one reaction a round Aids its master's check in these skills, succeeding by itself (critically at master proficiency)",
-            "SacrificedForSpell": "Casting a damaging fire spell with no duration, its master may sacrifice it for twice the rank in status damage"
+            "SacrificedForSpell": "Casting a damaging fire spell with no duration, its master may sacrifice it for twice the rank in status damage",
+            "NeedsMasterCast": "Refused unless its master cast a spell with {traits} this turn"
         },
         "Vanilla": {
             "command": {
@@ -2162,6 +2164,9 @@
             "second-opinion": {
                 "Prepare": "Prepare to Aid",
                 "PrepareText": "Your familiar prepares to Aid you; until the end of the next round its reaction can Aid your Recall Knowledge."
+            },
+            "lightning-armillary": {
+                "Ring": "Lightning ring form"
             }
         },
         "Conditions": {
@@ -3660,7 +3665,8 @@
             "InnateTitle": "Innate Surge",
             "InnateQuestion": "Which innate spell regains its use?",
             "InnateRestored": "{actor} can cast {spell} again today.",
-            "Restores": "Restores {actor}"
+            "Restores": "Restores {actor}",
+            "NeedsCast": "{item} needs its master to have cast a spell with {traits} this turn."
         },
         "FamiliarElements": {
             "Still": "Still as the air: invisible",
@@ -3680,6 +3686,10 @@
             "Take": "Sacrifice (+{bonus})",
             "Effect": "Kindling: {spell}",
             "Done": "{familiar} burns into {spell}: +{bonus} status damage."
+        },
+        "Dormant": {
+            "Refused": "{actor} can take no actions now.",
+            "Untargetable": "{actor} cannot be targeted now."
         }
     }
 }

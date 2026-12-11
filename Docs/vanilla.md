@@ -352,7 +352,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Life Boost | 1 | up to 1 | spell-effect-life-boost |  |
 | lifelink |  |  |  |  |
 | Light | 1 | 5-ft square, an orb of light there, 20/40 ft, on a creature or the square; moved 60 ft by Sustain; 4 at most |  |  |
-| lightning-armillary |  |  | effect (1 rounds) |  |
+| lightning-armillary |  |  | effect (1 rounds); Lightning ring form (1 rounds, on you) |  |
 | Lightning Bolt | 3 | 120-ft line (pf2e's), from you, all |  |  |
 | lightning-needles |  | 5-ft emanation, all | save |  |
 | Lightning Storm | 5 | choose: 20-ft burst or 2 × 20-ft burst, all, placed, no targets |  | bolt: 4d12 electricity on a creature in the storm (basic reflex), at the cast and on each Sustain, ends if not Sustained, 1 minutes |

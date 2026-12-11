@@ -2523,6 +2523,15 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
         [kindles({ traits: ["fire"], damaging: true, duration: "" }), kindles({ traits: ["fire"], damaging: true, duration: "1 minute" }),
          kindles({ traits: ["cold"], damaging: true, duration: "" }), kindles({ traits: ["fire"], damaging: false, duration: "" })],
         [true, false, false, false]);
+    const { castWith } = await import("../scripts/economy/cast-this-turn.mjs");
+    const { preselected } = await import("../scripts/riders/apply.mjs");
+    const armillary = [{ key: "ChoiceSet", flag: "dieSize", choices: [{ value: "d6" }, { value: "d8" }] }];
+    const ask = { dieSize: { ifCastThisTurn: ["air", "electricity"], then: "d8", else: "d6" } };
+    check("cast this turn: an air spell this turn counts, last turn's or a fire one does not; armillary's die follows it",
+        [castWith({ turn: "c:1:0", traits: ["air"] }, "c:1:0", ["air", "electricity"]), castWith({ turn: "c:1:0", traits: ["air"] }, "c:2:0", ["air"]),
+         castWith({ turn: "c:1:0", traits: ["fire"] }, "c:1:0", ["air", "electricity"]),
+         preselected(armillary, ask, null, {}, { castThisTurn: () => true })[0].selection, preselected(armillary, ask, null, {}, { castThisTurn: () => false })[0].selection],
+        [true, false, false, "d8", "d6"]);
 }
 
 report("Automation tests");

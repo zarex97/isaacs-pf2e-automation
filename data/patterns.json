@@ -466,7 +466,12 @@
                 "cast-this-turn": {
                     "meaning": "Depends on a spell the holder (or its master) already Cast this turn, read by the spell's traits: a requirement met, or a bigger effect.",
                     "precedent": "FAM-064a",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/economy/cast-this-turn.mjs"
+                    ],
+                    "authored": [
+                        "`needsMasterCast` (a familiar action); `preselect` `ifCastThisTurn`"
+                    ],
                     "phrases": [
                         "You Cast a Spell that had the",
                         "if you Cast a Spell with the",

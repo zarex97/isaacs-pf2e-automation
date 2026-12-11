@@ -1,3 +1,4 @@
+import { castTraitThisTurn, masterOrSelf } from "../economy/cast-this-turn.mjs";
 import { degreeOf } from "../lib/degree.mjs";
 import { linkSource } from "./vision-link.mjs";
 import { ConditionGate, GATED } from "../lib/condition-gate.mjs";
@@ -884,7 +885,7 @@ function areaLeftBy(originActor, item) {
  * An effect's ChoiceSets answered before it lands, so no dialog stops the rider. `preselect` maps a ChoiceSet's
  * `flag` to its answer; `""` is the save's degree as pf2e spells it (`critical-failure`).
  */
-export function preselected(rules, preselect, outcome, cast = {}, { held = null } = {}) {
+export function preselected(rules, preselect, outcome, cast = {}, { held = null, castThisTurn = () => false } = {}) {
     const degree = { criticalSuccess: "critical-success", success: "success", failure: "failure", criticalFailure: "critical-failure" }[outcome] ?? null;
     return (rules ?? []).map((rule) => {
         // Named by its `flag`, or — pf2e's *Tangle Vine* has none — by its `rollOption`.
@@ -893,7 +894,12 @@ export function preselected(rules, preselect, outcome, cast = {}, { held = null 
         // `"$cast"`: what the caster chose as the spell was cast — *Seal Fate*'s damage type.
         // `"$held"`: the creature's one held weapon — *Runic Weapon*'s "1 weapon … wielded by a willing creature"; with
         // two or none, pf2e asks.
-        const answer = preselect[key] === "$outcome" ? degree : preselect[key] === "$cast" ? (cast[key] ?? null) : preselect[key] === "$held" ? held : preselect[key];
+        // `{ ifCastThisTurn: [traits], then, else }` (1.9.0): by what the caster — a familiar's master — cast this turn
+        // (*Lightning Armillary*'s d8 "if you Cast a Spell with the air or electricity trait this turn").
+        const asked = preselect[key];
+        const conditional = asked && typeof asked === "object" && Array.isArray(asked.ifCastThisTurn);
+        const answer = conditional ? (castThisTurn(asked.ifCastThisTurn) ? asked.then : asked.else)
+            : asked === "$outcome" ? degree : asked === "$cast" ? (cast[key] ?? null) : asked === "$held" ? held : asked;
         return answer === null ? rule : { ...rule, selection: choiceValue(rule, answer) };
     });
 }
@@ -2319,7 +2325,10 @@ async function applyEffect(rider, context) {
         if (rider.apply.endsOnHostileFrom) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { endsOnHostileFrom: true } });
         // What it forbids its holder — the unstable **Lockout**'s "incapable of being used for further unstable actions"
         // (`forbids.mjs`), as a pf2e effect's does below.
-        if (Array.isArray(rider.apply.forbids)) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { forbids: rider.apply.forbids } });
+        // *Lightning Armillary*: "Your familiar remains in lightning ring form, preventing it from being targeted or taking any
+    // actions" — `dormant` (1.9.0, `riders/dormant.mjs`).
+    if (rider.apply.dormant) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { dormant: true } });
+    if (Array.isArray(rider.apply.forbids)) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { forbids: rider.apply.forbids } });
         // A flat check its holder owes before an action with one of the traits (1.9.0, `conditions/rules.mjs`).
         if (rider.apply.flatCheck) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { flatCheck: rider.apply.flatCheck } });
         // `config` (1.8.0): authored keys the effect carries as an item's own flags would, for as long as it lasts —
@@ -2447,7 +2456,7 @@ async function applyEffect(rider, context) {
     // turn an overdrive into a critical overdrive": the standing effect's choices are answered again, its start kept.
     if (rider.apply.upgrade && standing) {
         const rules = rider.apply.preselect
-            ? preselected(standing.toObject().system?.rules, rider.apply.preselect, context.outcome, castChoicesOf(context))
+            ? preselected(standing.toObject().system?.rules, rider.apply.preselect, context.outcome, castChoicesOf(context), { castThisTurn: (traits) => castTraitThisTurn(masterOrSelf(context.originActor), traits) })
             : standing.toObject().system?.rules;
         await standing.update({ "system.rules": rules });
         return;
@@ -2476,7 +2485,7 @@ async function applyEffect(rider, context) {
     const cast = castChoicesOf(context);
     if (rider.apply.preselect) {
         const held = heldWeapons(context.actor);
-        source.system.rules = preselected(source.system?.rules, rider.apply.preselect, context.outcome, cast, { held: held.length === 1 ? held[0].id : null });
+        source.system.rules = preselected(source.system?.rules, rider.apply.preselect, context.outcome, cast, { held: held.length === 1 ? held[0].id : null, castThisTurn: (traits) => castTraitThisTurn(masterOrSelf(context.originActor), traits) });
     }
     // *Heroism*'s +1 / +2 / +3 reads `@item.level` — the effect's own level, which pf2e sets to the spell's rank
     // when the effect is taken from a cast. Taken from the compendium, it is whatever the effect was saved at.
@@ -4181,13 +4190,18 @@ export function shortened(duration, rounds) {
  * so an effect timed to the target drops its origin and starts from the target's own initiative.
  */
 function onTargetsTurn(source, rider, context) {
-    if (rider.duration?.of !== "target") return;
-    const combat = combatOf(context.actor);
-    const combatant = combatantOf(context.actor, combat);
+    // `of: "master"` (1.9.0): timed to a familiar's master — *Lightning Armillary*'s "until the beginning of your next turn",
+    // the familiar being no combatant of its own.
+    const timedTo = rider.duration?.of === "target" ? context.actor
+        : rider.duration?.of === "master" ? masterOrSelf(context.originActor) : null;
+    if (!timedTo) return;
+    const combat = combatOf(timedTo);
+    const combatant = combatantOf(timedTo, combat);
     const timing = forTargetsTurn(rider.duration, combat, combatant);
     source.system.duration = { ...source.system.duration, value: timing.value };
     source.system.start = { ...source.system.start, initiative: timing.initiative };
-    source.system.context = null;
+    source.system.context = rider.duration?.of === "master" && source.system.context
+        ? { ...source.system.context, origin: { ...source.system.context.origin, actor: timedTo.uuid, token: null } } : null;
     // pf2e sets an effect's start itself as it is created — from the viewed encounter's current turn — so the
     // target's own initiative is written back just after (`registerTargetTiming`).
     source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { targetInitiative: timing.initiative } });

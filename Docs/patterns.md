@@ -43,7 +43,7 @@ A clause that states a fact and makes no move — traits on an item, "nothing ha
 | `when:mounted` | While the holder rides its mount or its construct. | INV-25g | `scripts/dependents/construct-limits.mjs` | `the Mount action (code)` | “when mounted on”, “riding” |
 | `when:falls` | When the holder falls a distance. | GAD-19a | `scripts/riders/cushion.mjs`, `scripts/riders/fall.mjs` | `cushionsFall`, `slowsFall` | “is falling”, “whenever you fall”, “fall at least” |
 | `when:light-level` | Depends on the light at the holder's space — bright light, dim light or darkness — held for a time, and ends when that light is gone. | FAM-024b | `scripts/dependents/familiar-elements.mjs` | ``lightHeals` (a familiar ability)` | “remains in bright light”, “in an area of dim light or darkness”, “out of bright light” |
-| `when:cast-this-turn` | Depends on a spell the holder (or its master) already Cast this turn, read by the spell's traits: a requirement met, or a bigger effect. | FAM-064a *(proposed)* |  |  | “You Cast a Spell that had the”, “if you Cast a Spell with the”, “this turn” |
+| `when:cast-this-turn` | Depends on a spell the holder (or its master) already Cast this turn, read by the spell's traits: a requirement met, or a bigger effect. | FAM-064a | `scripts/economy/cast-this-turn.mjs` | ``needsMasterCast` (a familiar action); `preselect` `ifCastThisTurn`` | “You Cast a Spell that had the”, “if you Cast a Spell with the”, “this turn” |
 
 ## `reach` — Who or what does it touch?
 

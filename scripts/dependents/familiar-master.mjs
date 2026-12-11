@@ -5,6 +5,7 @@ import { CastPipeline } from "../cast-pipeline.mjs";
 import { REFOCUSED_HOOK } from "../economy/refocus.mjs";
 import { CheckPipeline } from "../lib/check-pipeline.mjs";
 import { FamiliarAid } from "./familiar-aid.mjs";
+import { castTraitThisTurn } from "../economy/cast-this-turn.mjs";
 
 /**
  * What a familiar ability gives its master (1.9.0). pf2e keeps a familiar ability's rules on the familiar, where they cannot
@@ -179,6 +180,16 @@ export const FamiliarMaster = {
                 if (bonus) check.push(new game.pf2e.Modifier({ slug: "familiar-accompanies", label: t("FamiliarMaster.Accompanies", { familiar: familiar.name }), modifier: bonus, type: "circumstance" }));
             }
         });
+        // `needsMasterCast: { traits }` (1.9.0) — on a familiar's action: "Requirements You Cast a Spell that had the air or
+        // electricity traits this turn" (*Lightning Needles*); its master must have.
+        CastPipeline.before("a familiar's action after its master's spell", 4, (item) => {
+            const spec = configOf(item, "needsMasterCast");
+            if (!spec?.traits || item?.actor?.type !== "familiar") return true;
+            const master = masterOf(item.actor);
+            if (master && castTraitThisTurn(master, spec.traits)) return true;
+            ui.notifications.warn(t("FamiliarMaster.NeedsCast", { item: item.name, traits: [spec.traits].flat().join(", ") }));
+            return false;
+        }, { doors: ["action"] });
         CastPipeline.before("a familiar's gift to its master, refused when apart", 4, (item) => {
             const spec = item?.flags?.[LIB_ID]?.[ACTION];
             if (!spec) return true;

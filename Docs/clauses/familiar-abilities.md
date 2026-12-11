@@ -23,12 +23,12 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 79 |
-| ✅ | 162 |
+| ☐ | 72 |
+| ✅ | 167 |
 | ⚠️ | 8 |
 | ❌ | 0 |
 | 🔧 | 0 |
-| — | 62 |
+| — | 64 |
 | **Total** | **311** |
 
 ## The items
@@ -627,16 +627,16 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-063a | "Your familiar flies around and around an adjacent ally's weapon or hand, dissolving into multiple rings of lightning." | reach:single · reach:weapon · reach:allies | The familiar's 1-action use targets one ally adjacent to it, refusing anyone farther or hostile, and asks for one of that ally's weapons or an unarmed attack | pf2e's *Effect: Lightning Armillary* (feat-effects) asks for a weapon or handwraps by ChoiceSet — on whatever actor it is dragged to |  | ☐ |
-| FAM-063b | "Until the beginning of your next turn, the affected weapon or unarmed attack deals an additional 1d6 electricity damage" | effect:strike-damage · ending:next-turn | That attack's Strikes deal 1d6 electricity more until the start of the master's next turn, then not | pf2e's effect: DamageDice 1 die of electricity on `<weapon>-damage`, 1 round to turn start — the start of the ally's turn, not the master's |  | ☐ |
-| FAM-063c | "or 1d8 electricity damage if you Cast a Spell with the air or electricity trait this turn" | when:cast-this-turn · effect:die-step | The die is a d8, unasked, when the master Cast an air or electricity spell earlier this turn, and a d6 otherwise | pf2e's effect asks the user Yes/No for the d8 |  | ☐ |
-| FAM-063d | "Your familiar remains in lightning ring form, preventing it from being targeted or taking any actions." | effect:forbid · reach:companion | While the effect lasts, the familiar's actions are refused and it cannot be chosen as a target | nothing |  | ☐ |
+| FAM-063a | "Your familiar flies around and around an adjacent ally's weapon or hand, dissolving into multiple rings of lightning." | reach:single · reach:weapon · reach:allies | The familiar's 1-action use targets one ally adjacent to it, refusing anyone farther or hostile, and asks for one of that ally's weapons or an unarmed attack | pf2e's *Effect: Lightning Armillary* (feat-effects) asks for a weapon or handwraps by ChoiceSet — on whatever actor it is dragged to | Cloud, world pf, an encounter: Lightning Armillary at the far D2 → refused, 'needs one creature within 5 feet targeted' (`requires` targetAlly, within 5); at ZZ Witch L1 beside the familiar → pf2e's effect on her, its weapon ChoiceSet answered (Dagger) by her prompt | ✅ |
+| FAM-063b | "Until the beginning of your next turn, the affected weapon or unarmed attack deals an additional 1d6 electricity damage" | effect:strike-damage · ending:next-turn | That attack's Strikes deal 1d6 electricity more until the start of the master's next turn, then not | pf2e's effect: DamageDice 1 die of electricity on `<weapon>-damage`, 1 round to turn start — the start of the ally's turn, not the master's | Same drive: the effect starts at the master's initiative (30) with the master as its origin (`of: "master"`); at the ally's turn start it still stands; at the master's next turn start (round 2) it is gone | ✅ |
+| FAM-063c | "or 1d8 electricity damage if you Cast a Spell with the air or electricity trait this turn" | when:cast-this-turn · effect:die-step | The die is a d8, unasked, when the master Cast an air or electricity spell earlier this turn, and a d6 otherwise | pf2e's effect asks the user Yes/No for the d8 | Same drive: after the master's Electric Arc this turn → `dieSize: d8`, unasked; with no spell this turn → `d6` (control) — `preselect` by `ifCastThisTurn` | ✅ |
+| FAM-063d | "Your familiar remains in lightning ring form, preventing it from being targeted or taking any actions." | effect:forbid · reach:companion | While the effect lasts, the familiar's actions are refused and it cannot be chosen as a target | nothing | Same drive: while the ring stands the familiar's Perception check → refused, 'can take no actions now'; targeting it → undone, 'cannot be targeted now'; both gone with the effect at the master's next turn (a `dormant` effect) | ✅ |
 
 ### FAM-064 Lightning Needles
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-064a | "Requirements You Cast a Spell that had the air or electricity traits this turn" | when:cast-this-turn · economy:requires | The familiar's use is refused with a reason unless its master Cast an air or electricity spell this turn | nothing — pf2e prints the requirement and checks nothing |  | ☐ |
+| FAM-064a | "Requirements You Cast a Spell that had the air or electricity traits this turn" | when:cast-this-turn · economy:requires | The familiar's use is refused with a reason unless its master Cast an air or electricity spell this turn | nothing — pf2e prints the requirement and checks nothing | Cloud, world pf, an encounter: Lightning Needles with nothing cast → refused, 'needs its master to have cast a spell with air, electricity this turn'; after Chilling Darkness (cold) → refused; after Electric Arc → posted (control) | ✅ |
 | FAM-064b | "Your familiar absorbs excess electrical charge and unleashes a 5-foot type:emanation of static electricity that flows into creatures' meridians." | reach:area/emanation | The use places a 5-foot emanation around the familiar's token and catches every creature in it | nothing — the description's `@Template` is a chat-card button | Cloud, world pf, ZZ Witch L9's familiar and the training dummy alone at (700, 700), the ability used from the familiar out of an encounter, the dummy's save forced (master's DC 24): Lightning Needles placed a 5-foot emanation on the familiar and caught the adjacent dummy. | ✅ |
 | FAM-064c | "Creatures in the emanation that fail a fortitude save against your spell DC become Clumsy 1 until the end of their next turn." | check:save · effect:condition · ending:next-turn | Each caught creature rolls Fortitude against the master's spell DC; on a failure it is clumsy 1 until the end of its next turn | pf2e's inline `@Check[fortitude]` names no DC, and the condition is a link | Cloud, world pf, ZZ Witch L9's familiar and the training dummy alone at (700, 700), the ability used from the familiar out of an encounter, the dummy's save forced (master's DC 24): its Fortitude rolled against the master's spell DC (20, a failure) → clumsy 1 (*Lightning Needles: Clumsy 1*). | ✅ |
 | FAM-064d | "If a creature is soaked or standing over or in water inside the emanation, it also takes 1d4[persistent,electricity]" | reach:filtered · effect:persistent | A failing creature the user marks as soaked or in or over water also takes 1d4 persistent electricity; a dry one does not | pf2e's inline `@Damage` button, rolled and applied by hand |  | ☐ |
@@ -709,8 +709,8 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-073a | "Frequency once per 10 minutes" | economy:frequency | The familiar's 2-action use, once per 10 minutes: spent at the use, refused at zero, refilled by world time | pf2e's `frequency` (1 per `PT10M`) on the action, spent only by the character sheets' use button; `api.recharge` refills such an interval | Cloud, world pf, on a witch's familiar (frequency set to 1): Path of the Tempest (10 minutes): the familiar's use posted and spent the frequency to 0; a second use was refused ("no uses left"), nothing posted (`dependents/familiar.mjs`, the familiar's frequency stage). Refill: `economy/recharge.mjs`, driven on Patron's Claim (an hour of world time → 1). | ✅ |
 | FAM-073b | "You gain a +10-foot status bonus to your Speed until the end of your turn." | effect:speed · ending:duration · reach:self | The use puts the effect on the master, not the familiar: every Speed +10 feet (status) until the end of the master's turn | pf2e's *Effect: Path of the Tempest* (feat-effects): a status FlatModifier +10 on `all-speeds`, to turn end — a link on the card, dragged on by hand | Cloud, world pf, ZZ Witch L19's familiar using the ability (out of an encounter): Path of the Tempest → *Path of the Tempest* on the master, land Speed 25 → 35 (status); the familiar got nothing. | ✅ |
-| FAM-073c | "When you Stride this turn, you don't trigger reactions." | effect:self-move | The master's Strides this turn offer no reaction to anyone they pass (no Reactive Strike prompt) | nothing |  | ☐ |
-| FAM-073d | "In addition, you don't need to Stride before a Long Jump this turn." | economy:action-cost | A Long Jump this turn needs no Stride before it | nothing — pf2e's Long Jump checks no Stride either |  | ☐ |
+| FAM-073c | "When you Stride this turn, you don't trigger reactions." | effect:self-move | The master's Strides this turn offer no reaction to anyone they pass (no Reactive Strike prompt) | nothing | Nothing to lift: neither pf2e nor this module offers a reaction to a Stride (no Reactive Strike prompt exists to suppress); the table's own reactions are the GM's | — |
+| FAM-073d | "In addition, you don't need to Stride before a Long Jump this turn." | economy:action-cost | A Long Jump this turn needs no Stride before it | nothing — pf2e's Long Jump checks no Stride either | Nothing to lift: pf2e's Long Jump checks no Stride before it, and neither does this module's `jump` | — |
 
 ### FAM-074 Plant
 

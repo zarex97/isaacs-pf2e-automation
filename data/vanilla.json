@@ -12832,11 +12832,39 @@
                     "duration": {
                         "value": 1,
                         "unit": "rounds",
-                        "expiry": "turn-start"
+                        "expiry": "turn-start",
+                        "of": "master"
                     },
                     "apply": {
                         "type": "effect",
-                        "uuid": "Compendium.pf2e.feat-effects.Item.QVk0oRgc1pRwhG7U"
+                        "uuid": "Compendium.pf2e.feat-effects.Item.QVk0oRgc1pRwhG7U",
+                        "preselect": {
+                            "dieSize": {
+                                "ifCastThisTurn": [
+                                    "air",
+                                    "electricity"
+                                ],
+                                "then": "d8",
+                                "else": "d6"
+                            }
+                        }
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 1,
+                        "unit": "rounds",
+                        "expiry": "turn-start",
+                        "of": "master"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "slug": "lightning-ring-form",
+                        "label": "ISAACS_AUTOMATION.Vanilla.lightning-armillary.Ring",
+                        "rules": [],
+                        "dormant": true
                     }
                 }
             ]
@@ -12883,7 +12911,13 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "needsMasterCast": {
+                "traits": [
+                    "air",
+                    "electricity"
+                ]
+            }
         },
         "lightning-storm": {
             "areaTargeting": {
