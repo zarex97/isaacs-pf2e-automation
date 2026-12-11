@@ -753,7 +753,8 @@
                 "needsMasterCast": "Needs its master's spell",
                 "familiarAura": "An aura from the familiar",
                 "revivesAtRest": "Brought back at rest",
-                "asksMasterLanguage": "Speaks a master's language"
+                "asksMasterLanguage": "Speaks a master's language",
+                "familiarCasts": "Casts one of its master's spells"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -894,7 +895,8 @@
             "NeedsMasterCast": "Refused unless its master cast a spell with {traits} this turn",
             "FamiliarAura": "Creatures within its emanation carry an effect of its rules",
             "RevivesAtRest": "Dead, its master is asked at the night's rest whether to bring it back",
-            "AsksMasterLanguage": "As it arrives, one of the master's languages is picked and the familiar speaks it"
+            "AsksMasterLanguage": "As it arrives, one of the master's languages is picked and the familiar speaks it",
+            "FamiliarCasts": "One of its master's spells, picked as it arrives, cast once a day from the familiar with the master's attack and DC"
         },
         "Vanilla": {
             "command": {
@@ -3736,6 +3738,11 @@
         "Dormant": {
             "Refused": "{actor} can take no actions now.",
             "Untargetable": "{actor} cannot be targeted now."
+        },
+        "FamiliarCasts": {
+            "None": "{actor} has no spell of rank {cap} or lower prepared today or in a repertoire.",
+            "Question": "Which spell (rank {cap} or lower) can {familiar} cast?",
+            "Entry": "{familiar}'s Spellcasting"
         }
     }
 }

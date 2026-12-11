@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 48 |
-| ✅ | 190 |
-| ⚠️ | 8 |
+| ☐ | 45 |
+| ✅ | 192 |
+| ⚠️ | 9 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 65 |
@@ -896,9 +896,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-097a | "Choose a spell in your repertoire or that you prepared today at least 5 ranks lower than your highest-rank spell slot." | check:caster-choice · economy:requires | Picking it asks for one of the master's spells, prepared today or in its repertoire, at least 5 ranks below its highest slot; others are not offered | nothing — the ability has no rule elements |  | ☐ |
-| FAM-097b | "Your familiar can Cast that Spell once per day using your magical tradition, spell attack modifier, and spell DC." | effect:feature-granted · economy:frequency | The familiar's sheet carries that spell, cast once a day with the master's tradition, spell attack and spell DC; a second cast that day is refused | nothing |  | ☐ |
-| FAM-097c | "If the spell has a drawback that affects the caster, both you and your familiar are affected." | reach:self · reach:companion | A caster's drawback of the spell lands on the familiar and on its master | nothing |  | ☐ |
+| FAM-097a | "Choose a spell in your repertoire or that you prepared today at least 5 ranks lower than your highest-rank spell slot." | check:caster-choice · economy:requires | Picking it asks for one of the master's spells, prepared today or in its repertoire, at least 5 ranks below its highest slot; others are not offered | nothing — the ability has no rule elements | Cloud, world pf, ZZ Witch Clone (highest slot 10th): Spellcasting picked → asked, offering only her prepared spells of rank 5 or lower — Fear, Command, Summon Plant or Fungus (1), Chilling Darkness, Ring of Truth (3), Subconscious Suggestion (5); nothing of rank 6 or higher, no cantrip | ✅ |
+| FAM-097b | "Your familiar can Cast that Spell once per day using your magical tradition, spell attack modifier, and spell DC." | effect:feature-granted · economy:frequency | The familiar's sheet carries that spell, cast once a day with the master's tradition, spell attack and spell DC; a second cast that day is refused | nothing | Same drive: the chosen spell goes into `<familiar>'s Spellcasting`, an innate entry of her tradition, attribute and proficiency: DC 37 and +27, the same as her own entry's (control); cast → measured from the familiar's token (`originTokenFor` → the familiar), 1/1 → 0/1; a second cast → refused, 'slot is already expended'. The ability removed → the entry and its spell gone | ✅ |
+| FAM-097c | "If the spell has a drawback that affects the caster, both you and your familiar are affected." | reach:self · reach:companion | A caster's drawback of the spell lands on the familiar and on its master | nothing | The familiar's spell is cast from its master's actor (pf2e gives a familiar no spellcasting), so a drawback written for the caster lands on the master; it does not land on the familiar too. Gap: no drawback is copied to the familiar | ⚠️ |
 | FAM-097d | "You must be able to cast 6th-rank spells using spell slots to select this." | economy:requires | Picking it is refused unless the master has 6th-rank spell slots | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Spellcasting: for a 9th-level witch (5th-rank slots) refused; a 19th-level witch's took it. | ✅ |
 
 ### FAM-098 Spirit Touch

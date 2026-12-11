@@ -215,6 +215,9 @@ the master's daily count is refused, and once the day's picks are made they chan
 - `revivesAtRest` *(1.9.0)* — on a familiar ability: dead at its master's night's rest, the master is asked whether to bring it back,
   abilities and all (*Mass-Produced*). `asksMasterLanguage` — as it arrives, one of the master's languages is picked and the familiar
   speaks it (*Speech*).
+- `familiarCasts: { below }` *(1.9.0)* — on a familiar ability: as it arrives, one of the master's spells prepared today or in a repertoire,
+  `below` ranks under its highest slot, is put in an innate entry of the master's tradition, attribute and proficiency, once a day, measured
+  from the familiar's token (*Spellcasting*).
 - `familiarAura: { radius, label, rules }` *(1.9.0)* — on a familiar ability: creatures within `radius` of the familiar carry an effect of
   `rules` (*Purify Air*).
 - `needsMasterCast: { traits }` *(1.9.0)* — a familiar's action is refused unless its master cast a spell with one of `traits` this turn

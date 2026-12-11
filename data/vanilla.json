@@ -22236,6 +22236,9 @@
             "type": "action",
             "pickRequires": {
                 "slotRank": 6
+            },
+            "familiarCasts": {
+                "below": 5
             }
         },
         "spider-sting": {

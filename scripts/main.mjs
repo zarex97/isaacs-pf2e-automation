@@ -69,6 +69,7 @@ import { FamiliarAid } from "./dependents/familiar-aid.mjs";
 import { Kindling } from "./dependents/kindling.mjs";
 import { CastThisTurn } from "./economy/cast-this-turn.mjs";
 import { Dormant } from "./riders/dormant.mjs";
+import { FamiliarSpellcasting } from "./dependents/familiar-spellcasting.mjs";
 import { FamiliarMaster } from "./dependents/familiar-master.mjs";
 import { FamiliarElements } from "./dependents/familiar-elements.mjs";
 import { Hiding } from "./vanilla/hiding.mjs";
@@ -352,6 +353,7 @@ export const INIT = [
     ["a familiar sacrificed to a spell", () => { Kindling.register(); Kindling.registerHooks(); }],
     ["a spell cast this turn", () => CastThisTurn.register()],
     ["a dormant creature", () => { Dormant.register(); Dormant.registerHooks(); }],
+    ["a familiar casting its master's spell", () => { FamiliarSpellcasting.register(); FamiliarSpellcasting.registerHooks(); }],
     ["Hide and Sneak need cover or concealment", () => { Hiding.register(); Hiding.registerHooks(); }],
     ["a bonus against spells aimed at the armor", () => ArmorSpellBonus.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],

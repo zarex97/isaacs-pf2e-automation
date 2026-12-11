@@ -2537,6 +2537,9 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("pot of tea: no pot, cold after an hour, out of order, or the infusion that is next",
         [potRefusal(null, 1, 0), potRefusal({ at: 0, next: 1, lasts: 60 }, 1, 3601), potRefusal({ at: 0, next: 1, lasts: 60 }, 2, 60), potRefusal({ at: 0, next: 2, lasts: 60 }, 2, 60)],
         ["NoPot", "PotCold", "OutOfOrder", null]);
+    const { highestSlot } = await import("../scripts/dependents/familiar-spellcasting.mjs");
+    check("familiar spellcasting: the highest slot of any prepared or spontaneous entry, cantrips aside",
+        [highestSlot([{ system: { slots: { slot0: { max: 5 }, slot1: { max: 3 }, slot9: { max: 2 } } } }, { system: { slots: { slot10: { max: 1 } } } }]), highestSlot([])], [10, 0]);
 }
 
 report("Automation tests");

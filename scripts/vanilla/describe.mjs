@@ -169,6 +169,7 @@ const SUMMARIES = {
     accompanies: () => [t("Indicator.Accompanies")],
     revivesAtRest: () => [t("Indicator.RevivesAtRest")],
     asksMasterLanguage: () => [t("Indicator.AsksMasterLanguage")],
+    familiarCasts: () => [t("Indicator.FamiliarCasts")],
     familiarAura: () => [t("Indicator.FamiliarAura")],
     needsMasterCast: (spec) => [t("Indicator.NeedsMasterCast", { traits: [spec?.traits ?? []].flat().join(", ") })],
     sacrificedForSpell: () => [t("Indicator.SacrificedForSpell")],
