@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 68 |
-| ✅ | 99 |
+| ☐ | 66 |
+| ✅ | 101 |
 | ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -193,9 +193,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-12a | "You can ask questions of, receive answers from, and use the Diplomacy skill with creatures of the same family of animals as your familiar." | effect:language | The witch can speak with animals of the familiar's family: the GM is told the family when the feat is taken and whenever the familiar changes | nothing |  | ☐ |
+| WIF-12a | "You can ask questions of, receive answers from, and use the Diplomacy skill with creatures of the same family of animals as your familiar." | effect:language | The witch can speak with animals of the familiar's family: the GM is told the family when the feat is taken and whenever the familiar changes | nothing | Cloud, world pf: ZZ Witch L9 taking Familiar's Language: the GM was whispered "ZZ Witch L9 can speak with creatures of the same family as ZZ Witch L9's Familiar" as the feat arrived (`familiarLanguage`) | ✅ |
 | WIF-12b | "This ability doesn't make them more friendly than normal." | — | Nothing to automate: an animal's attitude is the GM's | nothing |  | — |
-| WIF-12c | "If your familiar ever changes to a different creature, you can't use this ability for 1 week while you absorb your new familiar's language." | economy:cooldown | A familiar replaced by a different creature suspends the ability for a week of world time | nothing |  | ☐ |
+| WIF-12c | "If your familiar ever changes to a different creature, you can't use this ability for 1 week while you absorb your new familiar's language." | economy:cooldown | A familiar replaced by a different creature suspends the ability for a week of world time | nothing | Cloud, world pf: ZZ Witch L9 taking Familiar's Language: a night's rest with her familiar alive changed nothing (control); her familiar killed and replaced at the next rest → *Familiar's Language: absorbing a new familiar's language* for 7 days, and the GM told "can't be used for 7 days" | ✅ |
 | WIF-12d | "Special This feat has the trait corresponding to the tradition of spells you cast (arcane, divine, occult, or primal)." | effect:trait-gained | The feat carries the witch's tradition trait | pf2e: ItemAlteration adds `proficiencies.aliases.witch` to its traits | Cloud, world pf, the feat taken by ZZ Witch L9 (occult patron) and ZZ Witch L19 (primal): Familiar's Language's traits witch, occult — and witch, primal on L19: the patron's tradition (pf2e's ItemAlteration from the patron). | ✅ |
 
 ### WIF-13 Scatter Swarm

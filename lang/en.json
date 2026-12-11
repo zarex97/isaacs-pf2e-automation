@@ -725,7 +725,8 @@
                 "spiritObject": "An object brought to life",
                 "unarmoredProficiency": "AC on the unarmored proficiency",
                 "turnsBack": "Turned back on its source",
-                "raisesDead": "Raises the dead"
+                "raisesDead": "Raises the dead",
+                "familiarLanguage": "Speaks with the familiar's kin"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -838,7 +839,8 @@
             "SpiritObject": "Animates the object targeted: it moves where you place it, and your command moves it again or has it Strike",
             "UnarmoredProficiency": "While this effect lasts, AC uses the unarmored proficiency, even in armor",
             "TurnsBack": "Offered when a {trait} effect targets its holder; the source rolls {save}",
-            "RaisesDead": "A creature dead no longer than {days} days; its cost paid and its daily resources emptied only if it returns"
+            "RaisesDead": "A creature dead no longer than {days} days; its cost paid and its daily resources emptied only if it returns",
+            "FamiliarLanguage": "The GM is told whose kin; a new familiar suspends it {days} days"
         },
         "Vanilla": {
             "command": {
@@ -3452,6 +3454,12 @@
             "Refused": "{name}: the soul does not return",
             "Fails": "{spell} fails: {name} does not return. Nothing is paid.",
             "Paid": "{gp} gp of gemstones spent; {name} returns."
+        },
+        "FamiliarLanguage": {
+            "Speaks": "{actor} can speak with creatures of the same family as {familiar}.",
+            "NoFamiliar": "{actor} has Familiar's Language but no familiar yet.",
+            "Absorbing": "{name}: absorbing a new familiar's language",
+            "Changed": "{actor}'s familiar is now {familiar}: Familiar's Language can't be used for {days} days."
         }
     }
 }

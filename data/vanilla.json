@@ -8564,6 +8564,11 @@
             "type": "spell",
             "requires": "own-companion"
         },
+        "familiars-language": {
+            "familiarLanguage": {
+                "suspendDays": 7
+            }
+        },
         "far-sight": {
             "riders": [
                 {

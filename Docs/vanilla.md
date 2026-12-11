@@ -226,6 +226,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | familiar |  |  |  |  |
 | Familiar's Call | 3 |  | fetch-familiar (on you) |  |
 | Familiar's Face | 3 |  |  |  |
+| familiars-language |  |  |  |  |
 | Far Sight | 3 |  | far sight (10 minutes, on you) |  |
 | fast-movement |  |  |  |  |
 | Fated Healing | 1 | up to 2 | fated healing (5 rounds, carries turn-end heal) |  |

@@ -55,6 +55,7 @@ import { TurnsBack } from "./vanilla/turns-back.mjs";
 import { WindWall } from "./targeting/wind-wall.mjs";
 import { RaiseDead } from "./vanilla/raise-dead.mjs";
 import { TemporaryEffects } from "./economy/temporary-effects.mjs";
+import { FamiliarLanguage } from "./dependents/familiar-language.mjs";
 import { Hiding } from "./vanilla/hiding.mjs";
 import { ArmorSpellBonus } from "./vanilla/armor-spell-bonus.mjs";
 import { ItemPreparation } from "./lib/item-preparation.mjs";
@@ -320,6 +321,7 @@ export const INIT = [
     ["a wall of wind", () => { WindWall.register(); WindWall.registerHooks(); }],
     ["a soul called back", () => { RaiseDead.register(); RaiseDead.registerHooks(); }],
     ["a temporary item's effects end with it", () => TemporaryEffects.registerHooks()],
+    ["speaking with the familiar's kin", () => FamiliarLanguage.registerHooks()],
     ["Hide and Sneak need cover or concealment", () => { Hiding.register(); Hiding.registerHooks(); }],
     ["a bonus against spells aimed at the armor", () => ArmorSpellBonus.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],
