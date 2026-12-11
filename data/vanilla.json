@@ -18205,6 +18205,34 @@
                 "playsDead": true
             }
         },
+        "poison-reservoir": {
+            "type": "action",
+            "masterAction": [
+                {
+                    "name": "ISAACS_AUTOMATION.Vanilla.poison-reservoir.Instill",
+                    "text": "ISAACS_AUTOMATION.Vanilla.poison-reservoir.InstillText",
+                    "actions": 2,
+                    "traits": [
+                        "manipulate"
+                    ],
+                    "instillsPoison": true
+                },
+                {
+                    "on": "familiar",
+                    "name": "ISAACS_AUTOMATION.Vanilla.poison-reservoir.Apply",
+                    "text": "ISAACS_AUTOMATION.Vanilla.poison-reservoir.ApplyText",
+                    "actions": 1,
+                    "traits": [
+                        "manipulate"
+                    ],
+                    "appliesPoison": true,
+                    "requires": {
+                        "targetAlly": true,
+                        "targetWithin": 5
+                    }
+                }
+            ]
+        },
         "portable-seal-lesser": {
             "areaTargeting": {
                 "area": {

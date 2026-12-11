@@ -128,6 +128,14 @@ function valetItems(actor, spec) {
 }
 
 export const TOOLS = "carriedByFamiliar";
+const RESERVOIR = "poisonReservoir";
+const POISONED = "poisonedWeapon";
+
+/** A master's injury poisons, not in a container. */
+function injuryPoisons(actor) {
+    return (actor?.itemTypes?.consumable ?? []).filter((i) => (i.system?.traits?.value ?? []).includes("poison") && (i.system?.traits?.value ?? []).includes("injury"));
+}
+
 const POT = "pot";
 const POT_REFUSALS = { NoPot: "FamiliarMaster.NoPot", PotCold: "FamiliarMaster.PotCold", OutOfOrder: "FamiliarMaster.OutOfOrder" };
 
@@ -359,6 +367,55 @@ export const FamiliarMaster = {
             if (action?.toggleForm) await toggleForm(familiar, spec.abilityId, action.toggleForm, masterOf(familiar));
             if (action?.absorbs) await absorb(familiar, masterOf(familiar));
         }, { doors: ["action"] });
+        // `instillsPoison` / `appliesPoison` (1.9.0) — *Poison Reservoir*: "allowing it to apply an injury poison to an adjacent
+        // ally's exposed weapon with a single Interact action. You must supply the poison and instill it into this reservoir
+        // using two consecutive Interact actions." The master's instilling spends one injury poison of its own into the
+        // familiar; the familiar's applying puts it on the targeted ally's weapons, until that ally's next hit, which posts
+        // it against the creature hit.
+        CastPipeline.before("a familiar's poison reservoir", 4, (item) => {
+            const spec = item?.flags?.[LIB_ID]?.[ACTION];
+            const familiar = spec ? game.actors.get(spec.familiarId) : null;
+            const action = spec ? actionSpec(familiar, spec) : null;
+            if (!action?.instillsPoison && !action?.appliesPoison) return true;
+            const stored = familiar.getFlag(LIB_ID, RESERVOIR);
+            const reason = action.instillsPoison ? (stored ? "FamiliarMaster.ReservoirFull" : !injuryPoisons(masterOf(familiar)).length ? "FamiliarMaster.NoPoison" : null)
+                : !stored ? "FamiliarMaster.ReservoirEmpty" : null;
+            if (!reason) return true;
+            ui.notifications.warn(t(reason, { familiar: familiar.name, actor: masterOf(familiar)?.name ?? "" }));
+            return false;
+        }, { doors: ["action"] });
+        CastPipeline.after("a familiar's poison reservoir", 38, async (_cast, item) => {
+            const spec = item?.flags?.[LIB_ID]?.[ACTION];
+            const familiar = spec ? game.actors.get(spec.familiarId) : null;
+            const action = spec ? actionSpec(familiar, spec) : null;
+            if (action?.instillsPoison) {
+                const master = masterOf(familiar);
+                const poisons = injuryPoisons(master);
+                const id = poisons.length === 1 ? poisons[0].id : await foundry.applications.api.DialogV2.wait({
+                    window: { title: item.name }, content: `<p>${t("FamiliarMaster.PoisonQuestion", { familiar: familiar.name })}</p>`,
+                    buttons: poisons.map((p) => ({ action: p.id, label: p.name })), rejectClose: false,
+                });
+                const poison = master.items.get(id);
+                if (!poison) return;
+                await familiar.setFlag(LIB_ID, RESERVOIR, { name: poison.name, uuid: poison.sourceId ?? poison.uuid, img: poison.img });
+                const quantity = Number(poison.system?.quantity) || 1;
+                if (quantity > 1) await poison.update({ "system.quantity": quantity - 1 });
+                else await poison.delete();
+                return void ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: familiar }), content: `<p>${t("FamiliarMaster.Instilled", { familiar: familiar.name, poison: poison.name })}</p>` });
+            }
+            if (action?.appliesPoison) {
+                const stored = familiar.getFlag(LIB_ID, RESERVOIR);
+                const ally = [...game.user.targets][0]?.actor;
+                if (!stored || !ally) return;
+                await familiar.unsetFlag(LIB_ID, RESERVOIR);
+                await ally.createEmbeddedDocuments("Item", [{
+                    type: "effect", name: t("FamiliarMaster.PoisonedWeapon", { poison: stored.name }), img: stored.img,
+                    system: { rules: [], duration: { value: -1, unit: "unlimited", expiry: null, sustained: false } },
+                    flags: { [LIB_ID]: { [POISONED]: stored } },
+                }]);
+                await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: familiar }), content: `<p>${t("FamiliarMaster.Applied", { familiar: familiar.name, poison: stored.name, actor: ally.name })}</p>` });
+            }
+        }, { doors: ["action"] });
         // A brew and what it pours (1.9.0, *Pot of Tea*): `minutes` (an activity the clock pays, never in an encounter),
         // `brews: { lasts }` (a pot standing `lasts` minutes), `serves: n` (the pot's n-th infusion, in order, once).
         CastPipeline.before("a familiar's brew and what it pours", 4, (item) => {
@@ -431,6 +488,18 @@ export const FamiliarMaster = {
         }, { doors: ["action"] });
     },
     registerHooks() {
+        // A poisoned weapon's first hit (*Poison Reservoir*): the poison is posted against the creature hit, and spent.
+        Hooks.on("createChatMessage", async (message) => {
+            const context = message.flags?.pf2e?.context;
+            if (context?.type !== "attack-roll" || !["success", "criticalSuccess"].includes(context.outcome)) return;
+            const actor = message.actor;
+            const effect = actor?.itemTypes?.effect?.find((e) => e.getFlag(LIB_ID, POISONED));
+            if (!effect || game.users?.activeGM?.id !== game.user?.id) return;
+            const poison = effect.getFlag(LIB_ID, POISONED);
+            const target = message.target?.actor ?? (context.target?.actor ? fromUuidSync(context.target.actor) : null);
+            await effect.delete();
+            await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p>${t("FamiliarMaster.PoisonHits", { actor: actor.name, target: target?.name ?? "", poison: `@UUID[${poison.uuid}]{${poison.name}}` })}</p>` });
+        });
         // Called on the client that Refocused, which owns the master and, as a rule, its familiar.
         Hooks.on(REFOCUSED_HOOK, async (master) => {
             for (const familiar of game.actors.filter((a) => a.type === "familiar" && a.system?.master?.id === master?.id)) {

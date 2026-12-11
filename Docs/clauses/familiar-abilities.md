@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 10 |
-| ✅ | 225 |
-| ⚠️ | 11 |
+| ☐ | 7 |
+| ✅ | 227 |
+| ⚠️ | 12 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 65 |
@@ -739,9 +739,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-077a | "allowing it to apply an injury poison to an adjacent ally's exposed weapon with a single Interact action" | economy:granted-action · reach:weapon · reach:allies | Picked, the familiar has a 1-action Interact: the poison in its reservoir goes onto a weapon of an ally adjacent to it, as pf2e's own applied injury poison; a farther ally is refused | nothing — the ability has no rule elements |  | ☐ |
-| FAM-077b | "You must supply the poison and instill it into this reservoir using two consecutive Interact actions." | economy:requires · effect:item-changed | The master's two Interacts move one injury poison of theirs into the reservoir; the familiar's Interact is refused while the reservoir is empty | nothing |  | ☐ |
-| FAM-077c | "You must have a homunculus familiar to select this ability" | economy:requires | Picking it is refused unless the familiar is a homunculus | nothing — pf2e's familiar sheet takes any ability |  | ☐ |
+| FAM-077a | "allowing it to apply an injury poison to an adjacent ally's exposed weapon with a single Interact action" | economy:granted-action · reach:weapon · reach:allies | Picked, the familiar has a 1-action Interact: the poison in its reservoir goes onto a weapon of an ally adjacent to it, as pf2e's own applied injury poison; a farther ally is refused | nothing — the ability has no rule elements | Cloud, world pf: Poison Reservoir → the familiar holds *Apply the reservoir's poison* (1 action, manipulate); with Black Adder Venom in it, aimed at the far D2 → refused, 'needs one creature within 5 feet targeted'; at ZZ Witch L1 beside it → `Weapon poisoned: Black Adder Venom` on her, the reservoir emptied; her Strike that missed kept it, the next that hit posted 'delivers Black Adder Venom' against the creature hit and ended it (control: an empty reservoir refused the apply) | ✅ |
+| FAM-077b | "You must supply the poison and instill it into this reservoir using two consecutive Interact actions." | economy:requires · effect:item-changed | The master's two Interacts move one injury poison of theirs into the reservoir; the familiar's Interact is refused while the reservoir is empty | nothing | Same drive: ZZ Witch Clone holds *Instill poison in your familiar* (2 actions); with no injury poison → refused; with two Black Adder Venoms → one spent (2 → 1) into the reservoir; again while it is full → refused | ✅ |
+| FAM-077c | "You must have a homunculus familiar to select this ability" | economy:requires | Picking it is refused unless the familiar is a homunculus | nothing — pf2e's familiar sheet takes any ability | Gap: pf2e records no kind of familiar (a homunculus is a specific familiar, its actor a plain familiar), so the pick is not refused for another kind | ⚠️ |
 
 ### FAM-078 Pot of Tea
 

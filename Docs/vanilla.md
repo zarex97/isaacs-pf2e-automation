@@ -456,6 +456,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Plant Form | 5 |  |  |  |
 | plant |  |  |  |  |
 | play-dead |  |  |  |  |
+| poison-reservoir |  |  |  |  |
 | portable-seal-lesser |  | 5-ft burst, placed, no targets |  |  |
 | portable-seal-major |  | 5-ft burst, placed, no targets |  |  |
 | portable-seal-moderate |  | 5-ft burst, placed, no targets |  |  |

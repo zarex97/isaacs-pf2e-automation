@@ -204,7 +204,8 @@ the master's daily count is refused, and once the day's picks are made they chan
   `brews: { lasts, infusions }` (a pot that stands `lasts` minutes) and `serves: n` (its n-th infusion, in order, once — *Pot of Tea*), and `requires`; `handsTools: { maxBulk }` — a toolkit of the master's of `maxBulk` or less given to the familiar (off the master's person) or taken
   back, one at a time, which a `requires.carries` counts while the familiar stands within 5 feet (*Toolbearer*); `toggleForm: { image, ask, label, rules, duration, dormant }` — the familiar's shape change, on and off, its token image
   asked once and kept with `ask` (*Master's Form*, *Plant Form*); `absorbs` — the familiar's token taken off the board as a mark on its master,
-  and put back (*Absorb Familiar*); `reopensPicks` — the day's picks open for one swap (*Versatile Form*); `valet: { maxBulk }` — a retrieval spending one of a Commanded
+  and put back (*Absorb Familiar*); `instillsPoison` and `appliesPoison` — one of the master's injury poisons spent into the familiar, then put on an adjacent ally's
+  weapons until that ally's next hit, which posts it against the creature hit (*Poison Reservoir*); `reopensPicks` — the day's picks open for one swap (*Versatile Form*); `valet: { maxBulk }` — a retrieval spending one of a Commanded
   familiar's held actions: a worn item of `maxBulk` or less, never one in a container, into a free hand (*Valet*); `landSwimFromTop` — the familiar's
   `flags.<module>.landSwimTop` is the highest land or swim base Speed its other abilities set (25 at least), for its own rules to read
   (*Amphibious*); `stillInvisible` (*Elemental Familiar (Air)*), `warmsAround: { radius }` (*Fire*), `resistsMetal` (*Metal*),

@@ -2246,6 +2246,12 @@
                 "Soaked": "Soaked or in water: 1d4 persistent electricity",
                 "Dry": "Dry",
                 "DryNote": "Dry: no persistent electricity."
+            },
+            "poison-reservoir": {
+                "Instill": "Instill poison in your familiar",
+                "InstillText": "Two Interacts: one of your injury poisons goes into your familiar's reservoir.",
+                "Apply": "Apply the reservoir's poison",
+                "ApplyText": "Your familiar coats an adjacent ally's weapon with the poison in its reservoir."
             }
         },
         "Conditions": {
@@ -3774,7 +3780,15 @@
             "AbsorbedFamiliar": "A mark on its master's flesh",
             "Mark": "{familiar} rests as a mark on your flesh",
             "AbsorbedGm": "{familiar} is a mark on {actor}'s flesh. Targeting it takes knowing the mark is a creature; a Seek's Perception check can tell.",
-            "Unabsorbed": "{familiar} steps out of its mark."
+            "Unabsorbed": "{familiar} steps out of its mark.",
+            "ReservoirFull": "{familiar}'s reservoir already holds a poison.",
+            "NoPoison": "{actor} has no injury poison to instill.",
+            "ReservoirEmpty": "{familiar}'s reservoir is empty.",
+            "PoisonQuestion": "Which poison goes into {familiar}'s reservoir?",
+            "Instilled": "{poison} is instilled into {familiar}'s reservoir.",
+            "PoisonedWeapon": "Weapon poisoned: {poison}",
+            "Applied": "{familiar} coats {actor}'s weapon with {poison}.",
+            "PoisonHits": "{actor}'s hit delivers {poison} to {target}: it attempts the poison's save."
         },
         "FamiliarElements": {
             "Still": "Still as the air: invisible",
