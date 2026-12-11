@@ -456,7 +456,8 @@ export const Familiar = {
         // A familiar's action with a frequency — *Patron's Claim* "once per hour" — is spent when the familiar uses it and
         // refused at zero: pf2e spends a frequency only from a character sheet's use button, and a familiar's has none.
         // `economy/recharge.mjs` refills it as world time passes.
-        CastPipeline.before("a familiar's frequency", 14, (item) => {
+        // Before it is aimed (area targeting is 10): a refused use places no area.
+        CastPipeline.before("a familiar's frequency", 3, (item) => {
             const frequency = item?.system?.frequency;
             if (item?.actor?.type !== "familiar" || typeof frequency?.value !== "number") return true;
             if (frequency.value > 0) return true;

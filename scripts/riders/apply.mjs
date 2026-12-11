@@ -3419,11 +3419,18 @@ async function applyAreaDamage(rider, context) {
     // By outcome, and since 1.8.0 by predicate too, against the pass's snapshot — *Guardian Lion Roar*'s unstable success.
     const following = (rider.apply.riders ?? []).filter((r) => (!r.outcomes || r.outcomes.includes(outcome))
         && (!r.predicate || testPredicate(r.predicate, context.snapshot ?? new Set(castChoiceOptions(context)))));
-    if (following.length > 0) await applyRiderList(following, { ...context, outcome });
+    // `ifDamaged` (1.9.0): only once the damage has landed, and only if it took Hit Points — *Patron's Claim*'s "If the
+    // creature fails its save and takes damage, it is also drained".
+    const now = following.filter((r) => !r.ifDamaged);
+    const afterHit = following.filter((r) => r.ifDamaged);
+    if (now.length > 0) await applyRiderList(now, { ...context, outcome });
     if (!multiplier) return;
     const DamageRoll = CONFIG.Dice.rolls.find((cls) => cls.name === "DamageRoll");
     const roll = await new DamageRoll(typedTotals(reaching)).evaluate();
+    const hpOf = () => (Number(actor.hitPoints?.value) || 0) + (Number(actor.hitPoints?.temp) || 0);
+    const before = hpOf();
     await actor.applyDamage({ damage: multiplier === 1 ? roll : roll.alter(multiplier, 0), token, item });
+    if (afterHit.length > 0 && hpOf() < before) await applyRiderList(afterHit, { ...context, outcome });
     // "And is subject to the weapon's critical specialization effect" — what is a plain effect on the creature is
     // applied (`weapon.mjs`); the rest is pf2e's own text, said.
     if (save?.degreeOfSuccess === 0 && rider.apply.critSpecialization && rolled.weapon) {

@@ -2025,8 +2025,8 @@
             },
             "patrons-presence": {
                 "Area": "Patron's Presence",
-                "Stupefied2": "Patron's Presence (Stupefied 2)",
-                "Stupefied3": "Patron's Presence (Stupefied 3)"
+                "Stupefied2": "Stupefied 2",
+                "Stupefied3": "Stupefied 3"
             },
             "path-of-the-tempest": {
                 "Tempest": "Path of the Tempest"

@@ -28,7 +28,8 @@
                                     "type": "condition",
                                     "slug": "drained",
                                     "value": 2
-                                }
+                                },
+                                "ifDamaged": true
                             },
                             {
                                 "outcomes": [
@@ -38,7 +39,8 @@
                                     "type": "condition",
                                     "slug": "drained",
                                     "value": 4
-                                }
+                                },
+                                "ifDamaged": true
                             },
                             {
                                 "outcomes": [
