@@ -1,0 +1,9 @@
+{
+    "type": "action",
+    "hidesAnywhere": {
+        "actions": [
+            "hide"
+        ],
+        "playsDead": true
+    }
+}

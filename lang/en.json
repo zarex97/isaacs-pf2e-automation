@@ -3158,7 +3158,8 @@
             "Ask": "Does {actor} have cover or concealment to Hide or Sneak behind?",
             "Moved": "{actor} has moved this turn. Does it have cover or concealment to Hide or Sneak behind?",
             "Refused": "{actor} has no cover or concealment to Hide or Sneak behind.",
-            "Seen": "{actor} moves with nothing to hide behind and is no longer hidden."
+            "Seen": "{actor} moves with nothing to hide behind and is no longer hidden.",
+            "OutOfPlace": "Would {actor}, lying still, seem out of place here?"
         },
         "ArmorSpellBonus": {
             "Label": "{name} (a spell aimed at the armor)"

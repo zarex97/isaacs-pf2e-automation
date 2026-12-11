@@ -454,6 +454,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Planar Tether | 4 |  | success: tethered (1 minutes); failure: tethered (10 minutes); crit. failure: tethered (1 hours) |  |
 | Plant Form | 5 |  |  |  |
 | plant |  |  |  |  |
+| play-dead |  |  |  |  |
 | portable-seal-lesser |  | 5-ft burst, placed, no targets |  |  |
 | portable-seal-major |  | 5-ft burst, placed, no targets |  |  |
 | portable-seal-moderate |  | 5-ft burst, placed, no targets |  |  |

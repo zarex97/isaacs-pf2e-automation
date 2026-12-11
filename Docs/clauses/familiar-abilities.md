@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 20 |
-| ✅ | 215 |
+| ☐ | 17 |
+| ✅ | 218 |
 | ⚠️ | 11 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -730,10 +730,10 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-076a | "It can Hide without any cover or concealment from creatures that don't realize it's alive" | effect:hide-anywhere · reach:filtered | The familiar's Hide goes ahead with no cover or concealment, unasked, against creatures not yet fooled | nothing for this slug; precedent `hidesAnywhere` (`scripts/vanilla/hiding.mjs`), which today asks the familiar about cover and refuses on a no |  | ☐ |
-| FAM-076b | "so long as it's in a location where it wouldn't seem out of place" | economy:requires | The user is asked whether the familiar would seem out of place where it stands; yes refuses the Hide | nothing; precedent `asksFirst` (`scripts/vanilla/asks-first.mjs`) |  | ☐ |
+| FAM-076a | "It can Hide without any cover or concealment from creatures that don't realize it's alive" | effect:hide-anywhere · reach:filtered | The familiar's Hide goes ahead with no cover or concealment, unasked, against creatures not yet fooled | nothing for this slug; precedent `hidesAnywhere` (`scripts/vanilla/hiding.mjs`), which today asks the familiar about cover and refuses on a no | Cloud, world pf, the familiar with no cover or concealment: without Play Dead its Hide at D2 → asked about cover, refused on a no (control); with Play Dead → no cover question, it rolls (once the user says it would not seem out of place) | ✅ |
+| FAM-076b | "so long as it's in a location where it wouldn't seem out of place" | economy:requires | The user is asked whether the familiar would seem out of place where it stands; yes refuses the Hide | nothing; precedent `asksFirst` (`scripts/vanilla/asks-first.mjs`) | Same drive: at the ghoul, 'Would … lying still, seem out of place here?' answered yes → the Hide refused; answered no → it rolls | ✅ |
 | FAM-076c | "If the familiar succeeds, onlookers still see it, but they mistake it for an inanimate object." | — | Nothing to automate: pf2e records hidden; being taken for an object is the table's | nothing |  | — |
-| FAM-076d | "After being fooled once, they realize your familiar is alive, and it can't Hide from them in that way again." | economy:once-per-target | Each creature it once hid from this way is remembered; its next Hide from that creature without cover is asked about cover again | nothing |  | ☐ |
+| FAM-076d | "After being fooled once, they realize your familiar is alive, and it can't Hide from them in that way again." | economy:once-per-target | Each creature it once hid from this way is remembered; its next Hide from that creature without cover is asked about cover again | nothing | Same drive: after the Hide at D2 went ahead this way D2 is remembered (`fooledBy`); the next Hide at D2 → asked about cover again, refused on a no; the ghoul, never fooled, was still asked only whether it fit in | ✅ |
 
 ### FAM-077 Poison Reservoir
 

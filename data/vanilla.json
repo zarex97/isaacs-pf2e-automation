@@ -18164,6 +18164,15 @@
                 ]
             }
         },
+        "play-dead": {
+            "type": "action",
+            "hidesAnywhere": {
+                "actions": [
+                    "hide"
+                ],
+                "playsDead": true
+            }
+        },
         "portable-seal-lesser": {
             "areaTargeting": {
                 "area": {
