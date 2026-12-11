@@ -1638,6 +1638,13 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
          fitsShape({ damaging: true, tradition: "witch" }, { damaging: false, tradition: "occult", witchTradition: "occult" }),
          fitsShape({ damaging: true, tradition: "witch" }, { damaging: true, tradition: "arcane", witchTradition: "occult" }),
          fitsShape(undefined, {})], [true, false, false, true]);
+    const { lessActions } = await import("../scripts/economy/spellshape.mjs");
+    check("Quickened Casting: a cantrip or a spell 2 ranks below the highest slot, from a class entry",
+        [fitsShape({ belowHighest: 2 }, { rank: 3, highest: 5 }), fitsShape({ belowHighest: 2 }, { rank: 4, highest: 5 }),
+         fitsShape({ belowHighest: 2 }, { cantrip: true, rank: 5, highest: 5 }), fitsShape({ belowHighest: 2 }, { cantrip: true, classSpell: false })],
+        [true, false, true, false]);
+    check("Quickened Casting: one action fewer, never under one, a variable cost left",
+        [lessActions("2", 1), lessActions("3", 1), lessActions("1", 1), lessActions("1 to 3", 1), lessActions("reaction", 1)], ["1", "2", "1", "1 to 3", "reaction"]);
     const { offeredSuboptions } = await import("../scripts/vanilla/asks-suboption.mjs");
     check("the suboptions offered are pf2e's prepared ones", offeredSuboptions({ suboptions: [{ value: "arcane", label: "A", selected: true }, { value: "occult", label: "O" }] }).map((s) => s.value), ["arcane", "occult"]);
     const { highestRank } = await import("../scripts/dependents/charge.mjs");

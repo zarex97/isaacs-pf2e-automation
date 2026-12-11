@@ -18,8 +18,17 @@ import { configOf } from "../lib/config-of.mjs";
  * end switches it off (*Spiritual Secret*'s spirit damage and traits). `requiresSpell: { damaging, tradition }` — a
  * next cast that is not such a spell is refused, the shape kept (`tradition: "witch"`: an entry of the holder's witch
  * tradition; "a witch cantrip or witch spell that deals damage").
+ *
+ * `actionsLess: n` — the spell that takes it costs `n` actions fewer, never fewer than one (*Quickened Casting*: "If your
+ * next action is to cast a witch cantrip or a witch spell that is at least 2 ranks lower than the highest-rank witch spell
+ * slot you have, reduce the number of actions to cast it by 1 (minimum 1 action)"); with `requiresSpell: { belowHighest }`
+ * a class spell — of a prepared, spontaneous or focus entry — must be a cantrip or cast at least that many ranks below the
+ * highest slot of its entry (a focus spell: of its tradition). A spell that does not fit is cast at its full cost and the use is wasted. A spell cast with
+ * a variable number of actions ("1 to 3") is left as it is.
  */
 export const SPELLSHAPE = Symbol.for(`${LIB_ID}.spellshape`);
+// The targeting module's own symbol for the spell actually cast (it imports this module, so it is named, not imported).
+const VARIANT = Symbol.for(`${LIB_ID}.castVariant`);
 const FLAG = "armedSpellshape";
 
 /** The shape armed on this creature and not yet spent by a spell, or null. */
@@ -29,12 +38,49 @@ export function armedShape(actor) {
 }
 
 /** Does this spell fit the shape's `requiresSpell`? Pure over what the stage reads off the spell. */
-export function fitsShape(requires, { damaging = false, tradition = null, witchTradition = null } = {}) {
+export function fitsShape(requires, { damaging = false, tradition = null, witchTradition = null, cantrip = false, rank = null, highest = null, classSpell = true } = {}) {
     if (!requires) return true;
     if (requires.damaging && !damaging) return false;
     if (requires.tradition === "witch" && (!witchTradition || tradition !== witchTradition)) return false;
+    if (requires.belowHighest) {
+        if (!classSpell) return false;
+        if (!cantrip && !(Number(highest) - Number(rank) >= Number(requires.belowHighest))) return false;
+    }
     return true;
 }
+
+/** A spell's cost with `less` actions taken off, never under one; anything but a single number is left. Pure. */
+export function lessActions(time, less) {
+    const value = String(time ?? "").trim();
+    if (!/^\d+$/.test(value) || !(Number(less) > 0)) return value;
+    return String(Math.max(1, Number(value) - Number(less)));
+}
+
+const CLASS_ENTRIES = new Set(["prepared", "spontaneous", "focus"]);
+
+/** What `fitsShape` reads off a spell about to be cast. */
+function spellFacts(actor, item, options) {
+    const entry = actor.items.get(item.system?.location?.value ?? "");
+    const tradition = entry?.system?.tradition?.value ?? null;
+    // "The highest-rank witch spell slot you have": the entry's own slots — a bard's are not a witch's; a focus spell, which
+    // has none, against the slots of its tradition.
+    const slotRanks = (e) => Object.entries(e?.system?.slots ?? {}).filter(([key, slot]) => key !== "slot0" && slot?.max > 0);
+    const slotted = slotRanks(entry).length ? [entry]
+        : actor.itemTypes.spellcastingEntry.filter((e) => e.system?.tradition?.value === tradition);
+    const ranks = slotted.flatMap((e) => Object.entries(e.system?.slots ?? {})
+        .filter(([key, slot]) => key !== "slot0" && slot?.max > 0).map(([key]) => Number(key.slice(4))));
+    return {
+        damaging: Object.keys(item.system?.damage ?? {}).length > 0,
+        tradition,
+        witchTradition: actor.system?.proficiencies?.aliases?.witch ?? null,
+        cantrip: !!item.isCantrip,
+        rank: Number(options?.rank ?? item.rank) || 0,
+        highest: ranks.length ? Math.max(...ranks) : null,
+        classSpell: CLASS_ENTRIES.has(entry?.system?.prepared?.value),
+    };
+}
+
+
 
 async function setToggle(actor, armed, value) {
     const item = armed?.spec?.toggle && armed.itemId ? actor.items.get(armed.itemId) : null;
@@ -54,6 +100,8 @@ async function arm(item, spec) {
     const before = item.actor.getFlag(LIB_ID, FLAG);
     if (before && before.itemId !== item.id) await setToggle(item.actor, before, false);
     const armed = { uuid: item.uuid, itemId: item.id, name: item.name, spec };
+    // `setFlag` merges into what is there: a shape spent before would keep its `spentBy`, and the next cast drop it.
+    if (before) await item.actor.unsetFlag(LIB_ID, FLAG);
     await item.actor.setFlag(LIB_ID, FLAG, armed);
     await setToggle(item.actor, armed, true);
 }
@@ -99,12 +147,13 @@ export const Spellshape = {
                 return true;
             }
             if ((options?.[DOOR] ?? doorOfItem(item)) === "spell") {
-                const entry = actor.items.get(item.system?.location?.value ?? "");
-                const fits = fitsShape(armed.spec?.requiresSpell, {
-                    damaging: Object.keys(item.system?.damage ?? {}).length > 0,
-                    tradition: entry?.system?.tradition?.value ?? null,
-                    witchTradition: actor.system?.proficiencies?.aliases?.witch ?? null,
-                });
+                    const fits = fitsShape(armed.spec?.requiresSpell, spellFacts(actor, item, options));
+                // A cost cut that does not fit is simply not taken: the spell goes at its full cost, the use wasted.
+                if (!fits && armed.spec?.actionsLess) {
+                    ui.notifications?.info(t("Spellshape.NotReduced", { name: armed.name, spell: item.name }));
+                    await clear(actor);
+                    return true;
+                }
                 if (!fits) {
                     ui.notifications?.warn(t("Spellshape.NotThisSpell", { name: armed.name, spell: item.name }));
                     return false;
@@ -118,6 +167,25 @@ export const Spellshape = {
             await clear(actor);
             return true;
         }, { doors: ["spell", "action", "feat", "consumable"] });
+        // The cost, cut on the spell that is actually cast, last of all: every refusal has had its say. A copy, cast in its
+        // place as a variant is — pf2e re-prepares the caster as the slot is expended, and a cut made on the owned spell
+        // would be gone before the card is drawn.
+        CastPipeline.before("a spellshape takes actions off", 60, (spell, options) => {
+            const less = Number(options?.[SPELLSHAPE]?.actionsLess) || 0;
+            const cast = options?.[VARIANT] ?? spell;
+            const time = cast?.system?.time;
+            if (!less || !time || typeof cast.clone !== "function") return true;
+            const cut = lessActions(time.value, less);
+            if (cut === String(time.value)) return true;
+            // Heightened, the copy is taken at the rank cast: pf2e would otherwise load that rank afresh from the original.
+            const rank = Number(options?.rank) || 0;
+            const base = (rank && rank !== cast.rank && cast.loadVariant?.({ castRank: rank })) || cast;
+            const copy = base.clone({ "system.time.value": cut }, { keepId: true });
+            copy.original = cast.original ?? cast;
+            if (cast.appliedOverlays) copy.appliedOverlays = cast.appliedOverlays;
+            options[VARIANT] = copy;
+            return true;
+        });
     },
     registerHooks() {
         // Its card posted from the sheet's chat button is a use too: a feat's sheet row has no use button of its own.

@@ -444,6 +444,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | quartz-coil-rail-transport-major |  |  | blink (on you) |  |
 | quartz-coil-rail-transport-moderate |  |  | blink (on you) |  |
 | Quick Sort | 1 |  | sort-items |  |
+| quickened-casting |  |  |  |  |
 | Raise Dead | 6 | filtered, up to 1 | heals 1; Raise Dead: Clumsy 2 (7 days); Raise Dead: Drained 2 (7 days); Raise Dead: Enfeebled 2 (7 days); GM note: “Raise Dead: the target must have died within the past 3 days, its soul must be willing to return and its time must not have come (the GM's ruling); the gemstones (target's level, minimum 1, × 200 gp, doubling each rank above 6th) are spent only if it succeeds. Its spells, slots, pools and daily resources stay empty until its next daily preparations.” (on you) |  |
 | reach-spell |  |  |  |  |
 | Read Omens | 4 |  | message (on you) |  |

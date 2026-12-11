@@ -1,0 +1,10 @@
+{
+    "type": "feat",
+    "spellshape": {
+        "toggle": true,
+        "actionsLess": 1,
+        "requiresSpell": {
+            "belowHighest": 2
+        }
+    }
+}

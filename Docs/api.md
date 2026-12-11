@@ -162,7 +162,9 @@ the master's daily count is refused, and once the day's picks are made they chan
   cone or line of 15 feet or less 5 longer and a longer one 10), anything else wastes it, the turn's end clears it (*Reach
   Spell*, *Widen Spell*); `toggle: true` switches pf2e's own spellshape toggle on while armed and through the shaped spell's
   damage, off at the next use or the turn's end, and `requiresSpell: { damaging, tradition: "witch" }` refuses another spell
-  (*Spiritual Secret*); `requiresCharge` (feet) refuses the use with no charge that near, `origin: "charge"` measures the shaped
+  (*Spiritual Secret*); `actionsLess: n` casts the spell `n` actions cheaper, never under one, and with `requiresSpell:
+  { belowHighest }` only a class cantrip or a spell that many ranks below its entry's highest slot — another is cast at full
+  cost, the use wasted (*Quickened Casting*); `requiresCharge` (feet) refuses the use with no charge that near, `origin: "charge"` measures the shaped
   spell from that charge, and `incantation: { option }` asks the charge's owner to spend its reaction, setting `option` on
   the caster for the cast (*Seneschal Spell*'s subtle trait).
 - `pickRequires: { abilities, masterLevel, masterHas, focusPool, slotRank, familiarTrait, cantrips, crafting }` — on a familiar

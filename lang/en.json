@@ -3113,7 +3113,8 @@
         },
         "Spellshape": {
             "NotThisSpell": "{name} shapes only the spells it names: not {spell}. Cast another, or the shape waits.",
-            "Wasted": "{actor}'s {name} is wasted: the next action was not Casting a Spell."
+            "Wasted": "{actor}'s {name} is wasted: the next action was not Casting a Spell.",
+            "NotReduced": "{spell} is cast at its full cost: {name} takes an action off only a cantrip or a spell at least 2 ranks below your highest slot. {name} is wasted."
         },
         "FamiliarSpells": {
             "Title": "{actor}'s familiar learns spells",
