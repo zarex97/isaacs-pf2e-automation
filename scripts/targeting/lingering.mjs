@@ -368,6 +368,8 @@ export const Lingering = {
                             // *Mad Monkeys*' "Casting calm … over the monkeys makes them docile" (1.9.0): spells whose
                             // area, placed over this one, stops what it repeats (`Lingering.pacify`).
                             pacifiedBy: spec.pacifiedBy ?? null,
+                            // *Wall of Wind* (1.9.0): what it stops and who must save to fly through (`wind-wall.mjs`).
+                            windWall: spec.windWall ?? null,
                             // Who the ground is *for*. `affects` was read for the movement cost and
                             // nowhere else, so a patch that dealt damage dealt it to everyone standing
                             // in it — the caster's own party, and the caster, who is at the centre of

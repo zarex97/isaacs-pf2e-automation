@@ -1774,7 +1774,10 @@
                 "Line60": "60-foot wall",
                 "Line30": "30-foot wall",
                 "Line10": "10-foot wall",
-                "Wall": "Wall of Wind"
+                "Wall": "Wall of Wind",
+                "Two30": "Two 30-foot lengths",
+                "Three20": "Three 20-foot lengths",
+                "Six10": "Six 10-foot lengths"
             },
             "subconscious-suggestion": {
                 "Prompt": "The trigger, and the course of action the target follows when it comes",
@@ -3422,6 +3425,16 @@
             "Save": "{name}",
             "Bonus": "{name}: against {item}",
             "Superseded": "{actor}'s newer contingency supersedes {names}."
+        },
+        "WindWall": {
+            "Blocked": "{weapon}'s ammunition can't pass through {wall}.",
+            "Gas": "{name} is a gas and can't pass through {wall}.",
+            "Stopped": "{wall} stops {name}'s flight this turn.",
+            "SaveFirst": "{name} must attempt a Fortitude save to fly through {wall}.",
+            "CriticalSuccess": "{name} flies through {wall} freely this turn.",
+            "Success": "{name} may fly through {wall} this turn, as difficult terrain.",
+            "Failure": "{wall} stops {name}'s flight; the rest of the move is wasted.",
+            "CriticalFailure": "{wall} stops {name}'s flight and pushes it 10 feet back."
         }
     }
 }

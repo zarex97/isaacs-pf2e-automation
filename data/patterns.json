@@ -3272,7 +3272,12 @@
                 "blocks-passage": {
                     "meaning": "An area that some things cannot cross: ammunition fired through it, a gas, a creature that fails its save — stopped at the edge rather than hindered.",
                     "precedent": "WSP-14d",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/targeting/wind-wall.mjs"
+                    ],
+                    "authored": [
+                        "lingering.windWall"
+                    ],
                     "phrases": [
                         "can't pass through the wall",
                         "stops the movement",

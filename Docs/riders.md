@@ -193,6 +193,8 @@ Observation*).
 
 *(1.9.0)* A lingering area's `sustain: { repeats: true, move }` moves it up to `move` feet if its caster wants and runs the cast's `action-used` riders again on everyone in it, once a round; `pacifiedBy: [<slug>]` makes it docile, repeating nothing, once a spell of that slug is aimed over it (*Mad Monkeys*, *Calm*).
 
+*(1.9.0)* A lingering area's `windWall: { thrownPenalty, gases, save }` refuses an attack with ammunition whose line crosses it, gives a thrown weapon's −`thrownPenalty`, stops a creature carrying one of the `gases` effects at its edge, and makes a flying creature roll `save` before flying in — the result held for the round: a critical success passes, a success passes at double cost, a failure stops it, a critical failure stops it and pushes it 10 feet back (*Wall of Wind*).
+
 *(1.9.0)* An apply of type `lingering` — `{ radius, at: "corner", spec }`, a registered type — leaves a burst of `radius`
 feet on the board, centred on the corner of its creature's square that its owner picks, with the lingering `spec` of an
 item's (`until: "originTurnStart"`, `difficultTerrain`, `affects`, and `riders`: applied with no save to whoever comes in). A

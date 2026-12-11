@@ -18,6 +18,24 @@
             "type": "line",
             "value": 10,
             "label": "ISAACS_AUTOMATION.Vanilla.wall-of-wind.Line10"
+        },
+        {
+            "type": "line",
+            "value": 30,
+            "areas": 2,
+            "label": "ISAACS_AUTOMATION.Vanilla.wall-of-wind.Two30"
+        },
+        {
+            "type": "line",
+            "value": 20,
+            "areas": 3,
+            "label": "ISAACS_AUTOMATION.Vanilla.wall-of-wind.Three20"
+        },
+        {
+            "type": "line",
+            "value": 10,
+            "areas": 6,
+            "label": "ISAACS_AUTOMATION.Vanilla.wall-of-wind.Six10"
         }
     ],
     "lingering": {
@@ -26,6 +44,13 @@
             "value": 1,
             "unit": "minutes"
         },
-        "difficultTerrain": 2
+        "difficultTerrain": 2,
+        "windWall": {
+            "thrownPenalty": 2,
+            "gases": [
+                "spell-effect-vapor-form"
+            ],
+            "save": "fortitude"
+        }
     }
 }
