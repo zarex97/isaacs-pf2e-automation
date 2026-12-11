@@ -151,5 +151,8 @@
                 "text": "ISAACS_AUTOMATION.Vanilla.buzzing-bites.AlreadyImmune"
             }
         }
-    ]
+    ],
+    "areaTargeting": {
+        "maxTargets": 1
+    }
 }

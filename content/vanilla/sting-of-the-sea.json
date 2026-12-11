@@ -68,5 +68,8 @@
                 ]
             }
         }
-    ]
+    ],
+    "areaTargeting": {
+        "maxTargets": 1
+    }
 }

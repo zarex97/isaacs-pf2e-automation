@@ -26,5 +26,8 @@
                 }
             }
         }
-    ]
+    ],
+    "areaTargeting": {
+        "maxTargets": 1
+    }
 }

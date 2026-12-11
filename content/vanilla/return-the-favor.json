@@ -9,5 +9,8 @@
             }
         }
     ],
-    "offeredAt": "ally-reaction"
+    "offeredAt": "ally-reaction",
+    "areaTargeting": {
+        "maxTargets": 1
+    }
 }

@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 132 |
-| ✅ | 90 |
+| ☐ | 131 |
+| ✅ | 91 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -153,7 +153,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-09a | "Life force from your patron floods into the target, ensuring they can continue doing your patron's will for just a little longer." | when:cast · reach:single · ending:duration | Cast at one creature within 30 feet; lasts 4 rounds | pf2e: 30 feet, 1 creature, 4 rounds; no table entry |  | ☐ |
+| WHX-09a | "Life force from your patron floods into the target, ensuring they can continue doing your patron's will for just a little longer." | when:cast · reach:single · ending:duration | Cast at one creature within 30 feet; lasts 4 rounds | pf2e: 30 feet, 1 creature, 4 rounds; no table entry | Cloud, world pf, area targeting on: ZZ Witch L9's Life Boost at ZZ Witch L1 30 feet away → cast, pf2e's Spell Effect: Life Boost with 4 rounds (turn-start expiry); at 35 feet → refused, no card (control). Before `areaTargeting: { maxTargets: 1 }` was given to every single-target hex, the 35-foot cast went through — the same sweep then refused all 31 hexes 5 feet past their range (15, 30, 60 or 120) and cast each at it | ✅ |
 | WHX-09b | "The target gains fast healing 2." | effect:fast-healing | At each of its turn starts for 4 rounds the target regains 2 Hit Points by itself | pf2e's *Spell Effect: Life Boost* (`FastHealing` `@item.level * 2`), dragged by hand; `lib/fast-healing.mjs` applies posted fast healing (VS-36) | Cloud, world pf, in an active encounter (caster then target): Life Boost cast at the target → *Spell Effect: Life Boost*; at the target's own turn start it regained Hit Points by itself (ZZ Witch L1 at rank 1: 2); before its turn, none. | ✅ |
 | WHX-09c | "Heightened (+1) The fast healing increases by 2." | scaling:dice-per-rank · effect:fast-healing | Rank 3: fast healing 6 | pf2e's formula | Cloud, world pf, in an active encounter (caster then target): cast by ZZ Witch L1 at rank 1 → 2 healed at the target's turn start; by ZZ Witch L9 at rank 5 → 10 (2 + 2 for each of 4 ranks), pf2e's effect at the cast rank. | ✅ |
 

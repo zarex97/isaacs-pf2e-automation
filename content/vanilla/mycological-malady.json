@@ -145,5 +145,8 @@
                 ]
             }
         }
-    ]
+    ],
+    "areaTargeting": {
+        "maxTargets": 1
+    }
 }

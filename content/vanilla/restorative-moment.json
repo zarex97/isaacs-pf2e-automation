@@ -67,5 +67,8 @@
                 "text": "ISAACS_AUTOMATION.Vanilla.restorative-moment.AlreadyImmune"
             }
         }
-    ]
+    ],
+    "areaTargeting": {
+        "maxTargets": 1
+    }
 }

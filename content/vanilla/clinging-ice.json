@@ -81,5 +81,8 @@
                 "sustained": true
             }
         }
-    ]
+    ],
+    "areaTargeting": {
+        "maxTargets": 1
+    }
 }

@@ -8,5 +8,8 @@
                 "atCastRank": true
             }
         }
-    ]
+    ],
+    "areaTargeting": {
+        "maxTargets": 1
+    }
 }

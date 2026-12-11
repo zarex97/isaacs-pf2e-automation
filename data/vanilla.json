@@ -2183,7 +2183,10 @@
                         "endsPrevious": true
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "blood-ward": {
             "castChoice": {
@@ -2252,7 +2255,10 @@
                         }
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "blur": {
             "riders": [
@@ -2910,7 +2916,10 @@
                         "text": "ISAACS_AUTOMATION.Vanilla.buzzing-bites.AlreadyImmune"
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "cackle": {
             "grantsSpells": {
@@ -3215,7 +3224,10 @@
                         "value": 2
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "chain-lightning": {
             "areaTargeting": {
@@ -3743,7 +3755,10 @@
                         "sustained": true
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "clockwork-celerity": {
             "offeredAt": "turn-start",
@@ -4740,6 +4755,11 @@
                 "question": "ISAACS_AUTOMATION.Vanilla.cryomister.OnLiquid",
                 "refuseOn": "never",
                 "whisperOnYes": "ISAACS_AUTOMATION.Vanilla.cryomister.FloeModerate"
+            }
+        },
+        "curse-of-death": {
+            "areaTargeting": {
+                "maxTargets": 1
             }
         },
         "darkness": {
@@ -6395,7 +6415,10 @@
                         }
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "elemental-familiar-air": {
             "type": "action",
@@ -7191,7 +7214,10 @@
                         }
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "expert-witch-spellcasting": {
             "type": "feat",
@@ -9369,6 +9395,11 @@
                 ]
             }
         },
+        "glacial-heart": {
+            "areaTargeting": {
+                "maxTargets": 1
+            }
+        },
         "glamorize": {
             "castChoice": {
                 "prompt": "ISAACS_AUTOMATION.Vanilla.glamorize.Prompt",
@@ -10714,7 +10745,10 @@
                         "sustained": true
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "infuse-vitality": {
             "targetsPerAction": true,
@@ -12163,7 +12197,10 @@
                         "atCastRank": true
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "light": {
             "areaTargeting": {
@@ -12821,7 +12858,10 @@
                         }
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "mammoth-lord-dedication": {
             "companionKind": "animal"
@@ -14616,6 +14656,11 @@
         "munitions-master-dedication": {
             "fillsSlot": "class-2"
         },
+        "murmuration": {
+            "areaTargeting": {
+                "maxTargets": 1
+            }
+        },
         "mycological-malady": {
             "riders": [
                 {
@@ -14763,7 +14808,10 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "mystic-armor": {
             "riders": [
@@ -14983,6 +15031,11 @@
                 }
             ]
         },
+        "needle-of-vengeance": {
+            "areaTargeting": {
+                "maxTargets": 1
+            }
+        },
         "negate-damage": {
             "traitChoice": {
                 "trait": "unstable",
@@ -15155,7 +15208,10 @@
                         "nudge": true
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "offensive-boost": {
             "rulesPatch": {
@@ -15324,6 +15380,11 @@
                         }
                     }
                 ]
+            }
+        },
+        "over-the-coals": {
+            "areaTargeting": {
+                "maxTargets": 1
             }
         },
         "overdrive-ally": {
@@ -15628,6 +15689,11 @@
                     }
                 }
             ]
+        },
+        "pact-broker": {
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "paradox-of-opposites": {
             "type": "feat",
@@ -16189,6 +16255,11 @@
                         }
                     }
                 ]
+            }
+        },
+        "personal-blizzard": {
+            "areaTargeting": {
+                "maxTargets": 1
             }
         },
         "pest-form": {
@@ -17375,7 +17446,10 @@
                         "text": "ISAACS_AUTOMATION.Vanilla.restorative-moment.AlreadyImmune"
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "restyle": {
             "castChoice": {
@@ -17416,7 +17490,10 @@
                     }
                 }
             ],
-            "offeredAt": "ally-reaction"
+            "offeredAt": "ally-reaction",
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "revealing-light": {
             "areaTargeting": {
@@ -18467,7 +18544,10 @@
                         }
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "seal-fate": {
             "castChoice": {
@@ -18974,7 +19054,10 @@
                         "endsPrevious": true
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "shattering-gem": {
             "riders": [
@@ -19004,6 +19087,11 @@
                     }
                 }
             ]
+        },
+        "sheltering-wings": {
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "shield": {
             "areaTargeting": false,
@@ -19104,6 +19192,11 @@
                     }
                 }
             ]
+        },
+        "shroud-of-night": {
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "siege-celerity": {
             "offeredAt": "turn-start",
@@ -20724,7 +20817,10 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "stitched-familiar": {
             "type": "feat",
@@ -20760,7 +20856,10 @@
                         }
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "stonesense": {
             "riders": [
@@ -20785,6 +20884,11 @@
                     }
                 }
             ]
+        },
+        "stumbling-curse": {
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "stunning-flare": {
             "type": "action",
@@ -22530,7 +22634,10 @@
                         ]
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "translocate": {
             "areaTargeting": {
@@ -22721,6 +22828,11 @@
                     }
                 }
             ]
+        },
+        "unravel-knowledge": {
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "unstable-patronage": {
             "type": "feat",
@@ -23115,7 +23227,10 @@
                         }
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "ventriloquism": {
             "riders": [
@@ -24281,7 +24396,10 @@
                         }
                     }
                 }
-            ]
+            ],
+            "areaTargeting": {
+                "maxTargets": 1
+            }
         },
         "wind-up-cart": {
             "placesObject": {
