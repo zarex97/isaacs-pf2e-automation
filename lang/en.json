@@ -745,7 +745,9 @@
                 "healsOnRefocus": "Healed by Refocus",
                 "actsUncommanded": "One action uncommanded",
                 "continuesNextRound": "Continued the next round",
-                "avoidsDamageOnSave": "No damage on a success"
+                "avoidsDamageOnSave": "No damage on a success",
+                "choiceExcludesOwn": "Another copy's answer left out",
+                "accompanies": "Accompanies its master"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -878,7 +880,9 @@
             "HealsOnRefocus": "The master's Refocus heals the familiar by the master's level",
             "ActsUncommanded": "In an encounter, uncommanded, it still takes one action a round",
             "ContinuesNextRound": "Used again the very next round, it continues: no frequency spent, and its riders know it",
-            "AvoidsDamageOnSave": "A success on the chosen save leaves it no damage; what else the save brings still lands"
+            "AvoidsDamageOnSave": "A success on the chosen save leaves it no damage; what else the save brings still lands",
+            "ChoiceExcludesOwn": "Its choice leaves out what another copy of it already chose",
+            "Accompanies": "The master's check in that skill takes a circumstance bonus while the familiar is near and able"
         },
         "Vanilla": {
             "command": {
@@ -3624,7 +3628,8 @@
             "NotAdjacent": "{familiar} must be adjacent to you.",
             "NoResource": "{actor} has no such resource.",
             "Gained": "{actor} now has {value} of {max}.",
-            "Rejuvenated": "{familiar} regains {value} Hit Points."
+            "Rejuvenated": "{familiar} regains {value} Hit Points.",
+            "Accompanies": "{familiar} accompanies"
         },
         "FamiliarElements": {
             "Still": "Still as the air: invisible",

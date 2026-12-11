@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 103 |
-| ✅ | 140 |
+| ☐ | 100 |
+| ✅ | 143 |
 | ⚠️ | 6 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -164,8 +164,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-002a | "Whenever you attempt a Performance check, if your familiar is nearby and can act, it accompanies you with chirps, claps, or its own miniature instrument." | when:check-rolled · economy:requires | The bonus applies to the master's Performance checks only while the familiar is on the scene nearby and able to act (not stowed, unconscious, paralyzed or dead) | nothing — the ability has no rule elements |  | ☐ |
-| FAM-002b | "This grants you a +1 circumstance bonus, or +2 if you're a master in Performance." | effect:bonus · scaling:from-proficiency | The master's Performance check carries +1 circumstance, +2 at master proficiency in Performance | nothing — a master ability with no FlatModifier; it lives on the familiar, so a rule on it could not reach the master anyway |  | ☐ |
+| FAM-002a | "Whenever you attempt a Performance check, if your familiar is nearby and can act, it accompanies you with chirps, claps, or its own miniature instrument." | when:check-rolled · economy:requires | The bonus applies to the master's Performance checks only while the familiar is on the scene nearby and able to act (not stowed, unconscious, paralyzed or dead) | nothing — the ability has no rule elements | Cloud, world pf, ZZ Witch Clone's Performance check with Accompanist on her familiar: the familiar on her scene and able → `familiar-accompanies` on the roll; unconscious → none; its token taken off the scene → none; without the ability → none (control) | ✅ |
+| FAM-002b | "This grants you a +1 circumstance bonus, or +2 if you're a master in Performance." | effect:bonus · scaling:from-proficiency | The master's Performance check carries +1 circumstance, +2 at master proficiency in Performance | nothing — a master ability with no FlatModifier; it lives on the familiar, so a rule on it could not reach the master anyway | Same drive: Performance trained → +1 circumstance, expert → +1, master → +2; without the ability → no modifier (control) | ✅ |
 
 ### FAM-003 Alchemical Gut
 
@@ -847,7 +847,7 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-090a | "Choose a skill other than Acrobatics or Stealth." | check:caster-choice | Picking it asks for one skill, Acrobatics and Stealth not offered | pf2e's ChoiceSet of fourteen skills, without Acrobatics or Stealth | Cloud, world pf, ZZ Witch L9's familiar (master level 9, Int +1), each ability added and taken off again: Skilled asked for a skill (answered Arcana). | ✅ |
 | FAM-090b | "Your familiar's modifier for that skill is equal to your level plus your spellcasting attribute modifier, rather than just your level." | effect:bonus · scaling:from-level | The familiar's modifier in that skill reads its master's level plus the master's spellcasting attribute modifier | pf2e's FlatModifier `@actor.masterAttributeModifier` on the chosen skill, over the familiar's level-based modifier | Cloud, world pf, ZZ Witch L9's familiar (master level 9, Int +1), each ability added and taken off again: Skilled → Arcana 9 → 10 (level 9 + the master's spellcasting attribute, Int +1); the other skills unchanged. | ✅ |
-| FAM-090c | "You can select this ability repeatedly, choosing a different skill each time." | economy:requires | A second Skilled may be picked, each counting against the daily picks; a skill an earlier copy took is not offered | nothing — pf2e's ChoiceSet does not exclude another copy's skill |  | ☐ |
+| FAM-090c | "You can select this ability repeatedly, choosing a different skill each time." | economy:requires | A second Skilled may be picked, each counting against the daily picks; a skill an earlier copy took is not offered | nothing — pf2e's ChoiceSet does not exclude another copy's skill | Cloud, world pf: a first Skilled answered Arcana; a second Skilled's prompt offered the thirteen others — Arcana not among them — and took Nature. Control: the first copy's prompt offered all fourteen (pf2e's ChoiceSet) | ✅ |
 
 ### FAM-091 Snoop
 

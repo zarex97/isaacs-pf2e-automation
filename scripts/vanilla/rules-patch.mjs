@@ -103,6 +103,11 @@ export function heldExclusion(filter, heldSlugs) {
     return [...(filter ?? []), { nor: heldSlugs.map((slug) => `item:slug:${slug}`) }];
 }
 
+/** The answers other copies gave to a ChoiceSet `flag`. Pure over the items. */
+export function takenAnswers(copies, flag) {
+    return copies.map((i) => i.flags?.pf2e?.rulesSelections?.[flag] ?? (i.system?.rules ?? []).find((r) => r.key === "ChoiceSet" && r.flag === flag)?.selection).filter(Boolean);
+}
+
 function excludeHeld(item) {
     // A copy `takenAgainAt` will refuse asks nothing and grants nothing: its rules are emptied before pf2e reads them.
     const at = configOf(item, "takenAgainAt");
@@ -112,6 +117,21 @@ function excludeHeld(item) {
             item.system.rules = [];
             if (item._source?.system) item._source.system.rules = [];
             return;
+        }
+    }
+    // `choiceExcludesOwn` (1.9.0): a ChoiceSet of listed choices leaves out the answers its other copies gave — *Skilled*,
+    // "choosing a different skill each time".
+    const own = configOf(item, "choiceExcludesOwn");
+    if (own && item.actor && (!item.id || !item.actor.items?.has?.(item.id))) {
+        const rules = foundryClone(item.system.rules ?? []);
+        const choice = rules.find((r) => r.key === "ChoiceSet" && Array.isArray(r.choices) && (!own.flag || r.flag === own.flag));
+        if (choice) {
+            const taken = takenAnswers(item.actor.items.filter((i) => i.slug && i.slug === item.slug), choice.flag);
+            if (taken.length) {
+                choice.choices = choice.choices.filter((c) => !taken.includes(c?.value));
+                item.system.rules = rules;
+                if (item._source?.system) item._source.system.rules = foundryClone(rules);
+            }
         }
     }
     const spec = configOf(item, "choiceExcludesHeld");

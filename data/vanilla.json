@@ -199,6 +199,14 @@
                 }
             ]
         },
+        "accompanist": {
+            "type": "action",
+            "accompanies": {
+                "skill": "performance",
+                "bonus": 1,
+                "masterBonus": 2
+            }
+        },
         "acid-grip": {
             "riders": [
                 {
@@ -21102,6 +21110,12 @@
             "type": "feat",
             "siphonsPower": {
                 "below": 1
+            }
+        },
+        "skilled": {
+            "type": "action",
+            "choiceExcludesOwn": {
+                "flag": "skill"
             }
         },
         "sky-sight": {

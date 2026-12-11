@@ -3,6 +3,7 @@ import { LIB_ID } from "../id.mjs";
 import { configOf } from "../lib/config-of.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
 import { REFOCUSED_HOOK } from "../economy/refocus.mjs";
+import { CheckPipeline } from "../lib/check-pipeline.mjs";
 
 /**
  * What a familiar ability gives its master (1.9.0). pf2e keeps a familiar ability's rules on the familiar, where they cannot
@@ -16,6 +17,10 @@ import { REFOCUSED_HOOK } from "../economy/refocus.mjs";
  *
  * - `healsOnRefocus: true` — *Focused Rejuvenation*: "Your familiar regains 1 Hit Point per level whenever you Refocus."
  *   The master's Refocus heals the familiar by the master's level, never past its maximum.
+ *
+ * - `accompanies: { skill, bonus, masterBonus }` — *Accompanist*: "Whenever you attempt a Performance check, if your familiar
+ *   is nearby and can act, it accompanies you … a +1 circumstance bonus, or +2 if you're a master in Performance." The
+ *   master's check in `skill` takes the bonus while the familiar stands on the master's scene, alive and able to act.
  *
  * And for a familiar's Speeds: `landSwimTop` on the familiar is the highest land or swim base Speed its other abilities set,
  * at least its own 25 feet, for a rule to read (*Amphibious*: "a land Speed and a swim Speed, each equal to its highest land Speed or swim Speed").
@@ -81,8 +86,30 @@ async function sync(familiar) {
     }
 }
 
+const UNABLE = ["unconscious", "paralyzed", "petrified", "stunned", "dying"];
+
+/** The circumstance bonus a familiar's accompaniment gives, or 0. Pure. */
+export function accompaniment(spec, { rank = 0, able = false } = {}) {
+    if (!spec || !able) return 0;
+    return rank >= 3 ? Number(spec.masterBonus ?? 2) : Number(spec.bonus ?? 1);
+}
+
 export const FamiliarMaster = {
     register() {
+        CheckPipeline.before("a familiar accompanies its master", 38, (check, context) => {
+            const master = context?.actor;
+            if (master?.type !== "character" || typeof check?.push !== "function") return;
+            for (const familiar of game.actors.filter((a) => a.type === "familiar" && a.system?.master?.id === master.id)) {
+                const spec = familiar.items.map((i) => configOf(i, "accompanies")).find(Boolean);
+                if (!spec?.skill || !(context.domains ?? []).includes(spec.skill)) continue;
+                const mine = master.getActiveTokens?.(true, true)?.[0];
+                const its = familiar.getActiveTokens?.(true, true)?.[0];
+                const able = !!mine && !!its && mine.parent === its.parent && (familiar.system.attributes.hp.value ?? 0) > 0
+                    && !familiar.itemTypes.condition.some((c) => UNABLE.includes(c.slug));
+                const bonus = accompaniment(spec, { rank: master.skills?.[spec.skill]?.rank ?? 0, able });
+                if (bonus) check.push(new game.pf2e.Modifier({ slug: "familiar-accompanies", label: t("FamiliarMaster.Accompanies", { familiar: familiar.name }), modifier: bonus, type: "circumstance" }));
+            }
+        });
         CastPipeline.before("a familiar's gift to its master, refused when apart", 4, (item) => {
             const spec = item?.flags?.[LIB_ID]?.[ACTION];
             if (!spec) return true;

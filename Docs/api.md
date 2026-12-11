@@ -206,6 +206,9 @@ the master's daily count is refused, and once the day's picks are made they chan
   `actsUncommanded` — in an encounter an uncommanded familiar still makes one check or move a round (*Independent*);
   `wouldTakeDamage: { forFamiliar, takesAll, ifDropping }` on the familiar's ability — a blow that would drop it is put to its master,
   who may spend a reaction to take the whole of it while the familiar's Hit Points do not move (*Lifelink*).
+- `accompanies: { skill, bonus, masterBonus }` *(1.9.0)* — on a familiar ability: its master's check in `skill` takes a circumstance `bonus`
+  (`masterBonus` at master proficiency) while the familiar is on the master's scene and able to act (*Accompanist*).
+- `choiceExcludesOwn: { flag }` *(1.9.0)* — as a copy is created, its listed `ChoiceSet` leaves out what its other copies chose (*Skilled*).
 - `avoidsDamageOnSave: true` *(1.9.0)* — the item's `ChoiceSet` names a save; its holder's success on that save empties the next damage
   it takes, within a minute, and nothing else (*Damage Avoidance*).
 - `continuesNextRound: { option }` *(1.9.0)* — a use made the round right after the last continues it: no frequency spent (the refill

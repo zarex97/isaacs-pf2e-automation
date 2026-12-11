@@ -2498,6 +2498,13 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
          spares({ statistic: "reflex", outcome: "failure", at: 0 }, "reflex", 1000), spares({ statistic: "will", outcome: "success", at: 0 }, "reflex", 1000),
          spares({ statistic: "reflex", outcome: "success", at: 0 }, "reflex", 120000), spares(null, "reflex", 0)],
         [true, true, false, false, false, false]);
+    const { accompaniment } = await import("../scripts/dependents/familiar-master.mjs");
+    const { takenAnswers } = await import("../scripts/vanilla/rules-patch.mjs");
+    check("accompanist: +1 trained, +2 at master, nothing when the familiar cannot act; skilled: the other copies' answers",
+        [accompaniment({ bonus: 1, masterBonus: 2 }, { rank: 1, able: true }), accompaniment({ bonus: 1, masterBonus: 2 }, { rank: 3, able: true }),
+         accompaniment({ bonus: 1, masterBonus: 2 }, { rank: 4, able: false }),
+         takenAnswers([{ flags: { pf2e: { rulesSelections: { skill: "arcana" } } } }, { system: { rules: [{ key: "ChoiceSet", flag: "skill", selection: "nature" }] } }, {}], "skill")],
+        [1, 2, 0, ["arcana", "nature"]]);
 }
 
 report("Automation tests");

@@ -1,0 +1,8 @@
+{
+    "type": "action",
+    "accompanies": {
+        "skill": "performance",
+        "bonus": 1,
+        "masterBonus": 2
+    }
+}
