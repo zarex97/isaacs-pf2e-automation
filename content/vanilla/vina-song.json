@@ -16,6 +16,9 @@
                 },
                 {
                     "not": "rider:target:effect:vina-song-immune"
+                },
+                {
+                    "not": "vina-song:continued"
                 }
             ],
             "apply": {
@@ -56,9 +59,98 @@
                             "label": "ISAACS_AUTOMATION.Vanilla.vina-song.Immune",
                             "rules": []
                         }
+                    },
+                    {
+                        "outcomes": [
+                            "failure",
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 2,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "vina-song-affected",
+                            "label": "ISAACS_AUTOMATION.Vanilla.vina-song.Affected",
+                            "rules": []
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "event": "action-used",
+            "predicate": [
+                {
+                    "not": "target:trait:kinnar"
+                },
+                {
+                    "not": "rider:target:effect:vina-song-immune"
+                },
+                "vina-song:continued",
+                "rider:target:effect:vina-song-affected"
+            ],
+            "apply": {
+                "type": "save",
+                "statistic": "will",
+                "traits": [
+                    "auditory",
+                    "incapacitation",
+                    "mental"
+                ],
+                "riders": [
+                    {
+                        "outcomes": [
+                            "failure",
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "fascinated"
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "success",
+                            "criticalSuccess"
+                        ],
+                        "duration": {
+                            "value": 24,
+                            "unit": "hours"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "vina-song-immune",
+                            "label": "ISAACS_AUTOMATION.Vanilla.vina-song.Immune",
+                            "rules": []
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "failure",
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 2,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "vina-song-affected",
+                            "label": "ISAACS_AUTOMATION.Vanilla.vina-song.Affected",
+                            "rules": []
+                        }
                     }
                 ]
             }
         }
-    ]
+    ],
+    "continuesNextRound": {
+        "option": "vina-song:continued"
+    }
 }

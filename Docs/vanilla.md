@@ -604,7 +604,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Ventriloquism | 1 |  | ventriloquism (10 minutes, on you); ventriloquism (1 hours, from rank 2, on you) |  |
 | verdant-burst |  |  |  |  |
 | versatile-form |  |  |  |  |
-| vina-song |  | 30-ft emanation, all | save |  |
+| vina-song |  | 30-ft emanation, all | save; save |  |
 | Vision of Death | 4 |  | success: 8d6 mental; success: death; success: frightened 1; failure: 8d6 mental; failure: death; failure: frightened 2; crit. failure: 8d6 mental; crit. failure: death; crit. failure: frightened 4; crit. failure: fleeing (no end) |  |
 | visual-fidelity |  |  |  |  |
 | Vital Beacon | 4 |  | vital beacon (until it ends, on you) |  |

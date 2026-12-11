@@ -2487,6 +2487,11 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
         [landSwimTop([]), landSwimTop([speed("land", 40)]), landSwimTop([speed("fly", 60)]), landSwimTop([speed("swim", 30), speed("land", 20)]),
          landSwimTop([{ flags: { pf2e: { rulesSelections: { speed: "swim" } } }, system: { rules: [{ key: "BaseSpeed", selector: "{item|flags.system.rulesSelections.speed}", value: 45 }] } }])],
         [25, 40, 25, 30, 45]);
+    const { continues } = await import("../scripts/vanilla/continued-use.mjs");
+    check("vina song: the round right after continues; the same round, two later, another encounter or nothing before do not",
+        [continues({ key: "c", round: 3 }, { key: "c", round: 4 }), continues({ key: "c", round: 3 }, { key: "c", round: 3 }),
+         continues({ key: "c", round: 3 }, { key: "c", round: 5 }), continues({ key: "c", round: 3 }, { key: "d", round: 4 }), continues(null, { key: "c", round: 1 })],
+        [true, false, false, false, false]);
 }
 
 report("Automation tests");

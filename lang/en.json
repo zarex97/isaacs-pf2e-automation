@@ -743,7 +743,8 @@
                 "resistsMetal": "Resists metal weapons",
                 "lightHeals": "Heals in bright light",
                 "healsOnRefocus": "Healed by Refocus",
-                "actsUncommanded": "One action uncommanded"
+                "actsUncommanded": "One action uncommanded",
+                "continuesNextRound": "Continued the next round"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -874,7 +875,8 @@
             "ResistsMetal": "Physical damage from a metal weapon is reduced by half its master's level",
             "LightHeals": "After a round in bright light it gains fast healing of half its master's level, lost out of it",
             "HealsOnRefocus": "The master's Refocus heals the familiar by the master's level",
-            "ActsUncommanded": "In an encounter, uncommanded, it still takes one action a round"
+            "ActsUncommanded": "In an encounter, uncommanded, it still takes one action a round",
+            "ContinuesNextRound": "Used again the very next round, it continues: no frequency spent, and its riders know it"
         },
         "Vanilla": {
             "command": {
@@ -1963,7 +1965,8 @@
                 "Sneezing": "Kick Up Dust: sneezing — no reactions"
             },
             "vina-song": {
-                "Immune": "Immune to this kinnar's Vina Song"
+                "Immune": "Immune to this kinnar's Vina Song",
+                "Affected": "Held by the song (it may go on)"
             },
             "amphibious": {
                 "TraitPatch": "A familiar stores no traits: its amphibious trait as the roll option self:trait:amphibious"

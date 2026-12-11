@@ -165,6 +165,7 @@ const SUMMARIES = {
     lightHeals: () => [t("Indicator.LightHeals")],
     healsOnRefocus: () => [t("Indicator.HealsOnRefocus")],
     actsUncommanded: () => [t("Indicator.ActsUncommanded")],
+    continuesNextRound: () => [t("Indicator.ContinuesNextRound")],
     animatesHut: (spec) => [t("Indicator.AnimatesHut", { hp: spec?.hp ?? 150 })],
     anointsBroom: (spec) => [t("Indicator.AnointsBroom", { fly: spec?.fly ?? 20 })],
     reflectsSpell: () => [t("Indicator.ReflectsSpell")],

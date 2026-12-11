@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 112 |
-| ✅ | 133 |
-| ⚠️ | 4 |
+| ☐ | 106 |
+| ✅ | 138 |
+| ⚠️ | 5 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 62 |
@@ -998,14 +998,14 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-110a | "Frequency once per hour, see below" | economy:frequency | The familiar's 2-action song, once per hour: spent at the use, refused at zero, refilled by world time | pf2e's `frequency` (1 per `PT1H`) on the action, spent only by the character sheets' use button |  | ☐ |
+| FAM-110a | "Frequency once per hour, see below" | economy:frequency | The familiar's 2-action song, once per hour: spent at the use, refused at zero, refilled by world time | pf2e's `frequency` (1 per `PT1H`) on the action, spent only by the character sheets' use button | Cloud, world pf, ZZ Witch L9's familiar in an encounter: the song at 1/1 → 0/1; after a round of silence a new song → refused, no save rolled; world time +1 h → 1/1 (recharge stamped from the last round of song). Control: the continuation in round 2 was not refused | ✅ |
 | FAM-110b | "Each creature within a 30-foot type:emanation must attempt a Will save against your class DC or spell DC, whichever is higher" | reach:area/emanation · check:save · check:class-dc | The use places a 30-foot emanation around the familiar and each caught creature rolls Will against the master's class DC or spell DC, whichever is higher | nothing — the description's `@Template` is a chat-card button | Cloud, world pf, ZZ Witch L9's familiar and the training dummy alone at (700, 700), the ability used from the familiar out of an encounter, the dummy's save forced (master's DC 24): Vina Song caught the dummy (30-foot emanation); its Will rolled by itself against the master's DC (18). | ✅ |
 | FAM-110c | "or be Fascinated for 1 round" | effect:condition · ending:duration | On a failure, fascinated for 1 round | nothing | Cloud, world pf, ZZ Witch L9's familiar and the training dummy alone at (700, 700), the ability used from the familiar out of an encounter, the dummy's save forced (master's DC 24): that failure → fascinated (*Vina Song: Fascinated*). | ✅ |
-| FAM-110d | "A kinnar can use this ability again on the next round to continue the song and force affected creatures to attempt another Will save" | when:sustain · check:save | Used again the next round, the song spends no frequency and asks each creature it fascinated for another Will save | nothing |  | ☐ |
-| FAM-110e | "on a failure, a creature is fascinated for an additional round" | effect:condition · ending:duration | A creature that fails again stays fascinated a round more | nothing |  | ☐ |
-| FAM-110f | "Once the kinnar stops playing, they can't use this ability again for 1 hour." | economy:cooldown | A round without the song ends it, and the next song is refused for an hour of world time | nothing |  | ☐ |
-| FAM-110g | "A creature that succeeds at any save or has its fascination broken is temporarily immune to that kinnar's Vina Song for 24 hours." | ending:immunity-after | A creature that succeeded, or whose fascination broke, is not caught by that familiar's song for 24 hours | nothing |  | ☐ |
-| FAM-110h | "Kinnars are immune to this ability." | reach:filtered | A kinnar in the emanation is never caught | nothing |  | ☐ |
+| FAM-110d | "A kinnar can use this ability again on the next round to continue the song and force affected creatures to attempt another Will save" | when:sustain · check:save | Used again the next round, the song spends no frequency and asks each creature it fascinated for another Will save | nothing | Same drive: round 1 the dummy fails (fascinated, and `vina-song-affected` for 2 rounds); round 2 the familiar sings again → not refused, frequency still 0, the familiar carries `vina-song:continued`, and the dummy rolls Will again. Control: a creature never affected is not asked by a continuation (the predicate needs `vina-song-affected`) | ✅ |
+| FAM-110e | "on a failure, a creature is fascinated for an additional round" | effect:condition · ending:duration | A creature that fails again stays fascinated a round more | nothing | Same drive: round 2's failure → fascinated again for a round, where at round 2's start it had lapsed (control) | ✅ |
+| FAM-110f | "Once the kinnar stops playing, they can't use this ability again for 1 hour." | economy:cooldown | A round without the song ends it, and the next song is refused for an hour of world time | nothing | Same drive: rounds 3 and 4 without a song → the round-4 song refused (frequency 0, nothing posted); +1 h → refilled. `continuesNextRound` re-lends the allowance each continued round, so the hour counts from the last | ✅ |
+| FAM-110g | "A creature that succeeds at any save or has its fascination broken is temporarily immune to that kinnar's Vina Song for 24 hours." | ending:immunity-after | A creature that succeeded, or whose fascination broke, is not caught by that familiar's song for 24 hours | nothing | Cloud, world pf: a success → `vina-song-immune` for 24 hours, and the next song asks that creature nothing (control: before it, the dummy was caught). Gap: a fascination broken early grants no immunity, and the immunity is to every kinnar's song, not that kinnar's | ⚠️ |
+| FAM-110h | "Kinnars are immune to this ability." | reach:filtered | A kinnar in the emanation is never caught | nothing | Same drive, the dummy given the kinnar trait → the song asks it nothing; without the trait it was caught (control) | ✅ |
 
 ### FAM-111 Wavesense
 

@@ -63,6 +63,7 @@ import { WitchsBottle } from "./vanilla/witchs-bottle.mjs";
 import { CovenSpell } from "./economy/coven-spell.mjs";
 import { WitchsBroom } from "./vanilla/witchs-broom.mjs";
 import { WitchsHut } from "./vanilla/witchs-hut.mjs";
+import { ContinuedUse } from "./vanilla/continued-use.mjs";
 import { FamiliarMaster } from "./dependents/familiar-master.mjs";
 import { FamiliarElements } from "./dependents/familiar-elements.mjs";
 import { Hiding } from "./vanilla/hiding.mjs";
@@ -340,6 +341,7 @@ export const INIT = [
     ["a hut brought to life", () => { WitchsHut.register(); WitchsHut.registerHooks(); }],
     ["what a familiar gives its master", () => { FamiliarMaster.register(); FamiliarMaster.registerHooks(); }],
     ["an elemental familiar's nature", () => { FamiliarElements.register(); FamiliarElements.registerHooks(); }],
+    ["a use continued the next round", () => ContinuedUse.register()],
     ["Hide and Sneak need cover or concealment", () => { Hiding.register(); Hiding.registerHooks(); }],
     ["a bonus against spells aimed at the armor", () => ArmorSpellBonus.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],

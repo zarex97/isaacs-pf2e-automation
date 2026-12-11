@@ -70,6 +70,7 @@ export const AUTHORED_KEYS = Object.freeze([
     "reflectsSpell",
     "anointsBroom",
     "animatesHut",
+    "continuesNextRound",
     "healsOnRefocus",
     "actsUncommanded",
     "masterEffect",
