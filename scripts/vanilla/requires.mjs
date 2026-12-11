@@ -5,6 +5,7 @@ import { t } from "../i18n.mjs";
 import { chooseHeldWeapon, heldWeapons, weaponDamageTypes } from "../riders/weapon.mjs";
 import { VARIANT } from "../targeting/index.mjs";
 import { LIB_ID } from "../id.mjs";
+import { AttackLedger } from "../economy/attack-ledger.mjs";
 import { throwable } from "../riders/perspective.mjs";
 
 /** The flag on the caster that carries the multiple attack penalty chosen for a cast's attacks to its riders. */
@@ -58,6 +59,21 @@ export function unmetRequirement(spell, options = {}) {
         // The traits as prepared — a character's come from its ancestry and its effects, not its source.
         const own = [...(spell?.actor?.traits ?? spell?.actor?.system?.traits?.value ?? [])];
         if (requires.casterNotTraits.some((trait) => own.includes(trait))) return t("Requires.CasterNotTraits", { name: spell.name, traits: requires.casterNotTraits.join(", ") });
+    }
+    // `{ targetBleeds, orLastHit }` (1.9.0): the target takes persistent bleed damage, or the caster's last act was a hit on it
+    // with a weapon dealing `orLastHit` — *Blood in the Water*'s "The target is taking persistent bleed damage or your last
+    // action dealt slashing damage to the target".
+    if (requires && typeof requires === "object" && requires.targetBleeds) {
+        const target = [...(globalThis.game?.user?.targets ?? [])][0];
+        const bleeding = (target?.actor?.itemTypes?.condition ?? []).some((c) => c.slug === "persistent-damage" && c.system?.persistent?.damageType === "bleed");
+        const last = AttackLedger.lastAct(spell?.actor);
+        // The Strike's own weapon: an armament a feat grants is a weapon only in the Strike, its item the feat.
+        const strike = last?.item ? (spell.actor.system?.actions ?? []).find((action) => action.item?.id === last.item) : null;
+        const weapon = strike?.item ?? (last?.item ? spell.actor.items.get(last.item) : null);
+        const types = [weapon?.system?.damage?.damageType, ...Object.values(weapon?.system?.damageRolls ?? {}).map((r) => r.damageType)].filter(Boolean);
+        const slashed = !!requires.orLastHit && last?.kind === "strike" && ["success", "criticalSuccess"].includes(last.outcome)
+            && last.target === target?.document?.uuid && types.includes(requires.orLastHit);
+        if (!bleeding && !slashed) return t("Requires.BleedOrSlash", { name: spell.name, type: requires.orLastHit ?? "" });
     }
     // `{ strikeTagged }` (1.9.0): the user has a Strike with an item carrying the tag — *Sympathetic Strike*'s witch's armaments.
     if (requires && typeof requires === "object" && requires.strikeTagged) {

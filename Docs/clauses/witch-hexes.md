@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 103 |
-| ✅ | 118 |
-| ⚠️ | 1 |
+| ☐ | 99 |
+| ✅ | 121 |
+| ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 31 |
@@ -350,13 +350,13 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-27a | "Requirements The target is taking persistent bleed damage or your last action dealt slashing damage to the target." | economy:requires · economy:last-action | The cast is refused with a reason unless the target has persistent bleed or the witch's previous action dealt it slashing damage | nothing — `requires` (cast stage 5) and `followsStrike` (`last-action`) are the precedents |  | ☐ |
+| WHX-27a | "Requirements The target is taking persistent bleed damage or your last action dealt slashing damage to the target." | economy:requires · economy:last-action | The cast is refused with a reason unless the target has persistent bleed or the witch's previous action dealt it slashing damage | nothing — `requires` (cast stage 5) and `followsStrike` (`last-action`) are the precedents | Cloud, world pf, in an encounter, ZZ Witch L9 at the dummy: with neither reason the cast was refused ("needs a target taking persistent bleed damage, or one your last Strike hit for slashing damage"), no card (control); after an Eldritch Nails (slashing) Strike hit it, the cast went through; with the dummy taking persistent bleed, it went through too (`requires: { targetBleeds, orLastHit: "slashing" }`) | ✅ |
 | WHX-27b | "You summon the spirits of aquatic predators to appear as a spectral swarm around the target." | when:cast · reach:single · reach:filtered · ending:sustained | Cast at one creature that can bleed within 30 feet; lasts while Sustained, up to 1 minute | pf2e: 30 feet, `1 creature that can bleed`, basic Reflex, 2d6 spirit, sustained 1 minute; no table entry | Cloud, world pf, ZZ Witch L9 (rank-5 hexes), out of an encounter: Blood in the Water at the dummy: its effect and *Sustain Blood in the Water*. | ✅ |
 | WHX-27c | "When you Cast or Sustain this Spell, the target takes 2d6 spirit damage (basic Reflex save)." | when:cast · when:sustain · check:basic-save · effect:damage · effect:recast | The cast and each Sustain roll 2d6 spirit against the target's basic Reflex save | pf2e's card at the cast only; `Sustain.apply` with `repeat` (VS-53e) is the precedent | Cloud, world pf, ZZ Witch L9 (rank-5 hexes), out of an encounter: the cast rolled spirit damage against the dummy's basic Reflex: 20 damage landed by itself. | ✅ |
-| WHX-27d | "If the target takes any damage from the spell, it treats all water as difficult terrain for 1 round as the predators try to drag them down." | effect:terrain · ending:duration | Damaged: for 1 round, water costs the target as difficult terrain; undamaged, not | nothing |  | ☐ |
+| WHX-27d | "If the target takes any damage from the spell, it treats all water as difficult terrain for 1 round as the predators try to drag them down." | effect:terrain · ending:duration | Damaged: for 1 round, water costs the target as difficult terrain; undamaged, not | nothing | Cloud, world pf: a damaged target gets "dragged down: water is difficult terrain" for 1 round with `self:water-difficult-terrain`, a marker only — the board has no water to read, so what a square of water costs it is the table's | ⚠️ |
 | WHX-27e | "The spectral predators don't take up space, grant flanking, or have any other attributes a creature would." | — | Nothing to automate: nothing is put on the board | nothing |  | — |
-| WHX-27f | "If you deal slashing damage to the target while the spell is active, you automatically Sustain this Spell." | when:damage-dealt · when:sustain | Slashing damage the witch deals the target counts as that turn's Sustain: the spirit damage repeats and the hex does not lapse, at no action | nothing |  | ☐ |
-| WHX-27g | "If you cast blood in the water while a previous casting of this hex is still in effect, the previous effect ends." | ending:replaces-previous | A new casting ends the old one | nothing — `endsPrevious` (VS-84d) is the precedent |  | ☐ |
+| WHX-27f | "If you deal slashing damage to the target while the spell is active, you automatically Sustain this Spell." | when:damage-dealt · when:sustain | Slashing damage the witch deals the target counts as that turn's Sustain: the spirit damage repeats and the hex does not lapse, at no action | nothing | Round 2, the witch's Eldritch Nails hit the dummy and its slashing damage was rolled: the hex was Sustained by itself — "Sustain Blood in the Water: Sustained", its spell card posted again for the spirit damage, the Sustain's last round now 2 — with no action spent (`sustainedByDamage`) | ✅ |
+| WHX-27g | "If you cast blood in the water while a previous casting of this hex is still in effect, the previous effect ends." | ending:replaces-previous | A new casting ends the old one | nothing — `endsPrevious` (VS-84d) is the precedent | The second cast, on the bleeding dummy, while the first stood: one Blood in the Water effect after, not two (`endsPrevious`) | ✅ |
 | WHX-27h | "Heightened (+2) The damage dealt increases by 2d6." | scaling:dice-per-rank · effect:damage | Rank 5: 4d6 | pf2e's interval heightening | Cloud, world pf, cast at the dummy, the damage roll's formula read off the card: L1 (rank 1) 2d6 spirit; L9 (rank 5) 2d6 + 2d6 = 4d6 — +2d6 every two ranks. | ✅ |
 
 ### WHX-28 Censure Falsehoods

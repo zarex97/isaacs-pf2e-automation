@@ -3741,6 +3741,8 @@ function effectSource(label, rules, rider, context) {
         source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { vengeance: { ...rider.apply.vengeance,
             casterUuid: context.originActor?.uuid ?? null, dc: RiderExtensions.resolveDC("spell", context), rank: Number(castItemOf(context)?.rank) || 1 } } });
     }
+    // Damage that Sustains it — *Blood in the Water* (1.9.0, `sustain-on-damage.mjs`).
+    if (rider.apply?.sustainedByDamage) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { sustainedByDamage: rider.apply.sustainedByDamage } });
     // The mark another effect's `vengeance` looks for, with who set it.
     if (rider.apply?.markedBy) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { markedBy: context.originActor?.uuid ?? null } });
     // Two creatures' sight shared — *Share Vision* (1.9.0, `vision-link.mjs`): the caster's own effect partners the creature

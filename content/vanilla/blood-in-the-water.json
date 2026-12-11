@@ -51,11 +51,43 @@
                 "sustained": {
                     "repeat": true
                 },
+                "endsPrevious": true,
+                "sustainedByDamage": {
+                    "type": "slashing"
+                }
+            }
+        },
+        {
+            "outcomes": [
+                "success",
+                "failure",
+                "criticalFailure"
+            ],
+            "duration": {
+                "value": 1,
+                "unit": "rounds",
+                "expiry": "turn-start"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.blood-in-the-water.Dragged",
+                "slug": "blood-in-the-water-dragged",
+                "rules": [
+                    {
+                        "key": "RollOption",
+                        "domain": "all",
+                        "option": "self:water-difficult-terrain"
+                    }
+                ],
                 "endsPrevious": true
             }
         }
     ],
     "areaTargeting": {
         "maxTargets": 1
+    },
+    "requires": {
+        "targetBleeds": true,
+        "orLastHit": "slashing"
     }
 }

@@ -63,7 +63,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Blindness | 3 |  | success: blinded (until its next turn); failure: blinded (1 minutes); crit. failure: blinded (no end); crit. success / success / failure / crit. failure: temporarily immune to blindness (1 minutes); crit. success / success / failure / crit. failure: GM note: “The target is temporarily immune to blindness and is unaffected.” |  |
 | Blister | 5 |  | success: Blisters (1 minutes); failure: Blisters (1 minutes); crit. failure: Blisters (1 minutes) |  |
 | Blood Duplicate | 2 |  | 1 piercing (on you); blood duplicate (1 hours, on you) |  |
-| Blood in the Water | 3 | up to 1 | success: 2d6 spirit; failure: 2d6 spirit; crit. failure: 2d6 spirit; blood in the water (1 minutes, while Sustained) |  |
+| Blood in the Water | 3 | up to 1 | success: 2d6 spirit; failure: 2d6 spirit; crit. failure: 2d6 spirit; blood in the water (1 minutes, while Sustained); success / failure / crit. failure: dragged down: water is difficult terrain (1 rounds) |  |
 | Blood Ward | 1 | up to 1 | blood ward (1 minutes, while Sustained); spell-effect-blood-ward |  |
 | Blur | 2 |  | concealed (1 minutes) |  |
 | boost-modulation |  |  |  |  |

@@ -313,7 +313,8 @@
             "Carries": "{name} needs the right tools on you.",
             "InnovationAdjacent": "{name} needs your innovation adjacent to you, or held or worn.",
             "TargetMaxSize": "{name} needs one target no larger than {size}.",
-            "StrikeTagged": "{name} needs a Strike with one of the weapons it names."
+            "StrikeTagged": "{name} needs a Strike with one of the weapons it names.",
+            "BleedOrSlash": "{name} needs a target taking persistent bleed damage, or one your last Strike hit for {type} damage."
         },
         "Dismiss": {
             "Name": "Dismiss {name}",
@@ -1830,7 +1831,8 @@
                 "Veil": "veil of dreams"
             },
             "blood-in-the-water": {
-                "Predators": "blood in the water"
+                "Predators": "blood in the water",
+                "Dragged": "dragged down: water is difficult terrain"
             },
             "malicious-shadow": {
                 "Shadow": "malicious shadow"
