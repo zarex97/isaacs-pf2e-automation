@@ -1809,7 +1809,9 @@
                 "Will": "manifest will"
             },
             "scroungers-glee": {
-                "Glee": "scrounger's glee"
+                "Glee": "scrounger's glee",
+                "Dismiss": "Dismiss, healing the striker",
+                "DismissPrompt": "An ally critically hit the target of Scrounger's Glee. Dismiss it as a reaction to heal that ally?"
             },
             "share-vision": {
                 "Vision": "shared vision"

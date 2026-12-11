@@ -356,7 +356,8 @@ export async function resolveReaction(payload) {
     const origin = await fromUuid(payload.originUuid);
     const originActor = origin?.actor ?? origin;
     const target = payload.targetUuid ? await fromUuid(payload.targetUuid) : null;
-    const actor = target?.actor ?? originActor;
+    // A token's actor, or the actor itself when the card named one (a reaction an effect carries, `to: "caster"`).
+    const actor = target?.actor ?? (target?.documentName === "Actor" ? target : null) ?? originActor;
 
     // The creature the event was about, carried across the card so a nested `trigger` rider can reach it.
     const eventTarget = payload.eventTargetUuid ? await fromUuid(payload.eventTargetUuid) : null;

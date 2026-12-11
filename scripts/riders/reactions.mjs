@@ -81,8 +81,13 @@ function frequencyLeftOn(item) {
  * been edited out of the compendium.
  */
 export async function offerReaction(rider, context) {
-    const actor = context.originActor;
     const item = context.riderItem ?? context.item;
+    // `to: "caster"` (1.9.0): a reaction an effect carries, offered to whoever cast it rather than to its holder, who stays its
+    // target — *Scrounger's Glee*'s "You can Dismiss the spell as a reaction when an ally critically succeeds at a Strike
+    // against the target".
+    const carrier = rider.apply.to === "caster" ? [context.riderItem, context.item].find((i) => i?.type === "effect") : null;
+    const caster = carrier ? (carrier.origin ?? (carrier.system?.context?.origin?.actor ? fromUuidSync(carrier.system.context.origin.actor) : null)) : null;
+    const actor = caster ?? context.originActor;
     if (!actor || !item) return;
 
     // One occasion, one offer. A chat message names most of them; an `ally-damaged` blow has none, so the
@@ -107,9 +112,9 @@ export async function offerReaction(rider, context) {
     const recipients = new Set(ChatMessage.getWhisperRecipients("GM").map((user) => user.id));
     for (const user of owners) recipients.add(user.id);
 
-    const label = foundry.utils.escapeHTML(rider.apply.label ?? `Use ${item.name}`);
+    const label = foundry.utils.escapeHTML(rider.apply.label ? game.i18n.localize(rider.apply.label) : `Use ${item.name}`);
     const prompt = foundry.utils.escapeHTML(
-        rider.apply.prompt ?? `${item.name} can be used as a reaction. Spend it?`,
+        rider.apply.prompt ? game.i18n.localize(rider.apply.prompt) : `${item.name} can be used as a reaction. Spend it?`,
     );
 
     await ChatMessage.create({
@@ -133,7 +138,7 @@ export async function offerReaction(rider, context) {
                     riderItemUuid: item.uuid,
                     riderIndex: context.riderIndex,
                     originUuid: actor.uuid,
-                    targetUuid: context.target?.uuid ?? context.actor?.uuid ?? null,
+                    targetUuid: caster ? carrier.parent?.uuid ?? null : context.target?.uuid ?? context.actor?.uuid ?? null,
                     // The other end of the event, which a `self` reaction would otherwise lose: the
                     // reaction is offered to its owner, so `target` is the owner too, and Antithesis
                     // needs to know who struck them — "the **triggering creature** takes 2d6 spirit".

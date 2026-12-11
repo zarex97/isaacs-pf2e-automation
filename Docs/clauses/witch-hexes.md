@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 125 |
-| ✅ | 97 |
+| ☐ | 122 |
+| ✅ | 100 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -241,9 +241,9 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | WHX-17a | "With a cruel laugh and a flash of your canines, you make a target understand that death is coming to claim it and that its demise will serve to strengthen another." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; the hex lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, Will, sustained 1 minute; no table entry | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: one target, Will from the card, *Sustain Scrounger's Glee* on a failure. | ✅ |
 | WHX-17b | "The target becomes Frightened 1 if it fails a Will save (or Frightened 2 on a critical failure)." | check:save · effect:condition | Failure: frightened 1; critical failure: frightened 2 | pf2e's card rolls the save from the target row; the condition by hand | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: success: nothing; failure frightened 1; critical failure frightened 2. | ✅ |
-| WHX-17c | "This condition can't be reduced below 1 while the spell is active and the target can hear you." | effect:condition-floor · ending:sustained | While Sustained and the target can hear the witch, its frightened doesn't drop below 1 at its turn ends; deafened, it does | nothing — `floor` (`riders/condition-floor.mjs`, VS-88b) holds by sight, not hearing |  | ☐ |
-| WHX-17d | "You can Dismiss the spell as a reaction when an ally critically succeeds at a Strike against the target, restoring (ceil(@item.level/2))d4[healing] Hit Points to that ally." | when:strike-received · economy:reaction · ending:dismiss · effect:heal | When an ally's Strike critically hits the target, the witch is offered a reaction: taken, the hex ends and that ally regains (half the rank, rounded up)d4 | nothing — `dismiss: true` (`riders/dismiss.mjs`, VS-42d) grants an action, not a reaction |  | ☐ |
-| WHX-17e | "Heightened (+2) The number of Hit Points restored when you Dismiss the spell increases by 1d4." | scaling:dice-per-rank · effect:heal | Rank 3: 2d4 | pf2e's `ceil(@item.level/2)` formula in the text |  | ☐ |
+| WHX-17c | "This condition can't be reduced below 1 while the spell is active and the target can hear you." | effect:condition-floor · ending:sustained | While Sustained and the target can hear the witch, its frightened doesn't drop below 1 at its turn ends; deafened, it does | nothing — `floor` (`riders/condition-floor.mjs`, VS-88b) holds by sight, not hearing | Cloud, world pf, ZZ Witch L9's Scrounger's Glee on the dummy, its Will a natural 1: frightened 2. pf2e's decrease → 1, again → held at 1. The dummy deafened, the same decrease → 0 (control) (`floor` with `hearing: true`) | ✅ |
+| WHX-17d | "You can Dismiss the spell as a reaction when an ally critically succeeds at a Strike against the target, restoring (ceil(@item.level/2))d4[healing] Hit Points to that ally." | when:strike-received · economy:reaction · ending:dismiss · effect:heal | When an ally's Strike critically hits the target, the witch is offered a reaction: taken, the hex ends and that ally regains (half the rank, rounded up)d4 | nothing — `dismiss: true` (`riders/dismiss.mjs`, VS-42d) grants an action, not a reaction | Recast (frightened 2), then ZZ Witch L1's Strike at the dummy a natural 20 (critical): a reaction card was whispered to ZZ Witch L9 (`reaction` with `to: "caster"`, carried on the hex); clicked, L1 regained 10 Hit Points and the hex's effect was gone from the dummy. Before the fix the same card went to the dummy and healed nothing (control of the routing) | ✅ |
+| WHX-17e | "Heightened (+2) The number of Hit Points restored when you Dismiss the spell increases by 1d4." | scaling:dice-per-rank · effect:heal | Rank 3: 2d4 | pf2e's `ceil(@item.level/2)` formula in the text | L9's hexes are rank 5, so (ceil(5/2))d4 = 3d4: the dismiss healed 6 and 10 on two drives, both within 3–12 | ✅ |
 
 ### WHX-18 Share Vision
 

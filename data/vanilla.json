@@ -18560,8 +18560,41 @@
                         "floor": {
                             "slug": "frightened",
                             "value": 1,
-                            "sight": false
-                        }
+                            "sight": false,
+                            "hearing": true
+                        },
+                        "carries": [
+                            {
+                                "event": "strike-received",
+                                "outcomes": [
+                                    "criticalSuccess"
+                                ],
+                                "predicate": [
+                                    "rider:trigger:enemy"
+                                ],
+                                "apply": {
+                                    "type": "reaction",
+                                    "label": "ISAACS_AUTOMATION.Vanilla.scroungers-glee.Dismiss",
+                                    "prompt": "ISAACS_AUTOMATION.Vanilla.scroungers-glee.DismissPrompt",
+                                    "riders": [
+                                        {
+                                            "trigger": true,
+                                            "apply": {
+                                                "type": "heal",
+                                                "formula": "(ceil(ceil(@origin.level / 2) / 2))d4"
+                                            }
+                                        },
+                                        {
+                                            "apply": {
+                                                "type": "expire",
+                                                "slug": "scroungers-glee"
+                                            }
+                                        }
+                                    ],
+                                    "to": "caster"
+                                }
+                            }
+                        ]
                     }
                 }
             ],
