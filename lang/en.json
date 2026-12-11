@@ -2185,6 +2185,19 @@
             },
             "share-senses": {
                 "Senses": "Sensing through the familiar"
+            },
+            "pot-of-tea": {
+                "Brew": "Brew a pot of tea",
+                "BrewText": "Once per day, 10 minutes: a pot that stays good for 1 hour.",
+                "First": "First Infusion",
+                "FirstText": "Pour for yourself and an adjacent ally: 1d8 × half your master's level Hit Points, and +4 to the next save against disease or poison within a day.",
+                "Second": "Second Infusion",
+                "SecondText": "Pour for yourself and an adjacent ally: 1d4 × half your master's level Hit Points, and +2 to the next save against disease or poison within a day.",
+                "Third": "Third Infusion",
+                "ThirdText": "Pour for yourself and an adjacent ally: temporary Hit Points equal to your master's level for 1 hour.",
+                "Ward4": "Tea: +4 against disease and poison",
+                "Ward2": "Tea: +2 against disease and poison",
+                "Warm": "Tea's warmth"
             }
         },
         "Conditions": {
@@ -3690,7 +3703,11 @@
             "InnateRestored": "{actor} can cast {spell} again today.",
             "Restores": "Restores {actor}",
             "NeedsCast": "{item} needs its master to have cast a spell with {traits} this turn.",
-            "LanguageQuestion": "Which of your languages does {familiar} speak?"
+            "LanguageQuestion": "Which of your languages does {familiar} speak?",
+            "NotInEncounter": "{item} takes minutes: not in an encounter.",
+            "NoPot": "{familiar} has no pot of tea brewed.",
+            "PotCold": "{familiar}'s pot has gone cold.",
+            "OutOfOrder": "{item} must wait its turn: the infusions are poured in order."
         },
         "FamiliarElements": {
             "Still": "Still as the air: invisible",

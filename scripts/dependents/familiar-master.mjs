@@ -89,8 +89,9 @@ async function syncNow(familiar) {
                 await master.createEmbeddedDocuments("Item", [source]);
             }
         }
-        const action = configOf(ability, "masterAction");
-        if (action) {
+        // A list grants several (*Pot of Tea*: the brew and its three infusions), each remembered by its place.
+        const actions = [configOf(ability, "masterAction") ?? []].flat();
+        for (const [index, action] of actions.entries()) {
             // `on: "familiar"` — the familiar's own action (*Restorative Familiar*); `riders` travel on the granted copy.
             const holder = action.on === "familiar" ? familiar : master;
             await holder.createEmbeddedDocuments("Item", [{
@@ -98,12 +99,29 @@ async function syncNow(familiar) {
                 system: { actionType: { value: action.actionType ?? "action" }, actions: { value: action.actionType === "free" ? null : Number(action.actions) || 1 },
                     traits: { value: action.traits ?? [], rarity: "common" }, description: { value: `<p>${game.i18n.localize(action.text ?? "")}</p>` },
                     ...(action.frequency ? { frequency: { max: Number(action.frequency.max) || 1, value: Number(action.frequency.max) || 1, per: action.frequency.per ?? "day" } } : {}) },
-                flags: { [LIB_ID]: { [SOURCE]: ability.id, [ACTION]: { abilityId: ability.id, familiarId: familiar.id }, ...(action.riders ? { riders: action.riders } : {}) } },
+                flags: { [LIB_ID]: { [SOURCE]: ability.id, [ACTION]: { abilityId: ability.id, familiarId: familiar.id, index },
+                    ...(action.riders ? { riders: action.riders } : {}), ...(action.requires ? { requires: action.requires } : {}) } },
             }]);
         }
     }
 }
 
+
+const POT = "pot";
+const POT_REFUSALS = { NoPot: "FamiliarMaster.NoPot", PotCold: "FamiliarMaster.PotCold", OutOfOrder: "FamiliarMaster.OutOfOrder" };
+
+/** Why the n-th infusion cannot be poured from this pot now, as a lang key's last part, or null. Pure. */
+export function potRefusal(pot, serves, now) {
+    if (!pot) return "NoPot";
+    if (now > Number(pot.at) + (Number(pot.lasts) || 60) * 60) return "PotCold";
+    if (Number(pot.next) !== Number(serves)) return "OutOfOrder";
+    return null;
+}
+
+/** The `masterAction` a granted action was made from, by its place in the list. */
+function actionSpec(familiar, spec) {
+    return [configOf(familiar?.items?.get(spec?.abilityId), "masterAction") ?? []].flat()[Number(spec?.index) || 0] ?? null;
+}
 
 /** Whether two tokens share a space: the smaller one's centre inside the other's square. Pure on their documents. */
 export function shareSpace(a, b, grid = canvas?.grid?.size ?? 100) {
@@ -190,11 +208,41 @@ export const FamiliarMaster = {
             ui.notifications.warn(t("FamiliarMaster.NeedsCast", { item: item.name, traits: [spec.traits].flat().join(", ") }));
             return false;
         }, { doors: ["action"] });
+        // A brew and what it pours (1.9.0, *Pot of Tea*): `minutes` (an activity the clock pays, never in an encounter),
+        // `brews: { lasts }` (a pot standing `lasts` minutes), `serves: n` (the pot's n-th infusion, in order, once).
+        CastPipeline.before("a familiar's brew and what it pours", 4, (item) => {
+            const spec = item?.flags?.[LIB_ID]?.[ACTION];
+            const familiar = spec ? game.actors.get(spec.familiarId) : null;
+            const action = spec ? actionSpec(familiar, spec) : null;
+            if (!action) return true;
+            if (action.minutes && game.combats?.some((c) => c.started && c.combatants.some((x) => x.actor === item.actor || x.actor === masterOf(familiar)))) {
+                ui.notifications.warn(t("FamiliarMaster.NotInEncounter", { item: item.name }));
+                return false;
+            }
+            if (!action.serves) return true;
+            const refusal = potRefusal(familiar.getFlag(LIB_ID, POT), action.serves, game.time.worldTime);
+            if (!refusal) return true;
+            ui.notifications.warn(t(POT_REFUSALS[refusal], { item: item.name, familiar: familiar.name }));
+            return false;
+        }, { doors: ["action"] });
+        CastPipeline.after("a familiar's brew and what it pours", 42, async (_cast, item) => {
+            const spec = item?.flags?.[LIB_ID]?.[ACTION];
+            const familiar = spec ? game.actors.get(spec.familiarId) : null;
+            const action = spec ? actionSpec(familiar, spec) : null;
+            if (!action) return;
+            if (action.minutes) await game.time.advance(Number(action.minutes) * 60);
+            if (action.brews) await familiar.setFlag(LIB_ID, POT, { at: game.time.worldTime, next: 1, lasts: Number(action.brews.lasts) || 60, last: Number(action.brews.infusions) || 3 });
+            if (action.serves) {
+                const pot = familiar.getFlag(LIB_ID, POT);
+                if (pot && action.serves >= pot.last) await familiar.unsetFlag(LIB_ID, POT);
+                else if (pot) await familiar.setFlag(LIB_ID, POT, { ...pot, next: action.serves + 1 });
+            }
+        }, { doors: ["action"] });
         CastPipeline.before("a familiar's gift to its master, refused when apart", 4, (item) => {
             const spec = item?.flags?.[LIB_ID]?.[ACTION];
             if (!spec) return true;
             const familiar = game.actors.get(spec.familiarId);
-            const action = configOf(familiar?.items?.get(spec.abilityId), "masterAction");
+            const action = actionSpec(familiar, spec);
             const master = masterOf(familiar);
             if (action?.restoresInnate && !spentInnate(master, action.restoresInnate).length) {
                 ui.notifications.warn(t("FamiliarMaster.NoInnate", { actor: master?.name ?? "" }));
@@ -213,7 +261,7 @@ export const FamiliarMaster = {
             const spec = item?.flags?.[LIB_ID]?.[ACTION];
             if (!spec) return;
             const familiar = game.actors.get(spec.familiarId);
-            const action = configOf(familiar?.items?.get(spec.abilityId), "masterAction");
+            const action = actionSpec(familiar, spec);
             const master = masterOf(familiar);
             if (action?.healsMaster && master) await healMaster(master, familiar, action.healsMaster);
             if (action?.restoresInnate && master) await restoreInnate(master, action.restoresInnate);

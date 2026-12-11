@@ -18165,6 +18165,255 @@
                 }
             }
         },
+        "pot-of-tea": {
+            "type": "action",
+            "masterAction": [
+                {
+                    "on": "familiar",
+                    "name": "ISAACS_AUTOMATION.Vanilla.pot-of-tea.Brew",
+                    "text": "ISAACS_AUTOMATION.Vanilla.pot-of-tea.BrewText",
+                    "actionType": "action",
+                    "actions": 1,
+                    "traits": [
+                        "manipulate"
+                    ],
+                    "frequency": {
+                        "max": 1,
+                        "per": "day"
+                    },
+                    "minutes": 10,
+                    "brews": {
+                        "lasts": 60,
+                        "infusions": 3
+                    }
+                },
+                {
+                    "on": "familiar",
+                    "name": "ISAACS_AUTOMATION.Vanilla.pot-of-tea.First",
+                    "text": "ISAACS_AUTOMATION.Vanilla.pot-of-tea.FirstText",
+                    "actions": 2,
+                    "traits": [
+                        "manipulate"
+                    ],
+                    "serves": 1,
+                    "requires": {
+                        "targetAlly": true,
+                        "targetWithin": 5
+                    },
+                    "riders": [
+                        {
+                            "event": "action-used",
+                            "apply": {
+                                "type": "heal",
+                                "formula": "(max(1,floor(@origin.level/2)))d8"
+                            }
+                        },
+                        {
+                            "event": "action-used",
+                            "apply": {
+                                "type": "heal",
+                                "formula": "(max(1,floor(@origin.level/2)))d8"
+                            },
+                            "self": true
+                        },
+                        {
+                            "event": "action-used",
+                            "apply": {
+                                "type": "effect",
+                                "label": "ISAACS_AUTOMATION.Vanilla.pot-of-tea.Ward4",
+                                "rules": [
+                                    {
+                                        "key": "FlatModifier",
+                                        "selector": "saving-throw",
+                                        "type": "circumstance",
+                                        "value": 4,
+                                        "predicate": [
+                                            {
+                                                "or": [
+                                                    "item:trait:disease",
+                                                    "item:trait:poison",
+                                                    "origin:item:trait:disease",
+                                                    "origin:item:trait:poison"
+                                                ]
+                                            }
+                                        ],
+                                        "removeAfterRoll": "if-enabled"
+                                    }
+                                ]
+                            },
+                            "duration": {
+                                "value": 24,
+                                "unit": "hours"
+                            }
+                        },
+                        {
+                            "event": "action-used",
+                            "apply": {
+                                "type": "effect",
+                                "label": "ISAACS_AUTOMATION.Vanilla.pot-of-tea.Ward4",
+                                "rules": [
+                                    {
+                                        "key": "FlatModifier",
+                                        "selector": "saving-throw",
+                                        "type": "circumstance",
+                                        "value": 4,
+                                        "predicate": [
+                                            {
+                                                "or": [
+                                                    "item:trait:disease",
+                                                    "item:trait:poison",
+                                                    "origin:item:trait:disease",
+                                                    "origin:item:trait:poison"
+                                                ]
+                                            }
+                                        ],
+                                        "removeAfterRoll": "if-enabled"
+                                    }
+                                ]
+                            },
+                            "self": true,
+                            "duration": {
+                                "value": 24,
+                                "unit": "hours"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "on": "familiar",
+                    "name": "ISAACS_AUTOMATION.Vanilla.pot-of-tea.Second",
+                    "text": "ISAACS_AUTOMATION.Vanilla.pot-of-tea.SecondText",
+                    "actions": 2,
+                    "traits": [
+                        "manipulate"
+                    ],
+                    "serves": 2,
+                    "requires": {
+                        "targetAlly": true,
+                        "targetWithin": 5
+                    },
+                    "riders": [
+                        {
+                            "event": "action-used",
+                            "apply": {
+                                "type": "heal",
+                                "formula": "(max(1,floor(@origin.level/2)))d4"
+                            }
+                        },
+                        {
+                            "event": "action-used",
+                            "apply": {
+                                "type": "heal",
+                                "formula": "(max(1,floor(@origin.level/2)))d4"
+                            },
+                            "self": true
+                        },
+                        {
+                            "event": "action-used",
+                            "apply": {
+                                "type": "effect",
+                                "label": "ISAACS_AUTOMATION.Vanilla.pot-of-tea.Ward2",
+                                "rules": [
+                                    {
+                                        "key": "FlatModifier",
+                                        "selector": "saving-throw",
+                                        "type": "circumstance",
+                                        "value": 2,
+                                        "predicate": [
+                                            {
+                                                "or": [
+                                                    "item:trait:disease",
+                                                    "item:trait:poison",
+                                                    "origin:item:trait:disease",
+                                                    "origin:item:trait:poison"
+                                                ]
+                                            }
+                                        ],
+                                        "removeAfterRoll": "if-enabled"
+                                    }
+                                ]
+                            },
+                            "duration": {
+                                "value": 24,
+                                "unit": "hours"
+                            }
+                        },
+                        {
+                            "event": "action-used",
+                            "apply": {
+                                "type": "effect",
+                                "label": "ISAACS_AUTOMATION.Vanilla.pot-of-tea.Ward2",
+                                "rules": [
+                                    {
+                                        "key": "FlatModifier",
+                                        "selector": "saving-throw",
+                                        "type": "circumstance",
+                                        "value": 2,
+                                        "predicate": [
+                                            {
+                                                "or": [
+                                                    "item:trait:disease",
+                                                    "item:trait:poison",
+                                                    "origin:item:trait:disease",
+                                                    "origin:item:trait:poison"
+                                                ]
+                                            }
+                                        ],
+                                        "removeAfterRoll": "if-enabled"
+                                    }
+                                ]
+                            },
+                            "self": true,
+                            "duration": {
+                                "value": 24,
+                                "unit": "hours"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "on": "familiar",
+                    "name": "ISAACS_AUTOMATION.Vanilla.pot-of-tea.Third",
+                    "text": "ISAACS_AUTOMATION.Vanilla.pot-of-tea.ThirdText",
+                    "actions": 2,
+                    "traits": [
+                        "manipulate"
+                    ],
+                    "serves": 3,
+                    "requires": {
+                        "targetAlly": true,
+                        "targetWithin": 5
+                    },
+                    "riders": [
+                        {
+                            "event": "action-used",
+                            "apply": {
+                                "type": "temp-hp",
+                                "value": "origin.level",
+                                "label": "ISAACS_AUTOMATION.Vanilla.pot-of-tea.Warm"
+                            },
+                            "duration": {
+                                "value": 1,
+                                "unit": "hours"
+                            }
+                        },
+                        {
+                            "event": "action-used",
+                            "apply": {
+                                "type": "temp-hp",
+                                "value": "origin.level",
+                                "label": "ISAACS_AUTOMATION.Vanilla.pot-of-tea.Warm"
+                            },
+                            "self": true,
+                            "duration": {
+                                "value": 1,
+                                "unit": "hours"
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
         "protection": {
             "castChoice": {
                 "flag": "extent",

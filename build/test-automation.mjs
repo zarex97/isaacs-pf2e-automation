@@ -2533,6 +2533,10 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
          castWith({ turn: "c:1:0", traits: ["fire"] }, "c:1:0", ["air", "electricity"]),
          preselected(armillary, ask, null, {}, { castThisTurn: () => true })[0].selection, preselected(armillary, ask, null, {}, { castThisTurn: () => false })[0].selection],
         [true, false, false, "d8", "d6"]);
+    const { potRefusal } = await import("../scripts/dependents/familiar-master.mjs");
+    check("pot of tea: no pot, cold after an hour, out of order, or the infusion that is next",
+        [potRefusal(null, 1, 0), potRefusal({ at: 0, next: 1, lasts: 60 }, 1, 3601), potRefusal({ at: 0, next: 1, lasts: 60 }, 2, 60), potRefusal({ at: 0, next: 2, lasts: 60 }, 2, 60)],
+        ["NoPot", "PotCold", "OutOfOrder", null]);
 }
 
 report("Automation tests");

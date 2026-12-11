@@ -23,12 +23,12 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 61 |
-| ✅ | 178 |
+| ☐ | 51 |
+| ✅ | 187 |
 | ⚠️ | 8 |
 | ❌ | 0 |
 | 🔧 | 0 |
-| — | 64 |
+| — | 65 |
 | **Total** | **311** |
 
 ## The items
@@ -747,16 +747,16 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-078a | "Once per day, your familiar can spend 10 minutes to brew fine tea leaves and herbs." | economy:frequency · economy:setup-time | Once a day, a 10-minute brew moves the world clock on and leaves the familiar a full pot; a second brew that day is refused | nothing — the ability has no rule elements |  | ☐ |
-| FAM-078b | "The tapir sage must focus on the tea during this time—if it performs any other action, the tea is ruined, though the tapir sage can start over again." | economy:setup-time | An action by the familiar while brewing ends the brew with no pot, and it may start again | nothing |  | ☐ |
-| FAM-078c | "Once the pot of tea is brewed, the tapir sage can serve two cups of tea with each of the below actions; each time, it gives 1 cup to an adjacent ally, and it drinks 1 cup itself." | economy:granted-action · reach:single · reach:allies | Each infusion is a 2-action use that reaches the familiar and one ally adjacent to it, refusing a farther one | nothing |  | ☐ |
-| FAM-078d | "The three infusions must be poured and offered in order (for example, the tapir sage can't serve the second infusion until it has served the first)." | economy:charges · economy:requires | The pot holds the three infusions in turn: serving one out of order is refused, and each is served once | nothing |  | ☐ |
-| FAM-078e | "The tea remains good for 1 hour after brewing; if not drunk by this point, the pot goes cold, and any remaining tea loses its power." | ending:duration | An hour of world time after the brew, the pot and its remaining infusions are gone | nothing |  | ☐ |
-| FAM-078f | "First Infusion 2 The infusion restores a number of Hit Points equal to 1d8 times half your level (minimum 1d8)" | effect:heal · scaling:from-level | The first infusion heals each drinker (1d8 × half the master's level, at least 1d8) by itself | nothing |  | ☐ |
-| FAM-078g | "grants a +4 circumstance bonus to the next saving throw against disease or poison attempted within 24 hours" | effect:bonus · ending:spent · ending:duration | Each drinker's next save against a disease or poison within 24 hours gets +4 circumstance, then the bonus is gone | nothing |  | ☐ |
-| FAM-078h | "Second Infusion 2 The infusion restores a number of Hit Points equal to 1d4 times half your level (minimum 1d4)" | effect:heal · scaling:from-level | The second infusion heals each drinker 1d4 × half the master's level, at least 1d4 | nothing |  | ☐ |
-| FAM-078i | "grants a +2 circumstance bonus to the next saving throw against disease or poison attempted within 24 hours" | effect:bonus · ending:spent · ending:duration | Each drinker's next save against a disease or poison within 24 hours gets +2 circumstance, then the bonus is gone | nothing |  | ☐ |
-| FAM-078j | "Third Infusion 2 The infusion grants temporary Hit Points equal to your level for 1 hour." | effect:temp-hp · scaling:from-level · ending:duration | The third infusion gives each drinker temporary Hit Points equal to the master's level, gone after 1 hour | nothing |  | ☐ |
+| FAM-078a | "Once per day, your familiar can spend 10 minutes to brew fine tea leaves and herbs." | economy:frequency · economy:setup-time | Once a day, a 10-minute brew moves the world clock on and leaves the familiar a full pot; a second brew that day is refused | nothing — the ability has no rule elements | Cloud, world pf: Pot of Tea picked → the familiar holds *Brew a pot of tea* (once per day) and the three infusions; brewed → the world clock 10 minutes on and a pot standing; a second brew → refused, 'no uses … left'; in an encounter → refused, 'takes minutes: not in an encounter' | ✅ |
+| FAM-078b | "The tapir sage must focus on the tea during this time—if it performs any other action, the tea is ruined, though the tapir sage can start over again." | economy:setup-time | An action by the familiar while brewing ends the brew with no pot, and it may start again | nothing | Nothing to automate: the brew's 10 minutes pass at once on the world clock as it is used, so no action of the familiar's can fall inside them; a brew the GM rules ruined is theirs to undo | — |
+| FAM-078c | "Once the pot of tea is brewed, the tapir sage can serve two cups of tea with each of the below actions; each time, it gives 1 cup to an adjacent ally, and it drinks 1 cup itself." | economy:granted-action · reach:single · reach:allies | Each infusion is a 2-action use that reaches the familiar and one ally adjacent to it, refusing a farther one | nothing | Same drive: each infusion is a 2-action use; aimed at the far D2 → refused, 'needs one creature within 5 feet targeted'; at ZZ Witch L1 beside the familiar → both she and the familiar drink | ✅ |
+| FAM-078d | "The three infusions must be poured and offered in order (for example, the tapir sage can't serve the second infusion until it has served the first)." | economy:charges · economy:requires | The pot holds the three infusions in turn: serving one out of order is refused, and each is served once | nothing | Same drive: the Second before the First → refused, 'must wait its turn'; the First twice → the second refused; after the Third the pot is gone and the First → 'no pot of tea brewed' | ✅ |
+| FAM-078e | "The tea remains good for 1 hour after brewing; if not drunk by this point, the pot goes cold, and any remaining tea loses its power." | ending:duration | An hour of world time after the brew, the pot and its remaining infusions are gone | nothing | Same drive: a fresh brew, an hour and a minute of world time later → the First refused, 'pot has gone cold'; within the hour it poured (control) | ✅ |
+| FAM-078f | "First Infusion 2 The infusion restores a number of Hit Points equal to 1d8 times half your level (minimum 1d8)" | effect:heal · scaling:from-level | The first infusion heals each drinker (1d8 × half the master's level, at least 1d8) by itself | nothing | Same drive, the master 19th: the First → the familiar 1 → 27 Hit Points, the ally 1 → 14 (her maximum), 9d8 rolled each | ✅ |
+| FAM-078g | "grants a +4 circumstance bonus to the next saving throw against disease or poison attempted within 24 hours" | effect:bonus · ending:spent · ending:duration | Each drinker's next save against a disease or poison within 24 hours gets +4 circumstance, then the bonus is gone | nothing | Same drive: the ally carries `Tea: +4 against disease and poison` (24 hours); her Fortitude with `item:trait:poison` → +4 circumstance, a plain Fortitude → none (control), and the next poison save → none (spent, `removeAfterRoll`) | ✅ |
+| FAM-078h | "Second Infusion 2 The infusion restores a number of Hit Points equal to 1d4 times half your level (minimum 1d4)" | effect:heal · scaling:from-level | The second infusion heals each drinker 1d4 × half the master's level, at least 1d4 | nothing | Same drive: the Second → 9d4 rolled for each drinker, the ally back to her maximum from 1 | ✅ |
+| FAM-078i | "grants a +2 circumstance bonus to the next saving throw against disease or poison attempted within 24 hours" | effect:bonus · ending:spent · ending:duration | Each drinker's next save against a disease or poison within 24 hours gets +2 circumstance, then the bonus is gone | nothing | Same drive: after the Second the ally carries `Tea: +2 against disease and poison`, the same one-save bonus as the First's (driven there: +4 once, then none) | ✅ |
+| FAM-078j | "Third Infusion 2 The infusion grants temporary Hit Points equal to your level for 1 hour." | effect:temp-hp · scaling:from-level · ending:duration | The third infusion gives each drinker temporary Hit Points equal to the master's level, gone after 1 hour | nothing | Same drive: the Third → 19 temporary Hit Points (the master's level) on the ally and on the familiar, from an effect of 1 hour | ✅ |
 
 ### FAM-079 Purify Air
 
