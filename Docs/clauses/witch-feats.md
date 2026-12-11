@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 64 |
-| ✅ | 103 |
+| ☐ | 59 |
+| ✅ | 108 |
 | ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -215,11 +215,11 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-15a | "Trigger A creature within 30 feet is reduced to 0 Hit Points in a way that doesn't destroy their body." | when:dying · economy:reaction | When any creature within 30 feet of the witch drops to 0 Hit Points, the witch is offered the reaction; not beyond 30 feet | nothing — the feat has no rule elements |  | ☐ |
-| WIF-15b | "Roll 1d12 to determine the damage type favored by your prediction." | check:random-table | Taken, a d12 rolls by itself and the card names the damage type | nothing |  | ☐ |
-| WIF-15c | "D12 Damage Type 1 acid 2-3 bludgeoning 4 cold 5 electricity 6 fire 7 mental 8-9 piercing 10 poison 11-12 slashing" | check:random-table | The roll maps to the table: 1 acid, 2–3 bludgeoning, 4 cold, 5 electricity, 6 fire, 7 mental, 8–9 piercing, 10 poison, 11–12 slashing | partial: Effect: Portents of the Haruspex carries the nine weaknesses keyed to its badge — dragged by hand, badge set by hand |  | ☐ |
-| WIF-15d | "The next time before the end of your next turn that you or your allies deals that damage type to an enemy" | when:damage-dealt · reach:allies · ending:next-turn · ending:spent | The portent ends after the first time the witch or an ally deals that type to an enemy, or at the end of the witch's next turn | nothing — pf2e's effect has no expiry tied to a hit |  | ☐ |
-| WIF-15e | "that enemy has weakness equal to your level against that damage" | effect:weakness · scaling:from-level | That damage lands with weakness equal to the witch's level on that enemy alone | partial: the effect's Weakness `@item.origin.level`, on whoever carries it |  | ☐ |
+| WIF-15a | "Trigger A creature within 30 feet is reduced to 0 Hit Points in a way that doesn't destroy their body." | when:dying · economy:reaction | When any creature within 30 feet of the witch drops to 0 Hit Points, the witch is offered the reaction; not beyond 30 feet | nothing — the feat has no rule elements | Cloud, world pf: ZZ Witch L9 (level 9) with Portents of the Haruspex: D2 dropping to 0 Hit Points 10 ft from her → "D2 drops near ZZ Witch L9. Use Portents of the Haruspex?"; the same drop 75 ft away offered nothing (`offeredAt: "creature-drops"`, `offeredWithin: 30`) | ✅ |
+| WIF-15b | "Roll 1d12 to determine the damage type favored by your prediction." | check:random-table | Taken, a d12 rolls by itself and the card names the damage type | nothing | Cloud, world pf: ZZ Witch L9 (level 9) with Portents of the Haruspex: taken, a d12 rolled by itself (6) and the card named "the portent favors Fire" (`portent`) | ✅ |
+| WIF-15c | "D12 Damage Type 1 acid 2-3 bludgeoning 4 cold 5 electricity 6 fire 7 mental 8-9 piercing 10 poison 11-12 slashing" | check:random-table | The roll maps to the table: 1 acid, 2–3 bludgeoning, 4 cold, 5 electricity, 6 fire, 7 mental, 8–9 piercing, 10 poison, 11–12 slashing | partial: Effect: Portents of the Haruspex carries the nine weaknesses keyed to its badge — dragged by hand, badge set by hand | Cloud, world pf: ZZ Witch L9 (level 9) with Portents of the Haruspex: the face mapped by the table — 6 → fire; the table (1 acid, 2–3 bludgeoning, 4 cold, 5 electricity, 6 fire, 7 mental, 8–9 piercing, 10 poison, 11–12 slashing) is the entry's | ✅ |
+| WIF-15d | "The next time before the end of your next turn that you or your allies deals that damage type to an enemy" | when:damage-dealt · reach:allies · ending:next-turn · ending:spent | The portent ends after the first time the witch or an ally deals that type to an enemy, or at the end of the witch's next turn | nothing — pf2e's effect has no expiry tied to a hit | Cloud, world pf: ZZ Witch L9 (level 9) with Portents of the Haruspex: the portent effect lasts until the end of her next turn (1 round, turn end); the first fire damage ZZ Witch L1, her ally, dealt the Ghoul Soldier spent it — a second fire hit took nothing extra | ✅ |
+| WIF-15e | "that enemy has weakness equal to your level against that damage" | effect:weakness · scaling:from-level | That damage lands with weakness equal to the witch's level on that enemy alone | partial: the effect's Weakness `@item.origin.level`, on whoever carries it | Cloud, world pf: ZZ Witch L9 (level 9) with Portents of the Haruspex: L1's 4 fire on the Ghoul (an enemy, no weakness of its own) → 13 (4 + her level 9); the second fire → 4; 4 cold → 4 (control) | ✅ |
 
 ### WIF-16 Rites of Convocation
 

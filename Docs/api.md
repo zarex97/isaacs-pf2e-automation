@@ -196,6 +196,9 @@ the master's daily count is refused, and once the day's picks are made they chan
 - Temporary items *(1.9.0)* — an effect put on by one of a character's temporary items (pf2e's daily crafting) ends at that
   character's next Rest for the Night, wherever it is (*Cauldron*). `grantsFormulas` takes `anyTraits`, a `maxLevel` for its
   base formulas, and `byLevel: { from, every, count }`, one more formula of at most that level as each is reached.
+- `portent: { within, table }` with `offeredAt: "creature-drops"` — a creature dropping to 0 Hit Points within `offeredWithin` feet
+  offers the reaction; used, a d12 picks the type on `table`, and the first damage of that type the holder or an ally deals an
+  enemy before the end of the holder's next turn takes the holder's level more (*Portents of the Haruspex*).
 - `scatterSwarm: { types }` — refused unless a swarm shares a square with the user's familiar; one of `types` is asked, the use's
   card gains it as a trait, and the swarm takes damage of that type equal to its weakness to area damage (*Scatter Swarm*).
 - `familiarLanguage: { suspendDays }` — as it arrives the GM is told whose kin the holder can speak with; a familiar replaced by

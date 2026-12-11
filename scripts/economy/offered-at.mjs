@@ -55,7 +55,7 @@ export async function offer(actor, trigger, key, { target = null } = {}) {
         offered.add(once);
         const take = await foundry.applications.api.DialogV2.confirm({
             window: { title: item.name },
-            content: `<p>${t(trigger === "turn-start" ? "OfferedAt.TurnStart" : trigger === "ally-reaction" ? "OfferedAt.AllyReaction" : trigger === "ally-moves-near" ? "OfferedAt.AllyMovesNear" : trigger === "creature-falls" ? "OfferedAt.CreatureFalls" : "OfferedAt.Trigger", { actor: actor.name, item: item.name, ally: target?.name ?? "" })}</p>`,
+            content: `<p>${t(trigger === "turn-start" ? "OfferedAt.TurnStart" : trigger === "ally-reaction" ? "OfferedAt.AllyReaction" : trigger === "ally-moves-near" ? "OfferedAt.AllyMovesNear" : trigger === "creature-falls" ? "OfferedAt.CreatureFalls" : trigger === "creature-drops" ? "OfferedAt.CreatureDrops" : "OfferedAt.Trigger", { actor: actor.name, item: item.name, ally: target?.name ?? "" })}</p>`,
             rejectClose: false,
         });
         // A spell is cast, through its entry (1.9.0) — *Patron's Puppet*'s "Trigger Your turn begins".

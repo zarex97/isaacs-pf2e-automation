@@ -727,7 +727,8 @@
                 "turnsBack": "Turned back on its source",
                 "raisesDead": "Raises the dead",
                 "familiarLanguage": "Speaks with the familiar's kin",
-                "scatterSwarm": "A swarm scattered by the familiar"
+                "scatterSwarm": "A swarm scattered by the familiar",
+                "portent": "A portent read in a fall"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -842,7 +843,8 @@
             "TurnsBack": "Offered when a {trait} effect targets its holder; the source rolls {save}",
             "RaisesDead": "A creature dead no longer than {days} days; its cost paid and its daily resources emptied only if it returns",
             "FamiliarLanguage": "The GM is told whose kin; a new familiar suspends it {days} days",
-            "ScatterSwarm": "Refused without a swarm in the familiar's space; it takes its area weakness as {types}"
+            "ScatterSwarm": "Refused without a swarm in the familiar's space; it takes its area weakness as {types}",
+            "Portent": "Offered when a creature within {within} feet drops to 0 HP; a d12 picks the type its next blow is weak to"
         },
         "Vanilla": {
             "command": {
@@ -2659,7 +2661,8 @@
             "Trigger": "{item}'s trigger: use it now ({actor})?",
             "AllyReaction": "{ally}'s reaction helped {actor}. Use {item} on {ally}?",
             "AllyMovesNear": "{ally} moved near {actor}. Use {item} on {ally}?",
-            "CreatureFalls": "{ally} is falling near {actor}. Use {item} on them?"
+            "CreatureFalls": "{ally} is falling near {actor}. Use {item} on them?",
+            "CreatureDrops": "{ally} drops near {actor}. Use {item}?"
         },
         "Flourish": {
             "Refused": "{actor} has already used a flourish action this round: {name} is refused."
@@ -3469,6 +3472,11 @@
             "Which": "Which swarm?",
             "Flavor": "{name}: {swarm} takes its weakness to area damage",
             "NoWeakness": "{swarm} has no weakness to area damage: it takes nothing."
+        },
+        "Portent": {
+            "Roll": "{name}: the portent favors {type}",
+            "Effect": "{name}: {type}",
+            "Struck": "{target} is weak to the portent: +{value} {type} damage."
         }
     }
 }
