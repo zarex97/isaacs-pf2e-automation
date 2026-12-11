@@ -1782,9 +1782,13 @@
             "subconscious-suggestion": {
                 "Prompt": "The trigger, and the course of action the target follows when it comes",
                 "Suggestion": "Trigger and suggestion",
-                "Planted": "Subconscious Suggestion (1 minute once triggered)",
-                "PlantedHour": "Subconscious Suggestion (1 hour once triggered)",
-                "Noticed": "Subconscious Suggestion: the target critically succeeded and knows the caster tried to control it; tell its owner."
+                "Planted": "planted (1 minute once triggered)",
+                "PlantedHour": "planted (1 hour once triggered)",
+                "Noticed": "Subconscious Suggestion: the target critically succeeded and knows the caster tried to control it; tell its owner.",
+                "Trigger": "The trigger",
+                "Comes": "Subconscious Suggestion: the trigger comes",
+                "Following": "following the suggestion",
+                "ToGm": "Subconscious Suggestion is planted: the trigger and the course are on the target's effect. When the trigger comes, use its “The trigger comes”."
             },
             "field-of-life": {
                 "Field": "Field of Life",

@@ -13,6 +13,11 @@
         "prompt": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Prompt",
         "fields": [
             {
+                "key": "trigger",
+                "label": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Trigger",
+                "type": "text"
+            },
+            {
                 "key": "suggestion",
                 "label": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Suggestion",
                 "type": "text"
@@ -32,8 +37,40 @@
                 "slug": "subconscious-suggestion",
                 "label": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Planted",
                 "rules": [],
-                "describes": "suggestion",
-                "untilPreparations": true
+                "describes": [
+                    "trigger",
+                    "suggestion"
+                ],
+                "untilPreparations": true,
+                "originAction": {
+                    "name": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Comes",
+                    "holder": true,
+                    "spends": false,
+                    "riders": [
+                        {
+                            "event": "action-used",
+                            "self": true,
+                            "duration": {
+                                "value": 1,
+                                "unit": "minutes"
+                            },
+                            "apply": {
+                                "type": "effect",
+                                "slug": "subconscious-suggestion-active",
+                                "label": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Following",
+                                "rules": []
+                            }
+                        },
+                        {
+                            "event": "action-used",
+                            "self": true,
+                            "apply": {
+                                "type": "expire",
+                                "slug": "subconscious-suggestion"
+                            }
+                        }
+                    ]
+                }
             }
         },
         {
@@ -48,8 +85,40 @@
                 "slug": "subconscious-suggestion",
                 "label": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.PlantedHour",
                 "rules": [],
-                "describes": "suggestion",
-                "untilPreparations": true
+                "describes": [
+                    "trigger",
+                    "suggestion"
+                ],
+                "untilPreparations": true,
+                "originAction": {
+                    "name": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Comes",
+                    "holder": true,
+                    "spends": false,
+                    "riders": [
+                        {
+                            "event": "action-used",
+                            "self": true,
+                            "duration": {
+                                "value": 60,
+                                "unit": "minutes"
+                            },
+                            "apply": {
+                                "type": "effect",
+                                "slug": "subconscious-suggestion-active",
+                                "label": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Following",
+                                "rules": []
+                            }
+                        },
+                        {
+                            "event": "action-used",
+                            "self": true,
+                            "apply": {
+                                "type": "expire",
+                                "slug": "subconscious-suggestion"
+                            }
+                        }
+                    ]
+                }
             }
         },
         {
@@ -59,6 +128,16 @@
             "apply": {
                 "type": "prompt",
                 "text": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.Noticed"
+            }
+        },
+        {
+            "outcomes": [
+                "failure",
+                "criticalFailure"
+            ],
+            "apply": {
+                "type": "prompt",
+                "text": "ISAACS_AUTOMATION.Vanilla.subconscious-suggestion.ToGm"
             }
         }
     ]

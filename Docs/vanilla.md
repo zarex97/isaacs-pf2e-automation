@@ -544,7 +544,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Stonesense | 4 |  | stonesense (1 minutes, on you) |  |
 | Stumbling Curse | 1 | up to 1 |  |  |
 | stunning-flare |  | 15-ft emanation, all | save |  |
-| Subconscious Suggestion | 5 | up to 1, +9 at rank 9 | failure: Subconscious Suggestion (1 minute once triggered) (until it ends); crit. failure: Subconscious Suggestion (1 hour once triggered) (until it ends); crit. success: GM note: “Subconscious Suggestion: the target critically succeeded and knows the caster tried to control it; tell its owner.” |  |
+| Subconscious Suggestion | 5 | up to 1, +9 at rank 9 | failure: planted (1 minute once triggered) (until it ends); crit. failure: planted (1 hour once triggered) (until it ends); crit. success: GM note: “Subconscious Suggestion: the target critically succeeded and knows the caster tried to control it; tell its owner.”; failure / crit. failure: GM note: “Subconscious Suggestion is planted: the trigger and the course are on the target's effect. When the trigger comes, use its “The trigger comes”.” |  |
 | subtle-dampeners |  |  |  |  |
 | Sudden Swarm | 4 |  |  |  |
 | Summon Animal | 1 | 5-ft square, summons a common animal creature there, of the rank's summon level |  |  |

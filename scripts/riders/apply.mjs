@@ -2307,7 +2307,9 @@ async function applyEffect(rider, context) {
         const source = effectSource(label, rider.apply.rules, rider, context);
         // *Glamorize*: the change the caster described as it was cast, on the effect's own name.
         if (rider.apply.describes) {
-            const words = String(castChoicesOf(context)[rider.apply.describes] ?? "").trim();
+            // A list (1.9.0) names several fields — *Subconscious Suggestion*'s trigger and course.
+            const fields = Array.isArray(rider.apply.describes) ? rider.apply.describes : [rider.apply.describes];
+            const words = fields.map((field) => String(castChoicesOf(context)[field] ?? "").trim()).filter(Boolean).join(" — ");
             if (words) source.name = `${source.name} — ${words}`;
         }
         // *Umbral Journey*: words its holder's players are told when it ends, however it ends (`journey.mjs`).
