@@ -134,6 +134,7 @@ import { Affliction } from "./riders/affliction.mjs";
 import { Unobserved } from "./riders/unobserved.mjs";
 import { SetAside } from "./riders/set-aside.mjs";
 import { Fall } from "./riders/fall.mjs";
+import { ShareLore } from "./riders/share-lore.mjs";
 import { Forbids } from "./riders/forbids.mjs";
 import { Guardian } from "./riders/guardian.mjs";
 import { Conditions } from "./conditions/index.mjs";
@@ -429,6 +430,7 @@ export const RIDER_INIT = [
     ["a creature one cannot observe", () => Unobserved.register()],
     ["what a near-miss counteract set aside, put back", () => SetAside.registerHooks()],
     ["a creature kept on the ground", () => Fall.registerHooks()],
+    ["Lore lent while a spell lasts", () => ShareLore.registerHooks()],
     ["what a form forbids", () => Forbids.register()],
     ["a guardian that takes a Strike first", () => Guardian.register()],
     ["overlapping areas' relay", () => Overlap.registerRelay()],

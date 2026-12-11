@@ -2457,12 +2457,14 @@
                     "precedent": "isaacsHBPF2e:BR-1a",
                     "modules": [
                         "scripts/riders/apply.mjs",
-                        "isaacsHBPF2e:scripts/stargazer/star-chart.mjs"
+                        "isaacsHBPF2e:scripts/stargazer/star-chart.mjs",
+                        "scripts/riders/share-lore.mjs"
                     ],
                     "authored": [
                         "pf2e MartialProficiency (definition, sameAs)",
                         "pf2e ActiveEffectLike on a skill or Lore rank",
-                        "origin.proficiency.<slug> in a lent rule's value"
+                        "origin.proficiency.<slug> in a lent rule's value",
+                        "the share-lore apply type: Lores the cast chose, trained while its effect lasts"
                     ],
                     "phrases": [
                         "You are trained in",

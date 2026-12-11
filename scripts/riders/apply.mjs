@@ -76,6 +76,7 @@ import { fallOff } from "./fall-off.mjs";
 import { Conjure } from "./conjure.mjs";
 import { fadesAfter } from "./trail.mjs";
 import { delaySeconds } from "./reminder.mjs";
+import { ShareLore } from "./share-lore.mjs";
 
 /** pf2e's DegreeOfSuccess is an index, not a word. */
 const DEGREES = ["criticalFailure", "failure", "success", "criticalSuccess"];
@@ -568,6 +569,9 @@ async function applyOne(rider, context) {
             return sendMessage(rider, context, castChoicesOf(context));
         case "fates-travels":
             return fatesTravels(rider, context, Number(castItemOf(context)?.rank) || 3);
+        // `share-lore` (1.9.0): Lores the cast chose, trained on the target while its effect lasts — *Share Lore*.
+        case "share-lore":
+            return ShareLore.apply(rider, context, castChoicesOf(context), Number(castItemOf(context)?.rank) || 1);
         case "sort-items":
             return sortItems(rider, context, castChoicesOf(context), Number(castItemOf(context)?.rank) || 1);
         case "reshape":

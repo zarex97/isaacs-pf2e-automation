@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 120 |
-| ✅ | 50 |
+| ☐ | 114 |
+| ✅ | 56 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -123,12 +123,12 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WSP-06a | "You share your knowledge with the touched creatures" | when:cast · reach:up-to-n | Up to three creatures within touch are the targets; a fourth, or one out of reach, is refused | nothing — pf2e's target text `up to 3 creatures`, range `touch`; nothing counts or measures |  | ☐ |
-| WSP-06b | "Choose one Lore skill in which you're trained" | check:caster-choice | The cast asks for one of the caster's Lores at trained or better, and offers no other | nothing |  | ☐ |
-| WSP-06c | "The targets become trained in that Lore skill for the duration of the spell" | effect:proficiency · ending:duration | Each target has that Lore at trained (or its own rank if higher) for 10 minutes | nothing — no spell effect in pf2e's pack |  | ☐ |
-| WSP-06d | "Heightened (3rd) The duration of the spell is 1 hour, and you can target up to five creatures" | scaling:from-rank · scaling:targets-per-rank · ending:duration | Rank 3: up to five targets, for 1 hour | pf2e's fixed heightening sets the target text to `up to 5 creatures` at 3; the duration is not heightened |  | ☐ |
-| WSP-06e | "Heightened (5th) The duration of the spell is 8 hours" | scaling:from-rank · ending:duration | Rank 5: 8 hours | nothing |  | ☐ |
-| WSP-06f | "you can target up to five creatures, and you can share up to two Lore skills in which you're trained" | scaling:from-rank · scaling:targets-per-rank · check:caster-choice · effect:proficiency | Rank 5: up to five targets, and the cast asks for up to two Lores | nothing |  | ☐ |
+| WSP-06a | "You share your knowledge with the touched creatures" | when:cast · reach:up-to-n | Up to three creatures within touch are the targets; a fourth, or one out of reach, is refused | nothing — pf2e's target text `up to 3 creatures`, range `touch`; nothing counts or measures | Cloud, world pf, ZZ Witch Clone (Herbalism Lore trained, Underworld Lore expert, Sailing Lore untrained) casting Share Lore from her familiar's prepared entry at three adjacent witches: at rank 1 three targets were taken; with a fourth (D2) targeted too the cast stopped on "4 targets, at most 3 — cast anyway?", and declined, nothing was cast (`areaTargeting.maxTargets: 3`) | ✅ |
+| WSP-06b | "Choose one Lore skill in which you're trained" | check:caster-choice | The cast asks for one of the caster's Lores at trained or better, and offers no other | nothing | Cloud, world pf, ZZ Witch Clone (Herbalism Lore trained, Underworld Lore expert, Sailing Lore untrained) casting Share Lore from her familiar's prepared entry at three adjacent witches: the cast asked for one Lore from Underworld Lore and Herbalism Lore — Sailing Lore (untrained) not offered (`castChoice` field `options: "own-lores"`) | ✅ |
+| WSP-06c | "The targets become trained in that Lore skill for the duration of the spell" | effect:proficiency · ending:duration | Each target has that Lore at trained (or its own rank if higher) for 10 minutes | nothing — no spell effect in pf2e's pack | Cloud, world pf, ZZ Witch Clone (Herbalism Lore trained, Underworld Lore expert, Sailing Lore untrained) casting Share Lore from her familiar's prepared entry at three adjacent witches at rank 1, Underworld Lore: each target got *Share Lore: Underworld Lore* for 10 minutes and Underworld Lore at trained — made on two who had none, raised from untrained on ZZ Witch L1; the effect removed → the made Lores gone and L1's back to untrained (control) (apply type `share-lore`) | ✅ |
+| WSP-06d | "Heightened (3rd) The duration of the spell is 1 hour, and you can target up to five creatures" | scaling:from-rank · scaling:targets-per-rank · ending:duration | Rank 3: up to five targets, for 1 hour | pf2e's fixed heightening sets the target text to `up to 5 creatures` at 3; the duration is not heightened | Cloud, world pf, ZZ Witch Clone (Herbalism Lore trained, Underworld Lore expert, Sailing Lore untrained) casting Share Lore from her familiar's prepared entry at three adjacent witches at rank 3: five targets allowed (`atRank: { 3: { maxTargets: 5 } }`), each effect for 1 hour; rank 1's, 10 minutes | ✅ |
+| WSP-06e | "Heightened (5th) The duration of the spell is 8 hours" | scaling:from-rank · ending:duration | Rank 5: 8 hours | nothing | Cloud, world pf, ZZ Witch Clone (Herbalism Lore trained, Underworld Lore expert, Sailing Lore untrained) casting Share Lore from her familiar's prepared entry at three adjacent witches at rank 5: the effect lasted 8 hours | ✅ |
+| WSP-06f | "you can target up to five creatures, and you can share up to two Lore skills in which you're trained" | scaling:from-rank · scaling:targets-per-rank · check:caster-choice · effect:proficiency | Rank 5: up to five targets, and the cast asks for up to two Lores | nothing | Cloud, world pf, ZZ Witch Clone (Herbalism Lore trained, Underworld Lore expert, Sailing Lore untrained) casting Share Lore from her familiar's prepared entry at three adjacent witches at rank 5: the cast asked a second, optional Lore (not asked at ranks 1 and 3); ZZ Witch L1 held both Herbalism and Underworld Lore at trained, both put back after | ✅ |
 
 ### WSP-07 Summon Plant or Fungus
 

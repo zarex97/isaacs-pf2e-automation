@@ -494,7 +494,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Shape Stone | 4 | choose: 10-ft square, all | failure: prone (no end); crit. failure: fall-off; crit. failure: prone (no end) |  |
 | Shape Wood | 2 |  | reshape (on you) |  |
 | Share Life | 2 |  | life linked (10 minutes) |  |
-| Share Lore | 1 | up to 3, +2 at rank 3 |  |  |
+| Share Lore | 1 | up to 3, +5 at rank 3 | share-lore |  |
 | Share Vision | 1 | up to 1 | shared vision (10 minutes); shared vision (10 minutes, on you) |  |
 | Shattering Gem | 1 |  | shattering gem (1 minutes) |  |
 | Sheltering Wings | 3 | up to 1 | familiar-flies-to |  |

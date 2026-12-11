@@ -20205,11 +20205,54 @@
                 "heightening": {
                     "atRank": {
                         "3": {
-                            "maxTargets": 2
+                            "maxTargets": 5
                         }
                     }
                 }
-            }
+            },
+            "castChoice": {
+                "prompt": "ISAACS_AUTOMATION.Vanilla.share-lore.Prompt",
+                "fields": [
+                    {
+                        "key": "lore",
+                        "label": "ISAACS_AUTOMATION.Vanilla.share-lore.Lore",
+                        "options": "own-lores"
+                    },
+                    {
+                        "key": "lore2",
+                        "label": "ISAACS_AUTOMATION.Vanilla.share-lore.Lore2",
+                        "options": "own-lores",
+                        "optional": true,
+                        "fromRank": 5
+                    }
+                ]
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "apply": {
+                        "type": "share-lore",
+                        "fields": [
+                            "lore",
+                            "lore2"
+                        ],
+                        "durations": {
+                            "1": {
+                                "value": 10,
+                                "unit": "minutes"
+                            },
+                            "3": {
+                                "value": 1,
+                                "unit": "hours"
+                            },
+                            "5": {
+                                "value": 8,
+                                "unit": "hours"
+                            }
+                        }
+                    }
+                }
+            ]
         },
         "share-vision": {
             "riders": [

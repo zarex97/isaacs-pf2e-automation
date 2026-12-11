@@ -2070,6 +2070,11 @@
             },
             "gentle-landing": {
                 "Landing": "gentle landing"
+            },
+            "share-lore": {
+                "Prompt": "Which Lore do you share?",
+                "Lore": "Lore",
+                "Lore2": "Second Lore (optional)"
             }
         },
         "Conditions": {
@@ -3381,6 +3386,11 @@
             "Strike": "a Strike at {target}",
             "Move": "a move of {dx}, {dy} squares",
             "MoveDiffers": "{actor} was due {due} and moved {dx}, {dy} squares instead: rule whether the same move was possible."
+        },
+        "ShareLore": {
+            "Effect": "{name}: {lores}",
+            "Note": "{actor} is trained in {lores} while the spell lasts.",
+            "NoLore": "{actor} is trained in no Lore to share."
         }
     }
 }

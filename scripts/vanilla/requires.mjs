@@ -7,6 +7,7 @@ import { VARIANT } from "../targeting/index.mjs";
 import { LIB_ID } from "../id.mjs";
 import { AttackLedger } from "../economy/attack-ledger.mjs";
 import { throwable } from "../riders/perspective.mjs";
+import { trainedLores } from "../riders/share-lore.mjs";
 
 /** The flag on the caster that carries the multiple attack penalty chosen for a cast's attacks to its riders. */
 export const ATTACK_NUMBER = "attackNumber";
@@ -328,7 +329,7 @@ export async function castChoice(spell, options) {
     // The rank it is being cast at, which a heightened cast passes in: the sheet's spell is at its own.
     const rank = Number(options?.rank) || Number(spell.rank) || 0;
     const key = `${CAST_CHOICES}.${(spell.original ?? spell).id}`;
-    if (Array.isArray(spec?.fields) && spec.fields.length > 0) return askFields(spell, spec, key);
+    if (Array.isArray(spec?.fields) && spec.fields.length > 0) return askFields(spell, spec, key, rank);
     if (!spec?.flag || !Array.isArray(spec.choices) || spec.choices.length === 0) return true;
     // A choice only some ranks ask — *Enlarge*: "Heightened (6th) Choose either the 2nd-rank or 4th-rank version". Below
     // `fromRank` nothing is asked, and nothing an earlier cast chose is left to be read.
@@ -353,19 +354,31 @@ export async function castChoice(spell, options) {
 }
 
 /** The words a `fields` choice asks for, in one dialog; a closed dialog refuses the cast. */
-async function askFields(spell, spec, key) {
+async function askFields(spell, spec, key, castRank) {
     const escape = (text) => foundry.utils.escapeHTML(game.i18n.localize(text ?? ""));
-    const input = (field) => Array.isArray(field.options)
-        ? `<select name="${field.key}">${field.options.map((option) => `<option value="${option}">${escape(spec.labels?.[option] ?? option)}</option>`).join("")}</select>`
+    // `options: "own-lores"` (1.9.0): the caster's Lores at trained or better — *Share Lore*. `optional` adds a blank
+    // first; `fromRank` asks the field only at that rank or higher (its second Lore at 5th).
+    const rank = Number(castRank) || Number(spell.rank) || 0;
+    const fields = spec.fields.filter((field) => !(Number(field.fromRank) > 0 && rank < Number(field.fromRank)));
+    const optionsOf = (field) => {
+        const list = field.options === "own-lores" ? trainedLores(spell.actor) : field.options;
+        return field.optional ? ["", ...list] : list;
+    };
+    const input = (field) => (Array.isArray(field.options) || field.options === "own-lores")
+        ? `<select name="${field.key}">${optionsOf(field).map((option) => `<option value="${option}">${escape(spec.labels?.[option] ?? option)}</option>`).join("")}</select>`
         : `<input type="${field.type === "number" ? "number" : "text"}" name="${field.key}"${field.type === "number" ? ' min="0" value="0"' : field.initial ? ` value="${field.initial}"` : ""}>`;
-    const rows = spec.fields.map((field) => `<div class="form-group"><label>${escape(field.label ?? field.key)}</label>${input(field)}</div>`);
+    if (fields.some((field) => field.options === "own-lores") && !trainedLores(spell.actor).length) {
+        ui.notifications.warn(t("ShareLore.NoLore", { actor: spell.actor?.name ?? "" }));
+        return false;
+    }
+    const rows = fields.map((field) => `<div class="form-group"><label>${escape(field.label ?? field.key)}</label>${input(field)}</div>`);
     const data = await foundry.applications.api.DialogV2.input({
         window: { title: spell.name },
         content: `<p>${escape(spec.prompt)}</p>${rows.join("")}`,
         rejectClose: false,
     });
     if (!data) return false;
-    await spell.actor?.setFlag(LIB_ID, key, Object.fromEntries(spec.fields.map((field) => [field.key, data[field.key] ?? null])));
+    await spell.actor?.setFlag(LIB_ID, key, Object.fromEntries(spec.fields.map((field) => [field.key, (field.optional ? data[field.key] || null : data[field.key]) ?? null])));
     return true;
 }
 
