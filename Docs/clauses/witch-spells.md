@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 107 |
-| ✅ | 63 |
-| ⚠️ | 1 |
+| ☐ | 99 |
+| ✅ | 69 |
+| ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 5 |
@@ -146,14 +146,14 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WSP-08a | "Make a ranged spell attack" | when:cast · reach:single · check:attack | One creature within 120 ft; the card rolls a ranged spell attack against its AC | pf2e's attack-trait spell, its card's attack roll; range `120 feet` is not checked |  | ☐ |
-| WSP-08b | "The ray deals 5d6 cold damage" | effect:damage | 5d6 cold on a hit | pf2e's damage `5d6` cold |  | ☐ |
-| WSP-08c | "If the target has the holy trait, you deal an extra 5d6 spirit damage" | reach:filtered · effect:damage | A holy target takes 5d6 spirit as well; an unholy one does not | pf2e's DamageDice spirit, `(@spell.level*2)-1` d6, predicated `target:trait:holy` |  | ☐ |
-| WSP-08d | "Critical Success The target takes double damage" | check:attack · effect:damage | A critical hit doubles both | nothing — pf2e rolls every attack spell's damage as a success; the card's ×2 apply button is the table's |  | ☐ |
-| WSP-08e | "Success The target takes full damage" | check:attack · effect:damage | A hit deals the damage once; a miss nothing | pf2e's damage roll from the card |  | ☐ |
-| WSP-08f | "If the ray passes through an area of magical light or targets a creature affected by magical light, chilling darkness attempts to counteract the light" | check:counteract · effect:darkness | A light effect on the target, and each magical light area the ray crosses, gets a counteract check at the spell's rank | nothing |  | ☐ |
-| WSP-08g | "If you need to determine whether the ray passes through an area of light, draw a line between yourself and the spell's target" | check:counteract · effect:darkness | The line from the caster's token to the target's decides which light areas are crossed | nothing |  | ☐ |
-| WSP-08h | "Heightened (+1) The cold damage increases by 2d6, and the spirit damage against holy creatures increases by 2d6" | scaling:dice-per-rank · effect:damage | Rank 4: 7d6 cold, and 7d6 spirit against a holy target | pf2e's heightening, interval 1, `2d6`; the spirit dice by `@spell.level` |  | ☐ |
+| WSP-08a | "Make a ranged spell attack" | when:cast · reach:single · check:attack | One creature within 120 ft; the card rolls a ranged spell attack against its AC | pf2e's attack-trait spell, its card's attack roll; range `120 feet` is not checked | Cloud, world pf, ZZ Witch Clone casting Chilling Darkness from her familiar's prepared entry at D2, 30 ft south: one target (`maxTargets: 1`); the card's attack button rolled her ranged spell attack against D2's AC (a natural 20 → 47, critical success) | ✅ |
+| WSP-08b | "The ray deals 5d6 cold damage" | effect:damage | 5d6 cold on a hit | pf2e's damage `5d6` cold | Cloud, world pf, ZZ Witch Clone casting Chilling Darkness from her familiar's prepared entry at D2, 30 ft south at rank 3: the card's damage 5d6 cold | ✅ |
+| WSP-08c | "If the target has the holy trait, you deal an extra 5d6 spirit damage" | reach:filtered · effect:damage | A holy target takes 5d6 spirit as well; an unholy one does not | pf2e's DamageDice spirit, `(@spell.level*2)-1` d6, predicated `target:trait:holy` | Cloud, world pf, ZZ Witch Clone casting Chilling Darkness from her familiar's prepared entry at D2, 30 ft south: D2 given the holy trait → 5d6 cold + 5d6 spirit (rank 3), 7d6 + 7d6 (rank 4); without it, 7d6 cold alone at rank 4 (control) | ✅ |
+| WSP-08d | "Critical Success The target takes double damage" | check:attack · effect:damage | A critical hit doubles both | nothing — pf2e rolls every attack spell's damage as a success; the card's ×2 apply button is the table's | Cloud, world pf, ZZ Witch Clone casting Chilling Darkness from her familiar's prepared entry at D2, 30 ft south: the attack a critical success (47) and the damage card rolled 5d6 cold + 5d6 spirit with outcome "success" — pf2e rolls an attack spell's damage once as a success; the doubling is the card's ×2 apply button, pressed by the table | ⚠️ |
+| WSP-08e | "Success The target takes full damage" | check:attack · effect:damage | A hit deals the damage once; a miss nothing | pf2e's damage roll from the card | Cloud, world pf, ZZ Witch Clone casting Chilling Darkness from her familiar's prepared entry at D2, 30 ft south: a hit rolled the damage once (5d6 cold); a miss still leaves the card's damage button, which nothing withholds | ⚠️ |
+| WSP-08f | "If the ray passes through an area of magical light or targets a creature affected by magical light, chilling darkness attempts to counteract the light" | check:counteract · effect:darkness | A light effect on the target, and each magical light area the ray crosses, gets a counteract check at the spell's rank | nothing | Cloud, world pf, ZZ Witch Clone casting Chilling Darkness from her familiar's prepared entry at D2, 30 ft south: an orb of light from ZZ Witch L1's Light (an ambient light 2 squares off the ray) → "Counteract: Light (on the line)" rolled against DC 14, critical success → "Light (on the line) is counteracted and gone", its light and L1's effect deleted; a second orb 75 ft east kept both (control) (`counteract-area` with `areas: "light"`) | ✅ |
+| WSP-08g | "If you need to determine whether the ray passes through an area of light, draw a line between yourself and the spell's target" | check:counteract · effect:darkness | The line from the caster's token to the target's decides which light areas are crossed | nothing | Cloud, world pf, ZZ Witch Clone casting Chilling Darkness from her familiar's prepared entry at D2, 30 ft south: the orb whose 40-ft glow the caster-to-target line crossed was counteracted; the one the line did not reach was not rolled against | ✅ |
+| WSP-08h | "Heightened (+1) The cold damage increases by 2d6, and the spirit damage against holy creatures increases by 2d6" | scaling:dice-per-rank · effect:damage | Rank 4: 7d6 cold, and 7d6 spirit against a holy target | pf2e's heightening, interval 1, `2d6`; the spirit dice by `@spell.level` | Cloud, world pf, ZZ Witch Clone casting Chilling Darkness from her familiar's prepared entry at D2, 30 ft south: rank 4 → 7d6 cold, and 7d6 spirit against the holy target; rank 3 → 5d6 and 5d6 | ✅ |
 
 ### WSP-09 Feet to Fins
 

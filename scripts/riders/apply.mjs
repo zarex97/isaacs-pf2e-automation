@@ -1675,9 +1675,48 @@ async function applyCounteractArea(rider, context) {
     const kind = rider.apply.areas ?? "darkness";
     const step = (canvas.grid?.size ?? 100) / 4;
     const ends = (context.targets ?? []).map((token) => token?.object?.center ?? token?.center).filter(Boolean);
+    const lines = ends.map((to) => pointsAlong(from, to, step));
+    // `areas: "light"` (1.9.0): the module's orbs of light — an ambient light whose glow the line crosses, or one hung on a
+    // target — each counteracted at its spell's rank and its caster's spell DC (*Chilling Darkness*).
+    if (kind === "light") {
+        for (const orb of lightOrbsCrossed(scene, lines, context.targets ?? [])) await counteractArea(orb, rider, context);
+        return;
+    }
     const crossed = scene.regions.filter((region) => flagOf(region, "lingering")?.[kind] === true
-        && ends.some((to) => pointsAlong(from, to, step).some((point) => region.polygonTree?.testPoint(point))));
+        && lines.some((line) => line.some((point) => region.polygonTree?.testPoint(point))));
     for (const region of crossed) await counteractArea(region, rider, context);
+}
+
+/** The light orbs (`targeting/light-orb.mjs`) a line passes through or a target carries, as counteractable areas. */
+function lightOrbsCrossed(scene, lines, targets) {
+    const perFoot = (canvas.grid?.size ?? 100) / (canvas.grid?.distance ?? 5);
+    const casterEffects = new Set();
+    for (const light of scene.lights ?? []) {
+        const uuid = light.flags?.[LIB_ID]?.lightOrb?.effectUuid;
+        const reach = Math.max(Number(light.config?.dim) || 0, Number(light.config?.bright) || 0) * perFoot;
+        if (uuid && lines.some((line) => line.some((point) => Math.hypot(point.x - light.x, point.y - light.y) <= reach))) casterEffects.add(uuid);
+    }
+    for (const token of targets) {
+        const actor = token?.actor ?? token?.document?.actor;
+        for (const effect of actor?.itemTypes?.effect ?? []) {
+            const uuid = effect.flags?.[LIB_ID]?.lightOrb?.attachedFor;
+            if (uuid) casterEffects.add(uuid);
+        }
+    }
+    const out = [];
+    for (const uuid of casterEffects) {
+        let effect = null;
+        try { effect = fromUuidSync(uuid); } catch { effect = null; }
+        if (!effect) continue;
+        const spellUuid = effect.flags?.[LIB_ID]?.lightOrb?.spellUuid;
+        let spell = null;
+        try { spell = spellUuid ? fromUuidSync(spellUuid) : null; } catch { spell = null; }
+        const caster = effect.parent;
+        // A cantrip is heightened to half its caster's level, rounded up.
+        const rank = spell?.isCantrip ? Math.ceil((Number(caster?.level) || 1) / 2) : Number(spell?.rank) || 1;
+        out.push({ name: effect.name, payload: { name: effect.name, rank, itemUuid: spellUuid, originUuid: caster?.uuid }, delete: () => effect.delete() });
+    }
+    return out;
 }
 
 /** The slug a spell's typed name stands for — *Spell Immunity*'s named spell. */
@@ -1688,7 +1727,8 @@ export function slugOfName(name) {
 /** One area's counteract check, rolled and settled. */
 async function counteractArea(region, rider, context) {
     const actor = context.originActor;
-    const payload = flagOf(region, "lingering");
+    // A region's lingering payload, or a light orb's (`lightOrbsCrossed`), which carries its own.
+    const payload = region.payload ?? flagOf(region, "lingering");
     const name = payload?.name ?? region.name;
     const statistic = RiderExtensions.statistic(actor, rider.apply.statistic ?? "spellcasting");
     if (!actor || !statistic) {

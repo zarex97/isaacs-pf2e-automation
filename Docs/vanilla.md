@@ -90,7 +90,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | chameleon-suit-greater |  |  | Blends in (Hide without cover while still) (10 minutes, on you) |  |
 | chameleon-suit-major |  |  | Blends in (Hide without cover while still) (1 hours, on you) |  |
 | chameleon-suit |  |  | Blends in (Hide without cover while still) (1 minutes, on you) |  |
-| Chilling Darkness | 3 | up to 1 |  |  |
+| Chilling Darkness | 3 | up to 1 | counteract-area (on you) |  |
 | Chilling Spray | 1 | 15-ft cone (pf2e's), from you, all | failure: frosted (2 rounds); crit. failure: frosted (2 rounds) |  |
 | choir-politic |  |  |  |  |
 | Circle of Protection | 3 | 10-ft emanation (pf2e's), all, placed, no targets |  | moves with you, repels: a will save on being inside at the cast or entering, once — success: difficult terrain closing in, failure: can't close in, while inside: its rules, 1 minutes; from rank 4, moves with you, repels: a will save on being inside at the cast or entering, once — success: difficult terrain closing in, failure: can't close in, while inside: its rules, 1 hours |
