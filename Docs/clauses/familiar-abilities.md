@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 37 |
-| ✅ | 199 |
+| ☐ | 34 |
+| ✅ | 202 |
 | ⚠️ | 10 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -946,8 +946,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-103a | "Your familiar can carry a toolkit of up to light Bulk." | economy:requires | The familiar may hold one toolkit of light Bulk or less; a heavier one, or a second, is refused | nothing — the ability has no rule elements |  | ☐ |
-| FAM-103b | "So long as your familiar is adjacent to you, you can draw and replace the tools as part of the action that uses them as if you were wearing them." | economy:requires | An action of the master's that needs those tools (a `requires.carries`) counts the familiar's toolkit as the master's own while the familiar is adjacent, and not farther | nothing; precedent `requires: { carries }` (`scripts/vanilla/requires.mjs`, INF-03c) |  | ☐ |
+| FAM-103a | "Your familiar can carry a toolkit of up to light Bulk." | economy:requires | The familiar may hold one toolkit of light Bulk or less; a heavier one, or a second, is refused | nothing — the ability has no rule elements | Cloud, world pf: pf2e lets a familiar hold no gear (a Disguise Kit created on it is refused, with or without the ability), so the toolkit stays the master's. Toolbearer picked → ZZ Witch Clone holds *Give or take back a toolkit*; given → only her Disguise Kit (light) qualifies, not her Repair Toolkit (1 Bulk); it leaves her person (`dropped`) marked as the familiar's; given again → back, worn | ✅ |
+| FAM-103b | "So long as your familiar is adjacent to you, you can draw and replace the tools as part of the action that uses them as if you were wearing them." | economy:requires | An action of the master's that needs those tools (a `requires.carries`) counts the familiar's toolkit as the master's own while the familiar is adjacent, and not farther | nothing; precedent `requires: { carries }` (`scripts/vanilla/requires.mjs`, INF-03c) | Same drive, an action requiring a Disguise Kit: worn by her → allowed (control); carried by the familiar 20 feet off → refused, 'needs the right tools on you'; the familiar adjacent → allowed | ✅ |
 | FAM-103c | "Your familiar must have the manual dexterity ability to select this." | economy:requires | Picking it is refused unless Manual Dexterity is picked too | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Toolbearer: without Manual Dexterity refused; with it taken. | ✅ |
 
 ### FAM-104 Touch Telepathy
@@ -991,7 +991,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-109a | "Once per day, you can spend 10 minutes to change one familiar or master ability your familiar possesses." | economy:frequency · economy:setup-time | Once a day, outside an encounter, a 10-minute activity moves the world clock on and swaps one of today's picks for another, the count still enforced; a second that day is refused | nothing — the ability has no rule elements |  | ☐ |
+| FAM-109a | "Once per day, you can spend 10 minutes to change one familiar or master ability your familiar possesses." | economy:frequency · economy:setup-time | Once a day, outside an encounter, a 10-minute activity moves the world clock on and swaps one of today's picks for another, the count still enforced; a second that day is refused | nothing — the ability has no rule elements | Cloud, world pf: the day's picks closed → removing Darkvision refused, 'chosen for the day'; *Change a familiar ability* (Versatile Form) → the clock 10 minutes on and the picks open → Darkvision out, Scent in; a second use that day → refused, 'no uses left (1 per day)'; in an encounter → refused, 'takes minutes' | ✅ |
 | FAM-109b | "To select this ability, your familiar must be a construct, and you must be at least trained in Crafting." | economy:requires | Picking it is refused unless the familiar is a construct and its master is trained in Crafting | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf: Versatile Form on the clone's familiar → refused, 'the familiar must have the construct trait.'; with Construct → refused, 'its master must be trained in Crafting.'; trained in Crafting → created (control) | ✅ |
 
 ### FAM-110 Vina Song

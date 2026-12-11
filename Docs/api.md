@@ -201,7 +201,8 @@ the master's daily count is refused, and once the day's picks are made they chan
   unless the familiar is adjacent with `adjacent`, adding to a special resource (*Extra Vial*) — with `on: "familiar"` the familiar's own action, `inSpace` refused unless it
   shares its master's space, `riders` carried on the granted action (*Recall Familiar*'s `fetch-familiar`, `maxFeet` 5280 and the teleport
   refusals), `healsMaster: { die }` (*Restorative Familiar*), `restoresInnate: { from }` (*Innate Surge*); *(1.9.0)* a list grants several actions, each with `minutes` (the clock moved on, never in an encounter),
-  `brews: { lasts, infusions }` (a pot that stands `lasts` minutes) and `serves: n` (its n-th infusion, in order, once — *Pot of Tea*), and `requires`; `valet: { maxBulk }` — a retrieval spending one of a Commanded
+  `brews: { lasts, infusions }` (a pot that stands `lasts` minutes) and `serves: n` (its n-th infusion, in order, once — *Pot of Tea*), and `requires`; `handsTools: { maxBulk }` — a toolkit of the master's of `maxBulk` or less given to the familiar (off the master's person) or taken
+  back, one at a time, which a `requires.carries` counts while the familiar stands within 5 feet (*Toolbearer*); `reopensPicks` — the day's picks open for one swap (*Versatile Form*); `valet: { maxBulk }` — a retrieval spending one of a Commanded
   familiar's held actions: a worn item of `maxBulk` or less, never one in a container, into a free hand (*Valet*); `landSwimFromTop` — the familiar's
   `flags.<module>.landSwimTop` is the highest land or swim base Speed its other abilities set (25 at least), for its own rules to read
   (*Amphibious*); `stillInvisible` (*Elemental Familiar (Air)*), `warmsAround: { radius }` (*Fire*), `resistsMetal` (*Metal*),

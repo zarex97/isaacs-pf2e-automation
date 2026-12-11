@@ -10,6 +10,19 @@ import { throwable } from "../riders/perspective.mjs";
 import { trainedLores } from "../riders/share-lore.mjs";
 
 /** The flag on the caster that carries the multiple attack penalty chosen for a cast's attacks to its riders. */
+/**
+ * *Toolbearer* (1.9.0): "So long as your familiar is adjacent to you, you can draw and replace the tools as part of the
+ * action that uses them as if you were wearing them." A toolkit given to the familiar (flagged `carriedByFamiliar`) counts
+ * as the master's own while that familiar stands within 5 feet, and not farther.
+ */
+function toolsFromFamiliar(actor, slugs) {
+    const kit = (actor?.items ?? []).find((i) => slugs.includes(i.slug) && i.flags?.[LIB_ID]?.carriedByFamiliar);
+    const familiar = kit ? game.actors?.get?.(kit.flags[LIB_ID].carriedByFamiliar) : null;
+    const mine = actor?.getActiveTokens?.(true, false)?.[0];
+    const its = familiar?.getActiveTokens?.(true, false)?.[0];
+    return !!mine && !!its && mine.document.parent === its.document.parent && mine.distanceTo(its) <= 5;
+}
+
 export const ATTACK_NUMBER = "attackNumber";
 
 /** `targetWithin` in feet: a number, or `"reach"` — the user's reach for an Interact (*Helpful Tinkering*, 1.8.0). */
@@ -146,7 +159,8 @@ export function unmetRequirement(spell, options = {}) {
     // `{ carries: [slug] }` (1.8.0): the user has one of these items on them — *Haphazard Repair*'s "having a repair kit as
     // normal". Dropped does not count.
     if (requires && typeof requires === "object" && Array.isArray(requires.carries)) {
-        const has = (spell?.actor?.items ?? []).some((item) => requires.carries.includes(item.slug) && item.system?.equipped?.carryType !== "dropped");
+        const has = (spell?.actor?.items ?? []).some((item) => requires.carries.includes(item.slug) && item.system?.equipped?.carryType !== "dropped")
+            || toolsFromFamiliar(spell?.actor, requires.carries);
         if (!has) return t("Requires.Carries", { name: spell.name });
     }
     // `{ innovationAdjacent }` (1.8.0): the item pf2e records as the innovation is on the user (held, worn or carried), or

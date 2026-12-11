@@ -2211,6 +2211,14 @@
             "valet": {
                 "Name": "Valet: retrieve an item",
                 "Text": "With your familiar Commanded, it hands you an item of light Bulk or less from your person, once per action it was given."
+            },
+            "versatile-form": {
+                "Name": "Change a familiar ability",
+                "Text": "Once per day, 10 minutes: swap one of your familiar's abilities for another."
+            },
+            "toolbearer": {
+                "Name": "Give or take back a toolkit",
+                "Text": "Your familiar carries a toolkit of light Bulk or less for you, or gives it back."
             }
         },
         "Conditions": {
@@ -3725,7 +3733,11 @@
             "ValetNoHand": "{actor} has no free hand.",
             "ValetNothing": "{actor} has nothing of light Bulk or less on their person that is not stowed.",
             "ValetQuestion": "Which item does {familiar} hand you?",
-            "ValetDone": "{familiar} hands {actor} the {item}."
+            "ValetDone": "{familiar} hands {actor} the {item}.",
+            "ToolsNone": "{actor} has no toolkit of light Bulk or less on their person.",
+            "ToolsQuestion": "Which toolkit does {familiar} carry?",
+            "ToolsGiven": "{familiar} carries the {item}.",
+            "ToolsBack": "{familiar} gives the {item} back to {actor}."
         },
         "FamiliarElements": {
             "Still": "Still as the air: invisible",

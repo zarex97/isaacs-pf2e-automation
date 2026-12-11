@@ -24716,10 +24716,16 @@
         },
         "toolbearer": {
             "type": "action",
-            "pickRequires": {
-                "abilities": [
-                    "manual-dexterity"
-                ]
+            "masterAction": {
+                "name": "ISAACS_AUTOMATION.Vanilla.toolbearer.Name",
+                "text": "ISAACS_AUTOMATION.Vanilla.toolbearer.Text",
+                "actions": 1,
+                "traits": [
+                    "manipulate"
+                ],
+                "handsTools": {
+                    "maxBulk": 0.1
+                }
             }
         },
         "toxic-cloud": {
@@ -25585,6 +25591,20 @@
             "pickRequires": {
                 "familiarTrait": "construct",
                 "crafting": 1
+            },
+            "masterAction": {
+                "name": "ISAACS_AUTOMATION.Vanilla.versatile-form.Name",
+                "text": "ISAACS_AUTOMATION.Vanilla.versatile-form.Text",
+                "actions": 1,
+                "traits": [
+                    "concentrate"
+                ],
+                "frequency": {
+                    "max": 1,
+                    "per": "day"
+                },
+                "minutes": 10,
+                "reopensPicks": true
             }
         },
         "vina-song": {

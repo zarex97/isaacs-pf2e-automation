@@ -125,6 +125,7 @@ function valetItems(actor, spec) {
     return (actor?.items ?? []).filter((i) => ["weapon", "equipment", "consumable", "shield", "treasure"].includes(i.type) && valetMay(i, spec?.maxBulk));
 }
 
+export const TOOLS = "carriedByFamiliar";
 const POT = "pot";
 const POT_REFUSALS = { NoPot: "FamiliarMaster.NoPot", PotCold: "FamiliarMaster.PotCold", OutOfOrder: "FamiliarMaster.OutOfOrder" };
 
@@ -261,6 +262,32 @@ export const FamiliarMaster = {
             await familiar.setFlag(LIB_ID, "commanded", { ...held, actions: Math.max(0, (Number(held?.actions) || 0) - 1) });
             await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: familiar }), content: `<p>${t("FamiliarMaster.ValetDone", { familiar: familiar.name, item: chosen.name, actor: master.name })}</p>` });
         }, { doors: ["action"] });
+        // `handsTools: { maxBulk }` (1.9.0) — *Toolbearer*: "Your familiar can carry a toolkit of up to light Bulk." pf2e lets a
+        // familiar hold no gear, so the toolkit stays its master's: given, it leaves the master's person (no Bulk there) and
+        // is marked as the familiar's; given again, it comes back. One at a time.
+        CastPipeline.after("a familiar carries its master's toolkit", 40, async (_cast, item) => {
+            const spec = item?.flags?.[LIB_ID]?.[ACTION];
+            const familiar = spec ? game.actors.get(spec.familiarId) : null;
+            const action = spec ? actionSpec(familiar, spec) : null;
+            if (!action?.handsTools) return;
+            const master = item.actor;
+            const carried = master.items.find((i) => i.getFlag(LIB_ID, TOOLS) === familiar.id);
+            if (carried) {
+                await carried.update({ "system.equipped.carryType": "worn", [`flags.${LIB_ID}.-=${TOOLS}`]: null });
+                return void ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: familiar }), content: `<p>${t("FamiliarMaster.ToolsBack", { familiar: familiar.name, item: carried.name, actor: master.name })}</p>` });
+            }
+            const kits = master.items.filter((i) => i.isOfType?.("physical") && /tool|kit/i.test(i.slug ?? i.name) && i.system?.equipped?.carryType !== "dropped"
+                && !i.system?.containerId && Number(i.system?.bulk?.value ?? 0) <= (Number(action.handsTools.maxBulk) || 0.1));
+            if (!kits.length) return void ui.notifications.warn(t("FamiliarMaster.ToolsNone", { actor: master.name }));
+            const id = kits.length === 1 ? kits[0].id : await foundry.applications.api.DialogV2.wait({
+                window: { title: item.name }, content: `<p>${t("FamiliarMaster.ToolsQuestion", { familiar: familiar.name })}</p>`,
+                buttons: kits.map((k) => ({ action: k.id, label: k.name })), rejectClose: false,
+            });
+            const kit = master.items.get(id);
+            if (!kit) return;
+            await kit.update({ "system.equipped.carryType": "dropped", [`flags.${LIB_ID}.${TOOLS}`]: familiar.id });
+            await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: familiar }), content: `<p>${t("FamiliarMaster.ToolsGiven", { familiar: familiar.name, item: kit.name })}</p>` });
+        }, { doors: ["action"] });
         // A brew and what it pours (1.9.0, *Pot of Tea*): `minutes` (an activity the clock pays, never in an encounter),
         // `brews: { lasts }` (a pot standing `lasts` minutes), `serves: n` (the pot's n-th infusion, in order, once).
         CastPipeline.before("a familiar's brew and what it pours", 4, (item) => {
@@ -284,6 +311,8 @@ export const FamiliarMaster = {
             const action = spec ? actionSpec(familiar, spec) : null;
             if (!action) return;
             if (action.minutes) await game.time.advance(Number(action.minutes) * 60);
+            // `reopensPicks` (*Versatile Form*): one of today's picks may be swapped; the count closes them again.
+            if (action.reopensPicks) await familiar.setFlag(LIB_ID, "familiarPicks", { open: true, at: game.time.worldTime });
             if (action.brews) await familiar.setFlag(LIB_ID, POT, { at: game.time.worldTime, next: 1, lasts: Number(action.brews.lasts) || 60, last: Number(action.brews.infusions) || 3 });
             if (action.serves) {
                 const pot = familiar.getFlag(LIB_ID, POT);

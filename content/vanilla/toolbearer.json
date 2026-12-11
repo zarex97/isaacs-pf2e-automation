@@ -1,8 +1,14 @@
 {
     "type": "action",
-    "pickRequires": {
-        "abilities": [
-            "manual-dexterity"
-        ]
+    "masterAction": {
+        "name": "ISAACS_AUTOMATION.Vanilla.toolbearer.Name",
+        "text": "ISAACS_AUTOMATION.Vanilla.toolbearer.Text",
+        "actions": 1,
+        "traits": [
+            "manipulate"
+        ],
+        "handsTools": {
+            "maxBulk": 0.1
+        }
     }
 }
