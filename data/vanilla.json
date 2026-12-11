@@ -13860,6 +13860,10 @@
                 ]
             }
         },
+        "mass-produced": {
+            "type": "action",
+            "revivesAtRest": true
+        },
         "massacre": {
             "areaTargeting": {
                 "anchor": "caster"
@@ -20664,6 +20668,29 @@
                 }
             ]
         },
+        "share-senses": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "action-used",
+                    "master": true,
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.share-senses.Senses",
+                        "rules": [],
+                        "sharesSenses": {
+                            "from": "origin",
+                            "switch": false
+                        },
+                        "dismissable": "holder"
+                    }
+                }
+            ]
+        },
         "share-vision": {
             "riders": [
                 {
@@ -21913,6 +21940,10 @@
                     }
                 }
             ]
+        },
+        "speech": {
+            "type": "action",
+            "asksMasterLanguage": true
         },
         "spell-battery": {
             "type": "action",

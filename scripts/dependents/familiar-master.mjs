@@ -242,6 +242,22 @@ export const FamiliarMaster = {
                 await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: familiar }), content: `<p>${t("FamiliarMaster.Rejuvenated", { familiar: familiar.name, value: next - hp.value })}</p>` });
             }
         });
+        // `asksMasterLanguage` (1.9.0) — *Speech*: "It understands and speaks a language you know." As the ability arrives its
+        // creator picks one of the master's languages, written onto the ability as a rule that gives the familiar it.
+        Hooks.on("createItem", async (item, _options, userId) => {
+            if (userId !== game.user.id || item.parent?.type !== "familiar" || configOf(item, "asksMasterLanguage") !== true) return;
+            if ((item.system?.rules ?? []).some((r) => r.key === "ActiveEffectLike" && r.path === "system.details.languages.value")) return;
+            const master = masterOf(item.parent);
+            const known = [...(master?.system?.details?.languages?.value ?? [])];
+            if (!known.length) return;
+            const language = known.length === 1 ? known[0] : await foundry.applications.api.DialogV2.wait({
+                window: { title: item.name }, content: `<p>${t("FamiliarMaster.LanguageQuestion", { familiar: item.parent.name })}</p>`,
+                buttons: known.map((slug) => ({ action: slug, label: game.i18n.localize(CONFIG.PF2E?.languages?.[slug]?.label ?? CONFIG.PF2E?.languages?.[slug] ?? slug) })),
+                rejectClose: false,
+            });
+            if (!known.includes(language)) return;
+            await item.update({ "system.rules": [...(item.system?.rules ?? []), { key: "ActiveEffectLike", mode: "add", path: "system.details.languages.value", value: language }] });
+        });
         for (const hook of ["createItem", "updateItem", "deleteItem"]) Hooks.on(hook, (item) => { if (item.parent?.type === "familiar") void sync(item.parent); });
         Hooks.on("createActor", (actor) => void sync(actor));
         Hooks.once("ready", () => { for (const actor of game.actors.filter((a) => a.type === "familiar")) void sync(actor); });

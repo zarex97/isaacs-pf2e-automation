@@ -3917,8 +3917,13 @@ function effectSource(label, rules, rider, context) {
     if (rider.apply?.ventriloquism) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { ventriloquism: { dc: RiderExtensions.resolveDC("spell", context), rank: Number(castItemOf(context)?.rank) || 1, voice: null, tried: [] } } });
     // *Animal Vision*: the creature whose senses its holder borrows (`senses-link.mjs`).
     if (rider.apply?.sharesSenses) {
-        const animal = [...(context.targets ?? [])].map((t) => t?.document ?? t).find((t) => t?.actor && t.actor !== context.actor);
-        if (animal) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { sharesSenses: { tokenUuid: animal.uuid, using: false } } });
+        // `{ from: "origin", switch: false }` (1.9.0) — *Share Senses*: the senses are the user's own (a familiar's), lent to
+        // the effect's holder (its master), with no switching back: Dismiss ends it.
+        const spec = typeof rider.apply.sharesSenses === "object" ? rider.apply.sharesSenses : {};
+        const animal = spec.from === "origin"
+            ? (context.originToken?.document ?? context.originToken ?? context.originActor?.getActiveTokens?.(true, true)?.[0] ?? null)
+            : [...(context.targets ?? [])].map((t) => t?.document ?? t).find((t) => t?.actor && t.actor !== context.actor);
+        if (animal) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { sharesSenses: { tokenUuid: animal.uuid, using: false, ...(spec.switch === false ? { noSwitch: true } : {}) } } });
     }
     // *Blind Eye*: the item named as it was cast, on the creature holding it (`blind-eye.mjs`).
     if (rider.apply?.blindEye) {

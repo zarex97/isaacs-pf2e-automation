@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 65 |
-| ✅ | 174 |
+| ☐ | 61 |
+| ✅ | 178 |
 | ⚠️ | 8 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -673,7 +673,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-069a | "If your shikigami dies, you can rebind its spirit to another paper doll during your next daily preparations." | when:preparations · effect:companion | At the master's night's rest after the familiar died, the master is asked whether to bring it back; yes → a living familiar, keeping its abilities; a living familiar asks nothing | nothing — no rule elements; the same replacement the witch's own familiar gets (CONTEXT, Familiar), and `makeFamiliar` in the homebrew is the precedent |  | ☐ |
+| FAM-069a | "If your shikigami dies, you can rebind its spirit to another paper doll during your next daily preparations." | when:preparations · effect:companion | At the master's night's rest after the familiar died, the master is asked whether to bring it back; yes → a living familiar, keeping its abilities; a living familiar asks nothing | nothing — no rule elements; the same replacement the witch's own familiar gets (CONTEXT, Familiar), and `makeFamiliar` in the homebrew is the precedent | Cloud, world pf, a fresh master and familiar: dead with Mass-Produced, the master's night's rest asks; yes → 15 of 15 Hit Points, its abilities kept; asked again while it lives → nothing asked; declined → it stays at 0; dead without the ability → nothing asked (control) | ✅ |
 
 ### FAM-070 Master's Form
 
@@ -838,8 +838,8 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-089a | "Once every 10 minutes, you can use a single action with the concentrate trait to project your senses into your familiar." | economy:frequency · economy:granted-action | Picked (a master ability), the master has a 1-action use once every 10 minutes: refused within 10 minutes of the last, refilled by world time | pf2e's `frequency` (1 per `PT10M`) on the item — which sits on the familiar, not the master | Cloud, world pf, on a witch's familiar (frequency set to 1): Share Senses (10 minutes): the familiar's use posted and spent the frequency to 0; a second use was refused ("no uses left"), nothing posted (`dependents/familiar.mjs`, the familiar's frequency stage). Refill: `economy/recharge.mjs`, driven on Patron's Claim (an hour of world time → 1). | ✅ |
-| FAM-089b | "When you do, you lose all sensory information from your own body, but can sense through your familiar's body for up to 1 minute." | effect:sense · reach:companion · ending:duration | For 1 minute the master's players see what the familiar's token sees, and the master's own token sees nothing | nothing for this slug; precedent `sharesSenses` (`scripts/riders/senses-link.mjs`, *Animal Vision*) |  | ☐ |
-| FAM-089c | "You can Dismiss this effect." | ending:dismiss | The master's Dismiss ends it at once and gives back its own senses | nothing; precedent the `dismiss` apply type |  | ☐ |
+| FAM-089b | "When you do, you lose all sensory information from your own body, but can sense through your familiar's body for up to 1 minute." | effect:sense · reach:companion · ending:duration | For 1 minute the master's players see what the familiar's token sees, and the master's own token sees nothing | nothing for this slug; precedent `sharesSenses` (`scripts/riders/senses-link.mjs`, *Animal Vision*) | Cloud, world pf: the familiar's Share Senses → the master carries `Sensing through the familiar` (1 minute), its `sharesSenses` the familiar's own token, `using` from the start: her token's sight off, no switch action granted; a minute of world time later the effect is gone and her sight is back (control: before the use her sight was on) | ✅ |
+| FAM-089c | "You can Dismiss this effect." | ending:dismiss | The master's Dismiss ends it at once and gives back its own senses | nothing; precedent the `dismiss` apply type | Same drive: the master holds `Dismiss Share Senses`; used → the effect ends at once and her token's sight comes back | ✅ |
 
 ### FAM-090 Skilled
 
@@ -875,7 +875,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-094a | "It understands and speaks a language you know." | effect:language | Picking it asks for one of the master's languages, and the familiar's languages show it until it is unpicked | nothing — the ability has no rule elements |  | ☐ |
+| FAM-094a | "It understands and speaks a language you know." | effect:language | Picking it asks for one of the master's languages, and the familiar's languages show it until it is unpicked | nothing — the ability has no rule elements | Cloud, world pf: the master knowing Common and Draconic, Speech picked → asked, both offered; Draconic chosen → a rule on the ability, the familiar's languages `draconic`; unpicked → none. With one language it is taken unasked | ✅ |
 
 ### FAM-095 Spell Battery
 

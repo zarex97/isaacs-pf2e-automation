@@ -373,6 +373,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | mammoth-lord-dedication |  |  |  |  |
 | Manifest Will | 1 |  | manifest will (1 minutes, while Sustained, on you); aura-manifest-will (on you) |  |
 | manifold-modifications |  |  |  |  |
+| mass-produced |  |  |  |  |
 | Massacre | 9 | 60-ft line (pf2e's), from you | aftermath (on you); success: 9d6 void (below rank 10); success: 10d6 void (from rank 10); failure: 100 void (below rank 10); failure: 115 void (from rank 10); success / failure: death; crit. failure: death; aftermath-mark |  |
 | master-witch-spellcasting |  |  |  |  |
 | masters-form |  |  |  |  |
@@ -515,6 +516,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Shape Wood | 2 |  | reshape (on you) |  |
 | Share Life | 2 |  | life linked (10 minutes) |  |
 | Share Lore | 1 | up to 3, +5 at rank 3 | share-lore |  |
+| share-senses |  |  | Sensing through the familiar (1 minutes) |  |
 | Share Vision | 1 | up to 1 | shared vision (10 minutes); shared vision (10 minutes, on you) |  |
 | Shattering Gem | 1 |  | shattering gem (1 minutes) |  |
 | Sheltering Wings | 3 | up to 1 | familiar-flies-to |  |
@@ -540,6 +542,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | soul-bond |  |  |  |  |
 | Sound Body | 2 |  | counteract (on you) |  |
 | Speak with Animals | 2 |  | speak with animals (1 hours, on you) |  |
+| speech |  |  |  |  |
 | spell-battery |  |  |  |  |
 | spell-effect-mystic-armor |  |  |  |  |
 | Spell Immunity | 4 |  | spell immunity (until it ends) |  |

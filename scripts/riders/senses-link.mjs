@@ -50,7 +50,7 @@ export const SensesLink = {
             const animal = (await fromUuid(spec.tokenUuid))?.actor;
             const own = item.actor?.getActiveTokens?.(true, true) ?? [];
             await item.update({ [`flags.${LIB_ID}.${FLAG}`]: { ...spec, ownership: foundry.utils.deepClone(animal?.ownership ?? {}), sight: Object.fromEntries(own.map((token) => [token.id, token.sight?.enabled ?? true])) } });
-            await item.actor.createEmbeddedDocuments("Item", [{
+            if (!spec.noSwitch) await item.actor.createEmbeddedDocuments("Item", [{
                 type: "action",
                 name: t("SensesLink.Switch"),
                 img: "icons/magic/perception/eye-ringed-green.webp",

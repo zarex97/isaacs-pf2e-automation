@@ -751,7 +751,9 @@
                 "aidsMaster": "Aids its master",
                 "sacrificedForSpell": "Sacrificed to a spell",
                 "needsMasterCast": "Needs its master's spell",
-                "familiarAura": "An aura from the familiar"
+                "familiarAura": "An aura from the familiar",
+                "revivesAtRest": "Brought back at rest",
+                "asksMasterLanguage": "Speaks a master's language"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -890,7 +892,9 @@
             "AidsMaster": "Prepared, its one reaction a round Aids its master's check in these skills, succeeding by itself (critically at master proficiency)",
             "SacrificedForSpell": "Casting a damaging fire spell with no duration, its master may sacrifice it for twice the rank in status damage",
             "NeedsMasterCast": "Refused unless its master cast a spell with {traits} this turn",
-            "FamiliarAura": "Creatures within its emanation carry an effect of its rules"
+            "FamiliarAura": "Creatures within its emanation carry an effect of its rules",
+            "RevivesAtRest": "Dead, its master is asked at the night's rest whether to bring it back",
+            "AsksMasterLanguage": "As it arrives, one of the master's languages is picked and the familiar speaks it"
         },
         "Vanilla": {
             "command": {
@@ -2178,6 +2182,9 @@
             },
             "shadow-projection": {
                 "Reach": "Shadow projection: Interact reach 10 feet"
+            },
+            "share-senses": {
+                "Senses": "Sensing through the familiar"
             }
         },
         "Conditions": {
@@ -3307,7 +3314,10 @@
             "NeedsSpeed": "An object familiar with no Speed cannot take an ability that needs movement",
             "NeedsCrafting": "its master must be trained in Crafting",
             "NoFocusInSlots": "{name} is a focus spell or a hex: it is cast from the focus pool, never from a spell slot.",
-            "Independent": "{familiar} takes its one uncommanded action this round."
+            "Independent": "{familiar} takes its one uncommanded action this round.",
+            "Revive": "Rebind it",
+            "ReviveQuestion": "{familiar} died. Rebind its spirit to a new body?",
+            "Revived": "{actor} rebinds {familiar}'s spirit."
         },
         "GrantedSpells": {
             "Choose": "{item} gives {actor} one spell of a choice:",
@@ -3679,7 +3689,8 @@
             "InnateQuestion": "Which innate spell regains its use?",
             "InnateRestored": "{actor} can cast {spell} again today.",
             "Restores": "Restores {actor}",
-            "NeedsCast": "{item} needs its master to have cast a spell with {traits} this turn."
+            "NeedsCast": "{item} needs its master to have cast a spell with {traits} this turn.",
+            "LanguageQuestion": "Which of your languages does {familiar} speak?"
         },
         "FamiliarElements": {
             "Still": "Still as the air: invisible",

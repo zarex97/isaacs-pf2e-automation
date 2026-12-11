@@ -1,3 +1,4 @@
+import { askOwner } from "../vanilla/would-take-damage.mjs";
 import { LIB_ID } from "../id.mjs";
 import { t } from "../i18n.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
@@ -394,6 +395,22 @@ export const Familiar = {
             familiar = await createFamiliar(master, previous);
             await previous.delete();
             await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: master }), content: `<p>${t("Familiar.Replaced", { actor: master.name, familiar: familiar.name })}</p>` });
+        } else if (familiar && !isLiving(familiar) && familiar.items.some((i) => configOf(i, "revivesAtRest") === true)) {
+            // `revivesAtRest` (1.9.0) — *Mass-Produced*: "If your shikigami dies, you can rebind its spirit to another paper doll
+            // during your next daily preparations." Asked; yes brings the same familiar back, abilities and all.
+            const answer = await askOwner(master, {
+                actorName: master.name, itemName: familiar.name, amount: 0, choices: ["revive"],
+                labels: { revive: t("Familiar.Revive") }, question: t("Familiar.ReviveQuestion", { familiar: familiar.name }),
+            });
+            if (answer === "revive") {
+                await familiar.update({ "system.attributes.hp.value": familiar.system.attributes.hp.max });
+                const dead = familiar.itemTypes.condition.filter((c) => ["dying", "unconscious", "wounded"].includes(c.slug)).map((c) => c.id);
+                if (dead.length) await familiar.deleteEmbeddedDocuments("Item", dead);
+                for (const token of familiar.getActiveTokens?.(true, false) ?? []) {
+                    if (token.document.hasStatusEffect?.("dead")) await familiar.toggleStatusEffect?.("dead", { active: false, overlay: true });
+                }
+                await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: master }), content: `<p>${t("Familiar.Revived", { actor: master.name, familiar: familiar.name })}</p>` });
+            }
         }
         if (familiar) await familiar.setFlag(LIB_ID, PICKS_FLAG, { open: true, at: game.time.worldTime });
         await Familiar.sync(master);

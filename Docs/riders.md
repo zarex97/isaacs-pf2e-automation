@@ -1,4 +1,4 @@
-# Riders
+ *(1.9.0)* `sharesSenses: { from: "origin", switch: false }` lends the user's own senses — a familiar's, to its master — with no switch back (*Share Senses*).# Riders
 
 A rider is what happens to a target *besides* damage. When a save is rolled, a Strike lands, damage is
 applied, or a turn ends, the conditions an item inflicts are applied to the right creature, on its own

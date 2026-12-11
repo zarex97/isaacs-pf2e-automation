@@ -211,6 +211,9 @@ the master's daily count is refused, and once the day's picks are made they chan
 - `accompanies: { skill, bonus, masterBonus }` *(1.9.0)* — on a familiar ability: its master's check in `skill` takes a circumstance `bonus`
   (`masterBonus` at master proficiency) while the familiar is on the master's scene and able to act (*Accompanist*).
 - `choiceExcludesOwn: { flag }` *(1.9.0)* — as a copy is created, its listed `ChoiceSet` leaves out what its other copies chose (*Skilled*).
+- `revivesAtRest` *(1.9.0)* — on a familiar ability: dead at its master's night's rest, the master is asked whether to bring it back,
+  abilities and all (*Mass-Produced*). `asksMasterLanguage` — as it arrives, one of the master's languages is picked and the familiar
+  speaks it (*Speech*).
 - `familiarAura: { radius, label, rules }` *(1.9.0)* — on a familiar ability: creatures within `radius` of the familiar carry an effect of
   `rules` (*Purify Air*).
 - `needsMasterCast: { traits }` *(1.9.0)* — a familiar's action is refused unless its master cast a spell with one of `traits` this turn
