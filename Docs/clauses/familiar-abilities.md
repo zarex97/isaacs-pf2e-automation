@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 100 |
-| ✅ | 143 |
-| ⚠️ | 6 |
+| ☐ | 91 |
+| ✅ | 151 |
+| ⚠️ | 7 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 62 |
@@ -550,9 +550,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-054a | "Once per day, you can draw upon your familiar's innate magic to replenish your own." | economy:frequency · economy:granted-action | The master has a granted use, once per day, refilled at the night's rest | nothing — the ability has no rule elements |  | ☐ |
-| FAM-054b | "You can cast one innate spell gained from an ancestry feat that you have already cast today." | check:caster-choice · effect:resource-regained | Using it asks for one innate spell from an ancestry feat whose uses are spent today, and gives one use back | nothing |  | ☐ |
-| FAM-054c | "You must still Cast the Spell and meet the spell's other requirements." | — | The regained cast still goes through the cast pipeline: actions spent, requirements checked | nothing |  | ☐ |
+| FAM-054a | "Once per day, you can draw upon your familiar's innate magic to replenish your own." | economy:frequency · economy:granted-action | The master has a granted use, once per day, refilled at the night's rest | nothing — the ability has no rule elements | Cloud, world pf: Innate Surge picked → the master holds a free action `Innate Surge`, once per day (pf2e's frequency, refilled at the night's rest like every day frequency); used → 0 | ✅ |
+| FAM-054b | "You can cast one innate spell gained from an ancestry feat that you have already cast today." | check:caster-choice · effect:resource-regained | Using it asks for one innate spell from an ancestry feat whose uses are spent today, and gives one use back | nothing | Same drive: an innate Fear granted by an ancestry feat at 0/1 → the surge gives it back, 1/1, 'can cast Fear again today'; with nothing spent → refused, 'no innate spell from an ancestry feat already cast today', the use not spent (control) | ✅ |
+| FAM-054c | "You must still Cast the Spell and meet the spell's other requirements." | — | The regained cast still goes through the cast pipeline: actions spent, requirements checked | nothing | The use comes back as pf2e's own `uses.value`, so the cast is an ordinary one: cast from its entry, the cast pipeline's stages ran on it (a probe stage saw `Fear`) and it spent the use again, 1 → 0 | ✅ |
 
 ### FAM-055 Item Delivery
 
@@ -776,9 +776,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-081a | "Once per day, you can use a 3-action activity, which has the concentrate trait, to teleport your familiar to your space." | economy:frequency · economy:granted-action · effect:teleport · reach:companion | Picked, the master has a 3-action activity, once a day; using it moves the familiar to a free square beside the master, from another scene too; a second use that day is refused | nothing for this slug; precedent `fetch-familiar` (`scripts/riders/companion.mjs`, *Familiar's Call* VS-183) |  | ☐ |
-| FAM-081b | "Your familiar must be within 1 mile or the attempt to summon it fails." | economy:requires | A familiar more than a mile away (on the same scene by distance, or a scene the user says is farther) is not moved, and the use is spent | nothing |  | ☐ |
-| FAM-081c | "This is a teleportation effect." | effect:teleport | The move carries the teleportation trait, so what refuses a teleport (`registerTeleportRefusal`) refuses it | nothing |  | ☐ |
+| FAM-081a | "Once per day, you can use a 3-action activity, which has the concentrate trait, to teleport your familiar to your space." | economy:frequency · economy:granted-action · effect:teleport · reach:companion | Picked, the master has a 3-action activity, once a day; using it moves the familiar to a free square beside the master, from another scene too; a second use that day is refused | nothing for this slug; precedent `fetch-familiar` (`scripts/riders/companion.mjs`, *Familiar's Call* VS-183) | Cloud, world pf: Recall Familiar picked → ZZ Witch Clone holds action `Recall Familiar` (3 actions, concentrate, teleportation, once per day); used by item macro with the familiar 60 feet off → it stands beside her (100, 0); a second use that day → refused, 'no uses left (1 per day)'; the ability removed → the action gone. Another scene is reached as *Familiar's Call* reaches it (`fetch-familiar`, VS-183) | ✅ |
+| FAM-081b | "Your familiar must be within 1 mile or the attempt to summon it fails." | economy:requires | A familiar more than a mile away (on the same scene by distance, or a scene the user says is farther) is not moved, and the use is spent | nothing | Cloud, world pf, the scene's grid at 1,000 feet a square: the familiar 12,000 feet away → not moved, 'too far away to answer', the use spent; at 60 feet it came (control). Gap: a familiar on another scene is always reached — the world has no miles between scenes, and nothing asks the user | ⚠️ |
+| FAM-081c | "This is a teleportation effect." | effect:teleport | The move carries the teleportation trait, so what refuses a teleport (`registerTeleportRefusal`) refuses it | nothing | Cloud, world pf: a teleport refusal registered for an anchored familiar → the recall leaves it where it is and posts 'anchored, no teleport'; unanchored, the same recall moved it (control) | ✅ |
 
 ### FAM-082 Resistance
 
@@ -791,9 +791,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-083a | "Once per day, your familiar can use 2 actions with the concentrate trait to give up some of its energy and heal you." | economy:frequency · economy:granted-action | Picked, the familiar has a 2-action use, once a day; a second that day is refused | nothing — the ability has no rule elements |  | ☐ |
-| FAM-083b | "It must be in your space to do so." | economy:requires | The use is refused unless the familiar shares its master's space | nothing |  | ☐ |
-| FAM-083c | "You restore a number of Hit Points equal to 1d8 times half your level (minimum 1d8)." | effect:heal · scaling:from-level | The master regains 1d8 × half its level (at least 1d8) Hit Points, by itself | nothing |  | ☐ |
+| FAM-083a | "Once per day, your familiar can use 2 actions with the concentrate trait to give up some of its energy and heal you." | economy:frequency · economy:granted-action | Picked, the familiar has a 2-action use, once a day; a second that day is refused | nothing — the ability has no rule elements | Cloud, world pf: Restorative Familiar picked → the familiar holds action `Restorative Familiar` (2 actions, concentrate, once per day); used once → spent; a second use → refused, 'no uses left' | ✅ |
+| FAM-083b | "It must be in your space to do so." | economy:requires | The use is refused unless the familiar shares its master's space | nothing | Same drive: the familiar beside its master → refused, 'must share your space', nothing spent; in her square → goes ahead (control) | ✅ |
+| FAM-083c | "You restore a number of Hit Points equal to 1d8 times half your level (minimum 1d8)." | effect:heal · scaling:from-level | The master regains 1d8 × half its level (at least 1d8) Hit Points, by itself | nothing | Same drive: ZZ Witch Clone (19th) at 10 HP → 9d8 rolled (36), 46 HP; nothing healed when refused (control) | ✅ |
 
 ### FAM-084 Scent
 

@@ -2505,6 +2505,11 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
          accompaniment({ bonus: 1, masterBonus: 2 }, { rank: 4, able: false }),
          takenAnswers([{ flags: { pf2e: { rulesSelections: { skill: "arcana" } } } }, { system: { rules: [{ key: "ChoiceSet", flag: "skill", selection: "nature" }] } }, {}], "skill")],
         [1, 2, 0, ["arcana", "nature"]]);
+    const { restorationDice, shareSpace } = await import("../scripts/dependents/familiar-master.mjs");
+    check("restorative familiar: half the level in d8s, at least one; a tiny familiar in its master's square shares it, beside it does not",
+        [restorationDice(1), restorationDice(9), restorationDice(19), shareSpace({ x: 100, y: 100, width: 1, height: 1 }, { x: 100, y: 100, width: 0.5, height: 0.5 }, 100),
+         shareSpace({ x: 100, y: 100, width: 1, height: 1 }, { x: 200, y: 100, width: 0.5, height: 0.5 }, 100)],
+        ["1d8", "4d8", "9d8", true, false]);
 }
 
 report("Automation tests");

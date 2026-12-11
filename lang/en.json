@@ -2138,6 +2138,18 @@
             },
             "grasping-tendrils": {
                 "ReachPatch": "pf2e gives the familiar no reach; the patch gives it 15 feet"
+            },
+            "recall-familiar": {
+                "Name": "Recall Familiar",
+                "Text": "Once per day (3 actions, concentrate, teleportation): your familiar, within 1 mile, appears beside you."
+            },
+            "restorative-familiar": {
+                "Name": "Restorative Familiar",
+                "Text": "Once per day (2 actions, concentrate), in its master's space: the master regains 1d8 Hit Points per two levels."
+            },
+            "innate-surge": {
+                "Name": "Innate Surge",
+                "Text": "Once per day: one innate spell from an ancestry feat you have already cast today can be cast again."
             }
         },
         "Conditions": {
@@ -2205,7 +2217,8 @@
         },
         "Companion": {
             "None": "{actor} has no familiar to call.",
-            "Arrives": "{familiar} rematerializes beside {actor}."
+            "Arrives": "{familiar} rematerializes beside {actor}.",
+            "TooFar": "{familiar} is too far away to answer."
         },
         "Conjure": {
             "Object": "Conjured object",
@@ -3629,7 +3642,13 @@
             "NoResource": "{actor} has no such resource.",
             "Gained": "{actor} now has {value} of {max}.",
             "Rejuvenated": "{familiar} regains {value} Hit Points.",
-            "Accompanies": "{familiar} accompanies"
+            "Accompanies": "{familiar} accompanies",
+            "NotInSpace": "{familiar} must share your space.",
+            "NoInnate": "{actor} has no innate spell from an ancestry feat already cast today.",
+            "InnateTitle": "Innate Surge",
+            "InnateQuestion": "Which innate spell regains its use?",
+            "InnateRestored": "{actor} can cast {spell} again today.",
+            "Restores": "Restores {actor}"
         },
         "FamiliarElements": {
             "Still": "Still as the air: invisible",

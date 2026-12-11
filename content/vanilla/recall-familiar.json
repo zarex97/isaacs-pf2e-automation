@@ -1,0 +1,26 @@
+{
+    "type": "action",
+    "masterAction": {
+        "name": "ISAACS_AUTOMATION.Vanilla.recall-familiar.Name",
+        "text": "ISAACS_AUTOMATION.Vanilla.recall-familiar.Text",
+        "actions": 3,
+        "traits": [
+            "concentrate",
+            "teleportation"
+        ],
+        "frequency": {
+            "max": 1,
+            "per": "day"
+        },
+        "riders": [
+            {
+                "event": "action-used",
+                "self": true,
+                "apply": {
+                    "type": "fetch-familiar",
+                    "maxFeet": 5280
+                }
+            }
+        ]
+    }
+}

@@ -1,0 +1,20 @@
+{
+    "type": "action",
+    "masterAction": {
+        "on": "familiar",
+        "name": "ISAACS_AUTOMATION.Vanilla.restorative-familiar.Name",
+        "text": "ISAACS_AUTOMATION.Vanilla.restorative-familiar.Text",
+        "actions": 2,
+        "traits": [
+            "concentrate"
+        ],
+        "frequency": {
+            "max": 1,
+            "per": "day"
+        },
+        "inSpace": true,
+        "healsMaster": {
+            "die": "d8"
+        }
+    }
+}

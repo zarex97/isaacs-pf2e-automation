@@ -11327,6 +11327,24 @@
                 }
             ]
         },
+        "innate-surge": {
+            "type": "action",
+            "masterAction": {
+                "name": "ISAACS_AUTOMATION.Vanilla.innate-surge.Name",
+                "text": "ISAACS_AUTOMATION.Vanilla.innate-surge.Text",
+                "actionType": "free",
+                "frequency": {
+                    "max": 1,
+                    "per": "day"
+                },
+                "restoresInnate": {
+                    "from": [
+                        "ancestry",
+                        "heritage"
+                    ]
+                }
+            }
+        },
         "innovation": {
             "traitRequires": [
                 {
@@ -18611,6 +18629,32 @@
                 }
             ]
         },
+        "recall-familiar": {
+            "type": "action",
+            "masterAction": {
+                "name": "ISAACS_AUTOMATION.Vanilla.recall-familiar.Name",
+                "text": "ISAACS_AUTOMATION.Vanilla.recall-familiar.Text",
+                "actions": 3,
+                "traits": [
+                    "concentrate",
+                    "teleportation"
+                ],
+                "frequency": {
+                    "max": 1,
+                    "per": "day"
+                },
+                "riders": [
+                    {
+                        "event": "action-used",
+                        "self": true,
+                        "apply": {
+                            "type": "fetch-familiar",
+                            "maxFeet": 5280
+                        }
+                    }
+                ]
+            }
+        },
         "recoiling-relocation": {
             "offeredAt": "mortar-launch",
             "mortarRecoil": true
@@ -18747,6 +18791,26 @@
                     }
                 }
             ]
+        },
+        "restorative-familiar": {
+            "type": "action",
+            "masterAction": {
+                "on": "familiar",
+                "name": "ISAACS_AUTOMATION.Vanilla.restorative-familiar.Name",
+                "text": "ISAACS_AUTOMATION.Vanilla.restorative-familiar.Text",
+                "actions": 2,
+                "traits": [
+                    "concentrate"
+                ],
+                "frequency": {
+                    "max": 1,
+                    "per": "day"
+                },
+                "inSpace": true,
+                "healsMaster": {
+                    "die": "d8"
+                }
+            }
         },
         "restorative-moment": {
             "riders": [

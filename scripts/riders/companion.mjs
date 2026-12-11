@@ -1,4 +1,5 @@
 import { t } from "../i18n.mjs";
+import { RiderExtensions } from "./extensions.mjs";
 
 /**
  * A caster's familiar, called to its side from wherever it is.
@@ -19,7 +20,7 @@ export function besideSquares({ x, y }, grid) {
     return [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]].map(([dx, dy]) => ({ x: x + dx * grid, y: y + dy * grid }));
 }
 
-export async function fetchFamiliar(_rider, context) {
+export async function fetchFamiliar(rider, context) {
     const caster = context.originActor;
     const scene = canvas?.scene;
     const casterToken = (context.originToken?.parent === scene ? context.originToken : null)
@@ -35,6 +36,17 @@ export async function fetchFamiliar(_rider, context) {
     const spot = besideSquares(at, grid).find((point) => !taken(point)) ?? at;
 
     const here = familiar.getActiveTokens(true, true).find((token) => token.parent === scene);
+    // `maxFeet` (1.9.0) — *Recall Familiar*: "Your familiar must be within 1 mile or the attempt to summon it fails."
+    if (here && Number(rider?.apply?.maxFeet) > 0 && canvas.grid.measurePath([here.object?.center ?? here, casterToken.object?.center ?? casterToken]).distance > Number(rider.apply.maxFeet)) {
+        context.notes.push(t("Companion.TooFar", { familiar: familiar.name }));
+        return;
+    }
+    // A teleportation: what refuses one refuses this (1.9.0).
+    const refusal = here ? RiderExtensions.teleportRefusal(here.object ?? here, context) : null;
+    if (refusal) {
+        context.notes.push(refusal);
+        return;
+    }
     if (here) {
         await here.update(spot, { animate: false });
     } else {

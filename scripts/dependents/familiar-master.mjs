@@ -22,6 +22,11 @@ import { CheckPipeline } from "../lib/check-pipeline.mjs";
  *   is nearby and can act, it accompanies you … a +1 circumstance bonus, or +2 if you're a master in Performance." The
  *   master's check in `skill` takes the bonus while the familiar stands on the master's scene, alive and able to act.
  *
+ * `masterAction` may also carry `on: "familiar"` (the action is the familiar's), `inSpace` (refused unless the familiar shares its
+ * master's space), `riders` (written onto the granted action — *Recall Familiar*'s `fetch-familiar`), `healsMaster: { die }`
+ * (the master regains that die × half its level, at least one — *Restorative Familiar*) and `restoresInnate: { from }` (one use
+ * of a spent innate spell an item of those categories granted comes back — *Innate Surge*).
+ *
  * And for a familiar's Speeds: `landSwimTop` on the familiar is the highest land or swim base Speed its other abilities set,
  * at least its own 25 feet, for a rule to read (*Amphibious*: "a land Speed and a swim Speed, each equal to its highest land Speed or swim Speed").
  */
@@ -50,7 +55,16 @@ export function landSwimTop(items, except = null) {
     return top;
 }
 
-async function sync(familiar) {
+// One sync at a time per familiar: creating what it grants fires the hooks that call it again.
+const syncing = new Map();
+function sync(familiar) {
+    if (!familiar?.id) return Promise.resolve();
+    const next = (syncing.get(familiar.id) ?? Promise.resolve()).then(() => syncNow(familiar)).catch((error) => console.error("Isaac's PF2e Automation | familiar gifts", error));
+    syncing.set(familiar.id, next);
+    return next;
+}
+
+async function syncNow(familiar) {
     if (familiar?.type !== "familiar" || game.users?.activeGM?.id !== game.user?.id) return;
     const master = masterOf(familiar);
     // The top land or swim Speed, for Amphibious.
@@ -59,11 +73,11 @@ async function sync(familiar) {
     if (!master) return;
     const held = familiar.items.filter((i) => configOf(i, "masterEffect") || configOf(i, "masterAction"));
     // Effects and actions whose ability is gone go with it.
-    for (const item of master.items.filter((i) => i.flags?.[LIB_ID]?.[SOURCE])) {
+    for (const item of [...master.items, ...familiar.items].filter((i) => i.flags?.[LIB_ID]?.[SOURCE])) {
         if (!held.some((h) => h.id === item.flags[LIB_ID][SOURCE])) await item.delete();
     }
     for (const ability of held) {
-        const has = master.items.some((i) => i.flags?.[LIB_ID]?.[SOURCE] === ability.id);
+        const has = [...master.items, ...familiar.items].some((i) => i.flags?.[LIB_ID]?.[SOURCE] === ability.id);
         if (has) continue;
         const effect = configOf(ability, "masterEffect");
         if (effect?.uuid) {
@@ -75,15 +89,69 @@ async function sync(familiar) {
         }
         const action = configOf(ability, "masterAction");
         if (action) {
-            await master.createEmbeddedDocuments("Item", [{
+            // `on: "familiar"` — the familiar's own action (*Restorative Familiar*); `riders` travel on the granted copy.
+            const holder = action.on === "familiar" ? familiar : master;
+            await holder.createEmbeddedDocuments("Item", [{
                 type: "action", name: game.i18n.localize(action.name ?? ability.name), img: ability.img,
                 system: { actionType: { value: action.actionType ?? "action" }, actions: { value: action.actionType === "free" ? null : Number(action.actions) || 1 },
                     traits: { value: action.traits ?? [], rarity: "common" }, description: { value: `<p>${game.i18n.localize(action.text ?? "")}</p>` },
                     ...(action.frequency ? { frequency: { max: Number(action.frequency.max) || 1, value: Number(action.frequency.max) || 1, per: action.frequency.per ?? "day" } } : {}) },
-                flags: { [LIB_ID]: { [SOURCE]: ability.id, [ACTION]: { abilityId: ability.id, familiarId: familiar.id } } },
+                flags: { [LIB_ID]: { [SOURCE]: ability.id, [ACTION]: { abilityId: ability.id, familiarId: familiar.id }, ...(action.riders ? { riders: action.riders } : {}) } },
             }]);
         }
     }
+}
+
+
+/** Whether two tokens share a space: the smaller one's centre inside the other's square. Pure on their documents. */
+export function shareSpace(a, b, grid = canvas?.grid?.size ?? 100) {
+    const box = (t) => ({ x: Number(t.x), y: Number(t.y), w: (Number(t.width) || 1) * grid, h: (Number(t.height) || 1) * grid });
+    const [p, q] = [box(a), box(b)];
+    const [small, big] = p.w * p.h <= q.w * q.h ? [p, q] : [q, p];
+    const cx = small.x + small.w / 2, cy = small.y + small.h / 2;
+    return cx >= big.x && cx <= big.x + big.w && cy >= big.y && cy <= big.y + big.h;
+}
+
+/** The master's innate spells, granted by an item of `from`'s categories, with a use spent. */
+function spentInnate(master, spec) {
+    const from = [spec?.from ?? ["ancestry", "heritage"]].flat();
+    return (master?.itemTypes?.spell ?? []).filter((spell) => {
+        if (!spell.spellcasting?.isInnate) return false;
+        const uses = spell.system?.location?.uses;
+        if (!(Number(uses?.max) > 0) || !(Number(uses.value) < Number(uses.max))) return false;
+        const granter = spell.grantedBy;
+        return !!granter && (from.includes(granter.type) || from.includes(granter.system?.category));
+    });
+}
+
+async function restoreInnate(master, spec) {
+    const spells = spentInnate(master, spec);
+    if (!spells.length) return;
+    let spell = spells[0];
+    if (spells.length > 1) {
+        const id = await foundry.applications.api.DialogV2.wait({
+            window: { title: t("FamiliarMaster.InnateTitle") },
+            content: `<p>${t("FamiliarMaster.InnateQuestion")}</p>`,
+            buttons: spells.map((s) => ({ action: s.id, label: s.name })),
+            rejectClose: false,
+        });
+        spell = spells.find((s) => s.id === id) ?? spell;
+    }
+    const uses = spell.system.location.uses;
+    await spell.update({ "system.location.uses.value": Math.min(Number(uses.max), Number(uses.value) + 1) });
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: master }), content: `<p>${t("FamiliarMaster.InnateRestored", { actor: master.name, spell: spell.name })}</p>` });
+}
+
+/** The dice a familiar's restoration rolls: half the master's level, at least one. Pure. */
+export function restorationDice(level, die = "d8") {
+    return `${Math.max(1, Math.floor((Number(level) || 0) / 2))}${die}`;
+}
+
+async function healMaster(master, familiar, spec) {
+    const roll = await new Roll(restorationDice(master.level, spec.die ?? "d8")).evaluate();
+    await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor: familiar }), flavor: t("FamiliarMaster.Restores", { actor: master.name }) });
+    const hp = master.system.attributes.hp;
+    await master.update({ "system.attributes.hp.value": Math.min(Number(hp.max) || 0, (Number(hp.value) || 0) + roll.total) });
 }
 
 const UNABLE = ["unconscious", "paralyzed", "petrified", "stunned", "dying"];
@@ -115,18 +183,29 @@ export const FamiliarMaster = {
             if (!spec) return true;
             const familiar = game.actors.get(spec.familiarId);
             const action = configOf(familiar?.items?.get(spec.abilityId), "masterAction");
-            if (!action?.adjacent) return true;
-            const a = item.actor?.getActiveTokens?.(true, false)?.[0];
+            const master = masterOf(familiar);
+            if (action?.restoresInnate && !spentInnate(master, action.restoresInnate).length) {
+                ui.notifications.warn(t("FamiliarMaster.NoInnate", { actor: master?.name ?? "" }));
+                return false;
+            }
+            if (!action?.adjacent && !action?.inSpace) return true;
+            const a = master?.getActiveTokens?.(true, false)?.[0];
             const b = familiar?.getActiveTokens?.(true, false)?.[0];
-            if (a && b && a.document.parent === b.document.parent && a.distanceTo(b) <= 5) return true;
-            ui.notifications.warn(t("FamiliarMaster.NotAdjacent", { familiar: familiar?.name ?? "" }));
+            const together = a && b && a.document.parent === b.document.parent;
+            if (action.inSpace && together && shareSpace(a.document, b.document)) return true;
+            if (!action.inSpace && together && a.distanceTo(b) <= 5) return true;
+            ui.notifications.warn(t(action.inSpace ? "FamiliarMaster.NotInSpace" : "FamiliarMaster.NotAdjacent", { familiar: familiar?.name ?? "" }));
             return false;
         }, { doors: ["action"] });
         CastPipeline.after("a familiar's gift to its master", 43, async (_cast, item) => {
             const spec = item?.flags?.[LIB_ID]?.[ACTION];
             if (!spec) return;
             const familiar = game.actors.get(spec.familiarId);
-            const resource = configOf(familiar?.items?.get(spec.abilityId), "masterAction")?.resource;
+            const action = configOf(familiar?.items?.get(spec.abilityId), "masterAction");
+            const master = masterOf(familiar);
+            if (action?.healsMaster && master) await healMaster(master, familiar, action.healsMaster);
+            if (action?.restoresInnate && master) await restoreInnate(master, action.restoresInnate);
+            const resource = action?.resource;
             const actor = item.actor;
             if (!resource?.slug || typeof actor?.updateResource !== "function") return;
             const now = actor.getResource?.(resource.slug);

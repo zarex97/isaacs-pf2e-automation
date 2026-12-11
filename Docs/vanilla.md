@@ -311,6 +311,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | infinite-invention |  |  |  |  |
 | Information Overload | 1 | up to 1 | failure: stupefied 1 (1 minutes, while Sustained); crit. failure: stupefied 2 (1 minutes, while Sustained) |  |
 | Infuse Vitality | 1 |  | spell-effect-infuse-vitality |  |
+| innate-surge |  |  |  |  |
 | innovation |  |  | flat-check (on you); flat-check (on you); flat-check (on you); flat-check (on you) |  |
 | Insect Form | 3 |  | spell-effect-insect-form (carries strike-resolved condition, on you) |  |
 | Instant Parade | 3 | 10-ft emanation (pf2e's), all, placed, no targets | Instant Parade (10 minutes, on you) | moves with you, Dismiss, while inside: its rules, 10 minutes |
@@ -467,6 +468,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Raise Dead | 6 | filtered, up to 1 | Raise Dead: Clumsy 2 (7 days); Raise Dead: Drained 2 (7 days); Raise Dead: Enfeebled 2 (7 days); heals 1 |  |
 | reach-spell |  |  |  |  |
 | Read Omens | 4 |  | message (on you) |  |
+| recall-familiar |  |  |  |  |
 | recoiling-relocation |  |  |  |  |
 | reconfigure |  |  |  |  |
 | reflect-spell |  |  |  |  |
@@ -474,6 +476,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Regenerate | 7 |  | spell-effect-regenerate |  |
 | Repulsion | 6 | choose: 5-ft emanation or 10-ft emanation or 15-ft emanation or 20-ft emanation or 25-ft emanation or 30-ft emanation or 35-ft emanation or 40-ft emanation, all, placed, no targets |  | moves with you, repels: a will save on being inside at the cast or entering, once — success: difficult terrain closing in, failure: can't close in, 1 minutes |
 | Resist Energy | 2 | up to 1, +1 at rank 4, +3 at rank 7 | spell-effect-resist-energy |  |
+| restorative-familiar |  |  |  |  |
 | Restorative Moment | 5 | up to 1 | climb; climb; affliction-saves; immune to Restorative Moment (1 days); GM note: “The target is temporarily immune to Restorative Moment: the hex does nothing.” |  |
 | Restyle | 1 |  | restyle (on you) |  |
 | Return the Favor | 3 | up to 1 | spell-effect-return-the-favor |  |

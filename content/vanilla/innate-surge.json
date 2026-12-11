@@ -1,0 +1,18 @@
+{
+    "type": "action",
+    "masterAction": {
+        "name": "ISAACS_AUTOMATION.Vanilla.innate-surge.Name",
+        "text": "ISAACS_AUTOMATION.Vanilla.innate-surge.Text",
+        "actionType": "free",
+        "frequency": {
+            "max": 1,
+            "per": "day"
+        },
+        "restoresInnate": {
+            "from": [
+                "ancestry",
+                "heritage"
+            ]
+        }
+    }
+}
