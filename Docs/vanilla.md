@@ -111,6 +111,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | commanders-companion |  |  |  |  |
 | Companion's Shadow | 3 |  |  |  |
 | complete-reconfiguration |  |  |  |  |
+| conceal-spell |  |  |  |  |
 | Cone of Cold | 5 | 60-ft cone (pf2e's), from you, all |  |  |
 | construct-innovation |  |  |  |  |
 | construct-shell |  |  |  |  |

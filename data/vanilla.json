@@ -4002,6 +4002,12 @@
         "complete-reconfiguration": {
             "reconfigures": "all"
         },
+        "conceal-spell": {
+            "type": "feat",
+            "spellshape": {
+                "toggle": true
+            }
+        },
         "cone-of-cold": {
             "areaTargeting": {
                 "affects": "all",

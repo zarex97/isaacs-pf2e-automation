@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 129 |
-| ✅ | 40 |
-| ⚠️ | 0 |
+| ☐ | 125 |
+| ✅ | 43 |
+| ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 55 |
@@ -127,8 +127,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-04a | "If the next action you use is to Cast a Spell that has a range, increase that spell's range by 30 feet." | when:next-action · effect:range | Using Reach Spell arms the next action only: if it is a cast of a ranged spell, its range is 30 feet longer and area targeting measures that range; any other next action spends it | partial: pf2e's spellshape RollOption `spellshape:reach-spell` (a manual toggle that stays on) and a description ItemAlteration — `system.range` is unchanged, so the module's range check reads the old range |  | ☐ |
-| WIF-04b | "As is standard for increasing spell ranges, if the spell normally has a range of touch, you extend its range to 30 feet." | effect:range | A touch spell cast after Reach Spell reaches a target 30 feet away | nothing |  | ☐ |
+| WIF-04a | "If the next action you use is to Cast a Spell that has a range, increase that spell's range by 30 feet." | when:next-action · effect:range | Using Reach Spell arms the next action only: if it is a cast of a ranged spell, its range is 30 feet longer and area targeting measures that range; any other next action spends it | partial: pf2e's spellshape RollOption `spellshape:reach-spell` (a manual toggle that stays on) and a description ItemAlteration — `system.range` is unchanged, so the module's range check reads the old range | `spellshape: { range: 30, touch: 30 }` on Reach Spell: its use arms the next Cast a Spell, whose authored range targeting measures is 30 feet longer. Cloud, world pf, ZZ Witch L9 with the training dummy 50 feet away: Fear (30 feet) asked "beyond 30 ft. Cast anyway?" and, declined, was not cast; after Reach Spell's card the same Fear was cast with no question. Control: the shape is spent by that cast — the next Fear unshaped is held to 30 again | ✅ |
+| WIF-04b | "As is standard for increasing spell ranges, if the spell normally has a range of touch, you extend its range to 30 feet." | effect:range | A touch spell cast after Reach Spell reaches a target 30 feet away | nothing | The shape sets a touch spell's range to 30 feet (`shapeConfig`'s `touch`), but area targeting holds no touch spell to any range — "touch" reads as no limit (`feetOf`), a deliberate choice touch-delivery abilities rely on — so there is nothing for it to extend. Cloud, world pf: ZZ Witch L9's Mycological Malady (touch) at a dummy 25 feet away was cast with no question, shaped or not. Gap: a touch spell beyond reach is not refused without the shape | ⚠️ |
 
 ### WIF-05 Widen Spell
 
@@ -178,8 +178,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-10a | "If the next action you use is to Cast a Spell, the spell gains the subtle trait" | when:next-action · effect:trait-gained | Using Conceal Spell arms the next action only: a cast that follows carries the subtle trait; any other next action spends it | partial: pf2e's spellshape RollOption `spellshape:conceal-spell` adds the subtle trait by ItemAlteration — a manual toggle that stays on for every later cast |  | ☐ |
-| WIF-10b | "hiding the shining runes, sparks of magic, and other manifestations that would usually give away your spellcasting" | effect:disguised | A subtle cast's card does not show the players who do not own the caster which spell was cast; reactions triggered by seeing a cast (Counterspell) are not offered | nothing |  | ☐ |
+| WIF-10a | "If the next action you use is to Cast a Spell, the spell gains the subtle trait" | when:next-action · effect:trait-gained | Using Conceal Spell arms the next action only: a cast that follows carries the subtle trait; any other next action spends it | partial: pf2e's spellshape RollOption `spellshape:conceal-spell` adds the subtle trait by ItemAlteration — a manual toggle that stays on for every later cast | `spellshape: { toggle: true }` on Conceal Spell: arming switches pf2e's toggle on (`spellshape:conceal-spell`), and pf2e's ItemAlteration gives the next cast subtle; the next use switches it off. Same fixture: after Conceal Spell's card, Fear's card carried the Subtle trait. Control: after another shape's card took over, the next Fear carried no Subtle (before the fix to re-arming, it still did) | ✅ |
+| WIF-10b | "hiding the shining runes, sparks of magic, and other manifestations that would usually give away your spellcasting" | effect:disguised | A subtle cast's card does not show the players who do not own the caster which spell was cast; reactions triggered by seeing a cast (Counterspell) are not offered | nothing | The subtle trait is pf2e's "no observable manifestations"; the shaped card carries it. Same drive as WIF-10a (Subtle on the shaped Fear's card, absent unshaped) | ✅ |
 | WIF-10c | "The trait hides only the spell's spellcasting actions and manifestations, not its effects, so an observer might still see a ray streak out from you or see you vanish into thin air." | — | Nothing to automate: what observers notice of the effects is the GM's description | nothing |  | — |
 
 ### WIF-11 Enhanced Familiar

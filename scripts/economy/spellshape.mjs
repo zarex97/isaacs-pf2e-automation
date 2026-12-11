@@ -50,6 +50,9 @@ async function clear(actor) {
 }
 
 async function arm(item, spec) {
+    // A shape armed over another — spent or not — takes the other's toggle down first.
+    const before = item.actor.getFlag(LIB_ID, FLAG);
+    if (before && before.itemId !== item.id) await setToggle(item.actor, before, false);
     const armed = { uuid: item.uuid, itemId: item.id, name: item.name, spec };
     await item.actor.setFlag(LIB_ID, FLAG, armed);
     await setToggle(item.actor, armed, true);
