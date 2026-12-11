@@ -1671,6 +1671,13 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("Needle of Vengeance: a basic save, and what counts as hostile", [V9.basicDamage(10, "criticalFailure"), V9.basicDamage(10, "success"), V9.basicDamage(10, "criticalSuccess"), V9.isHostile({ type: "attack-roll" }), V9.isHostile({ ability: true, traits: ["healing"] }), V9.isHostile({ ability: true })], [20, 5, 0, true, false, true]);
     const { dealsType } = await import("../scripts/riders/sustain-on-damage.mjs");
     check("Blood in the Water: a slashing damage roll", [dealsType(["item:damage:type:slashing"], "slashing"), dealsType(["item:damage:type:piercing"], "slashing")], [true, false]);
+    const { immuneByTraits } = await import("../scripts/riders/affliction.mjs");
+    const bypass = { traits: ["undead"], not: ["incorporeal"] };
+    check("Mycological Malady: a corporeal undead's disease immunity is bypassed, an incorporeal's and a construct's are not",
+        [immuneByTraits({ immunities: ["disease"], creatureTraits: ["undead"], afflictionTraits: ["disease"], bypass }),
+         immuneByTraits({ immunities: ["disease"], creatureTraits: ["undead", "incorporeal"], afflictionTraits: ["disease"], bypass }),
+         immuneByTraits({ immunities: ["disease"], creatureTraits: ["construct"], afflictionTraits: ["disease"], bypass }),
+         immuneByTraits({ immunities: [], creatureTraits: ["humanoid"], afflictionTraits: ["disease"], bypass })], [false, true, true, false]);
     const { lessActions } = await import("../scripts/economy/spellshape.mjs");
     check("Quickened Casting: a cantrip or a spell 2 ranks below the highest slot, from a class entry",
         [fitsShape({ belowHighest: 2 }, { rank: 3, highest: 5 }), fitsShape({ belowHighest: 2 }, { rank: 4, highest: 5 }),

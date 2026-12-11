@@ -58,6 +58,12 @@ export const Affliction = {
         const actor = context.actor;
         const spec = rider.apply;
         if (!actor || !dc) return null;
+        // Immune to its kind (1.9.0) — a disease against a creature immune to diseases — unless `bypassImmunity` reaches it:
+        // *Mycological Malady*'s "Undead that aren't incorporeal … don't have their normal immunity to this disease".
+        if (immuneTo(actor, spec)) {
+            context.notes.push(t("Affliction.Immune", { actor: actor.name, name: game.i18n.localize(spec.name ?? "") }));
+            return null;
+        }
         const stage = Math.max(1, Number(spec.stage) || 1);
         const name = game.i18n.localize(spec.name ?? "");
         const existing = afflictionsOn(actor).find((e) => stateOf(e).name === name);
@@ -68,6 +74,8 @@ export const Affliction = {
             return toStage(existing, next);
         }
         const state = {
+            // The effect it ends with, on the same creature (1.9.0) — "This disease ends when the spell ends".
+            ...(spec.withEffect?.slug ? { withEffect: spec.withEffect.slug } : {}),
             name,
             stages: spec.stages ?? [],
             save: spec.save ?? "fortitude",
@@ -120,6 +128,11 @@ export const Affliction = {
         RiderExtensions.registerApplyType("affliction-saves", (rider, context) => Affliction.savesNow(rider, context));
     },
     registerHooks() {
+        Hooks.on("deleteItem", async (item) => {
+            if (game.users.activeGM?.id !== game.user.id || item.type !== "effect" || !item.slug || !item.actor) return;
+            const ids = afflictionsOn(item.actor).filter((e) => stateOf(e).withEffect === item.slug).map((e) => e.id);
+            if (ids.length) await item.actor.deleteEmbeddedDocuments("Item", ids);
+        });
         Hooks.on("pf2e.endTurn", (combatant) => {
             if (game.users.activeGM?.id === game.user.id) Affliction.recover(combatant?.actor);
         });
@@ -188,4 +201,24 @@ export function stageSeconds(duration) {
     const per = { rounds: 6, round: 6, minutes: 60, minute: 60, hours: 3600, hour: 3600, days: 86400, day: 86400, weeks: 604800, week: 604800 };
     const value = Number(duration?.value);
     return per[duration?.unit] && Number.isFinite(value) ? value * per[duration.unit] : Infinity;
+}
+
+/**
+ * Whether a creature is immune to an affliction by its traits — a disease, a poison. `bypassImmunity: { traits, not }`: a
+ * creature with one of `traits` and none of `not` is not. Pure over what it reads.
+ */
+export function immuneByTraits({ immunities = [], creatureTraits = [], afflictionTraits = [], bypass = null }) {
+    if (!afflictionTraits.some((trait) => immunities.includes(trait))) return false;
+    if (!bypass) return true;
+    const reached = (bypass.traits ?? []).some((trait) => creatureTraits.includes(trait)) && !(bypass.not ?? []).some((trait) => creatureTraits.includes(trait));
+    return !reached;
+}
+
+function immuneTo(actor, spec) {
+    return immuneByTraits({
+        immunities: (actor.system?.attributes?.immunities ?? []).map((i) => i.type),
+        creatureTraits: [...(actor.traits ?? actor.system?.traits?.value ?? [])],
+        afflictionTraits: spec.traits ?? [],
+        bypass: spec.bypassImmunity ?? null,
+    });
 }

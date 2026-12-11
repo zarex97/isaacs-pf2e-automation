@@ -388,7 +388,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | multisensory-mask |  |  |  |  |
 | munitions-master-dedication |  |  |  |  |
 | Murmuration | 1 | up to 1 |  |  |
-| Mycological Malady | 3 | up to 1 | success: enfeebled 2 (1 rounds); failure: affliction; crit. failure: affliction |  |
+| Mycological Malady | 3 | up to 1 | success: enfeebled 2 (1 rounds); failure / crit. failure: mycological malady (1 minutes, while Sustained); failure: affliction; crit. failure: affliction; GM note: “The target isn't living: whether its organic matter lets the spores take hold is the GM's call.” |  |
 | Mystic Armor | 1 |  | spell-effect-mystic-armor (until it ends, on you) |  |
 | nap-gas-dispenser |  | 15-ft burst, all | save |  |
 | Nature's Pathway | 5 |  | pathway (on you) |  |

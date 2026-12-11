@@ -268,7 +268,8 @@
             "Again": "{actor} is exposed to {name} again: stage {stage}.",
             "Stage": "stage {stage}",
             "Cured": "{actor} recovers from {name}.",
-            "Expired": "{name} runs its course on {actor}."
+            "Expired": "{name} runs its course on {actor}.",
+            "Immune": "{actor} is immune to {name}."
         },
         "OriginAction": {
             "Description": "{name}: from {target}, the creature {spell} marked. Each use spends one.",
@@ -1838,7 +1839,9 @@
                 "Shadow": "malicious shadow"
             },
             "mycological-malady": {
-                "Spores": "Voidcap Spores"
+                "Spores": "Voidcap Spores",
+                "Malady": "mycological malady",
+                "NonLiving": "The target isn't living: whether its organic matter lets the spores take hold is the GM's call."
             },
             "restorative-moment": {
                 "Immune": "immune to Restorative Moment",

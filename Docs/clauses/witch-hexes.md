@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 94 |
-| ✅ | 126 |
-| ⚠️ | 2 |
+| ☐ | 90 |
+| ✅ | 129 |
+| ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 31 |
@@ -400,15 +400,15 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-31a | "You infect your target with fungal spores to hasten the cycle of decay." | when:cast · reach:single · ending:sustained | Cast at one creature in reach (touch); lasts while Sustained, up to 1 minute | pf2e: touch, 1 creature, Fortitude, sustained 1 minute; no table entry |  | ☐ |
+| WHX-31a | "You infect your target with fungal spores to hasten the cycle of decay." | when:cast · reach:single · ending:sustained | Cast at one creature in reach (touch); lasts while Sustained, up to 1 minute | pf2e: touch, 1 creature, Fortitude, sustained 1 minute; no table entry | Cloud, world pf: cast at an adjacent Ghoul it landed, with its Sustained effect and a Sustain action, 1 minute at most. Touch range is not enforced — the module measures a touch spell as unlimited (`feetOf`), as for WIF-04b — so a target out of reach is not refused | ⚠️ |
 | WHX-31b | "The target must attempt a Fortitude saving throw." | check:save | The target saves from the card | pf2e's card rolls the save from the target row | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: Fortitude from the card. | ✅ |
-| WHX-31c | "Undead that aren't incorporeal, such as skeletons and zombies, don't have their normal immunity to this disease, as the spores can still colonize their remaining flesh and bone." | effect:ignore-resistance · reach:filtered | A corporeal undead's disease immunity doesn't stop it; an incorporeal undead stays immune | nothing — pf2e's immunity would refuse the affliction |  | ☐ |
-| WHX-31d | "This might also apply to other non-living creatures made of organic material at the GM's discretion." | effect:gm-note | A GM note on a non-living target: the table decides | nothing |  | ☐ |
+| WHX-31c | "Undead that aren't incorporeal, such as skeletons and zombies, don't have their normal immunity to this disease, as the spores can still colonize their remaining flesh and bone." | effect:ignore-resistance · reach:filtered | A corporeal undead's disease immunity doesn't stop it; an incorporeal undead stays immune | nothing — pf2e's immunity would refuse the affliction | Cloud, world pf, ZZ Witch L9's Mycological Malady at a Ghoul Soldier (undead, not incorporeal, immune to disease): a critical failure → Voidcap Spores at stage 2, enfeebled 2 and slowed 1 — its immunity did not stop it (`bypassImmunity: { traits: [undead], not: [incorporeal] }`); ZZ Minion (a construct, immune to disease) → "ZZ Minion is immune to Voidcap Spores", no spores (control). An incorporeal undead is held immune by the same rule (`npm test`) | ✅ |
+| WHX-31d | "This might also apply to other non-living creatures made of organic material at the GM's discretion." | effect:gm-note | A GM note on a non-living target: the table decides | nothing | At ZZ Minion (not living, not undead) the cast posted "Left to the table: The target isn't living: whether its organic matter lets the spores take hold is the GM's call"; at the Ghoul (undead, automated) no such note | ✅ |
 | WHX-31e | "Critical Success The target is unaffected." | check:save | Nothing | nothing | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: critical success: nothing. | ✅ |
 | WHX-31f | "Success The target sprouts mushrooms and is Enfeebled 2 for 1 round." | check:save · effect:condition · ending:duration | Enfeebled 2 for 1 round | nothing | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: success: enfeebled 2 (an effect of 1 round). | ✅ |
 | WHX-31g | "Failure The target is afflicted with voidcap spores at stage 1." | check:save · effect:affliction | Voidcap spores at stage 1 | nothing — the `affliction` apply type (`riders/affliction.mjs`, VS-59d) is the precedent | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: failure: *Voidcap Spores (stage 1)*, enfeebled 2. | ✅ |
 | WHX-31h | "Critical Failure The target is afflicted with voidcap spores at stage 2." | check:save · effect:affliction | Voidcap spores at stage 2 | nothing | Cloud, world pf, ZZ Witch L9 (DC 24) at a training dummy (+13/+12 saves), the save rolled from the card's target row with the d20 forced to 20/16/6/1: critical failure: *Voidcap Spores (stage 2)*, enfeebled 2 and slowed 1. | ✅ |
-| WHX-31i | "Voidcap Spores (disease) This disease ends when the spell ends;" | effect:affliction · ending:sustained | The disease ends with the hex | nothing |  | ☐ |
+| WHX-31i | "Voidcap Spores (disease) This disease ends when the spell ends;" | effect:affliction · ending:sustained | The disease ends with the hex | nothing | The Ghoul's Sustained hex effect deleted → its Voidcap Spores gone with it, enfeebled and slowed lifted (`withEffect`) | ✅ |
 | WHX-31j | "Stage 1 enfeebled 2 (1 round)" | effect:affliction · effect:condition | Stage 1: enfeebled 2; a save at each of its turn ends moves the stage | nothing | Cloud, world pf, ZZ Witch L9 in an active encounter with the dummy: a failed save at the cast → *Voidcap Spores (stage 1)*, enfeebled 2; at the dummy's turn end its save rolled by itself (forced 1, a critical failure) and the stage moved 1 → 3. | ✅ |
 | WHX-31k | "Stage 2 enfeebled 2 and Slowed 1 (1 round)" | effect:affliction · effect:condition | Stage 2: enfeebled 2, slowed 1 | nothing | Cloud, world pf, ZZ Witch L9 in an active encounter with the dummy: a critical failure at the cast → stage 2: enfeebled 2 and slowed 1 (the degree drive). | ✅ |
 | WHX-31l | "Stage 3 enfeebled 2, slowed 1, and Stupefied 2 (1 round)" | effect:affliction · effect:condition | Stage 3: enfeebled 2, slowed 1, stupefied 2 | nothing | Cloud, world pf, ZZ Witch L9 in an active encounter with the dummy: stage 3 after the turn-end critical failure: enfeebled 2, slowed 1 and stupefied 2. | ✅ |

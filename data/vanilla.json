@@ -14807,6 +14807,23 @@
                 },
                 {
                     "outcomes": [
+                        "failure",
+                        "criticalFailure"
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.mycological-malady.Malady",
+                        "slug": "mycological-malady",
+                        "rules": [],
+                        "sustained": true
+                    }
+                },
+                {
+                    "outcomes": [
                         "failure"
                     ],
                     "apply": {
@@ -14867,7 +14884,18 @@
                                     "unit": "rounds"
                                 }
                             }
-                        ]
+                        ],
+                        "withEffect": {
+                            "slug": "mycological-malady"
+                        },
+                        "bypassImmunity": {
+                            "traits": [
+                                "undead"
+                            ],
+                            "not": [
+                                "incorporeal"
+                            ]
+                        }
                     }
                 },
                 {
@@ -14932,7 +14960,33 @@
                                     "unit": "rounds"
                                 }
                             }
-                        ]
+                        ],
+                        "withEffect": {
+                            "slug": "mycological-malady"
+                        },
+                        "bypassImmunity": {
+                            "traits": [
+                                "undead"
+                            ],
+                            "not": [
+                                "incorporeal"
+                            ]
+                        }
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        {
+                            "not": "target:mode:living"
+                        },
+                        {
+                            "not": "target:trait:undead"
+                        }
+                    ],
+                    "apply": {
+                        "type": "prompt",
+                        "text": "ISAACS_AUTOMATION.Vanilla.mycological-malady.NonLiving"
                     }
                 }
             ],
