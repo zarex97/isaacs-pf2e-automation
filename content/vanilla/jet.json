@@ -1,0 +1,14 @@
+{
+    "type": "action",
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "apply": {
+                "type": "leap",
+                "distance": 30,
+                "needsSurface": true
+            }
+        }
+    ]
+}

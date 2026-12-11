@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 72 |
-| ✅ | 167 |
+| ☐ | 65 |
+| ✅ | 174 |
 | ⚠️ | 8 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -568,8 +568,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-056a | "Your familiar can use bursts of elemental energy or magic to Leap up to 30 feet in any direction, even if that would exceed its normal maximum distance for leaping." | economy:granted-action · effect:self-move · effect:elevation/lift | The familiar has a Leap that lands it at a chosen point up to 30 feet away in any direction, height included; farther is refused | nothing — precedent the `leap` rider (INF-02b, Explosive Leap) |  | ☐ |
-| FAM-056b | "The Leap must begin and end on a solid surface capable of supporting the familiar." | economy:requires | A landing in the air is refused, as is a Leap from the air | nothing |  | ☐ |
+| FAM-056a | "Your familiar can use bursts of elemental energy or magic to Leap up to 30 feet in any direction, even if that would exceed its normal maximum distance for leaping." | economy:granted-action · effect:self-move · effect:elevation/lift | The familiar has a Leap that lands it at a chosen point up to 30 feet away in any direction, height included; farther is refused | nothing — precedent the `leap` rider (INF-02b, Explosive Leap) | Cloud, world pf, ZZ Witch Clone's familiar with Jet, aimed by trusted pointer (`build/aim.mjs`): a landing 15 feet off → it lands there; a square 40 feet off → refused, 'can leap 30 feet; that square is 40 feet away. Aim again.', and the next aim at 10 feet lands it; a landing 10 feet up onto a surface → elevation 10 (height included) | ✅ |
+| FAM-056b | "The Leap must begin and end on a solid surface capable of supporting the familiar." | economy:requires | A landing in the air is refused, as is a Leap from the air | nothing | Same drive: a landing 10 feet up with no surface → 'must land on a solid surface; it stays where it was', not moved; standing 10 feet up, a Jet → 'must start the Leap from a surface', no placement opened. Control: the same landing onto a surface moved it (`leap` `needsSurface`) | ✅ |
 
 ### FAM-057 Kick Up Dust
 
@@ -659,7 +659,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-067a | "It can use up to two of its limbs as if they were hands to perform manipulate actions." | effect:forbid | A familiar without Manual Dexterity has its manipulate actions refused with a reason; picked, they go ahead | nothing — the ability has no rule elements, and pf2e gates no familiar action |  | ☐ |
+| FAM-067a | "It can use up to two of its limbs as if they were hands to perform manipulate actions." | effect:forbid | A familiar without Manual Dexterity has its manipulate actions refused with a reason; picked, they go ahead | nothing — the ability has no rule elements, and pf2e gates no familiar action | Cloud, world pf: the familiar's check with the manipulate trait → refused, 'has no Manual Dexterity and cannot take manipulate actions.'; with Manual Dexterity picked → rolled (control) | ✅ |
 
 ### FAM-068 Mask Freeze
 
@@ -764,7 +764,7 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-079a | "Prerequisites Leshy Familiar Secrets" | economy:requires | Picking it is refused unless the master has the feat *Leshy Familiar Secrets* | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf: picking Purify Air → refused, 'its master needs leshy familiar secrets.'; with a feat `leshy-familiar-secrets` on the master → created (control) | ✅ |
 | FAM-079b | "Your familiar recycles air, providing enough oxygen for a Medium creature in areas with stale air, such as a sealed chamber or extradimensional space." | — | Nothing to automate: pf2e tracks no air supply | nothing |  | — |
-| FAM-079c | "If the leshy is within the area of an inhaled poison effect or an effect that relies on smell, creatures within a 15-foot emanation from the leshy gain a +2 circumstance bonus to their saving throws against the effect." | area:aura/region · effect:bonus | Every creature within 15 feet of the familiar gets +2 circumstance to its saves against an inhaled poison or a smell effect; farther, or against anything else, nothing | nothing |  | ☐ |
+| FAM-079c | "If the leshy is within the area of an inhaled poison effect or an effect that relies on smell, creatures within a 15-foot emanation from the leshy gain a +2 circumstance bonus to their saving throws against the effect." | area:aura/region · effect:bonus | Every creature within 15 feet of the familiar gets +2 circumstance to its saves against an inhaled poison or a smell effect; farther, or against anything else, nothing | nothing | Cloud, world pf: Purify Air on the familiar → the master 5 feet away carries `Purified air` (an aura, `familiarAura` 15 feet); her Fortitude with `item:trait:inhaled` → +2 circumstance, with an olfactory origin → +2, a plain Fortitude → none; D2 75 feet away carries nothing and gets none; unpicked → the effect gone | ✅ |
 
 ### FAM-080 Radiant
 
@@ -822,7 +822,7 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-087a | "It increases its reach to 10 feet for the purposes of taking non-hostile Interact actions until the end of your turn." | effect:range · ending:duration | After the familiar's 1-action use, its non-hostile Interacts reach 10 feet until the end of its master's turn; a hostile Interact, or a later turn, keeps 5 | nothing — the ability has no rule elements |  | ☐ |
+| FAM-087a | "It increases its reach to 10 feet for the purposes of taking non-hostile Interact actions until the end of your turn." | effect:range · ending:duration | After the familiar's 1-action use, its non-hostile Interacts reach 10 feet until the end of its master's turn; a hostile Interact, or a later turn, keeps 5 | nothing — the ability has no rule elements | Cloud, world pf, an encounter: Shadow Projection used on the master's turn → the familiar's manipulate reach 0 → 10 (an effect timed to the end of the master's turn, `of: "master"`, value 0 kept); at the master's turn's end → back to 0 and the effect gone. Its base reach stays 0 (control: what a hostile Interact would read) | ✅ |
 
 ### FAM-088 Shadow Step
 
@@ -862,8 +862,8 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-092a | "While they're two beings, they're still considered a single creature, act as a single creature, use normal familiar statistics, and are subject to all of the normal effects that come with being a single creature." | — | Nothing to automate: the kinnars are one familiar actor already | nothing |  | — |
-| FAM-092b | "If your kinnars are subjected to a mental effect that allows a saving throw, they roll twice and take the higher result" | when:save-made · check:roll-twice | The familiar's saves against mental effects roll twice and keep the higher; other saves roll once | nothing — the ability has no rule elements |  | ☐ |
-| FAM-092c | "this is a fortune effect" | check:fortune | The roll-twice is a fortune effect: it does not stack with another fortune, and cancels a misfortune | nothing |  | ☐ |
+| FAM-092b | "If your kinnars are subjected to a mental effect that allows a saving throw, they roll twice and take the higher result" | when:save-made · check:roll-twice | The familiar's saves against mental effects roll twice and keep the higher; other saves roll once | nothing — the ability has no rule elements | Cloud, world pf: with Soul Bond (rulesPatch: RollTwice keep higher on saves, predicated on a mental item or origin) the familiar's Will with `item:trait:mental` → 2d20kh, and with `origin:item:trait:mental` → 2d20kh; a save with no mental trait → 1d20; without the ability, a mental save → 1d20 (control) | ✅ |
+| FAM-092c | "this is a fortune effect" | check:fortune | The roll-twice is a fortune effect: it does not stack with another fortune, and cancels a misfortune | nothing | Same drive: with a misfortune (RollTwice keep lower) beside it the mental save rolls 1d20 — the two cancel; with a second fortune it stays 2d20kh, not more — pf2e's own fortune rules on a RollTwice | ✅ |
 
 ### FAM-093 Soul Sight
 

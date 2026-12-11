@@ -12201,6 +12201,20 @@
                 ]
             }
         },
+        "jet": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "apply": {
+                        "type": "leap",
+                        "distance": 30,
+                        "needsSurface": true
+                    }
+                }
+            ]
+        },
         "just-the-thing": {
             "skillActionVia": {
                 "statistic": "crafting",
@@ -18314,6 +18328,28 @@
                 "masterHas": [
                     "leshy-familiar-secrets"
                 ]
+            },
+            "familiarAura": {
+                "radius": 15,
+                "label": "ISAACS_AUTOMATION.Vanilla.purify-air.Aura",
+                "rules": [
+                    {
+                        "key": "FlatModifier",
+                        "selector": "saving-throw",
+                        "type": "circumstance",
+                        "value": 2,
+                        "predicate": [
+                            {
+                                "or": [
+                                    "item:trait:inhaled",
+                                    "item:trait:olfactory",
+                                    "origin:item:trait:inhaled",
+                                    "origin:item:trait:olfactory"
+                                ]
+                            }
+                        ]
+                    }
+                ]
             }
         },
         "quartz-coil-rail-transport-greater": {
@@ -20455,6 +20491,34 @@
                 }
             }
         },
+        "shadow-projection": {
+            "type": "action",
+            "riders": [
+                {
+                    "event": "action-used",
+                    "self": true,
+                    "duration": {
+                        "value": 0,
+                        "unit": "rounds",
+                        "expiry": "turn-end",
+                        "of": "master"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "slug": "shadow-projection-reach",
+                        "label": "ISAACS_AUTOMATION.Vanilla.shadow-projection.Reach",
+                        "rules": [
+                            {
+                                "key": "ActiveEffectLike",
+                                "mode": "upgrade",
+                                "path": "system.attributes.reach.manipulate",
+                                "value": 10
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
         "shape-stone": {
             "areaTargeting": {
                 "affects": "all",
@@ -21767,6 +21831,31 @@
                     }
                 }
             ]
+        },
+        "soul-bond": {
+            "type": "action",
+            "rulesPatch": {
+                "pf2e": "8.4.1",
+                "rules": [
+                    {
+                        "op": "add",
+                        "note": "ISAACS_AUTOMATION.Vanilla.soul-bond.Patch",
+                        "rule": {
+                            "key": "RollTwice",
+                            "selector": "saving-throw",
+                            "keep": "higher",
+                            "predicate": [
+                                {
+                                    "or": [
+                                        "item:trait:mental",
+                                        "origin:item:trait:mental"
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
         },
         "sound-body": {
             "riders": [

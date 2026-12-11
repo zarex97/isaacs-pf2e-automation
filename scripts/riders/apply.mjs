@@ -4283,11 +4283,12 @@ export function registerTargetTiming() {
  * round (its turn this round is the next one), one round if it already has. Out of combat, a round.
  */
 export function forTargetsTurn(duration, combat, combatant) {
-    const rounds = Number(duration?.value) || 1;
+    // An explicit 0 — "until the end of your turn" (1.9.0, *Shadow Projection*, timed to a master) — stays 0.
+    const rounds = duration?.value === 0 ? 0 : Number(duration?.value) || 1;
     if (!combat?.started || !combatant) return { value: rounds, initiative: null };
     const at = combat.turns.findIndex((c) => c.id === combatant.id);
     const yetToAct = at > combat.turn;
-    return { value: yetToAct ? rounds - 1 : rounds, initiative: combatant.initiative ?? null };
+    return { value: Math.max(0, yetToAct ? rounds - 1 : rounds), initiative: combatant.initiative ?? null };
 }
 
 function outcomeSuffix(context) {

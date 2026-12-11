@@ -750,7 +750,8 @@
                 "accompanies": "Accompanies its master",
                 "aidsMaster": "Aids its master",
                 "sacrificedForSpell": "Sacrificed to a spell",
-                "needsMasterCast": "Needs its master's spell"
+                "needsMasterCast": "Needs its master's spell",
+                "familiarAura": "An aura from the familiar"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -888,7 +889,8 @@
             "Accompanies": "The master's check in that skill takes a circumstance bonus while the familiar is near and able",
             "AidsMaster": "Prepared, its one reaction a round Aids its master's check in these skills, succeeding by itself (critically at master proficiency)",
             "SacrificedForSpell": "Casting a damaging fire spell with no duration, its master may sacrifice it for twice the rank in status damage",
-            "NeedsMasterCast": "Refused unless its master cast a spell with {traits} this turn"
+            "NeedsMasterCast": "Refused unless its master cast a spell with {traits} this turn",
+            "FamiliarAura": "Creatures within its emanation carry an effect of its rules"
         },
         "Vanilla": {
             "command": {
@@ -2167,6 +2169,15 @@
             },
             "lightning-armillary": {
                 "Ring": "Lightning ring form"
+            },
+            "purify-air": {
+                "Aura": "Purified air: +2 to saves against inhaled poisons and smells"
+            },
+            "soul-bond": {
+                "Patch": "pf2e ships the fortune as text; the patch rolls mental saves twice"
+            },
+            "shadow-projection": {
+                "Reach": "Shadow projection: Interact reach 10 feet"
             }
         },
         "Conditions": {
@@ -2675,7 +2686,9 @@
             "Which": "{name}: High Jump or Long Jump?",
             "High": "High Jump",
             "Long": "Long Jump",
-            "Jumped": "{name}'s {kind}: up to {across} feet across and {up} feet up."
+            "Jumped": "{name}'s {kind}: up to {across} feet across and {up} feet up.",
+            "FromAir": "{name} must start the Leap from a surface.",
+            "NoSurface": "{name} must land on a solid surface; it stays where it was."
         },
         "Repair": {
             "Nothing": "{name}: there is nothing to repair.",

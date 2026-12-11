@@ -321,6 +321,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | inventor |  |  |  |  |
 | Invisibility | 2 |  | invisible (10 minutes, ends on a hostile action, below rank 4); invisible (1 minutes, from rank 4) |  |
 | item-delivery |  |  |  |  |
+| jet |  |  | leap (on you) |  |
 | just-the-thing |  |  |  |  |
 | Juvenile Companion | 1 |  |  |  |
 | kick-up-dust |  | 5-ft emanation, all | save |  |
@@ -509,6 +510,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | seneschal-spell |  |  |  |  |
 | seneschal-witch-dedication |  |  |  |  |
 | seneschal |  |  |  |  |
+| shadow-projection |  |  | Shadow projection: Interact reach 10 feet (0 rounds, on you) |  |
 | Shape Stone | 4 | choose: 10-ft square, all | failure: prone (no end); crit. failure: fall-off; crit. failure: prone (no end) |  |
 | Shape Wood | 2 |  | reshape (on you) |  |
 | Share Life | 2 |  | life linked (10 minutes) |  |
@@ -535,6 +537,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | smoke-fan |  | 5-ft emanation, all, placed, no targets |  | while inside: concealed, its rules, 1 minutes |
 | Song of Strength | 1 | 60-ft emanation (pf2e's), allies, includes you | spell-effect-song-of-strength |  |
 | Soothe | 1 |  | heals 1d10+4 (+1d10+4 per rank); spell-effect-soothe |  |
+| soul-bond |  |  |  |  |
 | Sound Body | 2 |  | counteract (on you) |  |
 | Speak with Animals | 2 |  | speak with animals (1 hours, on you) |  |
 | spell-battery |  |  |  |  |

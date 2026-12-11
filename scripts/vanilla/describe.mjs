@@ -167,6 +167,7 @@ const SUMMARIES = {
     actsUncommanded: () => [t("Indicator.ActsUncommanded")],
     choiceExcludesOwn: () => [t("Indicator.ChoiceExcludesOwn")],
     accompanies: () => [t("Indicator.Accompanies")],
+    familiarAura: () => [t("Indicator.FamiliarAura")],
     needsMasterCast: (spec) => [t("Indicator.NeedsMasterCast", { traits: [spec?.traits ?? []].flat().join(", ") })],
     sacrificedForSpell: () => [t("Indicator.SacrificedForSpell")],
     aidsMaster: () => [t("Indicator.AidsMaster")],

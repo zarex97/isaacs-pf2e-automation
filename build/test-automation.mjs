@@ -1443,6 +1443,7 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("a target yet to act this round loses it at this round's turn", forTargetsTurn({ value: 1 }, combat, { id: "b", initiative: 5 }), { value: 0, initiative: 5 });
     check("…one that has acted, at next round's", forTargetsTurn({ value: 1 }, combat, { id: "a", initiative: 20 }), { value: 1, initiative: 20 });
     check("…and out of combat it is a round", forTargetsTurn({ value: 1 }, null, null), { value: 1, initiative: null });
+    check("…and an explicit 0 (the end of this turn) stays 0", forTargetsTurn({ value: 0, expiry: "turn-end" }, combat, { id: "a", initiative: 20 }), { value: 0, initiative: 20 });
 }
 
 /* -------------------------------------------------------------------------------------------- */

@@ -75,6 +75,7 @@ export const AUTHORED_KEYS = Object.freeze([
     "aidsMaster",
     "sacrificedForSpell",
     "needsMasterCast",
+    "familiarAura",
     "choiceExcludesOwn",
     "accompanies",
     "healsOnRefocus",

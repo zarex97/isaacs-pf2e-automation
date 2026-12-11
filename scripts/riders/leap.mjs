@@ -47,6 +47,11 @@ export async function applyLeap(rider, context, applyRiderList) {
     const measure = (a, b) => grid.measurePath([a, b]).distance;
     const here = { x: token._source.x, y: token._source.y, elevation: Number(token._source.elevation) || 0 };
     const item = context.item ?? { name: t("Leap.Title") };
+    // `needsSurface` (1.9.0) — *Jet*: "The Leap must begin and end on a solid surface capable of supporting the familiar."
+    if (rider.apply.needsSurface && here.elevation > 0) {
+        context.notes.push(t("Leap.FromAir", { name: token.name }));
+        return;
+    }
 
     // `horizontal` and `vertical` (a jump): the landing's distance along the ground and its height are capped apart.
     const split = rider.apply.horizontal !== undefined;
@@ -72,6 +77,10 @@ export async function applyLeap(rider, context, applyRiderList) {
     const answer = landing.max > 0 ? await askLanding(token.name, landing.max) : { height: 0, surface: true };
     if (!answer) return;
     const elevation = Math.min(answer.height, landing.max);
+    if (rider.apply.needsSurface && elevation > 0 && !answer.surface) {
+        context.notes.push(t("Leap.NoSurface", { name: token.name }));
+        return;
+    }
     await token.update({ x: landing.x, y: landing.y, elevation }, { animate: false, riderMove: true });
     context.moves?.push({ tokenUuid: token.uuid, x: here.x, y: here.y });
     context.notes.push(t("Leap.Landed", { name: token.name, feet: Math.round(measure(here, { x: landing.x, y: landing.y, elevation })), elevation }));

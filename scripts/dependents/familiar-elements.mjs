@@ -80,14 +80,25 @@ async function turnStart(master) {
 
 async function ensureWarmth(familiar) {
     if (familiar?.type !== "familiar" || game.users?.activeGM?.id !== game.user?.id) return;
-    const spec = familiar.items.map((i) => configOf(i, "warmsAround")).find(Boolean);
-    const aura = familiar.itemTypes.effect.find((e) => e.flags?.[LIB_ID]?.warmthAura);
-    if (spec && !aura) {
-        await familiar.createEmbeddedDocuments("Item", [{ type: "effect", name: t("FamiliarElements.Warmth"), img: familiar.img,
+    // `warmsAround` (Fire) and, generally, `familiarAura: { radius, label, rules }` (*Purify Air*): an emanation the familiar
+    // carries, marking every creature within with an effect of those rules.
+    const wanted = [...familiar.items].flatMap((i) => {
+        const warm = configOf(i, "warmsAround");
+        const aura = configOf(i, "familiarAura");
+        return [
+            ...(warm ? [{ id: `${i.id}:warm`, name: t("FamiliarElements.Warmth"), radius: Number(warm.radius) || 15, label: t("FamiliarElements.Warmed"), rules: [] }] : []),
+            ...(aura ? [{ id: `${i.id}:aura`, name: i.name, radius: Number(aura.radius) || 15, label: game.i18n.localize(aura.label ?? i.name), rules: aura.rules ?? [] }] : []),
+        ];
+    });
+    const standing = familiar.itemTypes.effect.filter((e) => e.flags?.[LIB_ID]?.warmthAura);
+    const stale = standing.filter((e) => !wanted.some((w) => w.id === e.flags[LIB_ID].warmthAura)).map((e) => e.id);
+    if (stale.length) await familiar.deleteEmbeddedDocuments("Item", stale);
+    const add = wanted.filter((w) => !standing.some((e) => e.flags[LIB_ID].warmthAura === w.id));
+    if (add.length) {
+        await familiar.createEmbeddedDocuments("Item", add.map((w) => ({ type: "effect", name: w.name, img: familiar.img,
             system: { duration: { value: -1, unit: "unlimited", expiry: null, sustained: false }, rules: [] },
-            flags: { [LIB_ID]: { warmthAura: true, emanates: { radius: Number(spec.radius) || 15, allies: false, label: t("FamiliarElements.Warmed"), rules: [] } } } }]);
+            flags: { [LIB_ID]: { warmthAura: w.id, emanates: { radius: w.radius, allies: false, label: w.label, rules: w.rules } } } })));
     }
-    if (!spec && aura) await aura.delete();
 }
 
 export const FamiliarElements = {
@@ -124,7 +135,7 @@ export const FamiliarElements = {
             const invisible = familiar.itemTypes.effect.find((e) => e.flags?.[LIB_ID]?.stillHidden);
             if (invisible) await invisible.delete();
         });
-        for (const hook of ["createItem", "deleteItem"]) Hooks.on(hook, (item) => { if (item.parent?.type === "familiar" && configOf(item, "warmsAround") !== undefined) void ensureWarmth(item.parent); });
+        for (const hook of ["createItem", "deleteItem"]) Hooks.on(hook, (item) => { if (item.parent?.type === "familiar" && (configOf(item, "warmsAround") !== undefined || configOf(item, "familiarAura") !== undefined)) void ensureWarmth(item.parent); });
         Hooks.once("ready", () => { for (const a of game.actors.filter((x) => x.type === "familiar")) void ensureWarmth(a); });
     },
 };
