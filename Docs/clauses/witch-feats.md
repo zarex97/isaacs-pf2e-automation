@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 94 |
-| ✅ | 73 |
+| ☐ | 92 |
+| ✅ | 75 |
 | ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -505,8 +505,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-47a | "Trigger Your turn begins." | when:turn-start | At the start of the witch's turn, with a class spell to Sustain, the free action is offered; with none, nothing is offered | nothing — the feat has no rule elements; precedent `offeredAt: "turn-start"` (INF-20b) |  | ☐ |
-| WIF-47b | "You immediately gain the effects of a Sustain action for one of your active class spells." | when:sustain · economy:action-cost · check:caster-choice | Taken, the witch picks one of her active sustained class spells and it is Sustained with no action spent, counting as Sustained this turn (a second Sustain this turn does not extend it) | nothing; the generic "perform another sustained spell's Sustain for free" key, beside `scripts/riders/sustain.mjs` |  | ☐ |
+| WIF-47a | "Trigger Your turn begins." | when:turn-start | At the start of the witch's turn, with a class spell to Sustain, the free action is offered; with none, nothing is offered | nothing — the feat has no rule elements; precedent `offeredAt: "turn-start"` (INF-20b) | Cloud, world pf, ZZ Witch Clone with Effortless Concentration in an encounter: round 1's turn start, with no spell running to Sustain, offered nothing (only Patron's Puppet); Evil Eye cast on a dummy, round 2's turn start offered Effortless Concentration (`offeredAt` now withholds an offer `sustainsAnother` would refuse) | ✅ |
+| WIF-47b | "You immediately gain the effects of a Sustain action for one of your active class spells." | when:sustain · economy:action-cost · check:caster-choice | Taken, the witch picks one of her active sustained class spells and it is Sustained with no action spent, counting as Sustained this turn (a second Sustain this turn does not extend it) | nothing; the generic "perform another sustained spell's Sustain for free" key, beside `scripts/riders/sustain.mjs` | Same drive: taken, the card posted and "Sustain Evil Eye: Sustained this round" with no action spent (its Sustain's lastRound null → 2); the Sustain action used by hand the same turn answered "has already been Sustained this round", lastRound still 2 | ✅ |
 
 ### WIF-48 Siphon Power
 

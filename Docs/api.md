@@ -172,7 +172,8 @@ the master's daily count is refused, and once the day's picks are made they chan
   focus pool, slots of that rank, cantrips or that Crafting rank, and the familiar that creature trait.
 - `wouldTakeDamage.forFamiliar: true` (with `reduce`, `reducePerRank`) — damage about to land on the holder's familiar is put
   to its master; taken, the master's reaction is spent, the damage lowered, and the item used after (*Phase Familiar*).
-  `commandsFamiliar: true` — the use Commands the holder's familiar (*Patron's Puppet*); `offeredAt` also casts a spell.
+  `commandsFamiliar: true` — the use Commands the holder's familiar (*Patron's Puppet*); `offeredAt` also casts a spell, and
+  is not offered when the use would be refused (`sustainsAnother` with nothing to Sustain — *Effortless Concentration*).
 - A vanilla entry may carry `byType: { <item type>: { …keys } }` for a slug two items share (*Patron's Presence*, feat and
   action).
 - `ifTrainedChoose: { skill }` — "you become trained in it; if you were already trained, a skill of your choice": `skill` a slug, or

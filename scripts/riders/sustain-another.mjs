@@ -3,6 +3,7 @@ import { t } from "../i18n.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
 import { configOf } from "../lib/config-of.mjs";
 import { Sustain, canSustain, roundFor } from "./sustain.mjs";
+import { OfferedAt } from "../economy/offered-at.mjs";
 
 /**
  * Sustaining another spell (1.9.0). *Cackle*: "You Sustain a spell." *Effortless Concentration*: "You immediately gain the
@@ -53,6 +54,11 @@ async function pick(actor, item, options) {
 
 export const SustainAnother = {
     register() {
+        // Offered at a trigger, it is offered only with something to Sustain (*Effortless Concentration*).
+        OfferedAt.registerCondition((actor, item) => {
+            const spec = configOf(item, KEY);
+            return !spec || candidates(actor, { trait: spec.trait ?? null }).length > 0;
+        });
         CastPipeline.before("a Sustain needs a spell to keep going", 13, (item) => {
             const spec = configOf(item, KEY);
             if (!spec || !item.actor) return true;

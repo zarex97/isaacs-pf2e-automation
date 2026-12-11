@@ -14,6 +14,20 @@ export function answererOf(actor) {
     return players[0] ?? game.users.activeGM ?? null;
 }
 
+/**
+ * Whether an item could be used now, asked before it is offered (1.9.0): an offer that the use would refuse is not made.
+ * `(actor, item)` → false to withhold it; a throw counts as no objection. *Effortless Concentration* with no spell to
+ * Sustain offers nothing.
+ */
+const conditions = [];
+
+/** Every registered condition's answer for this item. */
+export function mayOffer(actor, item) {
+    return conditions.every((fn) => {
+        try { return fn(actor, item) !== false; } catch { return true; }
+    });
+}
+
 /** Offers already made, by turn and item: pf2e's start-of-turn hook can fire more than once for one turn. */
 const offered = new Set();
 
@@ -26,7 +40,7 @@ export async function offer(actor, trigger, key) {
     if (!actor || answererOf(actor)?.id !== game.user.id) return;
     for (const item of actor.items.filter((owned) => configOf(owned, "offeredAt") === trigger)) {
         const once = `${key}:${item.uuid}`;
-        if (offered.has(once)) continue;
+        if (offered.has(once) || !mayOffer(actor, item)) continue;
         offered.add(once);
         const take = await foundry.applications.api.DialogV2.confirm({
             window: { title: item.name },
@@ -40,6 +54,9 @@ export async function offer(actor, trigger, key) {
 }
 
 export const OfferedAt = {
+    registerCondition(fn) {
+        conditions.push(fn);
+    },
     registerHooks() {
         Hooks.on("pf2e.startTurn", async (combatant) => {
             const combat = combatant?.parent;
