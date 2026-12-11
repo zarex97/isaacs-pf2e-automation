@@ -142,6 +142,13 @@ function pickFacts(familiar, master) {
     };
 }
 
+/** The rank of *Spell Battery*'s slot: the one chosen, if at least `below` under the highest, else that highest allowed. Pure. */
+export function batteryRank(top, below, chosen) {
+    const most = top - below;
+    const asked = Number(chosen);
+    return asked >= 1 && asked <= most ? asked : most;
+}
+
 /** Whether one more chosen ability fits the day's number, given what the familiar has. Pure. */
 export function fitsCount({ chosen, count }) {
     return chosen < count;
@@ -256,8 +263,9 @@ async function syncEntry(master, keeper) {
     // *Spell Battery*: "one additional spell slot at least 3 ranks lower than your highest-rank spell slot" —
     // `extraSlotBelow: 3`, put at that rank (1.9.0).
     const top = Math.max(0, ...Object.keys(slots).map(Number).filter((rank) => rank > 0 && slots[rank] > 0));
-    for (const below of holders.map((item) => Number(configOf(item, "extraSlotBelow"))).filter((n) => n > 0)) {
-        const rank = top - below;
+    for (const holder of holders.filter((item) => Number(configOf(item, "extraSlotBelow")) > 0)) {
+        // "At least 3 ranks lower": the rank asked as the ability arrived, when it is still that low (1.9.0); else the highest allowed.
+        const rank = batteryRank(top, Number(configOf(holder, "extraSlotBelow")), holder.getFlag?.(LIB_ID, "batteryRank"));
         // "You can't use 10th-rank slots with abilities that give you more spell slots" (Player Core).
         if (rank >= 1 && rank < 10) slots[rank] = (slots[rank] ?? 0) + 1;
     }
@@ -640,6 +648,21 @@ export const Familiar = {
         };
         Hooks.on("createItem", onFamiliarItem);
         Hooks.on("deleteItem", onFamiliarItem);
+        Hooks.on("updateItem", (item, changes) => { if (foundry.utils.hasProperty(changes, `flags.${LIB_ID}.batteryRank`)) onFamiliarItem(item); });
+        // *Spell Battery* (1.9.0): its creator picks the slot's rank, from 1st to 3 below the master's highest.
+        Hooks.on("createItem", async (item, _options, userId) => {
+            const below = Number(configOf(item, "extraSlotBelow"));
+            if (userId !== game.user.id || item.parent?.type !== "familiar" || !(below > 0)) return;
+            const entry = familiarEntryOf(masterOf(item.parent));
+            const top = Math.max(0, ...Object.entries(entry?.system?.slots ?? {}).filter(([k, v]) => k !== "slot0" && v?.max > 0).map(([k]) => Number(k.slice(4))));
+            const most = Math.min(9, top - below);
+            if (most <= 1) return;
+            const rank = await foundry.applications.api.DialogV2.wait({
+                window: { title: item.name }, content: `<p>${t("Familiar.BatteryRank", { most })}</p>`,
+                buttons: Array.from({ length: most }, (_, i) => ({ action: String(most - i), label: String(most - i) })), rejectClose: false,
+            });
+            if (Number(rank) >= 1) await item.setFlag(LIB_ID, "batteryRank", Number(rank));
+        });
         Hooks.on("createItem", (item) => {
             if (configOf(item, KEEPER_KEY) || configOf(item, ABILITY_KEY) || configOf(item, ACTIONS_KEY) || configOf(item, GRANTS_KEY) || configOf(item, "extraCantrips") || configOf(item, "extraSlots") || configOf(item, "spellcastingBenefit") || configOf(item, "spellcastingBreadth")) schedule(item.parent);
         });

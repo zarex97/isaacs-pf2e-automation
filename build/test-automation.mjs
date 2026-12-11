@@ -2553,6 +2553,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("alchemical gut: splash added to persistent damage, or made persistent of the bomb's type",
         [distilled({ damageType: "fire", persistent: { faces: null, number: 1, type: "fire" } }, 1).persistent.number, distilled({ damageType: "acid", persistent: null }, 2).persistent],
         [2, { faces: null, number: 2, type: "acid" }]);
+    const { batteryRank } = await import("../scripts/dependents/familiar.mjs");
+    check("spell battery: the rank asked when low enough, else 3 under the highest", [batteryRank(5, 3, 1), batteryRank(5, 3, 2), batteryRank(5, 3, 3), batteryRank(5, 3, null)], [1, 2, 2, 2]);
 }
 
 report("Automation tests");

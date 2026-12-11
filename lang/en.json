@@ -3401,7 +3401,8 @@
             "Independent": "{familiar} takes its one uncommanded action this round.",
             "Revive": "Rebind it",
             "ReviveQuestion": "{familiar} died. Rebind its spirit to a new body?",
-            "Revived": "{actor} rebinds {familiar}'s spirit."
+            "Revived": "{actor} rebinds {familiar}'s spirit.",
+            "BatteryRank": "Which rank is the extra slot? Up to {most}."
         },
         "GrantedSpells": {
             "Choose": "{item} gives {actor} one spell of a choice:",
