@@ -134,7 +134,8 @@ function pickFacts(familiar, master) {
         masterSlugs: (master.items ?? []).map((i) => i.slug),
         focusMax: master.system?.resources?.focus?.max ?? 0,
         highestSlot,
-        hasCantrips: slotted.some((e) => (e.system?.slots?.slot0?.max ?? 0) > 0),
+        // A repertoire holds cantrips without slots for them (1.9.0).
+        hasCantrips: slotted.some((e) => e.isSpontaneous || (e.system?.slots?.slot0?.max ?? 0) > 0),
         crafting: master.skills?.crafting?.rank ?? 0,
         isObject: familiar.getFlag(LIB_ID, "objectFamiliar") === true,
         landSpeed: familiar.system?.movement?.speeds?.land?.value ?? 25,

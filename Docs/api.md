@@ -192,7 +192,7 @@ the master's daily count is refused, and once the day's picks are made they chan
   `"granted"`, the skill an item this one granted trains; when it was trained before the item arrived, the user picks an
   untrained skill and an upgrade to trained is written onto the item (*Witch Dedication*).
 - `repertoireCantrips: n` — as the item arrives, the user picks `n` common cantrips of each spontaneous entry's tradition it does
-  not hold, put in that repertoire and gone with the item (*Cantrip Expansion*'s spontaneous half; `extraCantrips` the prepared).
+  not hold, put in that repertoire and gone with the item (*Cantrip Expansion*'s spontaneous half; `extraCantrips` the prepared). *(1.9.0)* On a familiar ability, the master's repertoire, and the answer is remembered: picked again on a later day, the same cantrips come back unasked (*Cantrip Connection*).
 - Temporary items *(1.9.0)* — an effect put on by one of a character's temporary items (pf2e's daily crafting) ends at that
   character's next Rest for the Night, wherever it is (*Cauldron*). `grantsFormulas` takes `anyTraits`, a `maxLevel` for its
   base formulas, and `byLevel: { from, every, count }`, one more formula of at most that level as each is reached.

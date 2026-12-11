@@ -3,5 +3,6 @@
     "pickRequires": {
         "cantrips": true
     },
-    "extraCantrips": 1
+    "extraCantrips": 1,
+    "repertoireCantrips": 1
 }

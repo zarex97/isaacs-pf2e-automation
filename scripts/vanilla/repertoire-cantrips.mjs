@@ -4,6 +4,13 @@ import { configOf } from "../lib/config-of.mjs";
 
 const SPELL_PACK = "pf2e.spells-srd";
 const BY = "repertoireCantripBy";
+const MEMORY = "repertoireCantripMemory";
+
+/** Whose repertoire: the item's character, or — for a familiar's ability — its master. */
+function ownerOf(item) {
+    const parent = item?.parent;
+    return parent?.type === "familiar" ? game.actors.get(parent.system?.master?.id ?? "") ?? null : parent;
+}
 
 /**
  * Cantrips added to a spontaneous repertoire (1.9.0). *Cantrip Expansion*: "Spontaneous Add two additional cantrips from
@@ -35,15 +42,20 @@ export const RepertoireCantrips = {
         Hooks.on("createItem", async (item, _options, userId) => {
             if (userId !== game.user.id) return;
             const count = Number(configOf(item, "repertoireCantrips")) || 0;
-            const actor = item.parent;
+            const actor = ownerOf(item);
             if (!count || !actor?.isOfType?.("character")) return;
+            // A familiar ability's choice is remembered on the master (1.9.0, *Cantrip Connection*): "you can retrain it but
+            // can't otherwise change it" — picked again on a later day, the same cantrips come back unasked.
+            const memory = item.parent?.type === "familiar" ? actor.getFlag(LIB_ID, `${MEMORY}.${item.slug}`) : null;
             const pack = game.packs.get(SPELL_PACK);
             const index = await pack?.getIndex({ fields: ["system.slug", "system.traits.value", "system.traits.rarity", "system.traits.traditions"] });
             for (const entry of actor.itemTypes.spellcastingEntry.filter((e) => e.system?.prepared?.value === "spontaneous")) {
                 const held = actor.itemTypes.spell.filter((s) => s.system?.location?.value === entry.id).map((s) => s.slug);
                 const options = cantripChoices(index, entry.system?.tradition?.value, held);
                 if (!options.length) continue;
-                const ids = await ask(item, entry, count, options);
+                const remembered = (memory?.[entry.id] ?? []).filter((id) => options.some((e) => e._id === id));
+                const ids = remembered.length ? remembered : await ask(item, entry, count, options);
+                if (item.parent?.type === "familiar" && ids.length) await actor.setFlag(LIB_ID, `${MEMORY}.${item.slug}`, { ...(memory ?? {}), [entry.id]: ids });
                 if (ids.length < count) ui.notifications?.warn(t("RepertoireCantrips.Fewer", { count, picked: ids.length }));
                 const sources = [];
                 for (const id of ids.slice(0, count)) {
@@ -59,7 +71,7 @@ export const RepertoireCantrips = {
         });
         Hooks.on("deleteItem", async (item, _options, userId) => {
             if (userId !== game.user.id || !configOf(item, "repertoireCantrips")) return;
-            const actor = item.parent;
+            const actor = ownerOf(item);
             const ids = actor?.itemTypes?.spell?.filter((s) => s.getFlag(LIB_ID, BY) === item.id).map((s) => s.id) ?? [];
             if (ids.length) await actor.deleteEmbeddedDocuments("Item", ids);
         });

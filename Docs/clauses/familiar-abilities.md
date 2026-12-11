@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 11 |
-| ✅ | 223 |
-| ⚠️ | 12 |
+| ☐ | 10 |
+| ✅ | 225 |
+| ⚠️ | 11 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 65 |
@@ -215,8 +215,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-009a | "You can prepare an additional cantrip, or if you have a repertoire, designate a cantrip to add to your repertoire every time you select this ability" | effect:resource-max · effect:feature-granted | While it is picked, the master's prepared entry holds one more cantrip; a spontaneous master is asked for a cantrip that joins the repertoire. Each pick of the ability adds one | nothing — the ability has no rule elements | Cloud, world pf, on ZZ Witch L9's familiar, her kept entry read before, with and after: Cantrip Connection → cantrip slots 5 → 6 (`extraCantrips` on the familiar's ability counted as the master's); taken off → 5. Gap: a spontaneous master is not asked for a repertoire cantrip. | ⚠️ |
-| FAM-009b | "you can retrain it but can't otherwise change it." | ending:permanent | The repertoire cantrip chosen stays the same across night's rests; only a retrain changes it | nothing |  | ☐ |
+| FAM-009a | "You can prepare an additional cantrip, or if you have a repertoire, designate a cantrip to add to your repertoire every time you select this ability" | effect:resource-max · effect:feature-granted | While it is picked, the master's prepared entry holds one more cantrip; a spontaneous master is asked for a cantrip that joins the repertoire. Each pick of the ability adds one | nothing — the ability has no rule elements | Cloud, world pf, on ZZ Witch L9's familiar, her kept entry read before, with and after: Cantrip Connection → cantrip slots 5 → 6 (`extraCantrips` on the familiar's ability counted as the master's); taken off → 5. Gap: a spontaneous master is not asked for a repertoire cantrip. Spontaneous: a fresh 3rd-level master with an occult repertoire, Cantrip Connection picked on its familiar → asked once, Approximate put in the repertoire; unpicked → gone (control). A repertoire counts as holding cantrips for the pick's requirement | ✅ |
+| FAM-009b | "you can retrain it but can't otherwise change it." | ending:permanent | The repertoire cantrip chosen stays the same across night's rests; only a retrain changes it | nothing | Same drive: unpicked and picked again on a later day → nothing asked, the same Approximate back (the answer remembered on the master); a retrain is the table's to clear | ✅ |
 | FAM-009c | "You must be able to prepare cantrips or add them to your repertoire to select this." | economy:requires | Picking the ability for a familiar whose master has no spellcasting entry with cantrips is refused with a reason | nothing | Cloud, world pf: Cantrip Connection picked for the clone's familiar → created; every prepared or spontaneous entry's cantrip slots set to 0 → refused, 'its master must prepare cantrips or have a repertoire.' (control); slots restored | ✅ |
 
 ### FAM-010 Climber
