@@ -1738,8 +1738,7 @@
                 "LimitNote": "{actor}'s quickened action from the stimulator can be used only to Stride or Strike this round."
             },
             "déjà-vu": {
-                "Loop": "Déjà Vu",
-                "Failure": "Déjà Vu: on its next turn, note every action the target uses, in order and with its specifics (whom it attacked, how far and which way it moved). On the turn after, it must repeat them as closely as possible; for an action it can't repeat it acts freely but is Stupefied 1 until the end of that turn."
+                "Loop": "Déjà Vu"
             },
             "feet-to-fins": {
                 "Fins": "Feet to Fins"
@@ -3369,6 +3368,13 @@
             "Dismiss": "Dismiss {object}",
             "Effect": "Spirit Object: {object}",
             "OncePerRound": "The object can be commanded once a round."
+        },
+        "DejaVu": {
+            "MustRepeat": "{actor} must repeat last turn's act first: {act}.",
+            "Free": "{name}: acting freely",
+            "Strike": "a Strike at {target}",
+            "Move": "a move of {dx}, {dy} squares",
+            "MoveDiffers": "{actor} was due {due} and moved {dx}, {dy} squares instead: rule whether the same move was possible."
         }
     }
 }

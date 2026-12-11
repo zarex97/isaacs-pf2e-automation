@@ -3251,7 +3251,12 @@
                 "actions-repeated": {
                     "meaning": "A creature's actions on one turn are recorded and it is held to them, in order, on a later turn: a different action is refused, an impossible one is freed with a cost.",
                     "precedent": "WSP-01b",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/riders/deja-vu.mjs"
+                    ],
+                    "authored": [
+                        "riders[].apply.repeatsTurn: true"
+                    ],
                     "phrases": [
                         "must repeat on its following turn",
                         "repeated in the same order",

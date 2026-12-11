@@ -89,6 +89,7 @@ import { Pact } from "./riders/pact.mjs";
 import { Approach } from "./riders/approach.mjs";
 import { SpiritObject } from "./riders/spirit-object.mjs";
 import { StartAura } from "./riders/start-aura.mjs";
+import { DejaVu } from "./riders/deja-vu.mjs";
 import { ManeuverWeapon } from "./weapons/maneuver-weapon.mjs";
 import { StrikeGates } from "./weapons/strike-gates.mjs";
 import { TargetMarks } from "./lib/target-marks.mjs";
@@ -257,6 +258,7 @@ export const INIT = [
     ["hurt for drawing nearer", () => Approach.registerHooks()],
     ["an object brought to life", () => { SpiritObject.register(); SpiritObject.registerHooks(); }],
     ["an emanation acting at a turn's start", () => StartAura.registerHooks()],
+    ["a turn lived twice", () => { DejaVu.register(); DejaVu.registerHooks(); }],
     ["a spellshape arms the next cast", () => { Spellshape.register(); Spellshape.registerHooks(); }],
     ["a charge designated at the night's rest", () => { Charge.register(); Charge.registerHooks(); }],
     ["an emanation centred on a charge", () => { ChargeAura.register(); ChargeAura.registerHooks(); }],

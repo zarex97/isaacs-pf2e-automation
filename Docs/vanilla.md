@@ -159,7 +159,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | dual-form-weapon |  |  |  |  |
 | duo-dragon-kick |  |  |  |  |
 | dynamic-weighting |  |  |  |  |
-| Déjà Vu | 1 | up to 1 | failure / crit. failure: Déjà Vu (2 rounds); failure / crit. failure: GM note: “Déjà Vu: on its next turn, note every action the target uses, in order and with its specifics (whom it attacked, how far and which way it moved). On the turn after, it must repeat them as closely as possible; for an action it can't repeat it acts freely but is Stupefied 1 until the end of that turn.” |  |
+| Déjà Vu | 1 | up to 1 | failure / crit. failure: Déjà Vu (2 rounds) |  |
 | Earthbind | 3 |  | success: fall; failure: fall; crit. failure: fall |  |
 | effortless-concentration |  |  |  |  |
 | Electric Arc | 1 | up to 2 |  |  |
