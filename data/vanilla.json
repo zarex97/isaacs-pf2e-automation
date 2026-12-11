@@ -199,6 +199,19 @@
                 }
             ]
         },
+        "absorb-familiar": {
+            "type": "action",
+            "masterAction": {
+                "name": "ISAACS_AUTOMATION.Vanilla.absorb-familiar.Name",
+                "text": "ISAACS_AUTOMATION.Vanilla.absorb-familiar.Text",
+                "actions": 1,
+                "traits": [
+                    "concentrate"
+                ],
+                "minutes": 1,
+                "absorbs": true
+            }
+        },
         "accompanist": {
             "type": "action",
             "accompanies": {
@@ -14244,6 +14257,44 @@
                     "manual-dexterity",
                     "speech"
                 ]
+            },
+            "masterAction": {
+                "on": "familiar",
+                "name": "ISAACS_AUTOMATION.Vanilla.masters-form.Name",
+                "text": "ISAACS_AUTOMATION.Vanilla.masters-form.Text",
+                "actions": 1,
+                "traits": [
+                    "concentrate",
+                    "polymorph"
+                ],
+                "toggleForm": {
+                    "ask": true,
+                    "label": "ISAACS_AUTOMATION.Vanilla.masters-form.Form",
+                    "duration": {
+                        "value": 10,
+                        "unit": "minutes",
+                        "expiry": "turn-start",
+                        "sustained": false
+                    },
+                    "rules": [
+                        {
+                            "key": "RollOption",
+                            "option": "pass-as-humanoid",
+                            "toggleable": true,
+                            "label": "ISAACS_AUTOMATION.Vanilla.masters-form.Pass"
+                        },
+                        {
+                            "key": "FlatModifier",
+                            "predicate": [
+                                "pass-as-humanoid"
+                            ],
+                            "selector": "deception",
+                            "type": "status",
+                            "value": 4,
+                            "hideIfDisabled": true
+                        }
+                    ]
+                }
             }
         },
         "material-essence-disruptor-greater": {
@@ -18071,6 +18122,29 @@
             "type": "action",
             "pickRequires": {
                 "familiarTrait": "plant"
+            },
+            "masterAction": {
+                "on": "familiar",
+                "name": "ISAACS_AUTOMATION.Vanilla.plant-form.Name",
+                "text": "ISAACS_AUTOMATION.Vanilla.plant-form.Text",
+                "actions": 1,
+                "traits": [
+                    "concentrate",
+                    "polymorph",
+                    "plant"
+                ],
+                "toggleForm": {
+                    "image": "icons/magic/nature/plant-sprout-snow-green.webp",
+                    "label": "ISAACS_AUTOMATION.Vanilla.plant-form.Form",
+                    "duration": {
+                        "value": 8,
+                        "unit": "hours",
+                        "expiry": "turn-start",
+                        "sustained": false
+                    },
+                    "dormant": "targetable",
+                    "rules": []
+                }
             }
         },
         "plant": {

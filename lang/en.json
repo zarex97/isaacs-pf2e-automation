@@ -2221,6 +2221,21 @@
             "toolbearer": {
                 "Name": "Give or take back a toolkit",
                 "Text": "Your familiar carries a toolkit of light Bulk or less for you, or gives it back."
+            },
+            "masters-form": {
+                "Name": "Change shape: humanoid",
+                "Text": "Your familiar takes, or leaves, the humanoid form of your ancestry; the change is cosmetic.",
+                "Form": "Master's form",
+                "Pass": "Pass as a humanoid"
+            },
+            "plant-form": {
+                "Name": "Change shape: plant",
+                "Text": "Your familiar becomes, or stops being, a Tiny plant, as One with Plants.",
+                "Form": "Plant shape"
+            },
+            "absorb-familiar": {
+                "Name": "Absorb or release your familiar",
+                "Text": "1 minute, concentrate: your familiar becomes a mark on your flesh, or steps out of it."
             }
         },
         "Conditions": {
@@ -3739,7 +3754,16 @@
             "ToolsNone": "{actor} has no toolkit of light Bulk or less on their person.",
             "ToolsQuestion": "Which toolkit does {familiar} carry?",
             "ToolsGiven": "{familiar} carries the {item}.",
-            "ToolsBack": "{familiar} gives the {item} back to {actor}."
+            "ToolsBack": "{familiar} gives the {item} back to {actor}.",
+            "Form": "A familiar's form",
+            "FormOn": "{familiar} takes {form}.",
+            "FormOff": "{familiar} returns to its own shape.",
+            "FormImageTitle": "The form's image",
+            "FormImage": "The image {familiar} shows in this form, kept for every later use:",
+            "AbsorbedFamiliar": "A mark on its master's flesh",
+            "Mark": "{familiar} rests as a mark on your flesh",
+            "AbsorbedGm": "{familiar} is a mark on {actor}'s flesh. Targeting it takes knowing the mark is a creature; a Seek's Perception check can tell.",
+            "Unabsorbed": "{familiar} steps out of its mark."
         },
         "FamiliarElements": {
             "Still": "Still as the air: invisible",

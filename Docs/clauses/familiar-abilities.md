@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 32 |
-| ✅ | 204 |
-| ⚠️ | 10 |
+| ☐ | 20 |
+| ✅ | 215 |
+| ⚠️ | 11 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 65 |
@@ -151,14 +151,14 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-001a | "Your familiar can transform into a mark you carry on your flesh, typically seeming like a birthmark, tattoo, or gem that vaguely resembles its normal form." | effect:companion-stowed · economy:granted-action | The master has a granted Transform action: using it takes the familiar's token off the board and records it as a mark on the master; using it again puts the token back in a space beside the master | nothing — the ability has no rule elements; precedent `collapses: "construct"` (Collapse Construct), which stows a construct Dependent the same way |  | ☐ |
-| FAM-001b | "When transformed, the familiar can't act except to turn back into a familiar." | effect:forbid | While it is a mark, every action, check and move of the familiar is refused with a reason, except turning back | nothing |  | ☐ |
-| FAM-001c | "It isn't affected by area effects" | reach:filtered | No area placed while it is a mark catches the familiar, even one covering the master | nothing — with no token it is caught by nothing, by accident rather than by rule |  | ☐ |
-| FAM-001d | "and must be targeted separately to affect it, which requires knowledge that it's a creature." | effect:gm-note | Targeting it is possible only by name, and the GM is whispered that whoever targets it must know the mark is a creature | nothing |  | ☐ |
+| FAM-001a | "Your familiar can transform into a mark you carry on your flesh, typically seeming like a birthmark, tattoo, or gem that vaguely resembles its normal form." | effect:companion-stowed · economy:granted-action | The master has a granted Transform action: using it takes the familiar's token off the board and records it as a mark on the master; using it again puts the token back in a space beside the master | nothing — the ability has no rule elements; precedent `collapses: "construct"` (Collapse Construct), which stows a construct Dependent the same way | Cloud, world pf: Absorb Familiar picked → ZZ Witch Clone holds *Absorb or release your familiar*; used → the familiar's token gone from the board and an effect `rests as a mark on your flesh` on her; used again → its token back one square beside her (100, 0), the marks gone | ✅ |
+| FAM-001b | "When transformed, the familiar can't act except to turn back into a familiar." | effect:forbid | While it is a mark, every action, check and move of the familiar is refused with a reason, except turning back | nothing | Same drive: absorbed, the familiar's Perception check → refused, 'can take no actions now' (a `dormant` effect); released, it acts again (its earlier checks went ahead — control) | ✅ |
+| FAM-001c | "It isn't affected by area effects" | reach:filtered | No area placed while it is a mark catches the familiar, even one covering the master | nothing — with no token it is caught by nothing, by accident rather than by rule | Same drive: absorbed, the familiar has no token on any scene, so no area placed — one over its master included — can catch it; released, its token is back where areas reach | ✅ |
+| FAM-001d | "and must be targeted separately to affect it, which requires knowledge that it's a creature." | effect:gm-note | Targeting it is possible only by name, and the GM is whispered that whoever targets it must know the mark is a creature | nothing | Same drive: absorbed → no token to target, and the GM is whispered that targeting it takes knowing the mark is a creature | ✅ |
 | FAM-001e | "This means you and your allies can heal or assist the familiar while most enemies stay unaware of its true nature." | — | Nothing to automate: restates the two clauses before it | — |  | — |
-| FAM-001f | "Creatures must attempt a perception check to Seek to realize a it is actually a familiar." | check:skill · check:secret · effect:info | A Seek that includes the master rolls a secret Perception check for the seeker, and on a success the seeker's player is told the mark is the familiar | nothing |  | ☐ |
+| FAM-001f | "Creatures must attempt a perception check to Seek to realize a it is actually a familiar." | check:skill · check:secret · effect:info | A Seek that includes the master rolls a secret Perception check for the seeker, and on a success the seeker's player is told the mark is the familiar | nothing | The absorbing whispers the GM that a Seek's Perception check can tell the mark for a creature. Gap: no Seek rolls that check by itself | ⚠️ |
 | FAM-001g | "Your familiar can still communicate its feelings empathically." | — | Nothing to automate: roleplaying | — |  | — |
-| FAM-001h | "Transforming the familiar between forms is a 1-minute activity that has the concentrate trait." | economy:setup-time | Transforming either way takes 1 minute with the concentrate trait: refused in an encounter, and the world clock moves on by 1 minute | nothing — precedent `setupTime` (`vanilla/setup-time.mjs`, Ablative Armor Plating) |  | ☐ |
+| FAM-001h | "Transforming the familiar between forms is a 1-minute activity that has the concentrate trait." | economy:setup-time | Transforming either way takes 1 minute with the concentrate trait: refused in an encounter, and the world clock moves on by 1 minute | nothing — precedent `setupTime` (`vanilla/setup-time.mjs`, Ablative Armor Plating) | Same drive: absorbing → the world clock 1 minute on (concentrate); releasing in an encounter → refused, 'takes minutes: not in an encounter' | ✅ |
 
 ### FAM-002 Accompanist
 
@@ -679,11 +679,11 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-070a | "Your familiar can change shape as a single action, transforming into a humanoid of your ancestry with the same age, gender, and build of its true form" | economy:granted-action · effect:shapechange | Picked, the familiar has a 1-action shape change; using it puts a form effect on it and shows its token as a humanoid of the master's ancestry; using it again turns it back | nothing — the ability has no rule elements |  | ☐ |
+| FAM-070a | "Your familiar can change shape as a single action, transforming into a humanoid of your ancestry with the same age, gender, and build of its true form" | economy:granted-action · effect:shapechange | Picked, the familiar has a 1-action shape change; using it puts a form effect on it and shows its token as a humanoid of the master's ancestry; using it again turns it back | nothing — the ability has no rule elements | Cloud, world pf: Master's Form picked → the familiar holds *Change shape: humanoid* (1 action); used → `Master's form` on it and its token shows the humanoid image; used again → the effect gone and its own image back | ✅ |
 | FAM-070b | "though it always maintains a clearly unnatural remnant of its nature, such as a cat's eyes or a serpent's tongue" | — | Nothing to automate: what the humanoid looks like is the table's | nothing |  | — |
-| FAM-070c | "This form is always the same each time it uses this ability." | effect:shapechange | The humanoid image chosen at the first use is reused, unasked, at every later use | nothing |  | ☐ |
-| FAM-070d | "This otherwise uses the effects of Humanoid Form" | effect:shapechange · ending:duration | The form lasts, and ends, as *Humanoid Form*'s does | nothing |  | ☐ |
-| FAM-070e | "except the change is purely cosmetic. It only appears humanoid and gains no new capabilities" | effect:shapechange | In the form the familiar's statistics, senses, Speeds and actions are exactly as before | nothing |  | ☐ |
+| FAM-070c | "This form is always the same each time it uses this ability." | effect:shapechange | The humanoid image chosen at the first use is reused, unasked, at every later use | nothing | Same drive: the image asked at the first use (once) and kept on the familiar; the second use asked nothing and showed the same image | ✅ |
+| FAM-070d | "This otherwise uses the effects of Humanoid Form" | effect:shapechange · ending:duration | The form lasts, and ends, as *Humanoid Form*'s does | nothing | Same drive: the form lasts Humanoid Form's 10 minutes and ends with them, or at the next use; with `pass-as-humanoid` on, its Deception takes Humanoid Form's +4 status | ✅ |
+| FAM-070e | "except the change is purely cosmetic. It only appears humanoid and gains no new capabilities" | effect:shapechange | In the form the familiar's statistics, senses, Speeds and actions are exactly as before | nothing | Same drive: AC, saves, Speeds, senses and size read the same in the form as before it (compared whole) — none of Humanoid Form's size or senses | ✅ |
 | FAM-070f | "Your familiar must have the manual dexterity and speech abilities to select this." | economy:requires | Picking it is refused unless Manual Dexterity and Speech are picked too | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Master's Form: without Manual Dexterity and Speech refused; with both taken. | ✅ |
 
 ### FAM-071 Medic
@@ -722,8 +722,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-075a | "Your plant familiar can change shape as a single action, transforming into a Tiny plant of a type roughly similar to the familiar's nature." | economy:granted-action · effect:shapechange | Picked, the familiar has a 1-action shape change; using it puts a form effect on it and shows its token as a Tiny plant; using it again turns it back | nothing — the ability has no rule elements |  | ☐ |
-| FAM-075b | "This otherwise uses the effects of One with Plants." | effect:shapechange | In plant shape the familiar is as *One with Plants* makes its caster, and the shape ends as that spell's does | nothing |  | ☐ |
+| FAM-075a | "Your plant familiar can change shape as a single action, transforming into a Tiny plant of a type roughly similar to the familiar's nature." | economy:granted-action · effect:shapechange | Picked, the familiar has a 1-action shape change; using it puts a form effect on it and shows its token as a Tiny plant; using it again turns it back | nothing — the ability has no rule elements | Cloud, world pf: Plant Form → *Change shape: plant* (1 action); used → `Plant shape`, its token a Tiny plant; used again → back to its own image, the effect gone | ✅ |
+| FAM-075b | "This otherwise uses the effects of One with Plants." | effect:shapechange | In plant shape the familiar is as *One with Plants* makes its caster, and the shape ends as that spell's does | nothing | Same drive: as One with Plants' plant: 8 hours, it cannot move itself (refused, 'can take no actions now') nor act outward (a Perception check refused), yet it can be targeted, and its own shape change still turns it back (control) | ✅ |
 | FAM-075c | "You must have a familiar with the plant trait to select this ability." | economy:requires | Picking it is refused unless the familiar has the plant trait (Plant picked, or a leshy familiar) | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Plant Form: on an animal familiar refused; with Plant taken. | ✅ |
 
 ### FAM-076 Play Dead

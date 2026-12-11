@@ -3342,7 +3342,12 @@
                 "shapechange": {
                     "meaning": "The holder takes another look — a humanoid, a plant, an object — with no new statistics: its token shows the shape, and an action turns it back.",
                     "precedent": "FAM-070a",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/dependents/familiar-master.mjs"
+                    ],
+                    "authored": [
+                        "`masterAction.toggleForm` (a familiar shape change)"
+                    ],
                     "phrases": [
                         "change shape as a single action",
                         "transforming into",

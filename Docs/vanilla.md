@@ -16,6 +16,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | ablative-shield-plating-major |  |  | Plating on the shield (1 hours, on you) |  |
 | ablative-shield-plating-moderate |  |  | Plating on the shield (10 minutes, on you) |  |
 | ablative-shield-plating-true |  |  | Plating on the shield (1 hours, on you) |  |
+| absorb-familiar |  |  |  |  |
 | accompanist |  |  |  |  |
 | Acid Grip | 2 |  | success: pushed 5 ft in a direction you choose; failure / crit. failure: 1d6 (+1d6 per 2 ranks) persistent acid; failure / crit. failure: spell-effect-acid-grip; failure: pushed 10 ft in a direction you choose; crit. failure: pushed 20 ft in a direction you choose |  |
 | Acid Storm | 5 | 20-ft burst (pf2e's), all, placed, no targets |  | reflex on turn start — 3d8 (+1d8 per rank) acid, 1 minutes |

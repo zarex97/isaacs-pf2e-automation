@@ -101,7 +101,9 @@ async function syncNow(familiar) {
                     traits: { value: action.traits ?? [], rarity: "common" }, description: { value: `<p>${game.i18n.localize(action.text ?? "")}</p>` },
                     ...(action.frequency ? { frequency: { max: Number(action.frequency.max) || 1, value: Number(action.frequency.max) || 1, per: action.frequency.per ?? "day" } } : {}) },
                 flags: { [LIB_ID]: { [SOURCE]: ability.id, [ACTION]: { abilityId: ability.id, familiarId: familiar.id, index },
-                    ...(action.riders ? { riders: action.riders } : {}), ...(action.requires ? { requires: action.requires } : {}) } },
+                    ...(action.riders ? { riders: action.riders } : {}), ...(action.requires ? { requires: action.requires } : {}),
+                    // A form's own action turns it back, even from a shape that otherwise holds the familiar still.
+                    ...(action.toggleForm ? { wakes: true } : {}) } },
             }]);
         }
     }
@@ -135,6 +137,62 @@ export function potRefusal(pot, serves, now) {
     if (now > Number(pot.at) + (Number(pot.lasts) || 60) * 60) return "PotCold";
     if (Number(pot.next) !== Number(serves)) return "OutOfOrder";
     return null;
+}
+
+
+const FORM = "familiarForm";
+const ABSORBED = "absorbedToken";
+
+async function toggleForm(familiar, abilityId, spec, master) {
+    const standing = familiar.itemTypes.effect.filter((e) => e.getFlag(LIB_ID, FORM) === abilityId);
+    if (standing.length) {
+        await familiar.deleteEmbeddedDocuments("Item", standing.map((e) => e.id));
+        return void ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: familiar }), content: `<p>${t("FamiliarMaster.FormOff", { familiar: familiar.name })}</p>` });
+    }
+    let image = spec.image ?? null;
+    if (spec.ask) {
+        image = familiar.getFlag(LIB_ID, `formImage.${abilityId}`) ?? null;
+        if (!image) {
+            const fallback = master?.prototypeToken?.texture?.src ?? master?.img ?? familiar.img;
+            image = await foundry.applications.api.DialogV2.prompt({
+                window: { title: t("FamiliarMaster.FormImageTitle") },
+                content: `<p>${t("FamiliarMaster.FormImage", { familiar: familiar.name })}</p><input type="text" name="image" value="${fallback}">`,
+                ok: { callback: (_event, button) => button.form.elements.image.value }, rejectClose: false,
+            }) || fallback;
+            await familiar.setFlag(LIB_ID, `formImage.${abilityId}`, image);
+        }
+    }
+    await familiar.createEmbeddedDocuments("Item", [{
+        type: "effect", name: game.i18n.localize(spec.label ?? "FamiliarMaster.Form"), img: image ?? familiar.img,
+        system: { rules: [...(image ? [{ key: "TokenImage", value: image }] : []), ...(spec.rules ?? [])],
+            duration: spec.duration ?? { value: -1, unit: "unlimited", expiry: null, sustained: false } },
+        flags: { [LIB_ID]: { [FORM]: abilityId, ...(spec.dormant ? { dormant: spec.dormant } : {}) } },
+    }]);
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: familiar }), content: `<p>${t("FamiliarMaster.FormOn", { familiar: familiar.name, form: game.i18n.localize(spec.label ?? "FamiliarMaster.Form") })}</p>` });
+}
+
+async function absorb(familiar, master) {
+    const stored = familiar.getFlag(LIB_ID, ABSORBED);
+    if (stored) {
+        const mine = master?.getActiveTokens?.(true, true)?.[0];
+        const scene = mine?.parent ?? canvas.scene;
+        const grid = scene.grid.size;
+        const at = mine ? { x: mine.x + grid, y: mine.y } : { x: stored.x, y: stored.y };
+        await scene.createEmbeddedDocuments("Token", [{ ...stored.token, ...at }]);
+        await familiar.unsetFlag(LIB_ID, ABSORBED);
+        const marks = [...familiar.itemTypes.effect, ...(master?.itemTypes?.effect ?? [])].filter((e) => e.getFlag(LIB_ID, ABSORBED));
+        for (const mark of marks) await mark.delete();
+        return void ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: master }), content: `<p>${t("FamiliarMaster.Unabsorbed", { familiar: familiar.name })}</p>` });
+    }
+    const tokens = familiar.getActiveTokens?.(true, true) ?? [];
+    const first = tokens[0];
+    await familiar.setFlag(LIB_ID, ABSORBED, { token: first ? first.toObject() : null, x: first?.x ?? 0, y: first?.y ?? 0 });
+    for (const token of tokens) await token.delete();
+    await familiar.createEmbeddedDocuments("Item", [{ type: "effect", name: t("FamiliarMaster.AbsorbedFamiliar"), img: familiar.img,
+        system: { rules: [], duration: { value: -1, unit: "unlimited", expiry: null, sustained: false } }, flags: { [LIB_ID]: { [ABSORBED]: true, dormant: true } } }]);
+    if (master) await master.createEmbeddedDocuments("Item", [{ type: "effect", name: t("FamiliarMaster.Mark", { familiar: familiar.name }), img: familiar.img,
+        system: { rules: [], duration: { value: -1, unit: "unlimited", expiry: null, sustained: false } }, flags: { [LIB_ID]: { [ABSORBED]: true } } }]);
+    await ChatMessage.create({ whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id), content: `<p>${t("FamiliarMaster.AbsorbedGm", { familiar: familiar.name, actor: master?.name ?? "" })}</p>` });
 }
 
 /** The `masterAction` a granted action was made from, by its place in the list. */
@@ -287,6 +345,19 @@ export const FamiliarMaster = {
             if (!kit) return;
             await kit.update({ "system.equipped.carryType": "dropped", [`flags.${LIB_ID}.${TOOLS}`]: familiar.id });
             await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: familiar }), content: `<p>${t("FamiliarMaster.ToolsGiven", { familiar: familiar.name, item: kit.name })}</p>` });
+        }, { doors: ["action"] });
+        // `toggleForm: { image, ask, label, rules, duration, dormant }` (1.9.0) — *Master's Form*, *Plant Form*: the familiar's
+        // shape change, on and off by the same action. On, a written-out effect shows its token as `image` (or, with `ask`,
+        // an image asked at the first use and kept for every later one) and carries `rules`, lasting `duration`; `dormant`
+        // leaves it unable to act while it holds the shape. Used again, the effect goes.
+        // `absorbs: true` — *Absorb Familiar*: the master's activity takes the familiar's token off the board, a mark on the
+        // master, and puts it back beside the master the next time. While absorbed it can do nothing and nothing reaches it.
+        CastPipeline.after("a familiar's form", 39, async (_cast, item) => {
+            const spec = item?.flags?.[LIB_ID]?.[ACTION];
+            const familiar = spec ? game.actors.get(spec.familiarId) : null;
+            const action = spec ? actionSpec(familiar, spec) : null;
+            if (action?.toggleForm) await toggleForm(familiar, spec.abilityId, action.toggleForm, masterOf(familiar));
+            if (action?.absorbs) await absorb(familiar, masterOf(familiar));
         }, { doors: ["action"] });
         // A brew and what it pours (1.9.0, *Pot of Tea*): `minutes` (an activity the clock pays, never in an encounter),
         // `brews: { lasts }` (a pot standing `lasts` minutes), `serves: n` (the pot's n-th infusion, in order, once).

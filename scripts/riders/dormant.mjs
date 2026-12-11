@@ -9,6 +9,9 @@ import { CheckPipeline } from "../lib/check-pipeline.mjs";
  * checks (not its saves or flat checks), its uses and its own moves are refused, and it cannot be targeted.
  */
 
+/** A dormant creature that may still be targeted — a familiar in plant shape (1.9.0, `dormant: "targetable"`). */
+const targetable = (actor) => !!actor?.itemTypes?.effect?.some((e) => e.flags?.[LIB_ID]?.dormant === "targetable");
+
 export const isDormant = (actor) => !!actor?.itemTypes?.effect?.some((e) => e.flags?.[LIB_ID]?.dormant);
 
 export const Dormant = {
@@ -20,7 +23,7 @@ export const Dormant = {
             return false;
         });
         CastPipeline.before("a dormant creature does nothing", 1, (item) => {
-            if (!isDormant(item?.actor)) return true;
+            if (!isDormant(item?.actor) || item?.flags?.[LIB_ID]?.wakes) return true;
             ui.notifications?.warn(t("Dormant.Refused", { actor: item.actor.name }));
             return false;
         }, { doors: ["spell", "action", "feat", "consumable"] });
@@ -32,7 +35,7 @@ export const Dormant = {
             return false;
         });
         Hooks.on("targetToken", (user, token, targeted) => {
-            if (!targeted || user !== game.user || !isDormant(token?.actor)) return;
+            if (!targeted || user !== game.user || !isDormant(token?.actor) || targetable(token?.actor)) return;
             token.setTarget(false, { user, releaseOthers: false });
             ui.notifications?.warn(t("Dormant.Untargetable", { actor: token.name }));
         });
