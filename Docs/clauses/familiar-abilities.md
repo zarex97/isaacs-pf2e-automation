@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 51 |
-| ✅ | 187 |
+| ☐ | 48 |
+| ✅ | 190 |
 | ⚠️ | 8 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -920,9 +920,9 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-100a | "Once per round, you can Sustain to synchronize your spirit with that of your familiar." | when:sustain · economy:once-per-round · economy:granted-action | Picked, the master has a 1-action Sustain that synchronizes it; a second in the same round is refused | nothing — the ability has no rule elements |  | ☐ |
-| FAM-100b | "You remain synchronized with your spirit until the beginning of your next turn." | ending:next-turn | The synchronized effect on the master ends at the start of its next turn | nothing |  | ☐ |
-| FAM-100c | "While synchronized, whenever you Strike or Cast a Spell without a duration that deals damage, you deal spirit damage instead of your normal damage." | effect:damage-type · when:damage-dealt | While synchronized, the master's Strikes and damaging spells without a duration deal spirit damage; a spell with a duration keeps its type | nothing |  | ☐ |
+| FAM-100a | "Once per round, you can Sustain to synchronize your spirit with that of your familiar." | when:sustain · economy:once-per-round · economy:granted-action | Picked, the master has a 1-action Sustain that synchronizes it; a second in the same round is refused | nothing — the ability has no rule elements | Cloud, world pf, an encounter: Synchronize Spirit picked → ZZ Witch Clone holds a 1-action concentrate use, once per round (pf2e's `round` frequency); used → synchronized, 0 left; a second that round → refused, 'no uses left (1 per round)'; at her next turn it is 1 again | ✅ |
+| FAM-100b | "You remain synchronized with your spirit until the beginning of your next turn." | ending:next-turn | The synchronized effect on the master ends at the start of its next turn | nothing | Same drive: the effect `Synchronized with your familiar` lasts 1 round to turn start; at the start of her next turn it is gone and Electric Arc deals electricity again | ✅ |
+| FAM-100c | "While synchronized, whenever you Strike or Cast a Spell without a duration that deals damage, you deal spirit damage instead of your normal damage." | effect:damage-type · when:damage-dealt | While synchronized, the master's Strikes and damaging spells without a duration deal spirit damage; a spell with a duration keeps its type | nothing | Same drive: before, Electric Arc → electricity, Glacial Heart → cold, a dagger Strike → piercing; synchronized, Electric Arc (no duration) → spirit, the dagger → spirit, Glacial Heart (a duration) → cold, kept (control) — pf2e's DamageAlteration on `strike-damage` and on `spell-damage` predicated `item:duration:0` | ✅ |
 
 ### FAM-101 Tattoo Transformation
 

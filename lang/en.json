@@ -2198,6 +2198,11 @@
                 "Ward4": "Tea: +4 against disease and poison",
                 "Ward2": "Tea: +2 against disease and poison",
                 "Warm": "Tea's warmth"
+            },
+            "synchronize-spirit": {
+                "Name": "Synchronize Spirit",
+                "Text": "Once per round (Sustain): until the start of your next turn, your Strikes and your damaging spells with no duration deal spirit damage.",
+                "Synced": "Synchronized with your familiar"
             }
         },
         "Conditions": {

@@ -23371,6 +23371,60 @@
                 }
             ]
         },
+        "synchronize-spirit": {
+            "type": "action",
+            "masterAction": {
+                "name": "ISAACS_AUTOMATION.Vanilla.synchronize-spirit.Name",
+                "text": "ISAACS_AUTOMATION.Vanilla.synchronize-spirit.Text",
+                "actions": 1,
+                "traits": [
+                    "concentrate"
+                ],
+                "frequency": {
+                    "max": 1,
+                    "per": "round"
+                },
+                "riders": [
+                    {
+                        "event": "action-used",
+                        "self": true,
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds",
+                            "expiry": "turn-start"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "synchronized-spirit",
+                            "label": "ISAACS_AUTOMATION.Vanilla.synchronize-spirit.Synced",
+                            "rules": [
+                                {
+                                    "key": "DamageAlteration",
+                                    "mode": "override",
+                                    "property": "damage-type",
+                                    "selectors": [
+                                        "strike-damage"
+                                    ],
+                                    "value": "spirit"
+                                },
+                                {
+                                    "key": "DamageAlteration",
+                                    "mode": "override",
+                                    "property": "damage-type",
+                                    "selectors": [
+                                        "spell-damage"
+                                    ],
+                                    "value": "spirit",
+                                    "predicate": [
+                                        "item:duration:0"
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
         "synesthesia": {
             "areaTargeting": {
                 "maxTargets": 1,
