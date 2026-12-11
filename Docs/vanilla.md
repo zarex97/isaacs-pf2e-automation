@@ -401,7 +401,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | offensive-boost |  |  |  |  |
 | oil-fire |  |  | save |  |
 | omnirange-stabilizers |  |  |  |  |
-| Over the Coals | 5 | up to 1 |  |  |
+| Over the Coals | 5 | up to 1, +2 at rank 9 | GM note: “The target is temporarily immune to Over the Coals.”; message; crit. success: immune to Pact Broker (1 days); success: a demand to pay (1 minutes, carries turn-end choice); failure: a demand to pay (1 minutes, carries turn-end choice); crit. failure: a demand to pay (1 minutes, carries turn-end choice); crit. success / success / failure / crit. failure: immune to Over the Coals (1 days) |  |
 | overdrive-ally |  |  | effect (until its next turn); effect (until it ends); Shared Overdrive: this Overdrive's first Overdrive Ally given (until it ends) |  |
 | overdrive |  |  | contest (on you) |  |
 | Overload Connection | 3 |  |  |  |

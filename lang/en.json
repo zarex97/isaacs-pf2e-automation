@@ -2042,6 +2042,18 @@
                 "Murmuration": "murmuration",
                 "Designated": "kept away by the murmuration",
                 "Pick": "Designate a creature within 30 feet of you (you included) that the target must keep away from."
+            },
+            "over-the-coals": {
+                "Prompt": "What does the target owe you?",
+                "DemandField": "The demand: currency, an order, or to stand down",
+                "AlreadyImmune": "The target is temporarily immune to Over the Coals.",
+                "Demand": "a demand to pay",
+                "Complied": "The target's turn has ended. Did it comply with the demand?",
+                "Yes": "It complied",
+                "No": "It did not",
+                "Coals": "over the coals",
+                "Immune": "immune to Over the Coals",
+                "NoPact": "immune to Pact Broker"
             }
         },
         "Conditions": {

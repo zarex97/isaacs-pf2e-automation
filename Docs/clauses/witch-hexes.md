@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 45 |
-| ✅ | 173 |
+| ☐ | 35 |
+| ✅ | 183 |
 | ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -501,18 +501,18 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-38a | "You accuse the target of breaking its word to you and invoke the wrath of your patron to claim what's due, demanding the target pay you in currency, fulfill an order, or stand down." | when:cast · reach:single · effect:gm-note | Cast at one creature within 120 feet; the demand is asked at the cast and whispered to the GM | pf2e: 120 feet, 1 creature, Will, duration "varies"; no table entry |  | ☐ |
+| WHX-38a | "You accuse the target of breaking its word to you and invoke the wrath of your patron to claim what's due, demanding the target pay you in currency, fulfill an order, or stand down." | when:cast · reach:single · effect:gm-note | Cast at one creature within 120 feet; the demand is asked at the cast and whispered to the GM | pf2e: 120 feet, 1 creature, Will, duration "varies"; no table entry | Cloud, world pf, ZZ Witch Clone's Over the Coals: refused at 125 feet, cast at 120 (the single-target sweep); the cast asked "What does the target owe you?" and the demand typed ("Pay me 10 gp") was whispered to the GM (`castChoice` fields, `message`) | ✅ |
 | WHX-38b | "The demand can't be obviously self-destructive, or the spell fails." | effect:gm-note | Nothing to automate: whether a demand is self-destructive is the GM's ruling | nothing |  | — |
 | WHX-38c | "If the target resists, you take your payment from its life force." | — | Nothing to automate: a summary of the degrees below | nothing |  | — |
-| WHX-38d | "The target must attempt a Will save." | check:save | The target saves from the card | pf2e's card rolls the save from the target row |  | ☐ |
-| WHX-38e | "Regardless of the result of its save, the target is temporarily immune for 1 day." | ending:immunity-after | Any result leaves a 1-day immunity: a new Over the Coals at it does nothing | nothing |  | ☐ |
-| WHX-38f | "Critical Success The target is unaffected and is immune to your pact broker cantrips for 1 day." | check:save · ending:immunity-after | Nothing, and for 1 day this witch's Pact Broker at it does nothing | nothing |  | ☐ |
-| WHX-38g | "Success If the target doesn't comply with your request by the end of its next turn, it takes 3d8[persistent,void] damage." | check:save · when:turn-end · effect:persistent · effect:gm-note | At the end of the target's next turn the GM is asked whether it complied; no → 3d8 persistent void | nothing |  | ☐ |
-| WHX-38h | "If it later complies, the spell automatically ends." | effect:gm-note | A control on the hex lets the GM mark it complied, which ends the hex and its persistent damage | nothing |  | ☐ |
-| WHX-38i | "Failure As success, but if the target doesn't comply, it is Drained 1 and takes 6d8[persistent,void] damage." | check:save · effect:condition · effect:persistent | Not complied: drained 1 and 6d8 persistent void | nothing |  | ☐ |
-| WHX-38j | "Critical Failure As success, but if the target doesn't comply, it is Drained 2 and Doomed 1, and takes 6d8[persistent,void] damage." | check:save · effect:condition · effect:persistent | Not complied: drained 2, doomed 1 and 6d8 persistent void | nothing |  | ☐ |
-| WHX-38k | "Even if the target completes your commands later, the spell doesn't end until all the conditions end." | ending:with-condition | On a failure or worse, complying later doesn't end the hex; it ends when the drained, doomed and persistent damage have all gone | nothing |  | ☐ |
-| WHX-38l | "Heightened (9th) You can target up to two creatures." | scaling:targets-per-rank · reach:up-to-n | Rank 9: up to two targets, each with its own demand and save | pf2e: no heightening on the spell |  | ☐ |
+| WHX-38d | "The target must attempt a Will save." | check:save | The target saves from the card | pf2e's card rolls the save from the target row | The dummy's Will rolled from the card's target row, forced to each degree with Will test effects | ✅ |
+| WHX-38e | "Regardless of the result of its save, the target is temporarily immune for 1 day." | ending:immunity-after | Any result leaves a 1-day immunity: a new Over the Coals at it does nothing | nothing | Every degree left "immune to Over the Coals" for 1 day; a new cast at it posted "The target is temporarily immune to Over the Coals" and asked nothing | ✅ |
+| WHX-38f | "Critical Success The target is unaffected and is immune to your pact broker cantrips for 1 day." | check:save · ending:immunity-after | Nothing, and for 1 day this witch's Pact Broker at it does nothing | nothing | A critical success: no demand, nothing at its turn end, and "immune to Pact Broker" for 1 day besides the immunity | ✅ |
+| WHX-38g | "Success If the target doesn't comply with your request by the end of its next turn, it takes 3d8[persistent,void] damage." | check:save · when:turn-end · effect:persistent · effect:gm-note | At the end of the target's next turn the GM is asked whether it complied; no → 3d8 persistent void | nothing | A success: at the end of the dummy's next turn the GM was asked "Did it comply with the demand?"; "It did not" → persistent 3d8 void and the hex standing ("over the coals"); "It complied" on another cast → nothing (control) | ✅ |
+| WHX-38h | "If it later complies, the spell automatically ends." | effect:gm-note | A control on the hex lets the GM mark it complied, which ends the hex and its persistent damage | nothing | The success's hex effect removed (marked complied) → its persistent void gone with it (`withEffect`) | ✅ |
+| WHX-38i | "Failure As success, but if the target doesn't comply, it is Drained 1 and takes 6d8[persistent,void] damage." | check:save · effect:condition · effect:persistent | Not complied: drained 1 and 6d8 persistent void | nothing | A failure, not complied: drained 1 and persistent 6d8 void | ✅ |
+| WHX-38j | "Critical Failure As success, but if the target doesn't comply, it is Drained 2 and Doomed 1, and takes 6d8[persistent,void] damage." | check:save · effect:condition · effect:persistent | Not complied: drained 2, doomed 1 and 6d8 persistent void | nothing | A critical failure, not complied: drained 2, doomed 1 and persistent 6d8 void | ✅ |
+| WHX-38k | "Even if the target completes your commands later, the spell doesn't end until all the conditions end." | ending:with-condition | On a failure or worse, complying later doesn't end the hex; it ends when the drained, doomed and persistent damage have all gone | nothing | On a failure or worse no hex effect stands to remove: the drained, doomed and persistent void remain whatever the target does later, each ending on its own | ✅ |
+| WHX-38l | "Heightened (9th) You can target up to two creatures." | scaling:targets-per-rank · reach:up-to-n | Rank 9: up to two targets, each with its own demand and save | pf2e: no heightening on the spell | Rank 10 (≥ 9th): two targets took the cast with no question; three raised "too many targets" for the caster to settle, as every count here does (`atRank: { 9: { maxTargets: 2 } }`) | ✅ |
 
 ### WHX-39 Restorative Moment
 

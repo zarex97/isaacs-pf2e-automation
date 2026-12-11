@@ -15672,8 +15672,311 @@
         },
         "over-the-coals": {
             "areaTargeting": {
-                "maxTargets": 1
-            }
+                "maxTargets": 1,
+                "heightening": {
+                    "atRank": {
+                        "9": {
+                            "maxTargets": 2
+                        }
+                    }
+                }
+            },
+            "castChoice": {
+                "prompt": "ISAACS_AUTOMATION.Vanilla.over-the-coals.Prompt",
+                "fields": [
+                    {
+                        "key": "demand",
+                        "label": "ISAACS_AUTOMATION.Vanilla.over-the-coals.DemandField",
+                        "type": "text"
+                    }
+                ]
+            },
+            "riders": [
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        "rider:target:effect:over-the-coals-immunity"
+                    ],
+                    "apply": {
+                        "type": "prompt",
+                        "text": "ISAACS_AUTOMATION.Vanilla.over-the-coals.AlreadyImmune"
+                    }
+                },
+                {
+                    "event": "action-used",
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:over-the-coals-immunity"
+                        }
+                    ],
+                    "apply": {
+                        "type": "message",
+                        "flag": "demand"
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalSuccess"
+                    ],
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:over-the-coals-immunity"
+                        }
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "days"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.over-the-coals.NoPact",
+                        "slug": "pact-broker-immunity",
+                        "rules": []
+                    }
+                },
+                {
+                    "outcomes": [
+                        "success"
+                    ],
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:over-the-coals-immunity"
+                        }
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.over-the-coals.Demand",
+                        "slug": "over-the-coals-demand",
+                        "rules": [],
+                        "carries": [
+                            {
+                                "event": "turn-end",
+                                "self": true,
+                                "apply": {
+                                    "type": "choice",
+                                    "prompt": "ISAACS_AUTOMATION.Vanilla.over-the-coals.Complied",
+                                    "options": [
+                                        {
+                                            "label": "ISAACS_AUTOMATION.Vanilla.over-the-coals.Yes",
+                                            "riders": [
+                                                {
+                                                    "apply": {
+                                                        "type": "expire",
+                                                        "slug": "over-the-coals-demand"
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "label": "ISAACS_AUTOMATION.Vanilla.over-the-coals.No",
+                                            "riders": [
+                                                {
+                                                    "apply": {
+                                                        "type": "expire",
+                                                        "slug": "over-the-coals-demand"
+                                                    }
+                                                },
+                                                {
+                                                    "duration": {
+                                                        "value": 1,
+                                                        "unit": "minutes"
+                                                    },
+                                                    "apply": {
+                                                        "type": "effect",
+                                                        "label": "ISAACS_AUTOMATION.Vanilla.over-the-coals.Coals",
+                                                        "slug": "over-the-coals",
+                                                        "rules": []
+                                                    }
+                                                },
+                                                {
+                                                    "apply": {
+                                                        "type": "persistent-damage",
+                                                        "formula": "3d8",
+                                                        "damageType": "void",
+                                                        "withEffect": {
+                                                            "slug": "over-the-coals"
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "outcomes": [
+                        "failure"
+                    ],
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:over-the-coals-immunity"
+                        }
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.over-the-coals.Demand",
+                        "slug": "over-the-coals-demand",
+                        "rules": [],
+                        "carries": [
+                            {
+                                "event": "turn-end",
+                                "self": true,
+                                "apply": {
+                                    "type": "choice",
+                                    "prompt": "ISAACS_AUTOMATION.Vanilla.over-the-coals.Complied",
+                                    "options": [
+                                        {
+                                            "label": "ISAACS_AUTOMATION.Vanilla.over-the-coals.Yes",
+                                            "riders": [
+                                                {
+                                                    "apply": {
+                                                        "type": "expire",
+                                                        "slug": "over-the-coals-demand"
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "label": "ISAACS_AUTOMATION.Vanilla.over-the-coals.No",
+                                            "riders": [
+                                                {
+                                                    "apply": {
+                                                        "type": "expire",
+                                                        "slug": "over-the-coals-demand"
+                                                    }
+                                                },
+                                                {
+                                                    "apply": {
+                                                        "type": "condition",
+                                                        "slug": "drained",
+                                                        "value": 1
+                                                    }
+                                                },
+                                                {
+                                                    "apply": {
+                                                        "type": "persistent-damage",
+                                                        "formula": "6d8",
+                                                        "damageType": "void"
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalFailure"
+                    ],
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:over-the-coals-immunity"
+                        }
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "minutes"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.over-the-coals.Demand",
+                        "slug": "over-the-coals-demand",
+                        "rules": [],
+                        "carries": [
+                            {
+                                "event": "turn-end",
+                                "self": true,
+                                "apply": {
+                                    "type": "choice",
+                                    "prompt": "ISAACS_AUTOMATION.Vanilla.over-the-coals.Complied",
+                                    "options": [
+                                        {
+                                            "label": "ISAACS_AUTOMATION.Vanilla.over-the-coals.Yes",
+                                            "riders": [
+                                                {
+                                                    "apply": {
+                                                        "type": "expire",
+                                                        "slug": "over-the-coals-demand"
+                                                    }
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "label": "ISAACS_AUTOMATION.Vanilla.over-the-coals.No",
+                                            "riders": [
+                                                {
+                                                    "apply": {
+                                                        "type": "expire",
+                                                        "slug": "over-the-coals-demand"
+                                                    }
+                                                },
+                                                {
+                                                    "apply": {
+                                                        "type": "condition",
+                                                        "slug": "drained",
+                                                        "value": 2
+                                                    }
+                                                },
+                                                {
+                                                    "apply": {
+                                                        "type": "condition",
+                                                        "slug": "doomed",
+                                                        "value": 1
+                                                    }
+                                                },
+                                                {
+                                                    "apply": {
+                                                        "type": "persistent-damage",
+                                                        "formula": "6d8",
+                                                        "damageType": "void"
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "outcomes": [
+                        "criticalSuccess",
+                        "success",
+                        "failure",
+                        "criticalFailure"
+                    ],
+                    "predicate": [
+                        {
+                            "not": "rider:target:effect:over-the-coals-immunity"
+                        }
+                    ],
+                    "duration": {
+                        "value": 1,
+                        "unit": "days"
+                    },
+                    "apply": {
+                        "type": "effect",
+                        "label": "ISAACS_AUTOMATION.Vanilla.over-the-coals.Immune",
+                        "slug": "over-the-coals-immunity",
+                        "rules": []
+                    }
+                }
+            ]
         },
         "overdrive-ally": {
             "requires": {
