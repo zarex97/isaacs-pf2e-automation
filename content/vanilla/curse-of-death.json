@@ -1,5 +1,271 @@
 {
     "areaTargeting": {
         "maxTargets": 1
-    }
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "predicate": [
+                "rider:target:effect:curse-of-death-immunity"
+            ],
+            "apply": {
+                "type": "prompt",
+                "text": "ISAACS_AUTOMATION.Vanilla.curse-of-death.AlreadyImmune"
+            }
+        },
+        {
+            "outcomes": [
+                "success",
+                "failure",
+                "criticalFailure"
+            ],
+            "predicate": [
+                {
+                    "not": "rider:target:effect:curse-of-death-immunity"
+                }
+            ],
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.curse-of-death.Hex",
+                "slug": "curse-of-death",
+                "sustained": true,
+                "rules": []
+            }
+        },
+        {
+            "outcomes": [
+                "success"
+            ],
+            "predicate": [
+                {
+                    "not": "rider:target:effect:curse-of-death-immunity"
+                }
+            ],
+            "apply": {
+                "type": "affliction",
+                "name": "ISAACS_AUTOMATION.Vanilla.curse-of-death.Curse",
+                "stage": 1,
+                "save": "fortitude",
+                "traits": [
+                    "curse",
+                    "death",
+                    "void"
+                ],
+                "stages": [
+                    {
+                        "damage": [
+                            {
+                                "formula": "(max(4,@item.rank-1))d6",
+                                "type": "void"
+                            }
+                        ],
+                        "conditions": [
+                            {
+                                "slug": "fatigued"
+                            }
+                        ]
+                    },
+                    {
+                        "damage": [
+                            {
+                                "formula": "(max(8,@item.rank+3))d6",
+                                "type": "void"
+                            }
+                        ],
+                        "conditions": [
+                            {
+                                "slug": "fatigued"
+                            }
+                        ]
+                    },
+                    {
+                        "damage": [
+                            {
+                                "formula": "(max(12,@item.rank+7))d6",
+                                "type": "void"
+                            }
+                        ],
+                        "conditions": [
+                            {
+                                "slug": "fatigued"
+                            }
+                        ]
+                    },
+                    {
+                        "death": true,
+                        "conditions": []
+                    }
+                ],
+                "withEffect": {
+                    "slug": "curse-of-death"
+                },
+                "maxStage": 1
+            }
+        },
+        {
+            "outcomes": [
+                "failure"
+            ],
+            "predicate": [
+                {
+                    "not": "rider:target:effect:curse-of-death-immunity"
+                }
+            ],
+            "apply": {
+                "type": "affliction",
+                "name": "ISAACS_AUTOMATION.Vanilla.curse-of-death.Curse",
+                "stage": 1,
+                "save": "fortitude",
+                "traits": [
+                    "curse",
+                    "death",
+                    "void"
+                ],
+                "stages": [
+                    {
+                        "damage": [
+                            {
+                                "formula": "(max(4,@item.rank-1))d6",
+                                "type": "void"
+                            }
+                        ],
+                        "conditions": [
+                            {
+                                "slug": "fatigued"
+                            }
+                        ]
+                    },
+                    {
+                        "damage": [
+                            {
+                                "formula": "(max(8,@item.rank+3))d6",
+                                "type": "void"
+                            }
+                        ],
+                        "conditions": [
+                            {
+                                "slug": "fatigued"
+                            }
+                        ]
+                    },
+                    {
+                        "damage": [
+                            {
+                                "formula": "(max(12,@item.rank+7))d6",
+                                "type": "void"
+                            }
+                        ],
+                        "conditions": [
+                            {
+                                "slug": "fatigued"
+                            }
+                        ]
+                    },
+                    {
+                        "death": true,
+                        "conditions": []
+                    }
+                ],
+                "withEffect": {
+                    "slug": "curse-of-death"
+                }
+            }
+        },
+        {
+            "outcomes": [
+                "criticalFailure"
+            ],
+            "predicate": [
+                {
+                    "not": "rider:target:effect:curse-of-death-immunity"
+                }
+            ],
+            "apply": {
+                "type": "affliction",
+                "name": "ISAACS_AUTOMATION.Vanilla.curse-of-death.Curse",
+                "stage": 2,
+                "save": "fortitude",
+                "traits": [
+                    "curse",
+                    "death",
+                    "void"
+                ],
+                "stages": [
+                    {
+                        "damage": [
+                            {
+                                "formula": "(max(4,@item.rank-1))d6",
+                                "type": "void"
+                            }
+                        ],
+                        "conditions": [
+                            {
+                                "slug": "fatigued"
+                            }
+                        ]
+                    },
+                    {
+                        "damage": [
+                            {
+                                "formula": "(max(8,@item.rank+3))d6",
+                                "type": "void"
+                            }
+                        ],
+                        "conditions": [
+                            {
+                                "slug": "fatigued"
+                            }
+                        ]
+                    },
+                    {
+                        "damage": [
+                            {
+                                "formula": "(max(12,@item.rank+7))d6",
+                                "type": "void"
+                            }
+                        ],
+                        "conditions": [
+                            {
+                                "slug": "fatigued"
+                            }
+                        ]
+                    },
+                    {
+                        "death": true,
+                        "conditions": []
+                    }
+                ],
+                "withEffect": {
+                    "slug": "curse-of-death"
+                }
+            }
+        },
+        {
+            "outcomes": [
+                "criticalSuccess",
+                "success",
+                "failure",
+                "criticalFailure"
+            ],
+            "predicate": [
+                {
+                    "not": "rider:target:effect:curse-of-death-immunity"
+                }
+            ],
+            "duration": {
+                "value": 1,
+                "unit": "days"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.curse-of-death.Immune",
+                "slug": "curse-of-death-immunity",
+                "rules": []
+            }
+        }
+    ]
 }

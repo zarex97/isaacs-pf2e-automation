@@ -2054,6 +2054,12 @@
                 "Coals": "over the coals",
                 "Immune": "immune to Over the Coals",
                 "NoPact": "immune to Pact Broker"
+            },
+            "curse-of-death": {
+                "Curse": "Curse of Death",
+                "Hex": "curse of death",
+                "Immune": "immune to curses of death",
+                "AlreadyImmune": "The target is temporarily immune to curses of death."
             }
         },
         "Conditions": {

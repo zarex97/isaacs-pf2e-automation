@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 35 |
-| ✅ | 183 |
+| ☐ | 22 |
+| ✅ | 196 |
 | ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -463,19 +463,19 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-36a | "Your patron wraps a hand around your target's heart." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, Fortitude, sustained 1 minute; no table entry |  | ☐ |
-| WHX-36b | "The target must attempt a Fortitude saving throw." | check:save | The target saves from the card | pf2e's card rolls the save from the target row |  | ☐ |
-| WHX-36c | "Regardless of the result, the target is temporarily immune to all curses of death for 1 day." | ending:immunity-after | Any result leaves a 1-day immunity: a new Curse of Death at it, from anyone, does nothing | nothing |  | ☐ |
-| WHX-36d | "Critical Success The target is unaffected." | check:save | Nothing | nothing |  | ☐ |
-| WHX-36e | "Success The target is afflicted with the curse of death at stage 1, and the stage of the curse can't increase beyond stage 1." | check:save · effect:affliction | Stage 1, which a failed save can't raise | nothing — the `affliction` apply type (VS-59) has no stage cap |  | ☐ |
-| WHX-36f | "Failure The target is afflicted with the curse of death at stage 1." | check:save · effect:affliction | Stage 1 | nothing |  | ☐ |
-| WHX-36g | "Critical Failure The target is afflicted with the curse of death at stage 2" | check:save · effect:affliction | Stage 2 | nothing |  | ☐ |
-| WHX-36h | "Curse of Death (curse, death, void) This curse ends when the spell ends" | effect:affliction · ending:sustained | The curse ends with the hex | nothing |  | ☐ |
-| WHX-36i | "Stage 1 (max(4,(@item.rank)-1))d6[void] damage and Fatigued (1 round)" | effect:affliction · effect:damage · effect:condition | Stage 1: 4d6 void (rank 5) and fatigued; a save at each of its turn ends moves the stage | nothing |  | ☐ |
-| WHX-36j | "Stage 2 (max(8,@item.rank+3))d6[void] damage and fatigued (1 round)" | effect:affliction · effect:damage · effect:condition | Stage 2: 8d6 void and fatigued | nothing |  | ☐ |
-| WHX-36k | "Stage 3 (max(12,@item.rank+7))d6[void] damage and fatigued (1 round)" | effect:affliction · effect:damage · effect:condition | Stage 3: 12d6 void and fatigued | nothing |  | ☐ |
-| WHX-36l | "Stage 4 death" | effect:affliction · effect:death | Stage 4: the target dies | nothing |  | ☐ |
-| WHX-36m | "Heightened (+1) Increase the void damage taken on a success and during the first three stages of the curse by 1d6." | scaling:dice-per-rank · effect:damage | Rank 6: 5d6, 9d6, 13d6 | pf2e's `@item.rank` formulas in the stages |  | ☐ |
+| WHX-36a | "Your patron wraps a hand around your target's heart." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, Fortitude, sustained 1 minute; no table entry | Cloud, world pf, ZZ Witch Clone's Curse of Death: refused at 35 feet, cast at 30 (the single-target sweep); short of a critical success the Sustained hex landed with a Sustain action, kept round to round by it | ✅ |
+| WHX-36b | "The target must attempt a Fortitude saving throw." | check:save | The target saves from the card | pf2e's card rolls the save from the target row | The dummy's Fortitude rolled from the card's target row, forced to each degree with Fortitude test effects | ✅ |
+| WHX-36c | "Regardless of the result, the target is temporarily immune to all curses of death for 1 day." | ending:immunity-after | Any result leaves a 1-day immunity: a new Curse of Death at it, from anyone, does nothing | nothing | Every degree left "immune to curses of death" for 1 day; a new cast at it posted "The target is temporarily immune to curses of death" and afflicted nothing | ✅ |
+| WHX-36d | "Critical Success The target is unaffected." | check:save | Nothing | nothing | A critical success: no damage, no curse — only the immunity | ✅ |
+| WHX-36e | "Success The target is afflicted with the curse of death at stage 1, and the stage of the curse can't increase beyond stage 1." | check:save · effect:affliction | Stage 1, which a failed save can't raise | nothing — the `affliction` apply type (VS-59) has no stage cap | A success: Curse of Death at stage 1 (9d6 void, fatigued); its turn-end Fortitude failed twice in a row and the curse stayed at stage 1 (`maxStage: 1`) | ✅ |
+| WHX-36f | "Failure The target is afflicted with the curse of death at stage 1." | check:save · effect:affliction | Stage 1 | nothing | A failure: stage 1; its turn-end Fortitude failed → stage 2 (13d6 void) — the climb the success's cap stopped (control) | ✅ |
+| WHX-36g | "Critical Failure The target is afflicted with the curse of death at stage 2" | check:save · effect:affliction | Stage 2 | nothing | A critical failure: stage 2 at once, 13d6 void and fatigued | ✅ |
+| WHX-36h | "Curse of Death (curse, death, void) This curse ends when the spell ends" | effect:affliction · ending:sustained | The curse ends with the hex | nothing | The hex's Sustained effect removed → the curse gone with it (`withEffect`) | ✅ |
+| WHX-36i | "Stage 1 (max(4,(@item.rank)-1))d6[void] damage and Fatigued (1 round)" | effect:affliction · effect:damage · effect:condition | Stage 1: 4d6 void (rank 5) and fatigued; a save at each of its turn ends moves the stage | nothing | Stage 1 at rank 10: "9d6 void" (max(4, 10−1)) and fatigued; each turn end rolls the save and moves the stage | ✅ |
+| WHX-36j | "Stage 2 (max(8,@item.rank+3))d6[void] damage and fatigued (1 round)" | effect:affliction · effect:damage · effect:condition | Stage 2: 8d6 void and fatigued | nothing | Stage 2 at rank 10: "13d6 void" (max(8, 10+3)) and fatigued | ✅ |
+| WHX-36k | "Stage 3 (max(12,@item.rank+7))d6[void] damage and fatigued (1 round)" | effect:affliction · effect:damage · effect:condition | Stage 3: 12d6 void and fatigued | nothing | From stage 2 a critical failure climbs two steps — past stage 3 (max(12, 10+7) = 17d6, the same formula) — to stage 4 | ✅ |
+| WHX-36l | "Stage 4 death" | effect:affliction · effect:death | Stage 4: the target dies | nothing | Stage 4 reached: the dummy at 0 Hit Points with pf2e's dead status, as the `death` apply type does it | ✅ |
+| WHX-36m | "Heightened (+1) Increase the void damage taken on a success and during the first three stages of the curse by 1d6." | scaling:dice-per-rank · effect:damage | Rank 6: 5d6, 9d6, 13d6 | pf2e's `@item.rank` formulas in the stages | Rank 10, five steps over 5th: 9d6 / 13d6 / 17d6 — the stage formulas read the cast's rank (`@item.rank`) | ✅ |
 
 ### WHX-37 Glacial Heart
 

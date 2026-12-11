@@ -73,11 +73,16 @@ export const Affliction = {
             context.notes.push(t("Affliction.Again", { actor: actor.name, name, stage: next }));
             return toStage(existing, next);
         }
+        // `@item.rank` in a stage's damage is the cast's rank (1.9.0) — *Curse of Death*'s "(max(4,(@item.rank)-1))d6".
+        const rank = Number(item?.rank) || 1;
+        const stages = (spec.stages ?? []).map((st) => ({ ...st, damage: (st.damage ?? []).map((d) => ({ ...d, formula: String(d.formula ?? "").replaceAll("@item.rank", String(rank)) })) }));
         const state = {
+            // How far it can climb (1.9.0) — *Curse of Death*'s success: "the stage of the curse can't increase beyond stage 1".
+            ...(Number(spec.maxStage) > 0 ? { maxStage: Number(spec.maxStage) } : {}),
             // The effect it ends with, on the same creature (1.9.0) — "This disease ends when the spell ends".
             ...(spec.withEffect?.slug ? { withEffect: spec.withEffect.slug } : {}),
             name,
-            stages: spec.stages ?? [],
+            stages,
             save: spec.save ?? "fortitude",
             dc,
             maxRounds: Number(spec.maxRounds) || null,
@@ -172,6 +177,13 @@ function conditionUuid(slug) {
 }
 
 async function stageDamage(actor, state, stage) {
+    // A stage that kills — *Curse of Death*'s "Stage 4 death" (1.9.0), as the `death` apply type does it.
+    if (state.stages[stage - 1]?.death && actor) {
+        const { applyRiderList, postNotes } = await import("./apply.mjs");
+        const context = { actor, originActor: actor, originToken: null, item: null, target: actor.getActiveTokens?.(true, true)?.[0] ?? null, eventTarget: null, adjustments: [], notes: [], prompts: [], choices: [], moves: [] };
+        await applyRiderList([{ self: true, apply: { type: "death" } }], context);
+        if (context.notes.length) await postNotes({ notes: context.notes, item: null, originActor: actor, actor, outcome: null });
+    }
     const parts = (state.stages[stage - 1]?.damage ?? []).map((d) => `(${d.formula})[${d.type ?? "untyped"}]`);
     const DamageRoll = CONFIG.Dice.rolls.find((cls) => cls.name === "DamageRoll");
     if (parts.length === 0 || !DamageRoll || !actor) return;
@@ -187,7 +199,7 @@ async function recoverOne(actor, effect, { advanceRounds = true } = {}) {
     const statistic = actor.getStatistic?.(state.save);
     const roll = statistic ? await statistic.roll({ dc: { value: state.dc }, skipDialog: true, label: state.name, extraRollOptions: ["affliction", "poison"] }) : null;
     const outcome = DEGREES[roll?.degreeOfSuccess ?? -1];
-    const stage = outcome ? nextStage(state.stage, outcome, state.stages.length) : state.stage;
+    const stage = outcome ? nextStage(state.stage, outcome, Math.min(state.stages.length, Number(state.maxStage) || Infinity)) : state.stage;
     if (stage === 0 || (state.maxRounds && rounds >= state.maxRounds)) {
         await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p>${t(stage === 0 ? "Affliction.Cured" : "Affliction.Expired", { actor: actor.name, name: state.name })}</p>` });
         await effect.delete();
