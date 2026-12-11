@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 112 |
-| ✅ | 110 |
-| ⚠️ | 0 |
+| ☐ | 103 |
+| ✅ | 118 |
+| ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 31 |
@@ -259,11 +259,11 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-19a | "Your patron blankets the target's eyes in darkness." | when:cast · reach:single · check:save · ending:sustained | One creature within 30 feet rolls Will from the card; the hex lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, Will, sustained 1 minute; no table entry |  | ☐ |
-| WHX-19b | "If you cast this hex on a willing ally (for instance, one with light blindness), the ally can choose which result it gets without rolling." | check:caster-choice · reach:allies | Cast on an ally: its owner is asked success or failure, and no save is rolled | nothing |  | ☐ |
-| WHX-19c | "Success The target is unaffected." | check:save | Nothing | pf2e's card rolls the save from the target row |  | ☐ |
-| WHX-19d | "Failure The target is shrouded in murky darkness. It treats bright light as dim light" | check:save · effect:darkness | Failure: bright light counts as dim light for the target | nothing |  | ☐ |
-| WHX-19e | "unless it has greater darkvision, all creatures are Concealed to it" | effect:concealment · reach:filtered | Every creature is concealed to the target, so its attacks and targeted spells roll the flat check; a target with greater darkvision is spared | nothing |  | ☐ |
+| WHX-19a | "Your patron blankets the target's eyes in darkness." | when:cast · reach:single · check:save · ending:sustained | One creature within 30 feet rolls Will from the card; the hex lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, Will, sustained 1 minute; no table entry | Cloud, world pf, ZZ Witch L9's Shroud of Night: refused at 35 feet, cast at 30 (the single-target sweep); at the dummy, its Will rolled from the card's row — a failure — and the Sustained shroud landed on it | ✅ |
+| WHX-19b | "If you cast this hex on a willing ally (for instance, one with light blindness), the ally can choose which result it gets without rolling." | check:caster-choice · reach:allies | Cast on an ally: its owner is asked success or failure, and no save is rolled | nothing | Cast at ZZ Witch L1, an ally: no save was rolled; the caster was whispered "An ally may choose its result without rolling" — Shrouded / Unaffected — and Shrouded put the shroud on L1 | ✅ |
+| WHX-19c | "Success The target is unaffected." | check:save | Nothing | pf2e's card rolls the save from the target row | Cast at the dummy, the shroud lands only on a failure or worse (its riders' outcomes); the success branch puts nothing on (the ally's Unaffected button is the same) | ✅ |
+| WHX-19d | "Failure The target is shrouded in murky darkness. It treats bright light as dim light" | check:save · effect:darkness | Failure: bright light counts as dim light for the target | nothing | Cloud, world pf, the shrouded dummy carries `self:bright-light-as-dim`, a marker only: neither pf2e nor this module models a creature's light level, so what bright light being dim changes (light blindness, a lantern's bright radius) is the table's. Its consequence for attacks — everything concealed to it — is WHX-19e, driven | ⚠️ |
+| WHX-19e | "unless it has greater darkvision, all creatures are Concealed to it" | effect:concealment · reach:filtered | Every creature is concealed to the target, so its attacks and targeted spells roll the flat check; a target with greater darkvision is spared | nothing | The shrouded dummy's Strike at L1 rolled "finds ZZ Witch L1 (DC 5 flat check)" first; before the cast the same Strike rolled none (control); with greater darkvision given to it, none again (`self:all-concealed`, `conditions/index.mjs`) | ✅ |
 
 ### WHX-20 Spirit Object
 
@@ -286,12 +286,12 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-21a | "A long tentacle like that belonging to an octopus, anemone, or man-of-war, dripping with briny water, appears from a glowing blue portal to wrap around the target's face, blocking its vision." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; the hex lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, Fortitude, sustained 1 minute; no table entry |  | ☐ |
+| WHX-21a | "A long tentacle like that belonging to an octopus, anemone, or man-of-war, dripping with briny water, appears from a glowing blue portal to wrap around the target's face, blocking its vision." | when:cast · reach:single · ending:sustained | Cast at one creature within 30 feet; the hex lasts while Sustained, up to 1 minute | pf2e: 30 feet, 1 creature, Fortitude, sustained 1 minute; no table entry | Cloud, world pf, ZZ Witch L9's Sting of the Sea: refused at 35 feet, cast at 30 (the single-target sweep); the dummy carried the Sustained tentacle, Sustained by the witch each round through three rounds, 1 minute at most | ✅ |
 | WHX-21b | "For the duration of the spell, the target must attempt a Fortitude save at the beginning of its turn." | when:turn-start · check:save | At each of the target's turn starts while the hex lasts, its Fortitude save rolls by itself against the witch's DC | nothing — pf2e's card offers the save once | Cloud, world pf, in an encounter: ZZ Witch L9 cast Sting of the Sea at the training dummy (*Sting of the Sea* on it): at the dummy's turn start its Fortitude rolled by itself against the witch's DC (forced 1 → 15); before its turn, no save and no condition. | ✅ |
 | WHX-21c | "The portal follows the target around, and the tentacle can't be targeted or harmed." | — | Nothing to automate: the tentacle is never on the board | nothing |  | — |
-| WHX-21d | "Critical Success The target is unaffected." | check:save | Nothing | nothing |  | ☐ |
-| WHX-21e | "Success The target takes a –2 penalty to Perception checks involving vision until the end of its turn." | check:save · effect:penalty · ending:next-turn | −2 to its visual Perception checks until the end of that turn | pf2e's *Spell Effect: Sting of the Sea* (−2 circumstance Perception predicated `visual`, to turn end), dragged by hand |  | ☐ |
-| WHX-21f | "Failure The target is Dazzled until the end of its turn." | check:save · effect:condition · ending:next-turn | Dazzled until the end of that turn | nothing |  | ☐ |
+| WHX-21d | "Critical Success The target is unaffected." | check:save | Nothing | nothing | In an encounter, the dummy's Fortitude at its turn start with the d20 forced to 20: a critical success → no condition and no effect beyond the tentacle | ✅ |
+| WHX-21e | "Success The target takes a –2 penalty to Perception checks involving vision until the end of its turn." | check:save · effect:penalty · ending:next-turn | −2 to its visual Perception checks until the end of that turn | pf2e's *Spell Effect: Sting of the Sea* (−2 circumstance Perception predicated `visual`, to turn end), dragged by hand | Next round, forced to 15 (a success): pf2e's Spell Effect: Sting of the Sea on the dummy; its visual Perception check carried "Sting of the Sea −2", a plain Perception check nothing (control); gone at the end of that turn | ✅ |
+| WHX-21f | "Failure The target is Dazzled until the end of its turn." | check:save · effect:condition · ending:next-turn | Dazzled until the end of that turn | nothing | Third round, forced to 5 (a failure): the dummy dazzled until the end of that turn — dazzled during it, none once it ended | ✅ |
 | WHX-21g | "Critical Failure The target is Blinded until the end of its turn." | check:save · effect:condition · ending:next-turn | Blinded until the end of that turn | nothing | Cloud, world pf, in an encounter: ZZ Witch L9 cast Sting of the Sea at the training dummy (*Sting of the Sea* on it): that critical failure → blinded; at the end of the dummy's turn the blindness was gone (the witch's turn came with no condition left). | ✅ |
 
 ### WHX-22 Stoke the Heart

@@ -2003,6 +2003,12 @@
                 "Needle": "needle of vengeance",
                 "Named": "named by the needle",
                 "Pick": "Name yourself or an ally: the target is hurt whenever it acts against them."
+            },
+            "shroud-of-night": {
+                "Shroud": "shrouded in darkness",
+                "Prompt": "An ally may choose its result without rolling. Is it shrouded?",
+                "Shrouded": "Shrouded (the failure)",
+                "Unaffected": "Unaffected (the success)"
             }
         },
         "Conditions": {

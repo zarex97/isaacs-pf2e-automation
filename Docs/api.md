@@ -119,6 +119,8 @@ each), at named character levels (`at: { level: gains }`), and — since 1.2.0 �
   <skill>" (or several, joined by "or") is refused while unmet, and a character's source skill rank rises one step at a time,
   to expert at most before 7th level and master before 15th.
   A module that restored the point itself stops doing so on this version.
+- `self:all-concealed` *(1.9.0)* — a creature carrying this roll option (an effect's `RollOption`) rolls the concealed flat check before
+  every attack, unless it has greater darkvision (*Shroud of Night*).
 - `api.turnLimit` *(1.9.0)* — one use of a limited trait each turn, in an encounter: a second is refused (`hex` built in).
   `registerTrait(trait)`, `traits()`. The authored key `liftsTurnLimit: "<trait>"` lifts it for the holder (*Hex Master*).
 

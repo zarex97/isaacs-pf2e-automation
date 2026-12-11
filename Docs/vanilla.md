@@ -500,7 +500,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Shield | 1 |  | spell-effect-shield (on you); GM note: “You can't cast shield again yet: it ended with a Shield Block less than 10 minutes ago.” (on you) |  |
 | Shift Perspective | 2 | 5-ft square, all, placed, no targets | throw-view (1 minutes, on you) |  |
 | Shillelagh | 1 |  | spell-effect-shillelagh (on you) |  |
-| Shroud of Night | 1 | up to 1 |  |  |
+| Shroud of Night | 1 | up to 1 | failure / crit. failure: shrouded in darkness (1 minutes, while Sustained); choice |  |
 | siege-celerity |  |  | Quickened this turn — the extra action Loads or Launches the light mortar (until it ends, carries turn-end expire, on you) |  |
 | Sigil | 1 |  | mark; sigil (7 days); sigil (30 days, from rank 3); sigil (365 days, from rank 5); sigil (until it ends, from rank 7) |  |
 | silence-in-snow |  |  |  |  |
