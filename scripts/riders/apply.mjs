@@ -2272,6 +2272,8 @@ async function applyEffect(rider, context) {
         // What it forbids its holder — the unstable **Lockout**'s "incapable of being used for further unstable actions"
         // (`forbids.mjs`), as a pf2e effect's does below.
         if (Array.isArray(rider.apply.forbids)) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { forbids: rider.apply.forbids } });
+        // A flat check its holder owes before an action with one of the traits (1.9.0, `conditions/rules.mjs`).
+        if (rider.apply.flatCheck) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { flatCheck: rider.apply.flatCheck } });
         // `config` (1.8.0): authored keys the effect carries as an item's own flags would, for as long as it lasts —
         // *Chameleon Suit*'s `hidesAnywhere` for 1 minute.
         // `emanates` (1.8.0): an emanation moving with the holder that gives everyone else inside rules of their own (`emanates.mjs`).

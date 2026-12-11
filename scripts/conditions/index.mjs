@@ -393,6 +393,10 @@ export async function flatCheckPassed(item, { spell = false } = {}) {
         conditions: { deafened: holds(actor, "deafened"), grabbed: holds(actor, "grabbed"), stupefied: valueOf(actor, "stupefied") },
         traits: item.system?.traits?.value ?? [],
         spell,
+        effects: actor.itemTypes.effect.flatMap((effect) => {
+            const spec = effect.flags?.[LIB_ID]?.flatCheck;
+            return spec ? [{ slug: effect.name, traits: spec.traits ?? [], dc: spec.dc }] : [];
+        }),
     });
     if (!owed) return true;
     const roll = await new Roll("1d20").evaluate();

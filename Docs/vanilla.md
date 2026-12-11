@@ -574,7 +574,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | vanishing-shocker-moderate |  | 10-ft emanation, all, includes you, placed, no targets |  | moves with you, while inside: concealed, reflex on entering / turn start — failure / crit. failure: off-guard (1 rounds); crit. failure: clumsy 1 (1 rounds), 1 rounds |
 | Vapor Form | 4 |  | spell-effect-vapor-form |  |
 | variable-core |  |  |  |  |
-| Veil of Dreams | 1 |  | success / failure / crit. failure: veil of dreams (1 minutes, while Sustained) |  |
+| Veil of Dreams | 1 |  | success: veil of dreams (1 minutes, while Sustained); failure / crit. failure: veil of dreams (1 minutes, while Sustained) |  |
 | Ventriloquism | 1 |  | ventriloquism (10 minutes, on you); ventriloquism (1 hours, from rank 2, on you) |  |
 | verdant-burst |  |  |  |  |
 | versatile-form |  |  |  |  |

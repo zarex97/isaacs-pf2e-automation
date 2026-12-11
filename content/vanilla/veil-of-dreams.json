@@ -2,7 +2,44 @@
     "riders": [
         {
             "outcomes": [
-                "success",
+                "success"
+            ],
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.veil-of-dreams.Veil",
+                "slug": "veil-of-dreams",
+                "sustained": true,
+                "rules": [
+                    {
+                        "key": "FlatModifier",
+                        "selector": [
+                            "attack",
+                            "perception",
+                            "will"
+                        ],
+                        "type": "status",
+                        "value": -1,
+                        "slug": "veil-of-dreams"
+                    },
+                    {
+                        "key": "AdjustModifier",
+                        "mode": "override",
+                        "predicate": [
+                            "item:trait:sleep"
+                        ],
+                        "selector": "will",
+                        "slug": "veil-of-dreams",
+                        "value": -2
+                    }
+                ]
+            }
+        },
+        {
+            "outcomes": [
                 "failure",
                 "criticalFailure"
             ],
@@ -37,7 +74,13 @@
                         "slug": "veil-of-dreams",
                         "value": -2
                     }
-                ]
+                ],
+                "flatCheck": {
+                    "traits": [
+                        "concentrate"
+                    ],
+                    "dc": 5
+                }
             }
         }
     ]

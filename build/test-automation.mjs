@@ -1655,6 +1655,10 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("Rites: a prepared, unexpended slot no lower than the floor",
         swappableSlots({ slot0: { prepared: [{ id: "c" }] }, slot2: { prepared: [{ id: "a", expended: false }] }, slot6: { prepared: [{ id: "b" }, { id: "x", expended: true }, { id: null }] } }, { minRank: 6, spellRank: 4 }),
         [{ rank: 6, index: 0, id: "b" }]);
+    const R9 = await import("../scripts/conditions/rules.mjs");
+    check("Veil of Dreams: an effect's own flat check before a concentrate action, none before another",
+        [R9.flatCheckOwed({ traits: ["concentrate"], effects: [{ slug: "veil", traits: ["concentrate"], dc: 5 }] }), R9.flatCheckOwed({ traits: ["manipulate"], effects: [{ slug: "veil", traits: ["concentrate"], dc: 5 }] })],
+        [{ slug: "veil", dc: 5 }, null]);
     const { lessActions } = await import("../scripts/economy/spellshape.mjs");
     check("Quickened Casting: a cantrip or a spell 2 ranks below the highest slot, from a class entry",
         [fitsShape({ belowHighest: 2 }, { rank: 3, highest: 5 }), fitsShape({ belowHighest: 2 }, { rank: 4, highest: 5 }),

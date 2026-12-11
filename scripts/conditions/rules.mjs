@@ -55,8 +55,11 @@ export function diesAt({ dying = 0, max = 4 }) {
  * `traits` are the action's or the spell's; `spell` says it is a Cast a Spell. Returns the hardest DC owed,
  * and the condition that owes it, or null.
  */
-export function flatCheckOwed({ conditions = {}, traits = [], spell = false }) {
+export function flatCheckOwed({ conditions = {}, traits = [], spell = false, effects = [] }) {
     const owed = [];
+    // An effect's own (1.9.0): `{ slug, traits, dc }` — *Veil of Dreams*' "any time the target uses a concentrate action, it
+    // must succeed at a flat check or the action is disrupted".
+    for (const effect of effects) if ((effect.traits ?? []).some((trait) => traits.includes(trait))) owed.push({ slug: effect.slug, dc: Number(effect.dc) || 5 });
     if (conditions.deafened && traits.includes("auditory")) owed.push({ slug: "deafened", dc: 5 });
     if (conditions.grabbed && traits.includes("manipulate")) owed.push({ slug: "grabbed", dc: 5 });
     if (conditions.stupefied && spell) owed.push({ slug: "stupefied", dc: 5 + conditions.stupefied });

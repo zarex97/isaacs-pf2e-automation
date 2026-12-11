@@ -3,6 +3,9 @@
     "wouldTakeDamage": {
         "forFamiliar": true,
         "reduce": 5,
-        "reducePerRank": 2
+        "reducePerRank": 2,
+        "immuneTo": [
+            "precision"
+        ]
     }
 }
