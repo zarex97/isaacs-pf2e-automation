@@ -13,5 +13,8 @@
                 }
             }
         ]
+    },
+    "warmsAround": {
+        "radius": 15
     }
 }

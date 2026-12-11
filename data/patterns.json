@@ -451,7 +451,12 @@
                 "light-level": {
                     "meaning": "Depends on the light at the holder's space — bright light, dim light or darkness — held for a time, and ends when that light is gone.",
                     "precedent": "FAM-024b",
-                    "proposed": true,
+                    "modules": [
+                        "scripts/dependents/familiar-elements.mjs"
+                    ],
+                    "authored": [
+                        "`lightHeals` (a familiar ability)"
+                    ],
                     "phrases": [
                         "remains in bright light",
                         "in an area of dim light or darkness",

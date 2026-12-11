@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 147 |
-| ✅ | 99 |
+| ☐ | 134 |
+| ✅ | 112 |
 | ⚠️ | 3 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -187,8 +187,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-005a | "It gains the amphibious trait, allowing it to breathe in both air and water" | effect:trait-gained · effect:breathing | Picking the ability on the familiar gives it the amphibious trait and it breathes underwater: no suffocation while submerged | partial: pf2e's ActorTraits adds `amphibious` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") |  | ☐ |
-| FAM-005b | "and has both a land Speed and a swim Speed, each equal to its highest land Speed or swim Speed." | effect:speed | Its land and swim Speeds both equal the higher of the two: with Fast Movement's 40-foot land Speed it swims 40 feet too | partial: pf2e's BaseSpeed sets land 25 and swim 25 — always 25, never the higher of the two |  | ☐ |
+| FAM-005a | "It gains the amphibious trait, allowing it to breathe in both air and water" | effect:trait-gained · effect:breathing | Picking the ability on the familiar gives it the amphibious trait and it breathes underwater: no suffocation while submerged | partial: pf2e's ActorTraits adds `amphibious` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") | Cloud, world pf, ZZ Witch Clone's familiar: with Amphibious it carries `self:trait:amphibious` (rulesPatch RollOption), what predicates read for a familiar; removed, only `self:trait:minion` is left (control). pf2e automates no drowning, so breathing needs no more | ✅ |
+| FAM-005b | "and has both a land Speed and a swim Speed, each equal to its highest land Speed or swim Speed." | effect:speed | Its land and swim Speeds both equal the higher of the two: with Fast Movement's 40-foot land Speed it swims 40 feet too | partial: pf2e's BaseSpeed sets land 25 and swim 25 — always 25, never the higher of the two | Cloud, world pf: Amphibious alone → land 25, swim 25; with Fast Movement (land 40) → land 40, swim 40, `landSwimTop` 40; Fast Movement alone → land 40 and no swim (control); neither → land 25. pf2e's BaseSpeed takes no formula, so the patch injects the familiar's `landSwimTop` flag | ✅ |
 
 ### FAM-006 Animated
 
@@ -290,8 +290,8 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-019a | "Your familiar gains the air elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the air trait | partial: pf2e's ActorTraits adds `air` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. Elemental Familiar (Air) → `self:trait:air`. | ✅ |
-| FAM-019b | "If your familiar stays completely still for 1 round, it becomes Invisible until it next takes an action." | when:self-moves · effect:condition · when:next-action | A familiar that has neither moved nor acted for a whole round becomes invisible by itself; its next action ends it | nothing |  | ☐ |
-| FAM-019c | "Any motion, even being moved or carried by another creature, ends this effect." | ending:target-moves | Any change of its token's position — its own move, a push, being carried — ends the invisibility | nothing |  | ☐ |
+| FAM-019b | "If your familiar stays completely still for 1 round, it becomes Invisible until it next takes an action." | when:self-moves · effect:condition · when:next-action | A familiar that has neither moved nor acted for a whole round becomes invisible by itself; its next action ends it | nothing | Cloud, world pf: Elemental Familiar (Air), two of its master's turn starts with the familiar unmoved and silent → `Still as the air: invisible` granting invisible. Control: one turn start after a move → not invisible; a second → invisible | ✅ |
+| FAM-019c | "Any motion, even being moved or carried by another creature, ends this effect." | ending:target-moves | Any change of its token's position — its own move, a push, being carried — ends the invisibility | nothing | Cloud, world pf: the invisible familiar moved by a forced move (a push, nobody's action) → the effect and the condition gone at once; a message it posted ends it too. Control: unmoved and silent, it stays | ✅ |
 
 ### FAM-020 Elemental Familiar (Earth)
 
@@ -306,14 +306,14 @@
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-021a | "Your familiar gains the fire elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the fire trait | partial: pf2e's ActorTraits adds `fire` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. (Fire) → `self:trait:fire`. | ✅ |
 | FAM-021b | "Your familiar sheds bright light in a 20-foot radius (and dim light for the next 20 feet)" | effect:light | The familiar's token sheds bright light 20 feet and dim light to 40 | pf2e's TokenLight (bright 20, dim 40) | Cloud, world pf, ZZ Witch L9's familiar (master level 9, Int +1), each ability added and taken off again: Elemental Familiar (Fire) → the familiar's token sheds bright light 20 feet and dim to 40; before, none. | ✅ |
-| FAM-021c | "Creatures who remain within a 15-foot emanation don't take damage from severe environmental cold." | area:aura/region · effect:resistance | Severe environmental cold deals no damage to a creature within 15 feet of the familiar | nothing |  | ☐ |
+| FAM-021c | "Creatures who remain within a 15-foot emanation don't take damage from severe environmental cold." | area:aura/region · effect:resistance | Severe environmental cold deals no damage to a creature within 15 feet of the familiar | nothing | Cloud, world pf: Elemental Familiar (Fire) puts `Warmth (15-foot emanation)` on the familiar; its master 5 feet away carries `Warmed: no damage from severe environmental cold`, D2 75 feet away does not (control); the ability removed, both the aura and the master's mark go. The cold itself is the GM's | ✅ |
 
 ### FAM-022 Elemental Familiar (Metal)
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-022a | "Your familiar gains the metal elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the metal trait | partial: pf2e's ActorTraits adds `metal` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. (Metal) → `self:trait:metal`. | ✅ |
-| FAM-022b | "Your familiar gains resistance to physical damage from metal weapons equal to half your level." | effect:resistance · scaling:from-level | Physical damage from a metal weapon is reduced by half the master's level; from a weapon of wood or an unarmed attack it is not | nothing — pf2e ships only the trait |  | ☐ |
+| FAM-022b | "Your familiar gains resistance to physical damage from metal weapons equal to half your level." | effect:resistance · scaling:from-level | Physical damage from a metal weapon is reduced by half the master's level; from a weapon of wood or an unarmed attack it is not | nothing — pf2e ships only the trait | Cloud, world pf: 6 slashing through applyDamage with a steel dagger → 0 taken (half of 19 = 9, capped at the 6 physical); with a club → 6 (wood, control); the dagger with no Metal ability → 6 (control) | ✅ |
 
 ### FAM-023 Elemental Familiar (Water)
 
@@ -327,8 +327,8 @@
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
 | FAM-024a | "Your familiar gains the wood elemental trait." | effect:trait-gained | Picking the ability on the familiar gives it the wood trait | partial: pf2e's ActorTraits adds `wood` — but a familiar stores no traits and ignores it (trap: "A familiar has no traits") | Cloud, world pf, ZZ Witch L9's familiar (level 9), each ability added alone and taken off again; control: the bare familiar read land 25, low-light vision, 45 HP, no resistances or immunities, only `self:trait:minion`. (Wood) → `self:trait:wood`. | ✅ |
-| FAM-024b | "If your familiar remains in bright light for 1 round, it gains fast healing equal to half your level." | when:light-level · effect:fast-healing · scaling:from-level | A familiar that has stood in bright light for a whole round gains fast healing equal to half the master's level | nothing — pf2e ships only the trait |  | ☐ |
-| FAM-024c | "Once it is out of bright light, this effect ends." | when:light-level · ending:leaves-area | Moving out of bright light, or the light going, ends the fast healing | nothing |  | ☐ |
+| FAM-024b | "If your familiar remains in bright light for 1 round, it gains fast healing equal to half your level." | when:light-level · effect:fast-healing · scaling:from-level | A familiar that has stood in bright light for a whole round gains fast healing equal to half the master's level | nothing — pf2e ships only the trait | Cloud, world pf: Elemental Familiar (Wood), daylight scene, two of its master's turn starts in bright light → `Bright light: fast healing 9` (FastHealing 9, half of 19). Control: in darkness it never arrives | ✅ |
+| FAM-024c | "Once it is out of bright light, this effect ends." | when:light-level · ending:leaves-area | Moving out of bright light, or the light going, ends the fast healing | nothing | Cloud, world pf: the scene's light turned off (darkness 1, no global light) → at the next turn start the fast healing is gone, and does not return the turn after (control: in light it stayed) | ✅ |
 
 ### FAM-025 Erudite
 
@@ -342,16 +342,16 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-026a | "You can create one additional item with Advanced Alchemy during your daily preparations." | when:preparations · effect:resource-max | While it is picked, the master's Advanced Alchemy holds one more item at daily preparations | partial: pf2e's Effect: Extra Alchemy (ActiveEffectLike +1 on `advancedAlchemy.maxSlots`) is only linked from the text; nothing puts it on the master |  | ☐ |
-| FAM-026b | "You must have the Advanced Alchemy ability to select this ability." | economy:requires | Picking the ability for a familiar whose master has no Advanced Alchemy is refused with a reason | nothing |  | ☐ |
+| FAM-026a | "You can create one additional item with Advanced Alchemy during your daily preparations." | when:preparations · effect:resource-max | While it is picked, the master's Advanced Alchemy holds one more item at daily preparations | partial: pf2e's Effect: Extra Alchemy (ActiveEffectLike +1 on `advancedAlchemy.maxSlots`) is only linked from the text; nothing puts it on the master | Cloud, world pf: Extra Alchemy picked → pf2e's `Effect: Extra Alchemy` on the master (`masterEffect`); the ability removed → the effect gone (control) | ✅ |
+| FAM-026b | "You must have the Advanced Alchemy ability to select this ability." | economy:requires | Picking the ability for a familiar whose master has no Advanced Alchemy is refused with a reason | nothing | Cloud, world pf: picking Extra Alchemy for the clone's familiar → refused, 'Extra Alchemy cannot be picked: its master needs advanced alchemy.'; with a feat `advanced-alchemy` on the master → created (control) | ✅ |
 
 ### FAM-027 Extra Vial
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-027a | "Once per day, you can Interact when your familiar is adjacent to you" | economy:frequency · economy:granted-action · economy:requires | The master has a granted Interact, once per day, refused unless the familiar is adjacent; refilled at the night's rest | nothing — the ability has no rule elements |  | ☐ |
-| FAM-027b | "to gain a versatile vial." | effect:resource-regained | Using it adds one versatile vial to the master's pool, up to its maximum | nothing |  | ☐ |
-| FAM-027c | "You must have the Versatile Vials ability to select this ability." | economy:requires | Picking the ability for a familiar whose master has no Versatile Vials is refused with a reason | nothing |  | ☐ |
+| FAM-027a | "Once per day, you can Interact when your familiar is adjacent to you" | economy:frequency · economy:granted-action · economy:requires | The master has a granted Interact, once per day, refused unless the familiar is adjacent; refilled at the night's rest | nothing — the ability has no rule elements | Cloud, world pf: Extra Vial picked → the master holds action `Extra Vial` (1 action, manipulate, once per day — pf2e's frequency); familiar 50 feet away → refused, 'must be adjacent to you', nothing posted; adjacent → posted (control); the ability removed → the action gone | ✅ |
+| FAM-027b | "to gain a versatile vial." | effect:resource-regained | Using it adds one versatile vial to the master's pool, up to its maximum | nothing | Cloud, world pf: master's versatile-vials 2/5 → used adjacent → 3/5 and 'ZZ Witch Clone now has 3 of 5.'; used at 5/5 → stays 5 (never past the maximum, control) | ✅ |
+| FAM-027c | "You must have the Versatile Vials ability to select this ability." | economy:requires | Picking the ability for a familiar whose master has no Versatile Vials is refused with a reason | nothing | Cloud, world pf: picking Extra Vial → refused, 'its master needs versatile vials.'; with a feat `versatile-vials` on the master → created (control) | ✅ |
 
 ### FAM-028 Familiar Focus
 

@@ -2481,6 +2481,12 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
         [fitsShape(split, { traits: ["hex"], singleTarget: true, harmful: true }), fitsShape(split, { traits: ["hex"], singleTarget: false, harmful: true }),
          fitsShape(split, { traits: ["hex"], singleTarget: true, harmful: false }), fitsShape(split, { traits: [], singleTarget: true, harmful: true }),
          shapeConfig({ maxTargets: 1 }, { extraTargets: 1 }).maxTargets], [true, false, false, false, 2]);
+    const { landSwimTop } = await import("../scripts/dependents/familiar-master.mjs");
+    const speed = (selector, value) => ({ system: { rules: [{ key: "BaseSpeed", selector, value }] } });
+    check("amphibious: the highest land or swim base Speed, 25 at least; fly and a chosen selector read right",
+        [landSwimTop([]), landSwimTop([speed("land", 40)]), landSwimTop([speed("fly", 60)]), landSwimTop([speed("swim", 30), speed("land", 20)]),
+         landSwimTop([{ flags: { pf2e: { rulesSelections: { speed: "swim" } } }, system: { rules: [{ key: "BaseSpeed", selector: "{item|flags.system.rulesSelections.speed}", value: 45 }] } }])],
+        [25, 40, 25, 30, 45]);
 }
 
 report("Automation tests");

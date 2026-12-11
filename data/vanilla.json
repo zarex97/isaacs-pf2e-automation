@@ -769,12 +769,39 @@
                             "domain": "all",
                             "option": "self:trait:amphibious"
                         }
+                    },
+                    {
+                        "op": "replace",
+                        "match": {
+                            "key": "BaseSpeed",
+                            "selector": "land"
+                        },
+                        "note": "ISAACS_AUTOMATION.Vanilla.amphibious.TraitPatch",
+                        "rule": {
+                            "key": "BaseSpeed",
+                            "selector": "land",
+                            "value": "{actor|flags.isaacs-pf2e-automation.landSwimTop}"
+                        }
+                    },
+                    {
+                        "op": "replace",
+                        "match": {
+                            "key": "BaseSpeed",
+                            "selector": "swim"
+                        },
+                        "note": "ISAACS_AUTOMATION.Vanilla.amphibious.TraitPatch",
+                        "rule": {
+                            "key": "BaseSpeed",
+                            "selector": "swim",
+                            "value": "{actor|flags.isaacs-pf2e-automation.landSwimTop}"
+                        }
                     }
                 ]
             },
             "pickRequires": {
                 "needsSpeed": true
-            }
+            },
+            "landSwimFromTop": true
         },
         "animal-companion-ranger": {
             "companionKind": "animal"
@@ -6861,7 +6888,8 @@
                         }
                     }
                 ]
-            }
+            },
+            "stillInvisible": true
         },
         "elemental-familiar-earth": {
             "type": "action",
@@ -6895,6 +6923,9 @@
                         }
                     }
                 ]
+            },
+            "warmsAround": {
+                "radius": 15
             }
         },
         "elemental-familiar-metal": {
@@ -6912,7 +6943,8 @@
                         }
                     }
                 ]
-            }
+            },
+            "resistsMetal": true
         },
         "elemental-familiar-water": {
             "type": "action",
@@ -6946,7 +6978,8 @@
                         }
                     }
                 ]
-            }
+            },
+            "lightHeals": true
         },
         "elemental": {
             "type": "action",
@@ -7845,6 +7878,9 @@
                 "masterHas": [
                     "advanced-alchemy"
                 ]
+            },
+            "masterEffect": {
+                "uuid": "Compendium.pf2e.feat-effects.Item.vSUyph3Z6wKl2l6Q"
             }
         },
         "extra-vial": {
@@ -7853,6 +7889,23 @@
                 "masterHas": [
                     "versatile-vials"
                 ]
+            },
+            "masterAction": {
+                "name": "ISAACS_AUTOMATION.Vanilla.extra-vial.Name",
+                "text": "ISAACS_AUTOMATION.Vanilla.extra-vial.Text",
+                "actions": 1,
+                "traits": [
+                    "manipulate"
+                ],
+                "frequency": {
+                    "max": 1,
+                    "per": "day"
+                },
+                "adjacent": true,
+                "resource": {
+                    "slug": "versatile-vials",
+                    "amount": 1
+                }
             }
         },
         "extract-poison": {

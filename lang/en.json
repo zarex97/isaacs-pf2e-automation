@@ -734,7 +734,14 @@
                 "covenSpell": "An ally's spell linked to the witch's",
                 "reflectsSpell": "A countered spell turned back",
                 "anointsBroom": "A broom anointed to fly",
-                "animatesHut": "A hut brought to life"
+                "animatesHut": "A hut brought to life",
+                "masterEffect": "An effect for the master",
+                "masterAction": "An action for the master",
+                "landSwimFromTop": "Land and swim at the higher",
+                "stillInvisible": "Invisible when still",
+                "warmsAround": "Warms those around it",
+                "resistsMetal": "Resists metal weapons",
+                "lightHeals": "Heals in bright light"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -856,7 +863,14 @@
             "CovenSpell": "Offered as an ally within {within} feet casts: a damage bonus equal to the rank, or one of your spellshapes",
             "ReflectsSpell": "After a successful Counterspell, a spell with targets or an area may be turned on its caster alone",
             "AnointsBroom": "At the night's rest a staff, polearm or broom is anointed; held, it is ridden at a fly Speed of {fly} feet",
-            "AnimatesHut": "A day's rite animates a hut ({hp} HP) that takes its witch's commands"
+            "AnimatesHut": "A day's rite animates a hut ({hp} HP) that takes its witch's commands",
+            "MasterEffect": "Its master carries the ability's effect while the familiar holds it",
+            "MasterAction": "Its master has the ability's action while the familiar holds it",
+            "LandSwimFromTop": "Its land and swim Speeds are the higher of the two its other abilities set",
+            "StillInvisible": "A round without moving or acting makes it invisible until it moves or acts",
+            "WarmsAround": "Creatures within its emanation take no damage from severe environmental cold",
+            "ResistsMetal": "Physical damage from a metal weapon is reduced by half its master's level",
+            "LightHeals": "After a round in bright light it gains fast healing of half its master's level, lost out of it"
         },
         "Vanilla": {
             "command": {
@@ -2104,6 +2118,10 @@
                 "Prompt": "Which Lore do you share?",
                 "Lore": "Lore",
                 "Lore2": "Second Lore (optional)"
+            },
+            "extra-vial": {
+                "Name": "Extra Vial",
+                "Text": "Once per day, with your familiar adjacent: gain a versatile vial."
             }
         },
         "Conditions": {
@@ -3587,6 +3605,17 @@
                 "Lock": "Lock",
                 "Move": "Move"
             }
+        },
+        "FamiliarMaster": {
+            "NotAdjacent": "{familiar} must be adjacent to you.",
+            "NoResource": "{actor} has no such resource.",
+            "Gained": "{actor} now has {value} of {max}."
+        },
+        "FamiliarElements": {
+            "Still": "Still as the air: invisible",
+            "Photosynthesis": "Bright light: fast healing {value}",
+            "Warmth": "Warmth (15-foot emanation)",
+            "Warmed": "Warmed: no damage from severe environmental cold"
         }
     }
 }
