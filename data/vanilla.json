@@ -17415,7 +17415,8 @@
                         "atCastRank": true
                     }
                 }
-            ]
+            ],
+            "offeredAt": "ally-reaction"
         },
         "revealing-light": {
             "areaTargeting": {

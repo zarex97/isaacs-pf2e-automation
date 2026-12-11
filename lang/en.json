@@ -2562,7 +2562,8 @@
         },
         "OfferedAt": {
             "TurnStart": "{actor}'s turn begins: use {item}?",
-            "Trigger": "{item}'s trigger: use it now ({actor})?"
+            "Trigger": "{item}'s trigger: use it now ({actor})?",
+            "AllyReaction": "{ally}'s reaction helped {actor}. Use {item} on {ally}?"
         },
         "Flourish": {
             "Refused": "{actor} has already used a flourish action this round: {name} is refused."

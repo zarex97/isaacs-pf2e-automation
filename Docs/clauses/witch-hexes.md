@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 134 |
-| ✅ | 88 |
+| ☐ | 132 |
+| ✅ | 90 |
 | ⚠️ | 0 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -431,8 +431,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WHX-33a | "Trigger An ally uses a reaction to grant you a beneficial effect during a combat encounter." | economy:reaction · reach:allies | In an encounter, when an ally's reaction puts a beneficial effect on the witch, she is offered Return the Favor at that ally | nothing |  | ☐ |
-| WHX-33b | "The triggering ally gains 12 temporary Hit Points for 1 minute." | effect:temp-hp · ending:duration | That ally, within 30 feet, gains 12 temporary Hit Points for 1 minute | pf2e's *Spell Effect: Return the Favor* (`TempHP` `4*@item.level`, 1 minute), dragged by hand |  | ☐ |
+| WHX-33a | "Trigger An ally uses a reaction to grant you a beneficial effect during a combat encounter." | economy:reaction · reach:allies | In an encounter, when an ally's reaction puts a beneficial effect on the witch, she is offered Return the Favor at that ally | nothing | Cloud, world pf, in an encounter (ZZ Witch L9, ZZ Witch L1 her ally, the dummy an enemy): an effect landing on L9 from L1's reaction (ZZ Brace) offered Return the Favor (`offeredAt: "ally-reaction"`); from L1's one-action ZZ Cheer → no offer; from the dummy's reaction → no offer (controls). Taken, it was cast at L1 and L9's reaction marked spent, so no second offer that round | ✅ |
+| WHX-33b | "The triggering ally gains 12 temporary Hit Points for 1 minute." | effect:temp-hp · ending:duration | That ally, within 30 feet, gains 12 temporary Hit Points for 1 minute | pf2e's *Spell Effect: Return the Favor* (`TempHP` `4*@item.level`, 1 minute), dragged by hand | Same drive: L1 got pf2e's Spell Effect: Return the Favor and 20 temporary Hit Points from 0 — 12, plus 4 for each of the 2 ranks above 3rd that L9's hexes are cast at (WHX-33c); 1 minute | ✅ |
 | WHX-33c | "Heightened (+1) The temporary Hit Points increase by 4." | scaling:dice-per-rank · effect:temp-hp | Rank 4: 16 | pf2e's formula | Cloud, world pf: Return the Favor cast by ZZ Witch L9 at rank 5 → 20 temporary Hit Points (12 at its own 3rd rank, +4 for each of two ranks above; pf2e's effect at the cast rank, `atCastRank`). | ✅ |
 
 ### WHX-34 Sheltering Wings
