@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 22 |
-| ✅ | 145 |
+| ☐ | 17 |
+| ✅ | 150 |
 | ⚠️ | 4 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -285,11 +285,11 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WSP-16a | "A field of life energy fills the area, exuding warmth and rejuvenating those within" | when:cast · reach:area/burst · area:placed-only · area:lingering · ending:sustained | A 20-ft burst placed within 30 ft stays on the board while it is Sustained, up to 1 minute; nobody is healed or hurt at the cast | nothing — pf2e's area `burst 20`, duration sustained 1 minute; no entry |  | ☐ |
-| WSP-16b | "Each living creature that starts its turn in the area regains 1d8 Hit Points" | when:turn-start · reach:filtered · effect:heal | A living creature starting its turn inside regains 1d8; a construct does not | nothing — pf2e's card rolls the `1d8` vitality once; VS-10's `lingering.events: tokenTurnStart` is the precedent |  | ☐ |
-| WSP-16c | "and any undead creature that starts its turn in the area takes 1d8 vitality damage" | when:turn-start · reach:filtered · effect:damage | An undead starting its turn inside takes 1d8 vitality | nothing |  | ☐ |
-| WSP-16d | "Heightened (8th) The healing and damage increase to 1d10" | scaling:from-rank · effect:heal · effect:damage | Rank 8: 1d10 each way | pf2e's fixed heightening, 8: `1d10` |  | ☐ |
-| WSP-16e | "Heightened (9th) The healing and damage increase to 1d12" | scaling:from-rank · effect:heal · effect:damage | Rank 9: 1d12 each way | pf2e's fixed heightening, 9: `1d12` |  | ☐ |
+| WSP-16a | "A field of life energy fills the area, exuding warmth and rejuvenating those within" | when:cast · reach:area/burst · area:placed-only · area:lingering · ending:sustained | A 20-ft burst placed within 30 ft stays on the board while it is Sustained, up to 1 minute; nobody is healed or hurt at the cast | nothing — pf2e's area `burst 20`, duration sustained 1 minute; no entry | Cloud, world pf, in an encounter: ZZ Witch Clone casting Field of Life from her familiar's prepared entry, the 20-ft burst placed over ZZ Witch L1, the Ghoul Soldier (undead) and ZZ Minion (construct), each set 15 Hit Points down after the cast: the burst stayed on the board as *Field of Life*, nobody's Hit Points moving at the cast; a round later, unsustained, "ZZ Witch Clone did not Sustain Field of Life; it ends" | ✅ |
+| WSP-16b | "Each living creature that starts its turn in the area regains 1d8 Hit Points" | when:turn-start · reach:filtered · effect:heal | A living creature starting its turn inside regains 1d8; a construct does not | nothing — pf2e's card rolls the `1d8` vitality once; VS-10's `lingering.events: tokenTurnStart` is the precedent | Cloud, world pf, in an encounter: ZZ Witch Clone casting Field of Life from her familiar's prepared entry, the 20-ft burst placed over ZZ Witch L1, the Ghoul Soldier (undead) and ZZ Minion (construct), each set 15 Hit Points down after the cast at rank 6: L1 starting her turn inside regained 1d8 (rolled 8: 1 → 9, pf2e's fast healing on the area's effect); the Ghoul gained none (its healing predicated off undead), and the construct's is predicated off constructs | ✅ |
+| WSP-16c | "and any undead creature that starts its turn in the area takes 1d8 vitality damage" | when:turn-start · reach:filtered · effect:damage | An undead starting its turn inside takes 1d8 vitality | nothing | Cloud, world pf, in an encounter: ZZ Witch Clone casting Field of Life from her familiar's prepared entry, the 20-ft burst placed over ZZ Witch L1, the Ghoul Soldier (undead) and ZZ Minion (construct), each set 15 Hit Points down after the cast at rank 6: the Ghoul starting its turn inside took 1d8 vitality (5: 13 → 8); L1 took none (control) | ✅ |
+| WSP-16d | "Heightened (8th) The healing and damage increase to 1d10" | scaling:from-rank · effect:heal · effect:damage | Rank 8: 1d10 each way | pf2e's fixed heightening, 8: `1d10` | Cloud, world pf, in an encounter: ZZ Witch Clone casting Field of Life from her familiar's prepared entry, the 20-ft burst placed over ZZ Witch L1, the Ghoul Soldier (undead) and ZZ Minion (construct), each set 15 Hit Points down after the cast at rank 8: the area's effect and damage at 1d10 — L1 healed 5, the Ghoul took 3; rank 6, 1d8 (control) | ✅ |
+| WSP-16e | "Heightened (9th) The healing and damage increase to 1d12" | scaling:from-rank · effect:heal · effect:damage | Rank 9: 1d12 each way | pf2e's fixed heightening, 9: `1d12` | Cloud, world pf, in an encounter: ZZ Witch Clone casting Field of Life from her familiar's prepared entry, the 20-ft burst placed over ZZ Witch L1, the Ghoul Soldier (undead) and ZZ Minion (construct), each set 15 Hit Points down after the cast at rank 10 (the rank-9-and-up entry): 1d12 — L1 healed 9, the Ghoul took 5 | ✅ |
 
 ### WSP-17 Raise Dead
 
