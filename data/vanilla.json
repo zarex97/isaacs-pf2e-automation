@@ -19640,6 +19640,16 @@
                 "replacesPrevious": true
             }
         },
+        "scatter-swarm": {
+            "scatterSwarm": {
+                "types": [
+                    "acid",
+                    "cold",
+                    "electricity",
+                    "fire"
+                ]
+            }
+        },
         "schadenfreude": {
             "riders": [
                 {

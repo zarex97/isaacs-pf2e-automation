@@ -1,0 +1,10 @@
+{
+    "scatterSwarm": {
+        "types": [
+            "acid",
+            "cold",
+            "electricity",
+            "fire"
+        ]
+    }
+}

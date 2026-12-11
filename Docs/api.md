@@ -196,6 +196,8 @@ the master's daily count is refused, and once the day's picks are made they chan
 - Temporary items *(1.9.0)* — an effect put on by one of a character's temporary items (pf2e's daily crafting) ends at that
   character's next Rest for the Night, wherever it is (*Cauldron*). `grantsFormulas` takes `anyTraits`, a `maxLevel` for its
   base formulas, and `byLevel: { from, every, count }`, one more formula of at most that level as each is reached.
+- `scatterSwarm: { types }` — refused unless a swarm shares a square with the user's familiar; one of `types` is asked, the use's
+  card gains it as a trait, and the swarm takes damage of that type equal to its weakness to area damage (*Scatter Swarm*).
 - `familiarLanguage: { suspendDays }` — as it arrives the GM is told whose kin the holder can speak with; a familiar replaced by
   another creature puts a `suspendDays`-day effect on the holder, and the GM is told (*Familiar's Language*).
 - `raisesDead: { withinDays, costPerLevel: { <from rank>: gp } }` — the cast's one target must be dead, no longer than `withinDays`

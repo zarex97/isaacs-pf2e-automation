@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 66 |
-| ✅ | 101 |
+| ☐ | 64 |
+| ✅ | 103 |
 | ⚠️ | 2 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -202,8 +202,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-13a | "A swarm that shares a space with your familiar takes damage equal to the swarm's weakness to area damage." | reach:filtered · effect:damage | Refused unless a creature with the swarm trait shares a space with the familiar; that swarm takes damage equal to its weakness to area damage | nothing — the feat has no rule elements; pf2e counts its once-per-round frequency |  | ☐ |
-| WIF-13b | "You choose whether this is acid, cold, electricity, or fire damage, and this action gains the trait of the damage type you choose." | check:caster-choice · effect:damage-type · effect:trait-gained | Acid, cold, electricity or fire asked at use; the damage is that type and the use card carries its trait | nothing |  | ☐ |
+| WIF-13a | "A swarm that shares a space with your familiar takes damage equal to the swarm's weakness to area damage." | reach:filtered · effect:damage | Refused unless a creature with the swarm trait shares a space with the familiar; that swarm takes damage equal to its weakness to area damage | nothing — the feat has no rule elements; pf2e counts its once-per-round frequency | Cloud, world pf: ZZ Witch L9 using Scatter Swarm from her sheet's use button: with no swarm by her familiar → refused, "No swarm shares a space with ZZ Witch L9's Familiar", no card; a Rat Swarm (weakness 3 to area damage) put on the familiar's square → "Scatter Swarm: Rat Swarm takes its weakness to area damage", 3 damage, 14 → 11 HP (`scatterSwarm`) | ✅ |
+| WIF-13b | "You choose whether this is acid, cold, electricity, or fire damage, and this action gains the trait of the damage type you choose." | check:caster-choice · effect:damage-type · effect:trait-gained | Acid, cold, electricity or fire asked at use; the damage is that type and the use card carries its trait | nothing | Cloud, world pf: ZZ Witch L9 using Scatter Swarm from her sheet's use button: the use asked acid, cold, electricity or fire; fire chosen → the use's card carried the fire trait (`addedTraits`) and the damage rolled as 3 fire | ✅ |
 
 ### WIF-14 Improved Familiar (Witch)
 

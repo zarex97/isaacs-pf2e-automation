@@ -726,7 +726,8 @@
                 "unarmoredProficiency": "AC on the unarmored proficiency",
                 "turnsBack": "Turned back on its source",
                 "raisesDead": "Raises the dead",
-                "familiarLanguage": "Speaks with the familiar's kin"
+                "familiarLanguage": "Speaks with the familiar's kin",
+                "scatterSwarm": "A swarm scattered by the familiar"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -840,7 +841,8 @@
             "UnarmoredProficiency": "While this effect lasts, AC uses the unarmored proficiency, even in armor",
             "TurnsBack": "Offered when a {trait} effect targets its holder; the source rolls {save}",
             "RaisesDead": "A creature dead no longer than {days} days; its cost paid and its daily resources emptied only if it returns",
-            "FamiliarLanguage": "The GM is told whose kin; a new familiar suspends it {days} days"
+            "FamiliarLanguage": "The GM is told whose kin; a new familiar suspends it {days} days",
+            "ScatterSwarm": "Refused without a swarm in the familiar's space; it takes its area weakness as {types}"
         },
         "Vanilla": {
             "command": {
@@ -3460,6 +3462,13 @@
             "NoFamiliar": "{actor} has Familiar's Language but no familiar yet.",
             "Absorbing": "{name}: absorbing a new familiar's language",
             "Changed": "{actor}'s familiar is now {familiar}: Familiar's Language can't be used for {days} days."
+        },
+        "ScatterSwarm": {
+            "None": "No swarm shares a space with {familiar}.",
+            "Type": "Which damage type?",
+            "Which": "Which swarm?",
+            "Flavor": "{name}: {swarm} takes its weakness to area damage",
+            "NoWeakness": "{swarm} has no weakness to area damage: it takes nothing."
         }
     }
 }
