@@ -211,6 +211,9 @@ the master's daily count is refused, and once the day's picks are made they chan
 - `accompanies: { skill, bonus, masterBonus }` *(1.9.0)* — on a familiar ability: its master's check in `skill` takes a circumstance `bonus`
   (`masterBonus` at master proficiency) while the familiar is on the master's scene and able to act (*Accompanist*).
 - `choiceExcludesOwn: { flag }` *(1.9.0)* — as a copy is created, its listed `ChoiceSet` leaves out what its other copies chose (*Skilled*).
+- `aidsMaster: { skills, recallKnowledge, skilled }` *(1.9.0)* — on a familiar ability, with a `masterAction` carrying `preparesAid`: prepared,
+  the familiar's one reaction a round Aids its master's check in `skills` (or a Recall Knowledge with a skill its Skilled chose),
+  asked of the master's owner, +1 circumstance, +2 at master proficiency (*Partner in Crime*, *Second Opinion*).
 - `avoidsDamageOnSave: true` *(1.9.0)* — the item's `ChoiceSet` names a save; its holder's success on that save empties the next damage
   it takes, within a minute, and nothing else (*Damage Avoidance*).
 - `continuesNextRound: { option }` *(1.9.0)* — a use made the round right after the last continues it: no frequency spent (the refill

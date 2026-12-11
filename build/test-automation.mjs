@@ -2510,6 +2510,14 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
         [restorationDice(1), restorationDice(9), restorationDice(19), shareSpace({ x: 100, y: 100, width: 1, height: 1 }, { x: 100, y: 100, width: 0.5, height: 0.5 }, 100),
          shareSpace({ x: 100, y: 100, width: 1, height: 1 }, { x: 200, y: 100, width: 0.5, height: 0.5 }, 100)],
         ["1d8", "4d8", "9d8", true, false]);
+    const { stillPrepared, covers } = await import("../scripts/dependents/familiar-aid.mjs");
+    check("familiar aid: prepared this round or the next; partner in crime covers deception, second opinion a skilled recall knowledge only",
+        [stillPrepared({ key: "c", round: 2 }, { key: "c", round: 3 }), stillPrepared({ key: "c", round: 2 }, { key: "c", round: 4 }), stillPrepared(null, { key: "c", round: 1 }),
+         covers({ skills: ["deception", "thievery"] }, { skill: "deception" }), covers({ skills: ["deception", "thievery"] }, { skill: "arcana", recallKnowledge: true }),
+         covers({ recallKnowledge: true, skilled: true }, { skill: "arcana", recallKnowledge: true, skilled: ["arcana"] }),
+         covers({ recallKnowledge: true, skilled: true }, { skill: "nature", recallKnowledge: true, skilled: ["arcana"] }),
+         covers({ recallKnowledge: true, skilled: true }, { skill: "arcana", recallKnowledge: false, skilled: ["arcana"] })],
+        [true, false, false, true, false, true, false, false]);
 }
 
 report("Automation tests");

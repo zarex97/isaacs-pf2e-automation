@@ -4,5 +4,17 @@
         "abilities": [
             "skilled"
         ]
+    },
+    "aidsMaster": {
+        "recallKnowledge": true,
+        "skilled": true
+    },
+    "masterAction": {
+        "on": "familiar",
+        "name": "ISAACS_AUTOMATION.Vanilla.second-opinion.Prepare",
+        "text": "ISAACS_AUTOMATION.Vanilla.second-opinion.PrepareText",
+        "actions": 1,
+        "traits": [],
+        "preparesAid": true
     }
 }

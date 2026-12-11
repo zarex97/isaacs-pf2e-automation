@@ -16995,6 +16995,23 @@
                 }
             ]
         },
+        "partner-in-crime": {
+            "type": "action",
+            "aidsMaster": {
+                "skills": [
+                    "deception",
+                    "thievery"
+                ]
+            },
+            "masterAction": {
+                "on": "familiar",
+                "name": "ISAACS_AUTOMATION.Vanilla.partner-in-crime.Prepare",
+                "text": "ISAACS_AUTOMATION.Vanilla.partner-in-crime.PrepareText",
+                "actions": 1,
+                "traits": [],
+                "preparesAid": true
+            }
+        },
         "path-of-the-tempest": {
             "type": "action",
             "riders": [
@@ -20161,6 +20178,18 @@
                 "abilities": [
                     "skilled"
                 ]
+            },
+            "aidsMaster": {
+                "recallKnowledge": true,
+                "skilled": true
+            },
+            "masterAction": {
+                "on": "familiar",
+                "name": "ISAACS_AUTOMATION.Vanilla.second-opinion.Prepare",
+                "text": "ISAACS_AUTOMATION.Vanilla.second-opinion.PrepareText",
+                "actions": 1,
+                "traits": [],
+                "preparesAid": true
             }
         },
         "secret-chest": {

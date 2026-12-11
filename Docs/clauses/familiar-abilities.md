@@ -23,9 +23,9 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 91 |
-| ✅ | 151 |
-| ⚠️ | 7 |
+| ☐ | 83 |
+| ✅ | 158 |
+| ⚠️ | 8 |
 | ❌ | 0 |
 | 🔧 | 0 |
 | — | 62 |
@@ -698,10 +698,10 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-072a | "Despite being a minion, your familiar gains 1 reaction at the start of its turns, which it can use only to Aid you on a Deception or Thievery skill check" | economy:extra-action · economy:reaction | The familiar has one reaction each turn, offered only to Aid its master's Deception or Thievery check; any other reaction is refused | nothing — the ability has no rule elements; pf2e's Aid is a text action |  | ☐ |
-| FAM-072b | "(it still has to prepare to help you as normal for the Aid reaction)" | economy:requires | The Aid is offered only when the familiar spent an action preparing to help since its last turn began | nothing |  | ☐ |
-| FAM-072c | "It automatically succeeds at its check to Aid you with those skills" | check:die-replaced | Taken, the master's check gets a success's Aid bonus (+1 circumstance) and the familiar rolls nothing | nothing |  | ☐ |
-| FAM-072d | "or automatically critically succeeds if you're a master of the skill in question" | check:die-replaced · scaling:from-proficiency | With the master at master proficiency in that skill, the Aid counts as a critical success instead | nothing |  | ☐ |
+| FAM-072a | "Despite being a minion, your familiar gains 1 reaction at the start of its turns, which it can use only to Aid you on a Deception or Thievery skill check" | economy:extra-action · economy:reaction | The familiar has one reaction each turn, offered only to Aid its master's Deception or Thievery check; any other reaction is refused | nothing — the ability has no rule elements; pf2e's Aid is a text action | Cloud, world pf: one Aid a round — a second Deception check in the same round asked nothing (the familiar's reaction spent), Arcana was never offered (control). Gap: the familiar's other reactions are not refused; nothing else spends this reaction | ⚠️ |
+| FAM-072b | "(it still has to prepare to help you as normal for the Aid reaction)" | economy:requires | The Aid is offered only when the familiar spent an action preparing to help since its last turn began | nothing | Cloud, world pf, ZZ Witch Clone's familiar with Partner in Crime (it holds *Prepare to Aid*, 1 action): her Deception check unprepared → nothing asked; after Prepare to Aid → asked. Once it has aided, the preparation is spent | ✅ |
+| FAM-072c | "It automatically succeeds at its check to Aid you with those skills" | check:die-replaced | Taken, the master's check gets a success's Aid bonus (+1 circumstance) and the familiar rolls nothing | nothing | Same drive: Aid taken → `familiar-aid` +1 circumstance on her Deception, and the familiar rolled nothing; declined → no modifier (control); Thievery the same, +1 | ✅ |
+| FAM-072d | "or automatically critically succeeds if you're a master of the skill in question" | check:die-replaced · scaling:from-proficiency | With the master at master proficiency in that skill, the Aid counts as a critical success instead | nothing | Same drive: her Deception stepped to master → the Aid gives +2 (a critical success); at trained it gave +1 (control) | ✅ |
 
 ### FAM-073 Path of the Tempest
 
@@ -812,10 +812,10 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| FAM-086a | "Despite being a minion, your familiar gains 1 reaction at the start of its turns, which it can use only to Aid you on a Recall Knowledge skill check for a skill in which it has the Skilled familiar ability" | economy:extra-action · economy:reaction | The familiar has one reaction each turn, offered only to Aid its master's Recall Knowledge with a skill one of its Skilled picks chose; any other reaction is refused | nothing — the ability has no rule elements |  | ☐ |
-| FAM-086b | "(it still has to prepare to help you as normal for the Aid reaction)" | economy:requires | The Aid is offered only when the familiar spent an action preparing to help since its last turn began | nothing |  | ☐ |
-| FAM-086c | "It automatically succeeds at its check to Aid you with those skills" | check:die-replaced | Taken, the master's check gets a success's Aid bonus and the familiar rolls nothing | nothing |  | ☐ |
-| FAM-086d | "or automatically critically succeeds if you're a master of the skill in question" | check:die-replaced · scaling:from-proficiency | With the master at master proficiency in that skill, the Aid counts as a critical success | nothing |  | ☐ |
+| FAM-086a | "Despite being a minion, your familiar gains 1 reaction at the start of its turns, which it can use only to Aid you on a Recall Knowledge skill check for a skill in which it has the Skilled familiar ability" | economy:extra-action · economy:reaction | The familiar has one reaction each turn, offered only to Aid its master's Recall Knowledge with a skill one of its Skilled picks chose; any other reaction is refused | nothing — the ability has no rule elements | Cloud, world pf, the familiar with Skilled (Arcana) and Second Opinion, prepared: her Arcana Recall Knowledge → asked, +1; an Arcana check that is not Recall Knowledge → nothing; a Nature Recall Knowledge (not a Skilled pick) → nothing (controls) | ✅ |
+| FAM-086b | "(it still has to prepare to help you as normal for the Aid reaction)" | economy:requires | The Aid is offered only when the familiar spent an action preparing to help since its last turn began | nothing | Same drive: the Aid is offered only after the familiar's *Prepare to Aid*; unprepared, Partner in Crime's twin drive asked nothing (control) | ✅ |
+| FAM-086c | "It automatically succeeds at its check to Aid you with those skills" | check:die-replaced | Taken, the master's check gets a success's Aid bonus and the familiar rolls nothing | nothing | Same drive: taken → +1 circumstance on her Recall Knowledge, nothing rolled by the familiar | ✅ |
+| FAM-086d | "or automatically critically succeeds if you're a master of the skill in question" | check:die-replaced · scaling:from-proficiency | With the master at master proficiency in that skill, the Aid counts as a critical success | nothing | The same rule as FAM-072d (one stage, `aidsMaster`): at master proficiency the Aid is +2 — driven on Deception, +2 at master, +1 at trained | ✅ |
 | FAM-086e | "Your familiar must have the skilled ability to select this." | economy:requires | Picking it is refused unless Skilled is picked too | nothing — pf2e's familiar sheet takes any ability | Cloud, world pf, picking the ability on a witch's familiar (picks open, under the count; `pickRequires`, `dependents/familiar.mjs`): Second Opinion: without Skilled refused; with it taken. | ✅ |
 
 ### FAM-087 Shadow Projection

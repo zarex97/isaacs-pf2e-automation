@@ -4,6 +4,7 @@ import { configOf } from "../lib/config-of.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
 import { REFOCUSED_HOOK } from "../economy/refocus.mjs";
 import { CheckPipeline } from "../lib/check-pipeline.mjs";
+import { FamiliarAid } from "./familiar-aid.mjs";
 
 /**
  * What a familiar ability gives its master (1.9.0). pf2e keeps a familiar ability's rules on the familiar, where they cannot
@@ -205,6 +206,8 @@ export const FamiliarMaster = {
             const master = masterOf(familiar);
             if (action?.healsMaster && master) await healMaster(master, familiar, action.healsMaster);
             if (action?.restoresInnate && master) await restoreInnate(master, action.restoresInnate);
+            // `preparesAid` — the familiar readies an Aid (*Partner in Crime*, *Second Opinion*).
+            if (action?.preparesAid && familiar) await FamiliarAid.prepare(familiar);
             const resource = action?.resource;
             const actor = item.actor;
             if (!resource?.slug || typeof actor?.updateResource !== "function") return;

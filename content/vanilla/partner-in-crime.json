@@ -1,0 +1,17 @@
+{
+    "type": "action",
+    "aidsMaster": {
+        "skills": [
+            "deception",
+            "thievery"
+        ]
+    },
+    "masterAction": {
+        "on": "familiar",
+        "name": "ISAACS_AUTOMATION.Vanilla.partner-in-crime.Prepare",
+        "text": "ISAACS_AUTOMATION.Vanilla.partner-in-crime.PrepareText",
+        "actions": 1,
+        "traits": [],
+        "preparesAid": true
+    }
+}

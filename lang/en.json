@@ -747,7 +747,8 @@
                 "continuesNextRound": "Continued the next round",
                 "avoidsDamageOnSave": "No damage on a success",
                 "choiceExcludesOwn": "Another copy's answer left out",
-                "accompanies": "Accompanies its master"
+                "accompanies": "Accompanies its master",
+                "aidsMaster": "Aids its master"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -882,7 +883,8 @@
             "ContinuesNextRound": "Used again the very next round, it continues: no frequency spent, and its riders know it",
             "AvoidsDamageOnSave": "A success on the chosen save leaves it no damage; what else the save brings still lands",
             "ChoiceExcludesOwn": "Its choice leaves out what another copy of it already chose",
-            "Accompanies": "The master's check in that skill takes a circumstance bonus while the familiar is near and able"
+            "Accompanies": "The master's check in that skill takes a circumstance bonus while the familiar is near and able",
+            "AidsMaster": "Prepared, its one reaction a round Aids its master's check in these skills, succeeding by itself (critically at master proficiency)"
         },
         "Vanilla": {
             "command": {
@@ -2150,6 +2152,14 @@
             "innate-surge": {
                 "Name": "Innate Surge",
                 "Text": "Once per day: one innate spell from an ancestry feat you have already cast today can be cast again."
+            },
+            "partner-in-crime": {
+                "Prepare": "Prepare to Aid",
+                "PrepareText": "Your familiar prepares to Aid you; until the end of the next round its reaction can Aid you."
+            },
+            "second-opinion": {
+                "Prepare": "Prepare to Aid",
+                "PrepareText": "Your familiar prepares to Aid you; until the end of the next round its reaction can Aid your Recall Knowledge."
             }
         },
         "Conditions": {
@@ -3655,6 +3665,13 @@
             "Photosynthesis": "Bright light: fast healing {value}",
             "Warmth": "Warmth (15-foot emanation)",
             "Warmed": "Warmed: no damage from severe environmental cold"
+        },
+        "FamiliarAid": {
+            "Title": "{familiar} aids",
+            "Take": "Aid",
+            "Question": "{familiar} is ready to Aid this check. Spend its reaction?",
+            "Success": "{familiar} aids",
+            "Critical": "{familiar} aids (critical success)"
         }
     }
 }
