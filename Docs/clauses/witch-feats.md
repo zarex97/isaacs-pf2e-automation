@@ -23,8 +23,8 @@
 
 | Mark | Clauses |
 | :-- | --: |
-| ☐ | 106 |
-| ✅ | 62 |
+| ☐ | 104 |
+| ✅ | 64 |
 | ⚠️ | 1 |
 | ❌ | 0 |
 | 🔧 | 0 |
@@ -286,8 +286,8 @@
 
 | ID | Clause | Patterns | Must happen | Static check | Evidence | Status |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| WIF-23a | "If a reaction would disrupt your spellcasting action, attempt a flat." | check:flat-check | When a reaction would disrupt the witch's cast (the module's own disruptions — Distracting Explosion, Counterspell), a DC 15 flat check rolls by itself first | nothing — the feat has no rule elements |  | ☐ |
-| WIF-23b | "If you succeed, your action isn't disrupted." | effect:disrupt | Success → the cast goes ahead; failure → it is disrupted as before | nothing — `effect:disrupt` today refuses outright (INF-32e) |  | ☐ |
+| WIF-23a | "If a reaction would disrupt your spellcasting action, attempt a flat." | check:flat-check | When a reaction would disrupt the witch's cast (the module's own disruptions — Distracting Explosion, Counterspell), a DC 15 flat check rolls by itself first | nothing — the feat has no rule elements | `steadyCasting: { dc: 15 }` on Steady Spellcasting: before Counterspell or Distracting Explosion disrupts its holder's spell, a DC 15 flat check rolls by itself (`economy/steady.mjs`). Cloud, world pf: ZZ Witch L1 with Steady Spellcasting cast Fear and ZZ Witch L9 countered it — L1's flat check rolled by itself. Control: without the feat, the countered Fear was disrupted with no check (WIF-03e) | ✅ |
+| WIF-23b | "If you succeed, your action isn't disrupted." | effect:disrupt | Success → the cast goes ahead; failure → it is disrupted as before | nothing — `effect:disrupt` today refuses outright (INF-32e) | Success → the cast goes ahead; failure → disrupted as before. Same drive: the flat check forced to 20 — "Fear holds", its card posted; forced to 1 — "Fear is disrupted", no card | ✅ |
 
 ### WIF-24 Syu Tak-nwa's Deadly Hair
 

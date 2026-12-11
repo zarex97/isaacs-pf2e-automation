@@ -20588,6 +20588,12 @@
                 }
             ]
         },
+        "steady-spellcasting": {
+            "type": "feat",
+            "steadyCasting": {
+                "dc": 15
+            }
+        },
         "sting-of-the-sea": {
             "riders": [
                 {

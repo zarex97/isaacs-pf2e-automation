@@ -521,6 +521,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Stabilize | 1 |  | dying (no end); unconscious (no end) |  |
 | starless-shadow |  |  |  |  |
 | static-muscular-relay |  |  | effect (carries strike-received expire, save-made expire, on you) |  |
+| steady-spellcasting |  |  |  |  |
 | Sting of the Sea | 1 |  | sting of the sea (1 minutes, while Sustained, carries turn-start fortitude save) |  |
 | stitched-familiar |  |  |  |  |
 | Stoke the Heart | 1 |  | stoke the heart (1 minutes, while Sustained); spell-effect-stoke-the-heart |  |

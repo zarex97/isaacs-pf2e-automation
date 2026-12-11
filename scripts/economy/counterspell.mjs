@@ -6,6 +6,7 @@ import { counteracts } from "../riders/tether.mjs";
 import { askOwner, reactionSpent, spendReaction } from "../vanilla/would-take-damage.mjs";
 import { looksAbleToReact } from "../riders/reactions.mjs";
 import { isSubtleCast } from "./subtle.mjs";
+import { resistsDisruption } from "./steady.mjs";
 
 /**
  * Counterspell (1.9.0). *Counterspell (prepared)*: "Trigger A creature Casts a Spell that you have prepared. When a foe Casts a
@@ -76,7 +77,7 @@ export const Counterspell = {
             for (const holder of holders) {
                 if (!holder.isEnemyOf?.(caster) || !sees(holder, caster) || !looksAbleToReact(holder) || reactionSpent(holder)) continue;
                 const countered = await offer(holder, spell, caster, rank);
-                if (countered) return false;
+                if (countered) return !!(await resistsDisruption(caster, spell));
             }
             return true;
         });
