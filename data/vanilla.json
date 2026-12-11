@@ -12816,8 +12816,7 @@
                         "rider:cast:mischief:burglary"
                     ],
                     "apply": {
-                        "type": "prompt",
-                        "text": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.BurglaryNote"
+                        "type": "steal"
                     }
                 },
                 {
@@ -12918,27 +12917,12 @@
                                     "slug": "mad-monkeys-gymnastics",
                                     "label": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Clinging",
                                     "rules": [],
-                                    "carries": [
-                                        {
-                                            "event": "holder-acts",
-                                            "predicate": [
-                                                "rider:used:trait:manipulate"
-                                            ],
-                                            "apply": {
-                                                "type": "flat-check",
-                                                "dc": 5,
-                                                "label": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.FlatCheck",
-                                                "onFailure": [
-                                                    {
-                                                        "apply": {
-                                                            "type": "note",
-                                                            "text": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.LosesAction"
-                                                        }
-                                                    }
-                                                ]
-                                            }
-                                        }
-                                    ]
+                                    "flatCheck": {
+                                        "traits": [
+                                            "manipulate"
+                                        ],
+                                        "dc": 5
+                                    }
                                 }
                             },
                             {
@@ -12955,27 +12939,12 @@
                                     "label": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.Clinging",
                                     "rules": [],
                                     "withArea": true,
-                                    "carries": [
-                                        {
-                                            "event": "holder-acts",
-                                            "predicate": [
-                                                "rider:used:trait:manipulate"
-                                            ],
-                                            "apply": {
-                                                "type": "flat-check",
-                                                "dc": 5,
-                                                "label": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.FlatCheck",
-                                                "onFailure": [
-                                                    {
-                                                        "apply": {
-                                                            "type": "note",
-                                                            "text": "ISAACS_AUTOMATION.Vanilla.mad-monkeys.LosesAction"
-                                                        }
-                                                    }
-                                                ]
-                                            }
-                                        }
-                                    ]
+                                    "flatCheck": {
+                                        "traits": [
+                                            "manipulate"
+                                        ],
+                                        "dc": 5
+                                    }
                                 }
                             }
                         ]
@@ -12989,8 +12958,13 @@
                     "unit": "minutes"
                 },
                 "sustain": {
-                    "lapses": true
-                }
+                    "lapses": true,
+                    "repeats": true,
+                    "move": 5
+                },
+                "pacifiedBy": [
+                    "calm"
+                ]
             }
         },
         "maelstromic-destabilizer-lesser": {

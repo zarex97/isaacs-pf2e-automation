@@ -135,6 +135,7 @@ import { Unobserved } from "./riders/unobserved.mjs";
 import { SetAside } from "./riders/set-aside.mjs";
 import { Fall } from "./riders/fall.mjs";
 import { ShareLore } from "./riders/share-lore.mjs";
+import { Steal } from "./riders/steal.mjs";
 import { Forbids } from "./riders/forbids.mjs";
 import { Guardian } from "./riders/guardian.mjs";
 import { Conditions } from "./conditions/index.mjs";
@@ -414,6 +415,7 @@ export const RIDER_INIT = [
     ["the banishment register", () => { Banish.registerSettings(); Banish.registerHooks(); }],
     ["enemies-only difficult terrain", () => registerEnemyTerrain()],
     ["lingering areas", () => { Lingering.register(); Lingering.registerHooks(); }],
+    ["an area made docile by a spell over it", () => AreaTargeting.registerAfterAim("an area pacified", 40, (config, regions) => Lingering.pacify(config, regions))],
     ["a lingering area a rider leaves", () => LingeringRider.register()],
     ["a familiar using an action, or its master's Recall Knowledge", () => UseAction.register()],
     ["a timed condition prolonged", () => Prolong.register()],
@@ -431,6 +433,7 @@ export const RIDER_INIT = [
     ["what a near-miss counteract set aside, put back", () => SetAside.registerHooks()],
     ["a creature kept on the ground", () => Fall.registerHooks()],
     ["Lore lent while a spell lasts", () => ShareLore.registerHooks()],
+    ["things stolen by a spell", () => { Steal.register(); Steal.registerHooks(); }],
     ["what a form forbids", () => Forbids.register()],
     ["a guardian that takes a Strike first", () => Guardian.register()],
     ["overlapping areas' relay", () => Overlap.registerRelay()],

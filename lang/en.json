@@ -195,7 +195,11 @@
             "BoltFlavor": "{name} — a lightning bolt",
             "Bolted": "a bolt falls on {name}",
             "NoBolt": "no bolt",
-            "Crossed": "{name} is dispersed: {token} crossed its edge."
+            "Crossed": "{name} is dispersed: {token} crossed its edge.",
+            "Docile": "{name} is docile and makes no mischief.",
+            "Moved": "Moved {feet} feet {direction}.",
+            "Repeated": "{name} makes mischief again.",
+            "Pacified": "{by} over {name}: docile for the rest of the spell."
         },
         "Barrier": {
             "Lost": "{name} is lost: {names} stand where it would go.",
@@ -1750,11 +1754,8 @@
                 "Burglary": "Flagrant Burglary",
                 "Din": "Raucous Din",
                 "Gymnastics": "Tumultuous Gymnastics",
-                "BurglaryNote": "Flagrant Burglary: the monkeys try to Steal one item from one creature in the area, with a Thievery modifier of your spell DC − 10. The victim learns the item and whether it was taken.",
                 "Immune": "Mad Monkeys: Immune",
                 "Clinging": "Mad Monkeys: Clinging",
-                "FlatCheck": "Mad Monkeys: DC 5 flat check",
-                "LosesAction": "{actor} failed the flat check against the monkeys and loses that manipulate action.",
                 "Monkeys": "Mad Monkeys"
             },
             "ring-of-truth": {
@@ -3391,6 +3392,26 @@
             "Effect": "{name}: {lores}",
             "Note": "{actor} is trained in {lores} while the spell lasts.",
             "NoLore": "{actor} is trained in no Lore to share."
+        },
+        "Steal": {
+            "Whom": "Steal from which creature in the area?",
+            "What": "Steal which of {name}'s items?",
+            "Roll": "{name}: Steal {item} from {victim} (Perception DC {dc})",
+            "Taken": "{name} took {item} from {victim}.",
+            "VictimTaken": "{name} tried to take {item} from {victim} — and took it.",
+            "VictimKept": "{name} tried to take {item} from {victim}, and failed.",
+            "Back": "Take it back",
+            "Nothing": "Nothing is left to take back.",
+            "Select": "Select the creature taking it back.",
+            "Which": "Take back which item?",
+            "How": "Steal it, or Disarm them?",
+            "Steal": "Steal (Thievery)",
+            "Disarm": "Disarm (Athletics)",
+            "TakeBack": "Take back {item}",
+            "Retaken": "{name} takes {item} back.",
+            "Where": "Where do the stolen items fall?",
+            "Square": "{dx}, {dy} squares from the caster",
+            "Pile": "{name}: stolen items"
         }
     }
 }

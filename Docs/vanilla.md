@@ -347,7 +347,7 @@ vanilla spells** setting); its area and lingering ground still apply.
 | Liminal Doorway | 4 |  | pocket (8 hours, on you) |  |
 | Live Wire | 1 |  | rays (on you) |  |
 | lock-on |  |  |  |  |
-| Mad Monkeys | 3 | 5-ft burst (pf2e's), all | GM note: “Flagrant Burglary: the monkeys try to Steal one item from one creature in the area, with a Thievery modifier of your spell DC − 10. The victim learns the item and whether it was taken.” (on you); save; save | ends if not Sustained, 1 minutes |
+| Mad Monkeys | 3 | 5-ft burst (pf2e's), all | steal (on you); save; save | ends if not Sustained, Sustain: moves 5 ft, to those it passes (basic reflex), once a round, 1 minutes |
 | maelstromic-destabilizer-lesser |  |  | Maelstromic Destabilizer (1 minutes, on you) |  |
 | maelstromic-destabilizer-major |  |  | Maelstromic Destabilizer (1 minutes, on you) |  |
 | maelstromic-destabilizer-moderate |  |  | Maelstromic Destabilizer (1 minutes, on you) |  |

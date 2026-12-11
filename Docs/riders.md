@@ -189,6 +189,10 @@ would (*Restorative Moment*).
 `master-recall` has a familiar Recall Knowledge, secretly, with one of its master's trained skills (*Familiar of Insightful
 Observation*).
 
+*(1.9.0)* `steal` — run as a `self` rider of a cast that left a lingering area: its caster picks a creature in the area and one of its items of light Bulk or less; d20 + (the spell DC − 10) against the creature's Perception DC, and on a success one of it goes into the area. The victim's owners are told what was tried and whether it was taken; the card's *Take it back* lets a selected creature's Thievery or Athletics against the spell DC take one item back; as the area goes its caster picks a square of it and what is left lands there as a pile (*Mad Monkeys*' Flagrant Burglary).
+
+*(1.9.0)* A lingering area's `sustain: { repeats: true, move }` moves it up to `move` feet if its caster wants and runs the cast's `action-used` riders again on everyone in it, once a round; `pacifiedBy: [<slug>]` makes it docile, repeating nothing, once a spell of that slug is aimed over it (*Mad Monkeys*, *Calm*).
+
 *(1.9.0)* An apply of type `lingering` — `{ radius, at: "corner", spec }`, a registered type — leaves a burst of `radius`
 feet on the board, centred on the corner of its creature's square that its owner picks, with the lingering `spec` of an
 item's (`until: "originTurnStart"`, `difficultTerrain`, `affects`, and `riders`: applied with no save to whoever comes in). A

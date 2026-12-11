@@ -54,6 +54,8 @@ export const Lingering = {
         CONFIG.RegionBehavior.typeIcons[BEHAVIOR_TYPE] = "fa-solid fa-fire";
         Sustain.onRegion = (region) => {
             const sustain = flagOf(region, FLAG)?.sustain;
+            // The cast's own riders again, on whoever is in the area, after an optional move (1.9.0) — *Mad Monkeys*.
+            if (sustain?.repeats) return Lingering.repeat(region);
             if (sustain?.move) return Lingering.fly(region);
             if (sustain?.bolt) return Lingering.bolt(region);
             if (sustain?.vine) return Lingering.vine(region);
@@ -63,6 +65,26 @@ export const Lingering = {
         };
         Relay.register("lingeringBolt", (payload) => Lingering.strike(payload));
         Relay.register("lingeringCreate", (payload) => Lingering.createFor(payload));
+    },
+
+    /**
+     * A spell aimed over an area that names it in `pacifiedBy` makes that area docile: its Sustain repeats nothing for
+     * the rest of the spell (1.9.0). Run after the aim, while the placed Regions stand.
+     */
+    async pacify(config, regions) {
+        const slug = config?.item?.slug;
+        const scene = canvas?.scene;
+        if (!slug || !scene || !regions?.length) return;
+        for (const region of scene.regions) {
+            const payload = flagOf(region, FLAG);
+            if (!payload?.pacifiedBy?.includes?.(slug) || payload.docile) continue;
+            const shape = region.toObject().shapes[0];
+            if (!shape) continue;
+            const centre = shape.type === "circle" ? { x: shape.x, y: shape.y } : { x: shape.x + (shape.width ?? 0) / 2, y: shape.y + (shape.height ?? 0) / 2 };
+            if (!regions.some((placed) => placed?.testPoint?.({ ...centre, elevation: 0 }) ?? placed?.object?.testPoint?.({ ...centre, elevation: 0 }))) continue;
+            await region.setFlag(LIB_ID, `${FLAG}.docile`, true);
+            await ChatMessage.create({ content: `<p>${t("Lingering.Pacified", { name: payload.name ?? region.name, by: config.item.name })}</p>` });
+        }
     },
 
     registerHooks() {
@@ -343,6 +365,9 @@ export const Lingering = {
                             damage: spec.damage ? scaledDamage(spec.damage, config.steps ?? 0) : null,
                             save: spec.save ? scaledSave(spec.save, config.steps ?? 0) : null,
                             riders: spec.riders ?? null,
+                            // *Mad Monkeys*' "Casting calm … over the monkeys makes them docile" (1.9.0): spells whose
+                            // area, placed over this one, stops what it repeats (`Lingering.pacify`).
+                            pacifiedBy: spec.pacifiedBy ?? null,
                             // Who the ground is *for*. `affects` was read for the movement cost and
                             // nowhere else, so a patch that dealt damage dealt it to everyone standing
                             // in it — the caster's own party, and the caster, who is at the centre of
@@ -605,6 +630,41 @@ export const Lingering = {
     },
 
     /**
+     * The mischief again. *Mad Monkeys*: "They produce the effect listed for that mischief when you Cast the Spell and the
+     * first time each round when you Sustain the Spell … you can move the area of the monkeys by 5 feet." `sustain:
+     * { repeats: true, move }` moves the area up to `move` feet if its caster wants, then runs the spell's `action-used`
+     * riders on everyone in it — each on a card of its own, so each Sustain keeps its own receipts. A Sustain is one a
+     * round already (`Sustain.canSustain`). An area made docile (`pacifiedBy`) only stays.
+     */
+    async repeat(region) {
+        const payload = flagOf(region, FLAG);
+        const scene = region.parent;
+        if (!payload || !scene) return null;
+        if (payload.docile) return t("Lingering.Docile", { name: payload.name ?? region.name });
+        const sustain = payload.sustain ?? {};
+        let moved = "";
+        if (Number(sustain.move) > 0) {
+            const chosen = await chooseFlight(payload.name ?? region.name, Number(sustain.move), scene.grid.distance || 5);
+            if (chosen) {
+                const shape = region.toObject().shapes[0];
+                const [dx, dy] = COMPASS[chosen.direction];
+                const squares = chosen.feet / (scene.grid.distance || 5);
+                await region.update({ shapes: [{ ...shape, x: shape.x + dx * squares * scene.grid.size, y: shape.y + dy * squares * scene.grid.size }] });
+                moved = t("Lingering.Moved", { feet: chosen.feet, direction: t(`Move.Direction.${chosen.direction}`) });
+            }
+        }
+        const item = payload.itemUuid ? await fromUuid(payload.itemUuid).catch(() => null) : null;
+        const origin = payload.originTokenUuid ? await fromUuid(payload.originTokenUuid).catch(() => null) : null;
+        if (!item || !origin) return moved;
+        const inside = scene.tokens.filter((token) => token.actor && token.object && region.testPoint({ ...token.object.center, elevation: token.elevation ?? 0 }));
+        const card = await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: origin.actor }), content: `<p>${t("Lingering.Repeated", { name: payload.name ?? region.name })}</p>` });
+        const base = { action: "applyRiders", event: "action-used", messageId: card.id, itemUuid: item.uuid, originUuid: origin.uuid, targetUuids: inside.map((token) => token.uuid) };
+        await Relay.request({ ...base, targetUuid: origin.uuid, selfOnly: true });
+        for (const token of inside) await Relay.request({ ...base, targetUuid: token.uuid, selfOnly: false });
+        return moved;
+    },
+
+    /**
      * A bolt within the storm. *Lightning Storm*: "call down one lightning bolt within the spell's area. The bolt is a
      * vertical line from the top of the storm cloud to the ground below, dealing 4d12 electricity damage to
      * creatures in the line (basic Reflex save)." A vertical line on a flat map is one square, so the caster picks
@@ -780,7 +840,7 @@ function footprint(token, gridSize) {
 }
 
 /** Which way, and how far in whole squares, an area moves when Sustained. */
-async function chooseFlight(name, maxFeet, step) {
+export async function chooseFlight(name, maxFeet, step) {
     const options = Array.from({ length: Math.floor(maxFeet / step) }, (_, i) => (i + 1) * step);
     const select = `<select name="feet">${options.map((f) => `<option value="${f}" ${f === maxFeet ? "selected" : ""}>${f} ft.</option>`).join("")}</select>`;
     const points = ["nw", "n", "ne", "w", "e", "sw", "s", "se"];
