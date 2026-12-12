@@ -29,13 +29,14 @@ async function apply(effect, using, { record = true } = {}) {
     const spec = effect.flags[LIB_ID][FLAG];
     const animal = (await fromUuid(spec.tokenUuid))?.actor;
     const own = effect.actor?.getActiveTokens?.(true, true) ?? [];
-    if (!animal) return;
     const players = playersOf(effect.actor);
     if (using) {
+        if (!animal) return;
         await animal.update({ ownership: lent(animal.ownership, players, CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER) });
         for (const token of own) await token.update({ "sight.enabled": false });
     } else {
-        await animal.update({ ownership: spec.ownership ?? animal.ownership }, { diff: false, recursive: false });
+        // The other token may already be gone (a placed symbol deleted): the holder's own sight comes back regardless.
+        if (animal) await animal.update({ ownership: spec.ownership ?? animal.ownership }, { diff: false, recursive: false });
         for (const token of own) await token.update({ "sight.enabled": spec.sight?.[token.id] ?? true });
     }
     if (record) await effect.update({ [`flags.${LIB_ID}.${FLAG}.using`]: using });
@@ -49,7 +50,7 @@ export const SensesLink = {
             const animal = (await fromUuid(spec.tokenUuid))?.actor;
             const own = item.actor?.getActiveTokens?.(true, true) ?? [];
             await item.update({ [`flags.${LIB_ID}.${FLAG}`]: { ...spec, ownership: foundry.utils.deepClone(animal?.ownership ?? {}), sight: Object.fromEntries(own.map((token) => [token.id, token.sight?.enabled ?? true])) } });
-            await item.actor.createEmbeddedDocuments("Item", [{
+            if (!spec.noSwitch) await item.actor.createEmbeddedDocuments("Item", [{
                 type: "action",
                 name: t("SensesLink.Switch"),
                 img: "icons/magic/perception/eye-ringed-green.webp",

@@ -1,0 +1,27 @@
+{
+    "type": "action",
+    "riders": [
+        {
+            "event": "master-acts",
+            "predicate": [
+                "rider:used:trait:hex"
+            ],
+            "apply": {
+                "type": "pick",
+                "range": 10,
+                "affects": "all",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-overwhelming-tides.Prompt",
+                "riders": [
+                    {
+                        "apply": {
+                            "type": "teleport",
+                            "distance": 5,
+                            "stopsAtWalls": true
+                        }
+                    }
+                ]
+            },
+            "oncePerRound": true
+        }
+    ]
+}

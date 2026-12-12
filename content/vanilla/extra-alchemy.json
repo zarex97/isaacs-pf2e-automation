@@ -1,0 +1,11 @@
+{
+    "type": "action",
+    "pickRequires": {
+        "masterHas": [
+            "advanced-alchemy"
+        ]
+    },
+    "masterEffect": {
+        "uuid": "Compendium.pf2e.feat-effects.Item.vSUyph3Z6wKl2l6Q"
+    }
+}

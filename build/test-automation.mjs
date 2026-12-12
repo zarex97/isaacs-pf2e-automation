@@ -383,7 +383,7 @@ check(
 /*  The rider engine, without Foundry                                                            */
 /* -------------------------------------------------------------------------------------------- */
 
-const { RiderExtensions, BUILT_IN_APPLY_TYPES } = await import("../scripts/riders/extensions.mjs");
+const { RiderExtensions, BUILT_IN_APPLY_TYPES, MODULE_APPLY_TYPES } = await import("../scripts/riders/extensions.mjs");
 const { collectRiders, riderAt, isAbilityUse, EVENTS } = await import("../scripts/riders/data.mjs");
 const { mergedFlag } = await import("../scripts/lib/flags.mjs");
 const { canOffer } = await import("../scripts/riders/reactions.mjs");
@@ -437,6 +437,9 @@ const { describeActor, describeDamage } = await import("../scripts/lib/roll-opti
     check("a Strike's riders are searched across the sheet, in any registered scope", ids(collectRiders({ event: "strike-resolved", item: fist, actor })), ["cloth#0"]);
     actor.flags[LIB_ID] = { strikeTechnique: { itemId: "tech" } };
     check("an armed spell's Strike rider joins that Strike", ids(collectRiders({ event: "strike-resolved", item: fist, actor })), ["cloth#0", "tech#0"]);
+    // pf2e's battle-form Strike carries its effect's id: the effect's own riders are still read.
+    const form = { id: "form", type: "effect", flags: { [LIB_ID]: { riders: [strikeRider] } } };
+    check("a battle form's Strike, sharing its effect's id, still reads the effect's riders", ids(collectRiders({ event: "strike-resolved", item: { id: "form", type: "weapon", flags: {} }, actor: { items: [form], flags: {} } })), ["form#0"]);
 
     const nested = spell("nested", [{ apply: { type: "save", riders: [saveRider, { apply: { type: "choice" } }] } }]);
     check("a nested rider is found by its address", riderAt(nested, [0, "riders", 1])?.apply?.type, "choice");
@@ -581,7 +584,7 @@ const { configFor } = await import("../scripts/targeting/config.mjs");
     const index = JSON.parse(fs.readFileSync(V.INDEX, "utf8"));
     const en = JSON.parse(fs.readFileSync(path.join(ROOT, "lang", "en.json"), "utf8"));
     const flat = (obj, prefix = "") => Object.entries(obj).flatMap(([k, v]) => (typeof v === "object" ? flat(v, `${prefix}${k}.`) : [`${prefix}${k}`]));
-    const ctx = { index, authoredKeys: AUTHORED_KEYS, events: EVENTS, outcomes: OUTCOMES, applyTypes: BUILT_IN_APPLY_TYPES, areaShapes: AREA_SHAPES, affects: AFFECTS, i18nKeys: new Set(flat(en)) };
+    const ctx = { index, authoredKeys: AUTHORED_KEYS, events: EVENTS, outcomes: OUTCOMES, applyTypes: [...BUILT_IN_APPLY_TYPES, ...MODULE_APPLY_TYPES], areaShapes: AREA_SHAPES, affects: AFFECTS, i18nKeys: new Set(flat(en)) };
 
     const built = V.bundle();
     const carriageReturn = new RegExp(String.fromCharCode(13), "g");
@@ -1440,6 +1443,7 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("a target yet to act this round loses it at this round's turn", forTargetsTurn({ value: 1 }, combat, { id: "b", initiative: 5 }), { value: 0, initiative: 5 });
     check("…one that has acted, at next round's", forTargetsTurn({ value: 1 }, combat, { id: "a", initiative: 20 }), { value: 1, initiative: 20 });
     check("…and out of combat it is a round", forTargetsTurn({ value: 1 }, null, null), { value: 1, initiative: null });
+    check("…and an explicit 0 (the end of this turn) stays 0", forTargetsTurn({ value: 0, expiry: "turn-end" }, combat, { id: "a", initiative: 20 }), { value: 0, initiative: 20 });
 }
 
 /* -------------------------------------------------------------------------------------------- */
@@ -1589,6 +1593,32 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     check("fortification: the better DC of rune and Perfect Fortification, rolled once", [bestFortificationDC([17, 13]), bestFortificationDC([14]), bestFortificationDC([])], [13, 14, null]);
     const { ownRound } = await import("../scripts/economy/flourish.mjs");
     check("a creature's round begins at its own turn", [ownRound({ round: 3, turn: 2, ownTurn: 1 }), ownRound({ round: 3, turn: 0, ownTurn: 1 }), ownRound({ round: 3, turn: 1, ownTurn: 1 })], [3, 2, 3]);
+    const { refusedTrait, turnKey: hexTurn } = await import("../scripts/economy/turn-limit.mjs");
+    check("one hex a turn: a second refused, the next turn and a lifted limit allowed, nothing outside an encounter", [
+        refusedTrait({ traits: ["hex"], used: { hex: "c:1:0" }, turn: "c:1:0" }),
+        refusedTrait({ traits: ["hex"], used: { hex: "c:1:0" }, turn: "c:2:0" }),
+        refusedTrait({ traits: ["hex"], used: { hex: "c:1:0" }, turn: "c:1:0", lifts: () => true }),
+        refusedTrait({ traits: ["hex"], used: { hex: "c:1:0" }, turn: null }),
+        hexTurn({ started: false }), hexTurn({ started: true, id: "c", round: 2, turn: 1 }),
+    ], ["hex", null, null, null, null, "c:2:1"]);
+    const { pointsAfter } = await import("../scripts/economy/refocus.mjs");
+    check("Refocus restores 1 point, more where an answer says so, never past the max", [pointsAfter({ value: 0, max: 1 }, []), pointsAfter({ value: 1, max: 3 }, [3]), pointsAfter({ value: 2, max: 2 }, [])], [{ next: 1, restored: 1 }, { next: 3, restored: 2 }, { next: 2, restored: 0 }]);
+    const { slotsAt, fitsCount } = await import("../scripts/dependents/familiar.mjs");
+    check("a full prepared caster's slots: 2 then 3 a rank, the 10th rank at 19th", [slotsAt(1), slotsAt(2), slotsAt(3), slotsAt(19)[10], slotsAt(19)[9], slotsAt(20)[9]], [{ 0: 5, 1: 2 }, { 0: 5, 1: 3 }, { 0: 5, 1: 3, 2: 2 }, 1, 3, 3]);
+    const { archetypeSlotsAt } = await import("../scripts/dependents/familiar.mjs");
+    check("an archetype's slots: a cantrip, then the spellcasting benefits by level, breadth on all but the two highest", [archetypeSlotsAt(2), archetypeSlotsAt(8, { basic: true }), archetypeSlotsAt(16, { basic: true, expert: true, breadth: true }), archetypeSlotsAt(20, { basic: true, expert: true, master: true })[8]], [{ 0: 1 }, { 0: 1, 1: 1, 2: 1, 3: 1 }, { 0: 1, 1: 2, 2: 2, 3: 2, 4: 2, 5: 1, 6: 1 }, 1]);
+    const { shapeConfig } = await import("../scripts/economy/spellshape.mjs");
+    check("Reach Spell: 30 feet more, a touch spell 30 feet; Widen Spell: bursts of 10+ and short lines longer", [shapeConfig({ range: 30 }, { range: 30, touch: 30 }).range, shapeConfig({ range: 0 }, { range: 30, touch: 30 }).range, shapeConfig({ area: { type: "burst", value: 10 } }, { widen: true }).area.value, shapeConfig({ area: { type: "burst", value: 5 } }, { widen: true }).area.value, shapeConfig({ area: { type: "cone", value: 15 } }, { widen: true }).area.value, shapeConfig({ area: { type: "line", value: 60 } }, { widen: true }).area.value], [60, 30, 15, 5, 20, 70]);
+    const { unmetPick } = await import("../scripts/dependents/familiar.mjs");
+    check("a familiar ability's prerequisite: another ability, a level, a trait, slots", [unmetPick({ abilities: ["tough"] }, { familiarSlugs: [] })?.key, unmetPick({ abilities: ["tough"] }, { familiarSlugs: ["tough"] }), unmetPick({ masterLevel: 8 }, { masterLevel: 7 })?.key, unmetPick({ familiarTrait: "plant" }, { familiarTraits: ["animal"] })?.key, unmetPick({ slotRank: 4 }, { highestSlot: 5 })], ["Familiar.NeedsAbility", null, "Familiar.NeedsLevel", "Familiar.NeedsTrait", null]);
+    const { asksFor } = await import("../scripts/dependents/familiar-spells.mjs");
+    const learns = { cantrips: 10, first: 5, perLevel: 2 };
+    check("a witch's familiar learns 10 cantrips and five 1st-rank spells, then 2 a level", [asksFor({ askedAt: null, level: 1, learns }), asksFor({ askedAt: null, level: 3, learns }).at(-1), asksFor({ askedAt: 3, level: 4, learns }), asksFor({ askedAt: 4, level: 4, learns })], [[{ count: 10, ranks: [0] }, { count: 5, ranks: [1] }], { count: 4, ranks: "slots" }, [{ count: 2, ranks: "slots" }], []]);
+    const { bearing } = await import("../scripts/dependents/charge.mjs");
+    check("a charge's bearing: feet and a compass direction", [bearing({ x: 0, y: 0 }, { x: 600, y: 0 }), bearing({ x: 0, y: 0 }, { x: 0, y: -200 })], [{ feet: 30, direction: "east" }, { feet: 10, direction: "north" }]);
+    check("a familiar ability past the day's picks is refused", [fitsCount({ chosen: 2, count: 3 }), fitsCount({ chosen: 3, count: 3 })], [true, false]);
+    const { slugsFor } = await import("../scripts/dependents/granted-spells.mjs");
+    check("granted spells: fixed ones and an answered choice", [slugsFor({ focus: ["nudge-fate"], familiar: ["sure-strike"] }), slugsFor({ chooseFocus: ["a", "b"] }, { focus: "b" }), slugsFor({ chooseFamiliar: ["a"] }, { familiar: "z" })], [{ focus: ["nudge-fate"], familiar: ["sure-strike"], innate: [] }, { focus: ["b"], familiar: [], innate: [] }, { focus: [], familiar: [], innate: [] }]);
     const { marksOn } = await import("../scripts/lib/target-marks.mjs");
     check("a TokenMark names its one token", [marksOn([{ key: "TokenMark", slug: "krasovnatype", uuid: "T.a" }, { key: "FlatModifier" }], "T.a"), marksOn([{ key: "TokenMark", slug: "krasovnatype", uuid: "T.a" }], "T.b")], [["target:mark:krasovnatype"], []]);
     const { forbiddenRanks } = await import("../scripts/riders/forbids.mjs");
@@ -1602,6 +1632,124 @@ for (const [name, count] of [["vanilla-spells-low.md", 10], ["vanilla-spells-mid
     const { mayTakeAgain } = await import("../scripts/vanilla/taken-again.mjs");
     check("Ubiquitous Gadgets: the first copy at any level, a second only from 14th",
         [mayTakeAgain({ copies: 0, level: 8, at: 14 }), mayTakeAgain({ copies: 1, level: 13, at: 14 }), mayTakeAgain({ copies: 1, level: 14, at: 14 })], [true, false, true]);
+    const { innateRank, slugsFor: grantedSlugs } = await import("../scripts/dependents/granted-spells.mjs");
+    check("Patron's Glamour: an innate spell at the cantrip rank, never below its own",
+        [innateRank({ innateHeighten: "cantrip" }, 9, 1), innateRank({ innateHeighten: "cantrip" }, 1, 1), innateRank({}, 9, 1)], [5, 1, 1]);
+    check("innate slugs are granted as listed", grantedSlugs({ innate: ["message"] }).innate, ["message"]);
+    const { fitsShape } = await import("../scripts/economy/spellshape.mjs");
+    check("Spiritual Secret shapes only a damaging spell of the witch's tradition",
+        [fitsShape({ damaging: true, tradition: "witch" }, { damaging: true, tradition: "occult", witchTradition: "occult" }),
+         fitsShape({ damaging: true, tradition: "witch" }, { damaging: false, tradition: "occult", witchTradition: "occult" }),
+         fitsShape({ damaging: true, tradition: "witch" }, { damaging: true, tradition: "arcane", witchTradition: "occult" }),
+         fitsShape(undefined, {})], [true, false, false, true]);
+    const { cantripChoices } = await import("../scripts/vanilla/repertoire-cantrips.mjs");
+    check("Cantrip Expansion: common cantrips of the entry's tradition not already held",
+        cantripChoices([
+            { _id: "a", name: "Daze", system: { slug: "daze", traits: { rarity: "common", traditions: ["occult"], value: ["cantrip"] } } },
+            { _id: "b", name: "Shield", system: { slug: "shield", traits: { rarity: "common", traditions: ["occult"], value: ["cantrip"] } } },
+            { _id: "c", name: "Ignition", system: { slug: "ignition", traits: { rarity: "common", traditions: ["primal"], value: ["cantrip"] } } },
+            { _id: "d", name: "Fear", system: { slug: "fear", traits: { rarity: "common", traditions: ["occult"], value: [] } } },
+            { _id: "e", name: "Evil Eye", system: { slug: "evil-eye", traits: { rarity: "common", traditions: ["occult"], value: ["cantrip", "focus"] } } },
+        ], "occult", ["shield"]).map((e) => e._id), ["a"]);
+    const { highestSlot, siphonRanks } = await import("../scripts/vanilla/siphon-power.mjs");
+    check("Siphon Power: a spell from its own rank to one under the highest slot",
+        [highestSlot({ slot0: { max: 5 }, slot1: { max: 3 }, slot9: { max: 2 }, slot10: { max: 0 } }), siphonRanks(3, 5), siphonRanks(5, 5), siphonRanks(1, 2)],
+        [9, [3, 4], [], [1]]);
+    const { swappableSlots } = await import("../scripts/dependents/swaps-slot.mjs");
+    check("Rites: a prepared, unexpended slot no lower than the floor",
+        swappableSlots({ slot0: { prepared: [{ id: "c" }] }, slot2: { prepared: [{ id: "a", expended: false }] }, slot6: { prepared: [{ id: "b" }, { id: "x", expended: true }, { id: null }] } }, { minRank: 6, spellRank: 4 }),
+        [{ rank: 6, index: 0, id: "b" }]);
+    const R9 = await import("../scripts/conditions/rules.mjs");
+    check("Veil of Dreams: an effect's own flat check before a concentrate action, none before another",
+        [R9.flatCheckOwed({ traits: ["concentrate"], effects: [{ slug: "veil", traits: ["concentrate"], dc: 5 }] }), R9.flatCheckOwed({ traits: ["manipulate"], effects: [{ slug: "veil", traits: ["concentrate"], dc: 5 }] })],
+        [{ slug: "veil", dc: 5 }, null]);
+    const { stageSeconds } = await import("../scripts/riders/affliction.mjs");
+    check("Restorative Moment: a stage of a day or less, not a week", [stageSeconds({ value: 1, unit: "days" }) <= 86400, stageSeconds({ value: 1, unit: "weeks" }) <= 86400, stageSeconds({ value: 6, unit: "rounds" })], [true, false, 36]);
+    const { isReaction } = await import("../scripts/economy/offered-at.mjs");
+    check("Return the Favor: a reaction action, a reaction spell, not an action", [isReaction({ system: { actionType: { value: "reaction" } } }), isReaction({ system: { time: { value: "reaction" } } }), isReaction({ system: { actionType: { value: "action" } } })], [true, true, false]);
+    const { statisticOfDomains } = await import("../scripts/riders/use-action.mjs");
+    check("Discern Secrets: the statistic a check rolled", [statisticOfDomains(["perception", "check"], ["arcana"]), statisticOfDomains(["arcana", "int-based", "skill-check"], ["arcana", "occultism"]), statisticOfDomains(["check"], ["arcana"])], ["perception", "arcana", null]);
+    const { sensesToShare } = await import("../scripts/riders/vision-link.mjs");
+    check("Share Vision: the partner's vision senses the holder lacks", sensesToShare(["darkvision", "scent", "low-light-vision"], ["low-light-vision"]), ["darkvision"]);
+    const V9 = await import("../scripts/riders/vengeance.mjs");
+    check("Needle of Vengeance: a basic save, and what counts as hostile", [V9.basicDamage(10, "criticalFailure"), V9.basicDamage(10, "success"), V9.basicDamage(10, "criticalSuccess"), V9.isHostile({ type: "attack-roll" }), V9.isHostile({ ability: true, traits: ["healing"] }), V9.isHostile({ ability: true })], [20, 5, 0, true, false, true]);
+    const { dealsType } = await import("../scripts/riders/sustain-on-damage.mjs");
+    check("Blood in the Water: a slashing damage roll", [dealsType(["item:damage:type:slashing"], "slashing"), dealsType(["item:damage:type:piercing"], "slashing")], [true, false]);
+    const { immuneByTraits } = await import("../scripts/riders/affliction.mjs");
+    const bypass = { traits: ["undead"], not: ["incorporeal"] };
+    check("Mycological Malady: a corporeal undead's disease immunity is bypassed, an incorporeal's and a construct's are not",
+        [immuneByTraits({ immunities: ["disease"], creatureTraits: ["undead"], afflictionTraits: ["disease"], bypass }),
+         immuneByTraits({ immunities: ["disease"], creatureTraits: ["undead", "incorporeal"], afflictionTraits: ["disease"], bypass }),
+         immuneByTraits({ immunities: ["disease"], creatureTraits: ["construct"], afflictionTraits: ["disease"], bypass }),
+         immuneByTraits({ immunities: [], creatureTraits: ["humanoid"], afflictionTraits: ["disease"], bypass })], [false, true, true, false]);
+    const W9 = await import("../scripts/dependents/familiar-wings.mjs");
+    check("Sheltering Wings: a pass within reach, and a flight that stops beside the ally or short of it",
+        [W9.segmentDistance({ x: 0, y: 0 }, { x: -5, y: 2 }, { x: 5, y: 2 }), W9.flyToward({ x: 0, y: 0 }, { x: 4, y: 0 }, 6), W9.flyToward({ x: 0, y: 0 }, { x: 10, y: 0 }, 6)],
+        [2, { x: 3, y: 0, adjacent: true }, { x: 6, y: 0, adjacent: false }]);
+    {
+        const { growByStep } = await import("../scripts/riders/apply.mjs");
+        check("Personal Blizzard: dice growing by a flat amount", [growByStep("1d6", "1", 2), growByStep("2d6", 2, 2), growByStep("1d6+1", 1, 1), growByStep("1d6", "1", 0)], ["1d6+2", "2d6+4", "1d6+2", "1d6"]);
+    }
+    const U9 = await import("../scripts/riders/unravel.mjs");
+    check("Unravel Knowledge: which ability a use is, and its dice", [U9.abilityOfUse({ type: "attack-roll" }), U9.abilityOfUse({ type: "skill-check", options: ["action:demoralize", "x"] }), U9.abilityOfUse({ itemSlug: "fireball", ability: true }), U9.unravelDice({}, false, 2), U9.unravelDice({}, true, 1)], ["strike", "demoralize", "fireball", "5d8", "4d4"]);
+    const { pactDegree } = await import("../scripts/riders/pact.mjs");
+    check("Pact Broker: one step worse when accepted", [pactDegree("success", true), pactDegree("success", false), pactDegree("criticalFailure", true)], ["failure", "success", "criticalFailure"]);
+    const { approachDamage } = await import("../scripts/riders/approach.mjs");
+    const spec9 = { die: "d4", damageType: "piercing", critTypes: ["sonic", "piercing"] };
+    check("Murmuration: damage by degree at rank 3", [approachDamage(spec9, 3, "criticalSuccess"), approachDamage(spec9, 3, "failure"), approachDamage(spec9, 3, "criticalFailure").length], [[], ["(3d4)[piercing]"], 2]);
+    const { ridersFor } = await import("../scripts/riders/start-aura.mjs");
+    check("Manifest Will: the tradition's riders, the rank written in", ridersFor({ options: { arcane: [{ apply: { rules: [{ value: "{rank}" }, { value: "{rank2}" }] } }] } }, "arcane", 3)[0].apply.rules.map((r) => r.value), [3, 6]);
+    const { repeats } = await import("../scripts/riders/deja-vu.mjs");
+    check("Déjà Vu: the same act, the same target", [repeats({ kind: "strike", target: "A" }, { kind: "strike", target: "A" }), repeats({ kind: "strike", target: "A" }, { kind: "strike", target: "B" }), repeats({ kind: "spell", slug: "fear" }, { kind: "action", slug: "fear" }), repeats(undefined, { kind: "move" })], [true, false, false, true]);
+    const { lessActions } = await import("../scripts/economy/spellshape.mjs");
+    check("Quickened Casting: a cantrip or a spell 2 ranks below the highest slot, from a class entry",
+        [fitsShape({ belowHighest: 2 }, { rank: 3, highest: 5 }), fitsShape({ belowHighest: 2 }, { rank: 4, highest: 5 }),
+         fitsShape({ belowHighest: 2 }, { cantrip: true, rank: 5, highest: 5 }), fitsShape({ belowHighest: 2 }, { cantrip: true, classSpell: false })],
+        [true, false, true, false]);
+    check("Quickened Casting: one action fewer, never under one, a variable cost left",
+        [lessActions("2", 1), lessActions("3", 1), lessActions("1", 1), lessActions("1 to 3", 1), lessActions("reaction", 1)], ["1", "2", "1", "1 to 3", "reaction"]);
+    const { offeredSuboptions } = await import("../scripts/vanilla/asks-suboption.mjs");
+    check("the suboptions offered are pf2e's prepared ones", offeredSuboptions({ suboptions: [{ value: "arcane", label: "A", selected: true }, { value: "occult", label: "O" }] }).map((s) => s.value), ["arcane", "occult"]);
+    const { highestRank } = await import("../scripts/dependents/charge.mjs");
+    check("Unstable Patronage: the highest rank a caster casts", [highestRank([1, 2, 5], 9), highestRank([], 9)], [5, 5]);
+    const { fooled } = await import("../scripts/vanilla/fooled-detection.mjs");
+    check("a detection spell below the disguise's rank is fooled", [fooled(4, 5), fooled(5, 5), fooled(6, 5)], [true, false, false]);
+    const { learnDc, onList } = await import("../scripts/dependents/familiar-learning.mjs");
+    check("Learn a Spell's DC by rank", [learnDc(1), learnDc(3), learnDc(9)], [15, 20, 36]);
+    check("a familiar learns only its tradition's spells", [onList(["arcane", "occult"], "occult"), onList(["primal"], "occult")], [true, false]);
+    const { skillRequirement, rankCap, rankChangeAllowed } = await import("../scripts/economy/skill-rules.mjs");
+    const SK = ["arcana", "nature", "occultism", "religion", "athletics"];
+    check("a skill feat's prerequisite, read", [skillRequirement("trained in Athletics", SK), skillRequirement("Master in Arcana, Nature, Occultism or Religion", SK)?.skills, skillRequirement("expert in Religion or Undead Lore", SK), skillRequirement("Dandy Dedication", SK)], [{ rank: 1, skills: ["athletics"] }, ["arcana", "nature", "occultism", "religion"], null, null]);
+    check("skill ranks: one step, capped by level", [rankCap(6), rankCap(7), rankCap(15), rankChangeAllowed(1, 2, 3), rankChangeAllowed(2, 3, 6), rankChangeAllowed(0, 2, 9), rankChangeAllowed(3, 1, 9)], [2, 3, 4, true, false, false, true]);
+    const { unmetPick: up } = await import("../scripts/dependents/familiar.mjs");
+    check("an object familiar: tough waived, movement needs a Speed, animated only for objects",
+        [up({ abilities: ["tough"], waivedFor: "object" }, { isObject: true }), up({ abilities: ["tough"], waivedFor: "object" }, { isObject: false })?.key, up({ needsSpeed: true }, { landSpeed: 0 })?.key, up({ needsSpeed: true }, { landSpeed: 25 }), up({ objectOnly: true }, { isObject: false })?.key],
+        [null, "Familiar.NeedsAbility", "Familiar.NeedsSpeed", null, "Familiar.ObjectOnly"]);
+    const { helpsFlank } = await import("../scripts/riders/flanks-with.mjs");
+    check("Flowing Script: opposite, within 5 feet, seen", [helpsFlank({ helperFeet: 5, reach: 5, opposite: true, visual: true }), helpsFlank({ helperFeet: 5, reach: 5, opposite: false }), helpsFlank({ helperFeet: 5, reach: 5, opposite: true, visual: true, blinded: true }), helpsFlank({ helperFeet: 10, reach: 5, opposite: true })], [true, false, false, false]);
+    const { prolongable } = await import("../scripts/riders/prolong.mjs");
+    check("Ongoing Misery: timed negative conditions, once a case", [prolongable({ durationValue: 1, unit: "rounds", grantsCondition: true, conditionSlug: "frightened" }), prolongable({ durationValue: -1, unit: "unlimited", grantsCondition: true, conditionSlug: "frightened" }), prolongable({ durationValue: 1, unit: "rounds", grantsCondition: true, conditionSlug: "frightened", prolonged: true }), prolongable({ durationValue: 1, unit: "rounds", grantsCondition: true, conditionSlug: "quickened" })], [true, false, false, false]);
+    const { preparedSlot } = await import("../scripts/economy/counterspell.mjs");
+    const spells = { a: { slug: "fear" }, b: { slug: "sleep" } };
+    check("Counterspell: the same spell, prepared and unexpended", [preparedSlot([{ id: "e", slots: { slot1: { prepared: [{ id: "a", expended: true }, { id: "b" }] } } }], (id) => spells[id], "sleep")?.index, preparedSlot([{ id: "e", slots: { slot1: { prepared: [{ id: "a", expended: true }] } } }], (id) => spells[id], "fear")], [1, null]);
+    const { follows } = await import("../scripts/riders/consecutive-hit.mjs");
+    check("two nails hits in a row on one creature", [follows({ slug: "n", target: "A", hit: true }, { slug: "n", target: "A" }), follows({ slug: "n", target: "A", hit: false }, { slug: "n", target: "A" }), follows({ slug: "n", target: "A", hit: true }, { slug: "n", target: "B" }), follows({ slug: "t", target: "A", hit: true }, { slug: "n", target: "A" })], [true, false, false, false]);
+    const { heldExclusion } = await import("../scripts/vanilla/rules-patch.mjs");
+    check("a lesson already held is left out of the choice", heldExclusion(["item:tag:witch-lesson"], ["lesson-of-snow"]), ["item:tag:witch-lesson", { nor: ["item:slug:lesson-of-snow"] }]);
+    check("Major Lesson: a second copy from 14th, a third from 18th, no fourth", [mayTakeAgain({ copies: 1, level: 13, at: [14, 18] }), mayTakeAgain({ copies: 1, level: 14, at: [14, 18] }), mayTakeAgain({ copies: 2, level: 17, at: [14, 18] }), mayTakeAgain({ copies: 3, level: 20, at: [14, 18] })], [false, true, false, false]);
+    const { everCharge } = await import("../scripts/dependents/charge.mjs");
+    check("Patron's Whisper: a creature ever a charge, not one never named", [everCharge(["A", "B"], "B"), everCharge(["A"], "C"), everCharge(undefined, "A")], [true, false, false]);
+    const { centres } = await import("../scripts/dependents/charge-aura.mjs");
+    check("an emanation may stand on a charge within 30 feet, not farther or off the scene",
+        centres({ charges: [{ uuid: "a", feet: 30 }, { uuid: "b", feet: 35 }, { uuid: "c", feet: null }], within: 30 }).map((c) => c.uuid), ["a"]);
+    const { mayBeCharge } = await import("../scripts/dependents/charge.mjs");
+    check("a seneschal's charge is never its familiar or a minion; a witch's may be",
+        [mayBeCharge({ type: "familiar" }, new Set(["familiar", "minion"])), mayBeCharge({ type: "npc", traits: ["minion"] }, new Set(["familiar", "minion"])), mayBeCharge({ type: "character" }, new Set(["familiar", "minion"])), mayBeCharge({ type: "familiar" }, new Set())], [false, false, true, true]);
+    const { trainedSkillOf, needsChoice } = await import("../scripts/vanilla/if-trained-choose.mjs");
+    check("the skill a patron trains is read off its upgrade",
+        [trainedSkillOf([{ key: "ActiveEffectLike", mode: "upgrade", path: "system.skills.occultism.rank", value: 1 }]), trainedSkillOf([{ key: "FlatModifier" }])], ["occultism", null]);
+    check("another skill is asked only when the skill was trained before",
+        [needsChoice({ before: { occultism: 1 }, skill: "occultism" }), needsChoice({ before: { occultism: 0 }, skill: "occultism" }), needsChoice({ before: {}, skill: null })], [true, false, false]);
     const { bakesAtCreation } = await import("../scripts/vanilla/rules-patch.mjs");
     const { applyRulesPatch } = await import("../scripts/vanilla/rules-patch.mjs");
     check("a replaced ChoiceSet keeps the answer already given",
@@ -2142,6 +2290,7 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     check("the summon trait's levels by rank", [1, 2, 3, 4, 5, 6, 10].map(summonLevel), [-1, 1, 2, 3, 5, 7, 15]);
     const wolf = { type: "npc", system: { details: { level: { value: 1 } }, traits: { value: ["animal"], rarity: "common" } } };
     check("a summonable creature: an NPC, common, with the traits, at most the level", [eligible(wolf, { traits: ["animal"], maxLevel: 1 }), eligible(wolf, { traits: ["animal"], maxLevel: -1 }), eligible(wolf, { traits: ["fey"], maxLevel: 5 }), eligible({ ...wolf, system: { ...wolf.system, traits: { value: ["animal"], rarity: "uncommon" } } }, { traits: ["animal"], maxLevel: 5 }), eligible({ ...wolf, type: "hazard" }, { traits: [], maxLevel: 5 })], [true, false, false, false, false]);
+    check("a summonable creature with one of several traits", [eligible({ ...wolf, system: { ...wolf.system, traits: { value: ["fungus"], rarity: "common" } } }, { anyTraits: ["plant", "fungus"], maxLevel: 5 }), eligible(wolf, { anyTraits: ["plant", "fungus"], maxLevel: 5 })], [true, false]);
 }
 
 {
@@ -2238,6 +2387,8 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     const { dealsType } = await import("../scripts/targeting/melts.mjs");
     check("an item deals fire: by its damage or its trait", [dealsType({ system: { damage: { a: { type: "fire" } } } }, "fire"), dealsType({ system: { traits: { value: ["fire"] } } }, "fire"), dealsType({ system: { damage: { a: { type: "cold" } } } }, "fire")], [true, true, false]);
     const { takesIt } = await import("../scripts/riders/emanates.mjs");
+    const { overlap } = await import("../scripts/riders/emanates.mjs");
+    check("sharing a space: overlapping squares, not adjacent ones", [overlap({ x: 0, y: 0, w: 100, h: 100 }, { x: 0, y: 0, w: 100, h: 100 }), overlap({ x: 0, y: 0, w: 100, h: 100 }, { x: 100, y: 0, w: 100, h: 100 })], [true, false]);
     check("an emanation passes over its holder and the immune", [takesIt({ isHolder: true }, "spirit"), takesIt({ immunities: ["spirit"] }, "spirit"), takesIt({ immunities: ["fire"] }, "spirit")], [false, false, true]);
     const { goesAhead } = await import("../scripts/vanilla/asks-first.mjs");
     check("asked first: refused on its answer, and on no answer", [goesAhead(true, "yes"), goesAhead(false, "yes"), goesAhead(true, "no"), goesAhead(null)], [false, true, true, false]);
@@ -2305,6 +2456,105 @@ check("a subclass override still runs, reaching the wrap through super", new Wra
     const { detected } = await import("../scripts/riders/detect-magic.mjs");
     const found = [{ level: 3, illusion: false, friendly: true }, { level: 2, illusion: true }, { level: 5, illusion: true }, { level: 1 }];
     check("detect magic: an illusion only below the spell's rank, known magic left out when chosen", [detected(found, { rank: 3 }).length, detected(found, { rank: 6 }).length, detected(found, { rank: 3, ignore: (m) => m.friendly }).length], [3, 4, 2]);
+}
+
+{
+    // *Raise Dead*: the cost doubles from rank 7, and the level cap rises two each rank (1.9.0).
+    const { raiseCost } = await import("../scripts/vanilla/raise-dead.mjs");
+    const vanilla = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "vanilla", "raise-dead.json"), "utf8"));
+    const spec = vanilla.raisesDead;
+    check("raise dead: level × 200 gp at 6th, doubling each rank to 3,200 at 10th; level 0 counts as 1",
+        [6, 7, 8, 9, 10].map((rank) => raiseCost(spec, 5, rank)).concat(raiseCost(spec, 0, 6)), [1000, 2000, 4000, 8000, 16000, 200]);
+    const allowed = (rank, level) => testPredicate(vanilla.areaTargeting.predicate, new Set([`item:rank:${rank}`, `target:level:${level}`]));
+    check("raise dead: the highest level each rank reaches — 13, 15, 17, 19, 21 — and not one above",
+        [6, 7, 8, 9, 10].flatMap((rank, i) => [allowed(rank, 13 + 2 * i), allowed(rank, 14 + 2 * i)]), [true, false, true, false, true, false, true, false, true, false]);
+}
+
+{
+    const { knifeRank } = await import("../scripts/dependents/ceremonial-knife.mjs");
+    check("ceremonial knife: 1st rank to 7th level, 2nd at 8th, 3rd at 10th, 7th at 18th", [1, 7, 8, 9, 10, 18].map((level) => knifeRank({ rank: 1, from: 8, every: 2 }, level)), [1, 1, 2, 2, 3, 7]);
+}
+
+{
+    const { fitsShape, shapeConfig } = await import("../scripts/economy/spellshape.mjs");
+    const split = { trait: "hex", singleTarget: true, harmful: true };
+    check("split hex: a harmful single-target hex fits; an area hex, a harmless one or a non-hex does not; a second target",
+        [fitsShape(split, { traits: ["hex"], singleTarget: true, harmful: true }), fitsShape(split, { traits: ["hex"], singleTarget: false, harmful: true }),
+         fitsShape(split, { traits: ["hex"], singleTarget: true, harmful: false }), fitsShape(split, { traits: [], singleTarget: true, harmful: true }),
+         shapeConfig({ maxTargets: 1 }, { extraTargets: 1 }).maxTargets], [true, false, false, false, 2]);
+    const { landSwimTop } = await import("../scripts/dependents/familiar-master.mjs");
+    const speed = (selector, value) => ({ system: { rules: [{ key: "BaseSpeed", selector, value }] } });
+    check("amphibious: the highest land or swim base Speed, 25 at least; fly and a chosen selector read right",
+        [landSwimTop([]), landSwimTop([speed("land", 40)]), landSwimTop([speed("fly", 60)]), landSwimTop([speed("swim", 30), speed("land", 20)]),
+         landSwimTop([{ flags: { pf2e: { rulesSelections: { speed: "swim" } } }, system: { rules: [{ key: "BaseSpeed", selector: "{item|flags.system.rulesSelections.speed}", value: 45 }] } }])],
+        [25, 40, 25, 30, 45]);
+    const { continues } = await import("../scripts/vanilla/continued-use.mjs");
+    check("vina song: the round right after continues; the same round, two later, another encounter or nothing before do not",
+        [continues({ key: "c", round: 3 }, { key: "c", round: 4 }), continues({ key: "c", round: 3 }, { key: "c", round: 3 }),
+         continues({ key: "c", round: 3 }, { key: "c", round: 5 }), continues({ key: "c", round: 3 }, { key: "d", round: 4 }), continues(null, { key: "c", round: 1 })],
+        [true, false, false, false, false]);
+    const { spares } = await import("../scripts/dependents/damage-avoidance.mjs");
+    check("damage avoidance: a success or critical success on the chosen save, within a minute; not a failure, another save or later",
+        [spares({ statistic: "reflex", outcome: "success", at: 0 }, "reflex", 1000), spares({ statistic: "reflex", outcome: "criticalSuccess", at: 0 }, "reflex", 1000),
+         spares({ statistic: "reflex", outcome: "failure", at: 0 }, "reflex", 1000), spares({ statistic: "will", outcome: "success", at: 0 }, "reflex", 1000),
+         spares({ statistic: "reflex", outcome: "success", at: 0 }, "reflex", 120000), spares(null, "reflex", 0)],
+        [true, true, false, false, false, false]);
+    const { accompaniment } = await import("../scripts/dependents/familiar-master.mjs");
+    const { takenAnswers } = await import("../scripts/vanilla/rules-patch.mjs");
+    check("accompanist: +1 trained, +2 at master, nothing when the familiar cannot act; skilled: the other copies' answers",
+        [accompaniment({ bonus: 1, masterBonus: 2 }, { rank: 1, able: true }), accompaniment({ bonus: 1, masterBonus: 2 }, { rank: 3, able: true }),
+         accompaniment({ bonus: 1, masterBonus: 2 }, { rank: 4, able: false }),
+         takenAnswers([{ flags: { pf2e: { rulesSelections: { skill: "arcana" } } } }, { system: { rules: [{ key: "ChoiceSet", flag: "skill", selection: "nature" }] } }, {}], "skill")],
+        [1, 2, 0, ["arcana", "nature"]]);
+    const { restorationDice, shareSpace } = await import("../scripts/dependents/familiar-master.mjs");
+    check("restorative familiar: half the level in d8s, at least one; a tiny familiar in its master's square shares it, beside it does not",
+        [restorationDice(1), restorationDice(9), restorationDice(19), shareSpace({ x: 100, y: 100, width: 1, height: 1 }, { x: 100, y: 100, width: 0.5, height: 0.5 }, 100),
+         shareSpace({ x: 100, y: 100, width: 1, height: 1 }, { x: 200, y: 100, width: 0.5, height: 0.5 }, 100)],
+        ["1d8", "4d8", "9d8", true, false]);
+    const { stillPrepared, covers } = await import("../scripts/dependents/familiar-aid.mjs");
+    check("familiar aid: prepared this round or the next; partner in crime covers deception, second opinion a skilled recall knowledge only",
+        [stillPrepared({ key: "c", round: 2 }, { key: "c", round: 3 }), stillPrepared({ key: "c", round: 2 }, { key: "c", round: 4 }), stillPrepared(null, { key: "c", round: 1 }),
+         covers({ skills: ["deception", "thievery"] }, { skill: "deception" }), covers({ skills: ["deception", "thievery"] }, { skill: "arcana", recallKnowledge: true }),
+         covers({ recallKnowledge: true, skilled: true }, { skill: "arcana", recallKnowledge: true, skilled: ["arcana"] }),
+         covers({ recallKnowledge: true, skilled: true }, { skill: "nature", recallKnowledge: true, skilled: ["arcana"] }),
+         covers({ recallKnowledge: true, skilled: true }, { skill: "arcana", recallKnowledge: false, skilled: ["arcana"] })],
+        [true, false, false, true, false, true, false, false]);
+    const { kindles } = await import("../scripts/dependents/kindling.mjs");
+    check("kindling: a damaging fire spell with no duration; not one with a duration, without fire or without damage",
+        [kindles({ traits: ["fire"], damaging: true, duration: "" }), kindles({ traits: ["fire"], damaging: true, duration: "1 minute" }),
+         kindles({ traits: ["cold"], damaging: true, duration: "" }), kindles({ traits: ["fire"], damaging: false, duration: "" })],
+        [true, false, false, false]);
+    const { castWith } = await import("../scripts/economy/cast-this-turn.mjs");
+    const { preselected } = await import("../scripts/riders/apply.mjs");
+    const armillary = [{ key: "ChoiceSet", flag: "dieSize", choices: [{ value: "d6" }, { value: "d8" }] }];
+    const ask = { dieSize: { ifCastThisTurn: ["air", "electricity"], then: "d8", else: "d6" } };
+    check("cast this turn: an air spell this turn counts, last turn's or a fire one does not; armillary's die follows it",
+        [castWith({ turn: "c:1:0", traits: ["air"] }, "c:1:0", ["air", "electricity"]), castWith({ turn: "c:1:0", traits: ["air"] }, "c:2:0", ["air"]),
+         castWith({ turn: "c:1:0", traits: ["fire"] }, "c:1:0", ["air", "electricity"]),
+         preselected(armillary, ask, null, {}, { castThisTurn: () => true })[0].selection, preselected(armillary, ask, null, {}, { castThisTurn: () => false })[0].selection],
+        [true, false, false, "d8", "d6"]);
+    const { potRefusal } = await import("../scripts/dependents/familiar-master.mjs");
+    check("pot of tea: no pot, cold after an hour, out of order, or the infusion that is next",
+        [potRefusal(null, 1, 0), potRefusal({ at: 0, next: 1, lasts: 60 }, 1, 3601), potRefusal({ at: 0, next: 1, lasts: 60 }, 2, 60), potRefusal({ at: 0, next: 2, lasts: 60 }, 2, 60)],
+        ["NoPot", "PotCold", "OutOfOrder", null]);
+    const { highestSlot } = await import("../scripts/dependents/familiar-spellcasting.mjs");
+    check("familiar spellcasting: the highest slot of any prepared or spontaneous entry, cantrips aside",
+        [highestSlot([{ system: { slots: { slot0: { max: 5 }, slot1: { max: 3 }, slot9: { max: 2 } } } }, { system: { slots: { slot10: { max: 1 } } } }]), highestSlot([])], [10, 0]);
+    const { deliveryReach } = await import("../scripts/dependents/familiar-delivery.mjs");
+    check("spell delivery: a Stride and a touch", [deliveryReach(25), deliveryReach(40)], [30, 45]);
+    const { valetMay } = await import("../scripts/dependents/familiar-master.mjs");
+    check("valet: a worn light item; not a stowed one, a held one or one heavier than light",
+        [valetMay({ system: { equipped: { carryType: "worn" }, bulk: { value: 0.1 } } }), valetMay({ system: { equipped: { carryType: "worn" }, bulk: { value: 0.1 }, containerId: "x" } }),
+         valetMay({ system: { equipped: { carryType: "held" }, bulk: { value: 0 } } }), valetMay({ system: { equipped: { carryType: "worn" }, bulk: { value: 1 } } })],
+        [true, false, false, false]);
+    const { burstRank } = await import("../scripts/dependents/familiar-elements.mjs");
+    check("verdant burst: one rank below the highest slot, at least 1", [burstRank([1, 2, 3, 4, 5, 10]), burstRank([1]), burstRank([])], [9, 1, 1]);
+    const { distilled } = await import("../scripts/dependents/familiar-carries.mjs");
+    check("alchemical gut: splash added to persistent damage, or made persistent of the bomb's type",
+        [distilled({ damageType: "fire", persistent: { faces: null, number: 1, type: "fire" } }, 1).persistent.number, distilled({ damageType: "acid", persistent: null }, 2).persistent],
+        [2, { faces: null, number: 2, type: "acid" }]);
+    const { batteryRank } = await import("../scripts/dependents/familiar.mjs");
+    check("spell battery: the rank asked when low enough, else 3 under the highest", [batteryRank(5, 3, 1), batteryRank(5, 3, 2), batteryRank(5, 3, 3), batteryRank(5, 3, null)], [1, 2, 2, 2]);
 }
 
 report("Automation tests");

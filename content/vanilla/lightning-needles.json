@@ -1,0 +1,71 @@
+{
+    "type": "action",
+    "areaTargeting": {
+        "area": {
+            "type": "emanation",
+            "value": 5
+        },
+        "affects": "all"
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "save",
+                "statistic": "fortitude",
+                "dc": "spell",
+                "riders": [
+                    {
+                        "outcomes": [
+                            "failure",
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds",
+                            "of": "target"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "clumsy",
+                            "value": 1
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "failure",
+                            "criticalFailure"
+                        ],
+                        "apply": {
+                            "type": "choice",
+                            "prompt": "ISAACS_AUTOMATION.Vanilla.lightning-needles.Wet",
+                            "options": [
+                                {
+                                    "label": "ISAACS_AUTOMATION.Vanilla.lightning-needles.Soaked",
+                                    "apply": {
+                                        "type": "persistent-damage",
+                                        "formula": "1d4",
+                                        "damageType": "electricity"
+                                    }
+                                },
+                                {
+                                    "label": "ISAACS_AUTOMATION.Vanilla.lightning-needles.Dry",
+                                    "apply": {
+                                        "type": "note",
+                                        "text": "ISAACS_AUTOMATION.Vanilla.lightning-needles.DryNote"
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "needsMasterCast": {
+        "traits": [
+            "air",
+            "electricity"
+        ]
+    }
+}

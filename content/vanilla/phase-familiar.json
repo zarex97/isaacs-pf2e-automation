@@ -1,0 +1,11 @@
+{
+    "type": "spell",
+    "wouldTakeDamage": {
+        "forFamiliar": true,
+        "reduce": 5,
+        "reducePerRank": 2,
+        "immuneTo": [
+            "precision"
+        ]
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "type": "feat",
+    "grantsAction": {
+        "name": "ISAACS_AUTOMATION.Vanilla.rites-of-convocation.Name",
+        "text": "ISAACS_AUTOMATION.Vanilla.rites-of-convocation.Text",
+        "actionType": "passive",
+        "traits": [
+            "exploration"
+        ]
+    },
+    "swapsSlot": {
+        "chooseTrait": "summon",
+        "minutes": 10
+    }
+}

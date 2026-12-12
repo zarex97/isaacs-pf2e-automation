@@ -385,6 +385,15 @@ export function actionRefused(action) {
     return condition ? refuse(action.actor, action.name, condition) : false;
 }
 
+/**
+ * Every creature concealed to this one (1.9.0): an effect's `self:all-concealed` roll option, unless it has greater darkvision —
+ * *Shroud of Night*: "unless it has greater darkvision, all creatures are Concealed to it".
+ */
+export function seesAllConcealed(actor) {
+    if (!actor?.getRollOptions?.(["all"])?.includes("self:all-concealed")) return false;
+    return ![...(actor.perception?.senses ?? [])].some((sense) => sense.type === "greater-darkvision");
+}
+
 /** A flat check a condition asks before an action or a spell takes effect (CND-09d, CND-20b, CND-38c). */
 export async function flatCheckPassed(item, { spell = false } = {}) {
     if (!conditionsAutomated() || !item?.actor) return true;
@@ -393,6 +402,10 @@ export async function flatCheckPassed(item, { spell = false } = {}) {
         conditions: { deafened: holds(actor, "deafened"), grabbed: holds(actor, "grabbed"), stupefied: valueOf(actor, "stupefied") },
         traits: item.system?.traits?.value ?? [],
         spell,
+        effects: actor.itemTypes.effect.flatMap((effect) => {
+            const spec = effect.flags?.[LIB_ID]?.flatCheck;
+            return spec ? [{ slug: effect.name, traits: spec.traits ?? [], dc: spec.dc, spells: spec.spells === true }] : [];
+        }),
     });
     if (!owed) return true;
     const roll = await new Roll("1d20").evaluate();
@@ -503,7 +516,7 @@ export const Conditions = {
             const target = context.target?.actor;
             if (!attacker || !target) return true;
             const dc = R.attackFlatCheck({
-                attacker: { dazzled: holds(attacker, "dazzled") },
+                attacker: { dazzled: holds(attacker, "dazzled") || seesAllConcealed(attacker) },
                 target: { hidden: holds(target, "hidden"), undetected: holds(target, "undetected"), unnoticed: holds(target, "unnoticed"), invisible: holds(target, "invisible") },
                 concealedAlready: !!concealmentOf(attacker, target),
             });

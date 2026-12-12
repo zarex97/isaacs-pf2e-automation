@@ -50,6 +50,30 @@ import { Entrench } from "./weapons/entrench.mjs";
 import { AsksFirst } from "./vanilla/asks-first.mjs";
 import { Information } from "./vanilla/information.mjs";
 import { RuneCapacity } from "./vanilla/rune-capacity.mjs";
+import { UnarmoredProficiency } from "./vanilla/unarmored-proficiency.mjs";
+import { TurnsBack } from "./vanilla/turns-back.mjs";
+import { WindWall } from "./targeting/wind-wall.mjs";
+import { RaiseDead } from "./vanilla/raise-dead.mjs";
+import { TemporaryEffects } from "./economy/temporary-effects.mjs";
+import { FamiliarLanguage } from "./dependents/familiar-language.mjs";
+import { ScatterSwarm } from "./vanilla/scatter-swarm.mjs";
+import { Portents } from "./vanilla/portents.mjs";
+import { CeremonialKnife } from "./dependents/ceremonial-knife.mjs";
+import { WitchsBottle } from "./vanilla/witchs-bottle.mjs";
+import { CovenSpell } from "./economy/coven-spell.mjs";
+import { WitchsBroom } from "./vanilla/witchs-broom.mjs";
+import { WitchsHut } from "./vanilla/witchs-hut.mjs";
+import { ContinuedUse } from "./vanilla/continued-use.mjs";
+import { DamageAvoidance } from "./dependents/damage-avoidance.mjs";
+import { FamiliarAid } from "./dependents/familiar-aid.mjs";
+import { Kindling } from "./dependents/kindling.mjs";
+import { CastThisTurn } from "./economy/cast-this-turn.mjs";
+import { Dormant } from "./riders/dormant.mjs";
+import { FamiliarSpellcasting } from "./dependents/familiar-spellcasting.mjs";
+import { FamiliarDelivery } from "./dependents/familiar-delivery.mjs";
+import { FamiliarCarries } from "./dependents/familiar-carries.mjs";
+import { FamiliarMaster } from "./dependents/familiar-master.mjs";
+import { FamiliarElements } from "./dependents/familiar-elements.mjs";
 import { Hiding } from "./vanilla/hiding.mjs";
 import { ArmorSpellBonus } from "./vanilla/armor-spell-bonus.mjs";
 import { ItemPreparation } from "./lib/item-preparation.mjs";
@@ -76,12 +100,41 @@ import { Mortar } from "./dependents/mortar.mjs";
 import { Waivers } from "./riders/waivers.mjs";
 import { FormulaGrant } from "./vanilla/formula-grant.mjs";
 import { TakenAgain } from "./vanilla/taken-again.mjs";
+import { IfTrainedChoose } from "./vanilla/if-trained-choose.mjs";
+import { RepertoireCantrips } from "./vanilla/repertoire-cantrips.mjs";
+import { SiphonPower } from "./vanilla/siphon-power.mjs";
+import { SwapsSlot } from "./dependents/swaps-slot.mjs";
+import { VisionLink } from "./riders/vision-link.mjs";
+import { Vengeance } from "./riders/vengeance.mjs";
+import { SustainOnDamage } from "./riders/sustain-on-damage.mjs";
+import { FamiliarWings } from "./dependents/familiar-wings.mjs";
+import { Unravel } from "./riders/unravel.mjs";
+import { Pact } from "./riders/pact.mjs";
+import { Approach } from "./riders/approach.mjs";
+import { SpiritObject } from "./riders/spirit-object.mjs";
+import { StartAura } from "./riders/start-aura.mjs";
+import { DejaVu } from "./riders/deja-vu.mjs";
 import { ManeuverWeapon } from "./weapons/maneuver-weapon.mjs";
 import { StrikeGates } from "./weapons/strike-gates.mjs";
 import { TargetMarks } from "./lib/target-marks.mjs";
 import { Fortification } from "./vanilla/fortification.mjs";
 import { OfferedAt } from "./economy/offered-at.mjs";
 import { Flourish } from "./economy/flourish.mjs";
+import { Refocus } from "./economy/refocus.mjs";
+import { TurnLimit } from "./economy/turn-limit.mjs";
+import { Familiar } from "./dependents/familiar.mjs";
+import { SustainAnother } from "./riders/sustain-another.mjs";
+import { Spellshape } from "./economy/spellshape.mjs";
+import { Charge } from "./dependents/charge.mjs";
+import { ChargeAura } from "./dependents/charge-aura.mjs";
+import { AsksSuboption } from "./vanilla/asks-suboption.mjs";
+import { FooledDetection } from "./vanilla/fooled-detection.mjs";
+import { FamiliarLearning } from "./dependents/familiar-learning.mjs";
+import { FamiliarRelease } from "./dependents/familiar-release.mjs";
+import { ObjectFamiliar } from "./dependents/object-familiar.mjs";
+import { SkillRules } from "./economy/skill-rules.mjs";
+import { Subtle } from "./economy/subtle.mjs";
+import { Counterspell } from "./economy/counterspell.mjs";
 import { ArmsStrike } from "./vanilla/arms-strike.mjs";
 import { FrequencyGuard } from "./economy/frequency-guard.mjs";
 import { Recharge } from "./economy/recharge.mjs";
@@ -104,6 +157,8 @@ import { Affliction } from "./riders/affliction.mjs";
 import { Unobserved } from "./riders/unobserved.mjs";
 import { SetAside } from "./riders/set-aside.mjs";
 import { Fall } from "./riders/fall.mjs";
+import { ShareLore } from "./riders/share-lore.mjs";
+import { Steal } from "./riders/steal.mjs";
 import { Forbids } from "./riders/forbids.mjs";
 import { Guardian } from "./riders/guardian.mjs";
 import { Conditions } from "./conditions/index.mjs";
@@ -124,6 +179,10 @@ import { registerEnemyTerrain } from "./targeting/enemy-terrain.mjs";
 import { Extensions } from "./targeting/extensions.mjs";
 import { AreaTargeting } from "./targeting/index.mjs";
 import { Lingering } from "./targeting/lingering.mjs";
+import { LingeringRider } from "./targeting/lingering-rider.mjs";
+import { UseAction } from "./riders/use-action.mjs";
+import { Prolong } from "./riders/prolong.mjs";
+import { ConsecutiveHit } from "./riders/consecutive-hit.mjs";
 import { Inside } from "./targeting/inside.mjs";
 import { Sustain } from "./riders/sustain.mjs";
 import { registerTargetTiming, registerEndsWith, registerHostileEnd } from "./riders/apply.mjs";
@@ -203,12 +262,37 @@ export const INIT = [
     ["a check waiver set up again", () => { Waivers.register(); Waivers.registerHooks(); }],
     ["formulas an item grants", () => FormulaGrant.registerHooks()],
     ["a feat taken again only from a level", () => TakenAgain.registerHooks()],
+    ["a skill already trained asks for another", () => IfTrainedChoose.registerHooks()],
+    ["cantrips added to a repertoire", () => RepertoireCantrips.registerHooks()],
     ["a maneuver made with a weapon", () => { ManeuverWeapon.register(); ManeuverWeapon.registerHooks(); }],
     ["a Strike within reach, with the hand it needs", () => { StrikeGates.register(); StrikeGates.registerHooks(); }],
     ["marks of the one creature targeted", () => TargetMarks.register()],
     ["a critical hit turned by fortification", () => Fortification.register()],
     ["a free action offered as its trigger comes", () => OfferedAt.registerHooks()],
     ["one flourish a round", () => Flourish.register()],
+    ["one hex a turn", () => TurnLimit.register()],
+    ["the familiar, a minion kept like a Dependent", () => { Familiar.register(); Familiar.registerHooks(); }],
+    ["a Sustain of another spell", () => SustainAnother.register()],
+    ["a patron's spell cast without a slot", () => SiphonPower.register()],
+    ["a prepared slot swapped with the familiar", () => { SwapsSlot.register(); SwapsSlot.registerHooks(); }],
+    ["two creatures sharing their sight", () => VisionLink.registerHooks()],
+    ["harm turned back on its doer", () => Vengeance.registerHooks()],
+    ["damage that Sustains a spell", () => SustainOnDamage.registerHooks()],
+    ["a familiar flying to an ally and riding along", () => { FamiliarWings.register(); FamiliarWings.registerHooks(); }],
+    ["an ability unravelled", () => { Unravel.register(); Unravel.registerHooks(); }],
+    ["a pact offered, kept or broken", () => { Pact.register(); Pact.registerHooks(); }],
+    ["hurt for drawing nearer", () => Approach.registerHooks()],
+    ["an object brought to life", () => { SpiritObject.register(); SpiritObject.registerHooks(); }],
+    ["an emanation acting at a turn's start", () => StartAura.registerHooks()],
+    ["a turn lived twice", () => { DejaVu.register(); DejaVu.registerHooks(); }],
+    ["a spellshape arms the next cast", () => { Spellshape.register(); Spellshape.registerHooks(); }],
+    ["a charge designated at the night's rest", () => { Charge.register(); Charge.registerHooks(); }],
+    ["an emanation centred on a charge", () => { ChargeAura.register(); ChargeAura.registerHooks(); }],
+    ["a suboption asked on a cast or Sustain", () => AsksSuboption.register()],
+    ["a detection spell fooled by a disguise", () => FooledDetection.register()],
+    ["a familiar taught a spell", () => { FamiliarLearning.register(); FamiliarLearning.registerHooks(); }],
+    ["a familiar released, retrained or aquatic", () => { FamiliarRelease.register(); FamiliarRelease.registerHooks(); }],
+    ["an object familiar", () => ObjectFamiliar.registerHooks()],
     ["half the character's level, as a roll option", () => HalfLevel.register()],
     ["a feat that must fill its slot", () => FillsSlot.registerHooks()],
     ["the Invent downtime activity", () => { Invent.register(); Invent.registerHooks(); }],
@@ -250,6 +334,30 @@ export const INIT = [
     ["a condition only the table knows, asked first", () => AsksFirst.register()],
     ["what a gadget gathers, told to the GM", () => { Information.register(); Information.registerHooks(); }],
     ["one more property rune on the innovation", () => { RuneCapacity.register(); RuneCapacity.registerHooks(); }],
+    ["AC on the unarmored proficiency", () => UnarmoredProficiency.register()],
+    ["a mental effect turned back; one contingency at a time", () => TurnsBack.register()],
+    ["a wall of wind", () => { WindWall.register(); WindWall.registerHooks(); }],
+    ["a soul called back", () => { RaiseDead.register(); RaiseDead.registerHooks(); }],
+    ["a temporary item's effects end with it", () => TemporaryEffects.registerHooks()],
+    ["speaking with the familiar's kin", () => FamiliarLanguage.registerHooks()],
+    ["a swarm scattered by the familiar", () => { ScatterSwarm.register(); ScatterSwarm.registerHooks(); }],
+    ["a portent read in a fall", () => Portents.register()],
+    ["a knife made a wand", () => { CeremonialKnife.register(); CeremonialKnife.registerHooks(); }],
+    ["a hex in a bottle", () => { WitchsBottle.register(); WitchsBottle.registerHooks(); }],
+    ["an ally's spell linked to the witch's", () => CovenSpell.register()],
+    ["a broom anointed to fly", () => { WitchsBroom.register(); WitchsBroom.registerHooks(); }],
+    ["a hut brought to life", () => { WitchsHut.register(); WitchsHut.registerHooks(); }],
+    ["what a familiar gives its master", () => { FamiliarMaster.register(); FamiliarMaster.registerHooks(); }],
+    ["an elemental familiar's nature", () => { FamiliarElements.register(); FamiliarElements.registerHooks(); }],
+    ["a use continued the next round", () => ContinuedUse.register()],
+    ["a success that avoids damage", () => { DamageAvoidance.register(); DamageAvoidance.registerHooks(); }],
+    ["a familiar aids its master", () => FamiliarAid.register()],
+    ["a familiar sacrificed to a spell", () => { Kindling.register(); Kindling.registerHooks(); }],
+    ["a spell cast this turn", () => CastThisTurn.register()],
+    ["a dormant creature", () => { Dormant.register(); Dormant.registerHooks(); }],
+    ["a familiar casting its master's spell", () => { FamiliarSpellcasting.register(); FamiliarSpellcasting.registerHooks(); }],
+    ["a familiar delivers a touch spell", () => FamiliarDelivery.register()],
+    ["what a familiar carries", () => { FamiliarCarries.register(); FamiliarCarries.registerHooks(); }],
     ["Hide and Sneak need cover or concealment", () => { Hiding.register(); Hiding.registerHooks(); }],
     ["a bonus against spells aimed at the armor", () => ArmorSpellBonus.register()],
     ["nonlethal damage knocks out", () => Nonlethal.register()],
@@ -337,6 +445,10 @@ export const INIT = [
     ["a revealed creature is seen", () => Reveal.registerMode()],
     ["a light set down", () => { LightOrb.register(); LightOrb.registerHooks(); }],
     ["pf2e's conditions, made to do what they say", () => { Conditions.registerSettings(); Conditions.registerHooks(); Conditions.register(); }],
+    ["Refocus restores a Focus Point", () => { Refocus.registerSettings(); Refocus.registerHooks(); }],
+    ["skills as Player Core builds them", () => { SkillRules.registerSettings(); SkillRules.registerHooks(); }],
+    ["a subtle cast seen by no one else", () => Subtle.registerHooks()],
+    ["a foe's Counterspell", () => Counterspell.register()],
 ];
 
 /**
@@ -349,6 +461,11 @@ export const RIDER_INIT = [
     ["the banishment register", () => { Banish.registerSettings(); Banish.registerHooks(); }],
     ["enemies-only difficult terrain", () => registerEnemyTerrain()],
     ["lingering areas", () => { Lingering.register(); Lingering.registerHooks(); }],
+    ["an area made docile by a spell over it", () => AreaTargeting.registerAfterAim("an area pacified", 40, (config, regions) => Lingering.pacify(config, regions))],
+    ["a lingering area a rider leaves", () => LingeringRider.register()],
+    ["a familiar using an action, or its master's Recall Knowledge", () => UseAction.register()],
+    ["a timed condition prolonged", () => Prolong.register()],
+    ["a second hit in a row", () => { ConsecutiveHit.register(); ConsecutiveHit.registerHooks(); }],
     ["areas held while inside", () => Inside.registerHooks()],
     ["sustaining a spell that grows", () => Sustain.registerHooks()],
     ["effects timed to their target's turn", () => registerTargetTiming()],
@@ -357,10 +474,12 @@ export const RIDER_INIT = [
     ["a ward its attackers save against", () => Deters.register()],
     ["dismissing an area", () => Dismiss.registerHooks()],
     ["an action spent from a creature's effect", () => { OriginAction.register(); OriginAction.registerHooks(); }],
-    ["afflictions: stage damage and the save at the end of each turn", () => Affliction.registerHooks()],
+    ["afflictions: stage damage and the save at the end of each turn", () => { Affliction.register(); Affliction.registerHooks(); }],
     ["a creature one cannot observe", () => Unobserved.register()],
     ["what a near-miss counteract set aside, put back", () => SetAside.registerHooks()],
     ["a creature kept on the ground", () => Fall.registerHooks()],
+    ["Lore lent while a spell lasts", () => ShareLore.registerHooks()],
+    ["things stolen by a spell", () => { Steal.register(); Steal.registerHooks(); }],
     ["what a form forbids", () => Forbids.register()],
     ["a guardian that takes a Strike first", () => Guardian.register()],
     ["overlapping areas' relay", () => Overlap.registerRelay()],

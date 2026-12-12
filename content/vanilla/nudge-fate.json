@@ -15,5 +15,8 @@
                 "nudge": true
             }
         }
-    ]
+    ],
+    "areaTargeting": {
+        "maxTargets": 1
+    }
 }

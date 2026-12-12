@@ -41,6 +41,14 @@
             "Conditions": {
                 "Name": "Automate conditions",
                 "Hint": "Make pf2e's conditions do what their text says where pf2e leaves it to the table: frightened drops at the end of each turn, stunned counts down, dying rolls its recovery check, worsens when hurt and kills at its maximum, healing wakes, the wounded condition follows, and the flat checks and refused actions some conditions ask for. Off leaves conditions to pf2e alone."
+            },
+            "SkillRules": {
+                "Name": "Skill feats and skill increases follow the rules",
+                "Hint": "A skill feat taken by hand needs the skill its prerequisite names, at that rank; a character's skill rank rises one step at a time, to expert at most before 7th level and master before 15th. Off leaves both to the table."
+            },
+            "RefocusRestores": {
+                "Name": "Refocus restores a Focus Point",
+                "Hint": "pf2e's Refocus action restores nothing. On, using it restores 1 Focus Point (more where a feat says so), up to the pool's maximum. Off leaves the points to the table; what a class needs to Refocus is still asked."
             }
         },
         "Aim": {
@@ -187,7 +195,11 @@
             "BoltFlavor": "{name} — a lightning bolt",
             "Bolted": "a bolt falls on {name}",
             "NoBolt": "no bolt",
-            "Crossed": "{name} is dispersed: {token} crossed its edge."
+            "Crossed": "{name} is dispersed: {token} crossed its edge.",
+            "Docile": "{name} is docile and makes no mischief.",
+            "Moved": "Moved {feet} feet {direction}.",
+            "Repeated": "{name} makes mischief again.",
+            "Pacified": "{by} over {name}: docile for the rest of the spell."
         },
         "Barrier": {
             "Lost": "{name} is lost: {names} stand where it would go.",
@@ -260,7 +272,8 @@
             "Again": "{actor} is exposed to {name} again: stage {stage}.",
             "Stage": "stage {stage}",
             "Cured": "{actor} recovers from {name}.",
-            "Expired": "{name} runs its course on {actor}."
+            "Expired": "{name} runs its course on {actor}.",
+            "Immune": "{actor} is immune to {name}."
         },
         "OriginAction": {
             "Description": "{name}: from {target}, the creature {spell} marked. Each use spends one.",
@@ -279,6 +292,9 @@
             "HeldWeapon": "{name} needs a weapon in hand.",
             "FlyingTarget": "{name} needs a target in the air.",
             "OwnFamiliar": "{name} needs your own familiar targeted.",
+            "NoFamiliar": "You have no living familiar: {name} does nothing.",
+            "OwnCompanion": "{name} needs your own companion or familiar targeted.",
+            "NoCompanion": "You have no living companion: {name} does nothing.",
             "ObjectTarget": "{name} needs an unattended object targeted: loot or a vehicle, no more than 80 Bulk or 20 feet across.",
             "CorpseTarget": "{name} needs a corpse targeted.",
             "AnimalTarget": "{name} needs an animal targeted.",
@@ -291,6 +307,7 @@
             "TargetCondition": "{name} needs a target that is {condition}.",
             "TargetAllTraits": "{name} needs a target that is {traits}, of level {rank} or lower.",
             "CasterNotTraits": "{name} needs a caster with blood, not {traits}.",
+            "TargetsSelf": "{name} can target only you.",
             "TargetsHostile": "{name} needs two targets hostile toward each other.",
             "FreeHand": "{name} needs a free hand.",
             "TargetEnemyInReach": "{name} needs one enemy within your reach ({feet} feet) targeted.",
@@ -300,7 +317,9 @@
             "TargetAlly": "{name} needs an ally targeted.",
             "Carries": "{name} needs the right tools on you.",
             "InnovationAdjacent": "{name} needs your innovation adjacent to you, or held or worn.",
-            "TargetMaxSize": "{name} needs one target no larger than {size}."
+            "TargetMaxSize": "{name} needs one target no larger than {size}.",
+            "StrikeTagged": "{name} needs a Strike with one of the weapons it names.",
+            "BleedOrSlash": "{name} needs a target taking persistent bleed damage, or one your last Strike hit for {type} damage."
         },
         "Dismiss": {
             "Name": "Dismiss {name}",
@@ -493,7 +512,9 @@
         },
         "Strikes": {
             "MissingOne": "{item} could not find {missing} on the sheet, so that Strike was not made.",
-            "MissingMany": "{item} could not find {missing} on the sheet, so those Strikes were not made."
+            "MissingMany": "{item} could not find {missing} on the sheet, so those Strikes were not made.",
+            "NoTagged": "{item}: no Strike with the weapon it names.",
+            "WhichTagged": "Which does {actor} Strike with?"
         },
         "Heal": {
             "Regains": "{item}: <strong>{actor}</strong> regains {healed} Hit Points",
@@ -618,6 +639,7 @@
                 "waivesCheck": "Passes a check without rolling",
                 "grantsFormulas": "Grants formulas",
                 "takenAgainAt": "Taken again from a level",
+                "ifTrainedChoose": "Another skill if already trained",
                 "fortification": "Fortification",
                 "launchesMortar": "Launches the light mortar",
                 "mortarEfficiency": "Aim, then Load or Launch",
@@ -664,7 +686,82 @@
                 "gravityWell": "A well of upturned gravity",
                 "seals": "A seal against the summoned",
                 "animatesCorpse": "Animates a corpse",
-                "skates": "Wheels that carry their wearer"
+                "skates": "Wheels that carry their wearer",
+                "liftsTurnLimit": "Lifts a once-a-turn limit",
+                "keepsFamiliar": "Keeps a familiar",
+                "familiarAbility": "A familiar ability always on",
+                "grantsSpells": "Grants spells",
+                "sustainsAnother": "Sustains another spell",
+                "refocusRefills": "Refocus refills the pool",
+                "extraCantrips": "More cantrip slots",
+                "familiarActions": "Actions for the familiar",
+                "spellcastingBenefit": "An archetype's spellcasting",
+                "spellcastingBreadth": "More archetype slots",
+                "spellshape": "Spellshape",
+                "pickRequires": "What a pick needs",
+                "commandsFamiliar": "Commands the familiar",
+                "extraSlotBelow": "One more slot",
+                "designatesCharge": "Charges",
+                "centersOnCharge": "Emanation on a charge",
+                "lendsSpell": "A spell lent to a charge",
+                "familiarLearns": "The familiar learns spells",
+                "releasesFamiliar": "The familiar can be released",
+                "asksAquatic": "An aquatic pet",
+                "objectFamiliar": "An object familiar",
+                "flanksFor": "Flanks for its allies",
+                "counterspell": "Counterspell",
+                "consecutiveHit": "A second hit in a row",
+                "choiceExcludesHeld": "Its choice leaves out what is held",
+                "steadyCasting": "A disrupted spell may hold",
+                "extraSlots": "Extra spell slots",
+                "fooledDetection": "Fools lesser detection",
+                "chargesByPatron": "Witches of a patron as charges",
+                "impartsRitual": "A ritual given to a charge",
+                "asksSuboption": "A choice asked on cast and Sustain",
+                "repertoireCantrips": "Cantrips added to a repertoire",
+                "siphonsPower": "A patron's spell without a slot",
+                "swapsSlot": "A prepared slot swapped",
+                "offeredWithin": "Offered within reach",
+                "spiritObject": "An object brought to life",
+                "unarmoredProficiency": "AC on the unarmored proficiency",
+                "turnsBack": "Turned back on its source",
+                "raisesDead": "Raises the dead",
+                "familiarLanguage": "Speaks with the familiar's kin",
+                "scatterSwarm": "A swarm scattered by the familiar",
+                "portent": "A portent read in a fall",
+                "ceremonialKnife": "A knife made a wand",
+                "bottlesHex": "A hex in a bottle",
+                "covenSpell": "An ally's spell linked to the witch's",
+                "reflectsSpell": "A countered spell turned back",
+                "anointsBroom": "A broom anointed to fly",
+                "animatesHut": "A hut brought to life",
+                "masterEffect": "An effect for the master",
+                "masterAction": "An action for the master",
+                "landSwimFromTop": "Land and swim at the higher",
+                "stillInvisible": "Invisible when still",
+                "warmsAround": "Warms those around it",
+                "resistsMetal": "Resists metal weapons",
+                "lightHeals": "Heals in bright light",
+                "healsOnRefocus": "Healed by Refocus",
+                "actsUncommanded": "One action uncommanded",
+                "continuesNextRound": "Continued the next round",
+                "avoidsDamageOnSave": "No damage on a success",
+                "choiceExcludesOwn": "Another copy's answer left out",
+                "accompanies": "Accompanies its master",
+                "aidsMaster": "Aids its master",
+                "sacrificedForSpell": "Sacrificed to a spell",
+                "needsMasterCast": "Needs its master's spell",
+                "familiarAura": "An aura from the familiar",
+                "revivesAtRest": "Brought back at rest",
+                "asksMasterLanguage": "Speaks a master's language",
+                "familiarCasts": "Casts one of its master's spells",
+                "deliversTouch": "Delivers touch spells",
+                "burstsOnDeath": "A heal when it dies",
+                "inscribesSeal": "A seal at the day's preparations",
+                "ignoresDifficultTerrain": "Ignores difficult terrain",
+                "swallowsBomb": "Swallows a bomb",
+                "deliversItem": "Takes an item to deliver",
+                "handsOver": "Hands an item over"
             },
             "Source": {
                 "Flags": "Written on this item ({module})",
@@ -690,6 +787,7 @@
             "WaivesCheck": "Once, passes a {check} flat check without rolling; set up again in 10 minutes",
             "GrantsFormulas": "Asks for {count} {traits} formulas, and more as the rank rises",
             "TakenAgainAt": "Another copy only from level {level}",
+            "IfTrainedChoose": "Already trained in the skill it trains: asks for another",
             "Fortification": "Critical hits against the wearer: a DC {dc} flat check turns them into hits",
             "LaunchesMortar": "Runs a Launch of the light mortar, shaped by the feat",
             "MortarEfficiency": "Aims the light mortar, then Loads or Launches it, in one action, once per turn",
@@ -737,7 +835,82 @@
             "GravityWell": "A {radius}-foot cylinder {height} feet tall lifts creatures for {rounds} rounds",
             "Seals": "Summoned creatures save (Will DC {dc}) to enter or Strike into it",
             "AnimatesCorpse": "An adjacent corpse rises as a minion for {minutes} minute(s)",
-            "Skates": "Skate up to {times}× Speed in a line, one 90° turn on Acrobatics DC {dc}"
+            "Skates": "Skate up to {times}× Speed in a line, one 90° turn on Acrobatics DC {dc}",
+            "LiftsTurnLimit": "No longer limited to one {trait} each turn",
+            "KeepsFamiliar": "The familiar is made if missing, holds the spells, and is replaced at the night's rest after it dies",
+            "FamiliarAbility": "The familiar always has {ability}, outside the day's picks",
+            "GrantsSpells": "Puts {spells} where they are cast from",
+            "SustainsAnother": "Sustains one of the holder's running spells {trait}",
+            "RefocusRefills": "Refocusing refills the whole focus pool",
+            "ExtraCantrips": "{n} more cantrip slots in the prepared entry the module keeps",
+            "FamiliarActions": "The familiar has {actions}, kept on a replacement",
+            "SpellcastingBenefit": "The {tier} spellcasting benefit: the archetype entry's slots",
+            "SpellcastingBreadth": "One more archetype slot of every rank but the two highest",
+            "Spellshape": "Arms the next Cast a Spell only; any other action wastes it",
+            "PickRequires": "Picking it is refused until its prerequisite is met",
+            "CommandsFamiliar": "Using it Commands the familiar: it may act this turn",
+            "ExtraSlotBelow": "One more spell slot {n} ranks below the highest, in the kept entry",
+            "DesignatesCharge": "Designates {count} charge(s) at the night's rest",
+            "CentersOnCharge": "Its emanation can stand on a charge within {feet} feet",
+            "LendsSpell": "Lends a familiar's spell to a charge at each night's rest",
+            "FamiliarLearns": "Teach your familiar: a scroll, or another witch's familiar",
+            "ReleasesFamiliar": "Release your familiar: a new one takes its place",
+            "AsksAquatic": "Asks whether the pet is aquatic",
+            "ObjectFamiliar": "Asks whether the familiar is an object: no Speed until animated, construct each day",
+            "FlanksFor": "Its holder flanks for its allies, though it cannot attack",
+            "Counterspell": "Offered when a foe it sees casts a spell it has prepared",
+            "ConsecutiveHit": "Its bonus switches on by itself for a second hit in a row on one creature",
+            "ChoiceExcludesHeld": "Its choice does not offer what its holder already has",
+            "SteadyCasting": "A reaction that would disrupt a spell first faces a DC {dc} flat check",
+            "ExtraSlots": "Extra slots in the familiar's entry: {slots}",
+            "FooledDetection": "A detection spell of lower rank reads something else: the GM is told",
+            "ChargesByPatron": "Allied witches of the chosen patron in sight count as charges",
+            "ImpartsRitual": "Can give a ritual it knows to a charge",
+            "AsksSuboption": "Asks for its choice on every cast and Sustain",
+            "RepertoireCantrips": "Asks for {count} cantrips for a spontaneous repertoire",
+            "SiphonsPower": "Casts a patron's or lesson's spell, {below} rank or more below the highest slot, spending no slot; refused once you have acted this turn in an encounter",
+            "SwapsSlot": "A {minutes}-minute communion with the familiar puts its spell in a prepared slot",
+            "OfferedWithin": "Offered when an ally moves within {feet} feet",
+            "SpiritObject": "Animates the object targeted: it moves where you place it, and your command moves it again or has it Strike",
+            "UnarmoredProficiency": "While this effect lasts, AC uses the unarmored proficiency, even in armor",
+            "TurnsBack": "Offered when a {trait} effect targets its holder; the source rolls {save}",
+            "RaisesDead": "A creature dead no longer than {days} days; its cost paid and its daily resources emptied only if it returns",
+            "FamiliarLanguage": "The GM is told whose kin; a new familiar suspends it {days} days",
+            "ScatterSwarm": "Refused without a swarm in the familiar's space; it takes its area weakness as {types}",
+            "Portent": "Offered when a creature within {within} feet drops to 0 HP; a d12 picks the type its next blow is weak to",
+            "CeremonialKnife": "At the night's rest a knife holds one of the familiar's spells, cast once a day",
+            "BottlesHex": "{minutes} minutes and a Focus Point brew a potion that casts a hex at whoever drinks it",
+            "CovenSpell": "Offered as an ally within {within} feet casts: a damage bonus equal to the rank, or one of your spellshapes",
+            "ReflectsSpell": "After a successful Counterspell, a spell with targets or an area may be turned on its caster alone",
+            "AnointsBroom": "At the night's rest a staff, polearm or broom is anointed; held, it is ridden at a fly Speed of {fly} feet",
+            "AnimatesHut": "A day's rite animates a hut ({hp} HP) that takes its witch's commands",
+            "MasterEffect": "Its master carries the ability's effect while the familiar holds it",
+            "MasterAction": "Its master has the ability's action while the familiar holds it",
+            "LandSwimFromTop": "Its land and swim Speeds are the higher of the two its other abilities set",
+            "StillInvisible": "A round without moving or acting makes it invisible until it moves or acts",
+            "WarmsAround": "Creatures within its emanation take no damage from severe environmental cold",
+            "ResistsMetal": "Physical damage from a metal weapon is reduced by half its master's level",
+            "LightHeals": "After a round in bright light it gains fast healing of half its master's level, lost out of it",
+            "HealsOnRefocus": "The master's Refocus heals the familiar by the master's level",
+            "ActsUncommanded": "In an encounter, uncommanded, it still takes one action a round",
+            "ContinuesNextRound": "Used again the very next round, it continues: no frequency spent, and its riders know it",
+            "AvoidsDamageOnSave": "A success on the chosen save leaves it no damage; what else the save brings still lands",
+            "ChoiceExcludesOwn": "Its choice leaves out what another copy of it already chose",
+            "Accompanies": "The master's check in that skill takes a circumstance bonus while the familiar is near and able",
+            "AidsMaster": "Prepared, its one reaction a round Aids its master's check in these skills, succeeding by itself (critically at master proficiency)",
+            "SacrificedForSpell": "Casting a damaging fire spell with no duration, its master may sacrifice it for twice the rank in status damage",
+            "NeedsMasterCast": "Refused unless its master cast a spell with {traits} this turn",
+            "FamiliarAura": "Creatures within its emanation carry an effect of its rules",
+            "RevivesAtRest": "Dead, its master is asked at the night's rest whether to bring it back",
+            "AsksMasterLanguage": "As it arrives, one of the master's languages is picked and the familiar speaks it",
+            "FamiliarCasts": "One of its master's spells, picked as it arrives, cast once a day from the familiar with the master's attack and DC",
+            "DeliversTouch": "In its master's space, it may carry its master's touch spell to a target within its Speed, spending its actions",
+            "BurstsOnDeath": "Dying, it heals the living around it with a 3-action Heal a rank below its master's highest slot",
+            "InscribesSeal": "At each night's rest an element is inscribed; Kindling answers that element's spells too",
+            "IgnoresDifficultTerrain": "The module's difficult terrain costs its holder nothing extra",
+            "SwallowsBomb": "Its master's bomb, fed to it, comes back distilled a minute later",
+            "DeliversItem": "A Command that has the familiar take a held item of light Bulk or less",
+            "HandsOver": "The familiar gives what it carries to a creature within 5 feet, or administers an elixir"
         },
         "Vanilla": {
             "command": {
@@ -1645,6 +1818,456 @@
             "electromuscular-stimulator": {
                 "Limit": "Stimulated: the extra action is Stride or Strike only",
                 "LimitNote": "{actor}'s quickened action from the stimulator can be used only to Stride or Strike this round."
+            },
+            "déjà-vu": {
+                "Loop": "Déjà Vu"
+            },
+            "feet-to-fins": {
+                "Fins": "Feet to Fins"
+            },
+            "mad-monkeys": {
+                "Prompt": "Which mischief do the monkeys make?",
+                "Burglary": "Flagrant Burglary",
+                "Din": "Raucous Din",
+                "Gymnastics": "Tumultuous Gymnastics",
+                "Immune": "Immune",
+                "Clinging": "Clinging",
+                "Monkeys": "Mad Monkeys"
+            },
+            "ring-of-truth": {
+                "Ring": "Ring of Truth",
+                "Inside": "–2 status penalty to Deception checks while in the ring.",
+                "Rings": "the bell rings even on a lie",
+                "Deceives": "the bell rings on a lie that beats every listener's Perception",
+                "Sees": "the bell never rings on a lie",
+                "RingsNote": "Ring of Truth: the bell rings for this creature even when it lies.",
+                "DeceivesNote": "Ring of Truth: when this creature lies, the bell still rings if its Deception succeeds against everyone listening.",
+                "SeesNote": "Ring of Truth: the bell never rings when this creature lies."
+            },
+            "wall-of-wind": {
+                "Line60": "60-foot wall",
+                "Line30": "30-foot wall",
+                "Line10": "10-foot wall",
+                "Wall": "Wall of Wind",
+                "Two30": "Two 30-foot lengths",
+                "Three20": "Three 20-foot lengths",
+                "Six10": "Six 10-foot lengths"
+            },
+            "subconscious-suggestion": {
+                "Prompt": "The trigger, and the course of action the target follows when it comes",
+                "Suggestion": "Trigger and suggestion",
+                "Planted": "planted (1 minute once triggered)",
+                "PlantedHour": "planted (1 hour once triggered)",
+                "Noticed": "Subconscious Suggestion: the target critically succeeded and knows the caster tried to control it; tell its owner.",
+                "Trigger": "The trigger",
+                "Comes": "Subconscious Suggestion: the trigger comes",
+                "Following": "following the suggestion",
+                "ToGm": "Subconscious Suggestion is planted: the trigger and the course are on the target's effect. When the trigger comes, use its “The trigger comes”."
+            },
+            "field-of-life": {
+                "Field": "Field of Life",
+                "Inside": "A living creature that starts its turn here regains Hit Points; an undead one takes vitality damage.",
+                "Healing": "Field of Life"
+            },
+            "raise-dead": {
+                "Clumsy": "Raise Dead: Clumsy 2",
+                "Drained": "Raise Dead: Drained 2",
+                "Enfeebled": "Raise Dead: Enfeebled 2"
+            },
+            "blood-ward": {
+                "Prompt": "Ward against creatures with which trait?",
+                "Ward": "blood ward"
+            },
+            "buzzing-bites": {
+                "Bites": "buzzing bites",
+                "Immune": "immune to Buzzing Bites",
+                "AlreadyImmune": "The target is temporarily immune to Buzzing Bites: the hex does nothing."
+            },
+            "clinging-ice": {
+                "Ice": "clinging ice"
+            },
+            "discern-secrets": {
+                "Secrets": "discern secrets",
+                "Immune": "immune to Discern Secrets",
+                "AlreadyImmune": "The target is temporarily immune to Discern Secrets: the hex does nothing."
+            },
+            "elemental-betrayal": {
+                "Prompt": "Which element betrays the target?",
+                "Betrayal": "elemental betrayal"
+            },
+            "manifest-will": {
+                "Will": "manifest will",
+                "Arcane": "manifest will: weak to spells",
+                "Divine": "manifest will: spirit's ward",
+                "Occult": "manifest will: lesser cover",
+                "Primal": "manifest will: tangled"
+            },
+            "scroungers-glee": {
+                "Glee": "scrounger's glee",
+                "Dismiss": "Dismiss, healing the striker",
+                "DismissPrompt": "An ally critically hit the target of Scrounger's Glee. Dismiss it as a reaction to heal that ally?"
+            },
+            "share-vision": {
+                "Vision": "shared vision"
+            },
+            "sting-of-the-sea": {
+                "Tentacle": "sting of the sea"
+            },
+            "stoke-the-heart": {
+                "Heart": "stoke the heart"
+            },
+            "trade-death-for-life": {
+                "Trade": "trade death for life",
+                "Pick": "Which willing creature gains the fast healing?"
+            },
+            "veil-of-dreams": {
+                "Veil": "veil of dreams"
+            },
+            "blood-in-the-water": {
+                "Predators": "blood in the water",
+                "Dragged": "dragged down: water is difficult terrain"
+            },
+            "malicious-shadow": {
+                "Shadow": "malicious shadow",
+                "NoShadow": "The shadow vanishes if the target stops casting one (complete darkness or light); if another effect already controls its shadow, counteract that effect to take it for the hex's duration."
+            },
+            "mycological-malady": {
+                "Spores": "Voidcap Spores",
+                "Malady": "mycological malady",
+                "NonLiving": "The target isn't living: whether its organic matter lets the spores take hold is the GM's call."
+            },
+            "restorative-moment": {
+                "Immune": "immune to Restorative Moment",
+                "AlreadyImmune": "The target is temporarily immune to Restorative Moment: the hex does nothing."
+            },
+            "familiar-of-balanced-luck": {
+                "Prompt": "Familiar of Balanced Luck: which creature within 15 feet of your familiar gets +1 or −1 to its AC until the start of your next turn?"
+            },
+            "familiar-of-bolstering-aid": {
+                "Prompt": "Familiar of Bolstering Aid: which ally adjacent to your familiar gets +2 to its next non-attack skill check?"
+            },
+            "familiar-of-enticing-negotiation": {
+                "Prompt": "Familiar of Enticing Negotiation: which enemy within 10 feet of your familiar is off-guard until the start of your next turn? (One enemy a round.)"
+            },
+            "familiar-of-nimble-flight": {
+                "Prompt": "Familiar of Nimble Flight: your familiar may Fly up to 15 feet, triggering no reactions.",
+                "Fly": "Fly up to 15 feet"
+            },
+            "familiar-of-insightful-observation": {
+                "Prompt": "Familiar of Insightful Observation: Recall Knowledge?",
+                "Recall": "Recall Knowledge with one of your skills"
+            },
+            "familiar-of-keen-senses": {
+                "PointOut": "Point Out (free action)"
+            },
+            "familiar-of-ongoing-misery": {
+                "Prompt": "Familiar of Ongoing Misery: which creature within 15 feet of your familiar is cursed?"
+            },
+            "familiar-of-flowing-script": {
+                "Effect": "Familiar of Flowing Script"
+            },
+            "familiar-of-swarms-heart": {
+                "Effect": "Familiar of Swarm's Heart",
+                "Concealed": "Concealed in the swarm"
+            },
+            "familiar-of-obscuring-snowfall": {
+                "Prompt": "Familiar of Obscuring Snowfall: snow around your familiar?",
+                "Snow": "Clinging snow (5-foot burst)",
+                "Area": "Obscuring snowfall"
+            },
+            "familiar-of-freezing-rime": {
+                "Prompt": "Familiar of Freezing Rime: ice around your familiar?",
+                "Ice": "Ice (5-foot burst, difficult terrain)",
+                "Area": "Freezing rime"
+            },
+            "familiar-of-overwhelming-tides": {
+                "Prompt": "Familiar of Overwhelming Tides: which creature within 10 feet of your familiar is pushed 5 feet away from it?"
+            },
+            "familiar-of-paired-perplexity": {
+                "Prompt": "Familiar of Paired Perplexity: which creature within 20 feet of your familiar is stupefied 1 until the start of your next turn? (A visual effect: not a creature that can't see your familiar.)"
+            },
+            "familiar-of-parasitic-might": {
+                "Prompt": "Familiar of Parasitic Might: which creature within 15 feet of your familiar, below half its Hit Points, must save against becoming sickened 1?"
+            },
+            "familiar-of-restored-spirit": {
+                "Prompt": "Familiar of Restored Spirit: which willing creature within 15 feet of your familiar gains temporary Hit Points until the start of your next turn?"
+            },
+            "familiar-of-stalking-night": {
+                "Prompt": "Familiar of Stalking Night: which adjacent enemy, to which your familiar is concealed, hidden or undetected, becomes frightened 1?"
+            },
+            "kick-up-dust": {
+                "Sneezing": "Kick Up Dust: sneezing — no reactions"
+            },
+            "vina-song": {
+                "Immune": "Immune to this kinnar's Vina Song",
+                "Affected": "Held by the song (it may go on)"
+            },
+            "amphibious": {
+                "TraitPatch": "A familiar stores no traits: its amphibious trait as the roll option self:trait:amphibious"
+            },
+            "construct": {
+                "TraitPatch": "A familiar stores no traits: its construct trait as the roll option self:trait:construct",
+                "ImmunityPatch": "The construct familiar's immunities, which pf2e does not grant"
+            },
+            "dragon": {
+                "TraitPatch": "A familiar stores no traits: its dragon trait as the roll option self:trait:dragon"
+            },
+            "fungus": {
+                "TraitPatch": "A familiar stores no traits: its fungus trait as the roll option self:trait:fungus"
+            },
+            "plant": {
+                "TraitPatch": "A familiar stores no traits: its plant trait as the roll option self:trait:plant"
+            },
+            "elemental-familiar-air": {
+                "TraitPatch": "A familiar stores no traits: its air trait as the roll option self:trait:air"
+            },
+            "elemental-familiar-earth": {
+                "TraitPatch": "A familiar stores no traits: its earth trait as the roll option self:trait:earth"
+            },
+            "elemental-familiar-fire": {
+                "TraitPatch": "A familiar stores no traits: its fire trait as the roll option self:trait:fire"
+            },
+            "elemental-familiar-metal": {
+                "TraitPatch": "A familiar stores no traits: its metal trait as the roll option self:trait:metal"
+            },
+            "elemental-familiar-water": {
+                "TraitPatch": "A familiar stores no traits: its water trait as the roll option self:trait:water"
+            },
+            "elemental-familiar-wood": {
+                "TraitPatch": "A familiar stores no traits: its wood trait as the roll option self:trait:wood"
+            },
+            "elemental": {
+                "TraitPatch": "A familiar stores no traits: its elemental trait as the roll option self:trait:elemental",
+                "ElementPatch": "A familiar stores no traits: the chosen element as the roll option self:trait:<element>"
+            },
+            "advanced-witchcraft": {
+                "Patch1": "Opens a choice of witch feats up to half the character's level.",
+                "Patch2": "Grants the feat chosen.",
+                "Prompt": "Choose a witch feat (up to half your level)."
+            },
+            "expert-witch-spellcasting": {
+                "Patch1": "Raises spell attack and spell DC proficiency to expert."
+            },
+            "master-witch-spellcasting": {
+                "Patch1": "Raises spell attack and spell DC proficiency to master."
+            },
+            "patron-reborn": {
+                "Patch1": "Grants darkvision.",
+                "Patch2": "Grants constant truesight.",
+                "Patch3": "Asks which patron you represent.",
+                "Patch4": "Grants the Wish ritual.",
+                "Prompt": "Choose the patron you represent."
+            },
+            "patrons-glamour": {
+                "Disguise": "Patron's Glamour: disguised as your patron",
+                "Detection": "It gives the patron's information rather than the seneschal's own."
+            },
+            "patrons-whisper": {
+                "Lie": "Patron's Whisper: a lie in the message"
+            },
+            "seneschal-spell": {
+                "Patch1": "The subtle trait while the charge completes the incantation"
+            },
+            "spiritual-secret": {
+                "Patch1": "Removes the damage-type traits from a spell under the spellshape (fire, cold, mental and the like)."
+            },
+            "sympathetic-strike": {
+                "Patch1": "the sheet's sticky Sympathetic Strike toggle — the use arms the next Strike instead",
+                "Patch2": "the note asking for the effect to be dragged on — a hit puts it on by itself"
+            },
+            "wild-witchs-armaments": {
+                "Patch1": "Living Hair's quills: piercing, not bludgeoning, and in the dart group",
+                "Quills": "Quills"
+            },
+            "counterspell-prepared": {
+                "TraitPatch": "the trait of the witch's tradition"
+            },
+            "patrons-presence": {
+                "Area": "Patron's Presence",
+                "Stupefied2": "Stupefied 2",
+                "Stupefied3": "Stupefied 3"
+            },
+            "path-of-the-tempest": {
+                "Tempest": "Path of the Tempest"
+            },
+            "rites-of-convocation": {
+                "Name": "Rites of Convocation",
+                "Text": "Spend 10 minutes in communion with your familiar to replace one prepared spell in a witch slot with your chosen summon spell, heightened to that slot's rank."
+            },
+            "rites-of-transfiguration": {
+                "Name": "Rites of Transfiguration",
+                "Text": "Spend 10 minutes in communion with your familiar to replace one prepared spell of 6th rank or higher in a witch slot with cursed metamorphosis of the same rank."
+            },
+            "needle-of-vengeance": {
+                "Needle": "needle of vengeance",
+                "Named": "named by the needle",
+                "Pick": "Name yourself or an ally: the target is hurt whenever it acts against them."
+            },
+            "shroud-of-night": {
+                "Shroud": "shrouded in darkness",
+                "Prompt": "An ally may choose its result without rolling. Is it shrouded?",
+                "Shrouded": "Shrouded (the failure)",
+                "Unaffected": "Unaffected (the success)"
+            },
+            "censure-falsehoods": {
+                "Question": "Has {name}'s target attempted a Deception or Stealth check against you or an ally within the past month, and are you aware that it did?",
+                "Refusal": "{name} reprimands only a creature you know tried to deceive you or an ally this past month.",
+                "Censured": "censured",
+                "Choking": "censured: choking on an animal"
+            },
+            "personal-blizzard": {
+                "Blizzard": "personal blizzard"
+            },
+            "unravel-knowledge": {
+                "Unravel": "unravelled knowledge"
+            },
+            "pact-broker": {
+                "Prompt": "Does the target accept the pact of peace?",
+                "Accepts": "It accepts",
+                "Refuses": "It refuses",
+                "Accepted": "pact accepted",
+                "Refused": "pact refused",
+                "AlreadyImmune": "The target is temporarily immune to Pact Broker."
+            },
+            "murmuration": {
+                "Murmuration": "murmuration",
+                "Designated": "kept away by the murmuration",
+                "Pick": "Designate a creature within 30 feet of you (you included) that the target must keep away from."
+            },
+            "over-the-coals": {
+                "Prompt": "What does the target owe you?",
+                "DemandField": "The demand: currency, an order, or to stand down",
+                "AlreadyImmune": "The target is temporarily immune to Over the Coals.",
+                "Demand": "a demand to pay",
+                "Complied": "The target's turn has ended. Did it comply with the demand?",
+                "Yes": "It complied",
+                "No": "It did not",
+                "Coals": "over the coals",
+                "Immune": "immune to Over the Coals",
+                "NoPact": "immune to Pact Broker"
+            },
+            "curse-of-death": {
+                "Curse": "Curse of Death",
+                "Hex": "curse of death",
+                "Immune": "immune to curses of death",
+                "AlreadyImmune": "The target is temporarily immune to curses of death."
+            },
+            "gentle-landing": {
+                "Landing": "gentle landing"
+            },
+            "share-lore": {
+                "Prompt": "Which Lore do you share?",
+                "Lore": "Lore",
+                "Lore2": "Second Lore (optional)"
+            },
+            "extra-vial": {
+                "Name": "Extra Vial",
+                "Text": "Once per day, with your familiar adjacent: gain a versatile vial."
+            },
+            "grasping-tendrils": {
+                "ReachPatch": "pf2e gives the familiar no reach; the patch gives it 15 feet"
+            },
+            "recall-familiar": {
+                "Name": "Recall Familiar",
+                "Text": "Once per day (3 actions, concentrate, teleportation): your familiar, within 1 mile, appears beside you."
+            },
+            "restorative-familiar": {
+                "Name": "Restorative Familiar",
+                "Text": "Once per day (2 actions, concentrate), in its master's space: the master regains 1d8 Hit Points per two levels."
+            },
+            "innate-surge": {
+                "Name": "Innate Surge",
+                "Text": "Once per day: one innate spell from an ancestry feat you have already cast today can be cast again."
+            },
+            "partner-in-crime": {
+                "Prepare": "Prepare to Aid",
+                "PrepareText": "Your familiar prepares to Aid you; until the end of the next round its reaction can Aid you."
+            },
+            "second-opinion": {
+                "Prepare": "Prepare to Aid",
+                "PrepareText": "Your familiar prepares to Aid you; until the end of the next round its reaction can Aid your Recall Knowledge."
+            },
+            "lightning-armillary": {
+                "Ring": "Lightning ring form"
+            },
+            "purify-air": {
+                "Aura": "Purified air: +2 to saves against inhaled poisons and smells"
+            },
+            "soul-bond": {
+                "Patch": "pf2e ships the fortune as text; the patch rolls mental saves twice"
+            },
+            "shadow-projection": {
+                "Reach": "Shadow projection: Interact reach 10 feet"
+            },
+            "share-senses": {
+                "Senses": "Sensing through the familiar"
+            },
+            "pot-of-tea": {
+                "Brew": "Brew a pot of tea",
+                "BrewText": "Once per day, 10 minutes: a pot that stays good for 1 hour.",
+                "First": "First Infusion",
+                "FirstText": "Pour for yourself and an adjacent ally: 1d8 × half your master's level Hit Points, and +4 to the next save against disease or poison within a day.",
+                "Second": "Second Infusion",
+                "SecondText": "Pour for yourself and an adjacent ally: 1d4 × half your master's level Hit Points, and +2 to the next save against disease or poison within a day.",
+                "Third": "Third Infusion",
+                "ThirdText": "Pour for yourself and an adjacent ally: temporary Hit Points equal to your master's level for 1 hour.",
+                "Ward4": "Tea: +4 against disease and poison",
+                "Ward2": "Tea: +2 against disease and poison",
+                "Warm": "Tea's warmth"
+            },
+            "synchronize-spirit": {
+                "Name": "Synchronize Spirit",
+                "Text": "Once per round (Sustain): until the start of your next turn, your Strikes and your damaging spells with no duration deal spirit damage.",
+                "Synced": "Synchronized with your familiar"
+            },
+            "valet": {
+                "Name": "Valet: retrieve an item",
+                "Text": "With your familiar Commanded, it hands you an item of light Bulk or less from your person, once per action it was given."
+            },
+            "versatile-form": {
+                "Name": "Change a familiar ability",
+                "Text": "Once per day, 10 minutes: swap one of your familiar's abilities for another."
+            },
+            "toolbearer": {
+                "Name": "Give or take back a toolkit",
+                "Text": "Your familiar carries a toolkit of light Bulk or less for you, or gives it back."
+            },
+            "masters-form": {
+                "Name": "Change shape: humanoid",
+                "Text": "Your familiar takes, or leaves, the humanoid form of your ancestry; the change is cosmetic.",
+                "Form": "Master's form",
+                "Pass": "Pass as a humanoid"
+            },
+            "plant-form": {
+                "Name": "Change shape: plant",
+                "Text": "Your familiar becomes, or stops being, a Tiny plant, as One with Plants.",
+                "Form": "Plant shape"
+            },
+            "absorb-familiar": {
+                "Name": "Absorb or release your familiar",
+                "Text": "1 minute, concentrate: your familiar becomes a mark on your flesh, or steps out of it."
+            },
+            "lightning-needles": {
+                "Wet": "Is this creature soaked, or standing over or in water?",
+                "Soaked": "Soaked or in water: 1d4 persistent electricity",
+                "Dry": "Dry",
+                "DryNote": "Dry: no persistent electricity."
+            },
+            "poison-reservoir": {
+                "Instill": "Instill poison in your familiar",
+                "InstillText": "Two Interacts: one of your injury poisons goes into your familiar's reservoir.",
+                "Apply": "Apply the reservoir's poison",
+                "ApplyText": "Your familiar coats an adjacent ally's weapon with the poison in its reservoir."
+            },
+            "alchemical-gut": {
+                "Name": "Feed a bomb to your familiar",
+                "Text": "Your familiar swallows one of your bombs with splash damage and brings it back distilled a minute later."
+            },
+            "item-delivery": {
+                "Command": "Command: deliver an item",
+                "CommandText": "Your adjacent familiar takes an item of light Bulk or less you hold, to deliver it.",
+                "Hand": "Hand over the item",
+                "HandText": "Your familiar gives the item it carries to a creature within reach, or administers an elixir."
             }
         },
         "Conditions": {
@@ -1712,7 +2335,8 @@
         },
         "Companion": {
             "None": "{actor} has no familiar to call.",
-            "Arrives": "{familiar} rematerializes beside {actor}."
+            "Arrives": "{familiar} rematerializes beside {actor}.",
+            "TooFar": "{familiar} is too far away to answer."
         },
         "Conjure": {
             "Object": "Conjured object",
@@ -2152,7 +2776,9 @@
             "Which": "{name}: High Jump or Long Jump?",
             "High": "High Jump",
             "Long": "Long Jump",
-            "Jumped": "{name}'s {kind}: up to {across} feet across and {up} feet up."
+            "Jumped": "{name}'s {kind}: up to {across} feet across and {up} feet up.",
+            "FromAir": "{name} must start the Leap from a surface.",
+            "NoSurface": "{name} must land on a solid surface; it stays where it was."
         },
         "Repair": {
             "Nothing": "{name}: there is nothing to repair.",
@@ -2166,7 +2792,12 @@
             "Learn": "Learn",
             "Learned": "{actor} learns {count} formula(s) from {item}."
         },
+        "IfTrainedChoose": {
+            "Title": "{actor}: a skill of your choice",
+            "Ask": "You were already trained in {skill}. Choose a skill to become trained in instead."
+        },
         "TakenAgain": {
+            "NoMore": "{name} cannot be taken again.",
             "Refused": "{name} can be taken a second time only at {level}th level or higher."
         },
         "ManeuverWeapon": {
@@ -2206,7 +2837,11 @@
         },
         "OfferedAt": {
             "TurnStart": "{actor}'s turn begins: use {item}?",
-            "Trigger": "{item}'s trigger: use it now ({actor})?"
+            "Trigger": "{item}'s trigger: use it now ({actor})?",
+            "AllyReaction": "{ally}'s reaction helped {actor}. Use {item} on {ally}?",
+            "AllyMovesNear": "{ally} moved near {actor}. Use {item} on {ally}?",
+            "CreatureFalls": "{ally} is falling near {actor}. Use {item} on them?",
+            "CreatureDrops": "{ally} drops near {actor}. Use {item}?"
         },
         "Flourish": {
             "Refused": "{actor} has already used a flourish action this round: {name} is refused."
@@ -2411,7 +3046,8 @@
             "Question": "{actor} is about to take {amount} damage. Use {item}?",
             "Take": "Use {item}",
             "Decline": "Take the damage",
-            "Reduce": ", reducing it by {reduce}"
+            "Reduce": ", reducing it by {reduce}",
+            "TakeAll": "{actor} takes all the damage"
         },
         "AttackDcSwap": {
             "Question": "{attacker} attacks {actor} (AC {ac}). Use {item}, so the attack targets DC {dc} instead?",
@@ -2554,7 +3190,8 @@
             "Ask": "Does {actor} have cover or concealment to Hide or Sneak behind?",
             "Moved": "{actor} has moved this turn. Does it have cover or concealment to Hide or Sneak behind?",
             "Refused": "{actor} has no cover or concealment to Hide or Sneak behind.",
-            "Seen": "{actor} moves with nothing to hide behind and is no longer hidden."
+            "Seen": "{actor} moves with nothing to hide behind and is no longer hidden.",
+            "OutOfPlace": "Would {actor}, lying still, seem out of place here?"
         },
         "ArmorSpellBonus": {
             "Label": "{name} (a spell aimed at the armor)"
@@ -2609,6 +3246,7 @@
             "PlatingAbsorbed": "{shield}'s plating takes {amount} of the blow ({left} left)."
         },
         "PlacedObject": {
+            "Sight": "Senses: {name}",
             "Heading": "Which way does it go?",
             "Compass": {
                 "n": "North",
@@ -2717,6 +3355,508 @@
             "TextRanged": "Set your armor against ranged attacks: +1 circumstance bonus to AC against them until the start of your next turn.",
             "EffectMelee": "Entrenched against melee",
             "EffectRanged": "Entrenched against ranged attacks"
+        },
+        "Refocus": {
+            "Restored": "{actor} Refocuses and regains {points} Focus Point(s).",
+            "Full": "{actor} Refocuses; the focus pool is already full.",
+            "Refused": "{actor} cannot Refocus: {reason}",
+            "NoPool": "there is no focus pool to refill",
+            "InEncounter": "it takes 10 minutes, and an encounter is under way"
+        },
+        "TurnLimit": {
+            "Refused": "{actor} has already used a {trait} this turn: {name} is refused."
+        },
+        "Familiar": {
+            "Name": "{actor}'s Familiar",
+            "Entry": "Familiar's Spells ({tradition})",
+            "Command": "Command a Familiar",
+            "CommandText": "You Command your familiar: it may take its two actions this turn. In an encounter a familiar you have not Commanded this turn takes no actions.",
+            "Commanded": "{familiar} is Commanded and may act this turn.",
+            "NoneToCommand": "{actor} has no living familiar to Command.",
+            "NotCommanded": "{familiar} has not been Commanded this turn and takes no actions.",
+            "NoneToCommune": "there is no living familiar to commune with",
+            "Replaced": "{actor}'s patron replaces the lost familiar: {familiar} returns, knowing the same spells.",
+            "TooMany": "{familiar} already has today's {count} chosen familiar abilities.",
+            "AlwaysOn": "{name} is always on and cannot be removed.",
+            "PicksMade": "{familiar}'s abilities were chosen for the day; they change at the next night's rest.",
+            "NoneToLearn": "{actor} has no living familiar to learn {name}.",
+            "NotTheirs": "That spell belongs to someone else's familiar: yours does not know it, so it cannot be prepared.",
+            "Unknown": "Your familiar does not know {name}, so it cannot be prepared.",
+            "OneTraitChange": "{familiar} already has an ability that changes its creature trait; a familiar can have only one.",
+            "NoAttacks": "{familiar} cannot take attack actions, except to Escape or Force Open.",
+            "NoHands": "{familiar} has no Manual Dexterity and cannot take manipulate actions.",
+            "NoUses": "{familiar} has no uses of {name} left; it refills with time.",
+            "PickRefused": "{name} cannot be picked: {reason}.",
+            "NeedsAbility": "the familiar needs {name} first",
+            "NeedsLevel": "its master must be level {level} or higher",
+            "NeedsMaster": "its master needs {name}",
+            "NeedsFocus": "its master needs a focus pool",
+            "NeedsSlots": "its master must cast {rank}-rank spells from spell slots",
+            "NeedsTrait": "the familiar must have the {trait} trait",
+            "NeedsCantrips": "its master must prepare cantrips or have a repertoire",
+            "ObjectOnly": "Only an object familiar can take this ability",
+            "NeedsSpeed": "An object familiar with no Speed cannot take an ability that needs movement",
+            "NeedsCrafting": "its master must be trained in Crafting",
+            "NoFocusInSlots": "{name} is a focus spell or a hex: it is cast from the focus pool, never from a spell slot.",
+            "Independent": "{familiar} takes its one uncommanded action this round.",
+            "Revive": "Rebind it",
+            "ReviveQuestion": "{familiar} died. Rebind its spirit to a new body?",
+            "Revived": "{actor} rebinds {familiar}'s spirit.",
+            "BatteryRank": "Which rank is the extra slot? Up to {most}."
+        },
+        "GrantedSpells": {
+            "Choose": "{item} gives {actor} one spell of a choice:",
+            "ChooseOpen": "{item}: which common rank-{rank} spell does {actor}'s familiar learn?",
+            "FocusEntry": "Hexes ({tradition})",
+            "InnateEntry": "Granted Innate Spells ({tradition})"
+        },
+        "SustainAnother": {
+            "Pick": "Which of {actor}'s spells is Sustained?",
+            "Nothing": "{actor} has no spell that can be Sustained now: {name} is refused."
+        },
+        "Spellshape": {
+            "NotThisSpell": "{name} shapes only the spells it names: not {spell}. Cast another, or the shape waits.",
+            "Wasted": "{actor}'s {name} is wasted: the next action was not Casting a Spell.",
+            "NotReduced": "{spell} is cast at its full cost: {name} takes an action off only a cantrip or a spell at least 2 ranks below your highest slot. {name} is wasted."
+        },
+        "FamiliarSpells": {
+            "Title": "{actor}'s familiar learns spells",
+            "Ask": "Choose {count} spells for the familiar to learn."
+        },
+        "Steady": {
+            "Held": "{actor}'s {spell} holds: the DC {dc} flat check succeeds, and it is not disrupted.",
+            "Lost": "{actor}'s DC {dc} flat check fails: {spell} is disrupted."
+        },
+        "SkillRules": {
+            "Prerequisite": "{name} needs {prerequisite}.",
+            "Rank": "{skill} can rise one rank at a time, to rank {cap} at most at level {level}."
+        },
+        "Counterspell": {
+            "Name": "Counterspell",
+            "Question": "{caster} casts {spell}, which you have prepared. Expend it to counter the casting?",
+            "Take": "Counterspell {spell}",
+            "Decline": "Let it be cast",
+            "Check": "Counterspell: {spell}",
+            "Countered": "{holder} counters {caster}'s {spell}: it is disrupted.",
+            "Failed": "{holder} fails to counter {caster}'s {spell}.",
+            "Reflect": "Reflect Spell",
+            "ReflectIt": "Reflect {spell}",
+            "ReflectQuestion": "You countered {caster}'s {spell}. Turn it back on its caster?",
+            "Reflected": "{holder} turns {spell} back on {caster}."
+        },
+        "Prolong": {
+            "Title": "Prolong which of {name}'s conditions?",
+            "None": "{name} has no timed negative condition to prolong.",
+            "Done": "{condition} on {name} lasts {rounds} round(s) longer.",
+            "Immune": "{name} is immune to {trait} effects: nothing is prolonged."
+        },
+        "UseAction": {
+            "Free": "{actor} uses {action} as a free action.",
+            "RecallTitle": "{familiar}: Recall Knowledge",
+            "RecallAsk": "Which of your trained skills does your familiar use?",
+            "RecallLabel": "Recall Knowledge ({familiar})",
+            "RecallTold": "{familiar} recalls knowledge with {master}'s {skill} and passes it on.",
+            "Pick": "Which does {actor} use, for free?"
+        },
+        "LingeringRider": {
+            "Name": "Lingering area",
+            "Corner": "Centre it on which corner of the square?"
+        },
+        "ObjectFamiliar": {
+            "Ask": "Is your familiar an inanimate object your patron sent? It has no Speed until it has the animated ability, and must have the construct ability each day.",
+            "Effect": "Object familiar",
+            "Construct": "{familiar} takes the construct ability for the day, as an object familiar must.",
+            "KeepsConstruct": "{familiar} is an object familiar: it must keep the construct ability."
+        },
+        "FamiliarRelease": {
+            "Action": "Release your familiar",
+            "ActionText": "Retrain: release your familiar, and a new one takes its place.",
+            "None": "{actor} has no familiar to release.",
+            "Confirm": "Release {familiar}? A new familiar takes its place.",
+            "Released": "{name} (released)",
+            "Done": "{actor} releases {old}; {next} takes its place.",
+            "AskAquatic": "Is your pet aquatic? It breathes water instead of air, has the aquatic trait, no land Speed and a swim Speed of 25 feet.",
+            "Aquatic": "Aquatic pet",
+            "AskRetrain": "You now gain a familiar from {item}. Retrain {name} at once?",
+            "Retrained": "{actor} retrains {name}."
+        },
+        "FamiliarLearning": {
+            "Action": "Teach your familiar",
+            "ActionText": "Your familiar learns a spell of your tradition over an hour: by consuming a scroll of it, or through Learn a Spell from another witch's familiar, both present.",
+            "How": "From a scroll you carry, or from another witch's familiar?",
+            "FromScroll": "A scroll",
+            "FromFamiliar": "Another witch's familiar",
+            "NoScroll": "You carry no scroll of a spell your familiar does not already know.",
+            "NoneToLearn": "No other witch's familiar here knows a spell yours does not.",
+            "BothPresent": "Both familiars must be present.",
+            "NoFamiliar": "{actor} has no living familiar to teach.",
+            "OffList": "{name} is not on the {tradition} spell list: your familiar cannot learn it.",
+            "Cost": "{actor} teaches their familiar {name} through Learn a Spell: an offering of {gp} gp is owed.",
+            "Check": "Learn a Spell: {name}",
+            "Failed": "The familiar did not learn {name}.",
+            "Learned": "The familiar learned {name}, {how}.",
+            "ByScroll": "consuming {name}",
+            "ByFamiliar": "from {name}"
+        },
+        "FooledDetection": {
+            "Note": "{spell} reaches {actor}, under {effect} of a higher rank."
+        },
+        "AsksSuboption": {
+            "Ask": "{name}: which manifestation?"
+        },
+        "ChargeShape": {
+            "NoCharge": "{name} needs your charge within {feet} feet.",
+            "Question": "{caster} casts {spell} from {charge}. Spend {charge}'s reaction to roughly complete its incantation (the spell gains the subtle trait for the caster)?",
+            "Take": "Complete the incantation",
+            "Decline": "Let it pass"
+        },
+        "CentersOnCharge": {
+            "Title": "{name}: where it stands",
+            "Ask": "Centre the emanation on yourself, or on a charge within reach.",
+            "Self": "Yourself"
+        },
+        "Charge": {
+            "Impart": "Impart {name}",
+            "ImpartText": "Give the {name} ritual you know to one of your charges.",
+            "ImpartNone": "No charge to give {name} to.",
+            "Imparted": "{actor} imparts {name} to {charge}.",
+            "LendTitle": "{actor}: a spell for a charge",
+            "LendAsk": "Choose a spell your familiar knows (rank {cap} or lower) and the charge who may cast it once, until your next preparations.",
+            "LentEntry": "Lent by {actor}",
+            "Title": "{actor}'s charge",
+            "Ask": "Choose up to {count} willing creature(s) as your charge.",
+            "TooMany": "Only {count} charge(s) can be designated; the rest were left out.",
+            "Sense": "Sense your Charge",
+            "SenseText": "You are aware of your charge's direction, distance and conditions.",
+            "Line": "{name}: {feet} feet {direction}; {conditions}",
+            "LineAway": "{name}: elsewhere; {conditions}",
+            "NoConditions": "no conditions",
+            "None": "You have no charge."
+        },
+        "RepertoireCantrips": {
+            "Ask": "Choose {count} cantrips to add to {entry}.",
+            "Fewer": "{picked} of {count} cantrips were chosen: pick different ones to fill the rest."
+        },
+        "SiphonPower": {
+            "NotYourTurn": "{actor} can siphon power only on their own turn.",
+            "Acted": "{actor} has already acted this turn: siphon power only before acting.",
+            "Nothing": "{actor}'s familiar knows no spell from the patron or a lesson low enough to siphon.",
+            "Ask": "Which spell does {actor} cast, spending no slot?",
+            "Rank": "rank {rank}"
+        },
+        "SwapsSlot": {
+            "Choose": "{item}: which spell can you swap in?",
+            "Encounter": "{actor} cannot spend 10 minutes in communion during an encounter.",
+            "NoFamiliar": "{actor} needs a living familiar to commune with.",
+            "NoSlot": "{actor} has no prepared, unexpended slot of high enough rank for {spell}.",
+            "Which": "Which prepared spell does {spell} replace?",
+            "Rank": "rank {rank}",
+            "Done": "{actor}'s rank {rank} slot now holds {spell}."
+        },
+        "Vengeance": {
+            "Flavor": "{name}: {actor} turned on {target}"
+        },
+        "Wings": {
+            "NoFamiliar": "{actor} has no familiar on the board to send.",
+            "Short": "{familiar} flew toward {ally} but did not reach them.",
+            "Landed": "{familiar} lands on {ally}'s back: carried, its wings give them cover until its master's next turn.",
+            "Cover": "Sheltering wings ({familiar})"
+        },
+        "Unravel": {
+            "Title": "Unravel {target}'s knowledge",
+            "Ask": "Which action, activity or spell of {target}'s do you unravel?",
+            "Hurts": "{name}: {actor} fumbles the unravelled ability"
+        },
+        "Pact": {
+            "Result": "{actor} breaks the pact: {degree}.",
+            "Immune": "Pact Broker: immune",
+            "Lie": "Pact Broker: a pact kept"
+        },
+        "Approach": {
+            "Flavor": "{name}: {actor} draws nearer",
+            "Shaken": "{name}: shaken"
+        },
+        "SpiritObject": {
+            "NotAnObject": "{name} needs one unattended object of {bulk} Bulk or less as its target.",
+            "Type": "What damage does the object deal?",
+            "TooFar": "The object can go only to a space within {feet} feet of you.",
+            "NotAdjacent": "Target one creature adjacent to the object to Strike.",
+            "Strike": "{object} Strikes",
+            "Move": "Move it",
+            "Command": "Command {object}",
+            "CommandText": "Once a round: the object moves up to 25 feet to a space within 30 feet of you, or Strikes a creature adjacent to it with your melee spell attack.",
+            "Dismiss": "Dismiss {object}",
+            "Effect": "Spirit Object: {object}",
+            "OncePerRound": "The object can be commanded once a round."
+        },
+        "DejaVu": {
+            "MustRepeat": "{actor} must repeat last turn's act first: {act}.",
+            "Free": "{name}: acting freely",
+            "Strike": "a Strike at {target}",
+            "Move": "a move of {dx}, {dy} squares",
+            "MoveDiffers": "{actor} was due {due} and moved {dx}, {dy} squares instead: rule whether the same move was possible."
+        },
+        "ShareLore": {
+            "Effect": "{name}: {lores}",
+            "Note": "{actor} is trained in {lores} while the spell lasts.",
+            "NoLore": "{actor} is trained in no Lore to share."
+        },
+        "Steal": {
+            "Whom": "Steal from which creature in the area?",
+            "What": "Steal which of {name}'s items?",
+            "Roll": "{name}: Steal {item} from {victim} (Perception DC {dc})",
+            "Taken": "{name} took {item} from {victim}.",
+            "VictimTaken": "{name} tried to take {item} from {victim} — and took it.",
+            "VictimKept": "{name} tried to take {item} from {victim}, and failed.",
+            "Back": "Take it back",
+            "Nothing": "Nothing is left to take back.",
+            "Select": "Select the creature taking it back.",
+            "Which": "Take back which item?",
+            "How": "Steal it, or Disarm them?",
+            "Steal": "Steal (Thievery)",
+            "Disarm": "Disarm (Athletics)",
+            "TakeBack": "Take back {item}",
+            "Retaken": "{name} takes {item} back.",
+            "Where": "Where do the stolen items fall?",
+            "Square": "{dx}, {dy} squares from the caster",
+            "Pile": "{name}: stolen items"
+        },
+        "TurnsBack": {
+            "Take": "Use {name}",
+            "Decline": "Let it be",
+            "Question": "{user} uses {item} against you. Use {name}?",
+            "Save": "{name}",
+            "Bonus": "{name}: against {item}",
+            "Superseded": "{actor}'s newer contingency supersedes {names}."
+        },
+        "WindWall": {
+            "Blocked": "{weapon}'s ammunition can't pass through {wall}.",
+            "Gas": "{name} is a gas and can't pass through {wall}.",
+            "Stopped": "{wall} stops {name}'s flight this turn.",
+            "SaveFirst": "{name} must attempt a Fortitude save to fly through {wall}.",
+            "CriticalSuccess": "{name} flies through {wall} freely this turn.",
+            "Success": "{name} may fly through {wall} this turn, as difficult terrain.",
+            "Failure": "{wall} stops {name}'s flight; the rest of the move is wasted.",
+            "CriticalFailure": "{wall} stops {name}'s flight and pushes it 10 feet back."
+        },
+        "RaiseDead": {
+            "NotDead": "{name} is not dead.",
+            "TooLong": "{name} died more than {days} days ago.",
+            "Cost": "{caster} lacks the {gp} gp of gemstones this needs.",
+            "AskGm": "Has Pharasma decided that {name}'s time has come?",
+            "AskSoul": "{caster} calls {name}'s soul back. Does it wish to return?",
+            "Return": "Return to life",
+            "Stay": "Stay in the Boneyard",
+            "Refused": "{name}: the soul does not return",
+            "Fails": "{spell} fails: {name} does not return. Nothing is paid.",
+            "Paid": "{gp} gp of gemstones spent; {name} returns."
+        },
+        "FamiliarLanguage": {
+            "Speaks": "{actor} can speak with creatures of the same family as {familiar}.",
+            "NoFamiliar": "{actor} has Familiar's Language but no familiar yet.",
+            "Absorbing": "{name}: absorbing a new familiar's language",
+            "Changed": "{actor}'s familiar is now {familiar}: Familiar's Language can't be used for {days} days."
+        },
+        "ScatterSwarm": {
+            "None": "No swarm shares a space with {familiar}.",
+            "Type": "Which damage type?",
+            "Which": "Which swarm?",
+            "Flavor": "{name}: {swarm} takes its weakness to area damage",
+            "NoWeakness": "{swarm} has no weakness to area damage: it takes nothing."
+        },
+        "Portent": {
+            "Roll": "{name}: the portent favors {type}",
+            "Effect": "{name}: {type}",
+            "Struck": "{target} is weak to the portent: +{value} {type} damage."
+        },
+        "CeremonialKnife": {
+            "Skip": "Not today",
+            "Which": "Which knife do you and your familiar perform the ritual over?",
+            "Spell": "Which of your familiar's spells does {knife} hold (rank {rank} at most)?",
+            "Activate": "Activate {knife}",
+            "Text": "Cast {spell} at rank {rank} from {knife}, as a wand: once a day, or overcharged.",
+            "Made": "{knife} holds {spell} (rank {rank}) until the next daily preparations.",
+            "NotYours": "Only the witch who made it can Activate this knife.",
+            "Overcharge": "{knife} has been used today. Overcharge it (DC 10 flat check, or it breaks)?",
+            "OverchargeBroken": "{knife} is broken: overcharging it destroys it. Do it?",
+            "Flat": "{knife}: overcharge flat check — {result}",
+            "Breaks": "the knife breaks",
+            "Holds": "the knife holds",
+            "Destroyed": "{knife} is destroyed."
+        },
+        "WitchsBottle": {
+            "Brew": "Brew a witch's bottle",
+            "BrewText": "10 minutes and 1 Focus Point: a potion holding one of your hexes that targets a creature.",
+            "Inert": "Render a witch's bottle inert",
+            "InertText": "One of the witch's bottles you carry loses its magic.",
+            "Encounter": "A witch's bottle takes 10 minutes: not in an encounter.",
+            "NoFocus": "{actor} has no Focus Point to brew a bottle.",
+            "NoHex": "No hex that targets a creature to bottle.",
+            "Which": "Which hex goes into the bottle?",
+            "Cancel": "Cancel",
+            "AddCackle": "Cackle into it",
+            "NoCackle": "Not this time",
+            "Cackle": "{hex} is sustained: cast cackle into the bottle (1 more Focus Point)?",
+            "Name": "Witch's Bottle: {hex}",
+            "Text": "A potion holding {caster}'s {hex}: whoever drinks it is targeted by the hex.",
+            "Brewed": "{actor} brews a bottle of {hex} ({points} Focus Point(s) held until it is drunk or loses its magic).",
+            "NoneCarried": "You carry no witch's bottle.",
+            "WhichInert": "Which bottle loses its magic?"
+        },
+        "CovenSpell": {
+            "Damage": "+{rank} status to its damage",
+            "Decline": "Let it be",
+            "Question": "{ally} casts {spell}. Link your magic to it?",
+            "Effect": "{name}: {spell}",
+            "Shaped": "{holder} links {shape} to {spell}."
+        },
+        "WitchsBroom": {
+            "None": "None today",
+            "Which": "Which broom, staff or polearm do you anoint?",
+            "Anyone": "Anyone",
+            "OnlyMe": "Only me",
+            "Whom": "{broom} is a flying broomstick: does it work for anyone, or only you?",
+            "Ride": "Ride {broom}",
+            "RideText": "Ride the anointed {broom} (fly Speed while held in at least one hand), or get off it.",
+            "Off": "{actor} gets off the broom.",
+            "NotYours": "This broom answers only to the witch who anointed it.",
+            "Hold": "Hold {broom} in at least one hand to ride it.",
+            "TooHeavy": "{broom} can't carry this much: more than 30 Bulk.",
+            "Riding": "Riding {broom}",
+            "Crash": "{actor}'s broom carries more than 30 Bulk and crashes to the ground.",
+            "Dropped": "{actor}'s broom is no longer held: the ride ends.",
+            "NoStrike": "You can't wield {broom} while riding it."
+        },
+        "WitchsHut": {
+            "Animate": "Animate a hut",
+            "AnimateText": "A rite of one day: a hut, small house, wagon or tent becomes your witch's hut.",
+            "Command": "Command your hut",
+            "CommandText": "Guard, Hide, Leap, Lock or Move; it takes hold after a round of reconfiguring.",
+            "Encounter": "Animating a hut takes a day: not in an encounter.",
+            "Reverts": "{hut} reverts to a mundane hut.",
+            "Name": "{witch}'s Hut",
+            "Made": "{witch} animates {hut}.",
+            "NoHut": "You have no hut to command.",
+            "Which": "Which command do you give your hut?",
+            "Cancel": "Cancel",
+            "Where": "Leap to whom?",
+            "Direction": "Which way does it go (blank: it follows you)?",
+            "Given": "{hut} reconfigures itself: {command}, in a round.",
+            "Mundane": "Hut",
+            "Hidden": "A mundane hut (illusion)",
+            "Guarding": "{hut} watches for trespassers within {feet} feet.",
+            "Moving": "{hut} moves at a Speed of {speed} feet: {direction}.",
+            "Follow": "after its witch",
+            "Locked": "{hut}'s entrances are sealed by lock (DC {dc}).",
+            "Unlocked": "{hut}'s entrances are unlocked.",
+            "Leapt": "{hut} leaps beside {to}, with {count} creature(s) inside.",
+            "Cannot": "{hut} can't attack or attempt skill checks.",
+            "ArmorBroken": "Construct armor: AC −4",
+            "Screams": "{hut} spots {who} (Stealth DC {dc}) and screams!",
+            "Quiet": "{hut} misses {who} (Stealth DC {dc}).",
+            "Cmd": {
+                "Guard": "Guard",
+                "Hide": "Hide",
+                "Leap": "Leap",
+                "Lock": "Lock",
+                "Move": "Move"
+            }
+        },
+        "FamiliarMaster": {
+            "NotAdjacent": "{familiar} must be adjacent to you.",
+            "NoResource": "{actor} has no such resource.",
+            "Gained": "{actor} now has {value} of {max}.",
+            "Rejuvenated": "{familiar} regains {value} Hit Points.",
+            "Accompanies": "{familiar} accompanies",
+            "NotInSpace": "{familiar} must share your space.",
+            "NoInnate": "{actor} has no innate spell from an ancestry feat already cast today.",
+            "InnateTitle": "Innate Surge",
+            "InnateQuestion": "Which innate spell regains its use?",
+            "InnateRestored": "{actor} can cast {spell} again today.",
+            "Restores": "Restores {actor}",
+            "NeedsCast": "{item} needs its master to have cast a spell with {traits} this turn.",
+            "LanguageQuestion": "Which of your languages does {familiar} speak?",
+            "NotInEncounter": "{item} takes minutes: not in an encounter.",
+            "NoPot": "{familiar} has no pot of tea brewed.",
+            "PotCold": "{familiar}'s pot has gone cold.",
+            "OutOfOrder": "{item} must wait its turn: the infusions are poured in order.",
+            "ValetNoActions": "{familiar} has no Commanded actions left to retrieve with.",
+            "ValetNoHand": "{actor} has no free hand.",
+            "ValetNothing": "{actor} has nothing of light Bulk or less on their person that is not stowed.",
+            "ValetQuestion": "Which item does {familiar} hand you?",
+            "ValetDone": "{familiar} hands {actor} the {item}.",
+            "ToolsNone": "{actor} has no toolkit of light Bulk or less on their person.",
+            "ToolsQuestion": "Which toolkit does {familiar} carry?",
+            "ToolsGiven": "{familiar} carries the {item}.",
+            "ToolsBack": "{familiar} gives the {item} back to {actor}.",
+            "Form": "A familiar's form",
+            "FormOn": "{familiar} takes {form}.",
+            "FormOff": "{familiar} returns to its own shape.",
+            "FormImageTitle": "The form's image",
+            "FormImage": "The image {familiar} shows in this form, kept for every later use:",
+            "AbsorbedFamiliar": "A mark on its master's flesh",
+            "Mark": "{familiar} rests as a mark on your flesh",
+            "AbsorbedGm": "{familiar} is a mark on {actor}'s flesh. Targeting it takes knowing the mark is a creature; a Seek's Perception check can tell.",
+            "Unabsorbed": "{familiar} steps out of its mark.",
+            "ReservoirFull": "{familiar}'s reservoir already holds a poison.",
+            "NoPoison": "{actor} has no injury poison to instill.",
+            "ReservoirEmpty": "{familiar}'s reservoir is empty.",
+            "PoisonQuestion": "Which poison goes into {familiar}'s reservoir?",
+            "Instilled": "{poison} is instilled into {familiar}'s reservoir.",
+            "PoisonedWeapon": "Weapon poisoned: {poison}",
+            "Applied": "{familiar} coats {actor}'s weapon with {poison}.",
+            "PoisonHits": "{actor}'s hit delivers {poison} to {target}: it attempts the poison's save."
+        },
+        "FamiliarElements": {
+            "Still": "Still as the air: invisible",
+            "Photosynthesis": "Bright light: fast healing {value}",
+            "Warmth": "Warmth (15-foot emanation)",
+            "Warmed": "Warmed: no damage from severe environmental cold",
+            "Burst": "{familiar} bursts with primal energy: Heal at rank {rank}"
+        },
+        "FamiliarAid": {
+            "Title": "{familiar} aids",
+            "Take": "Aid",
+            "Question": "{familiar} is ready to Aid this check. Spend its reaction?",
+            "Success": "{familiar} aids",
+            "Critical": "{familiar} aids (critical success)"
+        },
+        "Kindling": {
+            "Question": "Sacrifice {familiar} to {spell}, for +{bonus} status damage?",
+            "Take": "Sacrifice (+{bonus})",
+            "Effect": "Kindling: {spell}",
+            "Done": "{familiar} burns into {spell}: +{bonus} status damage.",
+            "SealTitle": "Seal-Bearer",
+            "SealQuestion": "Which element's seal is inscribed on {familiar} today?"
+        },
+        "Dormant": {
+            "Refused": "{actor} can take no actions now.",
+            "Untargetable": "{actor} cannot be targeted now."
+        },
+        "FamiliarCasts": {
+            "None": "{actor} has no spell of rank {cap} or lower prepared today or in a repertoire.",
+            "Question": "Which spell (rank {cap} or lower) can {familiar} cast?",
+            "Entry": "{familiar}'s Spellcasting"
+        },
+        "Delivery": {
+            "Question": "Have {familiar} deliver {spell}?",
+            "Take": "{familiar} delivers it",
+            "Done": "{familiar} carries {spell} to {target}.",
+            "NoReach": "{familiar} cannot reach the target within {feet} feet: {spell} has no effect."
+        },
+        "FamiliarCarries": {
+            "NoBomb": "{actor} has no bomb with splash damage to feed it.",
+            "WhichBomb": "Which bomb does {familiar} swallow?",
+            "TooStrong": "{item} is too strong for {familiar}: it takes the blast.",
+            "Swallowed": "{familiar} swallows the {item}.",
+            "Regurgitated": "The {item} comes back to {actor}, distilled: no splash, its persistent damage greater.",
+            "NothingHeld": "{actor} holds nothing of light Bulk or less to deliver.",
+            "NothingCarried": "{familiar} carries nothing to hand over.",
+            "WhichItem": "Which item does {familiar} take?",
+            "Taken": "{familiar} takes the {item}.",
+            "Delivered": "{familiar} hands the {item} to {actor}.",
+            "Administered": "{familiar} administers the {item} to {actor}.",
+            "NeedsCommand": "{familiar} needs both its Commanded actions to swallow a bomb."
         }
     }
 }

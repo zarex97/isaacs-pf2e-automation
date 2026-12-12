@@ -1,13 +1,28 @@
-import { constructOf } from "../dependents/index.mjs";
+import { constructOf, ownerOf } from "../dependents/index.mjs";
 import { testPredicate } from "../lib/roll-options.mjs";
 import { configOf } from "../lib/config-of.mjs";
 import { t } from "../i18n.mjs";
 import { chooseHeldWeapon, heldWeapons, weaponDamageTypes } from "../riders/weapon.mjs";
 import { VARIANT } from "../targeting/index.mjs";
 import { LIB_ID } from "../id.mjs";
+import { AttackLedger } from "../economy/attack-ledger.mjs";
 import { throwable } from "../riders/perspective.mjs";
+import { trainedLores } from "../riders/share-lore.mjs";
 
 /** The flag on the caster that carries the multiple attack penalty chosen for a cast's attacks to its riders. */
+/**
+ * *Toolbearer* (1.9.0): "So long as your familiar is adjacent to you, you can draw and replace the tools as part of the
+ * action that uses them as if you were wearing them." A toolkit given to the familiar (flagged `carriedByFamiliar`) counts
+ * as the master's own while that familiar stands within 5 feet, and not farther.
+ */
+function toolsFromFamiliar(actor, slugs) {
+    const kit = (actor?.items ?? []).find((i) => slugs.includes(i.slug) && i.flags?.[LIB_ID]?.carriedByFamiliar);
+    const familiar = kit ? game.actors?.get?.(kit.flags[LIB_ID].carriedByFamiliar) : null;
+    const mine = actor?.getActiveTokens?.(true, false)?.[0];
+    const its = familiar?.getActiveTokens?.(true, false)?.[0];
+    return !!mine && !!its && mine.document.parent === its.document.parent && mine.distanceTo(its) <= 5;
+}
+
 export const ATTACK_NUMBER = "attackNumber";
 
 /** `targetWithin` in feet: a number, or `"reach"` — the user's reach for an Interact (*Helpful Tinkering*, 1.8.0). */
@@ -58,6 +73,33 @@ export function unmetRequirement(spell, options = {}) {
         // The traits as prepared — a character's come from its ancestry and its effects, not its source.
         const own = [...(spell?.actor?.traits ?? spell?.actor?.system?.traits?.value ?? [])];
         if (requires.casterNotTraits.some((trait) => own.includes(trait))) return t("Requires.CasterNotTraits", { name: spell.name, traits: requires.casterNotTraits.join(", ") });
+    }
+    // `{ targetBleeds, orLastHit }` (1.9.0): the target takes persistent bleed damage, or the caster's last act was a hit on it
+    // with a weapon dealing `orLastHit` — *Blood in the Water*'s "The target is taking persistent bleed damage or your last
+    // action dealt slashing damage to the target".
+    if (requires && typeof requires === "object" && requires.targetBleeds) {
+        const target = [...(globalThis.game?.user?.targets ?? [])][0];
+        const bleeding = (target?.actor?.itemTypes?.condition ?? []).some((c) => c.slug === "persistent-damage" && c.system?.persistent?.damageType === "bleed");
+        const last = AttackLedger.lastAct(spell?.actor);
+        // The Strike's own weapon: an armament a feat grants is a weapon only in the Strike, its item the feat.
+        const strike = last?.item ? (spell.actor.system?.actions ?? []).find((action) => action.item?.id === last.item) : null;
+        const weapon = strike?.item ?? (last?.item ? spell.actor.items.get(last.item) : null);
+        const types = [weapon?.system?.damage?.damageType, ...Object.values(weapon?.system?.damageRolls ?? {}).map((r) => r.damageType)].filter(Boolean);
+        const slashed = !!requires.orLastHit && last?.kind === "strike" && ["success", "criticalSuccess"].includes(last.outcome)
+            && last.target === target?.document?.uuid && types.includes(requires.orLastHit);
+        if (!bleeding && !slashed) return t("Requires.BleedOrSlash", { name: spell.name, type: requires.orLastHit ?? "" });
+    }
+    // `{ strikeTagged }` (1.9.0): the user has a Strike with an item carrying the tag — *Sympathetic Strike*'s witch's armaments.
+    if (requires && typeof requires === "object" && requires.strikeTagged) {
+        const actions = spell?.actor?.system?.actions ?? [];
+        if (!actions.some((action) => (action.item?.system?.traits?.otherTags ?? []).includes(requires.strikeTagged))) {
+            return t("Requires.StrikeTagged", { name: spell.name });
+        }
+    }
+    // `{ targetsSelf }` (1.9.0): no target but the caster — *Patron's Glamour*'s Illusory Disguise, "only to disguise yourself".
+    if (requires && typeof requires === "object" && requires.targetsSelf) {
+        const targets = [...(globalThis.game?.user?.targets ?? [])];
+        if (targets.some((token) => token.actor !== spell?.actor)) return t("Requires.TargetsSelf", { name: spell.name });
     }
     // `{ targetsHostile }`: two targets, each hostile to the other — *Fated Healing*'s "2 creatures who are hostile toward each other".
     if (requires && typeof requires === "object" && requires.targetsHostile) {
@@ -117,7 +159,8 @@ export function unmetRequirement(spell, options = {}) {
     // `{ carries: [slug] }` (1.8.0): the user has one of these items on them — *Haphazard Repair*'s "having a repair kit as
     // normal". Dropped does not count.
     if (requires && typeof requires === "object" && Array.isArray(requires.carries)) {
-        const has = (spell?.actor?.items ?? []).some((item) => requires.carries.includes(item.slug) && item.system?.equipped?.carryType !== "dropped");
+        const has = (spell?.actor?.items ?? []).some((item) => requires.carries.includes(item.slug) && item.system?.equipped?.carryType !== "dropped")
+            || toolsFromFamiliar(spell?.actor, requires.carries);
         if (!has) return t("Requires.Carries", { name: spell.name });
     }
     // `{ innovationAdjacent }` (1.8.0): the item pf2e records as the innovation is on the user (held, worn or carried), or
@@ -184,9 +227,17 @@ export function unmetRequirement(spell, options = {}) {
     }
     // *Familiar's Call*: "Target your familiar" — the caster's own, and nothing else. No target is a familiar out of sight,
     // up to 100 miles off, which the table brings.
-    if (requires === "own-familiar") {
+    if (requires === "own-familiar" || requires === "own-companion") {
+        const caster = spell?.actor;
+        const mine = (actor) => actor?.type === "familiar" && actor.system?.master?.id === caster?.id;
+        // *1.9.0* "your companion" takes the caster's familiar too, and any creature the module keeps as its dependent.
+        const ours = requires === "own-companion" ? (actor) => mine(actor) || ownerOf(actor) === caster : mine;
+        // "If you Cast a Spell that can target only a familiar when you don't have a familiar, the spell does nothing."
+        const living = (actor) => actor && (Number(actor.system?.attributes?.hp?.value) || 0) > 0;
+        const has = game.actors?.some?.((actor) => ours(actor) && living(actor));
+        if (!has) return t(requires === "own-familiar" ? "Requires.NoFamiliar" : "Requires.NoCompanion", { name: spell.name });
         const targets = [...(globalThis.game?.user?.targets ?? [])];
-        if (targets.some((token) => token.actor?.type !== "familiar" || token.actor.system?.master?.id !== spell?.actor?.id)) return t("Requires.OwnFamiliar", { name: spell.name });
+        if (targets.some((token) => !ours(token.actor))) return t(requires === "own-familiar" ? "Requires.OwnFamiliar" : "Requires.OwnCompanion", { name: spell.name });
     }
     return null;
 }
@@ -292,7 +343,7 @@ export async function castChoice(spell, options) {
     // The rank it is being cast at, which a heightened cast passes in: the sheet's spell is at its own.
     const rank = Number(options?.rank) || Number(spell.rank) || 0;
     const key = `${CAST_CHOICES}.${(spell.original ?? spell).id}`;
-    if (Array.isArray(spec?.fields) && spec.fields.length > 0) return askFields(spell, spec, key);
+    if (Array.isArray(spec?.fields) && spec.fields.length > 0) return askFields(spell, spec, key, rank);
     if (!spec?.flag || !Array.isArray(spec.choices) || spec.choices.length === 0) return true;
     // A choice only some ranks ask — *Enlarge*: "Heightened (6th) Choose either the 2nd-rank or 4th-rank version". Below
     // `fromRank` nothing is asked, and nothing an earlier cast chose is left to be read.
@@ -317,19 +368,31 @@ export async function castChoice(spell, options) {
 }
 
 /** The words a `fields` choice asks for, in one dialog; a closed dialog refuses the cast. */
-async function askFields(spell, spec, key) {
+async function askFields(spell, spec, key, castRank) {
     const escape = (text) => foundry.utils.escapeHTML(game.i18n.localize(text ?? ""));
-    const input = (field) => Array.isArray(field.options)
-        ? `<select name="${field.key}">${field.options.map((option) => `<option value="${option}">${escape(spec.labels?.[option] ?? option)}</option>`).join("")}</select>`
+    // `options: "own-lores"` (1.9.0): the caster's Lores at trained or better — *Share Lore*. `optional` adds a blank
+    // first; `fromRank` asks the field only at that rank or higher (its second Lore at 5th).
+    const rank = Number(castRank) || Number(spell.rank) || 0;
+    const fields = spec.fields.filter((field) => !(Number(field.fromRank) > 0 && rank < Number(field.fromRank)));
+    const optionsOf = (field) => {
+        const list = field.options === "own-lores" ? trainedLores(spell.actor) : field.options;
+        return field.optional ? ["", ...list] : list;
+    };
+    const input = (field) => (Array.isArray(field.options) || field.options === "own-lores")
+        ? `<select name="${field.key}">${optionsOf(field).map((option) => `<option value="${option}">${escape(spec.labels?.[option] ?? option)}</option>`).join("")}</select>`
         : `<input type="${field.type === "number" ? "number" : "text"}" name="${field.key}"${field.type === "number" ? ' min="0" value="0"' : field.initial ? ` value="${field.initial}"` : ""}>`;
-    const rows = spec.fields.map((field) => `<div class="form-group"><label>${escape(field.label ?? field.key)}</label>${input(field)}</div>`);
+    if (fields.some((field) => field.options === "own-lores") && !trainedLores(spell.actor).length) {
+        ui.notifications.warn(t("ShareLore.NoLore", { actor: spell.actor?.name ?? "" }));
+        return false;
+    }
+    const rows = fields.map((field) => `<div class="form-group"><label>${escape(field.label ?? field.key)}</label>${input(field)}</div>`);
     const data = await foundry.applications.api.DialogV2.input({
         window: { title: spell.name },
         content: `<p>${escape(spec.prompt)}</p>${rows.join("")}`,
         rejectClose: false,
     });
     if (!data) return false;
-    await spell.actor?.setFlag(LIB_ID, key, Object.fromEntries(spec.fields.map((field) => [field.key, data[field.key] ?? null])));
+    await spell.actor?.setFlag(LIB_ID, key, Object.fromEntries(spec.fields.map((field) => [field.key, (field.optional ? data[field.key] || null : data[field.key]) ?? null])));
     return true;
 }
 

@@ -1,0 +1,23 @@
+{
+    "type": "feat",
+    "familiarAbility": {
+        "slug": "familiar-of-parasitic-might",
+        "predicate": [
+            "class:witch"
+        ]
+    },
+    "grantsSpells": {
+        "focus": [
+            "scroungers-glee"
+        ],
+        "predicate": [
+            "class:witch",
+            {
+                "not": "feature:seneschal"
+            }
+        ],
+        "familiar": [
+            "enfeeble"
+        ]
+    }
+}

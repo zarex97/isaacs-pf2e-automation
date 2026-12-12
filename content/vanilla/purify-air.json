@@ -1,0 +1,30 @@
+{
+    "type": "action",
+    "pickRequires": {
+        "masterHas": [
+            "leshy-familiar-secrets"
+        ]
+    },
+    "familiarAura": {
+        "radius": 15,
+        "label": "ISAACS_AUTOMATION.Vanilla.purify-air.Aura",
+        "rules": [
+            {
+                "key": "FlatModifier",
+                "selector": "saving-throw",
+                "type": "circumstance",
+                "value": 2,
+                "predicate": [
+                    {
+                        "or": [
+                            "item:trait:inhaled",
+                            "item:trait:olfactory",
+                            "origin:item:trait:inhaled",
+                            "origin:item:trait:olfactory"
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

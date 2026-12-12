@@ -1,0 +1,15 @@
+{
+    "keepsFamiliar": {
+        "holdsSpells": "witch",
+        "attribute": "int",
+        "replacedAtRest": true,
+        "refocusNeedsFamiliar": true,
+        "learns": {
+            "cantrips": 10,
+            "first": 5,
+            "perLevel": 2
+        }
+    },
+    "familiarLearns": true,
+    "objectFamiliar": true
+}

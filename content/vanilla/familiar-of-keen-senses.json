@@ -1,0 +1,43 @@
+{
+    "type": "action",
+    "riders": [
+        {
+            "event": "master-acts",
+            "predicate": [
+                "rider:used:trait:hex"
+            ],
+            "self": true,
+            "duration": {
+                "value": 1,
+                "unit": "rounds",
+                "expiry": "turn-start"
+            },
+            "apply": {
+                "type": "effect",
+                "uuid": "Compendium.pf2e.feat-effects.Item.4wJM0OA9y2gsBAh7"
+            },
+            "oncePerRound": true
+        },
+        {
+            "event": "master-acts",
+            "predicate": [
+                "rider:used:trait:hex"
+            ],
+            "self": true,
+            "oncePerRound": true,
+            "apply": {
+                "type": "choice",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-keen-senses.PointOut",
+                "options": [
+                    {
+                        "label": "ISAACS_AUTOMATION.Vanilla.familiar-of-keen-senses.PointOut",
+                        "apply": {
+                            "type": "use-action",
+                            "action": "point-out"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

@@ -1,0 +1,35 @@
+{
+    "type": "action",
+    "riders": [
+        {
+            "event": "master-acts",
+            "predicate": [
+                "rider:used:trait:hex"
+            ],
+            "self": true,
+            "oncePerRound": true,
+            "duration": {
+                "value": 1,
+                "unit": "rounds",
+                "expiry": "turn-start"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.familiar-of-swarms-heart.Effect",
+                "slug": "familiar-of-swarms-heart",
+                "rules": [],
+                "emanates": {
+                    "radius": 0,
+                    "allies": true,
+                    "label": "ISAACS_AUTOMATION.Vanilla.familiar-of-swarms-heart.Concealed",
+                    "rules": [
+                        {
+                            "key": "GrantItem",
+                            "uuid": "Compendium.pf2e.conditionitems.Item.DmAIPqOBomZ7H95W"
+                        }
+                    ]
+                }
+            }
+        }
+    ]
+}

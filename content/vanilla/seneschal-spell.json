@@ -1,0 +1,31 @@
+{
+    "type": "feat",
+    "spellshape": {
+        "toggle": true,
+        "requiresCharge": 30,
+        "origin": "charge",
+        "incantation": {
+            "option": "seneschal-spell:incantation"
+        }
+    },
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.seneschal-spell.Patch1",
+                "rule": {
+                    "key": "ItemAlteration",
+                    "itemType": "spell",
+                    "mode": "add",
+                    "property": "traits",
+                    "value": "subtle",
+                    "predicate": [
+                        "spellshape:seneschal-spell",
+                        "seneschal-spell:incantation"
+                    ]
+                }
+            }
+        ]
+    }
+}

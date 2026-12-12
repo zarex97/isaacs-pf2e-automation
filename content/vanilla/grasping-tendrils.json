@@ -1,0 +1,33 @@
+{
+    "type": "action",
+    "pickRequires": {
+        "masterHas": [
+            "leshy-familiar-secrets"
+        ]
+    },
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.grasping-tendrils.ReachPatch",
+                "rule": {
+                    "key": "ActiveEffectLike",
+                    "mode": "upgrade",
+                    "path": "system.attributes.reach.base",
+                    "value": 15
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.grasping-tendrils.ReachPatch",
+                "rule": {
+                    "key": "ActiveEffectLike",
+                    "mode": "upgrade",
+                    "path": "system.attributes.reach.manipulate",
+                    "value": 15
+                }
+            }
+        ]
+    }
+}

@@ -10,7 +10,7 @@ import { occupants } from "./move-caster.mjs";
  * *Summon Animal*: "You summon a creature that has the animal trait and whose level is –1 to fight for you.
  * Heightened As listed in the summon trait." The summon trait: "The spell's rank determines the maximum level of the
  * creature you can summon … it gains the minion trait … If you summon a creature, it appears in an open space within
- * the spell's range." `areaTargeting.summon: { traits }` makes the spell's placement a square to summon into; after
+ * the spell's range." `areaTargeting.summon: { traits, anyTraits }` makes the spell's placement a square to summon into; after
  * the cast the caster picks a common creature with those traits, at most the rank's level, from pf2e's Monster Cores;
  * the active GM puts it there, a minion of the caster, owned as the caster is. The caster carries an effect for it,
  * Sustained up to a minute: the effect gone takes the creature away, and the creature gone ends the effect.
@@ -28,12 +28,14 @@ export function summonLevel(rank) {
 }
 
 /** May a compendium entry be summoned: an NPC, common, with every trait asked, no higher than the level allowed? */
-export function eligible(entry, { traits = [], maxLevel }) {
+export function eligible(entry, { traits = [], anyTraits = [], maxLevel }) {
     if (entry?.type !== "npc") return false;
     const system = entry.system ?? {};
     const level = Number(system.details?.level?.value);
     const own = system.traits?.value ?? [];
-    return Number.isFinite(level) && level <= maxLevel && (system.traits?.rarity ?? "common") === "common" && traits.every((trait) => own.includes(trait));
+    return Number.isFinite(level) && level <= maxLevel && (system.traits?.rarity ?? "common") === "common" && traits.every((trait) => own.includes(trait))
+        // `anyTraits` (1.9.0): one of them is enough — *Summon Plant or Fungus*'s "the plant or fungus trait".
+        && (anyTraits.length === 0 || anyTraits.some((trait) => own.includes(trait)));
 }
 
 /** The creatures a spell of this rank can summon, highest level first. */
@@ -45,13 +47,13 @@ async function candidates(spec, rank) {
         if (!pack) continue;
         const index = await pack.getIndex({ fields: ["system.details.level.value", "system.traits.value", "system.traits.rarity"] });
         for (const entry of index) {
-            if (eligible(entry, { traits: spec.traits ?? [], maxLevel })) out.push({ uuid: entry.uuid, name: entry.name, level: Number(entry.system.details.level.value) });
+            if (eligible(entry, { traits: spec.traits ?? [], anyTraits: spec.anyTraits ?? [], maxLevel })) out.push({ uuid: entry.uuid, name: entry.name, level: Number(entry.system.details.level.value) });
         }
     }
     return out.sort((a, b) => b.level - a.level || a.name.localeCompare(b.name));
 }
 
-async function choose(spell, list) {
+async function choose(spell, list, rank = spell.rank) {
     if (list.length === 0) {
         ui.notifications.warn(t("Summon.None", { name: spell.name }));
         return null;
@@ -59,7 +61,7 @@ async function choose(spell, list) {
     const options = list.map((c) => `<option value="${c.uuid}">${foundry.utils.escapeHTML(c.name)} (${c.level})</option>`).join("");
     return foundry.applications.api.DialogV2.prompt({
         window: { title: spell.name },
-        content: `<p>${t("Summon.Choose", { level: list[0] ? summonLevel(spell.rank) : "" })}</p><select name="uuid">${options}</select>`,
+        content: `<p>${t("Summon.Choose", { level: list[0] ? summonLevel(rank) : "" })}</p><select name="uuid">${options}</select>`,
         ok: { label: t("Summon.Ok"), callback: (_event, button) => button.form.elements.uuid.value },
         rejectClose: false,
     });
@@ -89,7 +91,9 @@ export const Summon = {
             ui.notifications.warn(t("Summon.Occupied", { names: there.map((token) => token.document.name).join(", ") }));
             return false;
         }
-        pending.set((config.item.original ?? config.item).uuid, { sceneId: canvas.scene.id, x: rect.x, y: rect.y, spec: config.summon, casterUuid: originToken.actor?.uuid ?? null });
+        // The rank it is cast at (1.9.0): the aimed item is the heightened variant; the sheet's spell, which the cast stage
+        // is handed, keeps its own rank.
+        pending.set((config.item.original ?? config.item).uuid, { sceneId: canvas.scene.id, x: rect.x, y: rect.y, spec: config.summon, casterUuid: originToken.actor?.uuid ?? null, rank: Number(config.item.rank) || null });
         canvas.tokens.setTargets([]);
         return true;
     },
@@ -99,7 +103,8 @@ export const Summon = {
         const place = key ? pending.get(key) : null;
         if (!place) return;
         pending.delete(key);
-        const actorUuid = await choose(spell, await candidates(place.spec, spell.rank));
+        const rank = place.rank ?? (Number(spell.rank) || 1);
+        const actorUuid = await choose(spell, await candidates(place.spec, rank), rank);
         if (!actorUuid) return;
         const payload = { action: "summon", spellUuid: key, actorUuid, sceneId: place.sceneId, x: place.x, y: place.y, casterUuid: place.casterUuid };
         if (game.user.isGM) return Summon.create(payload);

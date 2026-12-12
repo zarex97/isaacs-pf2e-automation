@@ -1,0 +1,23 @@
+{
+    "type": "feat",
+    "familiarAbility": {
+        "slug": "familiar-of-swarms-heart",
+        "predicate": [
+            "class:witch"
+        ]
+    },
+    "grantsSpells": {
+        "focus": [
+            "buzzing-bites"
+        ],
+        "predicate": [
+            "class:witch",
+            {
+                "not": "feature:seneschal"
+            }
+        ],
+        "familiar": [
+            "pest-form"
+        ]
+    }
+}

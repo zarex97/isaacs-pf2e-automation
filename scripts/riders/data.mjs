@@ -26,6 +26,7 @@ export const EVENTS = [
     "holder-acts", // this actor used an action or Cast a Spell, for what it carries (`rider:used:*`)
     "holder-acted", // the same, heard after the use's own riders (1.8.0)
     "holder-flies", // this actor moved by flying (1.8.0)
+    "master-acts", // this familiar's master used something — Cast or Sustained a hex (1.9.0)
 ];
 
 export const DEFAULT_EVENT = "save-rolled";
@@ -76,7 +77,9 @@ export function usedBy(item) {
  */
 export function usedOptions(used) {
     if (!used?.type) return [];
-    return [`rider:used:${used.type}`, ...(used.traits ?? []).map((trait) => `rider:used:trait:${trait}`), ...(used.slug ? [`rider:used:slug:${used.slug}`] : [])];
+    return [`rider:used:${used.type}`, ...(used.traits ?? []).map((trait) => `rider:used:trait:${trait}`), ...(used.slug ? [`rider:used:slug:${used.slug}`] : []),
+        // The skill a check was rolled with (1.9.0) — *Censure Falsehoods*' "if the target attempts a Deception or Stealth check".
+        ...(used.statistic ? [`rider:used:statistic:${used.statistic}`] : [])];
 }
 
 /** Every rider declared on an item, or an empty list. */
@@ -213,8 +216,11 @@ export function collectRiders({ event, item, actor }) {
     const sources = [];
     const candidates = ITEM_SCOPED_EVENTS.has(event) ? [item] : [item, ...(actor?.items ?? [])];
     for (const candidate of candidates) {
-        if (!candidate || seen.has(candidate.id)) continue;
-        seen.add(candidate.id);
+        // By type and id (1.9.0): pf2e gives a battle form's Strikes the id of the effect that grants them, and keyed by id
+        // alone the effect — and every rider it carries — was skipped as already seen (*Insect Form*'s web).
+        const key = `${candidate?.type}:${candidate?.id}`;
+        if (!candidate || seen.has(key)) continue;
+        seen.add(key);
         if (scopedAway(candidate, item, event, actor)) continue;
         sources.push(candidate);
     }

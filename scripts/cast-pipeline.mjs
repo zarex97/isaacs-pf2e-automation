@@ -162,8 +162,21 @@ export const CastPipeline = {
                 // `consume` already unwraps to `spell.original`, so the Focus Point still comes off the
                 // spell the character owns.
                 const cast = options[VARIANT] ?? spell;
-                const result = await wrapped(cast, options);
-                await CastPipeline.afterCast(cast, spell, options);
+                // pf2e refuses a cast it cannot pay for — no Focus Point, an expended slot — by warning and returning,
+                // the same as a cast that went ahead. A spell's card posted during the call is what says it reached
+                // the table; with none, the after stages (a frequency spent, riders armed) do not run (1.9.0). A cast
+                // asked for with no card at all keeps the after stages.
+                let posted = options.message === false;
+                const listen = Hooks.on("createChatMessage", (message) => {
+                    if (message.item?.type === "spell" || message.flags?.pf2e?.origin?.type === "spell" || message.flags?.pf2e?.casting) posted = true;
+                });
+                let result;
+                try {
+                    result = await wrapped(cast, options);
+                } finally {
+                    Hooks.off("createChatMessage", listen);
+                }
+                if (posted) await CastPipeline.afterCast(cast, spell, options);
                 return result;
             },
             { feature: "area targeting and free casts", type: "MIXED" },

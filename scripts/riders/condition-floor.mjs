@@ -11,7 +11,8 @@ import { LIB_ID } from "../id.mjs";
  * unnoticed). The effect itself is the spell, Sustained by its caster.
  *
  * *Ghoulish Cravings*: "can't reduce this condition below sickened 1 until it first consumes some raw meat" — no sight
- * in it. `sight: false` holds the floor whoever can see whom.
+ * in it. `sight: false` holds the floor whoever can see whom. `hearing: true` lets it go while the holder is deafened (*Scrounger's
+ * Glee*).
  */
 
 const FLAG = "floor";
@@ -21,7 +22,7 @@ const UNSEEN = ["invisible", "undetected", "unnoticed"];
 export function floorFor(actor, slug) {
     for (const effect of actor?.itemTypes?.effect ?? []) {
         const spec = effect.flags?.[LIB_ID]?.[FLAG];
-        if (spec?.slug === slug) return { effect, value: Number(spec.value) || 1, casterUuid: spec.casterUuid ?? null, sight: spec.sight !== false };
+        if (spec?.slug === slug) return { effect, value: Number(spec.value) || 1, casterUuid: spec.casterUuid ?? null, sight: spec.sight !== false, hearing: spec.hearing === true };
     }
     return null;
 }
@@ -42,6 +43,8 @@ function holding(item) {
     if (item?.type !== "condition" || !item.actor) return null;
     const floor = floorFor(item.actor, item.slug);
     if (!floor) return null;
+    // `hearing: true` (1.9.0): only while the holder can hear its caster — *Scrounger's Glee*'s "and the target can hear you".
+    if (floor.hearing && item.actor.hasCondition?.("deafened")) return null;
     if (!floor.sight) return floor;
     const caster = floor.casterUuid ? fromUuidSync(floor.casterUuid) : null;
     return canSee(caster, item.actor) ? floor : null;

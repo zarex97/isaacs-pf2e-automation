@@ -1,0 +1,7 @@
+{
+    "type": "action",
+    "sacrificedForSpell": {
+        "trait": "fire",
+        "perRank": 2
+    }
+}

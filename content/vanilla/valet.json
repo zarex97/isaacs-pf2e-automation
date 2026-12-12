@@ -1,0 +1,14 @@
+{
+    "type": "action",
+    "masterAction": {
+        "name": "ISAACS_AUTOMATION.Vanilla.valet.Name",
+        "text": "ISAACS_AUTOMATION.Vanilla.valet.Text",
+        "actionType": "free",
+        "traits": [
+            "manipulate"
+        ],
+        "valet": {
+            "maxBulk": 0.1
+        }
+    }
+}

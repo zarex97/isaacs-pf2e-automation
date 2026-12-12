@@ -1,4 +1,5 @@
 import { DamageBus } from "../lib/damage-bus.mjs";
+import { statisticOfDomains } from "./use-action.mjs";
 import { describeActor, describeDamage } from "../lib/roll-options.mjs";
 import { LIB_ID } from "../id.mjs";
 import {
@@ -12,6 +13,7 @@ import {
 } from "./bypass.mjs";
 import { OUTCOMES, isAbilityUse, ridersOn, usedBy } from "./data.mjs";
 import { Relay } from "./relay.mjs";
+import { familiarOf } from "./companion.mjs";
 import { BLOCK } from "./spell-shield.mjs";
 
 /**
@@ -392,7 +394,7 @@ export const Sources = {
         // own token, and the receipt cannot be relied on to swallow the extras: for a player the relay is
         // a socket emit, so the four requests reach the GM as four independent jobs that can all read the
         // message's receipt before any of them writes one.
-        if (riders.some((rider) => rider.self)) {
+        if (riders.some((rider) => rider.self || rider.master)) {
             const own = message.token ?? actor?.getActiveTokens(true, true).at(0);
             // No token on the board — used from the sheet — and the riders still land on the actor (1.8.0).
             const uuid = own?.uuid ?? actor?.uuid;
@@ -428,12 +430,13 @@ export const Sources = {
             const traits = [...(message.item.system?.traits?.value ?? []), ...(message.flags?.[LIB_ID]?.addedTraits ?? [])];
             if (own?.uuid) await Relay.request({ action: "applyRiders", event, messageId: message.id, originUuid: owner.uuid, targetUuid: own.uuid, used: { type: message.item.type, traits: [...new Set(traits)], slug: message.item.slug ?? null, by: actor.uuid } });
         }
+        if (event === "holder-acts") await Sources.onMasterActs(message);
         if (!actor || !actor.items.some((owned) => ridersOn(owned).some((rider) => rider.event === event))) return;
         const context = message.flags?.pf2e?.context;
         const traits = (context?.traits ?? []).map((trait) => trait?.name ?? trait).filter((trait) => typeof trait === "string");
         const used = isAbilityUse(message) && message.item
             ? usedBy(message.item)
-            : isAction(context) && traits.length > 0 && !context.isReroll ? { type: "action", traits } : null;
+            : isAction(context) && traits.length > 0 && !context.isReroll ? { type: "action", traits, statistic: statisticOfDomains(context.domains, Object.keys(CONFIG.PF2E?.skills ?? {})) } : null;
         // A trait chosen at use — *Megaton Strike*'s Unstable Function (`vanilla/arms-strike.mjs`) — is heard like the item's own.
         const added = message.flags?.[LIB_ID]?.addedTraits;
         if (used && Array.isArray(added)) used.traits = [...new Set([...used.traits, ...added])];
@@ -441,6 +444,29 @@ export const Sources = {
         const own = message.token ?? actor.getActiveTokens(true, true).at(0);
         if (!own?.uuid) return;
         await Relay.request({ action: "applyRiders", event, messageId: message.id, originUuid: actor.uuid, targetUuid: own.uuid, used });
+    },
+
+    /**
+     * Its master using something, for what a familiar carries (1.9.0). *Familiar of Balanced Luck*: "When you Cast or
+     * Sustain a hex, your familiar…". A rider with `event: "master-acts"` on an item the master's familiar holds hears
+     * every use of its master's — a spell cast, an action posted, a Sustain action used — with the same `rider:used:*`
+     * options; a Sustain is `rider:used:sustain`, carrying the sustained spell's traits (`rider:used:trait:hex`).
+     */
+    async onMasterActs(message) {
+        const actor = message?.actor;
+        if (!actor?.isOfType?.("character") || !isAbilityUse(message) || !message.item) return;
+        const familiar = familiarOf(actor);
+        if (!familiar?.items?.some((owned) => ridersOn(owned).some((rider) => rider.event === "master-acts"))) return;
+        const spec = message.item.getFlag?.(LIB_ID, "sustain");
+        let used = usedBy(message.item);
+        if (spec) {
+            const effect = spec.effectId ? actor.items.get(spec.effectId) : null;
+            const spell = spec.spellUuid ? fromUuidSync(spec.spellUuid) : effect?.origin ?? (effect?.flags?.pf2e?.origin?.uuid ? fromUuidSync(effect.flags.pf2e.origin.uuid) : null);
+            used = { type: "sustain", traits: [...(spell?.system?.traits?.value ?? [])], slug: spell?.slug ?? null };
+        }
+        const own = familiar.getActiveTokens(true, true).at(0);
+        const targetUuid = own?.uuid ?? familiar.uuid;
+        await Relay.request({ action: "applyRiders", event: "master-acts", messageId: message.id, originUuid: familiar.uuid, targetUuid, used });
     },
 
     /**

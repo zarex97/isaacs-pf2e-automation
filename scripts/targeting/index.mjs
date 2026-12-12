@@ -1,3 +1,4 @@
+import { SPELLSHAPE, shapeConfig } from "../economy/spellshape.mjs";
 import { configOf } from "../lib/config-of.mjs";
 import { targetingOptions, testPredicate } from "../lib/roll-options.mjs";
 import { LIB_ID } from "../id.mjs";
@@ -40,6 +41,7 @@ export const AreaTargeting = {
     registerAimed: Extensions.registerAimed,
     registerAfterAim: Extensions.registerAfterAim,
     registerOriginResolver: Extensions.registerOriginResolver,
+    registerRangeExemption: Extensions.registerRangeExemption,
     registerScopePredicate: Extensions.registerScopePredicate,
     registerAreaCount: Extensions.registerAreaCount,
     registered: Extensions.registered,
@@ -127,13 +129,13 @@ export const AreaTargeting = {
         const count = await Extensions.areaCount(cast, options);
         if (count === false) return false;
 
-        const config = configFor(cast, {
+        const config = shapeConfig(configFor(cast, {
             ...(shape ? { area: shape } : {}),
             ...(Number.isFinite(shape?.maxTargets) ? { maxTargets: shape.maxTargets } : {}),
             ...(Number.isFinite(shape?.range) ? { range: shape.range } : {}),
             // A shape may be several areas of itself — *Lightning Storm*'s "two non-overlapping clouds instead of one".
             ...(count > 1 ? { areas: count } : Number(shape?.areas) > 1 ? { areas: Number(shape.areas) } : {}),
-        });
+        }), options?.[SPELLSHAPE]);
         if (!config) return true;
         if (bypassHeld()) return true;
 
@@ -374,7 +376,7 @@ async function checkExistingTargets(config, originToken) {
         if (unseen.length > 0) problems.push(t("Aim.NoLineTo", { names: unseen.map((token) => token.document.name).join(", ") }));
     }
     if (config.range > 0 && game.settings.get(LIB_ID, "enforceRange") && originToken) {
-        const far = inRange.filter((t) => (originToken.distanceTo?.(t) ?? 0) > config.range);
+        const far = inRange.filter((t) => (originToken.distanceTo?.(t) ?? 0) > config.range && !Extensions.rangeExempt(config.item, t));
         if (far.length > 0) {
             problems.push(t("Aim.Beyond", { names: far.map((token) => token.document.name).join(", "), range: config.range }));
         }

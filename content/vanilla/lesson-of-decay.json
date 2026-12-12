@@ -1,0 +1,14 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "mycological-malady"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "insect-form"
+        ]
+    }
+}

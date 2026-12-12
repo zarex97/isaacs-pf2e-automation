@@ -1,0 +1,71 @@
+{
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "replace",
+                "note": "ISAACS_AUTOMATION.Vanilla.wild-witchs-armaments.Patch1",
+                "match": {
+                    "key": "Strike"
+                },
+                "rule": {
+                    "category": "unarmed",
+                    "damage": {
+                        "base": {
+                            "damageType": "piercing",
+                            "dice": 1,
+                            "die": "d4"
+                        }
+                    },
+                    "group": "dart",
+                    "img": "icons/weapons/thrown/dart-feathered.webp",
+                    "key": "Strike",
+                    "label": "ISAACS_AUTOMATION.Vanilla.wild-witchs-armaments.Quills",
+                    "predicate": [
+                        "witchs-armaments:hair"
+                    ],
+                    "range": {
+                        "max": 15
+                    },
+                    "traits": [
+                        "unarmed"
+                    ]
+                }
+            }
+        ]
+    },
+    "riders": [
+        {
+            "event": "strike-resolved",
+            "outcomes": [
+                "criticalSuccess"
+            ],
+            "predicate": [
+                "item:slug:iron-teeth"
+            ],
+            "apply": {
+                "type": "save",
+                "statistic": "fortitude",
+                "dc": "best",
+                "riders": [
+                    {
+                        "outcomes": [
+                            "failure",
+                            "criticalFailure"
+                        ],
+                        "apply": {
+                            "type": "condition",
+                            "slug": "sickened",
+                            "value": 1
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "type": "feat",
+    "consecutiveHit": {
+        "slug": "eldritch-nails",
+        "option": "wild-witchs-armaments:nails"
+    }
+}

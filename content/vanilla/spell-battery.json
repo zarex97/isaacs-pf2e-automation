@@ -1,0 +1,7 @@
+{
+    "type": "action",
+    "pickRequires": {
+        "slotRank": 4
+    },
+    "extraSlotBelow": 3
+}

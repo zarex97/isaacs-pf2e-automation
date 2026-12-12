@@ -1,0 +1,9 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "chooseFocus": [
+            "patrons-puppet",
+            "phase-familiar"
+        ]
+    }
+}

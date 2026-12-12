@@ -1,5 +1,7 @@
+import { configOf } from "../lib/config-of.mjs";
 import { sourceOf } from "../lib/config-of.mjs";
 import { wrap } from "../lib/wrap.mjs";
+import { mayTakeAgain } from "./taken-again.mjs";
 import { Vanilla } from "./table.mjs";
 import { LIB_ID } from "../id.mjs";
 
@@ -92,6 +94,59 @@ function warnOnce(item, message) {
     console.warn(`${LOG} rules patch for ${item.slug}: ${message}`);
 }
 
+/**
+ * `choiceExcludesHeld: { tag }` (1.9.0): as the item is created, its `ChoiceSet` leaves out the items its actor already holds
+ * with that tag — *Major Lesson*: a lesson already learned is not offered again. Written into the copy being created.
+ */
+export function heldExclusion(filter, heldSlugs) {
+    if (!heldSlugs.length) return filter;
+    return [...(filter ?? []), { nor: heldSlugs.map((slug) => `item:slug:${slug}`) }];
+}
+
+/** The answers other copies gave to a ChoiceSet `flag`. Pure over the items. */
+export function takenAnswers(copies, flag) {
+    return copies.map((i) => i.flags?.pf2e?.rulesSelections?.[flag] ?? (i.system?.rules ?? []).find((r) => r.key === "ChoiceSet" && r.flag === flag)?.selection).filter(Boolean);
+}
+
+function excludeHeld(item) {
+    // A copy `takenAgainAt` will refuse asks nothing and grants nothing: its rules are emptied before pf2e reads them.
+    const at = configOf(item, "takenAgainAt");
+    if (at && item.actor && (!item.id || !item.actor.items?.has?.(item.id))) {
+        const copies = item.actor.items.filter((owned) => owned.slug && owned.slug === item.slug).length;
+        if (!mayTakeAgain({ copies, level: item.actor.level, at })) {
+            item.system.rules = [];
+            if (item._source?.system) item._source.system.rules = [];
+            return;
+        }
+    }
+    // `choiceExcludesOwn` (1.9.0): a ChoiceSet of listed choices leaves out the answers its other copies gave — *Skilled*,
+    // "choosing a different skill each time".
+    const own = configOf(item, "choiceExcludesOwn");
+    if (own && item.actor && (!item.id || !item.actor.items?.has?.(item.id))) {
+        const rules = foundryClone(item.system.rules ?? []);
+        const choice = rules.find((r) => r.key === "ChoiceSet" && Array.isArray(r.choices) && (!own.flag || r.flag === own.flag));
+        if (choice) {
+            const taken = takenAnswers(item.actor.items.filter((i) => i.slug && i.slug === item.slug), choice.flag);
+            if (taken.length) {
+                choice.choices = choice.choices.filter((c) => !taken.includes(c?.value));
+                item.system.rules = rules;
+                if (item._source?.system) item._source.system.rules = foundryClone(rules);
+            }
+        }
+    }
+    const spec = configOf(item, "choiceExcludesHeld");
+    if (!spec?.tag || !item.actor) return;
+    const creating = !item.id || !item.actor.items?.has?.(item.id);
+    if (!creating) return;
+    const held = item.actor.items.filter((i) => (i.system?.traits?.otherTags ?? []).includes(spec.tag)).map((i) => i.slug).filter(Boolean);
+    const rules = foundryClone(item.system.rules ?? []);
+    const choice = rules.find((r) => r.key === "ChoiceSet" && (!spec.flag || r.flag === spec.flag));
+    if (!choice?.choices || Array.isArray(choice.choices)) return;
+    choice.choices.filter = heldExclusion(choice.choices.filter, held);
+    item.system.rules = rules;
+    if (item._source?.system) item._source.system.rules = foundryClone(rules);
+}
+
 export const RulesPatch = {
     install() {
         wrap(
@@ -113,6 +168,7 @@ export const RulesPatch = {
                         this._source.flags[LIB_ID] = { ...(this._source.flags[LIB_ID] ?? {}), rulesPatched: patch.pf2e ?? true };
                     }
                 }
+                excludeHeld(this);
                 return wrapped(...args);
             },
             { feature: "rules patches", type: "WRAPPER", strategy: "prototype" },

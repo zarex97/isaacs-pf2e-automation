@@ -1,0 +1,16 @@
+{
+    "areaTargeting": {
+        "maxTargets": 1
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "apply": {
+                "type": "counteract-area",
+                "areas": "light",
+                "statistic": "spellcasting"
+            }
+        }
+    ]
+}

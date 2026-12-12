@@ -1,0 +1,25 @@
+{
+    "type": "action",
+    "riders": [
+        {
+            "event": "master-acts",
+            "predicate": [
+                "rider:used:trait:hex"
+            ],
+            "self": true,
+            "oncePerRound": true,
+            "apply": {
+                "type": "choice",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-insightful-observation.Prompt",
+                "options": [
+                    {
+                        "label": "ISAACS_AUTOMATION.Vanilla.familiar-of-insightful-observation.Recall",
+                        "apply": {
+                            "type": "master-recall"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

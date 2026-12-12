@@ -1,0 +1,65 @@
+{
+    "type": "action",
+    "areaTargeting": {
+        "area": {
+            "type": "emanation",
+            "value": 5
+        },
+        "affects": "all"
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "save",
+                "statistic": "fortitude",
+                "riders": [
+                    {
+                        "outcomes": [
+                            "failure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "slowed",
+                            "value": 1
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "slowed",
+                            "value": 2
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "failure",
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "slug": "kick-up-dust-sneezing",
+                            "label": "ISAACS_AUTOMATION.Vanilla.kick-up-dust.Sneezing",
+                            "rules": []
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

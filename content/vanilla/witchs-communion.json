@@ -1,0 +1,6 @@
+{
+    "type": "feat",
+    "designatesCharge": {
+        "count": "int"
+    }
+}

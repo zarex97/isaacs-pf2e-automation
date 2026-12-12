@@ -1,0 +1,51 @@
+{
+    "type": "action",
+    "riders": [
+        {
+            "event": "master-acts",
+            "predicate": [
+                "rider:used:trait:hex"
+            ],
+            "apply": {
+                "type": "pick",
+                "range": 15,
+                "affects": "allies",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-restored-spirit.Prompt",
+                "riders": [
+                    {
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds",
+                            "expiry": "turn-start"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "uuid": "Compendium.pf2e.feat-effects.Item.twvhTLrLEfr7dz1m",
+                            "substitutions": [
+                                {
+                                    "path": "system.rules.0.value",
+                                    "value": {
+                                        "base": 2,
+                                        "at": {
+                                            "2": 3,
+                                            "4": 4,
+                                            "6": 5,
+                                            "8": 6,
+                                            "10": 7,
+                                            "12": 8,
+                                            "14": 9,
+                                            "16": 10,
+                                            "18": 11,
+                                            "20": 12
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            "oncePerRound": true
+        }
+    ]
+}

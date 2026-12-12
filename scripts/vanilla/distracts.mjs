@@ -1,4 +1,5 @@
 import { LIB_ID } from "../id.mjs";
+import { resistsDisruption } from "../economy/steady.mjs";
 import { t } from "../i18n.mjs";
 import { configOf } from "../lib/config-of.mjs";
 import { CastPipeline } from "../cast-pipeline.mjs";
@@ -82,6 +83,8 @@ async function before(item) {
         if (hit) await (outcome === "criticalSuccess" ? strike.critical : strike.damage)?.({ createMessage: true });
         setTimeout(() => void game.pf2e.rollItemMacro(feat.uuid), 0);
         if (answer === "with" && hit) {
+            // *Steady Spellcasting* (1.9.0): a spell it would disrupt may hold.
+            if (await resistsDisruption(user, item)) return true;
             await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: holder }), content: `<p>${t("Distracts.Disrupted", { user: user.name, item: item.name, name: feat.name })}</p>` });
             return false;
         }

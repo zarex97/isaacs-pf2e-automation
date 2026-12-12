@@ -1,0 +1,13 @@
+{
+    "type": "action",
+    "masterAction": {
+        "name": "ISAACS_AUTOMATION.Vanilla.absorb-familiar.Name",
+        "text": "ISAACS_AUTOMATION.Vanilla.absorb-familiar.Text",
+        "actions": 1,
+        "traits": [
+            "concentrate"
+        ],
+        "minutes": 1,
+        "absorbs": true
+    }
+}

@@ -1,0 +1,25 @@
+{
+    "type": "action",
+    "pickRequires": {
+        "masterHas": [
+            "versatile-vials"
+        ]
+    },
+    "masterAction": {
+        "name": "ISAACS_AUTOMATION.Vanilla.extra-vial.Name",
+        "text": "ISAACS_AUTOMATION.Vanilla.extra-vial.Text",
+        "actions": 1,
+        "traits": [
+            "manipulate"
+        ],
+        "frequency": {
+            "max": 1,
+            "per": "day"
+        },
+        "adjacent": true,
+        "resource": {
+            "slug": "versatile-vials",
+            "amount": 1
+        }
+    }
+}

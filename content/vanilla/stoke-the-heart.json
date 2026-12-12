@@ -1,0 +1,33 @@
+{
+    "riders": [
+        {
+            "event": "action-used",
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.stoke-the-heart.Heart",
+                "slug": "stoke-the-heart",
+                "rules": [],
+                "sustained": true
+            }
+        },
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "effect",
+                "uuid": "Compendium.pf2e.spell-effects.Item.TpVkVALUBrBQjULn",
+                "atCastRank": true,
+                "withEffect": {
+                    "slug": "stoke-the-heart",
+                    "of": "holder"
+                }
+            }
+        }
+    ],
+    "areaTargeting": {
+        "maxTargets": 1
+    }
+}

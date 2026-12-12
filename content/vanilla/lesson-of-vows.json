@@ -1,0 +1,14 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "censure-falsehoods"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "ring-of-truth"
+        ]
+    }
+}

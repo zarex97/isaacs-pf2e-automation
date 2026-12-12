@@ -1,0 +1,47 @@
+{
+    "type": "action",
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.amphibious.TraitPatch",
+                "rule": {
+                    "key": "RollOption",
+                    "domain": "all",
+                    "option": "self:trait:amphibious"
+                }
+            },
+            {
+                "op": "replace",
+                "match": {
+                    "key": "BaseSpeed",
+                    "selector": "land"
+                },
+                "note": "ISAACS_AUTOMATION.Vanilla.amphibious.TraitPatch",
+                "rule": {
+                    "key": "BaseSpeed",
+                    "selector": "land",
+                    "value": "{actor|flags.isaacs-pf2e-automation.landSwimTop}"
+                }
+            },
+            {
+                "op": "replace",
+                "match": {
+                    "key": "BaseSpeed",
+                    "selector": "swim"
+                },
+                "note": "ISAACS_AUTOMATION.Vanilla.amphibious.TraitPatch",
+                "rule": {
+                    "key": "BaseSpeed",
+                    "selector": "swim",
+                    "value": "{actor|flags.isaacs-pf2e-automation.landSwimTop}"
+                }
+            }
+        ]
+    },
+    "pickRequires": {
+        "needsSpeed": true
+    },
+    "landSwimFromTop": true
+}

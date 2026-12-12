@@ -1,0 +1,82 @@
+{
+    "riders": [
+        {
+            "outcomes": [
+                "failure"
+            ],
+            "apply": {
+                "type": "condition",
+                "slug": "frightened",
+                "value": 1
+            }
+        },
+        {
+            "outcomes": [
+                "criticalFailure"
+            ],
+            "apply": {
+                "type": "condition",
+                "slug": "frightened",
+                "value": 2
+            }
+        },
+        {
+            "outcomes": [
+                "failure",
+                "criticalFailure"
+            ],
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.scroungers-glee.Glee",
+                "slug": "scroungers-glee",
+                "rules": [],
+                "sustained": true,
+                "floor": {
+                    "slug": "frightened",
+                    "value": 1,
+                    "sight": false,
+                    "hearing": true
+                },
+                "carries": [
+                    {
+                        "event": "strike-received",
+                        "outcomes": [
+                            "criticalSuccess"
+                        ],
+                        "predicate": [
+                            "rider:trigger:enemy"
+                        ],
+                        "apply": {
+                            "type": "reaction",
+                            "label": "ISAACS_AUTOMATION.Vanilla.scroungers-glee.Dismiss",
+                            "prompt": "ISAACS_AUTOMATION.Vanilla.scroungers-glee.DismissPrompt",
+                            "riders": [
+                                {
+                                    "trigger": true,
+                                    "apply": {
+                                        "type": "heal",
+                                        "formula": "(ceil(ceil(@origin.level / 2) / 2))d4"
+                                    }
+                                },
+                                {
+                                    "apply": {
+                                        "type": "expire",
+                                        "slug": "scroungers-glee"
+                                    }
+                                }
+                            ],
+                            "to": "caster"
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "areaTargeting": {
+        "maxTargets": 1
+    }
+}

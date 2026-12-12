@@ -1,0 +1,24 @@
+{
+    "type": "feat",
+    "familiarAbility": {
+        "slug": "familiar-of-overwhelming-tides",
+        "predicate": [
+            "class:witch"
+        ]
+    },
+    "grantsSpells": {
+        "focus": [
+            "sting-of-the-sea"
+        ],
+        "predicate": [
+            "class:witch",
+            {
+                "not": "feature:seneschal"
+            }
+        ],
+        "chooseFamiliar": [
+            "dizzying-colors",
+            "grease"
+        ]
+    }
+}

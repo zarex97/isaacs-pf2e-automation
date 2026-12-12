@@ -1,0 +1,14 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "needle-of-vengeance"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "phantom-pain"
+        ]
+    }
+}

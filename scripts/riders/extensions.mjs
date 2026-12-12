@@ -13,10 +13,13 @@
  * The apply types `applyOne` switches on itself. A registration under one of these names would never be
  * reached — the switch answers first — so it is refused instead. The tests keep this list and the switch equal.
  */
+/** Apply types this module registers itself through `registerApplyType` (1.9.0): its content may use them like the built-in ones. */
+export const MODULE_APPLY_TYPES = Object.freeze(["lingering", "use-action", "master-recall", "prolong", "affliction-saves", "familiar-flies-to", "steal"]);
+
 export const BUILT_IN_APPLY_TYPES = Object.freeze([
     "prompt", "pick", "choice", "save", "pool", "damage", "death", "persistent-damage", "effect", "condition",
     "teleport", "strikes", "banish", "heal", "readout", "toggle", "counteract", "reaction", "flat-check",
-    "encasement", "escape", "expire", "sustain", "shorten", "climb", "decoy", "transfer", "temp-hp", "dismiss", "area-damage", "pull", "contest", "disarm", "rays", "spend-charge", "affliction", "aftermath", "aftermath-mark", "cast", "unobserve", "cleanse", "counteract-area", "fetch-familiar", "pocket", "message", "secret-page", "fates-travels", "sort-items", "reshape", "map", "fall-off", "fall", "leap", "jump", "note", "blink", "repair", "tell-spellcasting", "elevation", "detect-magic", "detect-poison", "victuals", "connections", "recall", "journey", "adjust", "restyle", "swap", "liberate", "pathway", "throw-view", "send-off", "disguise", "approximate", "spend-badge", "know-way", "cradle", "stash", "fetch", "creator", "mark", "extract", "allfood", "age", "fish", "augury", "claim-curse", "cooldown", "recover-persistent",
+    "encasement", "escape", "expire", "sustain", "shorten", "climb", "decoy", "transfer", "temp-hp", "dismiss", "area-damage", "pull", "contest", "disarm", "rays", "spend-charge", "affliction", "aftermath", "aftermath-mark", "cast", "unobserve", "cleanse", "counteract-area", "fetch-familiar", "pocket", "message", "secret-page", "fates-travels", "sort-items", "reshape", "map", "fall-off", "fall", "leap", "jump", "note", "blink", "repair", "tell-spellcasting", "elevation", "detect-magic", "detect-poison", "victuals", "connections", "recall", "journey", "adjust", "restyle", "swap", "liberate", "pathway", "throw-view", "send-off", "disguise", "approximate", "spend-badge", "know-way", "cradle", "stash", "fetch", "creator", "mark", "extract", "allfood", "age", "fish", "augury", "claim-curse", "cooldown", "recover-persistent", "share-lore",
 ]);
 
 const applyTypes = new Map();
@@ -119,6 +122,11 @@ export const RiderExtensions = {
         // `"spell"` says the same thing out loud — "an Escape against your spell DC".
         // `"class"`: the origin's class DC — *Explode*'s "basic Reflex save against your class DC". Since 1.8.0.
         if (dc === "class") return context?.originActor?.classDC?.dc?.value ?? null;
+        // `"best"` (1.9.0): the higher of the origin's class DC and its best spell DC — *Wild Witch's Armaments*.
+        if (dc === "best") {
+            const best = Math.max(Number(context?.originActor?.classDC?.dc?.value) || 0, Number(bestSpellcasting(context?.originActor)?.statistic?.dc?.value) || 0);
+            return best || null;
+        }
         if (dc === undefined || dc === null || dc === "spell") {
             const item = context?.item ?? context?.riderItem;
             const spellDC = item?.type === "spell" ? item.spellcasting?.statistic?.dc?.value : null;

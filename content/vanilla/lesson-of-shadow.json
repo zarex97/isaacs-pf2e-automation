@@ -1,0 +1,14 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "malicious-shadow"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "chilling-darkness"
+        ]
+    }
+}

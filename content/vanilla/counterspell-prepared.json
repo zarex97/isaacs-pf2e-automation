@@ -1,0 +1,23 @@
+{
+    "type": "feat",
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.counterspell-prepared.TraitPatch",
+                "rule": {
+                    "itemId": "{item|id}",
+                    "key": "ItemAlteration",
+                    "mode": "add",
+                    "predicate": [
+                        "class:witch"
+                    ],
+                    "property": "traits",
+                    "value": "{actor|system.proficiencies.aliases.witch}"
+                }
+            }
+        ]
+    },
+    "counterspell": "prepared"
+}

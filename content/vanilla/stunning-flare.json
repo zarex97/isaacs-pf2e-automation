@@ -1,0 +1,49 @@
+{
+    "type": "action",
+    "areaTargeting": {
+        "area": {
+            "type": "emanation",
+            "value": 15
+        },
+        "affects": "all"
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "save",
+                "statistic": "fortitude",
+                "riders": [
+                    {
+                        "outcomes": [
+                            "failure",
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 1,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "blinded"
+                        }
+                    },
+                    {
+                        "outcomes": [
+                            "failure",
+                            "criticalFailure"
+                        ],
+                        "duration": {
+                            "value": 3,
+                            "unit": "rounds"
+                        },
+                        "apply": {
+                            "type": "condition",
+                            "slug": "dazzled"
+                        }
+                    }
+                ]
+            }
+        }
+    ]
+}

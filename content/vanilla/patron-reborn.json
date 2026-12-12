@@ -1,0 +1,57 @@
+{
+    "type": "feat",
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.patron-reborn.Patch1",
+                "rule": {
+                    "key": "Sense",
+                    "selector": "darkvision"
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.patron-reborn.Patch2",
+                "rule": {
+                    "key": "Sense",
+                    "selector": "truesight",
+                    "range": 60
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.patron-reborn.Patch3",
+                "rule": {
+                    "adjustName": false,
+                    "choices": {
+                        "filter": [
+                            "item:tag:witch-patron",
+                            {
+                                "not": "item:tag:class-archetype"
+                            }
+                        ]
+                    },
+                    "flag": "patronReborn",
+                    "key": "ChoiceSet",
+                    "prompt": "ISAACS_AUTOMATION.Vanilla.patron-reborn.Prompt"
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.patron-reborn.Patch4",
+                "rule": {
+                    "key": "GrantItem",
+                    "uuid": "Compendium.pf2e.spells-srd.Item.6dDtGIUerazSHIOu"
+                }
+            }
+        ]
+    },
+    "chargesByPatron": {
+        "flag": "patronReborn"
+    },
+    "impartsRitual": {
+        "slug": "wish"
+    }
+}

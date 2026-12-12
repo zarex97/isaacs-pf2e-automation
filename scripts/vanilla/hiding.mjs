@@ -49,6 +49,8 @@ function concealedCounts(actor) {
     });
 }
 
+const FOOLED = "fooledBy";
+
 async function gate(_check, context) {
     if (context?.type !== "skill-check") return true;
     const options = context.options instanceof Set ? context.options : new Set(context.options ?? []);
@@ -58,7 +60,28 @@ async function gate(_check, context) {
     const cover = actor.itemTypes?.effect?.some((e) => e.slug === "effect-cover");
     const action = options.has("action:hide") ? "hide" : "sneak";
     const spec = anywhereSpec(actor, action);
-    const anywhere = !!spec;
+    let anywhere = !!spec;
+    // `playsDead` (1.9.0) — *Play Dead*: "It can Hide without any cover or concealment from creatures that don't realize it's
+    // alive, so long as it's in a location where it wouldn't seem out of place … After being fooled once, they realize your
+    // familiar is alive, and it can't Hide from them in that way again." A creature targeted that it already hid from this
+    // way is remembered, and the Hide asks about cover as any other; otherwise the user says whether it would seem out of
+    // place there — yes refuses — and those targeted are remembered.
+    if (spec?.playsDead && !(cover || concealedCounts(actor))) {
+        const targets = [...(game.user?.targets ?? [])].map((token) => token.actor?.uuid).filter(Boolean);
+        const fooled = actor.getFlag(LIB_ID, FOOLED) ?? [];
+        if (targets.some((uuid) => fooled.includes(uuid))) anywhere = false;
+        else {
+            const outOfPlace = await foundry.applications.api.DialogV2.confirm({
+                window: { title: t("Hiding.Title") }, content: `<p>${t("Hiding.OutOfPlace", { actor: actor.name })}</p>`, rejectClose: false,
+            });
+            if (outOfPlace !== false) {
+                ui.notifications?.warn(t("Hiding.Refused", { actor: actor.name }));
+                return false;
+            }
+            if (targets.length) await actor.setFlag(LIB_ID, FOOLED, [...new Set([...fooled, ...targets])]);
+            return true;
+        }
+    }
     const moved = actor.getFlag(LIB_ID, MOVED) === turnKey();
     if (mayHideUnasked({ coverOrConcealment: cover || concealedCounts(actor), anywhere, still: spec?.still, moved })) return true;
     const yes = await foundry.applications.api.DialogV2.confirm({

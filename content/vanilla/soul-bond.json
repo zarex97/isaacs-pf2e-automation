@@ -1,0 +1,25 @@
+{
+    "type": "action",
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.soul-bond.Patch",
+                "rule": {
+                    "key": "RollTwice",
+                    "selector": "saving-throw",
+                    "keep": "higher",
+                    "predicate": [
+                        {
+                            "or": [
+                                "item:trait:mental",
+                                "origin:item:trait:mental"
+                            ]
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}

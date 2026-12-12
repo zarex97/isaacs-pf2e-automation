@@ -1,0 +1,29 @@
+{
+    "type": "action",
+    "pickRequires": {
+        "familiarTrait": "plant"
+    },
+    "masterAction": {
+        "on": "familiar",
+        "name": "ISAACS_AUTOMATION.Vanilla.plant-form.Name",
+        "text": "ISAACS_AUTOMATION.Vanilla.plant-form.Text",
+        "actions": 1,
+        "traits": [
+            "concentrate",
+            "polymorph",
+            "plant"
+        ],
+        "toggleForm": {
+            "image": "icons/magic/nature/plant-sprout-snow-green.webp",
+            "label": "ISAACS_AUTOMATION.Vanilla.plant-form.Form",
+            "duration": {
+                "value": 8,
+                "unit": "hours",
+                "expiry": "turn-start",
+                "sustained": false
+            },
+            "dormant": "targetable",
+            "rules": []
+        }
+    }
+}

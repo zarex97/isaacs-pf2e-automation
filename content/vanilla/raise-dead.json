@@ -1,0 +1,220 @@
+{
+    "areaTargeting": {
+        "maxTargets": 1,
+        "predicate": [
+            {
+                "or": [
+                    {
+                        "lte": [
+                            "target:level",
+                            13
+                        ]
+                    },
+                    {
+                        "and": [
+                            {
+                                "gte": [
+                                    "item:rank",
+                                    7
+                                ]
+                            },
+                            {
+                                "lte": [
+                                    "target:level",
+                                    15
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "and": [
+                            {
+                                "gte": [
+                                    "item:rank",
+                                    8
+                                ]
+                            },
+                            {
+                                "lte": [
+                                    "target:level",
+                                    17
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "and": [
+                            {
+                                "gte": [
+                                    "item:rank",
+                                    9
+                                ]
+                            },
+                            {
+                                "lte": [
+                                    "target:level",
+                                    19
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "and": [
+                            {
+                                "gte": [
+                                    "item:rank",
+                                    10
+                                ]
+                            },
+                            {
+                                "lte": [
+                                    "target:level",
+                                    21
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "duration": {
+                "value": 7,
+                "unit": "days"
+            },
+            "apply": {
+                "type": "effect",
+                "slug": "raise-dead-clumsy",
+                "label": "ISAACS_AUTOMATION.Vanilla.raise-dead.Clumsy",
+                "rules": [
+                    {
+                        "key": "GrantItem",
+                        "uuid": "Compendium.pf2e.conditionitems.Item.i3OJZU2nk64Df3xm",
+                        "alterations": [
+                            {
+                                "mode": "override",
+                                "property": "badge-value",
+                                "value": 2
+                            }
+                        ],
+                        "onDeleteActions": {
+                            "grantee": "restrict"
+                        }
+                    }
+                ],
+                "floor": {
+                    "slug": "clumsy",
+                    "value": 2,
+                    "sight": false
+                }
+            },
+            "predicate": [
+                {
+                    "not": "rider:target:effect:raise-dead-refused"
+                }
+            ]
+        },
+        {
+            "event": "action-used",
+            "duration": {
+                "value": 7,
+                "unit": "days"
+            },
+            "apply": {
+                "type": "effect",
+                "slug": "raise-dead-drained",
+                "label": "ISAACS_AUTOMATION.Vanilla.raise-dead.Drained",
+                "rules": [
+                    {
+                        "key": "GrantItem",
+                        "uuid": "Compendium.pf2e.conditionitems.Item.4D2KBtexWXa6oUMR",
+                        "alterations": [
+                            {
+                                "mode": "override",
+                                "property": "badge-value",
+                                "value": 2
+                            }
+                        ],
+                        "onDeleteActions": {
+                            "grantee": "restrict"
+                        }
+                    }
+                ],
+                "floor": {
+                    "slug": "drained",
+                    "value": 2,
+                    "sight": false
+                }
+            },
+            "predicate": [
+                {
+                    "not": "rider:target:effect:raise-dead-refused"
+                }
+            ]
+        },
+        {
+            "event": "action-used",
+            "duration": {
+                "value": 7,
+                "unit": "days"
+            },
+            "apply": {
+                "type": "effect",
+                "slug": "raise-dead-enfeebled",
+                "label": "ISAACS_AUTOMATION.Vanilla.raise-dead.Enfeebled",
+                "rules": [
+                    {
+                        "key": "GrantItem",
+                        "uuid": "Compendium.pf2e.conditionitems.Item.MIRkyAjyBeXivMa7",
+                        "alterations": [
+                            {
+                                "mode": "override",
+                                "property": "badge-value",
+                                "value": 2
+                            }
+                        ],
+                        "onDeleteActions": {
+                            "grantee": "restrict"
+                        }
+                    }
+                ],
+                "floor": {
+                    "slug": "enfeebled",
+                    "value": 2,
+                    "sight": false
+                }
+            },
+            "predicate": [
+                {
+                    "not": "rider:target:effect:raise-dead-refused"
+                }
+            ]
+        },
+        {
+            "event": "action-used",
+            "apply": {
+                "type": "heal",
+                "formula": "1",
+                "revive": true
+            },
+            "predicate": [
+                {
+                    "not": "rider:target:effect:raise-dead-refused"
+                }
+            ]
+        }
+    ],
+    "raisesDead": {
+        "withinDays": 3,
+        "costPerLevel": {
+            "6": 200,
+            "7": 400,
+            "8": 800,
+            "9": 1600,
+            "10": 3200
+        }
+    }
+}

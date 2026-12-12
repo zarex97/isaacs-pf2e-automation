@@ -439,11 +439,43 @@
                         "scripts/riders/fall.mjs"
                     ],
                     "authored": [
-                        "cushionsFall"
+                        "cushionsFall",
+                        "slowsFall"
                     ],
                     "phrases": [
+                        "is falling",
                         "whenever you fall",
                         "fall at least"
+                    ]
+                },
+                "light-level": {
+                    "meaning": "Depends on the light at the holder's space — bright light, dim light or darkness — held for a time, and ends when that light is gone.",
+                    "precedent": "FAM-024b",
+                    "modules": [
+                        "scripts/dependents/familiar-elements.mjs"
+                    ],
+                    "authored": [
+                        "`lightHeals` (a familiar ability)"
+                    ],
+                    "phrases": [
+                        "remains in bright light",
+                        "in an area of dim light or darkness",
+                        "out of bright light"
+                    ]
+                },
+                "cast-this-turn": {
+                    "meaning": "Depends on a spell the holder (or its master) already Cast this turn, read by the spell's traits: a requirement met, or a bigger effect.",
+                    "precedent": "FAM-064a",
+                    "modules": [
+                        "scripts/economy/cast-this-turn.mjs"
+                    ],
+                    "authored": [
+                        "`needsMasterCast` (a familiar action); `preselect` `ifCastThisTurn`"
+                    ],
+                    "phrases": [
+                        "You Cast a Spell that had the",
+                        "if you Cast a Spell with the",
+                        "this turn"
                     ]
                 }
             }
@@ -2435,12 +2467,14 @@
                     "precedent": "isaacsHBPF2e:BR-1a",
                     "modules": [
                         "scripts/riders/apply.mjs",
-                        "isaacsHBPF2e:scripts/stargazer/star-chart.mjs"
+                        "isaacsHBPF2e:scripts/stargazer/star-chart.mjs",
+                        "scripts/riders/share-lore.mjs"
                     ],
                     "authored": [
                         "pf2e MartialProficiency (definition, sameAs)",
                         "pf2e ActiveEffectLike on a skill or Lore rank",
-                        "origin.proficiency.<slug> in a lent rule's value"
+                        "origin.proficiency.<slug> in a lent rule's value",
+                        "the share-lore apply type: Lores the cast chose, trained while its effect lasts"
                     ],
                     "phrases": [
                         "You are trained in",
@@ -3080,10 +3114,12 @@
                     ],
                     "modules": [
                         "scripts/vanilla/innovation-item.mjs",
-                        "scripts/vanilla/rules-patch.mjs"
+                        "scripts/vanilla/rules-patch.mjs",
+                        "scripts/vanilla/unarmored-proficiency.mjs"
                     ],
                     "authored": [
-                        "pf2e: the armor item's own statistics (acBonus, dexCap, strength, bulk, group, category); a rulesPatch for what changes them"
+                        "pf2e: the armor item's own statistics (acBonus, dexCap, strength, bulk, group, category); a rulesPatch for what changes them",
+                        "unarmoredProficiency"
                     ]
                 },
                 "deferred-item": {
@@ -3183,6 +3219,140 @@
                     ],
                     "phrases": [
                         "and then either"
+                    ]
+                },
+                "spellcasting-entry": {
+                    "meaning": "A spellcasting entry made for the holder, or changed: its tradition, key attribute and proficiency set, and spell slots added by level — a multiclass dedication's entry and its Basic, Expert and Master Spellcasting slots, or an extra slot for each lower rank.",
+                    "precedent": "WIA-01a",
+                    "modules": [
+                        "scripts/dependents/familiar.mjs"
+                    ],
+                    "authored": [
+                        "keepsFamiliar.holdsSpells",
+                        "keepsFamiliar.slots",
+                        "spellcastingBenefit"
+                    ],
+                    "phrases": [
+                        "you cast spells like a",
+                        "Spellcasting Feat benefits",
+                        "key spellcasting attribute",
+                        "increase the spell slots",
+                        "you can prepare one cantrip each day"
+                    ]
+                },
+                "duration-extended": {
+                    "meaning": "A timed effect or condition a creature already carries lasts longer: its remaining duration is lengthened by a set amount, perhaps once per case.",
+                    "precedent": "WPL-15g",
+                    "proposed": true,
+                    "phrases": [
+                        "prolonging the duration",
+                        "by 1 round",
+                        "extends the duration",
+                        "lasts 1 round longer"
+                    ]
+                },
+                "condition-shared": {
+                    "meaning": "Two linked creatures share a condition: when it lands on either, the same lands on the other, and it goes when the first one's does.",
+                    "precedent": "WHX-18d",
+                    "modules": [
+                        "scripts/riders/vision-link.mjs"
+                    ],
+                    "authored": [
+                        "riders[].apply.visionLink: { senses, conditions }"
+                    ],
+                    "phrases": [
+                        "if either of you are Blinded or Dazzled, you both are"
+                    ]
+                },
+                "actions-repeated": {
+                    "meaning": "A creature's actions on one turn are recorded and it is held to them, in order, on a later turn: a different action is refused, an impossible one is freed with a cost.",
+                    "precedent": "WSP-01b",
+                    "modules": [
+                        "scripts/riders/deja-vu.mjs"
+                    ],
+                    "authored": [
+                        "riders[].apply.repeatsTurn: true"
+                    ],
+                    "phrases": [
+                        "must repeat on its following turn",
+                        "repeated in the same order",
+                        "repeat the attack against the same creature"
+                    ]
+                },
+                "blocks-passage": {
+                    "meaning": "An area that some things cannot cross: ammunition fired through it, a gas, a creature that fails its save — stopped at the edge rather than hindered.",
+                    "precedent": "WSP-14d",
+                    "modules": [
+                        "scripts/targeting/wind-wall.mjs"
+                    ],
+                    "authored": [
+                        "lingering.windWall"
+                    ],
+                    "phrases": [
+                        "can't pass through the wall",
+                        "stops the movement",
+                        "any remaining movement from its current action is wasted"
+                    ]
+                },
+                "revive": {
+                    "meaning": "A dead creature brought back to life, at a set number of Hit Points and with its daily resources in a stated state.",
+                    "precedent": "WSP-17e",
+                    "modules": [
+                        "scripts/vanilla/raise-dead.mjs"
+                    ],
+                    "authored": [
+                        "raisesDead; the heal rider's revive"
+                    ],
+                    "phrases": [
+                        "returns to life",
+                        "call forth the dead creature's soul",
+                        "with 1 Hit Point"
+                    ]
+                },
+                "area-widened": {
+                    "meaning": "A spell's area made larger at the cast by a feat or effect rather than by its rank — a burst's radius, a cone's or line's length grown by a set amount, under conditions on its size.",
+                    "precedent": "WIF-05b",
+                    "modules": [
+                        "scripts/economy/spellshape.mjs"
+                    ],
+                    "authored": [
+                        "spellshape: { widen }",
+                        "pf2e ItemAlteration area-size under a spellshape toggle"
+                    ],
+                    "phrases": [
+                        "Add 5 feet to the radius of a burst",
+                        "add 10 feet to the length of a larger cone or line",
+                        "increase the area of that spell"
+                    ]
+                },
+                "slot-swapped": {
+                    "meaning": "A spell already prepared in a slot is replaced by another, at the same rank, outside daily preparations — the slot kept, its spell changed.",
+                    "precedent": "WIF-16c",
+                    "modules": [
+                        "scripts/dependents/swaps-slot.mjs"
+                    ],
+                    "authored": [
+                        "swapsSlot: { spell, chooseTrait, minRank, minutes }"
+                    ],
+                    "phrases": [
+                        "replace one spell you've prepared",
+                        "with the spell you chose, heightened to the same rank"
+                    ]
+                },
+                "shapechange": {
+                    "meaning": "The holder takes another look — a humanoid, a plant, an object — with no new statistics: its token shows the shape, and an action turns it back.",
+                    "precedent": "FAM-070a",
+                    "modules": [
+                        "scripts/dependents/familiar-master.mjs"
+                    ],
+                    "authored": [
+                        "`masterAction.toggleForm` (a familiar shape change)"
+                    ],
+                    "phrases": [
+                        "change shape as a single action",
+                        "transforming into",
+                        "purely cosmetic",
+                        "uses the effects of"
                     ]
                 }
             }
@@ -4015,6 +4185,70 @@
                     ],
                     "phrases": [
                         "Your last action was"
+                    ]
+                },
+                "one-per-turn": {
+                    "meaning": "At most one use of a kind — by a trait, such as hex — in each turn, the caster's own or another creature's; a second is refused with a reason, unless a feat lifts the limit.",
+                    "precedent": "WIT-05b",
+                    "modules": [
+                        "scripts/economy/turn-limit.mjs"
+                    ],
+                    "authored": [
+                        "liftsTurnLimit",
+                        "api.turnLimit.registerTrait(trait)"
+                    ],
+                    "phrases": [
+                        "only a single hex each turn",
+                        "only one hex each turn",
+                        "any attempts to use a second hex on that turn fail"
+                    ]
+                },
+                "pick-count": {
+                    "meaning": "A holder may have at most so many picks of a kind at once — abilities chosen for a familiar or pet, one of a sub-kind — and a pick past the count is refused.",
+                    "precedent": "WIT-04e",
+                    "modules": [
+                        "scripts/dependents/familiar.mjs"
+                    ],
+                    "authored": [
+                        "keepsFamiliar",
+                        "familiarAbility"
+                    ],
+                    "phrases": [
+                        "choose two of the following abilities",
+                        "familiar abilities",
+                        "gains another extra ability",
+                        "no more than one ability that changes"
+                    ]
+                },
+                "resource-cost": {
+                    "meaning": "A use spends points from a pool — a Focus Point, a class's own counter — and is refused when the pool is empty.",
+                    "precedent": "WIT-05d",
+                    "modules": [
+                        "scripts/economy/refocus.mjs"
+                    ],
+                    "authored": [
+                        "pf2e focus entry (a focus spell spends a Focus Point)",
+                        "riders[].apply.pool"
+                    ],
+                    "phrases": [
+                        "It costs 1 Focus Point",
+                        "spend 1 Focus Point",
+                        "costs Focus Points"
+                    ]
+                },
+                "material-cost": {
+                    "meaning": "The cast needs material components of a stated value, perhaps by the target's level, spent from the caster's coins or items — and when it is spent, on success only or always.",
+                    "precedent": "WSP-17d",
+                    "modules": [
+                        "scripts/vanilla/raise-dead.mjs"
+                    ],
+                    "authored": [
+                        "raisesDead.costPerLevel"
+                    ],
+                    "phrases": [
+                        "the cost isn't consumed",
+                        "The cost increases to",
+                        "gemstones worth a total value"
                     ]
                 }
             }

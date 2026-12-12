@@ -84,6 +84,14 @@ load — read it once the page settles). Wait for the world to finish launching 
   for an action. Drive a use from the sheet's `[data-action="use-action"]`.
 - **`game.pf2e.Check.roll` re-tests every predicate** before the dice fall; a modifier switched off in a stage
   comes back. Lift the roll option instead.
+- **`SpellcastingEntryPF2e#cast` refuses by warning and returning.** No Focus Point, an expended slot: a notification,
+  no card, and the same `undefined` a cast that went ahead returns. Whether the spell's card was posted during the call is
+  the only sign; the cast pipeline runs its after stages only then.
+- **A damage card's apply button hands `applyDamage` a copy of the actor.** `this !== game.actors.get(this.id)`, for a
+  character and a familiar alike: an update to the actor before the damage lands (temporary Hit Points lent as a
+  reduction) reaches the document and not the copy pf2e reads and writes back from, and the blow goes through whole.
+  Write it into the copy too (`updateSource` + `reset`), or change `params.damage` itself. A direct `actor.applyDamage`
+  call passes the real one, so drive a reduction through the card as well.
 - **Owned items are copies taken at grant time.** A flag added to the pack today never reaches a character granted
   yesterday.
 

@@ -1,0 +1,14 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "blood-ward"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "mystic-armor"
+        ]
+    }
+}

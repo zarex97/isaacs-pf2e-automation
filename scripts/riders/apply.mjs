@@ -1,4 +1,6 @@
+import { castTraitThisTurn, masterOrSelf } from "../economy/cast-this-turn.mjs";
 import { degreeOf } from "../lib/degree.mjs";
+import { linkSource } from "./vision-link.mjs";
 import { ConditionGate, GATED } from "../lib/condition-gate.mjs";
 import { equippedTarget } from "./while-equipped.mjs";
 import { applyBlink, applyJump, applyLeap } from "./leap.mjs";
@@ -75,6 +77,7 @@ import { fallOff } from "./fall-off.mjs";
 import { Conjure } from "./conjure.mjs";
 import { fadesAfter } from "./trail.mjs";
 import { delaySeconds } from "./reminder.mjs";
+import { ShareLore } from "./share-lore.mjs";
 
 /** pf2e's DegreeOfSuccess is an index, not a word. */
 const DEGREES = ["criticalFailure", "failure", "success", "criticalSuccess"];
@@ -108,7 +111,8 @@ export async function applyRiders(payload) {
     // the GM as independent socket jobs with no ordering between them. See `Sources.onActionUsed`.
     if (payload.event === "action-used") {
         const wantSelf = payload.selfOnly === true;
-        candidates = candidates.filter(({ rider }) => (rider.self === true) === wantSelf);
+        // A familiar's `master` rider goes out with the self wave: it needs no target either (1.9.0).
+        candidates = candidates.filter(({ rider }) => (rider.self === true || rider.master === true) === wantSelf);
     }
     if (candidates.length === 0) return;
 
@@ -355,7 +359,8 @@ export async function resolveReaction(payload) {
     const origin = await fromUuid(payload.originUuid);
     const originActor = origin?.actor ?? origin;
     const target = payload.targetUuid ? await fromUuid(payload.targetUuid) : null;
-    const actor = target?.actor ?? originActor;
+    // A token's actor; on a card offered to an effect's caster (`to: "caster"`), the holder the card names, an actor.
+    const actor = target?.actor ?? (payload.toCaster && target?.documentName === "Actor" ? target : null) ?? originActor;
 
     // The creature the event was about, carried across the card so a nested `trigger` rider can reach it.
     const eventTarget = payload.eventTargetUuid ? await fromUuid(payload.eventTargetUuid) : null;
@@ -455,6 +460,15 @@ export async function applyRiderList(riders, context) {
 
 async function applyOne(rider, context) {
     const apply = rider.apply ?? {};
+    // `master: true` anywhere a rider nests — inside a save's or an area's outcomes — lands on the familiar's master (1.9.0).
+    if (rider.master && context.originActor?.type === "familiar") {
+        const master = context.originActor.master ?? game.actors.get(context.originActor.system?.master?.id ?? "");
+        if (!master) return;
+        if (context.actor !== master) {
+            const token = master.getActiveTokens?.(true, true)?.at(0) ?? tokenless(master);
+            context = { ...context, actor: master, target: token };
+        }
+    }
     // `toDependent: "construct"` — the rider lands on the origin's construct (Docs/adr/0005): *Construct Innovation*'s
     // "it also takes the same amount of fire damage on a critical failure". No construct, nothing happens. Since 1.8.0.
     if (rider.toDependent) {
@@ -556,6 +570,9 @@ async function applyOne(rider, context) {
             return sendMessage(rider, context, castChoicesOf(context));
         case "fates-travels":
             return fatesTravels(rider, context, Number(castItemOf(context)?.rank) || 3);
+        // `share-lore` (1.9.0): Lores the cast chose, trained on the target while its effect lasts — *Share Lore*.
+        case "share-lore":
+            return ShareLore.apply(rider, context, castChoicesOf(context), Number(castItemOf(context)?.rank) || 1);
         case "sort-items":
             return sortItems(rider, context, castChoicesOf(context), Number(castItemOf(context)?.rank) || 1);
         case "reshape":
@@ -733,6 +750,15 @@ async function targetsFor(rider, context) {
     //
     // So an area always fans out. `self` keeps its meaning where there is no area: fire once, at me.
     // With no token on the board, a tokenless target that is the origin itself stands in (1.8.0) — an item used from the sheet.
+    // `master: true` (1.9.0): the rider is for the familiar's master — *Familiar Focus*'s "restore 1 Focus Point to your
+    // focus pool", *Path of the Tempest*'s "You gain a +10-foot status bonus to your Speed".
+    if (rider.master) {
+        const familiar = context.originActor;
+        const master = familiar?.type === "familiar" ? (familiar.master ?? game.actors.get(familiar.system?.master?.id ?? "")) : null;
+        if (!master) return [];
+        const token = master.getActiveTokens?.(true, true)?.at(0);
+        return [token ?? tokenless(master)];
+    }
     if (rider.self && !rider.area) {
         if (context.originToken) return [context.originToken];
         return context.target?.isTokenless && context.target.actor === context.originActor ? [context.target] : [];
@@ -859,7 +885,7 @@ function areaLeftBy(originActor, item) {
  * An effect's ChoiceSets answered before it lands, so no dialog stops the rider. `preselect` maps a ChoiceSet's
  * `flag` to its answer; `""` is the save's degree as pf2e spells it (`critical-failure`).
  */
-export function preselected(rules, preselect, outcome, cast = {}, { held = null } = {}) {
+export function preselected(rules, preselect, outcome, cast = {}, { held = null, castThisTurn = () => false } = {}) {
     const degree = { criticalSuccess: "critical-success", success: "success", failure: "failure", criticalFailure: "critical-failure" }[outcome] ?? null;
     return (rules ?? []).map((rule) => {
         // Named by its `flag`, or — pf2e's *Tangle Vine* has none — by its `rollOption`.
@@ -868,7 +894,12 @@ export function preselected(rules, preselect, outcome, cast = {}, { held = null 
         // `"$cast"`: what the caster chose as the spell was cast — *Seal Fate*'s damage type.
         // `"$held"`: the creature's one held weapon — *Runic Weapon*'s "1 weapon … wielded by a willing creature"; with
         // two or none, pf2e asks.
-        const answer = preselect[key] === "$outcome" ? degree : preselect[key] === "$cast" ? (cast[key] ?? null) : preselect[key] === "$held" ? held : preselect[key];
+        // `{ ifCastThisTurn: [traits], then, else }` (1.9.0): by what the caster — a familiar's master — cast this turn
+        // (*Lightning Armillary*'s d8 "if you Cast a Spell with the air or electricity trait this turn").
+        const asked = preselect[key];
+        const conditional = asked && typeof asked === "object" && Array.isArray(asked.ifCastThisTurn);
+        const answer = conditional ? (castThisTurn(asked.ifCastThisTurn) ? asked.then : asked.else)
+            : asked === "$outcome" ? degree : asked === "$cast" ? (cast[key] ?? null) : asked === "$held" ? held : asked;
         return answer === null ? rule : { ...rule, selection: choiceValue(rule, answer) };
     });
 }
@@ -1099,7 +1130,11 @@ async function applyStrikes(rider, context) {
         }));
     }
     const strikes = sequence?.filter((entry) => entry.strike).map((entry) => entry.strike) ?? null;
-    const strike = strikes ? strikes[0] : findStrike(actor, rider.apply.strike ?? "unarmed");
+    // `strike: "tag:<tag>"` (1.9.0): a Strike with an item carrying that tag, the user asked which when there are several —
+    // *Sympathetic Strike*'s "Make an unarmed Strike with one of your witch's armaments".
+    const tagged = !strikes && String(rider.apply.strike ?? "").startsWith("tag:") ? await pickTagged(actor, rider.apply.strike.slice(4), context) : undefined;
+    if (tagged === null) return;
+    const strike = strikes ? strikes[0] : tagged ?? findStrike(actor, rider.apply.strike ?? "unarmed");
     if (!strike?.variants?.length) {
         console.warn(`Isaac's PF2e Automation | ${context.item?.name}: no Strike to make`);
         return;
@@ -1192,6 +1227,27 @@ async function applyStrikes(rider, context) {
     } finally {
         if (effect) await effect.delete();
     }
+}
+
+/** The Strikes whose item carries the tag. */
+export function taggedStrikes(actor, tag) {
+    return (actor?.system?.actions ?? []).filter((action) => (action.item?.system?.traits?.otherTags ?? []).includes(tag));
+}
+
+async function pickTagged(actor, tag, context) {
+    const options = taggedStrikes(actor, tag);
+    if (options.length === 0) {
+        context.notes.push(t("Strikes.NoTagged", { item: context.item?.name ?? t("Rider.ThisActivity") }));
+        return null;
+    }
+    if (options.length === 1) return options[0];
+    const picked = await foundry.applications.api.DialogV2.wait({
+        window: { title: context.item?.name ?? actor.name },
+        content: `<p>${t("Strikes.WhichTagged", { actor: actor.name })}</p>`,
+        buttons: options.map((action, i) => ({ action: String(i), label: action.label ?? action.item?.name })),
+        rejectClose: false,
+    });
+    return options[Number(picked)] ?? null;
 }
 
 /**
@@ -1625,9 +1681,48 @@ async function applyCounteractArea(rider, context) {
     const kind = rider.apply.areas ?? "darkness";
     const step = (canvas.grid?.size ?? 100) / 4;
     const ends = (context.targets ?? []).map((token) => token?.object?.center ?? token?.center).filter(Boolean);
+    const lines = ends.map((to) => pointsAlong(from, to, step));
+    // `areas: "light"` (1.9.0): the module's orbs of light — an ambient light whose glow the line crosses, or one hung on a
+    // target — each counteracted at its spell's rank and its caster's spell DC (*Chilling Darkness*).
+    if (kind === "light") {
+        for (const orb of lightOrbsCrossed(scene, lines, context.targets ?? [])) await counteractArea(orb, rider, context);
+        return;
+    }
     const crossed = scene.regions.filter((region) => flagOf(region, "lingering")?.[kind] === true
-        && ends.some((to) => pointsAlong(from, to, step).some((point) => region.polygonTree?.testPoint(point))));
+        && lines.some((line) => line.some((point) => region.polygonTree?.testPoint(point))));
     for (const region of crossed) await counteractArea(region, rider, context);
+}
+
+/** The light orbs (`targeting/light-orb.mjs`) a line passes through or a target carries, as counteractable areas. */
+function lightOrbsCrossed(scene, lines, targets) {
+    const perFoot = (canvas.grid?.size ?? 100) / (canvas.grid?.distance ?? 5);
+    const casterEffects = new Set();
+    for (const light of scene.lights ?? []) {
+        const uuid = light.flags?.[LIB_ID]?.lightOrb?.effectUuid;
+        const reach = Math.max(Number(light.config?.dim) || 0, Number(light.config?.bright) || 0) * perFoot;
+        if (uuid && lines.some((line) => line.some((point) => Math.hypot(point.x - light.x, point.y - light.y) <= reach))) casterEffects.add(uuid);
+    }
+    for (const token of targets) {
+        const actor = token?.actor ?? token?.document?.actor;
+        for (const effect of actor?.itemTypes?.effect ?? []) {
+            const uuid = effect.flags?.[LIB_ID]?.lightOrb?.attachedFor;
+            if (uuid) casterEffects.add(uuid);
+        }
+    }
+    const out = [];
+    for (const uuid of casterEffects) {
+        let effect = null;
+        try { effect = fromUuidSync(uuid); } catch { effect = null; }
+        if (!effect) continue;
+        const spellUuid = effect.flags?.[LIB_ID]?.lightOrb?.spellUuid;
+        let spell = null;
+        try { spell = spellUuid ? fromUuidSync(spellUuid) : null; } catch { spell = null; }
+        const caster = effect.parent;
+        // A cantrip is heightened to half its caster's level, rounded up.
+        const rank = spell?.isCantrip ? Math.ceil((Number(caster?.level) || 1) / 2) : Number(spell?.rank) || 1;
+        out.push({ name: effect.name, payload: { name: effect.name, rank, itemUuid: spellUuid, originUuid: caster?.uuid }, delete: () => effect.delete() });
+    }
+    return out;
 }
 
 /** The slug a spell's typed name stands for — *Spell Immunity*'s named spell. */
@@ -1638,7 +1733,8 @@ export function slugOfName(name) {
 /** One area's counteract check, rolled and settled. */
 async function counteractArea(region, rider, context) {
     const actor = context.originActor;
-    const payload = flagOf(region, "lingering");
+    // A region's lingering payload, or a light orb's (`lightOrbsCrossed`), which carries its own.
+    const payload = region.payload ?? flagOf(region, "lingering");
     const name = payload?.name ?? region.name;
     const statistic = RiderExtensions.statistic(actor, rider.apply.statistic ?? "spellcasting");
     if (!actor || !statistic) {
@@ -2217,7 +2313,9 @@ async function applyEffect(rider, context) {
         const source = effectSource(label, rider.apply.rules, rider, context);
         // *Glamorize*: the change the caster described as it was cast, on the effect's own name.
         if (rider.apply.describes) {
-            const words = String(castChoicesOf(context)[rider.apply.describes] ?? "").trim();
+            // A list (1.9.0) names several fields — *Subconscious Suggestion*'s trigger and course.
+            const fields = Array.isArray(rider.apply.describes) ? rider.apply.describes : [rider.apply.describes];
+            const words = fields.map((field) => String(castChoicesOf(context)[field] ?? "").trim()).filter(Boolean).join(" — ");
             if (words) source.name = `${source.name} — ${words}`;
         }
         // *Umbral Journey*: words its holder's players are told when it ends, however it ends (`journey.mjs`).
@@ -2227,7 +2325,12 @@ async function applyEffect(rider, context) {
         if (rider.apply.endsOnHostileFrom) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { endsOnHostileFrom: true } });
         // What it forbids its holder — the unstable **Lockout**'s "incapable of being used for further unstable actions"
         // (`forbids.mjs`), as a pf2e effect's does below.
-        if (Array.isArray(rider.apply.forbids)) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { forbids: rider.apply.forbids } });
+        // *Lightning Armillary*: "Your familiar remains in lightning ring form, preventing it from being targeted or taking any
+    // actions" — `dormant` (1.9.0, `riders/dormant.mjs`).
+    if (rider.apply.dormant) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { dormant: true } });
+    if (Array.isArray(rider.apply.forbids)) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { forbids: rider.apply.forbids } });
+        // A flat check its holder owes before an action with one of the traits (1.9.0, `conditions/rules.mjs`).
+        if (rider.apply.flatCheck) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { flatCheck: rider.apply.flatCheck } });
         // `config` (1.8.0): authored keys the effect carries as an item's own flags would, for as long as it lasts —
         // *Chameleon Suit*'s `hidesAnywhere` for 1 minute.
         // `emanates` (1.8.0): an emanation moving with the holder that gives everyone else inside rules of their own (`emanates.mjs`).
@@ -2290,6 +2393,8 @@ async function applyEffect(rider, context) {
         if (created && rider.apply.conjures) await Conjure.make(created, castChoicesOf(context)[rider.apply.conjures.flag ?? "object"]);
         // *Telepathic Bond*, *Ventriloquism*: an action for the holder, gone with the effect.
         if (created && rider.apply.telepathy) await Message.grantTelepathy(created);
+        // *Unravel Knowledge* (1.9.0): the ability is the caster's to choose, now the effect exists.
+        if (created && rider.apply.unravel) await (await import("./unravel.mjs")).Unravel.choose(created, context.originActor);
         if (created && rider.apply.ventriloquism) await Ventriloquism.grant(created);
         // *Blood Duplicate*: the copy, in the caster's hands (`duplicate.mjs`).
         if (created && rider.apply.duplicates) {
@@ -2351,7 +2456,7 @@ async function applyEffect(rider, context) {
     // turn an overdrive into a critical overdrive": the standing effect's choices are answered again, its start kept.
     if (rider.apply.upgrade && standing) {
         const rules = rider.apply.preselect
-            ? preselected(standing.toObject().system?.rules, rider.apply.preselect, context.outcome, castChoicesOf(context))
+            ? preselected(standing.toObject().system?.rules, rider.apply.preselect, context.outcome, castChoicesOf(context), { castThisTurn: (traits) => castTraitThisTurn(masterOrSelf(context.originActor), traits) })
             : standing.toObject().system?.rules;
         await standing.update({ "system.rules": rules });
         return;
@@ -2380,7 +2485,7 @@ async function applyEffect(rider, context) {
     const cast = castChoicesOf(context);
     if (rider.apply.preselect) {
         const held = heldWeapons(context.actor);
-        source.system.rules = preselected(source.system?.rules, rider.apply.preselect, context.outcome, cast, { held: held.length === 1 ? held[0].id : null });
+        source.system.rules = preselected(source.system?.rules, rider.apply.preselect, context.outcome, cast, { held: held.length === 1 ? held[0].id : null, castThisTurn: (traits) => castTraitThisTurn(masterOrSelf(context.originActor), traits) });
     }
     // *Heroism*'s +1 / +2 / +3 reads `@item.level` — the effect's own level, which pf2e sets to the spell's rank
     // when the effect is taken from a cast. Taken from the compendium, it is whatever the effect was saved at.
@@ -2555,6 +2660,9 @@ async function applyPersistent(rider, context) {
 
     // "If the target recovers from being Sickened, the persistent damage ends" — *Phantom Pain*.
     const ending = Array.isArray(rider.apply.endsWith) ? { [LIB_ID]: { endsWith: rider.apply.endsWith } } : {};
+    // "The persistent damage automatically ends when the spell ends" — *Personal Blizzard* (1.9.0): `withEffect: { slug }`, the
+    // effect on the same creature it goes with (`on-end.mjs`).
+    if (rider.apply.withEffect?.slug) foundry.utils.mergeObject(ending, { [LIB_ID]: { endsWithEffect: rider.apply.withEffect.slug } });
     const persistent = await inflictPersistent(context.actor, {
         formula: scaled,
         damageType,
@@ -2671,7 +2779,8 @@ async function applyDamageRider(rider, context) {
     // sits outside `system.damage`, so pf2e never scales it. `perStep` is that growth, counted the same
     // way the Technique's own is: steps earned by rank, plus whatever the sky is worth today.
     const steps = perStep ? riderSteps(rider, context) : 0;
-    const growth = perStep ? scaleFormula(perStep, steps) : null;
+    // A flat amount grows too — *Personal Blizzard*'s "+1" per rank (1.9.0).
+    const growth = !perStep || steps <= 0 ? null : /^\d+$/.test(String(perStep).trim()) ? String(Number(perStep) * steps) : scaleFormula(perStep, steps);
     const scaled = growth ? `${counted} + ${growth}` : counted;
 
     // "Success: half damage" on a Technique whose save is not a basic one. pf2e halves automatically only
@@ -2853,7 +2962,8 @@ export function basicLadder(spec) {
  * charged — the same reading `round-gate.mjs` takes of a per-round allowance outside combat.
  */
 async function applyPool(rider, context) {
-    const actor = context.originActor;
+    // A familiar's rider `master: true` pays into its master's pool, the creature it lands on (1.9.0).
+    const actor = rider.master ? context.actor : context.originActor;
     const focus = actor?.system?.resources?.focus;
     if (!focus) return;
 
@@ -3318,11 +3428,18 @@ async function applyAreaDamage(rider, context) {
     // By outcome, and since 1.8.0 by predicate too, against the pass's snapshot — *Guardian Lion Roar*'s unstable success.
     const following = (rider.apply.riders ?? []).filter((r) => (!r.outcomes || r.outcomes.includes(outcome))
         && (!r.predicate || testPredicate(r.predicate, context.snapshot ?? new Set(castChoiceOptions(context)))));
-    if (following.length > 0) await applyRiderList(following, { ...context, outcome });
+    // `ifDamaged` (1.9.0): only once the damage has landed, and only if it took Hit Points — *Patron's Claim*'s "If the
+    // creature fails its save and takes damage, it is also drained".
+    const now = following.filter((r) => !r.ifDamaged);
+    const afterHit = following.filter((r) => r.ifDamaged);
+    if (now.length > 0) await applyRiderList(now, { ...context, outcome });
     if (!multiplier) return;
     const DamageRoll = CONFIG.Dice.rolls.find((cls) => cls.name === "DamageRoll");
     const roll = await new DamageRoll(typedTotals(reaching)).evaluate();
+    const hpOf = () => (Number(actor.hitPoints?.value) || 0) + (Number(actor.hitPoints?.temp) || 0);
+    const before = hpOf();
     await actor.applyDamage({ damage: multiplier === 1 ? roll : roll.alter(multiplier, 0), token, item });
+    if (afterHit.length > 0 && hpOf() < before) await applyRiderList(afterHit, { ...context, outcome });
     // "And is subject to the weapon's critical specialization effect" — what is a plain effect on the creature is
     // applied (`weapon.mjs`); the rest is pf2e's own text, said.
     if (save?.degreeOfSuccess === 0 && rider.apply.critSpecialization && rolled.weapon) {
@@ -3335,6 +3452,13 @@ async function applyAreaDamage(rider, context) {
 
 export function growByStep(base, perStep, steps) {
     if (typeof base === "number" && typeof perStep === "number") return base + perStep * steps;
+    // Dice that grow by a flat amount — *Personal Blizzard*'s "1d6", "+1" per rank: 1d6+2 at rank 5 (1.9.0).
+    const flatPer = typeof perStep === "number" ? perStep : /^[+-]?\d+$/.test(String(perStep).trim()) ? Number(perStep) : null;
+    const diceWithFlat = /^(\d*d\d+)\s*(?:([+-])\s*(\d+))?$/.exec(String(base).trim());
+    if (flatPer !== null && diceWithFlat) {
+        const flat = (diceWithFlat[2] ? Number(`${diceWithFlat[2]}${diceWithFlat[3]}`) : 0) + flatPer * steps;
+        return flat === 0 ? diceWithFlat[1] : `${diceWithFlat[1]}${flat < 0 ? "" : "+"}${flat}`;
+    }
     const baseDice = /^(\d*)d(\d+)$/.exec(String(base).trim());
     const perDice = /^(\d*)d(\d+)$/.exec(String(perStep).trim());
     if (baseDice && perDice && baseDice[2] === perDice[2]) {
@@ -3641,7 +3765,8 @@ function effectSource(label, rules, rider, context) {
     const name = item?.name ?? context.originActor?.name ?? t("Rider.Name");
     const source = {
         type: "effect",
-        name: `${name}: ${label}`,
+        // A label that already names its item is not prefixed again (1.9.0) — "Ring of Truth: the bell never rings".
+        name: label === name || String(label).startsWith(`${name}:`) ? label : `${name}: ${label}`,
         img: item?.img ?? "icons/svg/aura.svg",
         system: {
             description: {
@@ -3654,7 +3779,8 @@ function effectSource(label, rules, rider, context) {
             level: { value: item?.level ?? item?.system?.level?.value ?? 1 },
             start: startData(context.actor),
             tokenIcon: { show: true },
-            traits: { value: [], rarity: "common" },
+            // Its own traits (1.9.0) — *Manifest Will*'s "This effect has the spirit trait".
+            traits: { value: Array.isArray(rider.apply?.traits) ? [...rider.apply.traits] : [], rarity: "common" },
             context: contextData(context),
             rules,
             // "Sustained" — it lasts while its caster keeps Sustaining it (`sustain.mjs`).
@@ -3686,6 +3812,40 @@ function effectSource(label, rules, rider, context) {
             ? { ...entry, apply: (({ perStep, ...rest }) => ({ ...rest, formula: growByStep(entry.apply.formula, perStep, riderSteps(entry, context)) }))(entry.apply) }
             : entry);
         source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { riders: carried(grown, dc), steps: riderSteps(rider, context) } });
+    }
+    // Harm turned back on its doer — *Needle of Vengeance* (1.9.0, `vengeance.mjs`): the caster's DC and rank kept.
+    if (rider.apply?.vengeance) {
+        source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { vengeance: { ...rider.apply.vengeance,
+            casterUuid: context.originActor?.uuid ?? null, dc: RiderExtensions.resolveDC("spell", context), rank: Number(castItemOf(context)?.rank) || 1 } } });
+    }
+    // A fall slowed to so many feet a round, harmless on landing — *Gentle Landing* (1.9.0, `fall.mjs`).
+    if (rider.apply?.slowsFall) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { slowsFall: Number(rider.apply.slowsFall) } });
+    // A turn lived twice — *Déjà Vu* (1.9.0, `deja-vu.mjs`).
+    if (rider.apply?.repeatsTurn) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { repeatsTurn: { acts: [], done: 0 } } });
+    // An emanation that acts at a turn's start — *Manifest Will* (1.9.0, `start-aura.mjs`): the caster's tradition and rank.
+    if (rider.apply?.startAura) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { startAura: { ...rider.apply.startAura,
+        tradition: castItemOf(context)?.spellcasting?.tradition ?? castItemOf(context)?.traditions?.first?.() ?? null, rank: Number(castItemOf(context)?.rank) || 1, itemUuid: castItemOf(context)?.uuid ?? null } } });
+    // Concealed beyond a radius — *Manifest Will*'s "You are Concealed from creatures beyond the edge of the emanation".
+    if (rider.apply?.concealedBeyond) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { concealedBeyond: Number(rider.apply.concealedBeyond) } });
+    // Hurt for drawing nearer — *Murmuration* (1.9.0, `approach.mjs`): the caster, DC and rank kept.
+    if (rider.apply?.approach) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { approach: { ...rider.apply.approach,
+        casterUuid: context.originActor?.uuid ?? null, dc: RiderExtensions.resolveDC("spell", context), rank: Number(castItemOf(context)?.rank) || 1 } } });
+    // A pact offered — *Pact Broker* (1.9.0, `pact.mjs`): the caster, DC and rank kept.
+    if (rider.apply?.pact) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { pact: { ...rider.apply.pact,
+        casterUuid: context.originActor?.uuid ?? null, dc: RiderExtensions.resolveDC("spell", context), steps: riderSteps(rider, context), resolved: false } } });
+    // One of the holder's abilities made to hurt it — *Unravel Knowledge* (1.9.0, `unravel.mjs`): the steps kept, the ability
+    // asked of the caster once the effect exists.
+    if (rider.apply?.unravel) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { unravel: { ...rider.apply.unravel, steps: riderSteps(rider, context) } } });
+    // Damage that Sustains it — *Blood in the Water* (1.9.0, `sustain-on-damage.mjs`).
+    if (rider.apply?.sustainedByDamage) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { sustainedByDamage: rider.apply.sustainedByDamage } });
+    // The mark another effect's `vengeance` looks for, with who set it.
+    if (rider.apply?.markedBy) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { markedBy: context.originActor?.uuid ?? null } });
+    // Two creatures' sight shared — *Share Vision* (1.9.0, `vision-link.mjs`): the caster's own effect partners the creature
+    // the cast was aimed at, the target's partners the caster.
+    if (rider.apply?.visionLink) {
+        const others = [context.eventTarget, ...(context.targets ?? [])].map((t) => t?.actor ?? t).filter((a) => a?.uuid && a !== context.actor);
+        const partner = rider.self ? others[0] ?? null : context.originActor;
+        linkSource(source, rider.apply.visionLink, context.actor ?? context.target?.actor, partner);
     }
     // Who this effect is linked to — *Spirit Link*'s ally, kept on the caster's effect.
     if (rider.apply?.link) {
@@ -3757,8 +3917,13 @@ function effectSource(label, rules, rider, context) {
     if (rider.apply?.ventriloquism) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { ventriloquism: { dc: RiderExtensions.resolveDC("spell", context), rank: Number(castItemOf(context)?.rank) || 1, voice: null, tried: [] } } });
     // *Animal Vision*: the creature whose senses its holder borrows (`senses-link.mjs`).
     if (rider.apply?.sharesSenses) {
-        const animal = [...(context.targets ?? [])].map((t) => t?.document ?? t).find((t) => t?.actor && t.actor !== context.actor);
-        if (animal) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { sharesSenses: { tokenUuid: animal.uuid, using: false } } });
+        // `{ from: "origin", switch: false }` (1.9.0) — *Share Senses*: the senses are the user's own (a familiar's), lent to
+        // the effect's holder (its master), with no switching back: Dismiss ends it.
+        const spec = typeof rider.apply.sharesSenses === "object" ? rider.apply.sharesSenses : {};
+        const animal = spec.from === "origin"
+            ? (context.originToken?.document ?? context.originToken ?? context.originActor?.getActiveTokens?.(true, true)?.[0] ?? null)
+            : [...(context.targets ?? [])].map((t) => t?.document ?? t).find((t) => t?.actor && t.actor !== context.actor);
+        if (animal) source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { sharesSenses: { tokenUuid: animal.uuid, using: false, ...(spec.switch === false ? { noSwitch: true } : {}) } } });
     }
     // *Blind Eye*: the item named as it was cast, on the creature holding it (`blind-eye.mjs`).
     if (rider.apply?.blindEye) {
@@ -4030,13 +4195,18 @@ export function shortened(duration, rounds) {
  * so an effect timed to the target drops its origin and starts from the target's own initiative.
  */
 function onTargetsTurn(source, rider, context) {
-    if (rider.duration?.of !== "target") return;
-    const combat = combatOf(context.actor);
-    const combatant = combatantOf(context.actor, combat);
+    // `of: "master"` (1.9.0): timed to a familiar's master — *Lightning Armillary*'s "until the beginning of your next turn",
+    // the familiar being no combatant of its own.
+    const timedTo = rider.duration?.of === "target" ? context.actor
+        : rider.duration?.of === "master" ? masterOrSelf(context.originActor) : null;
+    if (!timedTo) return;
+    const combat = combatOf(timedTo);
+    const combatant = combatantOf(timedTo, combat);
     const timing = forTargetsTurn(rider.duration, combat, combatant);
     source.system.duration = { ...source.system.duration, value: timing.value };
     source.system.start = { ...source.system.start, initiative: timing.initiative };
-    source.system.context = null;
+    source.system.context = rider.duration?.of === "master" && source.system.context
+        ? { ...source.system.context, origin: { ...source.system.context.origin, actor: timedTo.uuid, token: null } } : null;
     // pf2e sets an effect's start itself as it is created — from the viewed encounter's current turn — so the
     // target's own initiative is written back just after (`registerTargetTiming`).
     source.flags = foundry.utils.mergeObject(source.flags ?? {}, { [LIB_ID]: { targetInitiative: timing.initiative } });
@@ -4118,11 +4288,12 @@ export function registerTargetTiming() {
  * round (its turn this round is the next one), one round if it already has. Out of combat, a round.
  */
 export function forTargetsTurn(duration, combat, combatant) {
-    const rounds = Number(duration?.value) || 1;
+    // An explicit 0 — "until the end of your turn" (1.9.0, *Shadow Projection*, timed to a master) — stays 0.
+    const rounds = duration?.value === 0 ? 0 : Number(duration?.value) || 1;
     if (!combat?.started || !combatant) return { value: rounds, initiative: null };
     const at = combat.turns.findIndex((c) => c.id === combatant.id);
     const yetToAct = at > combat.turn;
-    return { value: yetToAct ? rounds - 1 : rounds, initiative: combatant.initiative ?? null };
+    return { value: Math.max(0, yetToAct ? rounds - 1 : rounds), initiative: combatant.initiative ?? null };
 }
 
 function outcomeSuffix(context) {
@@ -4176,15 +4347,34 @@ function startData(actor = null) {
 }
 
 /** Lets the effect's own rules resolve against the creature that caused it, the way an aura's would. */
+/**
+ * The origin an effect records, as pf2e records it when one is made from a card (1.9.0): the origin's own roll options
+ * under `origin`, its item's under `origin:item`, and a spell's spellcasting — so an effect's rules predicated on
+ * `origin:item:…` or `parent:origin:item:…` read what cast it (*Multifaceted Will*'s aura, *Manifest Will*'s tradition).
+ */
+export function originContext(originActor, item) {
+    const rollOptions = [
+        ...(originActor?.getSelfRollOptions?.("origin") ?? []),
+        ...(item?.actor && typeof item.getRollOptions === "function" ? item.getRollOptions("origin:item") : []),
+    ].filter((option) => typeof option === "string" && option.length > 0);
+    const entry = item?.type === "spell" ? item.spellcasting : null;
+    const type = entry?.attribute ?? null;
+    const spellcasting = type && entry?.tradition
+        ? { attribute: { type, mod: Number(originActor?.abilities?.[type]?.mod) || 0 }, tradition: entry.tradition }
+        : null;
+    return { rollOptions: [...new Set(rollOptions)], spellcasting };
+}
+
 function contextData({ originActor, originToken, item, actor, target }) {
     if (!originActor) return null;
+    const { rollOptions, spellcasting } = originContext(originActor, item);
     return {
         origin: {
             actor: originActor.uuid,
             token: originToken?.uuid ?? null,
             item: item?.uuid ?? null,
-            spellcasting: null,
-            rollOptions: [],
+            spellcasting,
+            rollOptions,
         },
         target: { actor: actor.uuid, token: target?.uuid ?? null },
         roll: null,
@@ -4312,10 +4502,16 @@ async function postPick({ rider, index, item }, context, payload) {
     const originActor = context.originActor;
     const candidates = canvas.tokens.placeables.filter((token) => {
         const actor = token.actor;
-        if (!actor || token === origin || token === centre) return false;
+        // `includesSelf` (1.9.0): the origin may pick itself — *Trade Death for Life*'s "a willing creature within the hex's range".
+        if (!actor || (token === origin && !spec.includesSelf) || (token === centre && token !== origin)) return false;
+        if (token === origin) return true;
         if (affects === "enemies" && !actor.isEnemyOf?.(originActor)) return false;
         if (affects === "allies" && !actor.isAllyOf?.(originActor)) return false;
-        return !Number.isFinite(range) || distanceBetween(centre, token) <= range;
+        // A familiar's "ally" is its master's: the master is not its own ally (*Familiar of Bolstering Aid*, 1.9.0).
+        if (affects === "allies" && originActor?.type === "familiar" && actor.id === originActor.system?.master?.id) return false;
+        // pf2e's own measure, edge to edge by size: a Tiny familiar's centre is off the grid (1.9.0).
+        const feet = typeof centre.distanceTo === "function" ? centre.distanceTo(token) : distanceBetween(centre, token);
+        return !Number.isFinite(range) || feet <= range;
     });
     if (candidates.length === 0) return;
 
@@ -4398,6 +4594,9 @@ export async function applyPick(payload) {
         for (const each of await targetsFor(entry, scoped)) {
             const actorFor = each?.actor;
             if (!actorFor) continue;
+            // A nested rider's predicate reads its own recipient — *Familiar of Parasitic Might*'s "a creature that has
+            // less than half its Hit Points" (1.9.0; untested before, so it never held anything back).
+            if (entry.predicate && !testPredicate(entry.predicate, riderOptions({ originActor, targetActor: actorFor, item }))) continue;
             await applyOne(entry, { ...scoped, actor: actorFor, target: each });
         }
     }

@@ -1,0 +1,13 @@
+{
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "apply": {
+                "type": "effect",
+                "uuid": "Compendium.pf2e.spell-effects.Item.7IUPl6dQUktXZh5t",
+                "replace": true
+            }
+        }
+    ]
+}

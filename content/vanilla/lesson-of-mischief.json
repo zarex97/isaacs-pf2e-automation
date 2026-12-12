@@ -1,0 +1,14 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "deceivers-cloak"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "mad-monkeys"
+        ]
+    }
+}

@@ -1,0 +1,46 @@
+{
+    "type": "action",
+    "rulesPatch": {
+        "pf2e": "8.4.1",
+        "rules": [
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.construct.TraitPatch",
+                "rule": {
+                    "key": "RollOption",
+                    "domain": "all",
+                    "option": "self:trait:construct"
+                }
+            },
+            {
+                "op": "add",
+                "note": "ISAACS_AUTOMATION.Vanilla.construct.ImmunityPatch",
+                "rule": {
+                    "key": "Immunity",
+                    "type": [
+                        "death-effects",
+                        "disease",
+                        "doomed",
+                        "drained",
+                        "fatigued",
+                        "healing",
+                        "nonlethal-attacks",
+                        "paralyzed",
+                        "poison",
+                        "sickened",
+                        "spirit",
+                        "unconscious",
+                        "vitality",
+                        "void"
+                    ]
+                }
+            }
+        ]
+    },
+    "pickRequires": {
+        "abilities": [
+            "tough"
+        ],
+        "waivedFor": "object"
+    }
+}

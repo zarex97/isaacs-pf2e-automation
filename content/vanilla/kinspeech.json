@@ -1,0 +1,10 @@
+{
+    "type": "action",
+    "pickRequires": {
+        "abilities": [
+            "speech"
+        ],
+        "masterLevel": 6,
+        "familiarTrait": "animal"
+    }
+}

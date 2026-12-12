@@ -1,0 +1,24 @@
+{
+    "areaTargeting": {
+        "maxTargets": 1
+    },
+    "riders": [
+        {
+            "outcomes": [
+                "failure",
+                "criticalFailure"
+            ],
+            "duration": {
+                "value": 2,
+                "unit": "rounds"
+            },
+            "apply": {
+                "type": "effect",
+                "label": "ISAACS_AUTOMATION.Vanilla.déjà-vu.Loop",
+                "slug": "deja-vu",
+                "rules": [],
+                "repeatsTurn": true
+            }
+        }
+    ]
+}

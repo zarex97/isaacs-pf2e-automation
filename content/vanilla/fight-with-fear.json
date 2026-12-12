@@ -1,0 +1,12 @@
+{
+    "turnsBack": {
+        "trait": "mental",
+        "save": "will",
+        "condition": {
+            "slug": "frightened",
+            "value": 2
+        },
+        "bonus": 2,
+        "endsSource": true
+    }
+}

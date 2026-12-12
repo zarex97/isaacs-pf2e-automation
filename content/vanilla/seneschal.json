@@ -1,0 +1,11 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "manifest-will"
+        ],
+        "chooseFamiliarRank": {
+            "rank": 1
+        }
+    }
+}

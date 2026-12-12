@@ -1,0 +1,14 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "return-the-favor"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "mind-of-menace"
+        ]
+    }
+}

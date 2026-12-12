@@ -1,0 +1,34 @@
+{
+    "type": "action",
+    "riders": [
+        {
+            "event": "master-acts",
+            "predicate": [
+                "rider:used:trait:hex",
+                {
+                    "or": [
+                        "self:condition:concealed",
+                        "self:condition:hidden",
+                        "self:condition:undetected"
+                    ]
+                }
+            ],
+            "apply": {
+                "type": "pick",
+                "range": 5,
+                "affects": "enemies",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.familiar-of-stalking-night.Prompt",
+                "riders": [
+                    {
+                        "apply": {
+                            "type": "condition",
+                            "slug": "frightened",
+                            "value": 1
+                        }
+                    }
+                ]
+            },
+            "oncePerRound": true
+        }
+    ]
+}

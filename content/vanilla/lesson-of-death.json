@@ -1,0 +1,14 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "curse-of-death"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "raise-dead"
+        ]
+    }
+}

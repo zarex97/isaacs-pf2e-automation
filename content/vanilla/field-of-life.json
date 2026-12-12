@@ -1,0 +1,155 @@
+{
+    "areaTargeting": {
+        "affects": "all",
+        "placeOnly": true
+    },
+    "lingering": [
+        {
+            "name": "ISAACS_AUTOMATION.Vanilla.field-of-life.Field",
+            "predicate": [
+                {
+                    "lt": [
+                        "item:rank",
+                        8
+                    ]
+                }
+            ],
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "sustain": {
+                "lapses": true
+            },
+            "events": [
+                "tokenTurnStart"
+            ],
+            "targetPredicate": [
+                "target:trait:undead"
+            ],
+            "damage": {
+                "formula": "1d8",
+                "type": "vitality",
+                "persistent": false
+            },
+            "inside": {
+                "rules": [
+                    {
+                        "key": "FastHealing",
+                        "value": "1d8",
+                        "predicate": [
+                            {
+                                "not": "self:trait:undead"
+                            },
+                            {
+                                "not": "self:trait:construct"
+                            }
+                        ],
+                        "details": "ISAACS_AUTOMATION.Vanilla.field-of-life.Healing"
+                    }
+                ],
+                "description": "ISAACS_AUTOMATION.Vanilla.field-of-life.Inside"
+            }
+        },
+        {
+            "name": "ISAACS_AUTOMATION.Vanilla.field-of-life.Field",
+            "predicate": [
+                {
+                    "gte": [
+                        "item:rank",
+                        8
+                    ]
+                },
+                {
+                    "lt": [
+                        "item:rank",
+                        9
+                    ]
+                }
+            ],
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "sustain": {
+                "lapses": true
+            },
+            "events": [
+                "tokenTurnStart"
+            ],
+            "targetPredicate": [
+                "target:trait:undead"
+            ],
+            "damage": {
+                "formula": "1d10",
+                "type": "vitality",
+                "persistent": false
+            },
+            "inside": {
+                "rules": [
+                    {
+                        "key": "FastHealing",
+                        "value": "1d10",
+                        "predicate": [
+                            {
+                                "not": "self:trait:undead"
+                            },
+                            {
+                                "not": "self:trait:construct"
+                            }
+                        ],
+                        "details": "ISAACS_AUTOMATION.Vanilla.field-of-life.Healing"
+                    }
+                ],
+                "description": "ISAACS_AUTOMATION.Vanilla.field-of-life.Inside"
+            }
+        },
+        {
+            "name": "ISAACS_AUTOMATION.Vanilla.field-of-life.Field",
+            "predicate": [
+                {
+                    "gte": [
+                        "item:rank",
+                        9
+                    ]
+                }
+            ],
+            "duration": {
+                "value": 1,
+                "unit": "minutes"
+            },
+            "sustain": {
+                "lapses": true
+            },
+            "events": [
+                "tokenTurnStart"
+            ],
+            "targetPredicate": [
+                "target:trait:undead"
+            ],
+            "damage": {
+                "formula": "1d12",
+                "type": "vitality",
+                "persistent": false
+            },
+            "inside": {
+                "rules": [
+                    {
+                        "key": "FastHealing",
+                        "value": "1d12",
+                        "predicate": [
+                            {
+                                "not": "self:trait:undead"
+                            },
+                            {
+                                "not": "self:trait:construct"
+                            }
+                        ],
+                        "details": "ISAACS_AUTOMATION.Vanilla.field-of-life.Healing"
+                    }
+                ],
+                "description": "ISAACS_AUTOMATION.Vanilla.field-of-life.Inside"
+            }
+        }
+    ]
+}

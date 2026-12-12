@@ -1,4 +1,5 @@
 {
+    "type": "spell",
     "castChoice": {
         "prompt": "ISAACS_AUTOMATION.Vanilla.augury.Prompt",
         "fields": [

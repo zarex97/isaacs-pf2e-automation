@@ -55,6 +55,51 @@ export const AUTHORED_KEYS = Object.freeze([
     "grantsFormulas",
     // Another copy of a feat refused below this level (`vanilla/taken-again.mjs`). Since 1.8.0.
     "takenAgainAt",
+    "ifTrainedChoose",
+    "repertoireCantrips",
+    "siphonsPower",
+    "unarmoredProficiency",
+    "turnsBack",
+    "raisesDead",
+    "familiarLanguage",
+    "scatterSwarm",
+    "portent",
+    "ceremonialKnife",
+    "bottlesHex",
+    "covenSpell",
+    "reflectsSpell",
+    "anointsBroom",
+    "animatesHut",
+    "continuesNextRound",
+    "avoidsDamageOnSave",
+    "aidsMaster",
+    "sacrificedForSpell",
+    "inscribesSeal",
+    "needsMasterCast",
+    "familiarAura",
+    "familiarCasts",
+    "deliversTouch",
+    "burstsOnDeath",
+    "ignoresDifficultTerrain",
+    "swallowsBomb",
+    "deliversItem",
+    "handsOver",
+    "revivesAtRest",
+    "asksMasterLanguage",
+    "choiceExcludesOwn",
+    "accompanies",
+    "healsOnRefocus",
+    "actsUncommanded",
+    "masterEffect",
+    "masterAction",
+    "landSwimFromTop",
+    "stillInvisible",
+    "warmsAround",
+    "resistsMetal",
+    "lightHeals",
+    "swapsSlot",
+    "offeredWithin",
+    "spiritObject",
     // A DC for a flat check that turns a critical hit into a hit (`vanilla/fortification.mjs`). Since 1.8.0.
     "fortification",
     // A feat that runs a light mortar Launch, and how it shapes it (`dependents/mortar.mjs`). Since 1.8.0.
@@ -126,6 +171,51 @@ export const AUTHORED_KEYS = Object.freeze([
     "wornTerrain",
     // Lock On: an enemy designated, and the construct's bonus against it after a Command (`dependents/lock-on.mjs`). Since 1.8.0.
     "locksOn",
+    // A limit of one of a trait each turn lifted for the holder — *Hex Master*'s hexes (`economy/turn-limit.mjs`). Since 1.9.0.
+    "liftsTurnLimit",
+    // The familiar kept like a Dependent, and the ability a patron always gives it (`dependents/familiar.mjs`). Since 1.9.0.
+    "keepsFamiliar",
+    "familiarAbility",
+    // Spells an item grants, put in a focus entry or the familiar's (`dependents/granted-spells.mjs`). Since 1.9.0.
+    "grantsSpells",
+    // Sustaining another of the holder's spells — *Cackle*, *Effortless Concentration* (`riders/sustain-another.mjs`). Since 1.9.0.
+    "sustainsAnother",
+    // Refocus refills the whole focus pool — *Hex Focus* (`economy/refocus.mjs`). Since 1.9.0.
+    "refocusRefills",
+    // More cantrip slots in the entry the module keeps — *Cantrip Expansion* (`dependents/familiar.mjs`). Since 1.9.0.
+    "extraCantrips",
+    // pf2e actions an item puts on the holder's familiar — *Spirit Familiar*, *Patron's Presence* (`dependents/familiar.mjs`). Since 1.9.0.
+    "familiarActions",
+    // A multiclass archetype's Basic, Expert or Master Spellcasting benefit, and Patron's Breadth, for the entry the
+    // module keeps with `keepsFamiliar.slots: "archetype"` (`dependents/familiar.mjs`). Since 1.9.0.
+    "spellcastingBenefit",
+    "spellcastingBreadth",
+    // A spellshape that arms the next cast only — *Reach Spell*, *Widen Spell* (`economy/spellshape.mjs`). Since 1.9.0.
+    "spellshape",
+    // What a familiar ability needs before it can be picked (`dependents/familiar.mjs`). Since 1.9.0.
+    "pickRequires",
+    // The use Commands the holder's familiar — *Patron's Puppet* (`dependents/familiar.mjs`). Since 1.9.0.
+    "commandsFamiliar",
+    // One more slot that many ranks below the highest, in the kept entry — *Spell Battery* (`dependents/familiar.mjs`). Since 1.9.0.
+    "extraSlotBelow",
+    // Charges designated at the night's rest, sensed at will — *Witch's Charge*, *Witch's Communion* (`dependents/charge.mjs`). Since 1.9.0.
+    "designatesCharge",
+    "centersOnCharge",
+    "lendsSpell",
+    "familiarLearns",
+    "releasesFamiliar",
+    "asksAquatic",
+    "objectFamiliar",
+    "flanksFor",
+    "counterspell",
+    "consecutiveHit",
+    "choiceExcludesHeld",
+    "steadyCasting",
+    "extraSlots",
+    "fooledDetection",
+    "chargesByPatron",
+    "impartsRitual",
+    "asksSuboption",
 ]);
 
 /** The scope an item's own value for `key` was found in, or null. */

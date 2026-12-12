@@ -157,6 +157,23 @@ It belongs to the innovation, not to the inventor.
 **Retune**:
 The 10-minute activity that ends a **Lockout**.
 
+### Witch
+
+**Patron**:
+The otherworldly being a witch serves. It sets the witch's tradition and patron skill, and names the hex
+cantrip, the spell the familiar first learns and the familiar ability it grants.
+
+**Hex**:
+A focus spell or cantrip with the hex trait. A witch casts at most one hex a turn; a second is refused.
+
+**Lesson**:
+What a patron teaches at 2nd, 6th and 10th level: a hex, and a spell the familiar learns.
+
+**Familiar**:
+pf2e's own familiar actor, linked to its master. For a witch it is kept like a **Dependent** — made if
+missing, given its patron's ability, replaced after it dies — and it holds the spells the witch prepares.
+_Avoid_: "pet", "companion" (an animal companion is another thing).
+
 ### Patterns
 
 **Clause**:

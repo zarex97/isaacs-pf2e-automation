@@ -1,0 +1,10 @@
+{
+    "animatesHut": {
+        "hp": 150,
+        "hardness": 10,
+        "guardFeet": 120,
+        "speed": 60,
+        "size": "huge",
+        "rank": 10
+    }
+}

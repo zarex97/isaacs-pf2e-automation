@@ -1,0 +1,12 @@
+{
+    "type": "feat",
+    "placesObject": {
+        "stats": {
+            "hp": 1,
+            "size": "tiny"
+        },
+        "range": 5,
+        "replaces": true,
+        "sight": true
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "type": "action",
+    "masterAction": {
+        "name": "ISAACS_AUTOMATION.Vanilla.alchemical-gut.Name",
+        "text": "ISAACS_AUTOMATION.Vanilla.alchemical-gut.Text",
+        "actions": 1,
+        "traits": [
+            "manipulate"
+        ],
+        "keys": {
+            "swallowsBomb": true
+        }
+    }
+}

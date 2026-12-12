@@ -1,0 +1,14 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "blood-in-the-water"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "feet-to-fins"
+        ]
+    }
+}

@@ -1,0 +1,14 @@
+{
+    "type": "feat",
+    "grantsSpells": {
+        "focus": [
+            "personal-blizzard"
+        ],
+        "predicate": [
+            "class:witch"
+        ],
+        "familiar": [
+            "wall-of-wind"
+        ]
+    }
+}

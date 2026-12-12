@@ -60,7 +60,8 @@
                             "value": 2
                         }
                     }
-                ]
+                ],
+                "sustained": true
             }
         },
         {
@@ -89,7 +90,11 @@
                         ],
                         "label": "ISAACS_AUTOMATION.Vanilla.wilding-word.Word"
                     }
-                ]
+                ],
+                "withEffect": {
+                    "slug": "wilding-word-source",
+                    "of": "origin"
+                }
             }
         },
         {
@@ -118,7 +123,11 @@
                         ],
                         "label": "ISAACS_AUTOMATION.Vanilla.wilding-word.Word"
                     }
-                ]
+                ],
+                "withEffect": {
+                    "slug": "wilding-word-source",
+                    "of": "origin"
+                }
             }
         },
         {
@@ -147,8 +156,15 @@
                         ],
                         "label": "ISAACS_AUTOMATION.Vanilla.wilding-word.Word"
                     }
-                ]
+                ],
+                "withEffect": {
+                    "slug": "wilding-word-source",
+                    "of": "origin"
+                }
             }
         }
-    ]
+    ],
+    "areaTargeting": {
+        "maxTargets": 1
+    }
 }

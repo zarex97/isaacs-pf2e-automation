@@ -1,0 +1,69 @@
+{
+    "areaTargeting": {
+        "maxTargets": 1
+    },
+    "riders": [
+        {
+            "event": "action-used",
+            "predicate": [
+                {
+                    "not": "rider:target:effect:pact-broker-immunity"
+                }
+            ],
+            "apply": {
+                "type": "choice",
+                "prompt": "ISAACS_AUTOMATION.Vanilla.pact-broker.Prompt",
+                "options": [
+                    {
+                        "label": "ISAACS_AUTOMATION.Vanilla.pact-broker.Accepts",
+                        "duration": {
+                            "value": 1,
+                            "unit": "minutes"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "label": "ISAACS_AUTOMATION.Vanilla.pact-broker.Accepted",
+                            "slug": "pact-broker",
+                            "sustained": true,
+                            "rules": [],
+                            "pact": {
+                                "accepted": true,
+                                "dice": "2d4",
+                                "immunity": "pact-broker-immunity"
+                            }
+                        }
+                    },
+                    {
+                        "label": "ISAACS_AUTOMATION.Vanilla.pact-broker.Refuses",
+                        "duration": {
+                            "value": 1,
+                            "unit": "minutes"
+                        },
+                        "apply": {
+                            "type": "effect",
+                            "label": "ISAACS_AUTOMATION.Vanilla.pact-broker.Refused",
+                            "slug": "pact-broker",
+                            "sustained": true,
+                            "rules": [],
+                            "pact": {
+                                "accepted": false,
+                                "dice": "2d4",
+                                "immunity": "pact-broker-immunity"
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "event": "action-used",
+            "predicate": [
+                "rider:target:effect:pact-broker-immunity"
+            ],
+            "apply": {
+                "type": "prompt",
+                "text": "ISAACS_AUTOMATION.Vanilla.pact-broker.AlreadyImmune"
+            }
+        }
+    ]
+}

@@ -106,7 +106,12 @@ export const Vanilla = {
         if (foreign) return found;
 
         const canonical = table.entries[slug] ? slug : table.aliases[slug];
-        if (canonical) found.push({ entry: table.entries[canonical], source: "table", module: LIB_ID, slug: canonical });
+        if (canonical) {
+            // *(1.9.0)* `byType`: one slug, two items of different types, each its own config.
+            const whole = table.entries[canonical];
+            const entry = whole?.byType ? { ...Object.fromEntries(Object.entries(whole).filter(([k]) => k !== "byType")), ...(whole.byType[item?.type] ?? {}) } : whole;
+            if (!whole?.byType || whole.byType[item?.type]) found.push({ entry, source: "table", module: LIB_ID, slug: canonical });
+        }
         // An entry may name the item type it is for (1.8.0): `inventor` is a class and a skill feat.
         return found.filter(({ entry }) => !entry?.type || !item?.type || entry.type === item.type);
     },

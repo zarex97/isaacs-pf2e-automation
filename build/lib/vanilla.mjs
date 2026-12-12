@@ -145,6 +145,8 @@ export function problemsWith(slug, entry, ctx) {
     const keysOf = (where, object) => {
         for (const key of Object.keys(object)) {
             if (key === "variants" && where === "") continue;
+            // *(1.9.0)* `byType: { feat: {…}, action: {…} }` — one slug, two items: *Patron's Presence* the feat and the action.
+            if (key === "byType" && where === "") continue;
             if (key === "type" && where === "") {
                 if (!["feat", "action", "spell", "equipment", "weapon", "armor", "consumable", "shield", "effect", "class"].includes(object.type)) at(where, `"type" ${object.type} is not an item type`);
                 continue;
@@ -157,6 +159,11 @@ export function problemsWith(slug, entry, ctx) {
         if (spell && !spell.overlays?.[id]) at(`variants.${id}`, "the spell has no overlay with this id");
         keysOf(`variants.${id}`, variant ?? {});
         checkKeys(`variants.${id}`, variant ?? {});
+    }
+    for (const [type, sub] of Object.entries(entry.byType ?? {})) {
+        if (!["feat", "action", "spell", "equipment", "weapon", "armor", "consumable", "shield", "effect", "class"].includes(type)) at(`byType.${type}`, `${type} is not an item type`);
+        keysOf(`byType.${type}`, sub ?? {});
+        checkKeys(`byType.${type}`, sub ?? {});
     }
     checkKeys("", entry);
     return problems;

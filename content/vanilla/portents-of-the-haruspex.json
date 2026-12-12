@@ -1,0 +1,21 @@
+{
+    "offeredAt": "creature-drops",
+    "offeredWithin": 30,
+    "portent": {
+        "within": 30,
+        "table": {
+            "1": "acid",
+            "2": "bludgeoning",
+            "3": "bludgeoning",
+            "4": "cold",
+            "5": "electricity",
+            "6": "fire",
+            "7": "mental",
+            "8": "piercing",
+            "9": "piercing",
+            "10": "poison",
+            "11": "slashing",
+            "12": "slashing"
+        }
+    }
+}

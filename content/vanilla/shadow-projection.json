@@ -1,0 +1,28 @@
+{
+    "type": "action",
+    "riders": [
+        {
+            "event": "action-used",
+            "self": true,
+            "duration": {
+                "value": 0,
+                "unit": "rounds",
+                "expiry": "turn-end",
+                "of": "master"
+            },
+            "apply": {
+                "type": "effect",
+                "slug": "shadow-projection-reach",
+                "label": "ISAACS_AUTOMATION.Vanilla.shadow-projection.Reach",
+                "rules": [
+                    {
+                        "key": "ActiveEffectLike",
+                        "mode": "upgrade",
+                        "path": "system.attributes.reach.manipulate",
+                        "value": 10
+                    }
+                ]
+            }
+        }
+    ]
+}

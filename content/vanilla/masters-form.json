@@ -1,0 +1,47 @@
+{
+    "type": "action",
+    "pickRequires": {
+        "abilities": [
+            "manual-dexterity",
+            "speech"
+        ]
+    },
+    "masterAction": {
+        "on": "familiar",
+        "name": "ISAACS_AUTOMATION.Vanilla.masters-form.Name",
+        "text": "ISAACS_AUTOMATION.Vanilla.masters-form.Text",
+        "actions": 1,
+        "traits": [
+            "concentrate",
+            "polymorph"
+        ],
+        "toggleForm": {
+            "ask": true,
+            "label": "ISAACS_AUTOMATION.Vanilla.masters-form.Form",
+            "duration": {
+                "value": 10,
+                "unit": "minutes",
+                "expiry": "turn-start",
+                "sustained": false
+            },
+            "rules": [
+                {
+                    "key": "RollOption",
+                    "option": "pass-as-humanoid",
+                    "toggleable": true,
+                    "label": "ISAACS_AUTOMATION.Vanilla.masters-form.Pass"
+                },
+                {
+                    "key": "FlatModifier",
+                    "predicate": [
+                        "pass-as-humanoid"
+                    ],
+                    "selector": "deception",
+                    "type": "status",
+                    "value": 4,
+                    "hideIfDisabled": true
+                }
+            ]
+        }
+    }
+}

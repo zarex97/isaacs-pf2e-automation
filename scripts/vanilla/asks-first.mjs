@@ -38,6 +38,6 @@ async function before(item) {
 
 export const AsksFirst = {
     register() {
-        CastPipeline.before("a condition only the table knows", 7, before, { doors: ["consumable", "action", "feat"] });
+        CastPipeline.before("a condition only the table knows", 7, before, { doors: ["consumable", "action", "feat", "spell"] });
     },
 };
