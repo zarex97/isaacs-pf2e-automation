@@ -14,7 +14,7 @@
 import { weaponStrike, at } from "../chassis.mjs";
 import { chassisFor, cantripRank, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, shieldHardness, skillModifier, spell, treatWounds } from "./paizo.mjs";
 
-export const meta = { id: "cleric", name: "Cleric", subclasses: ["cloistered", "warpriest"], defaultSubclass: "cloistered" };
+export const meta = { id: "cleric", catalogue: { class: "cleric" }, name: "Cleric", subclasses: ["cloistered", "warpriest"], defaultSubclass: "cloistered" };
 
 /** The doctrines' proficiency increases, on top of the class's own (sim/data/paizo-classes.json). */
 const DOCTRINE = {

@@ -88,6 +88,7 @@ import { chassisFor, featureLevel, saveAdjustmentsAt } from "./paizo.mjs";
 
 export const meta = {
     id: "kineticist",
+    catalogue: { class: "kineticist" },
     name: "Kineticist",
     subclasses: ["air", "earth", "fire", "metal", "water", "wood"],
     defaultSubclass: "fire",

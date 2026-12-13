@@ -237,3 +237,49 @@ export function renderFamily({ meta, family, band = null, spreadOf, coverageShar
     }
     return lines.join("\n");
 }
+
+/**
+ * A Swap report (sim/swaps.mjs): per Slot, the alternatives ranked by how much VORP they gain or lose against the
+ * Default line, screened at few trials, the best few confirmed at full trials. A large confirmed gain marks a Slot
+ * whose default deserves a second look.
+ */
+export function renderSwaps({ meta, swaps, catalogue = null }) {
+    const f = (n) => (Number.isFinite(n) ? `${n > 0 ? "+" : ""}${n.toFixed(1)}` : "—");
+    const lines = [
+        `# ${meta?.name ?? meta?.id ?? "Class"} — ${swaps.subclass ?? "default"}: Swaps`,
+        "",
+        "Each row is the Default line with one Slot changed. ΔVORP is the change against the Default line, averaged over",
+        `the encounters (${swaps.cells.join(", ")}) at the Slot's first Benchmark level and the next. "Screen" is a quick pass;`,
+        "\"Confirmed\" reruns the best few at full trials. Only alternatives the Simulator can play are listed.",
+        "",
+    ];
+    for (const s of swaps.slots) {
+        lines.push(`## Slot ${s.slot} (default: ${s.default ?? "none"}; measured at ${s.levels.join(" and ")})`, "", "| Alternative | ΔVORP screen | ΔVORP confirmed |", "| --- | --- | --- |");
+        for (const r of s.results.slice(0, 10)) lines.push(`| ${r.name} | ${f(r.screen)} | ${r.confirm == null ? "" : f(r.confirm)} |`);
+        const best = s.results.find((r) => r.confirm != null);
+        if (best && best.confirm >= 1.5) lines.push("", `⚑ ${best.name} beats the default by ${f(best.confirm)} confirmed: worth a second look at this Slot's default.`);
+        lines.push("");
+    }
+    if (catalogue) lines.push(catalogue);
+    return lines.join("\n");
+}
+
+/** The Catalogue's summary, for a family report: counts by status and Coverage per level. */
+export function renderCatalogue({ counts, coverage, levels }) {
+    const pct = (n) => (n == null ? "—" : `${Math.round(100 * n)}%`);
+    return [
+        "## Catalogue",
+        "",
+        "Every class feat and class feature the class can take, marked modelled (by the spec's code), compiled (from its rule",
+        "elements), Inert (nothing to play in these fights), partly modelled, or Unmodelled.",
+        "",
+        `| Modelled | Compiled | Inert | Partly | Unmodelled |`,
+        "| --- | --- | --- | --- | --- |",
+        `| ${counts.modelled} | ${counts.compiled} | ${counts.inert} | ${counts.partial} | ${counts.unmodelled} |`,
+        "",
+        `| Level | ${levels.join(" | ")} |`,
+        `| --- | ${levels.map(() => "---").join(" | ")} |`,
+        `| Catalogue coverage | ${levels.map((l) => pct(coverage[l])).join(" | ")} |`,
+        "",
+    ].join("\n");
+}

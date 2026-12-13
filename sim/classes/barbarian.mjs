@@ -56,6 +56,7 @@ import { chassisFor, featureLevel, primarySkill, saveAdjustmentsAt, secondarySki
 
 export const meta = {
     id: "barbarian",
+    catalogue: { class: "barbarian" },
     name: "Barbarian",
     subclasses: ["animal", "dragon", "fury", "giant", "spirit", "superstition"],
     defaultSubclass: "giant",

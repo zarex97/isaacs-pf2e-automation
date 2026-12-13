@@ -291,8 +291,11 @@ export function knockOut(fight, target, crit, actor) {
         return;
     }
     if (!has(target, "unconscious")) {
-        fight.telemetry.add(target.seat, "downs", 1);
-        fight.downs += 1;
+        // A companion going down is not a character going down: it does not count against the day.
+        if (!target.spec.companionOf) {
+            fight.telemetry.add(target.seat, "downs", 1);
+            fight.downs += 1;
+        }
     }
     addCondition(target, { slug: "unconscious" });
     addCondition(target, { slug: "prone" });

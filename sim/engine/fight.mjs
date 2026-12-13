@@ -10,7 +10,7 @@
  * actionStart, actionEnd, actionDisrupted, strike, save, check, damage, healed, downed, died, effectApplied,
  * actionsLost, turnEnd, encounterEnd. Payloads carry the fight and the combatants involved.
  */
-import { endOfTurnDecrements, has, tickExpiries, valueOf } from "../rules/conditions.mjs";
+import { addEffect, endOfTurnDecrements, has, tickExpiries, valueOf } from "../rules/conditions.mjs";
 import { applyIWR } from "../rules/damage.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS, judge } from "../rules/degree.mjs";
@@ -74,6 +74,8 @@ export class Fight {
             c.immuneTo = new Set();
         }
         const partyHpStart = this.party().reduce((s, c) => s + Math.max(0, c.hp), 0);
+        // Standing effects (a spec's `standing`: compiled feats and features) are on from the first roll of every fight.
+        for (const c of this.combatants) for (const s of c.spec.standing ?? []) addEffect(c, { ...s }, c.id);
         this.emit("encounterStart", {});
         const order = this.initiative();
         let outcome = "timeout";
@@ -112,6 +114,9 @@ export class Fight {
     }
 
     turn(c) {
+        // A companion acts when its owner commands it (`commandAction`), inside the owner's turn, unless it is
+        // independent; its own turn only keeps its bookkeeping.
+        if (c.spec.companionOf && !c.spec.independent) return this.endTurn(c);
         this.memo = new Map();
         for (const o of this.combatants) tickExpiries(o, c.id, "start");
         c.reactionUsed = false;
@@ -132,6 +137,25 @@ export class Fight {
             execute(this, c, choice);
         }
         this.endTurn(c);
+    }
+
+    /**
+     * A combatant's actions inside another's turn: a commanded companion's. No start-of-turn bookkeeping, just the
+     * policy choosing up to `actions` actions.
+     */
+    subTurn(c, actions) {
+        if (!isUp(c)) return;
+        const keep = this.memo;
+        this.memo = new Map();
+        c.actionsLeft = actions;
+        c.attacksMade = 0;
+        const policy = c.spec.policy?.choose ?? greedyChoose;
+        for (let guard = 0; guard < 6 && c.actionsLeft > 0 && isUp(c) && foesOf(this, c).length; guard++) {
+            const choice = policy(this, c);
+            if (!choice) break;
+            execute(this, c, choice);
+        }
+        this.memo = keep;
     }
 
     /**

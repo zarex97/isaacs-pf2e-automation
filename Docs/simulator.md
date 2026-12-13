@@ -11,6 +11,8 @@ npm run sim -- fighter                       # a class through the whole matrix 
 npm run sim -- fighter --levels 5 --cells boss-moderate,squad-moderate --trials 2000 --out report.md
 npm run sim -- ../isaacsHBPF2e/sim/soulbound.mjs --subclass senbonzakura   # a spec from another repo
 npm run sim -- rogue --family --out report.md   # every Subclass against one baseline: the family report
+npm run sim -- fighter --swaps [--subclass x]   # every Slot's alternatives against the Default line (300-trial screen, 2000 confirm)
+SIM_CACHE=dir / SIM_NO_CACHE=1                   # where finished cells are kept (default sim/.cache), or no cache
 npm run sim:extract                          # re-read the Paizo snapshot from ../pf2e-14-dev (or PF2E_PATH)
 npm run sim:band                             # Paizo's Band and sibling tolerance → sim/data/band.json, Docs/sim/band.md
 npm run test:sim                             # the Simulator's checks
@@ -127,6 +129,41 @@ A class spec is a JS module exporting `meta` (`{ id, name, subclasses, defaultSu
 (`sim/family.mjs`) and writes the family report: Band position per Subclass, the sibling spread against the
 tolerance (wider is flagged, naming the two ends), Coverage, the five pillars, the top features by credit and the
 unmodelled list. `--json` keeps the raw rows.
+
+## Every class, every feat (ADR 0012)
+
+- **The Catalogue** (`sim/catalogue.mjs`): a spec's `meta.catalogue` (`{ class }` for a Paizo class, `{ items }` for a
+  homebrew one) lists every class feat and feature it can take. `meta.marks` gives hand verdicts (modelled, inert,
+  unmodelled, with a reason), and `meta.handles` names what the spec's code plays. Everything else is judged by the
+  feat compiler. The family report shows the counts and the Catalogue coverage per level. The Paizo feats, features
+  and their effects are snapshotted in `sim/data/paizo-feats.json` by `npm run sim:extract`.
+- **The feat compiler** (`sim/compile.mjs`): FlatModifier (AC, saves, attack, damage, Perception, skills, Speed),
+  DamageDice on Strikes, AdjustDegreeOfSuccess on saves, Resistance, Weakness and Immunity, BaseSpeed, and an activity
+  with a self-effect (a buff action). A predicate is decided against the Build's options (`class:`, `feature:`,
+  `feat:`, level). A plain `self:effect:<slug>` term becomes a modifier that holds while its owner carries that effect
+  (`requiresEffect`: a stance, a rage). Notes and structural rules (RollOption, ChoiceSet, GrantItem) count neither
+  way. An item with no other rules is "text only". Over the remaster class feats it compiles 16 whole and part of
+  284; about 1,230 are text only. Those are what each class's hand plugins are for.
+- **Standing effects**: a spec's `standing` is put on at every encounter's start (compiled feats and features).
+- **Slots and Swaps** (`sim/swaps.mjs`, `sim/seat.mjs`):
+  - A Slot is a class feat level (1st and every even level), or a spec's own `meta.slots`.
+  - A Swap changes one Slot. Its alternatives are the spec's listed ones and every class feat of that level or lower
+    that compiles into something a fight can feel.
+  - A feat the spec's code doesn't play is compiled onto the Build (`buildSeat`).
+  - Each Swap is screened at the Slot's first Benchmark level and the next, then the best three are confirmed at
+    full trials.
+- **The run cache** (`sim/cache.mjs`):
+  - Every finished cell is kept, keyed by the engine's files, the Build's spec as built (data and code), and the
+    run's arguments.
+  - A rerun skips what is done, so an interrupted run resumes, and a changed engine or spec runs again.
+  - The workers are one pool reused across cells (`sim/parallel.mjs`).
+- **Companions** (`sim/engine/companions.mjs`):
+  - A spec's `companions` are extra combatants on its seat. Their damage, mitigation and denial are the owner's.
+  - A companion acts when its owner's `commandAction` spends its action, taking two actions inside the owner's turn
+    (unless `independent`).
+  - Its going down is not a character down; its Hit Points count in the party's pool.
+- **Per-class checks**: each class batch adds its ordering checks as `build/sim-checks/<class>.mjs`, which
+  `build/test-sim.mjs` runs.
 
 ## Known simplifications
 

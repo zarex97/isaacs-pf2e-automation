@@ -517,4 +517,67 @@ const { party, squad } = await squadSetup();
     check(`ordering: against a swarm, a blaster wizard out-clears a fighter (${wizardSwarm.toFixed(1)} vs ${fighterSwarm.toFixed(1)})`, wizardSwarm > fighterSwarm, true);
 }
 
+{
+    // Expansion 1 (#128): the feat compiler, the Catalogue, Swaps' levels, the run cache, companions.
+    const { compileItem, applyCompiled, decide, evaluate, playable } = await import("../sim/compile.mjs");
+    const ctx = { level: 10, attr: { str: 4, dex: 3 }, options: new Set(["class:fighter"]) };
+    check("compiler: a formula over the actor", [evaluate("@actor.level", ctx), evaluate("ternary(gte(@actor.level,17),3,ternary(gte(@actor.level,9),2,1))", ctx), evaluate("@weapon.system.damage.dice", ctx)], [10, 2, null]);
+    check("compiler: predicates three ways", [decide(["class:fighter"], ctx.options), decide(["class:rogue"], ctx.options), decide(["target:condition:off-guard"], ctx.options), decide([{ gte: ["self:level", 9] }], ctx.options, 10)], [true, false, null, true]);
+    const shield = { name: "Shield Wall", actionType: "passive", rules: [{ key: "FlatModifier", selector: "ac", value: 1, type: "circumstance" }, { key: "Note", selector: "ac", text: "x" }] };
+    const sc = compileItem(shield, ctx);
+    check("compiler: a flat AC bonus compiles whole; a Note is inert", [sc.status, sc.standing[0].domains, sc.standing[0].value], ["compiled", ["ac"], 1]);
+    const stance = compileItem({ name: "Stance Bonus", actionType: "passive", rules: [{ key: "FlatModifier", selector: "strike-damage", value: 2, predicate: ["self:effect:mountain-stance"] }] }, ctx);
+    check("compiler: a modifier under a self-effect holds while that effect does", stance.standing[0].requiresEffect, "mountain-stance");
+    const dice = compileItem({ name: "Extra Dice", actionType: "passive", rules: [{ key: "DamageDice", selector: "strike-damage", diceNumber: 1, dieSize: "d6", damageType: "fire" }] }, ctx);
+    const strikeSpec = { actions: [{ id: "sword", kind: "strike", attack: 10, damage: "1d8", type: "slashing", reach: 5 }] };
+    check("compiler: extra Strike dice land on the spec's Strikes", applyCompiled(strikeSpec, [["Extra Dice", dice]]).actions[0].extra, [{ formula: "1d6", type: "fire" }]);
+    const juggernaut = compileItem({ name: "J", actionType: "passive", rules: [{ key: "AdjustDegreeOfSuccess", selector: "fortitude", adjustment: { success: "one-degree-better" } }, { key: "Resistance", type: "physical", value: "@actor.level" }] }, ctx);
+    check("compiler: a save step and a physical resistance", [juggernaut.saveAdjustments.fortitude.success, juggernaut.iwr.resistances.slashing], ["one-degree-better", 10]);
+    check("compiler: an activity with only text is text, and not playable", [compileItem({ name: "A", actionType: "action", actions: 1, rules: [] }, ctx).status, playable(compileItem({ name: "A", actionType: "action", rules: [] }, ctx))], ["text", false]);
+    const buff = compileItem({ name: "Brace", actionType: "action", actions: 1, selfEffect: "Effect: Brace", rules: [], frequency: { max: 1, per: "PT10M" } }, ctx, { "Effect: Brace": { rules: [{ key: "FlatModifier", selector: "ac", value: 2, type: "circumstance" }], duration: { unit: "rounds", value: 1 } } });
+    check("compiler: a self-effect activity becomes a buff action, once an encounter", [buff.status, buff.actions[0].kind, buff.actions[0].frequency.per, buff.actions[0].effect.modifiers[0].value], ["compiled", "buff", "encounter", 2]);
+
+    // A standing effect is on all fight; one that needs another effect only while it is there.
+    const f = fightOf([fighter({ standing: [{ slug: "always", modifiers: [{ domains: ["ac"], value: 1, type: "circumstance" }] }, { slug: "stance-only", requiresEffect: "stance", modifiers: [{ domains: ["ac"], value: 5, type: "status" }] }] })], [dummy()], 2);
+    f.emit = () => {};
+    for (const c of f.combatants) for (const s of c.spec.standing ?? []) addEffect(c, { ...s }, c.id);
+    const acOf = (c) => stack(modifiersOn(c).filter((m) => m.domains.includes("ac"))).total;
+    const before = acOf(f.combatants[0]);
+    addEffect(f.combatants[0], { slug: "stance", modifiers: [] }, f.combatants[0].id);
+    check("standing: always on, and the stance-bound one only in the stance", [before, acOf(f.combatants[0])], [1, 6]);
+
+    const { catalogue, catalogueCoverage, paizoEntries } = await import("../sim/catalogue.mjs");
+    const fighterEntries = paizoEntries("fighter");
+    check("catalogue: the fighter's remaster feats and its features", fighterEntries.filter((e) => e.kind === "feat").length > 80 && fighterEntries.some((e) => e.kind === "feature"), true);
+    const cat = catalogue({ id: "fighter", catalogue: { class: "fighter" }, marks: { "double-slice": { status: "modelled" } } }, { level: 20 });
+    check("catalogue: a hand mark wins, and coverage is between 0 and 1", [cat.find((e) => e.slug === "double-slice").status, catalogueCoverage(cat, 20) > 0 && catalogueCoverage(cat, 20) < 1], ["modelled", true]);
+    check("catalogue: coverage over three entries scored 1, ½, 0", catalogueCoverage([{ level: 1, status: "inert" }, { level: 1, status: "partial" }, { level: 1, status: "unmodelled" }], 1), 0.5);
+
+    const { levelsFor } = await import("../sim/swaps.mjs");
+    check("swaps: a Slot is measured at its first Benchmark level and the next", [levelsFor(1), levelsFor(4), levelsFor(12), levelsFor(20)], [[1, 5], [5, 10], [15, 20], [20]]);
+
+    const { stable } = await import("../sim/cache.mjs");
+    check("cache: a spec's key text is stable across key order and holds its code", [stable({ b: 1, a: [2] }) === stable({ a: [2], b: 1 }), stable({ f: () => 1 }) !== stable({ f: () => 2 })], [true, true]);
+
+    // A companion: commanded, it acts inside its owner's turn; its fall is not a character's.
+    const { commandAction } = await import("../sim/engine/companions.mjs");
+    const { runDay } = await import("../sim/engine/day.mjs");
+    const wolf = { id: "wolf", level: 5, hp: 40, ac: 18, speed: 40, perception: 10, saves: { fortitude: 10, reflex: 10, will: 6 }, actions: [{ id: "jaws", kind: "strike", attack: 30, damage: "10", type: "piercing", reach: 5 }] };
+    const owner = fighter({ id: "ranger", actions: [commandAction({ companion: "wolf" })], companions: [wolf] });
+    const day = runDay({ party: [owner], encounters: [() => [dummy({ hp: 15 })]], rng: createRng(4), startDistance: 5 });
+    check("companion: commanded, its damage is its owner's", day.telemetry.seat("ranger").effectiveDamage > 0, true);
+}
+
+{
+    // Per-class checks: every module in build/sim-checks (each batch adds its own).
+    const fsx = await import("node:fs");
+    const { runBuild } = await import("../sim/matrix.mjs");
+    const seat = (id) => String(new URL(`../sim/classes/${id}.mjs`, import.meta.url));
+    const dir = new URL("./sim-checks/", import.meta.url);
+    for (const file of fsx.readdirSync(dir).filter((f) => f.endsWith(".mjs")).sort()) {
+        const mod = await import(new URL(file, dir));
+        await mod.default({ check, runBuild, seat, near });
+    }
+}
+
 report("Simulator tests");

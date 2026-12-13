@@ -1,12 +1,27 @@
-/** One Simulator worker: builds its cell once, then runs whatever shards it is sent (sim/parallel.mjs). */
-import { parentPort, workerData } from "node:worker_threads";
+/**
+ * One Simulator worker in the pool (sim/parallel.mjs): it runs whatever shard it is sent, building each job's cell
+ * once and keeping it while further shards of that job arrive.
+ */
+import { parentPort } from "node:worker_threads";
 import { simulateTrials } from "./run.mjs";
 
-const mod = await import(workerData.module);
-const setup = await mod[workerData.exportName](workerData.args);
-parentPort.on("message", (shard) => {
-    if (!shard) return process.exit(0);
-    const raw = simulateTrials({ ...setup, trials: shard.trials, seed: shard.seed });
-    parentPort.postMessage({ index: shard.index, raw, name: setup.cell?.name });
+const setups = new Map();
+async function setupFor(job) {
+    if (!setups.has(job.key)) {
+        const mod = await import(job.module);
+        setups.set(job.key, await mod[job.exportName](job.args));
+        // A pool lives across many cells: keep only the last few cells' setups.
+        if (setups.size > 4) setups.delete(setups.keys().next().value);
+    }
+    return setups.get(job.key);
+}
+parentPort.on("message", async (msg) => {
+    if (!msg) return process.exit(0);
+    try {
+        const setup = await setupFor(msg.job);
+        const raw = simulateTrials({ ...setup, trials: msg.shard.trials, seed: msg.shard.seed });
+        parentPort.postMessage({ id: msg.id, raw, name: setup.cell?.name });
+    } catch (err) {
+        parentPort.postMessage({ id: msg.id, error: String(err?.stack ?? err) });
+    }
 });
-parentPort.postMessage({ ready: true });

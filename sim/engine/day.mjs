@@ -22,7 +22,8 @@ import { Telemetry, makeCombatant } from "./state.mjs";
  * @param o.roundCap, o.startDistance — passed to each Fight
  */
 export function runDay(o) {
-    const party = o.party.map((s) => makeCombatant(s));
+    // A companion (an animal companion, an eidolon, a construct) is an extra combatant on its owner's seat (#128).
+    const party = o.party.flatMap((s) => [makeCombatant(s), ...(s.companions ?? []).map((c) => makeCombatant({ ...c, side: s.side, seat: s.seat ?? s.id, companionOf: s.id }))]);
     const telemetry = new Telemetry();
     // Every seat reports every day, zeros included, or a quiet day would drop out of the averages.
     for (const c of party) telemetry.seat(c.seat);
