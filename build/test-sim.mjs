@@ -467,6 +467,25 @@ const { party, squad } = await squadSetup();
 }
 
 {
+    // Flanking is a chance per pair and round, not a given: two melee allies on one foe flank it about half the rounds.
+    const { flankers, FLANK_CHANCE } = await import("../sim/engine/actions.mjs");
+    const pair = (chance) => {
+        const f = fightOf([fighter({ id: "a" }), fighter({ id: "b" })], [dummy()], 11, chance == null ? {} : { flankChance: chance });
+        const [a, , d] = f.combatants;
+        let n = 0;
+        for (let r = 1; r <= 400; r++) { f.round = r; n += flankers(f, a, d).length; }
+        return n / 400;
+    };
+    check("flanking: always at chance 1, never at 0", [pair(1), pair(0)], [1, 0]);
+    const half = pair();
+    check(`flanking: about half the rounds at the default ${FLANK_CHANCE} (${half})`, half > 0.4 && half < 0.6, true);
+    const f = fightOf([fighter({ id: "a" }), fighter({ id: "b" })], [dummy()], 11);
+    f.round = 3;
+    const [a, b, d] = f.combatants;
+    check("flanking: the same pair agrees within a round, whichever of them asks", flankers(f, a, d).length, flankers(f, b, d).length);
+}
+
+{
     // Ordering checks against Paizo's own classes: if these fail, the engine has stopped measuring what pf2e does.
     const { runBuild } = await import("../sim/matrix.mjs");
     const seat = (id) => String(new URL(`../sim/classes/${id}.mjs`, import.meta.url));

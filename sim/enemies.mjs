@@ -96,7 +96,9 @@ export const MATRIX = [
     { id: "squad-moderate", topology: "squad", difficulty: "moderate", roster: [["brute", -2], ["soldier", -2], ["skirmisher", -2], ["spellcaster", -2]] },
     { id: "squad-severe", topology: "squad", difficulty: "severe", severe: true, roster: [["brute", -2], ["soldier", -2], ["skirmisher", -2], ["spellcaster", -2], ["brute", -2], ["skirmisher", -2]] },
     { id: "swarm-moderate", topology: "swarm", difficulty: "moderate", roster: Array.from({ length: 8 }, (_, i) => [i % 2 ? "skirmisher" : "brute", -4]) },
-    { id: "swarm-severe", topology: "swarm", difficulty: "severe", severe: true, roster: Array.from({ length: 12 }, (_, i) => [i % 2 ? "skirmisher" : "brute", -4]) },
+    // Severe's 120 XP as eight creatures 3 levels down rather than twelve 4 down: twelve bodies' action economy, with
+    // areas capped by AREA_CAP, put the whole Band below the replacement from 10th level on.
+    { id: "swarm-severe", topology: "swarm", difficulty: "severe", severe: true, roster: Array.from({ length: 8 }, (_, i) => [i % 2 ? "skirmisher" : "brute", -3]) },
 ];
 
 export const BENCHMARK_LEVELS = [1, 5, 10, 15, 20];

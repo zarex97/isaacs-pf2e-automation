@@ -41,10 +41,30 @@ export function traitsOf(action) {
     return traits;
 }
 
-/** Who flanks `target` alongside a melee `actor`: other foes of the target engaged with it in melee. */
+/**
+ * How often two creatures both engaged with a foe stand on opposite sides of it. The one-dimensional model cannot see
+ * a grid, so a pair engaged with the same foe flanks it in a round with this chance (`fight.flankChance` overrides)
+ * — not always, which made every melee pair a flanking pair and sold ranged classes short.
+ */
+export const FLANK_CHANCE = 0.5;
+
+/** A deterministic coin for one pair against one foe in one round: the policy's estimate and the roll agree. */
+function flankCoin(fight, a, b, target) {
+    const [x, y] = a.id < b.id ? [a.id, b.id] : [b.id, a.id];
+    let h = (fight.flankSalt ?? 0) ^ Math.imul(fight.round ?? 0, 0x9e3779b1);
+    for (const ch of `${x}|${y}|${target.id}`) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193);
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x45d9f3b);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+}
+
+/** Who flanks `target` alongside a melee `actor` this round: other foes of the target engaged with it, in position. */
 export function flankers(fight, actor, target) {
     if (distance(actor, target) > reachOf(actor) || reachOf(actor) === 0) return [];
-    return fight.combatants.filter((o) => o !== actor && o.side === actor.side && isUp(o) && reachOf(o) > 0 && distance(o, target) <= reachOf(o));
+    const chance = fight.flankChance ?? FLANK_CHANCE;
+    return fight.combatants.filter((o) => o !== actor && o.side === actor.side && isUp(o) && reachOf(o) > 0 && distance(o, target) <= reachOf(o)
+        && (chance >= 1 || flankCoin(fight, actor, o, target) < chance));
 }
 
 /** Range increments past the first cost −2 each. */

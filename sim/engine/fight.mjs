@@ -31,6 +31,9 @@ export class Fight {
      */
     constructor(o) {
         this.rng = o.rng;
+        // Flanking positions (engine/actions.mjs flankers): a chance per pair and round, salted per fight.
+        this.flankChance = o.flankChance;
+        this.flankSalt = Math.floor(o.rng.next() * 4294967296) | 0;
         this.telemetry = o.telemetry ?? new Telemetry();
         this.roundCap = o.roundCap ?? 10;
         this.plugins = [...(o.plugins ?? [])];

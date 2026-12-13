@@ -48,6 +48,8 @@ trial count, not on how many workers ran.
   - A Severe cell is one fight, the day's climax, with spell slots rationed as though two more were to come. Three
     Severe fights in a row ended in a TPK on 99% of days, and a cell every class loses cannot tell them apart.
   - A creature that would fall below level −1 (a swarm at party level 1–3) is clamped to −1, and the report says so.
+  - The Severe swarm is eight creatures 3 levels down, not twelve 4 down: both are 120 XP, but twelve bodies'
+    actions, against areas capped by `AREA_CAP`, put the whole Band below the replacement from 10th level on.
 - **The Reference party** is Paizo's fighter (greatsword, Power Attack), champion (sword and shield, Glimpse of
   Redemption, Lay on Hands) and cleric (cloistered, healing font, Bless, Divine Lance).
 - **The replacement** sits in the fourth seat for the baseline: a martial with no class features.
@@ -134,13 +136,14 @@ class turns out to depend on it.
 - **Positions are one number.** A spec with `formation: "back"` starts 25 feet behind its side's line (casters),
   so foes must get past the front first.
   - Distance is the gap between two positions.
-  - Flanking means two melee foes are engaged with the target, with no geometry.
+  - Flanking: two melee foes engaged with the target flank it in a round with `FLANK_CHANCE` (½), a deterministic
+    coin per pair, foe and round, so the policy's estimate and the roll agree.
   - An area catches every foe within its size of its centre (the caster, for emanations, cones and lines).
   - An area with no `maxTargets` of its own is capped by `AREA_CAP` (`sim/engine/actions.mjs`), how many foes such a
     template plausibly catches on a grid: a line catches 2, a 30-foot cone 4, a 20-foot burst 5.
   - Areas never catch allies.
-  - Flanking is free: any two melee foes engaged with a target make it off-guard. That favours melee over ranged
-    attackers (an archer ranger sits below the twin-weapon one) and makes Sneak Attack nearly constant.
+  - Flanking used to be free (any two melee foes engaged made the target off-guard), which favoured melee over
+    ranged attackers and made Sneak Attack nearly constant. The ½ chance is a stand-in for the grid the model lacks.
 - **Persistent damage from a Strike's crit** is the rolled value, fixed, rather than re-rolled each tick. Persistent
   damage from a save lands on a failure, doubled on a critical failure.
 - **A non-basic save** deals full damage on a failure, double on a critical failure and none on a success. Spells whose
