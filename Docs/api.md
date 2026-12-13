@@ -17,6 +17,7 @@ shape only in a major version. A change starts here, then in `scripts/api.mjs`.
 | 1.4.0 | The `requires` key and its cast stage — marked where they appear |
 | 1.8.0 | The use pipeline's four doors, rules patches, the condition gate — marked where they appear |
 | 1.9.0 | Refocus, one of a trait a turn, the familiar kept like a Dependent, granted spells — marked where they appear |
+| 1.10.0 | No API change: the release carries the Simulator (`sim/`, outside the module zip) the homebrew's specs run on |
 
 ## Pipelines
 
