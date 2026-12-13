@@ -43,7 +43,9 @@ const rows = await runBuild({
     onProgress: (done, total, label) => process.stderr.write(`\r  ${done}/${total} ${label}`.padEnd(70)),
 });
 process.stderr.write(`\n  done in ${((Date.now() - started) / 1000).toFixed(0)} s\n`);
-const md = renderBuild({ meta: mod.meta, subclass, rows });
+const bandFile = path.join(here, "data", "band.json");
+const band = fs.existsSync(bandFile) && !args.includes("--no-band") ? JSON.parse(fs.readFileSync(bandFile, "utf8")) : null;
+const md = renderBuild({ meta: mod.meta, subclass, rows, band });
 const out = flag("out");
 if (out) {
     fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });

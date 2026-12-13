@@ -16,7 +16,8 @@
     "live:launch": "node build/live-launch.mjs",
     "test:sim": "node build/test-sim.mjs",
     "sim:extract": "node build/sim-extract-paizo.mjs",
-    "sim": "node sim/cli.mjs"
+    "sim": "node sim/cli.mjs",
+    "sim:band": "node sim/band-cli.mjs"
   },
   "engines": {
     "node": ">=22"

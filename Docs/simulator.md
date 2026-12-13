@@ -11,6 +11,7 @@ npm run sim -- fighter                       # a class through the whole matrix 
 npm run sim -- fighter --levels 5 --cells boss-moderate,squad-moderate --trials 2000 --out report.md
 npm run sim -- ../isaacsHBPF2e/sim/soulbound.mjs --subclass senbonzakura   # a spec from another repo
 npm run sim:extract                          # re-read the Paizo snapshot from ../pf2e-14-dev (or PF2E_PATH)
+npm run sim:band                             # Paizo's Band and sibling tolerance → sim/data/band.json, Docs/sim/band.md
 npm run test:sim                             # the Simulator's checks
 SIM_TIMING=1 npm run test:sim                # …plus 10,000 fights over worker threads, timed
 ```
@@ -49,6 +50,15 @@ trial count, not on how many workers ran.
 - **The Reference party** is Paizo's fighter (greatsword, Power Attack), champion (sword and shield, Glimpse of
   Redemption, Lay on Hands) and cleric (cloistered, healing font, Bless, Divine Lance).
 - **The replacement** sits in the fourth seat for the baseline: a martial with no class features.
+- **The Band** (`sim/band.mjs`, `npm run sim:band`) is computed from eight Paizo classes, each in the fourth seat with
+  its default Build: fighter, barbarian (giant), rogue (thief), ranger (flurry archer), monk (tiger), bard (maestro),
+  wizard (battle magic) and druid (storm). For each cell and level the Band is their VORP from min to max.
+- **Sibling tolerance** is the widest spread inside one Paizo class's subclasses: the barbarian's six instincts, the
+  kineticist's six gates, the rogue's four rackets and the cleric's two doctrines. A homebrew class's subclasses may
+  sit no further apart than that. Both live in `sim/data/band.json`. `npm run sim -- <class>` prints each cell's Band
+  position beside its VORP.
+- **Paizo specs** live in `sim/classes/`, one module per class, with every number commented to its pf2e pack file. Each
+  header lists what the spec approximates.
 - **Chassis** (`sim/chassis.mjs`): attributes by tier, proficiency, runes on the standard wealth curve, and Hit Points.
   Proficiency progressions come from the Paizo snapshot (`sim/data/paizo-classes.json`). `build/sim-extract-paizo.mjs`
   reads them from the pf2e packs: features' `subfeatures.proficiencies`, rank-raising `ActiveEffectLike`s (predicates
@@ -100,8 +110,15 @@ class turns out to depend on it.
   - Distance is the gap between two positions.
   - Flanking means two melee foes are engaged with the target, with no geometry.
   - An area catches every foe within its size of its centre (the caster, for emanations, cones and lines).
+  - An area with no `maxTargets` of its own is capped by `AREA_CAP` (`sim/engine/actions.mjs`), how many foes such a
+    template plausibly catches on a grid: a line catches 2, a 30-foot cone 4, a 20-foot burst 5.
   - Areas never catch allies.
-- **Persistent damage from a Strike's crit** is the rolled value, fixed, rather than re-rolled each tick.
+  - Flanking is free: any two melee foes engaged with a target make it off-guard. That favours melee over ranged
+    attackers (an archer ranger sits below the twin-weapon one) and makes Sneak Attack nearly constant.
+- **Persistent damage from a Strike's crit** is the rolled value, fixed, rather than re-rolled each tick. Persistent
+  damage from a save lands on a failure, doubled on a critical failure.
+- **A non-basic save** deals full damage on a failure, double on a critical failure and none on a success. Spells whose
+  text halves on a success are marked `basic` in their spec.
 - **Shields** have Hardness but no Hit Points, and never break. Shield Block answers physical damage from Strikes.
 - **Reactive Strike** answers move, manipulate and ranged actions that start within reach. A crit disrupts a
   manipulate action.

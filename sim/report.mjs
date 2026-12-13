@@ -33,8 +33,8 @@ export function renderCell(result, { title = result.cell, vorp = null } = {}) {
     return lines.join("\n");
 }
 
-/** A Build's whole report: VORP per level and cell, then the fourth seat's pillars in each. */
-export function renderBuild({ meta, subclass, rows }) {
+/** A Build's whole report: VORP per level and cell (with its Band position when a Band is given), then the fourth seat's pillars. */
+export function renderBuild({ meta, subclass, rows, band = null }) {
     const levels = [...new Set(rows.map((r) => r.level))];
     const cells = [...new Set(rows.map((r) => r.cell))];
     const at = (level, cell) => rows.find((r) => r.level === level && r.cell === cell);
@@ -50,10 +50,17 @@ export function renderBuild({ meta, subclass, rows }) {
         "",
         `| Level | ${cells.join(" | ")} |`,
         `| --- | ${cells.map(() => "---").join(" | ")} |`,
-        ...levels.map((l) => `| ${l} | ${cells.map((c) => fmt(at(l, c)?.vorp.score)).join(" | ")} |`),
+        ...levels.map((l) => `| ${l} | ${cells.map((c) => {
+            const score = at(l, c)?.vorp.score;
+            const b = band?.cells?.[l]?.[c];
+            if (!b || score == null) return fmt(score);
+            const where = score > b.max ? "▲ above" : score < b.min ? "▼ below" : "inside";
+            return `${fmt(score)} (${where} ${fmt(b.min)}–${fmt(b.max)})`;
+        }).join(" | ")} |`),
         "",
         "VORP is the mean of three improvements over the replacement, in points out of 100: rounds saved (share of the",
         "replacement's), party hit points kept, and days with nobody down.",
+        ...(band ? ["", `Band position against Paizo's classes (\`sim/data/band.json\`, ${band.trials} trials, generated ${band.generated}); a cell reads inside when the score sits between the Band's min and max.`] : []),
         "",
         "## The fourth seat, per round",
         "",
@@ -69,5 +76,50 @@ export function renderBuild({ meta, subclass, rows }) {
         lines.push("", "_At low levels some swarm and squad creatures would fall below level −1; they are clamped to −1, so those cells run a little harder than their XP budget._");
     }
     lines.push("");
+    return lines.join("\n");
+}
+
+/** The Band report: each cell's spread of Paizo VORP, who sits where, and the sibling tolerance. */
+export function renderBand(band) {
+    const levels = Object.keys(band.cells).map(Number);
+    const cells = Object.keys(band.cells[levels[0]] ?? {});
+    const lines = [
+        "# The Band",
+        "",
+        `Paizo's classes in the fourth seat beside the Reference party, ${band.trials} trials per cell (seed ${band.seed}),`,
+        `generated ${band.generated} by \`npm run sim:band\`. Each figure is VORP against the replacement; a class is on par`,
+        "when its VORP sits between the Band's min and max.",
+        "",
+        "## The Band (min – max, median)",
+        "",
+        `| Level | ${cells.join(" | ")} |`,
+        `| --- | ${cells.map(() => "---").join(" | ")} |`,
+        ...levels.map((l) => `| ${l} | ${cells.map((c) => {
+            const b = band.cells[l][c];
+            return `${fmt(b.min)} – ${fmt(b.max)} (${fmt(b.median)})`;
+        }).join(" | ")} |`),
+        "",
+        "## Each class",
+        "",
+    ];
+    for (const id of band.classes) {
+        lines.push(`| ${id} | ${cells.join(" | ")} |`, `| --- | ${cells.map(() => "---").join(" | ")} |`);
+        for (const l of levels) lines.push(`| ${l} | ${cells.map((c) => fmt(band.cells[l][c].members[id])).join(" | ")} |`);
+        lines.push("");
+    }
+    if (Object.keys(band.families ?? {}).length) {
+        lines.push("## Sibling tolerance", "", "The widest spread between one Paizo class's subclasses — how far a homebrew class's siblings may sit apart.", "",
+            `| Level | ${cells.join(" | ")} |`, `| --- | ${cells.map(() => "---").join(" | ")} |`,
+            ...levels.map((l) => `| ${l} | ${cells.map((c) => fmt(band.tolerance[l][c])).join(" | ")} |`), "");
+        for (const [family, byLevel] of Object.entries(band.families)) {
+            const subs = Object.keys(byLevel[levels[0]][cells[0]].members);
+            lines.push(`### ${family}`, "", `| Level | Cell | ${subs.join(" | ")} | Spread |`, `| --- | --- | ${subs.map(() => "---").join(" | ")} | --- |`);
+            for (const l of levels) for (const c of cells) {
+                const f = byLevel[l][c];
+                lines.push(`| ${l} | ${c} | ${subs.map((s) => fmt(f.members[s])).join(" | ")} | ${fmt(f.spread)} |`);
+            }
+            lines.push("");
+        }
+    }
     return lines.join("\n");
 }

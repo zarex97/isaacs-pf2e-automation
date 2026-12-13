@@ -7,7 +7,7 @@ import { weaponStrike } from "../chassis.mjs";
 import { chassisFor, primarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
 import { addDice } from "../extract.mjs";
 
-export const meta = { id: "fighter", name: "Fighter", subclasses: ["default"], defaultSubclass: "default", slots: { 1: ["power-attack", "sudden-charge"] } };
+export const meta = { id: "fighter", name: "Fighter", subclasses: ["default"], defaultSubclass: "default", slots: { 1: ["power-attack"] } };
 
 export function build(level, { picks = {}, seat = "fighter" } = {}) {
     const c = chassisFor("fighter", {
@@ -23,9 +23,6 @@ export function build(level, { picks = {}, seat = "fighter" } = {}) {
         // Power Attack: one Strike for two actions with extra weapon dice; it counts as two attacks for MAP.
         const extra = `${at({ 1: 1, 10: 2, 18: 3 }, level)}d12`;
         actions.push({ ...strike, id: "power-attack", cost: 2, attacksCounted: 2, damage: addDice(strike.damage, extra) });
-    }
-    if (first === "sudden-charge") {
-        actions.push({ ...strike, id: "sudden-charge", cost: 2, closes: 50 });
     }
     return {
         id: seat, name: "Fighter", side: "party", level,
