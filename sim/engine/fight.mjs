@@ -6,6 +6,7 @@
  * what positioning costs in pf2e — Striding to close, Reactive Strike on the way, Reach mattering — without a grid.
  *
  * Events a plugin may hang off (`plugin.on[name](payload)`): encounterStart, turnStart, rollRolled, rollJudged,
+ * beforeDamage (lower `hit.amount` to reduce the damage — a champion's reaction),
  * actionStart, actionEnd, actionDisrupted, strike, save, check, damage, healed, downed, died, effectApplied,
  * actionsLost, turnEnd, encounterEnd. Payloads carry the fight and the combatants involved.
  */
@@ -36,8 +37,11 @@ export class Fight {
         this.allowance = o.allowance ?? (() => true);
         const start = o.startDistance ?? 30;
         const enemies = o.enemies.map((e) => (e.spec ? e : makeCombatant(e, start)));
-        for (const e of enemies) e.position = start;
-        for (const p of o.party) p.position = 0;
+        // Formation: a spec with `formation: "back"` starts 25 feet behind its side's line, so a foe must get past
+        // the front (and its Reactive Strikes) to reach it.
+        const back = (c) => (c.spec.formation === "back" ? c.spec.backDistance ?? 25 : 0);
+        for (const e of enemies) e.position = start + back(e);
+        for (const p of o.party) p.position = -back(p);
         this.combatants = [...o.party, ...enemies];
         this.byId = new Map(this.combatants.map((c) => [c.id, c]));
         for (const c of this.combatants) for (const p of c.spec.plugins ?? []) this.plugins.push({ ...p, owner: c });

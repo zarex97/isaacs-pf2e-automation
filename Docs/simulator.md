@@ -7,8 +7,12 @@ module: `sim/` never reaches `module.zip`. The vocabulary is `CONTEXT.md` › Th
 ## Running it
 
 ```sh
-npm run test:sim                 # the rules core, closed-form checks, credit, a whole cell
-SIM_TIMING=1 npm run test:sim    # …plus 10,000 fights over worker threads, timed
+npm run sim -- fighter                       # a class through the whole matrix → Markdown on stdout
+npm run sim -- fighter --levels 5 --cells boss-moderate,squad-moderate --trials 2000 --out report.md
+npm run sim -- ../isaacsHBPF2e/sim/soulbound.mjs --subclass senbonzakura   # a spec from another repo
+npm run sim:extract                          # re-read the Paizo snapshot from ../pf2e-14-dev (or PF2E_PATH)
+npm run test:sim                             # the Simulator's checks
+SIM_TIMING=1 npm run test:sim                # …plus 10,000 fights over worker threads, timed
 ```
 
 ```js
@@ -25,6 +29,33 @@ A **cell** is one benchmark encounter repeated through an adventuring day:
 cell comes from a module whose export returns `{ party, cell, plugins?, roundCap? }`, because specs carry functions
 and functions cannot be posted to a worker. Shards have fixed seeds, so the result depends on the seed and the
 trial count, not on how many workers ran.
+
+## The benchmark
+
+- **Enemies** (`sim/enemies.mjs`) are built from GM Core's creature-building tables (`sim/data/gm-core-creatures.json`, read
+  from Archives of Nethys). There are four archetypes after GM Core's roadmaps:
+  - the brute, with a two-action Brutal Sweep;
+  - the soldier, with Power Attack and Reactive Strike;
+  - the skirmisher, with an agile weapon and Speed 35;
+  - the spellcaster, with a ray and a limited-use area blast, standing at the back.
+
+  There are no gimmicks, so a class meets the numbers rather than one monster's trick.
+- **The matrix** is a single boss, a squad and a swarm, each at Moderate (80 XP) and Severe (120 XP), at levels 1,
+  5, 10, 15 and 20.
+  - A Moderate cell is a day of three such fights with 10-minute rests.
+  - A Severe cell is one fight, the day's climax, with spell slots rationed as though two more were to come. Three
+    Severe fights in a row ended in a TPK on 99% of days, and a cell every class loses cannot tell them apart.
+  - A creature that would fall below level −1 (a swarm at party level 1–3) is clamped to −1, and the report says so.
+- **The Reference party** is Paizo's fighter (greatsword, Power Attack), champion (sword and shield, Glimpse of
+  Redemption, Lay on Hands) and cleric (cloistered, healing font, Bless, Divine Lance).
+- **The replacement** sits in the fourth seat for the baseline: a martial with no class features.
+- **Chassis** (`sim/chassis.mjs`): attributes by tier, proficiency, runes on the standard wealth curve, and Hit Points.
+  Proficiency progressions come from the Paizo snapshot (`sim/data/paizo-classes.json`). `build/sim-extract-paizo.mjs`
+  reads them from the pf2e packs: features' `subfeatures.proficiencies`, rank-raising `ActiveEffectLike`s (predicates
+  evaluated per class), `MartialProficiency`, and save `AdjustDegreeOfSuccess`es.
+- **The extractor** (`sim/extract.mjs`) turns pf2e item JSON into action specs: damage, heightening, cost, area,
+  range, save, attack, healing. It serves Paizo's packs and a homebrew's `content/` alike. Whatever it cannot read is
+  returned as unmodelled. Lasting effects (slow, bless, an anthem) are written by hand in the spec.
 
 ## The pieces
 
@@ -64,7 +95,8 @@ trial count, not on how many workers ran.
 Each one is a choice made to keep the engine fast and the results explainable. Any of them can be lifted when a
 class turns out to depend on it.
 
-- **Positions are one number.**
+- **Positions are one number.** A spec with `formation: "back"` starts 25 feet behind its side's line (casters),
+  so foes must get past the front first.
   - Distance is the gap between two positions.
   - Flanking means two melee foes are engaged with the target, with no geometry.
   - An area catches every foe within its size of its centre (the caster, for emanations, cones and lines).
@@ -76,8 +108,12 @@ class turns out to depend on it.
 - **Grabbed** ends with its duration; there is no Escape action yet.
 - **The policy is greedy**, deciding one action at a time. Its heuristic values steer play only and never decide
   credit. Threat and pressure are recomputed once per turn.
-- **Spell slots** are rationed per fight: the slots left of each rank divided by the fights left, rounded up, plus one
-  in a Severe fight.
+- **Spell slots** are rationed per fight: the slots left of each rank divided by the fights left in the day's budget,
+  rounded up, plus one in a Severe fight.
+- **Rests** are 10 minutes. Every wounded character gets one Treat Wounds from the best medic, and everyone Refocuses
+  once.
+- **Enemies play to win.** The greedy policy focus-fires whatever it is most likely to drop, so the absolute down
+  rates run higher than at most tables. VORP and the Band are relative, so this weighs on every class alike.
 - **Not modelled yet:** Hero Points, Recall Knowledge, hidden or undetected creatures from Stealth, and summons.
 
 ## Performance

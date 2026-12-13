@@ -32,6 +32,7 @@ export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins 
             roundCap,
             startDistance: cell.startDistance,
             severe: cell.severe,
+            budgetFights: cell.budgetFights,
             restMinutes: cell.restMinutes,
         });
         const fights = day.fights;

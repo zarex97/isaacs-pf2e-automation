@@ -14,7 +14,9 @@
     "precedent": "node build/precedent.mjs",
     "coverage:assistant": "node build/coverage-assistant.mjs",
     "live:launch": "node build/live-launch.mjs",
-    "test:sim": "node build/test-sim.mjs"
+    "test:sim": "node build/test-sim.mjs",
+    "sim:extract": "node build/sim-extract-paizo.mjs",
+    "sim": "node sim/cli.mjs"
   },
   "engines": {
     "node": ">=22"

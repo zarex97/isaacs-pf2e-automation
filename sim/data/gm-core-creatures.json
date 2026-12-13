@@ -1,0 +1,1383 @@
+{
+ "source": "GM Core, Building Creatures (Tables 2-2, 2-5, 2-6, 2-7, 2-9, 2-10, 2-11, 2-12), read from Archives of Nethys: Rules.aspx?ID=2874, 2896, 2897, 2899, 2910. Hit Point ranges are stored as their midpoint.",
+ "levels": {
+  "0": {
+   "perception": {
+    "extreme": 10,
+    "high": 9,
+    "moderate": 6,
+    "low": 3,
+    "terrible": 1
+   },
+   "saves": {
+    "extreme": 10,
+    "high": 9,
+    "moderate": 6,
+    "low": 3,
+    "terrible": 1
+   },
+   "ac": {
+    "extreme": 19,
+    "high": 16,
+    "moderate": 15,
+    "low": 13
+   },
+   "hp": {
+    "high": 19,
+    "moderate": 15,
+    "low": 12
+   },
+   "attack": {
+    "extreme": 10,
+    "high": 8,
+    "moderate": 6,
+    "low": 4
+   },
+   "damage": {
+    "extreme": "1d6+3",
+    "high": "1d6+2",
+    "moderate": "1d4+2",
+    "low": "1d4+1"
+   },
+   "spellDC": {
+    "extreme": 19,
+    "high": 16,
+    "moderate": 13
+   },
+   "spellAttack": {
+    "extreme": 11,
+    "high": 8,
+    "moderate": 5
+   },
+   "area": {
+    "unlimited": "1d6",
+    "limited": "1d10"
+   }
+  },
+  "1": {
+   "perception": {
+    "extreme": 11,
+    "high": 10,
+    "moderate": 7,
+    "low": 4,
+    "terrible": 2
+   },
+   "saves": {
+    "extreme": 11,
+    "high": 10,
+    "moderate": 7,
+    "low": 4,
+    "terrible": 2
+   },
+   "ac": {
+    "extreme": 19,
+    "high": 16,
+    "moderate": 15,
+    "low": 13
+   },
+   "hp": {
+    "high": 25,
+    "moderate": 20,
+    "low": 15
+   },
+   "attack": {
+    "extreme": 11,
+    "high": 9,
+    "moderate": 7,
+    "low": 5
+   },
+   "damage": {
+    "extreme": "1d8+4",
+    "high": "1d6+3",
+    "moderate": "1d6+2",
+    "low": "1d4+2"
+   },
+   "spellDC": {
+    "extreme": 20,
+    "high": 17,
+    "moderate": 14
+   },
+   "spellAttack": {
+    "extreme": 12,
+    "high": 9,
+    "moderate": 6
+   },
+   "area": {
+    "unlimited": "2d4",
+    "limited": "2d6"
+   }
+  },
+  "2": {
+   "perception": {
+    "extreme": 12,
+    "high": 11,
+    "moderate": 8,
+    "low": 5,
+    "terrible": 3
+   },
+   "saves": {
+    "extreme": 12,
+    "high": 11,
+    "moderate": 8,
+    "low": 5,
+    "terrible": 3
+   },
+   "ac": {
+    "extreme": 21,
+    "high": 18,
+    "moderate": 17,
+    "low": 15
+   },
+   "hp": {
+    "high": 38,
+    "moderate": 30,
+    "low": 23
+   },
+   "attack": {
+    "extreme": 13,
+    "high": 11,
+    "moderate": 9,
+    "low": 7
+   },
+   "damage": {
+    "extreme": "1d12+4",
+    "high": "1d10+4",
+    "moderate": "1d8+4",
+    "low": "1d6+3"
+   },
+   "spellDC": {
+    "extreme": 22,
+    "high": 18,
+    "moderate": 15
+   },
+   "spellAttack": {
+    "extreme": 14,
+    "high": 10,
+    "moderate": 7
+   },
+   "area": {
+    "unlimited": "2d6",
+    "limited": "3d6"
+   }
+  },
+  "3": {
+   "perception": {
+    "extreme": 14,
+    "high": 12,
+    "moderate": 9,
+    "low": 6,
+    "terrible": 4
+   },
+   "saves": {
+    "extreme": 14,
+    "high": 12,
+    "moderate": 9,
+    "low": 6,
+    "terrible": 4
+   },
+   "ac": {
+    "extreme": 22,
+    "high": 19,
+    "moderate": 18,
+    "low": 16
+   },
+   "hp": {
+    "high": 56,
+    "moderate": 45,
+    "low": 34
+   },
+   "attack": {
+    "extreme": 14,
+    "high": 12,
+    "moderate": 10,
+    "low": 8
+   },
+   "damage": {
+    "extreme": "1d12+8",
+    "high": "1d10+6",
+    "moderate": "1d8+6",
+    "low": "1d6+5"
+   },
+   "spellDC": {
+    "extreme": 23,
+    "high": 20,
+    "moderate": 17
+   },
+   "spellAttack": {
+    "extreme": 15,
+    "high": 12,
+    "moderate": 9
+   },
+   "area": {
+    "unlimited": "2d8",
+    "limited": "4d6"
+   }
+  },
+  "4": {
+   "perception": {
+    "extreme": 15,
+    "high": 14,
+    "moderate": 11,
+    "low": 8,
+    "terrible": 6
+   },
+   "saves": {
+    "extreme": 15,
+    "high": 14,
+    "moderate": 11,
+    "low": 8,
+    "terrible": 6
+   },
+   "ac": {
+    "extreme": 24,
+    "high": 21,
+    "moderate": 20,
+    "low": 18
+   },
+   "hp": {
+    "high": 75,
+    "moderate": 60,
+    "low": 45
+   },
+   "attack": {
+    "extreme": 16,
+    "high": 14,
+    "moderate": 12,
+    "low": 9
+   },
+   "damage": {
+    "extreme": "2d10+7",
+    "high": "2d8+5",
+    "moderate": "2d6+5",
+    "low": "2d4+4"
+   },
+   "spellDC": {
+    "extreme": 25,
+    "high": 21,
+    "moderate": 18
+   },
+   "spellAttack": {
+    "extreme": 17,
+    "high": 13,
+    "moderate": 10
+   },
+   "area": {
+    "unlimited": "3d6",
+    "limited": "5d6"
+   }
+  },
+  "5": {
+   "perception": {
+    "extreme": 17,
+    "high": 15,
+    "moderate": 12,
+    "low": 9,
+    "terrible": 7
+   },
+   "saves": {
+    "extreme": 17,
+    "high": 15,
+    "moderate": 12,
+    "low": 9,
+    "terrible": 7
+   },
+   "ac": {
+    "extreme": 25,
+    "high": 22,
+    "moderate": 21,
+    "low": 19
+   },
+   "hp": {
+    "high": 94,
+    "moderate": 75,
+    "low": 56
+   },
+   "attack": {
+    "extreme": 17,
+    "high": 15,
+    "moderate": 13,
+    "low": 11
+   },
+   "damage": {
+    "extreme": "2d12+7",
+    "high": "2d8+7",
+    "moderate": "2d6+6",
+    "low": "2d4+6"
+   },
+   "spellDC": {
+    "extreme": 26,
+    "high": 22,
+    "moderate": 19
+   },
+   "spellAttack": {
+    "extreme": 18,
+    "high": 14,
+    "moderate": 11
+   },
+   "area": {
+    "unlimited": "2d10",
+    "limited": "6d6"
+   }
+  },
+  "6": {
+   "perception": {
+    "extreme": 18,
+    "high": 17,
+    "moderate": 14,
+    "low": 11,
+    "terrible": 8
+   },
+   "saves": {
+    "extreme": 18,
+    "high": 17,
+    "moderate": 14,
+    "low": 11,
+    "terrible": 8
+   },
+   "ac": {
+    "extreme": 27,
+    "high": 24,
+    "moderate": 23,
+    "low": 21
+   },
+   "hp": {
+    "high": 119,
+    "moderate": 95,
+    "low": 71
+   },
+   "attack": {
+    "extreme": 19,
+    "high": 17,
+    "moderate": 15,
+    "low": 12
+   },
+   "damage": {
+    "extreme": "2d12+10",
+    "high": "2d8+9",
+    "moderate": "2d6+8",
+    "low": "2d4+7"
+   },
+   "spellDC": {
+    "extreme": 27,
+    "high": 24,
+    "moderate": 21
+   },
+   "spellAttack": {
+    "extreme": 19,
+    "high": 16,
+    "moderate": 13
+   },
+   "area": {
+    "unlimited": "4d6",
+    "limited": "7d6"
+   }
+  },
+  "7": {
+   "perception": {
+    "extreme": 20,
+    "high": 18,
+    "moderate": 15,
+    "low": 12,
+    "terrible": 10
+   },
+   "saves": {
+    "extreme": 20,
+    "high": 18,
+    "moderate": 15,
+    "low": 12,
+    "terrible": 10
+   },
+   "ac": {
+    "extreme": 28,
+    "high": 25,
+    "moderate": 24,
+    "low": 22
+   },
+   "hp": {
+    "high": 144,
+    "moderate": 115,
+    "low": 86
+   },
+   "attack": {
+    "extreme": 20,
+    "high": 18,
+    "moderate": 16,
+    "low": 13
+   },
+   "damage": {
+    "extreme": "2d12+12",
+    "high": "2d10+9",
+    "moderate": "2d8+8",
+    "low": "2d6+6"
+   },
+   "spellDC": {
+    "extreme": 29,
+    "high": 25,
+    "moderate": 22
+   },
+   "spellAttack": {
+    "extreme": 21,
+    "high": 17,
+    "moderate": 14
+   },
+   "area": {
+    "unlimited": "4d6",
+    "limited": "8d6"
+   }
+  },
+  "8": {
+   "perception": {
+    "extreme": 21,
+    "high": 19,
+    "moderate": 16,
+    "low": 13,
+    "terrible": 11
+   },
+   "saves": {
+    "extreme": 21,
+    "high": 19,
+    "moderate": 16,
+    "low": 13,
+    "terrible": 11
+   },
+   "ac": {
+    "extreme": 30,
+    "high": 27,
+    "moderate": 26,
+    "low": 24
+   },
+   "hp": {
+    "high": 169,
+    "moderate": 135,
+    "low": 101
+   },
+   "attack": {
+    "extreme": 22,
+    "high": 20,
+    "moderate": 18,
+    "low": 15
+   },
+   "damage": {
+    "extreme": "2d12+15",
+    "high": "2d10+11",
+    "moderate": "2d8+9",
+    "low": "2d6+8"
+   },
+   "spellDC": {
+    "extreme": 30,
+    "high": 26,
+    "moderate": 23
+   },
+   "spellAttack": {
+    "extreme": 22,
+    "high": 18,
+    "moderate": 15
+   },
+   "area": {
+    "unlimited": "5d6",
+    "limited": "9d6"
+   }
+  },
+  "9": {
+   "perception": {
+    "extreme": 23,
+    "high": 21,
+    "moderate": 18,
+    "low": 15,
+    "terrible": 12
+   },
+   "saves": {
+    "extreme": 23,
+    "high": 21,
+    "moderate": 18,
+    "low": 15,
+    "terrible": 12
+   },
+   "ac": {
+    "extreme": 31,
+    "high": 28,
+    "moderate": 27,
+    "low": 25
+   },
+   "hp": {
+    "high": 194,
+    "moderate": 155,
+    "low": 116
+   },
+   "attack": {
+    "extreme": 23,
+    "high": 21,
+    "moderate": 19,
+    "low": 16
+   },
+   "damage": {
+    "extreme": "2d12+17",
+    "high": "2d10+13",
+    "moderate": "2d8+11",
+    "low": "2d6+9"
+   },
+   "spellDC": {
+    "extreme": 32,
+    "high": 28,
+    "moderate": 25
+   },
+   "spellAttack": {
+    "extreme": 24,
+    "high": 20,
+    "moderate": 17
+   },
+   "area": {
+    "unlimited": "5d6",
+    "limited": "10d6"
+   }
+  },
+  "10": {
+   "perception": {
+    "extreme": 24,
+    "high": 22,
+    "moderate": 19,
+    "low": 16,
+    "terrible": 14
+   },
+   "saves": {
+    "extreme": 24,
+    "high": 22,
+    "moderate": 19,
+    "low": 16,
+    "terrible": 14
+   },
+   "ac": {
+    "extreme": 33,
+    "high": 30,
+    "moderate": 29,
+    "low": 27
+   },
+   "hp": {
+    "high": 219,
+    "moderate": 175,
+    "low": 131
+   },
+   "attack": {
+    "extreme": 25,
+    "high": 23,
+    "moderate": 21,
+    "low": 17
+   },
+   "damage": {
+    "extreme": "2d12+20",
+    "high": "2d12+13",
+    "moderate": "2d10+11",
+    "low": "2d6+10"
+   },
+   "spellDC": {
+    "extreme": 33,
+    "high": 29,
+    "moderate": 26
+   },
+   "spellAttack": {
+    "extreme": 25,
+    "high": 21,
+    "moderate": 18
+   },
+   "area": {
+    "unlimited": "6d6",
+    "limited": "11d6"
+   }
+  },
+  "11": {
+   "perception": {
+    "extreme": 26,
+    "high": 24,
+    "moderate": 21,
+    "low": 18,
+    "terrible": 15
+   },
+   "saves": {
+    "extreme": 26,
+    "high": 24,
+    "moderate": 21,
+    "low": 18,
+    "terrible": 15
+   },
+   "ac": {
+    "extreme": 34,
+    "high": 31,
+    "moderate": 30,
+    "low": 28
+   },
+   "hp": {
+    "high": 244,
+    "moderate": 195,
+    "low": 146
+   },
+   "attack": {
+    "extreme": 27,
+    "high": 24,
+    "moderate": 22,
+    "low": 19
+   },
+   "damage": {
+    "extreme": "2d12+22",
+    "high": "2d12+15",
+    "moderate": "2d10+12",
+    "low": "2d8+10"
+   },
+   "spellDC": {
+    "extreme": 34,
+    "high": 30,
+    "moderate": 27
+   },
+   "spellAttack": {
+    "extreme": 26,
+    "high": 22,
+    "moderate": 19
+   },
+   "area": {
+    "unlimited": "6d6",
+    "limited": "12d6"
+   }
+  },
+  "12": {
+   "perception": {
+    "extreme": 27,
+    "high": 25,
+    "moderate": 22,
+    "low": 19,
+    "terrible": 16
+   },
+   "saves": {
+    "extreme": 27,
+    "high": 25,
+    "moderate": 22,
+    "low": 19,
+    "terrible": 16
+   },
+   "ac": {
+    "extreme": 36,
+    "high": 33,
+    "moderate": 32,
+    "low": 30
+   },
+   "hp": {
+    "high": 269,
+    "moderate": 215,
+    "low": 161
+   },
+   "attack": {
+    "extreme": 28,
+    "high": 26,
+    "moderate": 24,
+    "low": 20
+   },
+   "damage": {
+    "extreme": "3d12+19",
+    "high": "3d10+14",
+    "moderate": "3d8+12",
+    "low": "3d6+10"
+   },
+   "spellDC": {
+    "extreme": 36,
+    "high": 32,
+    "moderate": 29
+   },
+   "spellAttack": {
+    "extreme": 28,
+    "high": 24,
+    "moderate": 21
+   },
+   "area": {
+    "unlimited": "5d8",
+    "limited": "13d6"
+   }
+  },
+  "13": {
+   "perception": {
+    "extreme": 29,
+    "high": 26,
+    "moderate": 23,
+    "low": 20,
+    "terrible": 18
+   },
+   "saves": {
+    "extreme": 29,
+    "high": 26,
+    "moderate": 23,
+    "low": 20,
+    "terrible": 18
+   },
+   "ac": {
+    "extreme": 37,
+    "high": 34,
+    "moderate": 33,
+    "low": 31
+   },
+   "hp": {
+    "high": 294,
+    "moderate": 235,
+    "low": 176
+   },
+   "attack": {
+    "extreme": 29,
+    "high": 27,
+    "moderate": 25,
+    "low": 21
+   },
+   "damage": {
+    "extreme": "3d12+21",
+    "high": "3d10+16",
+    "moderate": "3d8+14",
+    "low": "3d6+11"
+   },
+   "spellDC": {
+    "extreme": 37,
+    "high": 33,
+    "moderate": 30
+   },
+   "spellAttack": {
+    "extreme": 29,
+    "high": 25,
+    "moderate": 22
+   },
+   "area": {
+    "unlimited": "7d6",
+    "limited": "14d6"
+   }
+  },
+  "14": {
+   "perception": {
+    "extreme": 30,
+    "high": 28,
+    "moderate": 25,
+    "low": 22,
+    "terrible": 19
+   },
+   "saves": {
+    "extreme": 30,
+    "high": 28,
+    "moderate": 25,
+    "low": 22,
+    "terrible": 19
+   },
+   "ac": {
+    "extreme": 39,
+    "high": 36,
+    "moderate": 35,
+    "low": 33
+   },
+   "hp": {
+    "high": 319,
+    "moderate": 255,
+    "low": 191
+   },
+   "attack": {
+    "extreme": 31,
+    "high": 29,
+    "moderate": 27,
+    "low": 23
+   },
+   "damage": {
+    "extreme": "3d12+24",
+    "high": "3d10+18",
+    "moderate": "3d8+15",
+    "low": "3d6+13"
+   },
+   "spellDC": {
+    "extreme": 39,
+    "high": 34,
+    "moderate": 31
+   },
+   "spellAttack": {
+    "extreme": 31,
+    "high": 26,
+    "moderate": 23
+   },
+   "area": {
+    "unlimited": "4d12",
+    "limited": "15d6"
+   }
+  },
+  "15": {
+   "perception": {
+    "extreme": 32,
+    "high": 29,
+    "moderate": 26,
+    "low": 23,
+    "terrible": 20
+   },
+   "saves": {
+    "extreme": 32,
+    "high": 29,
+    "moderate": 26,
+    "low": 23,
+    "terrible": 20
+   },
+   "ac": {
+    "extreme": 40,
+    "high": 37,
+    "moderate": 36,
+    "low": 34
+   },
+   "hp": {
+    "high": 344,
+    "moderate": 275,
+    "low": 206
+   },
+   "attack": {
+    "extreme": 32,
+    "high": 30,
+    "moderate": 28,
+    "low": 24
+   },
+   "damage": {
+    "extreme": "3d12+26",
+    "high": "3d12+17",
+    "moderate": "3d10+14",
+    "low": "3d6+14"
+   },
+   "spellDC": {
+    "extreme": 40,
+    "high": 36,
+    "moderate": 33
+   },
+   "spellAttack": {
+    "extreme": 32,
+    "high": 28,
+    "moderate": 25
+   },
+   "area": {
+    "unlimited": "6d8",
+    "limited": "16d6"
+   }
+  },
+  "16": {
+   "perception": {
+    "extreme": 33,
+    "high": 30,
+    "moderate": 28,
+    "low": 25,
+    "terrible": 22
+   },
+   "saves": {
+    "extreme": 33,
+    "high": 30,
+    "moderate": 28,
+    "low": 25,
+    "terrible": 22
+   },
+   "ac": {
+    "extreme": 42,
+    "high": 39,
+    "moderate": 38,
+    "low": 36
+   },
+   "hp": {
+    "high": 369,
+    "moderate": 295,
+    "low": 221
+   },
+   "attack": {
+    "extreme": 34,
+    "high": 32,
+    "moderate": 30,
+    "low": 25
+   },
+   "damage": {
+    "extreme": "3d12+29",
+    "high": "3d12+18",
+    "moderate": "3d10+15",
+    "low": "3d6+15"
+   },
+   "spellDC": {
+    "extreme": 41,
+    "high": 37,
+    "moderate": 34
+   },
+   "spellAttack": {
+    "extreme": 33,
+    "high": 29,
+    "moderate": 26
+   },
+   "area": {
+    "unlimited": "8d6",
+    "limited": "17d6"
+   }
+  },
+  "17": {
+   "perception": {
+    "extreme": 35,
+    "high": 32,
+    "moderate": 29,
+    "low": 26,
+    "terrible": 23
+   },
+   "saves": {
+    "extreme": 35,
+    "high": 32,
+    "moderate": 29,
+    "low": 26,
+    "terrible": 23
+   },
+   "ac": {
+    "extreme": 43,
+    "high": 40,
+    "moderate": 39,
+    "low": 37
+   },
+   "hp": {
+    "high": 394,
+    "moderate": 315,
+    "low": 236
+   },
+   "attack": {
+    "extreme": 35,
+    "high": 33,
+    "moderate": 31,
+    "low": 27
+   },
+   "damage": {
+    "extreme": "3d12+31",
+    "high": "3d12+19",
+    "moderate": "3d10+16",
+    "low": "3d6+16"
+   },
+   "spellDC": {
+    "extreme": 43,
+    "high": 38,
+    "moderate": 35
+   },
+   "spellAttack": {
+    "extreme": 35,
+    "high": 30,
+    "moderate": 27
+   },
+   "area": {
+    "unlimited": "8d6",
+    "limited": "18d6"
+   }
+  },
+  "18": {
+   "perception": {
+    "extreme": 36,
+    "high": 33,
+    "moderate": 30,
+    "low": 27,
+    "terrible": 24
+   },
+   "saves": {
+    "extreme": 36,
+    "high": 33,
+    "moderate": 30,
+    "low": 27,
+    "terrible": 24
+   },
+   "ac": {
+    "extreme": 45,
+    "high": 42,
+    "moderate": 41,
+    "low": 39
+   },
+   "hp": {
+    "high": 419,
+    "moderate": 335,
+    "low": 251
+   },
+   "attack": {
+    "extreme": 37,
+    "high": 35,
+    "moderate": 33,
+    "low": 28
+   },
+   "damage": {
+    "extreme": "3d12+34",
+    "high": "3d12+20",
+    "moderate": "3d10+17",
+    "low": "3d6+17"
+   },
+   "spellDC": {
+    "extreme": 44,
+    "high": 40,
+    "moderate": 37
+   },
+   "spellAttack": {
+    "extreme": 36,
+    "high": 32,
+    "moderate": 29
+   },
+   "area": {
+    "unlimited": "9d6",
+    "limited": "19d6"
+   }
+  },
+  "19": {
+   "perception": {
+    "extreme": 38,
+    "high": 35,
+    "moderate": 32,
+    "low": 29,
+    "terrible": 26
+   },
+   "saves": {
+    "extreme": 38,
+    "high": 35,
+    "moderate": 32,
+    "low": 29,
+    "terrible": 26
+   },
+   "ac": {
+    "extreme": 46,
+    "high": 43,
+    "moderate": 42,
+    "low": 40
+   },
+   "hp": {
+    "high": 444,
+    "moderate": 355,
+    "low": 266
+   },
+   "attack": {
+    "extreme": 38,
+    "high": 36,
+    "moderate": 34,
+    "low": 29
+   },
+   "damage": {
+    "extreme": "4d12+29",
+    "high": "4d10+20",
+    "moderate": "4d8+17",
+    "low": "4d6+14"
+   },
+   "spellDC": {
+    "extreme": 46,
+    "high": 41,
+    "moderate": 38
+   },
+   "spellAttack": {
+    "extreme": 38,
+    "high": 33,
+    "moderate": 30
+   },
+   "area": {
+    "unlimited": "7d8",
+    "limited": "20d6"
+   }
+  },
+  "20": {
+   "perception": {
+    "extreme": 39,
+    "high": 36,
+    "moderate": 33,
+    "low": 30,
+    "terrible": 27
+   },
+   "saves": {
+    "extreme": 39,
+    "high": 36,
+    "moderate": 33,
+    "low": 30,
+    "terrible": 27
+   },
+   "ac": {
+    "extreme": 48,
+    "high": 45,
+    "moderate": 44,
+    "low": 42
+   },
+   "hp": {
+    "high": 469,
+    "moderate": 375,
+    "low": 281
+   },
+   "attack": {
+    "extreme": 40,
+    "high": 38,
+    "moderate": 36,
+    "low": 31
+   },
+   "damage": {
+    "extreme": "4d12+32",
+    "high": "4d10+22",
+    "moderate": "4d8+19",
+    "low": "4d6+15"
+   },
+   "spellDC": {
+    "extreme": 47,
+    "high": 42,
+    "moderate": 39
+   },
+   "spellAttack": {
+    "extreme": 39,
+    "high": 34,
+    "moderate": 31
+   },
+   "area": {
+    "unlimited": "6d10",
+    "limited": "21d6"
+   }
+  },
+  "21": {
+   "perception": {
+    "extreme": 41,
+    "high": 38,
+    "moderate": 35,
+    "low": 32,
+    "terrible": 28
+   },
+   "saves": {
+    "extreme": 41,
+    "high": 38,
+    "moderate": 35,
+    "low": 32,
+    "terrible": 28
+   },
+   "ac": {
+    "extreme": 49,
+    "high": 46,
+    "moderate": 45,
+    "low": 43
+   },
+   "hp": {
+    "high": 500,
+    "moderate": 400,
+    "low": 300
+   },
+   "attack": {
+    "extreme": 41,
+    "high": 39,
+    "moderate": 37,
+    "low": 32
+   },
+   "damage": {
+    "extreme": "4d12+34",
+    "high": "4d10+24",
+    "moderate": "4d8+20",
+    "low": "4d6+17"
+   },
+   "spellDC": {
+    "extreme": 48,
+    "high": 44,
+    "moderate": 41
+   },
+   "spellAttack": {
+    "extreme": 40,
+    "high": 36,
+    "moderate": 33
+   },
+   "area": {
+    "unlimited": "10d6",
+    "limited": "22d6"
+   }
+  },
+  "22": {
+   "perception": {
+    "extreme": 43,
+    "high": 39,
+    "moderate": 36,
+    "low": 33,
+    "terrible": 30
+   },
+   "saves": {
+    "extreme": 43,
+    "high": 39,
+    "moderate": 36,
+    "low": 33,
+    "terrible": 30
+   },
+   "ac": {
+    "extreme": 51,
+    "high": 48,
+    "moderate": 47,
+    "low": 45
+   },
+   "hp": {
+    "high": 538,
+    "moderate": 430,
+    "low": 323
+   },
+   "attack": {
+    "extreme": 43,
+    "high": 41,
+    "moderate": 39,
+    "low": 33
+   },
+   "damage": {
+    "extreme": "4d12+37",
+    "high": "4d10+26",
+    "moderate": "4d8+22",
+    "low": "4d6+18"
+   },
+   "spellDC": {
+    "extreme": 50,
+    "high": 45,
+    "moderate": 42
+   },
+   "spellAttack": {
+    "extreme": 42,
+    "high": 37,
+    "moderate": 34
+   },
+   "area": {
+    "unlimited": "8d8",
+    "limited": "23d6"
+   }
+  },
+  "23": {
+   "perception": {
+    "extreme": 44,
+    "high": 40,
+    "moderate": 37,
+    "low": 34,
+    "terrible": 31
+   },
+   "saves": {
+    "extreme": 44,
+    "high": 40,
+    "moderate": 37,
+    "low": 34,
+    "terrible": 31
+   },
+   "ac": {
+    "extreme": 52,
+    "high": 49,
+    "moderate": 48,
+    "low": 46
+   },
+   "hp": {
+    "high": 575,
+    "moderate": 460,
+    "low": 345
+   },
+   "attack": {
+    "extreme": 44,
+    "high": 42,
+    "moderate": 40,
+    "low": 35
+   },
+   "damage": {
+    "extreme": "4d12+39",
+    "high": "4d12+24",
+    "moderate": "4d10+20",
+    "low": "4d6+19"
+   },
+   "spellDC": {
+    "extreme": 51,
+    "high": 46,
+    "moderate": 43
+   },
+   "spellAttack": {
+    "extreme": 43,
+    "high": 38,
+    "moderate": 35
+   },
+   "area": {
+    "unlimited": "11d6",
+    "limited": "24d6"
+   }
+  },
+  "24": {
+   "perception": {
+    "extreme": 46,
+    "high": 42,
+    "moderate": 38,
+    "low": 36,
+    "terrible": 32
+   },
+   "saves": {
+    "extreme": 46,
+    "high": 42,
+    "moderate": 38,
+    "low": 36,
+    "terrible": 32
+   },
+   "ac": {
+    "extreme": 54,
+    "high": 51,
+    "moderate": 50,
+    "low": 48
+   },
+   "hp": {
+    "high": 625,
+    "moderate": 500,
+    "low": 375
+   },
+   "attack": {
+    "extreme": 46,
+    "high": 44,
+    "moderate": 42,
+    "low": 36
+   },
+   "damage": {
+    "extreme": "4d12+42",
+    "high": "4d12+26",
+    "moderate": "4d10+22",
+    "low": "4d6+21"
+   },
+   "spellDC": {
+    "extreme": 52,
+    "high": 48,
+    "moderate": 45
+   },
+   "spellAttack": {
+    "extreme": 44,
+    "high": 40,
+    "moderate": 37
+   },
+   "area": {
+    "unlimited": "11d6",
+    "limited": "25d6"
+   }
+  },
+  "-1": {
+   "perception": {
+    "extreme": 9,
+    "high": 8,
+    "moderate": 5,
+    "low": 2,
+    "terrible": 0
+   },
+   "saves": {
+    "extreme": 9,
+    "high": 8,
+    "moderate": 5,
+    "low": 2,
+    "terrible": 0
+   },
+   "ac": {
+    "extreme": 18,
+    "high": 15,
+    "moderate": 14,
+    "low": 12
+   },
+   "hp": {
+    "high": 9,
+    "moderate": 8,
+    "low": 6
+   },
+   "attack": {
+    "extreme": 10,
+    "high": 8,
+    "moderate": 6,
+    "low": 4
+   },
+   "damage": {
+    "extreme": "1d6+1",
+    "high": "1d4+1",
+    "moderate": "1d4",
+    "low": "1d4"
+   },
+   "spellDC": {
+    "extreme": 19,
+    "high": 16,
+    "moderate": 13
+   },
+   "spellAttack": {
+    "extreme": 11,
+    "high": 8,
+    "moderate": 5
+   },
+   "area": {
+    "unlimited": "1d4",
+    "limited": "1d6"
+   }
+  }
+ }
+}

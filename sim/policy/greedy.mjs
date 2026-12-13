@@ -322,7 +322,7 @@ export function planValue(fight, actor, actions, attacksMade = 0) {
         if (!best) break;
         total += best.s;
         state.actionsLeft -= costOf(best.cand.action);
-        if (traitsOf(best.cand.action).has("attack")) state.attacksMade += 1;
+        if (traitsOf(best.cand.action).has("attack")) state.attacksMade += best.cand.action.attacksCounted ?? 1;
     }
     return total;
 }

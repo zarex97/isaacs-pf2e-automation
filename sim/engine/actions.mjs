@@ -108,8 +108,26 @@ export function saveSetup(fight, actor, action, target) {
         dcBase: saveDCOf(actor, action),
         dcDomains: DOMAINS[dcKind],
         dcExtra: [],
-        adjustments: action.incapacitation ? incapacitation((action.rank ?? Math.ceil(actor.level / 2)) * 2, target.level, "target") : null,
+        adjustments: saveAdjustments(target, action.save, action.incapacitation ? incapacitation((action.rank ?? Math.ceil(actor.level / 2)) * 2, target.level, "target") : null),
     };
+}
+
+/**
+ * pf2e's adjustment words → degree.mjs's amounts. A spec carries `saveAdjustments: { fortitude: { success:
+ * "to-critical-success" } }`; incapacitation's blanket step, if any, comes after the save's own.
+ */
+const AMOUNT = {
+    "one-degree-better": 1, "one-degree-worse": -1, "two-degrees-better": 2, "two-degrees-worse": -2,
+    "to-critical-success": "criticalSuccess", "to-success": "success", "to-failure": "failure", "to-critical-failure": "criticalFailure",
+};
+
+export function saveAdjustments(target, save, extra) {
+    const own = target.spec.saveAdjustments?.[save];
+    if (!own && !extra) return null;
+    const out = {};
+    for (const [outcome, word] of Object.entries(own ?? {})) out[outcome] = { amount: AMOUNT[word] ?? 0 };
+    if (extra) Object.assign(out, extra);
+    return out;
 }
 
 export function checkSetup(fight, actor, action, target, { attacksMade = actor.attacksMade } = {}) {
@@ -183,7 +201,10 @@ export function dealDamage(fight, { actor, target, byType, crit = false, physica
     if (!target || target.dead) return 0;
     const { total, resisted } = applyIWR(byType, target.spec.iwr);
     if (resisted) fight.telemetry.add(target.seat, "mitigated", resisted);
-    let amount = total;
+    // A reaction that reduces damage (a champion's) lowers hit.amount here, before Shield Block and hit points.
+    const hit = { amount: total };
+    if (hit.amount > 0) fight.emit("beforeDamage", { actor, target, hit, crit, physical });
+    let amount = Math.max(0, hit.amount);
     if (amount > 0 && physical) amount -= shieldBlock(fight, target, amount);
     if (amount <= 0) return 0;
     const before = target.hp + target.temp;
@@ -336,7 +357,7 @@ export function strike(fight, actor, choice, { attacksMade = actor.attacksMade, 
         value: (degree, allowed) => Math.min(hpBefore, applyIWR(read(degree, allowed).now, target.spec.iwr).total),
     });
     fileCredits(fight, actor, result);
-    if (!reaction && traitsOf(action).has("attack")) actor.attacksMade += 1;
+    if (!reaction && traitsOf(action).has("attack")) actor.attacksMade += action.attacksCounted ?? 1;
 
     const everyone = new Set(fight.combatants.map((c) => c.id));
     const { now, persistent } = read(result.degree, everyone);
