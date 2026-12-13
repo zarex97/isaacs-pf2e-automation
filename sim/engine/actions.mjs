@@ -150,7 +150,19 @@ export function checkSetup(fight, actor, action, target, { attacksMade = actor.a
     };
 }
 
-/** Enemies an area catches, in the one-dimensional model: within `size` of its centre (the actor for an emanation, cone or line). */
+/**
+ * How many foes a template of a shape and size plausibly catches on a real grid. The one-dimensional model would
+ * otherwise catch every foe within the area's size — a 60-foot line taking a whole swarm — so an area with no
+ * `maxTargets` of its own is capped by this table (first written for the kineticist's impulses).
+ */
+export const AREA_CAP = {
+    line: (size, wide) => (wide ? 3 : 2),
+    cone: (size) => (size <= 15 ? 3 : size <= 30 ? 4 : 6),
+    burst: (size) => (size <= 5 ? 2 : size <= 10 ? 3 : size <= 15 ? 4 : size <= 20 ? 5 : 6),
+    emanation: (size) => (size <= 5 ? 2 : size <= 10 ? 3 : size <= 15 ? 4 : size <= 20 ? 5 : 6),
+};
+
+/** Enemies an area catches, in the one-dimensional model: within `size` of its centre (the actor for an emanation, cone or line), capped by AREA_CAP. */
 export function areaTargets(fight, actor, action, centre) {
     const area = action.area;
     const foes = foesOf(fight, actor);
@@ -159,7 +171,8 @@ export function areaTargets(fight, actor, action, centre) {
     if (origin == null) return [];
     const caught = foes.filter((f) => Math.abs(f.position - origin) <= area.size);
     caught.sort((a, b) => Math.abs(a.position - origin) - Math.abs(b.position - origin));
-    return area.maxTargets ? caught.slice(0, area.maxTargets) : caught;
+    const cap = area.maxTargets ?? AREA_CAP[area.type]?.(area.size, area.wide);
+    return cap ? caught.slice(0, cap) : caught;
 }
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -391,6 +404,13 @@ export function saveAction(fight, actor, choice) {
             const mult = action.basic === false ? (result.degree <= 1 ? (result.degree === 0 ? 2 : 1) : 0) : BASIC_SAVE[result.degree];
             const { now } = readDamage(rolled, { multiplier: mult });
             dealDamage(fight, { actor, target, byType: now, crit: result.degree === 0 });
+            // Persistent instances land on a failure, doubled on a critical failure.
+            if (result.degree <= 1) {
+                for (const inst of instances.filter((i) => i.persistent)) {
+                    const formula = result.degree === 0 ? `${inst.formula}+${inst.formula}` : inst.formula;
+                    target.persistent.push({ formula, type: inst.type, source: actor.id });
+                }
+            }
         }
         applyEffects(fight, actor, target, action.effects?.[DEGREES[result.degree]]);
         results.push(result);
