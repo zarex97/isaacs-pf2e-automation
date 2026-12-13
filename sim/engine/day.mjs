@@ -40,6 +40,7 @@ export function runDay(o) {
             roundCap: o.roundCap,
             startDistance: o.startDistance,
             allowance: slotPlan(alive, Math.max(o.encounters.length, o.budgetFights ?? 0) - i, o.severe),
+            fightsLeft: o.encounters.length - i,
             log: o.log,
         });
         const result = fight.run();

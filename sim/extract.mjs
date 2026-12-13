@@ -186,7 +186,9 @@ function riderEffect(r, steps, options) {
             return {
                 effect: {
                     type: "save", save: a.statistic, dc: a.dc === "reiatsu" || a.dc === "class" || a.dc == null ? "class" : a.dc, basic: !!a.basic,
-                    ...(nested.damage.length ? { damage: nested.damage } : {}), effects: nested.byDegree, ...(area ? { area } : {}),
+                    ...(nested.damage.length ? { damage: nested.damage.map(({ multiplier, ...d }) => d) } : {}),
+                    ...(nested.damage[0]?.multiplier ? { damageMultiplier: nested.damage[0].multiplier } : {}),
+                    effects: nested.byDegree, ...(area ? { area } : {}),
                 },
                 notes: nested.unmodelled,
             };
@@ -206,7 +208,12 @@ export function ridersToEffects(riders = [], { rank, baseRank = rank, steps, opt
     const damage = [];
     const unmodelled = [];
     for (const r of riders) {
-        if (r.predicate && !predicateHolds(r.predicate, options)) continue;
+        if (r.predicate && !predicateHolds(r.predicate, options)) {
+            // A predicate richer than plain terms cannot be decided here: say so rather than drop the rider unseen.
+            const list = Array.isArray(r.predicate) ? r.predicate : [r.predicate];
+            if (list.some((p) => typeof p !== "string" && !(p?.not !== undefined && typeof p.not === "string"))) unmodelled.push(`rider ${r.apply?.type ?? "?"} under a predicate it cannot decide`);
+            continue;
+        }
         if (r.event && r.event !== "strike-resolved") {
             unmodelled.push(`rider on ${r.event} (${r.apply?.type ?? "?"})`);
             continue;
@@ -219,7 +226,7 @@ export function ridersToEffects(riders = [], { rank, baseRank = rank, steps, opt
         if (out.note) unmodelled.push(out.note);
         if (out.notes?.length) unmodelled.push(...out.notes);
         if (!r.outcomes?.length) {
-            if (nestedSave && out.effect.type === "damage") damage.push({ formula: out.effect.formula, type: out.effect.damageType });
+            if (nestedSave && out.effect.type === "damage") damage.push({ formula: out.effect.formula, type: out.effect.damageType, ...(out.effect.multiplier !== 1 ? { multiplier: out.effect.multiplier } : {}) });
             else unmodelled.push(`rider ${r.apply?.type} on every outcome`);
             continue;
         }
