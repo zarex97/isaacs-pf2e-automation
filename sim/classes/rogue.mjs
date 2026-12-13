@@ -409,7 +409,8 @@ function makeRogue(cfg) {
 
     /** The policy's worth of one of the rogue's Strikes against `target` at a MAP, as it would be rolled. */
     const strikeScore = (fight, owner, action, target, attacksMade, actionsLeft = 3, force = false) =>
-        withMark(fight, owner, target, action, () => scoreOf(fight, owner, { action: adjust(fight, owner, action, target), targets: [target] }, { attacksMade, actionsLeft }), force);
+        // A melee Strike at a foe out of reach is worth nothing now: the Stride to reach it is another action.
+        !isRanged(action) && distance(owner, target) > (action.reach ?? 5) ? 0 : withMark(fight, owner, target, action, () => scoreOf(fight, owner, { action: adjust(fight, owner, action, target), targets: [target] }, { attacksMade, actionsLeft }), force);
 
     /** A Strike outside the engine's own executor (a reaction, a feat's two Strikes): adjusted and marked like any other. */
     const rogueStrike = (fight, owner, action, target, { reaction = false, force = false } = {}) => {
@@ -431,12 +432,12 @@ function makeRogue(cfg) {
     };
 
     /** What it is worth to make `target` off-guard to the rogue: the Strikes left this turn (up to two) and two next turn. */
-    const markGain = (fight, owner, strikes, target, attacksMade, actionsLeft, { nextTurn = true, thisTurn = 2 } = {}) => {
+    const markGain = (fight, owner, strikes, target, attacksMade, actionsLeft, { nextTurn = true, thisTurn = 2, nextWeight = 1 } = {}) => {
         const best = (am, force) => Math.max(0, ...strikes.map((s) => strikeScore(fight, owner, s, target, am, 3, force)));
         const gain = (am) => Math.max(0, best(am, true) - best(am, false));
         let total = 0;
         for (let i = 0; i < Math.min(thisTurn, actionsLeft); i++) total += gain(attacksMade + i);
-        if (nextTurn) total += gain(0) + gain(1);
+        if (nextTurn) total += nextWeight * (gain(0) + gain(1));
         return total;
     };
 
@@ -761,7 +762,8 @@ function instantOpeningAction(R, strikes) {
             .filter((f) => distance(actor, f) <= 30)
             .filter((f) => { const m = mem(actor).marks.get(f); return !m || m.once || (m.phase === "end" && m.turns < 2) || m.phase === "start"; })
             .map((f) => ({ targets: [f] })),
-        score: (fight, actor, cand, state) => R.markGain(fight, actor, strikes, cand.targets[0], state.attacksMade, state.actionsLeft - 1),
+        // Next turn's half is discounted: the foe may be down, or off-guard by then from a flank or a debilitation.
+        score: (fight, actor, cand, state) => R.markGain(fight, actor, strikes, cand.targets[0], state.attacksMade, state.actionsLeft - 1, { nextWeight: 0.4 }),
         run: (fight, actor, choice) => mark(actor, choice.targets[0], { phase: "end", turns: untilEndOfNext(actor) }),
     };
 }
