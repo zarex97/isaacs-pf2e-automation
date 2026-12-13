@@ -28,6 +28,7 @@ export class Fight {
      * @param o.roundCap     rounds before the fight counts as unfinished (default 10)
      * @param o.startDistance feet between the sides at the start (default 30)
      * @param o.allowance    (combatant, action) → may it be used in this fight (the day's resource plan)
+     * @param o.fightsLeft   fights left in the day, this one included (1 for the last; a spec may hold a use for it)
      */
     constructor(o) {
         this.rng = o.rng;
@@ -38,6 +39,7 @@ export class Fight {
         this.roundCap = o.roundCap ?? 10;
         this.plugins = [...(o.plugins ?? [])];
         this.allowance = o.allowance ?? (() => true);
+        this.fightsLeft = o.fightsLeft ?? 1;
         const start = o.startDistance ?? 30;
         const enemies = o.enemies.map((e) => (e.spec ? e : makeCombatant(e, start)));
         // Formation: a spec with `formation: "back"` starts 25 feet behind its side's line, so a foe must get past

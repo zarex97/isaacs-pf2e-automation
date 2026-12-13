@@ -232,7 +232,7 @@ export function applyEffects(fight, actor, target, effects = [], feature = null)
         } else if (e.type === "save") {
             const area = e.area ?? { type: "single" };
             const targets = e.area ? areaTargets(fight, actor, { area }, who) : [who];
-            const action = { kind: "save", id: e.id ?? `${label ?? "rider"}-save`, feature: label, dc: e.dc ?? "class", save: e.save, basic: e.basic, damage: e.damage, effects: e.effects, area };
+            const action = { kind: "save", id: e.id ?? `${label ?? "rider"}-save`, feature: label, dc: e.dc ?? "class", save: e.save, basic: e.basic, damage: e.damage, damageMultiplier: e.damageMultiplier, effects: e.effects, area };
             saveAction(fight, actor, { action, targets });
         }
         fight.emit("effectApplied", { actor, target: who, effect: e });
@@ -351,7 +351,9 @@ export function offerReactiveStrikes(fight, mover, trigger, { reachFrom = mover.
     for (const foe of fight.combatants) {
         if (foe.side === mover.side || !isUp(foe) || foe.reactionUsed) continue;
         if (!(foe.spec.reactions ?? []).includes("reactive-strike")) continue;
-        const melee = foe.spec.actions.filter((a) => a.kind === "strike" && !isRanged(a));
+        // The Strikes it could make now: a spec's policy that rules one out (a form not held) rules out its reaction too.
+        const usable = (a) => foe.spec.policy?.score?.({ action: a, targets: [mover] }, { fight, actor: foe, state: foe }) !== 0;
+        const melee = foe.spec.actions.filter((a) => a.kind === "strike" && !isRanged(a) && usable(a));
         const best = melee.find((a) => Math.abs(foe.position - reachFrom) <= (a.reach ?? 5));
         if (!best || !isUp(mover)) continue;
         foe.reactionUsed = true;
@@ -433,13 +435,13 @@ export function saveAction(fight, actor, choice) {
         const hpBefore = target.hp + target.temp;
         const value = (degree) => {
             if (!rolled) return 0;
-            const mult = action.basic === false ? (degree <= 1 ? (degree === 0 ? 2 : 1) : 0) : BASIC_SAVE[degree];
+            const mult = (action.basic === false ? (degree <= 1 ? (degree === 0 ? 2 : 1) : 0) : BASIC_SAVE[degree]) * (action.damageMultiplier ?? 1);
             return Math.min(hpBefore, applyIWR(readDamage(rolled, { multiplier: mult }).now, target.spec.iwr).total);
         };
         const result = resolveRoll(fight, { ...setup, actor, kind: "save", value });
         fileCredits(fight, actor, result);
         if (rolled) {
-            const mult = action.basic === false ? (result.degree <= 1 ? (result.degree === 0 ? 2 : 1) : 0) : BASIC_SAVE[result.degree];
+            const mult = (action.basic === false ? (result.degree <= 1 ? (result.degree === 0 ? 2 : 1) : 0) : BASIC_SAVE[result.degree]) * (action.damageMultiplier ?? 1);
             const { now } = readDamage(rolled, { multiplier: mult });
             dealDamage(fight, { actor, target, byType: now, crit: result.degree === 0, feature });
             // Persistent instances land on a failure, doubled on a critical failure.

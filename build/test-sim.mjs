@@ -486,6 +486,27 @@ const { party, squad } = await squadSetup();
 }
 
 {
+    // Phase 3 support: the day's fights left, Reactive Strike with a Strike the policy allows, a rider save's multiplier.
+    const { ridersToEffects } = await import("../sim/extract.mjs");
+    const splash = ridersToEffects([{ apply: { type: "save", statistic: "reflex", basic: true, riders: [{ apply: { type: "damage", formula: "4d6", damageType: "spirit", multiplier: 0.5 } }] }, area: { type: "burst", value: 5 }, outcomes: ["success"] }], { rank: 1 });
+    check("rider save: the nested damage keeps its multiplier", [splash.byDegree.success[0].damage[0].formula, splash.byDegree.success[0].damageMultiplier], ["4d6", 0.5]);
+    check("riders: a predicate it cannot decide is reported, not dropped unseen",
+        ridersToEffects([{ apply: { type: "condition", slug: "doomed" }, outcomes: ["failure"], predicate: [{ gte: ["x", 3] }] }], { rank: 1 }).unmodelled.length, 1);
+    const { runDay } = await import("../sim/engine/day.mjs");
+    const seen = [];
+    runDay({ party: [fighter()], encounters: [() => [dummy({ hp: 1 })], () => [dummy({ hp: 1 })], () => [dummy({ hp: 1 })]], rng: createRng(3),
+        plugins: [{ on: { encounterStart: ({ fight }) => seen.push(fight.fightsLeft) } }] });
+    check("day: each fight knows how many are left, itself included", seen, [3, 2, 1]);
+    const sealed = { ...longsword, id: "sealed", attack: 100 };
+    const held = { ...longsword, id: "held", attack: 100, damage: "1" };
+    const f = fightOf([fighter()], [dummy({ actions: [sealed, held], reactions: ["reactive-strike"], policy: { score: (c) => (c.action.id === "sealed" ? 0 : undefined) } })], 4);
+    const { offerReactiveStrikes } = await import("../sim/engine/actions.mjs");
+    const before = f.combatants[0].hp;
+    offerReactiveStrikes(f, f.combatants[0], "move");
+    check("Reactive Strike: made with a Strike the reactor's policy allows", before - f.combatants[0].hp <= 2, true);
+}
+
+{
     // Ordering checks against Paizo's own classes: if these fail, the engine has stopped measuring what pf2e does.
     const { runBuild } = await import("../sim/matrix.mjs");
     const seat = (id) => String(new URL(`../sim/classes/${id}.mjs`, import.meta.url));
