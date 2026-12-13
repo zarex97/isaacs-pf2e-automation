@@ -69,6 +69,8 @@ export function modifiersOn(c) {
         if (make) for (const m of make(cond.value)) out.push({ ...m, source: cond.source, feature: cond.feature ?? null });
     }
     for (const e of c.effects) {
+        // A modifier that holds only while its owner carries another effect (a stance's, a rage's): ADR 0012's compiler.
+        if (e.requiresEffect && !c.effects.some((x) => x.slug === e.requiresEffect)) continue;
         for (const m of e.modifiers ?? []) out.push({ slug: e.slug, type: "untyped", ...m, source: e.source, feature: e.feature ?? e.slug });
     }
     return out;

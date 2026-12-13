@@ -36,7 +36,8 @@ import { cantripRank, chassisFor, fullCasterSlots, highestRank, primarySkill, sa
 import { castSpell, casterPolicy, rounds } from "./wizard.mjs";
 
 export const meta = {
-    id: "bard", name: "Bard",
+    id: "bard",
+    catalogue: { class: "bard" }, name: "Bard",
     subclasses: ["enigma", "maestro", "polymath", "warrior"], defaultSubclass: "maestro",
 };
 

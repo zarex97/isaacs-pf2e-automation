@@ -38,6 +38,7 @@ import { chassisFor, classData, featureLevel, primarySkill, saveAdjustmentsAt, s
 
 export const meta = {
     id: "ranger",
+    catalogue: { class: "ranger" },
     name: "Ranger",
     subclasses: ["flurry", "precision", "outwit"],
     defaultSubclass: "flurry",

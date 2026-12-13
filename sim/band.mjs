@@ -6,7 +6,7 @@
  * without re-running eight classes. Every class runs in the fourth seat beside the Reference party; all share one
  * replacement baseline per cell, so their scores differ only by the class.
  */
-import { runCellParallel } from "./parallel.mjs";
+import { runCellCached as runCellParallel } from "./cache.mjs";
 import { vorp } from "./run.mjs";
 import { BENCHMARK_LEVELS, MATRIX } from "./enemies.mjs";
 import { REPLACEMENT } from "./matrix.mjs";

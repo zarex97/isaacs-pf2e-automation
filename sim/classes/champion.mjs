@@ -7,7 +7,7 @@ import { weaponStrike } from "../chassis.mjs";
 import { addCondition } from "../rules/conditions.mjs";
 import { chassisFor, highestRank, saveAdjustmentsAt, shieldHardness } from "./paizo.mjs";
 
-export const meta = { id: "champion", name: "Champion", subclasses: ["redemption"], defaultSubclass: "redemption" };
+export const meta = { id: "champion", catalogue: { class: "champion" }, name: "Champion", subclasses: ["redemption"], defaultSubclass: "redemption" };
 
 /** Glimpse of Redemption, as a plugin on the moment before damage lands. */
 function glimpse(level) {

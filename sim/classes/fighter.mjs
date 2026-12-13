@@ -7,7 +7,7 @@ import { weaponStrike } from "../chassis.mjs";
 import { chassisFor, primarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
 import { addDice } from "../extract.mjs";
 
-export const meta = { id: "fighter", name: "Fighter", subclasses: ["default"], defaultSubclass: "default", slots: { 1: ["power-attack"] } };
+export const meta = { id: "fighter", catalogue: { class: "fighter" }, name: "Fighter", subclasses: ["default"], defaultSubclass: "default", slots: { 1: ["power-attack"] } };
 
 export function build(level, { picks = {}, seat = "fighter" } = {}) {
     const c = chassisFor("fighter", {

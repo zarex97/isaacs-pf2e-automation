@@ -41,6 +41,7 @@ import { chassisFor, classData, featureLevel, primarySkill, saveAdjustmentsAt, s
 
 export const meta = {
     id: "rogue",
+    catalogue: { class: "rogue" },
     name: "Rogue",
     subclasses: ["thief", "ruffian", "scoundrel", "mastermind"],
     defaultSubclass: "thief",

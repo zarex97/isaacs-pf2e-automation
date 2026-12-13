@@ -308,7 +308,8 @@ const ARCANE_LINE = {
 };
 
 export const meta = {
-    id: "wizard", name: "Wizard",
+    id: "wizard",
+    catalogue: { class: "wizard" }, name: "Wizard",
     subclasses: Object.keys(SCHOOLS), defaultSubclass: "battle-magic",
 };
 

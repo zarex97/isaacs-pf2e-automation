@@ -8,6 +8,7 @@ import * as fighter from "./classes/fighter.mjs";
 import * as champion from "./classes/champion.mjs";
 import * as cleric from "./classes/cleric.mjs";
 import { MATRIX, cellFor } from "./enemies.mjs";
+import { buildSeat } from "./seat.mjs";
 
 export function referenceParty(level) {
     return [fighter.build(level, { seat: "ref-fighter" }), champion.build(level, { seat: "ref-champion" }), cleric.build(level, { seat: "ref-cleric" })];
@@ -15,7 +16,7 @@ export function referenceParty(level) {
 
 export default async function setup(args) {
     const mod = await import(args.seatModule);
-    const seat = mod.build(args.level, { subclass: args.subclass, picks: args.picks ?? {}, seat: "seat4" });
+    const seat = buildSeat(mod, args.level, { subclass: args.subclass, picks: args.picks ?? {}, seat: "seat4" });
     const entry = MATRIX.find((m) => m.id === args.cellId);
     if (!entry) throw new Error(`No matrix cell "${args.cellId}"`);
     return {

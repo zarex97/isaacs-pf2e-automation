@@ -13,3 +13,6 @@ AGENTS.md
 
 # Per-user Claude Code settings.
 .claude/settings.local.json
+
+# The Simulator's run cache (sim/cache.mjs)
+sim/.cache/

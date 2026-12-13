@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * npm run sim -- <class> [--subclass id | --family [--subclasses a,b]] [--levels 1,5,10,15,20] [--cells boss-moderate,…]
+ * npm run sim -- <class> [--subclass id | --family [--subclasses a,b] | --swaps [--subclass id]] [--levels 1,5,10,15,20] [--cells boss-moderate,…]
  *                        [--trials 2000] [--seed 1] [--workers n] [--out path.md] [--json path.json] [--no-band]
  *
  * <class> is a spec module: a name under sim/classes/ ("fighter") or a path to one (a homebrew repo's spec).
@@ -13,14 +13,17 @@ import path from "node:path";
 import url from "node:url";
 import { runBuild } from "./matrix.mjs";
 import { coverageShare, runFamily, spreadOf } from "./family.mjs";
-import { renderBuild, renderFamily } from "./report.mjs";
+import { renderBuild, renderCatalogue, renderFamily, renderSwaps } from "./report.mjs";
+import { runSwaps } from "./swaps.mjs";
+import { catalogue, catalogueCounts, catalogueCoverage } from "./catalogue.mjs";
+import { BENCHMARK_LEVELS } from "./enemies.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {
     const i = args.indexOf(`--${name}`);
     return i >= 0 ? args[i + 1] : fallback;
 };
-const BARE = new Set(["--family", "--no-band"]);
+const BARE = new Set(["--family", "--no-band", "--swaps", "--no-confirm"]);
 const target = args.find((a, i) => !a.startsWith("--") && (i === 0 || !args[i - 1].startsWith("--") || BARE.has(args[i - 1])));
 if (!target) {
     console.error("usage: npm run sim -- <class | path/to/spec.mjs> [--subclass id | --family] [--levels 1,5] [--cells …] [--trials n] [--out file.md]");
@@ -47,8 +50,21 @@ const started = Date.now();
 const bandFile = path.join(here, "data", "band.json");
 const band = fs.existsSync(bandFile) && !args.includes("--no-band") ? JSON.parse(fs.readFileSync(bandFile, "utf8")) : null;
 
+/** The Catalogue's summary for a spec: its default Subclass's Build at 20th names what its code played. */
+function catalogueSection(levels) {
+    const built = mod.build(20, { subclass: mod.meta?.defaultSubclass, seat: "seat4" });
+    const entries = catalogue(mod.meta, { level: 20, modelled: built.coverage?.modelled ?? [] });
+    if (!entries.length) return "";
+    const coverage = Object.fromEntries(levels.map((l) => [l, catalogueCoverage(entries, l)]));
+    return renderCatalogue({ counts: catalogueCounts(entries), coverage, levels });
+}
+
 let md;
-if (args.includes("--family")) {
+if (args.includes("--swaps")) {
+    const swaps = await runSwaps({ ...common, subclass: flag("subclass", mod.meta?.defaultSubclass), trials: Number(flag("trials", 300)), confirmTrials: Number(flag("confirm-trials", 2000)), confirm: !args.includes("--no-confirm") });
+    process.stderr.write(`\n  done in ${((Date.now() - started) / 1000).toFixed(0)} s\n`);
+    md = renderSwaps({ meta: mod.meta, swaps });
+} else if (args.includes("--family")) {
     const family = await runFamily({ ...common, subclasses: flag("subclasses")?.split(",") });
     process.stderr.write(`\n  done in ${((Date.now() - started) / 1000).toFixed(0)} s\n`);
     const json = flag("json");
@@ -57,7 +73,7 @@ if (args.includes("--family")) {
         const slim = { ...family, rows: family.rows.map(({ entry, baseline, ...r }) => r) };
         fs.writeFileSync(json, `${JSON.stringify(slim)}\n`);
     }
-    md = renderFamily({ meta: mod.meta, family, band, spreadOf, coverageShare });
+    md = renderFamily({ meta: mod.meta, family, band, spreadOf, coverageShare }) + "\n" + catalogueSection(family.levels);
 } else {
     const subclass = flag("subclass", mod.meta?.defaultSubclass);
     const rows = await runBuild({ ...common, subclass });

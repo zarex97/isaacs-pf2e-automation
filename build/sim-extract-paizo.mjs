@@ -81,6 +81,48 @@ for (const [slug, file] of [...allSpells].sort((x, y) => x[0].localeCompare(y[0]
         },
     };
 }
+/**
+ * Every class feat and class feature, and the effects they apply, for the Catalogue (ADR 0012): what a class can
+ * take, with the fields the feat compiler reads and the text a spec's `stated` numbers are checked against.
+ */
+const FEATS_OUT = path.join(ROOT, "sim", "data", "paizo-feats.json");
+const strip = (html) => String(html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&[a-z]+;/g, " ").replace(/@\w+\[[^\]]*\]\{([^}]*)\}/g, "$1").replace(/\s+/g, " ").trim();
+function walkJson(dir, out = []) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walkJson(full, out);
+        else if (entry.name.endsWith(".json") && !entry.name.startsWith("_")) out.push(full);
+    }
+    return out;
+}
+const classSlugs = new Set(Object.keys(classes));
+const slim = (j) => {
+    const sy = j.system;
+    return {
+        name: j.name, type: j.type, slug: sy.slug ?? null, level: sy.level?.value ?? 0, category: sy.category ?? null,
+        traits: sy.traits?.value ?? [], otherTags: sy.traits?.otherTags ?? [], rarity: sy.traits?.rarity ?? "common",
+        actionType: sy.actionType?.value ?? "passive", actions: sy.actions?.value ?? null, frequency: sy.frequency ?? null,
+        prerequisites: (sy.prerequisites?.value ?? []).map((p) => p.value), selfEffect: sy.selfEffect?.name ?? null,
+        remaster: sy.publication?.remaster ?? false, rules: sy.rules ?? [], text: strip(sy.description?.value),
+    };
+};
+const feats = {};
+for (const file of walkJson(path.join(PACKS, "feats"))) {
+    const j = read(file);
+    const traits = j.system.traits?.value ?? [];
+    if (j.system.category !== "class" || !traits.some((t) => classSlugs.has(t)) || traits.includes("archetype")) continue;
+    feats[path.basename(file, ".json")] = slim(j);
+}
+const featureItems = {};
+for (const file of walkJson(path.join(PACKS, "class-features"))) featureItems[path.basename(file, ".json")] = slim(read(file));
+const effects = {};
+const wantEffects = new Set(Object.values({ ...feats, ...featureItems }).map((x) => x.selfEffect).filter(Boolean));
+for (const file of walkJson(path.join(PACKS, "feat-effects"))) {
+    const j = read(file);
+    if (wantEffects.has(j.name)) effects[j.name] = { name: j.name, rules: j.system.rules ?? [], duration: j.system.duration ?? null, text: strip(j.system.description?.value) };
+}
+fs.writeFileSync(FEATS_OUT, `${JSON.stringify({ source: "pf2e system packs", pf2eVersion, feats, features: featureItems, effects })}\n`);
+console.log(`Wrote ${Object.keys(feats).length} class feats, ${Object.keys(featureItems).length} class features and ${Object.keys(effects).length} effects to ${path.relative(ROOT, FEATS_OUT)}.`);
 fs.writeFileSync(SPELLS_OUT, `${JSON.stringify({ source: "pf2e system packs", pf2eVersion, spells })}\n`);
 console.log(`Wrote ${Object.keys(spells).length} spells to ${path.relative(ROOT, SPELLS_OUT)}${missing.length ? `; not found: ${missing.join(", ")}` : ""}.`);
 fs.writeFileSync(OUT, `${JSON.stringify({ source: "pf2e system packs", pf2eVersion, classes, coreFeatures }, null, 1)}\n`);

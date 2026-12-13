@@ -65,6 +65,7 @@ import { chassisFor, classData, featureLevel, primarySkill, secondarySkill, skil
 
 export const meta = {
     id: "monk",
+    catalogue: { class: "monk" },
     name: "Monk",
     subclasses: ["tiger", "mountain", "dragon", "wolf"],
     defaultSubclass: "tiger",

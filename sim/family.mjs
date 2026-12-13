@@ -8,7 +8,7 @@
  * `coverage[subclass][level]` is what the spec's `build(level, { subclass }).coverage` says it modelled and left out:
  * `{ modelled: [names], unmodelled: [{ item, what }] }` (empty when a spec does not report it).
  */
-import { runCellParallel } from "./parallel.mjs";
+import { runCellCached as runCellParallel } from "./cache.mjs";
 import { vorp } from "./run.mjs";
 import { BENCHMARK_LEVELS, MATRIX } from "./enemies.mjs";
 import { REPLACEMENT } from "./matrix.mjs";

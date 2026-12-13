@@ -33,7 +33,8 @@ import { cantripRank, chassisFor, fullCasterSlots, highestRank, primarySkill, sa
 import { castSpell, casterPolicy, fill, preparedSlots } from "./wizard.mjs";
 
 export const meta = {
-    id: "druid", name: "Druid",
+    id: "druid",
+    catalogue: { class: "druid" }, name: "Druid",
     subclasses: ["animal", "flame", "leaf", "stone", "storm", "untamed", "wave"], defaultSubclass: "storm",
 };
 

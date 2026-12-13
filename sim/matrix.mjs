@@ -2,7 +2,7 @@
  * A Build through the benchmark matrix: every chosen cell at every chosen level, each run twice — with the Build in
  * the fourth seat and with the replacement there — and scored as VORP.
  */
-import { runCellParallel } from "./parallel.mjs";
+import { runCellCached as runCellParallel } from "./cache.mjs";
 import { vorp } from "./run.mjs";
 import { BENCHMARK_LEVELS, MATRIX } from "./enemies.mjs";
 
