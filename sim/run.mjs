@@ -12,7 +12,18 @@
 import { createRng } from "./lib/rng.mjs";
 import { rate, summarize } from "./lib/stats.mjs";
 import { runDay } from "./engine/day.mjs";
-import { PILLARS } from "./engine/state.mjs";
+import { CREDIT_PILLARS, PILLARS } from "./engine/state.mjs";
+
+/** Add one telemetry's per-feature counters into a plain `{ seat: { feature: { pillar: sum } } }`. */
+function addFeatures(into, features) {
+    for (const [seat, byFeature] of features) {
+        const s = (into[seat] ??= {});
+        for (const [feature, row] of byFeature instanceof Map ? byFeature : Object.entries(byFeature)) {
+            const r = (s[feature] ??= {});
+            for (const [p, v] of Object.entries(row)) r[p] = (r[p] ?? 0) + v;
+        }
+    }
+}
 
 export function runCell(o) {
     return summarizeTrials(simulateTrials(o), o.cell?.name);
@@ -21,7 +32,7 @@ export function runCell(o) {
 /** The raw per-day samples, before summarising: what a worker sends back, and what shards merge from. */
 export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins = [], roundCap = 10 }) {
     const rng = createRng(seed);
-    const raw = { trials: 0, ttk: [], attrition: [], failed: [], tpk: [], seats: {} };
+    const raw = { trials: 0, ttk: [], attrition: [], failed: [], tpk: [], seats: {}, rounds: 0, features: {} };
     const partyMax = party.reduce((s, c) => s + c.hp, 0);
     for (let t = 0; t < trials; t++) {
         const day = runDay({
@@ -44,6 +55,8 @@ export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins 
         raw.attrition.push(taken / partyMax / fights.length);
         raw.failed.push(fights.some((f) => f.downs > 0));
         raw.tpk.push(fights.some((f) => f.outcome === "tpk"));
+        raw.rounds += rounds;
+        addFeatures(raw.features, day.telemetry.features);
         for (const [seat, pillars] of day.telemetry.seats) {
             raw.seats[seat] ??= Object.fromEntries(PILLARS.map((p) => [p, []]));
             for (const p of PILLARS) raw.seats[seat][p].push(pillars[p] / Math.max(1, rounds));
@@ -54,9 +67,11 @@ export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins 
 
 /** Concatenate shards' raw samples, in shard order. */
 export function mergeTrials(shards) {
-    const out = { trials: 0, ttk: [], attrition: [], failed: [], tpk: [], seats: {} };
+    const out = { trials: 0, ttk: [], attrition: [], failed: [], tpk: [], seats: {}, rounds: 0, features: {} };
     for (const r of shards) {
         out.trials += r.trials;
+        out.rounds += r.rounds ?? 0;
+        addFeatures(out.features, Object.entries(r.features ?? {}));
         for (const k of ["ttk", "attrition", "failed", "tpk"]) out[k].push(...r[k]);
         for (const [seat, pillars] of Object.entries(r.seats)) {
             out.seats[seat] ??= Object.fromEntries(PILLARS.map((p) => [p, []]));
@@ -69,11 +84,22 @@ export function mergeTrials(shards) {
 export function summarizeTrials(raw, name) {
     const seats = {};
     for (const [seat, runs] of Object.entries(raw.seats)) seats[seat] = Object.fromEntries(PILLARS.map((p) => [p, summarize(runs[p])]));
+    // Per-feature credit, per round fought over every day (a feature's total over the cell's total rounds).
+    const features = {};
+    const rounds = Math.max(1, raw.rounds ?? 0);
+    for (const [seat, byFeature] of Object.entries(raw.features ?? {})) {
+        features[seat] = {};
+        for (const [feature, row] of Object.entries(byFeature)) {
+            const perRound = Object.fromEntries(CREDIT_PILLARS.map((p) => [p, (row[p] ?? 0) / rounds]));
+            features[seat][feature] = { ...perRound, credit: CREDIT_PILLARS.reduce((s, p) => s + perRound[p], 0) };
+        }
+    }
     return {
         cell: name,
         trials: raw.trials,
         kpis: { ttk: summarize(raw.ttk), attrition: summarize(raw.attrition), failure: rate(raw.failed), tpk: rate(raw.tpk) },
         seats,
+        features,
     };
 }
 

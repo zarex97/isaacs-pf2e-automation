@@ -12,7 +12,7 @@
 import CLASSES from "../data/paizo-classes.json" with { type: "json" };
 import SPELLS from "../data/paizo-spells.json" with { type: "json" };
 import { at, chassis } from "../chassis.mjs";
-import { spellAction } from "../extract.mjs";
+import { extractClass, spellAction } from "../extract.mjs";
 
 export function classData(slug) {
     const data = CLASSES.classes[slug];
@@ -30,12 +30,31 @@ export function featureLevel(slug, pattern) {
  * fighter-style chosen group's rank as well. `overrides` replaces any progression the snapshot lacks (a subclass's
  * spellcasting, read from its own features).
  */
-export function chassisFor(slug, { level, key, attributes, armor, weapon = { category: "martial" }, spellAttribute, overrides = {} }) {
-    const data = classData(slug);
+export function chassisFor(slug, opts) {
+    return chassisOf(classData(slug), opts);
+}
+
+/** pf2e's own class feature by name, from the snapshot (only what a chassis reads), or null. */
+export function coreFeature(name) {
+    return CLASSES.coreFeatures?.[name] ?? null;
+}
+
+/**
+ * A homebrew class's data in the snapshot's shape, read from its `content/`: `findFeature(entry)` returns the
+ * class's own feature item for a `system.items` entry; pf2e's own features (Juggernaut, Evasion) come from the snapshot.
+ */
+export function classFromContent(classItem, findFeature) {
+    const slug = classItem.system.slug;
+    return extractClass(slug, classItem, (entry) => findFeature(entry) ?? (entry.uuid?.startsWith("Compendium.pf2e.") ? coreFeature(entry.name) ?? { name: entry.name, system: { rules: [] } } : null));
+}
+
+/** A chassis from class data in the snapshot's shape (a Paizo class, or one from `classFromContent`). */
+export function chassisOf(data, { level, key, attributes, armor, weapon = { category: "martial" }, spellAttribute, overrides = {} }) {
     const r = data.ranks;
     const weaponRank = Object.fromEntries(Array.from({ length: 20 }, (_, i) => i + 1).map((l) => [l, Math.max(at(r[weapon.category], l), weapon.chosen ? at(r.chosenWeapon, l) : 0)]));
-    const spec = featureLevel(slug, /^Weapon Specialization/);
-    const greater = featureLevel(slug, /^Greater Weapon Specialization/);
+    const levelOf = (pattern) => data.features.find((f) => pattern.test(f.name))?.level ?? null;
+    const spec = levelOf(/^Weapon Specialization/);
+    const greater = levelOf(/^Greater Weapon Specialization/);
     const specialization = {};
     if (spec) specialization[spec] = "spec";
     if (greater) specialization[greater] = "greater";
@@ -54,8 +73,12 @@ export function chassisFor(slug, { level, key, attributes, armor, weapon = { cat
 
 /** The save adjustments a class has by `level`, in a spec's `saveAdjustments` shape. */
 export function saveAdjustmentsAt(slug, level, chosenSave = null) {
+    return saveAdjustmentsOf(classData(slug), level, chosenSave);
+}
+
+export function saveAdjustmentsOf(data, level, chosenSave = null) {
     const out = {};
-    for (const a of classData(slug).saveAdjustments) {
+    for (const a of data.saveAdjustments) {
         if (a.level > level) continue;
         const save = a.save === "chosen" ? chosenSave : a.save;
         if (!save) continue;

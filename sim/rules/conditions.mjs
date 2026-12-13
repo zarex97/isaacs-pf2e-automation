@@ -35,11 +35,11 @@ export const IMMOBILIZING = new Set(["grabbed", "immobilized", "restrained"]);
 const VALUED = new Set(["frightened", "sickened", "clumsy", "enfeebled", "slowed", "stunned", "dying", "wounded", "doomed", "drained"]);
 
 /** pf2e: the same condition at a higher value replaces it; a lower one changes nothing. */
-export function addCondition(c, { slug, value = 1, source = null, expiry = null }) {
+export function addCondition(c, { slug, value = 1, source = null, expiry = null, feature = null }) {
     const held = c.conditions.get(slug);
     const v = VALUED.has(slug) ? value : 1;
     if (held && held.value >= v) return false;
-    c.conditions.set(slug, { slug, value: v, source, expiry });
+    c.conditions.set(slug, { slug, value: v, source, expiry, feature });
     return true;
 }
 
@@ -66,10 +66,10 @@ export function modifiersOn(c) {
     const out = [];
     for (const cond of c.conditions.values()) {
         const make = TABLE[cond.slug];
-        if (make) for (const m of make(cond.value)) out.push({ ...m, source: cond.source });
+        if (make) for (const m of make(cond.value)) out.push({ ...m, source: cond.source, feature: cond.feature ?? null });
     }
     for (const e of c.effects) {
-        for (const m of e.modifiers ?? []) out.push({ slug: e.slug, type: "untyped", ...m, source: e.source });
+        for (const m of e.modifiers ?? []) out.push({ slug: e.slug, type: "untyped", ...m, source: e.source, feature: e.feature ?? e.slug });
     }
     return out;
 }

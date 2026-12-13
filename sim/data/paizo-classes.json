@@ -6557,5 +6557,5948 @@
     }
    ]
   }
+ },
+ "coreFeatures": {
+  "Advanced Design": {
+   "name": "Advanced Design",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "definition": [
+       "item:id:{actor|flags.system.trackedItems.weaponInnovation}"
+      ],
+      "key": "MartialProficiency",
+      "sameAs": "martial"
+     }
+    ]
+   }
+  },
+  "Agile Mind": {
+   "name": "Agile Mind",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Air Gate": {
+   "name": "Air Gate",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.stealth.rank",
+      "predicate": [
+       "junction:air:skill"
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Alchemical Expertise": {
+   "name": "Alchemical Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "alchemist": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Alchemical Mastery": {
+   "name": "Alchemical Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "alchemist": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Alchemical Sciences Methodology": {
+   "name": "Alchemical Sciences Methodology",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.crafting.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Alchemical Weapon Expertise": {
+   "name": "Alchemical Weapon Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "simple": {
+       "rank": 2
+      },
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.attacks.weapon-base-alchemical-bomb.rank",
+      "value": 2
+     }
+    ]
+   }
+  },
+  "Alchemical Weapon Mastery": {
+   "name": "Alchemical Weapon Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "simple": {
+       "rank": 3
+      },
+      "unarmed": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.attacks.weapon-base-alchemical-bomb.rank",
+      "value": 3
+     }
+    ]
+   }
+  },
+  "Alchemist Armor Expertise (Level 13)": {
+   "name": "Alchemist Armor Expertise (Level 13)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "light": {
+       "rank": 2
+      },
+      "medium": {
+       "rank": 2
+      },
+      "unarmored": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Alchemist Armor Mastery (Level 19)": {
+   "name": "Alchemist Armor Mastery (Level 19)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "light": {
+       "rank": 3
+      },
+      "medium": {
+       "rank": 3
+      },
+      "unarmored": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Alertness": {
+   "name": "Alertness",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "perception": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Ancestors": {
+   "name": "Ancestors",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.society.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Animal Order": {
+   "name": "Animal Order",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.athletics.rank",
+      "predicate": [
+       {
+        "not": "feat:order-explorer:animal-order"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Anvil's Hardness": {
+   "name": "Anvil's Hardness",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "fortitude"
+     }
+    ]
+   }
+  },
+  "Armor Expertise": {
+   "name": "Armor Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "heavy": {
+       "rank": 2
+      },
+      "light": {
+       "rank": 2
+      },
+      "medium": {
+       "rank": 2
+      },
+      "unarmored": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Armor Mastery": {
+   "name": "Armor Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "light": {
+       "rank": 3
+      },
+      "medium": {
+       "rank": 3
+      },
+      "unarmored": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.defenses.heavy.rank",
+      "predicate": [
+       {
+        "not": "class:barbarian"
+       }
+      ],
+      "value": 3
+     }
+    ]
+   }
+  },
+  "Armor of Fury": {
+   "name": "Armor of Fury",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "light": {
+       "rank": 3
+      },
+      "medium": {
+       "rank": 3
+      },
+      "unarmored": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Ashes": {
+   "name": "Ashes",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.occultism.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Assured Evasion": {
+   "name": "Assured Evasion",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "criticalFailure": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "reflex"
+     }
+    ]
+   }
+  },
+  "Avenger": {
+   "name": "Avenger",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.intimidation.rank",
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.religion.rank",
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.defenses.medium.rank",
+      "value": "@actor.system.proficiencies.defenses.light.rank"
+     }
+    ]
+   }
+  },
+  "Baba Yaga": {
+   "name": "Baba Yaga",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.occultism.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bard Weapon Expertise": {
+   "name": "Bard Weapon Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "martial": {
+       "rank": 2
+      },
+      "simple": {
+       "rank": 2
+      },
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Battle Hardened": {
+   "name": "Battle Hardened",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "to-critical-success"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "fortitude"
+     }
+    ]
+   }
+  },
+  "Battle": {
+   "name": "Battle",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.athletics.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Battledancer": {
+   "name": "Battledancer",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.performance.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Battlefield Intuition": {
+   "name": "Battlefield Intuition",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "to-critical-success"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "reflex"
+     }
+    ]
+   }
+  },
+  "Battlefield Surveyor": {
+   "name": "Battlefield Surveyor",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "perception": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Blast Dodger": {
+   "name": "Blast Dodger",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "reflex"
+     }
+    ]
+   }
+  },
+  "Blight": {
+   "name": "Blight",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.nature.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Aberrant": {
+   "name": "Bloodline: Aberrant",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.intimidation.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.occultism.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Aesir": {
+   "name": "Bloodline: Aesir",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.intimidation.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.religion.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Angelic": {
+   "name": "Bloodline: Angelic",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.diplomacy.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.religion.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Demonic": {
+   "name": "Bloodline: Demonic",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.intimidation.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.religion.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolutionn"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Diabolic": {
+   "name": "Bloodline: Diabolic",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.deception.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.religion.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Draconic": {
+   "name": "Bloodline: Draconic",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.intimidation.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.{item|flags.system.rulesSelections.dragonBloodline.skill}.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Elemental": {
+   "name": "Bloodline: Elemental",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.intimidation.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.nature.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Fey": {
+   "name": "Bloodline: Fey",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.deception.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.nature.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Genie": {
+   "name": "Bloodline: Genie",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.arcana.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.deception.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Hag": {
+   "name": "Bloodline: Hag",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.deception.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.occultism.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Harrow": {
+   "name": "Bloodline: Harrow",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.occultism.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.performance.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Imperial": {
+   "name": "Bloodline: Imperial",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.arcana.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.society.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Nymph": {
+   "name": "Bloodline: Nymph",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.diplomacy.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.nature.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Phoenix": {
+   "name": "Bloodline: Phoenix",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.diplomacy.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.nature.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Psychopomp": {
+   "name": "Bloodline: Psychopomp",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.intimidation.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.religion.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Shadow": {
+   "name": "Bloodline: Shadow",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.occultism.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.stealth.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Undead": {
+   "name": "Bloodline: Undead",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.intimidation.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.religion.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bloodline: Wyrmblessed": {
+   "name": "Bloodline: Wyrmblessed",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.intimidation.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.religion.rank",
+      "predicate": [
+       {
+        "not": "parent:granter:slug:crossblooded-evolution"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bones": {
+   "name": "Bones",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.medicine.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Braggart": {
+   "name": "Braggart",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.intimidation.rank",
+      "predicate": [
+       "class:swashbuckler"
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Bravery": {
+   "name": "Bravery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "predicate": [
+       "item:trait:fear"
+      ],
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Brutality": {
+   "name": "Brutality",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "martial": {
+       "rank": 2
+      },
+      "simple": {
+       "rank": 2
+      },
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Burnished Armor Expertise": {
+   "name": "Burnished Armor Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "light": {
+       "rank": 2
+      },
+      "medium": {
+       "rank": 2
+      },
+      "unarmored": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Burnished Armor Mastery": {
+   "name": "Burnished Armor Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "light": {
+       "rank": 3
+      },
+      "medium": {
+       "rank": 3
+      },
+      "unarmored": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Champion Expertise": {
+   "name": "Champion Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "champion": {
+       "attribute": null,
+       "rank": 2
+      },
+      "spellcasting": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Champion Mastery": {
+   "name": "Champion Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "champion": {
+       "attribute": null,
+       "rank": 3
+      },
+      "spellcasting": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Chemical Hardiness": {
+   "name": "Chemical Hardiness",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "fortitude"
+     }
+    ]
+   }
+  },
+  "Choir Politic": {
+   "name": "Choir Politic",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.society.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Churning Mind": {
+   "name": "Churning Mind",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Cobyslarni": {
+   "name": "Cobyslarni",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.occultism.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Commanding Will": {
+   "name": "Commanding Will",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "to-critical-success"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Confident Evasion": {
+   "name": "Confident Evasion",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "reflex"
+     }
+    ]
+   }
+  },
+  "Cosmos": {
+   "name": "Cosmos",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.nature.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Cultivation Order": {
+   "name": "Cultivation Order",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.crafting.rank",
+      "predicate": [
+       {
+        "not": "feat:order-explorer:leaf-order"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Defensive Robes": {
+   "name": "Defensive Robes",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "unarmored": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Deific Mastery": {
+   "name": "Deific Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "exemplar": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Deific Weapon": {
+   "name": "Deific Weapon",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "definition": [
+       "item:category:advanced",
+       "item:deity-favored"
+      ],
+      "key": "MartialProficiency",
+      "sameAs": "martial",
+      "slug": "deific-weapon"
+     }
+    ]
+   }
+  },
+  "Devastator": {
+   "name": "Devastator",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "barbarian": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Devourer of Decay": {
+   "name": "Devourer of Decay",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.nature.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Disciplined Mind": {
+   "name": "Disciplined Mind",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Divine Defense": {
+   "name": "Divine Defense",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "unarmored": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Divine Premonition": {
+   "name": "Divine Premonition",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Divine Weapon Mastery": {
+   "name": "Divine Weapon Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "martial": {
+       "rank": 3
+      },
+      "simple": {
+       "rank": 3
+      },
+      "unarmed": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Divine Will": {
+   "name": "Divine Will",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Dogged Will": {
+   "name": "Dogged Will",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Druid Weapon Expertise": {
+   "name": "Druid Weapon Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "simple": {
+       "rank": 2
+      },
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Earned Resilience": {
+   "name": "Earned Resilience",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "fortitude"
+     }
+    ]
+   }
+  },
+  "Earth Gate": {
+   "name": "Earth Gate",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.athletics.rank",
+      "predicate": [
+       "junction:earth:skill"
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Empiricism Methodology": {
+   "name": "Empiricism Methodology",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.{item|flags.system.rulesSelections.skill}.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Eternal Confidence": {
+   "name": "Eternal Confidence",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "swashbuckler": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Evasion": {
+   "name": "Evasion",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "reflex"
+     }
+    ]
+   }
+  },
+  "Evasive Reflexes": {
+   "name": "Evasive Reflexes",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "reflex"
+     }
+    ]
+   }
+  },
+  "Expert Overdrive": {
+   "name": "Expert Overdrive",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.crafting.rank",
+      "value": 2
+     }
+    ]
+   }
+  },
+  "Expert Protections": {
+   "name": "Expert Protections",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "light": {
+       "rank": 2
+      },
+      "medium": {
+       "rank": 2
+      },
+      "reflex": {
+       "rank": 2
+      },
+      "unarmored": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Expert Spellcaster": {
+   "name": "Expert Spellcaster",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "spellcasting": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Expert Strikes": {
+   "name": "Expert Strikes",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "simple": {
+       "rank": 2
+      },
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Expert Tactician": {
+   "name": "Expert Tactician",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "commander": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Explosion Dodger": {
+   "name": "Explosion Dodger",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "reflex"
+     }
+    ]
+   }
+  },
+  "Extrasensory Perception": {
+   "name": "Extrasensory Perception",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "perception": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Faith's Flamekeeper": {
+   "name": "Faith's Flamekeeper",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.religion.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Fencer": {
+   "name": "Fencer",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.deception.rank",
+      "predicate": [
+       "class:swashbuckler"
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Fifth Doctrine (Cloistered Cleric)": {
+   "name": "Fifth Doctrine (Cloistered Cleric)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "spellcasting": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Fifth Doctrine (Warpriest)": {
+   "name": "Fifth Doctrine (Warpriest)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "fortitude"
+     }
+    ]
+   }
+  },
+  "Fighter Expertise": {
+   "name": "Fighter Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fighter": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Fighter Weapon Mastery": {
+   "name": "Fighter Weapon Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "definition": [
+       "item:group:{item|flags.system.rulesSelections.fighterWeaponMastery}",
+       {
+        "or": [
+         "item:category:unarmed",
+         "item:category:simple",
+         "item:category:martial"
+        ]
+       }
+      ],
+      "key": "MartialProficiency",
+      "label": "PF2E.SpecificRule.FighterWeaponMasteryLegend.SimpleMartial.{item|flags.system.rulesSelections.fighterWeaponMastery}",
+      "slug": "weapon-mastery-simple-martial",
+      "value": 3
+     },
+     {
+      "definition": [
+       "item:category:advanced",
+       "item:group:{item|flags.system.rulesSelections.fighterWeaponMastery}"
+      ],
+      "key": "MartialProficiency",
+      "label": "PF2E.SpecificRule.FighterWeaponMasteryLegend.Advanced.{item|flags.system.rulesSelections.fighterWeaponMastery}",
+      "slug": "weapon-mastery-advanced",
+      "value": 2
+     }
+    ]
+   }
+  },
+  "Final Creed": {
+   "name": "Final Creed",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "cleric": {
+       "attribute": null,
+       "rank": 4
+      },
+      "light": {
+       "rank": 3
+      },
+      "medium": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Final Doctrine (Cloistered Cleric)": {
+   "name": "Final Doctrine (Cloistered Cleric)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "spellcasting": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Final Doctrine (Warpriest)": {
+   "name": "Final Doctrine (Warpriest)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "spellcasting": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Fire Gate": {
+   "name": "Fire Gate",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.intimidation.rank",
+      "predicate": [
+       "junction:fire:skill"
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "First Doctrine (Warpriest)": {
+   "name": "First Doctrine (Warpriest)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 2
+      },
+      "light": {
+       "rank": 1
+      },
+      "medium": {
+       "rank": 1
+      }
+     }
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.defenses.light.rank",
+      "predicate": [
+       {
+        "gte": [
+         "self:level",
+         13
+        ]
+       },
+       "feature:divine-defense"
+      ],
+      "value": 2
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.defenses.medium.rank",
+      "predicate": [
+       {
+        "gte": [
+         "self:level",
+         13
+        ]
+       },
+       "feature:divine-defense"
+      ],
+      "value": 2
+     }
+    ]
+   }
+  },
+  "Flame Order": {
+   "name": "Flame Order",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.acrobatics.rank",
+      "predicate": [
+       {
+        "not": "feat:order-explorer:flame-order"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Flames": {
+   "name": "Flames",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.acrobatics.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Forensic Medicine Methodology": {
+   "name": "Forensic Medicine Methodology",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.medicine.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Fortitude Expertise": {
+   "name": "Fortitude Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Fortress of Will": {
+   "name": "Fortress of Will",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "criticalFailure": "to-failure"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Fourth Doctrine (Cloistered Cleric)": {
+   "name": "Fourth Doctrine (Cloistered Cleric)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "simple": {
+       "rank": 2
+      },
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Fourth Doctrine (Warpriest)": {
+   "name": "Fourth Doctrine (Warpriest)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "spellcasting": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Godly Expertise": {
+   "name": "Godly Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "exemplar": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Graceful Legend": {
+   "name": "Graceful Legend",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "monk": {
+       "attribute": null,
+       "rank": 3
+      },
+      "unarmored": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.spellcasting.rank",
+      "predicate": [
+       "feat:qi-spells"
+      ],
+      "value": 3
+     }
+    ]
+   }
+  },
+  "Graceful Mastery": {
+   "name": "Graceful Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "unarmored": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Greater Creed": {
+   "name": "Greater Creed",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "spellcasting": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Greater Dogged Will": {
+   "name": "Greater Dogged Will",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "criticalFailure": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Greater Juggernaut": {
+   "name": "Greater Juggernaut",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "criticalFailure": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "fortitude"
+     }
+    ]
+   }
+  },
+  "Greater Kinetic Durability": {
+   "name": "Greater Kinetic Durability",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "criticalFailure": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "fortitude"
+     }
+    ]
+   }
+  },
+  "Greater Mysterious Resolve": {
+   "name": "Greater Mysterious Resolve",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "criticalFailure": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Greater Natural Reflexes": {
+   "name": "Greater Natural Reflexes",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "criticalFailure": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "reflex"
+     }
+    ]
+   }
+  },
+  "Greater Performer's Heart": {
+   "name": "Greater Performer's Heart",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "criticalFailure": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Greater Resolve": {
+   "name": "Greater Resolve",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "criticalFailure": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Greater Rogue Reflexes": {
+   "name": "Greater Rogue Reflexes",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "criticalFailure": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "reflex"
+     }
+    ]
+   }
+  },
+  "Greater Unassailable Soul": {
+   "name": "Greater Unassailable Soul",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "criticalFailure": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Guardian Expertise": {
+   "name": "Guardian Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "guardian": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Guardian Mastery": {
+   "name": "Guardian Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "guardian": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "to-critical-success"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "predicate": [
+       "damaging-effect"
+      ],
+      "selector": "reflex"
+     }
+    ]
+   }
+  },
+  "Gunslinger Expertise": {
+   "name": "Gunslinger Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "gunslinger": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Gunslinger Weapon Mastery": {
+   "name": "Gunslinger Weapon Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "martial": {
+       "rank": 2
+      },
+      "simple": {
+       "rank": 2
+      },
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.attacks.advanced-firearms-crossbows.rank",
+      "value": 2
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.attacks.simple-firearms-crossbows.rank",
+      "value": 3
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.attacks.martial-firearms-crossbows.rank",
+      "value": 3
+     }
+    ]
+   }
+  },
+  "Gunslinging Legend": {
+   "name": "Gunslinging Legend",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "martial": {
+       "rank": 3
+      },
+      "simple": {
+       "rank": 3
+      },
+      "unarmed": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.attacks.advanced-firearms-crossbows.rank",
+      "value": 3
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.attacks.simple-firearms-crossbows.rank",
+      "value": 4
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.attacks.martial-firearms-crossbows.rank",
+      "value": 4
+     }
+    ]
+   }
+  },
+  "Gymnast": {
+   "name": "Gymnast",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.athletics.rank",
+      "predicate": [
+       "class:swashbuckler"
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Heavy Construction": {
+   "name": "Heavy Construction",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "definition": [
+       "item:id:{actor|flags.system.innovationId}"
+      ],
+      "key": "MartialProficiency",
+      "kind": "defense",
+      "label": "PF2E.Item.Armor.Base.power-suit",
+      "sameAs": "medium"
+     }
+    ]
+   }
+  },
+  "Heightened Senses": {
+   "name": "Heightened Senses",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "perception": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Improved Evasion": {
+   "name": "Improved Evasion",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Indomitable Will": {
+   "name": "Indomitable Will",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Initial Creed": {
+   "name": "Initial Creed",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 2
+      },
+      "light": {
+       "rank": 1
+      },
+      "martial": {
+       "rank": 1
+      },
+      "medium": {
+       "rank": 1
+      }
+     }
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.defenses.light.rank",
+      "predicate": [
+       "feature:divine-defense"
+      ],
+      "value": 2
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.defenses.medium.rank",
+      "predicate": [
+       "feature:divine-defense"
+      ],
+      "value": 2
+     }
+    ]
+   }
+  },
+  "Initiate Benefit (Tome)": {
+   "name": "Initiate Benefit (Tome)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.{item|flags.system.rulesSelections.firstTomeSkill}.rank",
+      "phase": "beforeDerived",
+      "priority": 50,
+      "value": "ternary(gte(@actor.level,3),2,1)"
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.{item|flags.system.rulesSelections.firstTomeSkill}.rank",
+      "phase": "beforeDerived",
+      "predicate": [
+       "feature:adept-benefit-tome"
+      ],
+      "priority": 50,
+      "value": 3
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.{item|flags.system.rulesSelections.firstTomeSkill}.rank",
+      "phase": "beforeDerived",
+      "predicate": [
+       "feature:paragon-benefit-tome"
+      ],
+      "priority": 50,
+      "value": 4
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.{item|flags.system.rulesSelections.secondTomeSkill}.rank",
+      "phase": "beforeDerived",
+      "priority": 50,
+      "value": "ternary(gte(@actor.level,5),2,1)"
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.{item|flags.system.rulesSelections.secondTomeSkill}.rank",
+      "phase": "beforeDerived",
+      "predicate": [
+       "feature:adept-benefit-tome",
+       {
+        "gte": [
+         "self:level",
+         9
+        ]
+       }
+      ],
+      "priority": 50,
+      "value": 3
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.{item|flags.system.rulesSelections.secondTomeSkill}.rank",
+      "phase": "beforeDerived",
+      "predicate": [
+       "feature:paragon-benefit-tome"
+      ],
+      "priority": 50,
+      "value": 4
+     }
+    ]
+   }
+  },
+  "Interrogation Methodology": {
+   "name": "Interrogation Methodology",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.diplomacy.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Inventive Expertise": {
+   "name": "Inventive Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "inventor": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Inventive Mastery": {
+   "name": "Inventive Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "inventor": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Inventor Weapon Expertise": {
+   "name": "Inventor Weapon Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "martial": {
+       "rank": 2
+      },
+      "simple": {
+       "rank": 2
+      },
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Inventor Weapon Mastery": {
+   "name": "Inventor Weapon Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "martial": {
+       "rank": 3
+      },
+      "simple": {
+       "rank": 3
+      },
+      "unarmed": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Investigator Expertise": {
+   "name": "Investigator Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "investigator": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Iron Will": {
+   "name": "Iron Will",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Juggernaut": {
+   "name": "Juggernaut",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "to-critical-success"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "fortitude"
+     }
+    ]
+   }
+  },
+  "Keen Flair": {
+   "name": "Keen Flair",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "to-critical-success"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "predicate": [
+       "check:roll:total:natural:19",
+       "item:proficiency:rank:3"
+      ],
+      "selector": "strike-attack-roll"
+     }
+    ]
+   }
+  },
+  "Kinetic Durability": {
+   "name": "Kinetic Durability",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "fortitude"
+     }
+    ]
+   }
+  },
+  "Kinetic Expertise": {
+   "name": "Kinetic Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "kineticist": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Kinetic Legend": {
+   "name": "Kinetic Legend",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "kineticist": {
+       "attribute": null,
+       "rank": 4
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Kinetic Mastery": {
+   "name": "Kinetic Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "kineticist": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Kinetic Quickness": {
+   "name": "Kinetic Quickness",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "reflex"
+     }
+    ]
+   }
+  },
+  "Lead Constitution": {
+   "name": "Lead Constitution",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "fortitude"
+     }
+    ]
+   }
+  },
+  "Leaf Order": {
+   "name": "Leaf Order",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.diplomacy.rank",
+      "predicate": [
+       {
+        "not": "feat:order-explorer:leaf-order"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Legendary Armor": {
+   "name": "Legendary Armor",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "heavy": {
+       "rank": 4
+      },
+      "light": {
+       "rank": 4
+      },
+      "medium": {
+       "rank": 4
+      },
+      "unarmored": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Legendary Overdrive": {
+   "name": "Legendary Overdrive",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.crafting.rank",
+      "value": 4
+     }
+    ]
+   }
+  },
+  "Legendary Spellcaster": {
+   "name": "Legendary Spellcaster",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "spellcasting": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Legendary Tactician": {
+   "name": "Legendary Tactician",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "commander": {
+       "attribute": null,
+       "rank": 4
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Lesser Creed": {
+   "name": "Lesser Creed",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "cleric": {
+       "attribute": null,
+       "rank": 2
+      },
+      "martial": {
+       "rank": 2
+      },
+      "simple": {
+       "rank": 2
+      },
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Life": {
+   "name": "Life",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.medicine.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Light Armor Expertise": {
+   "name": "Light Armor Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "light": {
+       "rank": 2
+      },
+      "unarmored": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Light Armor Mastery": {
+   "name": "Light Armor Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "light": {
+       "rank": 3
+      },
+      "unarmored": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Light Mortar Innovation": {
+   "name": "Light Mortar Innovation",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.classDCs.inventor.rank",
+      "value": "ternary(gte(@actor.level,15),3,ternary(gte(@actor.level,7),2,1))"
+     }
+    ]
+   }
+  },
+  "Lore": {
+   "name": "Lore",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.occultism.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Magical Fortitude": {
+   "name": "Magical Fortitude",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Majestic Will": {
+   "name": "Majestic Will",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Major Creed": {
+   "name": "Major Creed",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "fortitude"
+     }
+    ]
+   }
+  },
+  "Martial Weapon Mastery": {
+   "name": "Martial Weapon Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "martial": {
+       "rank": 3
+      },
+      "simple": {
+       "rank": 3
+      },
+      "unarmed": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Master Detective": {
+   "name": "Master Detective",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "investigator": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Master of Mind and Spirit": {
+   "name": "Master of Mind and Spirit",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Master Overdrive": {
+   "name": "Master Overdrive",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.crafting.rank",
+      "value": 3
+     }
+    ]
+   }
+  },
+  "Master Spellcaster": {
+   "name": "Master Spellcaster",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "spellcasting": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Master Strike": {
+   "name": "Master Strike",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "rogue": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Master Strikes": {
+   "name": "Master Strikes",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "simple": {
+       "rank": 3
+      },
+      "unarmed": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Master Tactician": {
+   "name": "Master Tactician",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "commander": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Master Tricks": {
+   "name": "Master Tricks",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "martial": {
+       "rank": 3
+      },
+      "simple": {
+       "rank": 3
+      },
+      "unarmed": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Masterful Hunter": {
+   "name": "Masterful Hunter",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "ranger": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.spellcasting.rank",
+      "predicate": [
+       "feat:initiate-warden"
+      ],
+      "value": 3
+     }
+    ]
+   }
+  },
+  "Mastermind": {
+   "name": "Mastermind",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.society.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Medium Armor Expertise (Inventor)": {
+   "name": "Medium Armor Expertise (Inventor)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "light": {
+       "rank": 2
+      },
+      "medium": {
+       "rank": 2
+      },
+      "unarmored": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Medium Armor Expertise": {
+   "name": "Medium Armor Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "light": {
+       "rank": 2
+      },
+      "medium": {
+       "rank": 2
+      },
+      "unarmored": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Medium Armor Mastery": {
+   "name": "Medium Armor Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "light": {
+       "rank": 3
+      },
+      "medium": {
+       "rank": 3
+      },
+      "unarmored": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Metal Gate": {
+   "name": "Metal Gate",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.crafting.rank",
+      "predicate": [
+       "junction:metal:skill"
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Mighty Rage": {
+   "name": "Mighty Rage",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "barbarian": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Military Expertise": {
+   "name": "Military Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "martial": {
+       "attribute": null,
+       "rank": 2
+      },
+      "simple": {
+       "attribute": null,
+       "rank": 2
+      },
+      "unarmed": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Monk Expertise": {
+   "name": "Monk Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "monk": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.spellcasting.rank",
+      "predicate": [
+       "feat:qi-spells"
+      ],
+      "value": 2
+     }
+    ]
+   }
+  },
+  "Mortality Reforged": {
+   "name": "Mortality Reforged",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "fortitude"
+     }
+    ]
+   }
+  },
+  "Mosquito Witch": {
+   "name": "Mosquito Witch",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.nature.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Mysterious Resolve": {
+   "name": "Mysterious Resolve",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Natural Reflexes": {
+   "name": "Natural Reflexes",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "reflex"
+     }
+    ]
+   }
+  },
+  "Oracular Senses": {
+   "name": "Oracular Senses",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "perception": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Palatine Detective": {
+   "name": "Palatine Detective",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "spellcasting": {
+       "rank": 1
+      }
+     }
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.{item|flags.system.rulesSelections.skill}.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Paradox of Opposites": {
+   "name": "Paradox of Opposites",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.religion.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Paragon Benefit (Regalia)": {
+   "name": "Paragon Benefit (Regalia)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "criticalFailure": "to-failure"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "predicate": [
+       {
+        "or": [
+         "action:coerce",
+         "action:make-an-impression",
+         "action:request"
+        ]
+       }
+      ],
+      "selector": "skill-check"
+     }
+    ]
+   }
+  },
+  "Path to Perfection": {
+   "name": "Path to Perfection",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.saves.{item|flags.system.rulesSelections.pathToPerfection}.rank",
+      "value": 3
+     },
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "{item|flags.system.rulesSelections.pathToPerfection}",
+      "type": "save"
+     }
+    ]
+   }
+  },
+  "Perception Expertise": {
+   "name": "Perception Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "perception": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Perception Legend": {
+   "name": "Perception Legend",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "perception": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Perception Mastery": {
+   "name": "Perception Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "perception": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Perfected Mind": {
+   "name": "Perfected Mind",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "attribute": null,
+       "rank": 4
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "criticalFailure": "to-failure"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Performer's Heart": {
+   "name": "Performer's Heart",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Personal Barrier": {
+   "name": "Personal Barrier",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "unarmored": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Precognitive Reflexes": {
+   "name": "Precognitive Reflexes",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Premonition Reflexes": {
+   "name": "Premonition Reflexes",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Prodigious Will": {
+   "name": "Prodigious Will",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Psychic Weapon Expertise": {
+   "name": "Psychic Weapon Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "simple": {
+       "rank": 2
+      },
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Ranger Expertise": {
+   "name": "Ranger Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "ranger": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.spellcasting.rank",
+      "predicate": [
+       {
+        "or": [
+         "feat:initiate-warden",
+         "feature:vindicator"
+        ]
+       }
+      ],
+      "value": 2
+     }
+    ]
+   }
+  },
+  "Ranger Weapon Expertise": {
+   "name": "Ranger Weapon Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "martial": {
+       "rank": 2
+      },
+      "simple": {
+       "rank": 2
+      },
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Rascal": {
+   "name": "Rascal",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.thievery.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Reaction Time": {
+   "name": "Reaction Time",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "perception": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Reflex Expertise": {
+   "name": "Reflex Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Reinforced Ego": {
+   "name": "Reinforced Ego",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Resolute Faith": {
+   "name": "Resolute Faith",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Ripple in the Deep": {
+   "name": "Ripple in the Deep",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.nature.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Rogue Expertise": {
+   "name": "Rogue Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "rogue": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Rogue Resilience": {
+   "name": "Rogue Resilience",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "fortitude"
+     }
+    ]
+   }
+  },
+  "Ruffian": {
+   "name": "Ruffian",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "medium": {
+       "rank": 1
+      }
+     }
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.intimidation.rank",
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.defenses.medium.rank",
+      "predicate": [
+       "feature:light-armor-expertise"
+      ],
+      "value": 2
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.defenses.medium.rank",
+      "predicate": [
+       "feature:light-armor-mastery"
+      ],
+      "value": 3
+     }
+    ]
+   }
+  },
+  "Runelord": {
+   "name": "Runelord",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "definition": [
+       "item:category:martial",
+       {
+        "or": [
+         "item:group:polearm",
+         "item:group:spear"
+        ]
+       }
+      ],
+      "key": "MartialProficiency",
+      "label": "PF2E.SpecificRule.MartialProficiency.MartialPolearmsAndSpears",
+      "sameAs": "simple"
+     }
+    ]
+   }
+  },
+  "Sacred Body": {
+   "name": "Sacred Body",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "fortitude"
+     }
+    ]
+   }
+  },
+  "Savvy Reflexes": {
+   "name": "Savvy Reflexes",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "reflex"
+     }
+    ]
+   }
+  },
+  "Scoundrel": {
+   "name": "Scoundrel",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.diplomacy.rank",
+      "value": 1
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.deception.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Second Doctrine (Cloistered Cleric)": {
+   "name": "Second Doctrine (Cloistered Cleric)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Second Doctrine (Warpriest)": {
+   "name": "Second Doctrine (Warpriest)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "martial": {
+       "rank": 1
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Second Path to Perfection": {
+   "name": "Second Path to Perfection",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.saves.{item|flags.system.rulesSelections.pathToPerfection}.rank",
+      "value": 3
+     },
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "{item|flags.system.rulesSelections.pathToPerfection}"
+     }
+    ]
+   }
+  },
+  "Second Skin": {
+   "name": "Second Skin",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "light": {
+       "rank": 3
+      },
+      "medium": {
+       "rank": 3
+      },
+      "unarmored": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Shootist's Edge": {
+   "name": "Shootist's Edge",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "gunslinger": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Silence in Snow": {
+   "name": "Silence in Snow",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.nature.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Simple Weapon Expertise": {
+   "name": "Simple Weapon Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "simple": {
+       "rank": 2
+      },
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Slinger's Precision": {
+   "name": "Slinger's Precision",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "definition": [
+       "item:category:advanced",
+       "item:ranged-usage:trait:combination",
+       {
+        "or": [
+         "item:ranged-usage:group:crossbow",
+         "item:ranged-usage:group:firearm"
+        ]
+       }
+      ],
+      "key": "MartialProficiency",
+      "priority": 41,
+      "slug": "slingers-precision-advanced",
+      "value": "@actor.system.proficiencies.attacks.advanced-firearms-crossbows.rank",
+      "visible": false
+     },
+     {
+      "definition": [
+       "item:category:martial",
+       "item:ranged-usage:trait:combination",
+       {
+        "or": [
+         "item:ranged-usage:group:crossbow",
+         "item:ranged-usage:group:firearm"
+        ]
+       }
+      ],
+      "key": "MartialProficiency",
+      "priority": 41,
+      "slug": "slingers-precision-martial",
+      "value": "@actor.system.proficiencies.attacks.martial-firearms-crossbows.rank",
+      "visible": false
+     },
+     {
+      "definition": [
+       "item:category:simple",
+       "item:ranged-usage:trait:combination",
+       {
+        "or": [
+         "item:ranged-usage:group:crossbow",
+         "item:ranged-usage:group:firearm"
+        ]
+       }
+      ],
+      "key": "MartialProficiency",
+      "priority": 41,
+      "slug": "slingers-precision-simple",
+      "value": "@actor.system.proficiencies.attacks.simple-firearms-crossbows.rank",
+      "visible": false
+     }
+    ]
+   }
+  },
+  "Spinner of Threads": {
+   "name": "Spinner of Threads",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.occultism.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Spore Order": {
+   "name": "Spore Order",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.intimidation.rank",
+      "predicate": [
+       {
+        "not": "feat:order-explorer:leaf-order"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Starless Shadow": {
+   "name": "Starless Shadow",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.occultism.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Stone Order": {
+   "name": "Stone Order",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.crafting.rank",
+      "predicate": [
+       {
+        "not": "feat:order-explorer:stone-order"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Storm Order": {
+   "name": "Storm Order",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.acrobatics.rank",
+      "predicate": [
+       {
+        "not": "feat:order-explorer:storm-order"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Stubborn": {
+   "name": "Stubborn",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Swashbuckler Expertise": {
+   "name": "Swashbuckler Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "swashbuckler": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Tempered Reflexes": {
+   "name": "Tempered Reflexes",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "reflex": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "reflex"
+     }
+    ]
+   }
+  },
+  "Tempest": {
+   "name": "Tempest",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.nature.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Thaumaturgic Expertise": {
+   "name": "Thaumaturgic Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "thaumaturge": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Thaumaturgic Mastery": {
+   "name": "Thaumaturgic Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "thaumaturge": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "The Brave": {
+   "name": "The Brave",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.athletics.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "The Cunning": {
+   "name": "The Cunning",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.deception.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "The Deft": {
+   "name": "The Deft",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.thievery.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "The Inscribed One": {
+   "name": "The Inscribed One",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.arcana.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "The Mournful": {
+   "name": "The Mournful",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.diplomacy.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "The Proud": {
+   "name": "The Proud",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.intimidation.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "The Radiant": {
+   "name": "The Radiant",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.diplomacy.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "The Resentment": {
+   "name": "The Resentment",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.occultism.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "The Unseen Broker": {
+   "name": "The Unseen Broker",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.occultism.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Thief": {
+   "name": "Thief",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.thievery.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Third Doctrine (Cloistered Cleric)": {
+   "name": "Third Doctrine (Cloistered Cleric)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "spellcasting": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Third Doctrine (Warpriest)": {
+   "name": "Third Doctrine (Warpriest)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "martial": {
+       "rank": 2
+      },
+      "simple": {
+       "rank": 2
+      },
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Third Path to Perfection": {
+   "name": "Third Path to Perfection",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.saves.{item|flags.system.rulesSelections.pathToPerfection}.rank",
+      "value": 4
+     },
+     {
+      "adjustment": {
+       "criticalFailure": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "{item|flags.system.rulesSelections.pathToPerfection}"
+     }
+    ]
+   }
+  },
+  "Time": {
+   "name": "Time",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.occultism.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "True Creed": {
+   "name": "True Creed",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "cleric": {
+       "attribute": null,
+       "rank": 3
+      },
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Twofold Will": {
+   "name": "Twofold Will",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "to-critical-success"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Unassailable Soul": {
+   "name": "Unassailable Soul",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Unbreakable Expertise": {
+   "name": "Unbreakable Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "heavy": {
+       "attribute": null,
+       "rank": 2
+      },
+      "medium": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Unbreakable Legend": {
+   "name": "Unbreakable Legend",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "heavy": {
+       "attribute": null,
+       "rank": 4
+      },
+      "light": {
+       "attribute": null,
+       "rank": 3
+      },
+      "medium": {
+       "attribute": null,
+       "rank": 4
+      },
+      "unarmored": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Unbreakable Mastery": {
+   "name": "Unbreakable Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "heavy": {
+       "attribute": null,
+       "rank": 3
+      },
+      "light": {
+       "attribute": null,
+       "rank": 2
+      },
+      "medium": {
+       "attribute": null,
+       "rank": 3
+      },
+      "unarmored": {
+       "attribute": null,
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Untamed Order": {
+   "name": "Untamed Order",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.intimidation.rank",
+      "predicate": [
+       {
+        "not": "feat:order-explorer:untamed-order"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Unyielding Resolve": {
+   "name": "Unyielding Resolve",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "attribute": null,
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "to-critical-success"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Versatile Legend": {
+   "name": "Versatile Legend",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "advanced": {
+       "rank": 3
+      },
+      "fighter": {
+       "attribute": null,
+       "rank": 3
+      },
+      "martial": {
+       "rank": 4
+      },
+      "simple": {
+       "rank": 4
+      },
+      "unarmed": {
+       "rank": 4
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Vindicator": {
+   "name": "Vindicator",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.religion.rank",
+      "value": 1
+     },
+     {
+      "definition": [
+       "item:deity-favored",
+       "item:category:advanced"
+      ],
+      "key": "MartialProficiency",
+      "sameAs": "martial",
+      "visible": false
+     }
+    ]
+   }
+  },
+  "Walls of Will": {
+   "name": "Walls of Will",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "to-critical-success"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "War Magic": {
+   "name": "War Magic",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "light": {
+       "attribute": null,
+       "rank": 1
+      },
+      "medium": {
+       "attribute": null,
+       "rank": 1
+      }
+     }
+    },
+    "rules": [
+     {
+      "definition": [
+       "item:category:martial"
+      ],
+      "key": "MartialProficiency",
+      "label": "PF2E.Actor.Character.Proficiency.Attack.Martial",
+      "sameAs": "simple"
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.defenses.light.rank",
+      "predicate": [
+       {
+        "gte": [
+         "self:level",
+         11
+        ]
+       }
+      ],
+      "value": 2
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.defenses.medium.rank",
+      "predicate": [
+       {
+        "gte": [
+         "self:level",
+         11
+        ]
+       }
+      ],
+      "value": 2
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.defenses.unarmored.rank",
+      "predicate": [
+       {
+        "gte": [
+         "self:level",
+         11
+        ]
+       }
+      ],
+      "value": 2
+     }
+    ]
+   }
+  },
+  "Warden's Endurance": {
+   "name": "Warden's Endurance",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "fortitude": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "fortitude"
+     }
+    ]
+   }
+  },
+  "Water Gate": {
+   "name": "Water Gate",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.athletics.rank",
+      "predicate": [
+       "junction:water:skill"
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Wave Order": {
+   "name": "Wave Order",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.medicine.rank",
+      "predicate": [
+       {
+        "not": "feat:order-explorer:wave-order"
+       }
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Way of the Drifter": {
+   "name": "Way of the Drifter",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.acrobatics.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Way of the Pistolero": {
+   "name": "Way of the Pistolero",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.{item|flags.system.rulesSelections.skill}.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Way of the Sniper": {
+   "name": "Way of the Sniper",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.stealth.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Way of the Spellshot": {
+   "name": "Way of the Spellshot",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.arcana.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Way of the Triggerbrand": {
+   "name": "Way of the Triggerbrand",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.thievery.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Way of the Vanguard": {
+   "name": "Way of the Vanguard",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.athletics.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Weapon Expertise (Swashbuckler)": {
+   "name": "Weapon Expertise (Swashbuckler)",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "martial": {
+       "rank": 2
+      },
+      "simple": {
+       "rank": 2
+      },
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Weapon Expertise": {
+   "name": "Weapon Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "simple": {
+       "rank": 2
+      },
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.attacks.martial.rank",
+      "predicate": [
+       {
+        "or": [
+         "class:champion",
+         "class:exemplar",
+         "class:guardian",
+         "class:investigator",
+         "class:magus",
+         "class:runesmith",
+         "class:swashbuckler",
+         "class:thaumaturge"
+        ]
+       }
+      ],
+      "value": 2
+     }
+    ]
+   }
+  },
+  "Weapon Innovation": {
+   "name": "Weapon Innovation",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "definition": [
+       "item:id:{item|flags.system.itemGrants.weaponInnovation.id}"
+      ],
+      "key": "MartialProficiency",
+      "predicate": [
+       "weapon-innovation:category:advanced"
+      ],
+      "sameAs": "martial",
+      "slug": "weapon-innovation"
+     }
+    ]
+   }
+  },
+  "Weapon Legend": {
+   "name": "Weapon Legend",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "advanced": {
+       "rank": 2
+      },
+      "martial": {
+       "rank": 3
+      },
+      "simple": {
+       "rank": 3
+      },
+      "unarmed": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "definition": [
+       "item:group:{item|flags.system.rulesSelections.weaponLegend}",
+       {
+        "or": [
+         "item:category:unarmed",
+         "item:category:simple",
+         "item:category:martial"
+        ]
+       }
+      ],
+      "key": "MartialProficiency",
+      "label": "PF2E.SpecificRule.FighterWeaponMasteryLegend.SimpleMartial.{item|flags.system.rulesSelections.weaponLegend}",
+      "slug": "weapon-legend-simple-martial",
+      "value": 4
+     },
+     {
+      "definition": [
+       "item:category:advanced",
+       "item:group:{item|flags.system.rulesSelections.weaponLegend}"
+      ],
+      "key": "MartialProficiency",
+      "label": "PF2E.SpecificRule.FighterWeaponMasteryLegend.Advanced.{item|flags.system.rulesSelections.weaponLegend}",
+      "slug": "weapon-legend-advanced",
+      "value": 3
+     }
+    ]
+   }
+  },
+  "Weapon Mastery": {
+   "name": "Weapon Mastery",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "martial": {
+       "rank": 3
+      },
+      "simple": {
+       "rank": 3
+      },
+      "unarmed": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Weapon Tricks": {
+   "name": "Weapon Tricks",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "martial": {
+       "rank": 2
+      },
+      "simple": {
+       "rank": 2
+      },
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Whisper of Wings": {
+   "name": "Whisper of Wings",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.nature.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Wild Willpower": {
+   "name": "Wild Willpower",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Wilding Steward": {
+   "name": "Wilding Steward",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.nature.rank",
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Will Expertise": {
+   "name": "Will Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": []
+   }
+  },
+  "Will of the Pupil": {
+   "name": "Will of the Pupil",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "will": {
+       "rank": 3
+      }
+     }
+    },
+    "rules": [
+     {
+      "adjustment": {
+       "success": "one-degree-better"
+      },
+      "key": "AdjustDegreeOfSuccess",
+      "selector": "will"
+     }
+    ]
+   }
+  },
+  "Wit": {
+   "name": "Wit",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.diplomacy.rank",
+      "predicate": [
+       "class:swashbuckler"
+      ],
+      "value": 1
+     }
+    ]
+   }
+  },
+  "Wizard Weapon Expertise": {
+   "name": "Wizard Weapon Expertise",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {
+      "unarmed": {
+       "rank": 2
+      }
+     }
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.attacks.weapon-base-club.rank",
+      "value": 2
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.attacks.weapon-base-crossbow.rank",
+      "value": 2
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.attacks.weapon-base-dagger.rank",
+      "value": 2
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.attacks.weapon-base-heavy-crossbow.rank",
+      "value": 2
+     },
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.proficiencies.attacks.weapon-base-staff.rank",
+      "value": 2
+     }
+    ]
+   }
+  },
+  "Wood Gate": {
+   "name": "Wood Gate",
+   "system": {
+    "slug": null,
+    "subfeatures": {
+     "proficiencies": {}
+    },
+    "rules": [
+     {
+      "key": "ActiveEffectLike",
+      "mode": "upgrade",
+      "path": "system.skills.survival.rank",
+      "predicate": [
+       "junction:wood:skill"
+      ],
+      "value": 1
+     }
+    ]
+   }
+  }
  }
 }
