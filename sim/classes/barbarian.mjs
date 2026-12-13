@@ -1,74 +1,69 @@
 /**
- * Barbarian (Player Core 2): a two-handed raging striker, one spec per remaster instinct (animal, dragon, fury,
- * giant, spirit, superstition — the six `barbarian-instinct` features published in Player Core 2).
+ * Barbarian (Player Core 2): a two-handed raging striker, one Subclass per remaster instinct — the ten
+ * `barbarian-instinct` features in `sim/data/paizo-feats.json`: animal, bloodrager (the class archetype), decay,
+ * dragon, elemental, fury, giant, ligneous, spirit, superstition.
  *
  * What moves combat numbers, and where it comes from in pf2e's packs:
  *
  * - **Rage** (`actions/class/barbarian/rage.json`, `feat-effects/effect-rage.json`): temporary Hit Points equal to
  *   level + Constitution, +2 damage on melee Strikes (halved, truncated, when agile), no concentrate actions unless
- *   they also have the rage trait. The remaster Rage has **no AC penalty**: neither file carries an AC modifier.
- *   Rage ends when the barbarian falls unconscious; Rage again in the same fight gives no temporary Hit Points
- *   (the 1-minute immunity) unless Revitalizing Rage (17th) and a full turn spent out of rage.
- * - **Quick-Tempered** (`actions/class/barbarian/quick-tempered.json`): Rage as a free action on rolling initiative,
- *   in anything but heavy armor. Modelled on `encounterStart`, so every fight opens raging; a `custom` Rage action
- *   covers the re-Rage after being revived.
- * - **Instinct rage damage** (each instinct's `AdjustModifier` on the `rage` slug, evaluated for the level here):
- *     fury 3 / 7 (7th) / 13 (Greater Weapon Specialization, 15th)        `class-features/fury-instinct.json`
- *     giant, with its larger weapon, 6 / 10 / 18                          `class-features/giant-instinct.json`
- *     dragon, draconic rage, 4 / 8 / 16                                    `class-features/dragon-instinct.json`
- *     spirit, spirit rage, 3 / 7 / 13                                      `class-features/spirit-instinct.json`
- *     superstition 3 / 7 / 13, or 4 / 8 / 16 against a witnessed caster   `class-features/superstition-instinct.json`
- *     animal, its own attacks, 2 / 5 / 12, and one die step up at 7th     `class-features/animal-instinct.json`
- * - **Instinct abilities**: the giant's clumsy 1 from the larger weapon; the animal's jaws and claw (bear) while
- *   raging, no weapons; superstition's +2 status to saves against magic and its once-per-10-minutes heal equal to
- *   the Rage temporary Hit Points; draconic and spirit rage's damage *type* (see the approximations).
- * - **Furious Footfalls** (3rd, `class-features/furious-footfalls.json`): +5 status to Speed, +10 while raging.
- * - **Brutality** (5th, `class-features/brutality.json`): critical specialization while raging — the sword's off-guard
- *   until the start of your next turn, the brawling group's Fortitude save against slowed 1.
- * - **Weapon Specialization** (7th) and **Greater Weapon Specialization** (15th): the chassis's own.
- * - **Juggernaut**, **Greater Juggernaut**, **Indomitable Will**: `saveAdjustmentsAt` from the snapshot.
- * - **Raging Resistance** (9th, `class-features/instinct.json`: 3 + Constitution) to each instinct's types.
- * - **Mighty Rage** (11th, `class-features/mighty-rage.json`): after Quick-Tempered, the first Strike of the first
- *   turn adds the Rage damage again.
- * - **Revitalizing Rage** (17th), as above. **Devastator** (19th) ignores 10 physical resistance — a no-op against
- *   the benchmark's enemies, which have no resistances.
+ *   they also have the rage trait. The remaster Rage has **no AC penalty**. Rage ends when the barbarian falls
+ *   unconscious; Rage again in the same fight gives no temporary Hit Points (the 1-minute immunity) unless
+ *   Revitalizing Rage (17th) and a full turn spent out of rage.
+ * - **Quick-Tempered**: Rage as a free action on rolling initiative, in anything but heavy armor (Invulnerable Rager
+ *   lifts that). Every fight opens raging; a `custom` Rage action covers the re-Rage after being revived.
+ * - **Instinct rage damage** (each instinct's `AdjustModifier` on the `rage` slug, base / 7th / 15th):
+ *     fury 3/7/13, giant 6/10/18 (its larger weapon, clumsy 1), dragon 4/8/16, spirit 3/7/13,
+ *     superstition 3/7/13 (4/8/16 against a witnessed caster), animal 2/5/12 (its own attacks, a die step at 7th),
+ *     decay 6/10/18 as poison (the barbarian takes 1/5/10 at the end of each of its turns),
+ *     elemental 4/6/12 (concealed against ranged attacks while raging), ligneous 6/10/18 (Speed −10 while raging),
+ *     bloodrager 2/4/8 with persistent bleed of half that on physical Strikes (its `FlatModifier`, 1/2/4).
+ * - **Instinct abilities** as listed; superstition's +2 status to saves against magic and its once-per-10-minutes
+ *   heal equal to the Rage temporary Hit Points.
+ * - **Furious Footfalls** (3rd): +5 status to Speed, +10 while raging. **Brutality** (5th): critical specialization
+ *   while raging (the sword's off-guard, the brawling group's slowed save). **Raging Resistance** (9th): 3 + Con to
+ *   each instinct's types (ligneous also weakness to fire of 3 + Con). **Mighty Rage** (11th): after Quick-Tempered,
+ *   the first Strike of the first turn adds the Rage damage again. Juggernaut and the save steps: the snapshot.
  *
- * The Default line (class feats, `feats/class/...`): Sudden Charge (1st), Swipe (4th), the instinct's 6th-level feat
- * (Giant's Stature, Animal Skin, Dragon's Rage Breath; none that moves numbers for fury, spirit or superstition),
- * Titan's Stature (12th, giant), Brutal Critical (18th). The fury instinct's bonus 1st-level feat is Raging
- * Intimidation, which lets it Demoralize while raging. Weapon: a greatsword (sword group), built Large for the giant;
- * the animal instinct is a bear. Hide armor until Animal Skin replaces it.
+ * Class feats this spec plays (Slots at every class feat level; `meta.slots`): Sudden Charge, Raging Intimidation,
+ * Intimidating Strike, Furious Finish, Swipe, Scars of Steel, Reactive Strike, Giant's Stature, Dragon's Rage Breath,
+ * Animal Skin, Elemental Explosion, Spirits' Interference, Scouring Rage, Cleave, Renewed Vigor, Invulnerable Rager,
+ * Share Rage, Follow-up Assault, Silencing Strike, Terrifying Howl, Knockback, Great Cleave, Titan's Stature,
+ * Predator's Pounce, Spirit's Wrath, Unbalancing Sweep, Whirlwind Strike, Giant's Lunge, Desperate Wrath, Furious
+ * Vengeance, Brutal Critical, Contagious Rage (and Unstoppable Juggernaut, which the feat compiler plays).
  *
- * Approximations (the engine has no seat for these): rage damage is an untyped `melee-damage` effect, so it lands on
- * the weapon's damage type even when draconic or spirit rage would change it (the benchmark's enemies have no
- * resistances or weaknesses, so the number is the same); Raging Resistance is a standing resistance on the spec, so
- * it also applies in the rare moments out of rage; Swipe rolls its two targets apart rather than one roll and one
- * damage; Sudden Charge's two Strides are paid for with Reactive Strikes like any Stride.
+ * Default line sources (summarised; dissent noted):
+ *   - Gortle's Barbarian Guide, PF2 Remastered,
+ *     https://docs.google.com/document/d/e/2PACX-1vRQGhpFfcHjNIdfZiw8jZymk4WemZIBljTsJbjgP1eoDvWU9_zIPaEBY9hy8-RvVW2l6SXEnvSjoA5F/pub
+ *     — the skeleton: Sudden Charge (1), Intimidating Strike (2), Swipe (4), Reactive Strike "almost compulsory" and
+ *     the instinct's 6th-level feat (Giant's Stature, Dragon's Rage Breath, Animal Skin, Elemental Explosion,
+ *     Spirits' Interference), Silencing Strike (10), Titan's Stature / Predator's Pounce / Spirit's Wrath (12),
+ *     Whirlwind Strike (14), Giant's Lunge or Desperate Wrath (16), Unstoppable Juggernaut (20). Its 8th-level
+ *     favourites (Furious Bully, Instinctive Strike) need maneuvers or concealment the benchmark lacks; the line
+ *     takes Reactive Strike or Invulnerable Rager there.
+ *   - RPGBOT's Barbarian handbook (pre-remaster, Oct 2023), https://rpgbot.net/p2/characters/classes/barbarian/ —
+ *     agreement on Sudden Charge, Swipe, Reactive Strike, Silencing Strike, Terrifying Howl, Whirlwind Strike, Brutal
+ *     Critical. Dissent: it rates Renewed Vigor and Furious Finish red; neither is on a default line. At 18th Gortle
+ *     prefers Perfect Clarity (unmodelled here: a fortune reroll), so the line takes Brutal Critical, which both rate.
+ *
+ * Approximations: rage damage is an untyped `melee-damage` effect (the benchmark has no resistances, so a changed
+ * damage type is the same number); Raging Resistance is standing; Swipe and Whirlwind Strike roll each target apart;
+ * Sudden Charge's Strides are paid for with Reactive Strikes; elemental's concealment and Spirits' Interference are a
+ * 20% chance that a ranged attack's damage is lost (a DC 5 flat check); Share Rage gives an ally +2 melee damage and
+ * level + 3 temporary Hit Points; Bloodrager Dedication fills the 2nd-level Slot and its spells are not modelled.
  */
 import { weaponStrike } from "../chassis.mjs";
 import { addCondition, addEffect, has } from "../rules/conditions.mjs";
 import { parseFormula, rollFormula } from "../rules/dice.mjs";
-import { CRITICAL_SUCCESS } from "../rules/degree.mjs";
-import { applyEffects, dealDamage, heal, offerReactiveStrikes, saveAction, strike, stride, traitsOf } from "../engine/actions.mjs";
-import { distance, foesOf, isUp } from "../engine/state.mjs";
-import { scoreOf, threatPerAction } from "../policy/greedy.mjs";
-import { chassisFor, featureLevel, primarySkill, saveAdjustmentsAt, secondarySkill, skillModifier } from "./paizo.mjs";
-
-export const meta = {
-    id: "barbarian",
-    catalogue: { class: "barbarian" },
-    name: "Barbarian",
-    subclasses: ["animal", "dragon", "fury", "giant", "spirit", "superstition"],
-    defaultSubclass: "giant",
-    slots: {
-        1: ["sudden-charge", "raging-intimidation"],
-        4: ["swipe", "none"],
-        6: ["instinct", "none"],
-        18: ["brutal-critical", "none"],
-    },
-};
+import { CRITICAL_SUCCESS, SUCCESS } from "../rules/degree.mjs";
+import { applyEffects, checkAction, dealDamage, heal, saveAction, strike, traitsOf } from "../engine/actions.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
+import { threatPerAction } from "../policy/greedy.mjs";
+import { catalogueMarks, chassisFor, featureLevel, primarySkill, saveAdjustmentsAt, secondarySkill, skillModifier } from "./paizo.mjs";
+import { diceOf, facesOf, groupStrike, martialAllowed, martialPlugin, mstate, strikeThen, suddenCharge, swipe, tripCheck, variant, whirlwind } from "./fighter.mjs";
 
 const SLUG = "barbarian";
+const INSTINCTS = ["animal", "bloodrager", "decay", "dragon", "elemental", "fury", "giant", "ligneous", "spirit", "superstition"];
 
 /** Feature levels, read from the snapshot (`sim/data/paizo-classes.json`). */
 const LEVEL = {
@@ -82,34 +77,119 @@ const LEVEL = {
     revitalizing: featureLevel(SLUG, /^Revitalizing Rage/) ?? 17,
 };
 
-/** An instinct's Rage damage at a level: base, from the specialization ability (7th), from greater (15th). */
+/** An instinct's Rage damage: base, from the specialization ability (7th), from greater (15th). */
 const RAGE_STEPS = {
-    fury: [3, 7, 13],
-    giant: [6, 10, 18],
-    dragon: [4, 8, 16],
-    spirit: [3, 7, 13],
-    superstition: [3, 7, 13],
-    animal: [2, 5, 12],
+    fury: [3, 7, 13], giant: [6, 10, 18], dragon: [4, 8, 16], spirit: [3, 7, 13], superstition: [3, 7, 13], animal: [2, 5, 12],
+    decay: [6, 10, 18], elemental: [4, 6, 12], ligneous: [6, 10, 18], bloodrager: [2, 4, 8],
 };
 /** Superstition's extra against a creature seen Casting a Spell: 4/8/16 less 3/7/13. */
 const CASTER_EXTRA = [1, 1, 3];
+/** Decay's rotting rage: damage the barbarian takes at the end of each of its turns (`decay-instinct.json` text). */
+const ROT = [1, 5, 10];
+/** Bloodrager's blood rage: persistent bleed on physical Strikes (`bloodrager.json`'s FlatModifier: 1, 2 at 7th, 4 at 15th). */
+const BLEED = [1, 2, 4];
 
-/** Raging Resistance's damage types per instinct (giant's energy choice: fire; dragon: a cinder dragon, fire). */
+/** Raging Resistance's damage types (giant's energy and the dragon's breath: fire; elemental: a fire instinct). */
 const RESISTS = {
-    animal: ["piercing", "slashing"],
-    dragon: ["piercing", "fire"],
-    fury: ["bludgeoning", "piercing", "slashing"],
-    giant: ["bludgeoning", "fire"],
-    spirit: ["void"],
-    superstition: [],
+    animal: ["piercing", "slashing"], dragon: ["piercing", "fire"], fury: ["bludgeoning", "piercing", "slashing"], giant: ["bludgeoning", "fire"],
+    spirit: ["void"], superstition: [], decay: ["poison"], elemental: ["fire"], ligneous: ["piercing", "slashing"], bloodrager: ["slashing", "bleed"],
 };
 
 const tier = (level) => (level >= LEVEL.greaterSpecialization ? 2 : level >= LEVEL.specialization ? 1 : 0);
 
-/** A spell an enemy casts, for superstition: the benchmark spellcaster's ray and area, or anything tagged a spell. */
+/** A spell an enemy casts: the benchmark spellcaster's ray and area, or anything tagged a spell. */
 function isSpell(action) {
     return (action?.traits ?? []).includes("spell") || /^spell-|^area-blast$/.test(action?.id ?? "");
 }
+
+/** Each instinct's 6th-level feat (its own), or Reactive Strike where it has none worth a Slot. */
+const INSTINCT_FEAT = { giant: "giants-stature", dragon: "dragons-rage-breath", animal: "animal-skin", elemental: "elemental-explosion", spirit: "spirits-interference" };
+
+/** The Default line per instinct. */
+function lineFor(instinct) {
+    const own = INSTINCT_FEAT[instinct];
+    const line = {
+        1: "sudden-charge", 2: "intimidating-strike", 4: "swipe", 6: own ?? "reactive-strike", 8: own ? "reactive-strike" : "invulnerable-rager",
+        10: "silencing-strike", 12: "terrifying-howl", 14: "whirlwind-strike", 16: "desperate-wrath", 18: "brutal-critical", 20: "unstoppable-juggernaut",
+    };
+    if (instinct === "giant") Object.assign(line, { 12: "titans-stature", 16: "giants-lunge" });
+    if (instinct === "animal") Object.assign(line, { 12: "predators-pounce" });
+    if (instinct === "spirit") Object.assign(line, { 12: "spirits-wrath" });
+    if (instinct === "bloodrager") line[2] = "bloodrager-dedication";
+    return line;
+}
+
+const PLAYED = {
+    1: ["sudden-charge", "raging-intimidation"],
+    2: ["intimidating-strike", "furious-finish"],
+    4: ["swipe", "scars-of-steel"],
+    6: ["reactive-strike", "giants-stature", "dragons-rage-breath", "animal-skin", "elemental-explosion", "spirits-interference", "scouring-rage", "cleave"],
+    8: ["renewed-vigor", "invulnerable-rager", "share-rage", "follow-up-assault"],
+    10: ["silencing-strike", "terrifying-howl", "knockback", "great-cleave"],
+    12: ["titans-stature", "predators-pounce", "spirits-wrath", "unbalancing-sweep"],
+    14: ["whirlwind-strike", "giants-lunge"],
+    16: ["desperate-wrath", "furious-vengeance"],
+    18: ["brutal-critical"],
+    20: ["contagious-rage"],
+};
+const ALL_PLAYED = Object.values(PLAYED).flat();
+const FEAT_LEVELS = [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
+const playableAt = (slot) => Object.entries(PLAYED).filter(([l]) => Number(l) <= slot).flatMap(([, s]) => s);
+
+function slotTable() {
+    const def = lineFor("giant");
+    return Object.fromEntries(FEAT_LEVELS.map((l) => [l, [def[l], ...playableAt(l).filter((s) => s !== def[l]), "none"]]));
+}
+
+const CHASSIS = "a proficiency or save step, from the snapshot's chassis";
+const MARKS = catalogueMarks({
+    modelled: {
+        "the subclass's own rage damage, resistance and ability": INSTINCTS.map((i) => (i === "bloodrager" ? "bloodrager" : `${i}-instinct`)),
+        "Rage, Quick-Tempered and the instinct's choice": ["rage", "quick-tempered", "instinct"],
+        "+5/+10 status to Speed": ["furious-footfalls"],
+        "expert weapons from the snapshot; critical specialization while raging": ["brutality"],
+        "resistance per instinct while raging": ["raging-resistance"],
+        "the first Strike after Quick-Tempered adds the Rage damage again": ["mighty-rage"],
+        "temporary Hit Points again after a full turn out of rage": ["revitalizing-rage"],
+        [CHASSIS]: ["weapon-specialization", "reflex-expertise", "medium-armor-expertise", "weapon-mastery", "greater-weapon-specialization-barbarian", "heightened-senses", "perception-mastery", "armor-of-fury"],
+    },
+    inert: {
+        "senses: no benchmark creature is concealed, hidden or invisible": ["acute-vision", "acute-scent", "nocturnal-senses", "supernatural-senses", "instinctive-strike"],
+        "a skill or exploration benefit": ["adrenaline-rush", "raging-athlete", "spiritual-guides", "bashing-charge", "furious-sprint", "impressive-landing"],
+        "the benchmark's creatures impose no fear, emotion, sickened or enfeebled on the party": ["draconic-arrogance", "shake-it-off", "inner-strength", "creature-comforts"],
+        "Quick-Tempered already opens every fight raging": ["wounded-rage", "moment-of-clarity"],
+        "a damage type choice: no benchmark creature has resistances or weaknesses": ["elemental-evolution", "annihilating-swing"],
+        "Devastator ignores resistance: no benchmark creature has any": ["devastator"],
+        "objects and spell manifestations: the benchmark has none": ["shattering-blows", "sunder-spell", "sunder-enchantment"],
+        "flight changes nothing on the benchmark's one-dimensional line": ["dragons-rage-wings"],
+        "a second Rage's temporary Hit Points: a barbarian rarely Rages twice in one fight here": ["second-wind"],
+    },
+    unmodelled: {
+        "no thrown-weapon or ranged Build": ["raging-thrower", "oversized-throw", "penetrating-projectile"],
+        "Grapple, Disarm and the maneuvers built on them are not on the barbarian's lines": ["brutal-bully", "furious-bully", "thrash", "collateral-thrash", "whirlwind-toss", "disarming-assault", "embrace-the-pain", "furious-grab", "tangle-of-battle", "awesome-blow"],
+        "stupefied, drained and deafened are not in the engine's conditions": ["mage-hunter", "vicious-evisceration", "resounding-blow"],
+        "moving through enemies, and following a retreating foe, are not modelled on the line": ["barreling-charge", "overpowering-charge", "no-escape", "sudden-leap"],
+        "morph and polymorph unarmed follow-ups": ["rip-and-tear", "brutal-crush", "animalistic-brutality", "towering-transformation", "meditate-on-this"],
+        "a polymorph into Dragon Form": ["dragon-transformation"],
+        "Come and Get Me's exchange of off-guard and temporary Hit Points": ["come-and-get-me", "vengeful-strike"],
+        "a fortune reroll after the roll is judged": ["perfect-clarity"],
+        "throwing an ally": ["friendly-toss"],
+        "Earthquake's terrain and collapse": ["quaking-stomp"],
+        "a piercing two-hander's impaling hold": ["impaling-thrust"],
+    },
+});
+
+export const meta = {
+    id: "barbarian",
+    catalogue: { class: "barbarian" },
+    name: "Barbarian",
+    subclasses: INSTINCTS,
+    defaultSubclass: "giant",
+    slots: slotTable(),
+    handles: ALL_PLAYED,
+    marks: MARKS,
+    lineFor,
+};
 
 /** The barbarian's state for this fight, on the combatant (specs are shared between trials). */
 function stateOf(actor) {
@@ -117,7 +197,10 @@ function stateOf(actor) {
 }
 
 function freshState() {
-    return { raging: false, tempReady: true, stature: false, flourished: false, myTurn: false, thisTurnCalm: false, fullCalmTurn: false, casters: new Set(), current: null, healedThisFight: false };
+    return {
+        raging: false, tempReady: true, stature: false, lunge: false, myTurn: false, thisTurnCalm: false, fullCalmTurn: false, casters: new Set(),
+        current: null, healedThisFight: false, rageRound: 0, shared: false, explosion: false, interference: false, wrath: false, thisHit: null, lastMiss: false,
+    };
 }
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -127,6 +210,9 @@ function freshState() {
 function startRage(fight, actor, cfg, { quick = false } = {}) {
     const m = stateOf(actor);
     m.raging = true;
+    m.rageRound = fight.round;
+    m.shared = false;
+    m.explosion = false;
     // Temporary Hit Points once per minute; Revitalizing Rage needs only one full turn out of rage.
     const tempAllowed = m.tempReady || (cfg.level >= LEVEL.revitalizing && m.fullCalmTurn);
     let gained = 0;
@@ -138,19 +224,17 @@ function startRage(fight, actor, cfg, { quick = false } = {}) {
     }
     addEffect(actor, { slug: "rage", modifiers: [{ domains: ["melee-damage"], value: cfg.rage, type: "untyped" }] }, null);
     if (cfg.animalSkin) addEffect(actor, { slug: "animal-skin", modifiers: [{ domains: ["ac"], value: cfg.animalSkin, type: "item" }] }, null);
-    // Superstitious Resilience: regain Hit Points equal to the temporary Hit Points gained, once per 10 minutes —
-    // once per fight, since the day rests 10 minutes between them.
     if (cfg.instinct === "superstition" && gained > 0 && !m.healedThisFight) {
         m.healedThisFight = true;
         heal(fight, actor, actor, gained);
     }
-    // Mighty Rage: after Quick-Tempered, the first Strike of the first turn adds the Rage damage again.
     if (quick && cfg.level >= LEVEL.mightyRage) {
-        addEffect(actor, {
-            slug: "mighty-rage",
-            modifiers: [{ domains: ["melee-damage"], value: cfg.rage, type: "untyped" }],
-            expiry: { of: actor.id, phase: "end", turns: 1 },
-        }, null);
+        addEffect(actor, { slug: "mighty-rage", modifiers: [{ domains: ["melee-damage"], value: cfg.rage, type: "untyped" }], expiry: { of: actor.id, phase: "end", turns: 1 } }, null);
+    }
+    // Scouring Rage (6th): every enemy within 20 feet takes the level in damage, basic Fortitude against class DC.
+    if (cfg.scouring) {
+        const near = foesOf(fight, actor).filter((f) => distance(actor, f) <= 20);
+        if (near.length) saveAction(fight, actor, { action: { id: "scouring-rage", kind: "save", dc: "class", save: "fortitude", basic: true, damage: String(cfg.level), type: "untyped" }, targets: near });
     }
 }
 
@@ -158,24 +242,27 @@ function endRage(actor) {
     const m = stateOf(actor);
     m.raging = false;
     m.stature = false;
+    m.lunge = false;
+    m.interference = false;
     // Revitalizing Rage counts full turns out of rage: a turn already under way when rage ends is not one.
     m.thisTurnCalm = !m.myTurn;
     actor.temp = 0;
-    actor.effects = actor.effects.filter((e) => !["rage", "animal-skin", "mighty-rage", "superstition-caster"].includes(e.slug));
+    actor.effects = actor.effects.filter((e) => !["rage", "animal-skin", "mighty-rage", "superstition-caster", "desperate-wrath"].includes(e.slug));
 }
 
-/** Whether the policy may take `action` now: rage gates, the concentrate restriction, one flourish a turn. */
-function allowedNow(actor, action) {
+/** Whether the policy may take `action` now: rage gates, the concentrate restriction, the kit's flourish and press. */
+function allowedNow(actor, action, target, state) {
     const m = stateOf(actor);
-    const needs = action.needs;
+    const needs = action.rage;
     if (needs === "raging" && !m.raging) return false;
     if (needs === "calm" && m.raging) return false;
-    if (needs === "stature" && !m.stature) return false;
-    if (needs === "no-stature" && m.stature) return false;
+    if (action.stature === true && !m.stature) return false;
+    if (action.stature === false && m.stature) return false;
+    if (action.lunge === true && !m.lunge) return false;
+    if (action.lunge === false && m.lunge) return false;
     const traits = traitsOf(action);
     if (m.raging && traits.has("concentrate") && !traits.has("rage") && !action.rageAllowed) return false;
-    if (traits.has("flourish") && m.flourished) return false;
-    return true;
+    return martialAllowed(actor, action, target, state);
 }
 
 /** The melee Strike the barbarian would swing now. */
@@ -184,10 +271,10 @@ function primaryStrike(actor, strikes) {
 }
 
 /* ------------------------------------------------------------------------------------------------ */
-/*  The plugin: Quick-Tempered, rage's end, Brutality, Mighty Rage, Brutal Critical, superstition    */
+/*  The plugin                                                                                       */
 /* ------------------------------------------------------------------------------------------------ */
 
-function barbarianPlugin(cfg) {
+function barbarianPlugin(cfg, strikes) {
     const brawlingSave = {
         id: "brawling-critical", kind: "save", dc: "class", save: "fortitude",
         effects: {
@@ -199,15 +286,21 @@ function barbarianPlugin(cfg) {
         owner.effects = owner.effects.filter((e) => e.slug !== "superstition-caster" && e.slug !== "superstition-saves");
         stateOf(owner).current = null;
     };
+    const cleaveFrom = (fight, owner, dead, depth) => {
+        if (!isUp(owner)) return;
+        const s = primaryStrike(owner, strikes);
+        const next = foesOf(fight, owner).find((f) => Math.abs(f.position - dead.position) <= 5 && distance(owner, f) <= (s.reach ?? 5));
+        if (!next) return;
+        const r = strike(fight, owner, { action: { ...s, id: "cleave", feature: "cleave" }, targets: [next] }, { attacksMade: owner.attacksMade, reaction: true });
+        if (cfg.greatCleave && depth < 6 && r && !isUp(next)) cleaveFrom(fight, owner, next, depth + 1);
+    };
     return {
         id: "barbarian",
         on: {
             encounterStart: ({ fight, owner }) => {
                 owner.memory.barbarian = freshState();
                 if (!isUp(owner)) return;
-                // Titan Mauler: the larger weapon's clumsy 1, which nothing removes while it is wielded.
                 if (cfg.instinct === "giant") addCondition(owner, { slug: "clumsy", value: 1, source: null });
-                // Quick-Tempered: Rage as a free action on rolling initiative (medium armor, so allowed).
                 startRage(fight, owner, cfg, { quick: true });
             },
             downed: ({ owner, target }) => {
@@ -217,30 +310,40 @@ function barbarianPlugin(cfg) {
                 if (actor !== owner) return;
                 const m = stateOf(owner);
                 m.myTurn = true;
-                m.flourished = false;
+                // Desperate Wrath (16th): at half Hit Points or less, +2 to attacks, −1 to AC and saves, while raging.
+                if (cfg.desperateWrath) {
+                    owner.effects = owner.effects.filter((e) => e.slug !== "desperate-wrath");
+                    if (m.raging && owner.hp <= owner.maxHp / 2) {
+                        addEffect(owner, { slug: "desperate-wrath", feature: "desperate-wrath", modifiers: [
+                            { domains: ["attack"], value: 2, type: "circumstance" }, { domains: ["ac"], value: -1, type: "untyped" }, { domains: ["saving-throw"], value: -1, type: "untyped" },
+                        ] }, owner.id);
+                    }
+                }
             },
-            turnEnd: ({ owner, actor }) => {
+            turnEnd: ({ fight, owner, actor }) => {
                 if (actor !== owner) return;
-                // turnStart is not emitted for an unconscious barbarian, so the next turn's footing is set here.
                 const m = stateOf(owner);
                 if (m.thisTurnCalm && !m.raging) m.fullCalmTurn = true;
                 m.myTurn = false;
                 m.thisTurnCalm = !m.raging;
                 clearTransient(owner);
+                // Decay's rotting rage eats its own flesh at the end of each turn.
+                if (cfg.rot && m.raging && isUp(owner)) dealDamage(fight, { actor: null, target: owner, byType: new Map([["untyped", cfg.rot]]) });
             },
             actionStart: ({ owner, actor, action, choice }) => {
                 const m = stateOf(owner);
                 m.current = { actor, action };
                 if (actor === owner) {
-                    if (traitsOf(action).has("flourish")) m.flourished = true;
-                    // Superstition's higher Rage damage against a creature it has seen Cast a Spell.
+                    m.lastMiss = m.thisMiss ?? false;
+                    m.thisMiss = false;
+                    m.prevHit = m.thisHit;
+                    m.thisHit = null;
                     const target = choice?.targets?.[0];
                     if (cfg.instinct === "superstition" && m.raging && target && m.casters.has(target.id)) {
                         addEffect(owner, { slug: "superstition-caster", modifiers: [{ domains: ["melee-damage"], value: cfg.casterExtra, type: "untyped" }] }, null);
                     }
                 } else if (actor.side !== owner.side && isSpell(action)) {
                     m.casters.add(actor.id);
-                    // Superstitious Resilience: +2 status to saves against magic while raging.
                     if (cfg.instinct === "superstition" && m.raging) {
                         addEffect(owner, { slug: "superstition-saves", modifiers: [{ domains: ["saving-throw"], value: 2, type: "status" }] }, null);
                     }
@@ -249,36 +352,68 @@ function barbarianPlugin(cfg) {
             actionEnd: ({ owner }) => clearTransient(owner),
             actionDisrupted: ({ owner }) => clearTransient(owner),
             strike: ({ fight, owner, actor, target, action, degree }) => {
-                if (actor !== owner) return;
                 const m = stateOf(owner);
-                owner.effects = owner.effects.filter((e) => e.slug !== "mighty-rage");
-                if (degree !== CRITICAL_SUCCESS || !target || target.dead || target.hp <= 0) return;
-                const melee = !action.range;
-                // Brutality: critical specialization while raging.
-                if (melee && m.raging && cfg.level >= LEVEL.brutality) {
-                    if (action.group === "sword") {
-                        applyEffects(fight, owner, target, [{ type: "condition", slug: "off-guard", duration: { turns: 1, phase: "start" } }]);
-                    } else if (action.group === "brawling") {
-                        saveAction(fight, owner, { action: brawlingSave, targets: [target] });
+                // Furious Vengeance (16th): an enemy in reach critically hits you in melee; Strike it.
+                if (cfg.furiousVengeance && actor.side !== owner.side && target === owner && degree === CRITICAL_SUCCESS && !isRanged(action) && !owner.reactionUsed && isUp(owner)) {
+                    const s = primaryStrike(owner, strikes);
+                    if (distance(owner, actor) <= (s.reach ?? 5)) {
+                        owner.reactionUsed = true;
+                        strike(fight, owner, { action: { ...s, id: "furious-vengeance", feature: "furious-vengeance" }, targets: [actor] }, { attacksMade: 0, reaction: true });
                     }
+                }
+                if (actor !== owner) return;
+                owner.effects = owner.effects.filter((e) => e.slug !== "mighty-rage");
+                if (!isRanged(action)) {
+                    if (degree >= SUCCESS) m.thisHit = target;
+                    else m.thisMiss = true;
+                }
+                // Bloodrager's blood rage: persistent bleed on a physical hit (the higher of two bleeds stays).
+                if (cfg.bleed && m.raging && degree >= SUCCESS && isUp(target)) {
+                    const held = target.persistent.find((p) => p.type === "bleed" && p.source === owner.id);
+                    if (!held) target.persistent.push({ formula: String(cfg.bleed), type: "bleed", source: owner.id, feature: "blood-rage" });
+                }
+                // Cleave (6th): a melee Strike drops a foe; Strike one beside it (Great Cleave: on while they drop).
+                if (cfg.cleave && !isRanged(action) && target && !isUp(target) && !owner.reactionUsed && isUp(owner)) {
+                    owner.reactionUsed = true;
+                    cleaveFrom(fight, owner, target, 0);
+                }
+                if (degree !== CRITICAL_SUCCESS || !target || target.dead || target.hp <= 0) return;
+                const melee = !isRanged(action);
+                if (melee && m.raging && cfg.level >= LEVEL.brutality) {
+                    if (action.group === "sword") applyEffects(fight, owner, target, [{ type: "condition", slug: "off-guard", duration: { turns: 1, phase: "start" } }]);
+                    else if (action.group === "brawling") saveAction(fight, owner, { action: brawlingSave, targets: [target] });
                 }
                 // Brutal Critical (18th): one more weapon die, not doubled, and persistent bleed of two dice.
                 if (melee && cfg.brutalCritical && isUp(target)) {
                     const faces = parseFormula(action.damage).dice[0]?.faces ?? 12;
-                    const extra = rollFormula(`1d${faces}`, fight.rng);
-                    dealDamage(fight, { actor: owner, target, byType: new Map([[action.type, extra]]), crit: true, physical: true });
-                    if (!target.dead) target.persistent.push({ formula: `2d${faces}`, type: "bleed", source: owner.id });
+                    dealDamage(fight, { actor: owner, target, byType: new Map([[action.type, rollFormula(`1d${faces}`, fight.rng)]]), crit: true, physical: true, feature: "brutal-critical" });
+                    if (!target.dead) target.persistent.push({ formula: `2d${faces}`, type: "bleed", source: owner.id, feature: "brutal-critical" });
                 }
             },
-            beforeDamage: ({ fight, owner, actor, target, hit }) => {
-                // Superstition's Raging Resistance applies to all damage from spells (the two traditions chosen are
-                // taken to cover the benchmark caster's).
-                if (cfg.instinct !== "superstition" || target !== owner || !cfg.resistance) return;
+            beforeDamage: ({ fight, owner, actor, target, hit, crit, physical }) => {
+                if (target !== owner || !actor || actor.side === owner.side) return;
                 const m = stateOf(owner);
-                if (!m.raging || !actor || m.current?.actor !== actor || !isSpell(m.current.action)) return;
-                const prevented = Math.min(hit.amount, cfg.resistance);
-                hit.amount -= prevented;
-                fight.telemetry.add(owner.seat, "mitigated", prevented);
+                const current = m.current?.actor === actor ? m.current.action : null;
+                // Elemental rage's concealment and Spirits' Interference: a DC 5 flat check on ranged attacks.
+                if (m.raging && current && isRanged(current) && (cfg.instinct === "elemental" || m.interference) && fight.rng.die(20) < 5) {
+                    fight.telemetry.add(owner.seat, "mitigated", hit.amount, cfg.instinct === "elemental" ? "elemental-instinct" : "spirits-interference");
+                    hit.amount = 0;
+                    return;
+                }
+                // Scars of Steel (4th, once a day): a physical critical hit; resist Con + half level of it.
+                if (cfg.scars && crit && physical && !owner.reactionUsed && !(owner.dayUsed.get("scars-of-steel") > 0)) {
+                    owner.reactionUsed = true;
+                    owner.dayUsed.set("scars-of-steel", 1);
+                    const prevented = Math.min(hit.amount, cfg.scars);
+                    hit.amount -= prevented;
+                    fight.telemetry.add(owner.seat, "mitigated", prevented, "scars-of-steel");
+                }
+                // Superstition's Raging Resistance applies to all damage from spells.
+                if (cfg.instinct === "superstition" && cfg.resistance && m.raging && current && isSpell(current)) {
+                    const prevented = Math.min(hit.amount, cfg.resistance);
+                    hit.amount -= prevented;
+                    fight.telemetry.add(owner.seat, "mitigated", prevented);
+                }
             },
         },
     };
@@ -290,79 +425,22 @@ function barbarianPlugin(cfg) {
 
 function rageAction(cfg) {
     return {
-        id: "rage", kind: "custom", cost: 1, traits: ["barbarian", "concentrate", "emotion", "mental"], needs: "calm",
+        id: "rage", kind: "custom", cost: 1, traits: ["barbarian", "concentrate", "emotion", "mental"], rage: "calm",
         candidates: (fight, actor) => (stateOf(actor).raging ? [] : [{ targets: [] }]),
-        // Worth more than any Strike, so it comes first: the damage over the fight and the temporary Hit Points.
         score: (fight, actor) => (stateOf(actor).tempReady ? cfg.tempHp : 0) + 3 * Math.max(1, threatPerAction(fight, actor)),
         run: (fight, actor) => startRage(fight, actor, cfg),
     };
 }
 
-/** Giant's Stature (6th): Large, reach +5 (Titan's Stature at 12th: Huge, +10) until the rage ends. */
-function statureAction() {
+/** A once-per-rage self action: `flag` on the barbarian's state, `run` its effect. */
+function rageOnce({ id, flag, cost = 1, traits = [], score, run }) {
     return {
-        id: "giants-stature", kind: "custom", cost: 1, traits: ["barbarian", "polymorph", "primal", "rage"], needs: "raging",
-        candidates: (fight, actor) => (stateOf(actor).stature ? [] : [{ targets: [] }]),
-        score: (fight, actor) => 2.5 * Math.max(1, threatPerAction(fight, actor)),
+        id, kind: "custom", cost, traits: ["barbarian", "rage", ...traits], rage: "raging", feature: id,
+        candidates: (fight, actor) => (stateOf(actor)[flag] ? [] : [{ targets: [] }]),
+        score: (fight, actor, cand, state) => score(fight, actor, state),
         run: (fight, actor) => {
-            stateOf(actor).stature = true;
-            addCondition(actor, { slug: "clumsy", value: 1, source: null });
-        },
-    };
-}
-
-/** Sudden Charge (1st, `feats/class/shared-class-feats/level-1/sudden-charge.json`): Stride twice, then a melee Strike. */
-function suddenChargeAction(strikes) {
-    return {
-        id: "sudden-charge", kind: "custom", cost: 2, traits: ["barbarian", "flourish", "attack"],
-        candidates: (fight, actor) => {
-            if (has(actor, "grabbed") || has(actor, "immobilized")) return [];
-            const s = primaryStrike(actor, strikes);
-            const reach = s.reach ?? 5;
-            const far = 2 * (actor.spec.speed ?? 25) + reach;
-            return foesOf(fight, actor).filter((f) => distance(actor, f) > reach && distance(actor, f) <= far).map((f) => ({ targets: [f] }));
-        },
-        score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: primaryStrike(actor, strikes), targets: cand.targets }, state),
-        run: (fight, actor, choice) => {
-            const s = primaryStrike(actor, strikes);
-            const target = choice.targets[0];
-            const reach = s.reach ?? 5;
-            for (let i = 0; i < 2 && isUp(actor) && isUp(target) && distance(actor, target) > reach; i++) {
-                offerReactiveStrikes(fight, actor, "move");
-                if (isUp(actor)) stride(fight, actor, target.position, reach);
-            }
-            if (isUp(actor) && isUp(target) && distance(actor, target) <= reach) strike(fight, actor, { action: s, targets: [target] });
-        },
-    };
-}
-
-/**
- * Swipe (4th, `feats/class/shared-class-feats/level-4/swipe.json`): one Strike against two foes in reach, counting
- * as two attacks. Approximation: two Strikes at the same multiple attack penalty, rolled apart.
- */
-function swipeAction(strikes) {
-    return {
-        id: "swipe", kind: "custom", cost: 2, attacksCounted: 2, traits: ["barbarian", "fighter", "flourish", "attack"],
-        candidates: (fight, actor, state) => {
-            const s = primaryStrike(actor, strikes);
-            const inReach = foesOf(fight, actor).filter((f) => distance(actor, f) <= (s.reach ?? 5));
-            if (inReach.length < 2) return [];
-            const ranked = inReach
-                .map((f) => ({ f, v: scoreOf(fight, actor, { action: s, targets: [f] }, state) }))
-                .sort((a, b) => b.v - a.v);
-            return [{ targets: [ranked[0].f, ranked[1].f] }];
-        },
-        score: (fight, actor, cand, state) => {
-            const s = primaryStrike(actor, strikes);
-            return cand.targets.reduce((sum, t) => sum + scoreOf(fight, actor, { action: s, targets: [t] }, state), 0);
-        },
-        run: (fight, actor, choice) => {
-            const s = primaryStrike(actor, strikes);
-            const made = actor.attacksMade;
-            for (const t of choice.targets) {
-                if (isUp(actor) && isUp(t)) strike(fight, actor, { action: s, targets: [t] }, { attacksMade: made });
-            }
-            actor.attacksMade = made + 2;
+            stateOf(actor)[flag] = true;
+            run?.(fight, actor);
         },
     };
 }
@@ -372,23 +450,28 @@ function swipeAction(strikes) {
 /* ------------------------------------------------------------------------------------------------ */
 
 export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "barbarian" } = {}) {
-    const instinct = meta.subclasses.includes(subclass) ? subclass : meta.defaultSubclass;
-    const slot = (n, fallback) => picks[n] ?? fallback;
-    const first = slot(1, "sudden-charge");
-    const hasSudden = first === "sudden-charge" || instinct === "fury";
-    const hasIntimidation = first === "raging-intimidation" || instinct === "fury";
-    const hasSwipe = level >= 4 && slot(4, "swipe") === "swipe";
-    const instinctFeat = level >= 6 && slot(6, "instinct") === "instinct";
-    const brutalCritical = level >= 18 && slot(18, "brutal-critical") === "brutal-critical";
+    const instinct = INSTINCTS.includes(subclass) ? subclass : meta.defaultSubclass;
+    const line = lineFor(instinct);
+    const chosen = new Set();
+    for (const l of FEAT_LEVELS) {
+        if (l > level) continue;
+        // Bloodrager Dedication fills the bloodrager's 2nd-level Slot.
+        const pick = instinct === "bloodrager" && l === 2 ? "bloodrager-dedication" : (picks[l] === "instinct" ? INSTINCT_FEAT[instinct] : picks[l]) ?? line[l];
+        if (pick && pick !== "none") chosen.add(pick);
+    }
+    // The fury instinct's bonus 1st-level feat: Raging Intimidation.
+    if (instinct === "fury") chosen.add("raging-intimidation");
+    const has = (slug) => chosen.has(slug);
+    const ownFeat = (slug, inst) => has(slug) && instinct === inst;
 
-    // Animal Skin (6th, `feats/class/barbarian/level-6/animal-skin.json`): unarmored defense to expert, +2 item to AC
-    // while raging (+3 with Greater Juggernaut), Dexterity cap +3. Before it, and for every other instinct, hide armor
-    // (`equipment/hide-armor.json`: +3 AC, Dexterity cap +2).
-    const animalSkin = instinct === "animal" && instinctFeat;
+    const animalSkin = ownFeat("animal-skin", "animal");
+    const heavy = has("invulnerable-rager") && !animalSkin;
     const c = chassisFor(SLUG, {
         level, key: "str",
         attributes: { str: "key", con: "high", dex: "mid", wis: "low", int: "dump", cha: "dump" },
-        armor: animalSkin ? { category: "unarmored", item: 0, dexCap: 3 } : { category: "medium", item: 3, dexCap: 2 },
+        // Hide armor (+3, cap +2); full plate with Invulnerable Rager (+6, cap +0, heavy at the medium rank); Animal
+        // Skin unarmored (expert, +2/+3 item while raging, cap +3).
+        armor: animalSkin ? { category: "unarmored", item: 0, dexCap: 3 } : heavy ? { category: "medium", item: 6, dexCap: 0 } : { category: "medium", item: 3, dexCap: 2 },
         weapon: { category: instinct === "animal" ? "unarmed" : "martial" },
         overrides: animalSkin ? { armor: { 1: 1, 6: 2, 19: 3 } } : {},
     });
@@ -396,76 +479,233 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const t = tier(level);
     const rage = RAGE_STEPS[instinct][t];
     const cfg = {
-        level,
-        instinct,
-        rage,
+        level, instinct, rage,
         tempHp: level + c.attr.con,
         casterExtra: CASTER_EXTRA[t],
         animalSkin: animalSkin ? (level >= LEVEL.greaterJuggernaut ? 3 : 2) : 0,
         resistance: level >= LEVEL.ragingResistance ? 3 + c.attr.con : 0,
-        brutalCritical,
+        brutalCritical: has("brutal-critical"),
+        rot: instinct === "decay" ? ROT[t] : 0,
+        bleed: instinct === "bloodrager" ? BLEED[t] : 0,
+        scouring: has("scouring-rage"),
+        scars: has("scars-of-steel") ? c.attr.con + Math.floor(level / 2) : 0,
+        cleave: has("cleave") || has("great-cleave"),
+        greatCleave: has("great-cleave"),
+        desperateWrath: has("desperate-wrath"),
+        furiousVengeance: has("furious-vengeance"),
     };
 
-    // Strikes. Rage's damage is an effect while raging (see startRage); an agile attack takes half of it, so the
-    // agile claw carries the other half off its own formula (it only exists while raging).
+    // Strikes. Rage's damage is an effect while raging; the agile claw carries the other half off its own formula.
     const strikes = [];
-    if (instinct === "animal") {
-        const step = level >= LEVEL.specialization; // the specialization ability's die step
-        strikes.push({ ...weaponStrike(c, { id: "jaws", die: step ? "d12" : "d10", type: "piercing", traits: ["unarmed"] }), group: "brawling", needs: "raging" });
-        strikes.push({ ...weaponStrike(c, { id: "claw", die: step ? "d8" : "d6", type: "slashing", traits: ["unarmed", "agile"], bonusDamage: -(rage - Math.trunc(rage / 2)) }), group: "brawling", needs: "raging" });
-        // Out of rage (revived and not yet raging again): a fist, agile and nonlethal.
-        strikes.push({ ...weaponStrike(c, { id: "fist", die: "d4", type: "bludgeoning", traits: ["unarmed", "agile", "nonlethal"] }), group: "brawling", needs: "calm" });
-    } else {
-        const greatsword = { ...weaponStrike(c, { id: "greatsword", name: instinct === "giant" ? "Large greatsword" : "greatsword", die: "d12", type: "slashing", traits: ["versatile-p"] }), group: "sword" };
-        if (instinct === "giant" && instinctFeat) {
-            // Giant's Stature: reach 10 (Titan's Stature, 12th: Huge, reach 15) once the action is spent.
-            const reach = level >= 12 ? 15 : 10;
-            strikes.push({ ...greatsword, needs: "no-stature" });
-            strikes.push({ ...greatsword, id: "greatsword-stature", reach, needs: "stature" });
-        } else {
-            strikes.push(greatsword);
+    const stature = ownFeat("giants-stature", "giant");
+    const lunge = has("giants-lunge");
+    const reachVariants = (s) => {
+        // Giant's Stature: reach 10 (Titan's Stature, 12th: 15) once spent; Giant's Lunge adds 5 until the rage ends.
+        const out = [];
+        const statureReach = has("titans-stature") && level >= 12 ? 15 : 10;
+        for (const st of stature ? [false, true] : [null]) {
+            for (const lg of lunge ? [false, true] : [null]) {
+                const reach = (st ? statureReach : (s.reach ?? 5)) + (lg ? 5 : 0);
+                out.push({ ...s, id: `${s.id}${st ? "-stature" : ""}${lg ? "-lunge" : ""}`, reach, ...(st != null ? { stature: st } : {}), ...(lg != null ? { lunge: lg } : {}) });
+            }
         }
+        return out;
+    };
+    if (instinct === "animal") {
+        const step = level >= LEVEL.specialization;
+        strikes.push(...reachVariants({ ...weaponStrike(c, { id: "jaws", die: step ? "d12" : "d10", type: "piercing", traits: ["unarmed"] }), group: "brawling", rage: "raging" }));
+        strikes.push(...reachVariants({ ...weaponStrike(c, { id: "claw", die: step ? "d8" : "d6", type: "slashing", traits: ["unarmed", "agile"], bonusDamage: -(rage - Math.trunc(rage / 2)) }), group: "brawling", rage: "raging" }));
+        strikes.push({ ...weaponStrike(c, { id: "fist", die: "d4", type: "bludgeoning", traits: ["unarmed", "agile", "nonlethal"] }), group: "brawling", rage: "calm" });
+    } else {
+        strikes.push(...reachVariants({ ...weaponStrike(c, { id: "greatsword", name: instinct === "giant" ? "Large greatsword" : "greatsword", die: "d12", type: "slashing", traits: ["versatile-p"] }), group: "sword" }));
     }
+    // The bare Strike first: Reactive Strike swings the first melee Strike the policy allows.
+    const pick = (actor) => primaryStrike(actor, strikes);
     const actions = [...strikes, rageAction(cfg)];
-    if (instinct === "giant" && instinctFeat) actions.push(statureAction());
-    if (hasSudden) actions.push(suddenChargeAction(strikes));
-    if (hasSwipe) actions.push(swipeAction(strikes));
-    if (instinct === "dragon" && instinctFeat) {
-        // Dragon's Rage Breath (6th, `feats/class/barbarian/level-6/dragons-rage-breath.json`): 2 actions, a 30-foot
-        // cone of (level)d6 of the dragon's breath type, basic Reflex against class DC, once per 10 minutes.
+
+    if (stature) {
         actions.push({
-            id: "dragons-rage-breath", kind: "save", cost: 2, dc: "class", save: "reflex", basic: true,
-            damage: `${level}d6`, type: "fire", area: { type: "cone", size: 30 },
-            traits: ["barbarian", "concentrate", "rage", "primal"], needs: "raging", frequency: { per: "encounter", max: 1 },
-        });
-    }
-    const intimidation = skillModifier(c.attr.cha, secondarySkill(level), level);
-    if (hasIntimidation) {
-        // Raging Intimidation (1st): Demoralize gains the rage trait, so it can be used while raging.
-        actions.push({
-            id: "demoralize", kind: "check", skill: "intimidation", against: "will", range: 30, oncePerTarget: true,
-            traits: ["auditory", "concentrate", "emotion", "fear", "mental"], rageAllowed: true,
-            effects: {
-                criticalSuccess: [{ type: "condition", slug: "frightened", value: 2 }],
-                success: [{ type: "condition", slug: "frightened", value: 1 }],
+            id: "giants-stature", kind: "custom", cost: 1, traits: ["barbarian", "polymorph", "primal", "rage"], rage: "raging",
+            candidates: (fight, actor) => (stateOf(actor).stature ? [] : [{ targets: [] }]),
+            score: (fight, actor) => 2.5 * Math.max(1, threatPerAction(fight, actor)),
+            run: (fight, actor) => {
+                stateOf(actor).stature = true;
+                addCondition(actor, { slug: "clumsy", value: 1, source: null });
             },
         });
     }
+    if (lunge) {
+        actions.push({
+            id: "giants-lunge", kind: "custom", cost: 1, traits: ["barbarian", "concentrate", "rage"], rage: "raging",
+            candidates: (fight, actor) => (stateOf(actor).lunge ? [] : [{ targets: [] }]),
+            score: (fight, actor) => 2 * Math.max(1, threatPerAction(fight, actor)),
+            run: (fight, actor) => { stateOf(actor).lunge = true; },
+        });
+    }
+    if (has("sudden-charge")) actions.push(suddenCharge(pick));
+    if (has("predators-pounce") && (animalSkin || instinct === "animal")) actions.push(suddenCharge(pick, { id: "predators-pounce", strides: 1, cost: 1, traits: ["flourish", "rage"] }));
+    if (has("swipe")) actions.push(swipe(pick));
+    if (has("whirlwind-strike")) actions.push(whirlwind(pick));
+
+    // Strike feats, built on whichever Strike is current (a variant for each Strike, gated with it).
+    const forEach = (make) => strikes.filter((s) => s.rage !== "calm").map(make);
+    if (has("intimidating-strike")) {
+        actions.push(...forEach((s) => variant(s, { id: `intimidating-strike:${s.id}`, feature: "intimidating-strike", cost: 2, traits: ["emotion", "fear", "mental"], onHit: [{ type: "condition", slug: "frightened", value: 1 }], onCrit: [{ type: "condition", slug: "frightened", value: 2 }] })));
+    }
+    if (has("follow-up-assault")) {
+        // Follow-up Assault: after a missed melee Strike, again with backswing (+1) and forceful (+1 per die).
+        actions.push(...forEach((s) => variant(s, { id: `follow-up-assault:${s.id}`, feature: "follow-up-assault", traits: ["rage"], attack: 1, flat: diceOf(s), needs: (actor) => stateOf(actor).lastMiss || stateOf(actor).thisMiss })));
+    }
+    if (has("furious-finish")) {
+        // Furious Finish: a circumstance bonus to damage of the rounds left in the rage (at most 10); the rage ends,
+        // fatigued after. Its worth is docked the rage it throws away, so it waits for a blow that finishes.
+        actions.push(...forEach((s) => strikeThen(s, { id: `furious-finish:${s.id}`, feature: "furious-finish", traits: ["rage"], flat: 5 }, (fight, actor) => {
+            endRage(actor);
+            addEffect(actor, { slug: "fatigued", feature: "furious-finish", modifiers: [{ domains: ["ac", "saving-throw"], value: -1, type: "status" }] }, actor.id);
+        }, () => -3 * rage)));
+    }
+    if (has("silencing-strike")) {
+        const silence = {
+            id: "silencing-strike-save", feature: "silencing-strike", kind: "save", dc: "class", save: "fortitude", incapacitation: true, rank: Math.ceil(level / 2),
+            effects: { failure: [{ type: "condition", slug: "stunned", value: 1 }], criticalFailure: [{ type: "condition", slug: "stunned", value: 3 }] },
+        };
+        actions.push(...forEach((s) => strikeThen(s, { id: `silencing-strike:${s.id}`, feature: "silencing-strike", traits: ["incapacitation", "rage"] }, (fight, actor, target, result) => {
+            if (result?.degree >= SUCCESS && isUp(target)) saveAction(fight, actor, { action: silence, targets: [target] });
+        }, (fight, actor, target) => 0.5 * Math.max(1, threatPerAction(fight, target)))));
+    }
+    if (has("knockback")) {
+        actions.push({
+            id: "knockback", kind: "custom", cost: 1, traits: ["barbarian", "rage"], rage: "raging", feature: "knockback",
+            candidates: (fight, actor) => {
+                const t = stateOf(actor).thisHit;
+                return t && isUp(t) ? [{ targets: [t] }] : [];
+            },
+            score: (fight, actor, cand) => 0.4 * Math.max(1, threatPerAction(fight, cand.targets[0])),
+            run: (fight, actor, choice) => applyEffects(fight, actor, choice.targets[0], [{ type: "push", feet: 5 }], "knockback"),
+        });
+    }
+    if (ownFeat("dragons-rage-breath", "dragon")) {
+        // Dragon's Rage Breath (6th): a 30-foot cone of (level)d6, basic Reflex against class DC, once per 10 minutes.
+        actions.push({
+            id: "dragons-rage-breath", kind: "save", cost: 2, dc: "class", save: "reflex", basic: true,
+            damage: `${level}d6`, type: "fire", area: { type: "cone", size: 30 },
+            traits: ["barbarian", "concentrate", "rage", "primal"], rage: "raging", frequency: { per: "encounter", max: 1 },
+        });
+    }
+    if (ownFeat("elemental-explosion", "elemental")) {
+        // Elemental Explosion (6th): a 15-foot emanation of (level)d8, basic Reflex, once per Rage.
+        actions.push({
+            id: "elemental-explosion", kind: "save", cost: 2, dc: "class", save: "reflex", basic: true,
+            damage: `${level}d8`, type: "fire", area: { type: "emanation", size: 15 },
+            traits: ["barbarian", "concentrate", "primal", "rage"], rage: "raging", frequency: { per: "encounter", max: 1 },
+        });
+    }
+    if (ownFeat("spirits-interference", "spirit")) {
+        actions.push(rageOnce({ id: "spirits-interference", flag: "interference", traits: ["divine"],
+            score: (fight, actor) => (foesOf(fight, actor).some((f) => f.spec.actions.some(isRanged)) ? 1.2 * Math.max(1, threatPerAction(fight, actor)) : 0) }));
+    }
+    if (has("spirits-wrath")) {
+        // Spirit's Wrath (12th): a wisp's attack within 120 feet — martial proficiency + Str + 2 item, 4d8 + Con spirit,
+        // a critical hit frightens 1. It uses and counts toward the multiple attack penalty.
+        actions.push({
+            id: "spirits-wrath", kind: "strike", attack: c.weaponProf + c.attr.str + 2, damage: `4d8+${c.attr.con}`, type: "spirit", range: 120,
+            traits: ["barbarian", "concentrate", "rage"], rage: "raging", onCrit: [{ type: "condition", slug: "frightened", value: 1 }],
+        });
+    }
+    if (has("renewed-vigor")) {
+        // Renewed Vigor (8th): half the level + Con temporary Hit Points, or level + Con after an attack this turn.
+        actions.push({
+            id: "renewed-vigor", kind: "custom", cost: 1, traits: ["barbarian", "concentrate", "rage"], rage: "raging", feature: "renewed-vigor",
+            candidates: (fight, actor) => [{ targets: [] }],
+            score: (fight, actor, cand, state) => Math.max(0, (state.attacksMade > 0 ? level : Math.floor(level / 2)) + c.attr.con - actor.temp) * 0.5,
+            run: (fight, actor) => { actor.temp = Math.max(actor.temp, (actor.attacksMade > 0 ? level : Math.floor(level / 2)) + c.attr.con); },
+        });
+    }
+    if (has("share-rage")) {
+        // Share Rage (8th): one ally within 30 feet gains Rage's effects (Contagious Rage, 20th: any number of times).
+        const contagious = has("contagious-rage");
+        actions.push({
+            id: "share-rage", kind: "custom", cost: 1, traits: ["auditory", "barbarian", "rage", "visual"], rage: "raging", feature: "share-rage",
+            candidates: (fight, actor) => {
+                if (stateOf(actor).shared && !contagious) return [];
+                return alliesOf(fight, actor, false).filter((a) => isUp(a) && distance(actor, a) <= 30 && !a.effects.some((e) => e.slug === "shared-rage") && a.spec.actions.some((x) => x.kind === "strike" && !isRanged(x)))
+                    .map((a) => ({ targets: [a] }));
+            },
+            score: (fight, actor, cand) => 3 + 0.3 * (cand.targets[0].level + 3),
+            run: (fight, actor, choice) => {
+                stateOf(actor).shared = true;
+                const a = choice.targets[0];
+                a.temp = Math.max(a.temp, a.level + 3);
+                addEffect(a, { slug: "shared-rage", feature: "share-rage", modifiers: [{ domains: ["melee-damage"], value: contagious ? rage : 2, type: "untyped" }] }, actor.id);
+            },
+        });
+    }
+    const intimidation = skillModifier(c.attr.cha, secondarySkill(level), level);
+    const demoralize = {
+        id: "demoralize", kind: "check", skill: "intimidation", against: "will", range: 30, oncePerTarget: true,
+        traits: ["auditory", "concentrate", "emotion", "fear", "mental"], rageAllowed: true,
+        effects: { criticalSuccess: [{ type: "condition", slug: "frightened", value: 2 }], success: [{ type: "condition", slug: "frightened", value: 1 }] },
+    };
+    if (has("raging-intimidation")) actions.push(demoralize);
+    if (has("terrifying-howl")) {
+        // Terrifying Howl (10th): Demoralize every enemy within 30 feet.
+        actions.push({
+            id: "terrifying-howl", kind: "custom", cost: 1, traits: ["auditory", "barbarian", "rage"], rage: "raging", feature: "terrifying-howl",
+            candidates: (fight, actor) => {
+                const near = foesOf(fight, actor).filter((f) => distance(actor, f) <= 30 && !f.immuneTo.has(`terrifying-howl:${actor.id}`));
+                return near.length ? [{ targets: near }] : [];
+            },
+            score: (fight, actor, cand) => cand.targets.reduce((s, f) => s + 0.12 * Math.max(1, threatPerAction(fight, f)) * 3, 0),
+            run: (fight, actor, choice) => {
+                for (const f of choice.targets) {
+                    checkAction(fight, actor, { action: { ...demoralize, id: "terrifying-howl", feature: "terrifying-howl", oncePerTarget: false }, targets: [f] });
+                    f.immuneTo.add(`terrifying-howl:${actor.id}`);
+                }
+            },
+        });
+    }
+    if (has("unbalancing-sweep")) {
+        // Unbalancing Sweep (12th): Trip up to three enemies in reach, all at the penalty it began with.
+        const trip = tripCheck("unbalancing-sweep");
+        actions.push({
+            id: "unbalancing-sweep", kind: "custom", cost: 3, traits: ["barbarian", "flourish", "attack"], attacksCounted: 3, feature: "unbalancing-sweep",
+            candidates: (fight, actor) => {
+                const s = pick(actor);
+                const near = foesOf(fight, actor).filter((f) => distance(actor, f) <= (s.reach ?? 5) && !has2(f, "prone"));
+                return near.length >= 2 ? [{ targets: near.slice(0, 3) }] : [];
+            },
+            score: (fight, actor, cand) => cand.targets.reduce((s, f) => s + 0.5 * Math.max(1, threatPerAction(fight, f)), 0),
+            run: (fight, actor, choice) => {
+                const made = actor.attacksMade;
+                for (const f of choice.targets) {
+                    actor.attacksMade = made;
+                    if (isUp(f)) checkAction(fight, actor, { action: trip, targets: [f] });
+                }
+                actor.attacksMade = made + choice.targets.length;
+            },
+        });
+    }
+    const reactive = has("reactive-strike");
 
     const resists = cfg.resistance ? Object.fromEntries(RESISTS[instinct].map((type) => [type, cfg.resistance])) : {};
+    const weaknesses = cfg.resistance && instinct === "ligneous" ? { fire: 3 + c.attr.con } : {};
+    const speed = 25 + (level >= LEVEL.footfalls ? 10 : 0) - (instinct === "ligneous" ? 10 : 0);
     return {
-        id: seat, name: "Barbarian", side: "party", level,
+        id: seat, name: "Barbarian", side: "party", level, subclass: instinct,
         hp: c.hp, ac: c.ac,
-        // Furious Footfalls: +5 status to Speed from 3rd, +10 while raging (and a barbarian is raging from initiative).
-        speed: 25 + (level >= LEVEL.footfalls ? 10 : 0),
+        // Furious Footfalls: +5 status to Speed from 3rd, +10 while raging (and a barbarian is raging from initiative);
+        // ligneous rage's bark costs 10 feet.
+        speed,
         perception: c.perception, saves: c.saves, classDC: c.classDC,
         skills: { athletics: skillModifier(c.attr.str, primarySkill(level), level), intimidation },
         saveAdjustments: saveAdjustmentsAt(SLUG, level),
-        ...(Object.keys(resists).length ? { iwr: { resistances: resists } } : {}),
+        ...(Object.keys(resists).length || Object.keys(weaknesses).length ? { iwr: { resistances: resists, weaknesses } } : {}),
+        reactions: reactive ? ["reactive-strike"] : [],
         actions,
-        plugins: [barbarianPlugin(cfg)],
-        policy: {
-            score: (cand, { actor }) => (allowedNow(actor, cand.action) ? undefined : 0),
-        },
+        plugins: [barbarianPlugin(cfg, strikes), martialPlugin({})],
+        policy: { score: (cand, { actor, state }) => (allowedNow(actor, cand.action, cand.targets?.[0], state) ? undefined : 0) },
+        coverage: { modelled: [`${instinct} instinct`, ...[...chosen].filter((s) => ALL_PLAYED.includes(s))], unmodelled: [] },
     };
 }
+
+const has2 = (c, slug) => c.conditions.has(slug);

@@ -1,72 +1,450 @@
 /**
- * Cleric (Player Core), healing font. Two doctrines, both read from pf2e's doctrine features
- * (`class-features/<n>-doctrine-<doctrine>.json`):
+ * Cleric (Player Core). Three doctrines, read from pf2e's doctrine features (`class-features/*-doctrine-*.json`) and
+ * the Battle Harbinger class archetype's creed (`battle-creed.json` and its `*-creed.json` features):
  *
- *   cloistered  the Reference party's healer: unarmored at the back, spellcasting expert 7 / master 15 / legendary 19,
- *               Fortitude expert at 3 (second doctrine), simple weapons expert at 11 (fourth).
- *   warpriest   a front-line caster: light and medium armor, Shield Block and Deadly Simplicity (first doctrine),
- *               Fortitude expert at 1 and master at 15 with its success-to-critical (fifth), martial weapons trained at
- *               3 and expert with simple and martial at 7 (third), spellcasting expert at 11 (fourth) and master at 19
- *               (final).
+ *   cloistered    the Reference party's healer: unarmored at the back, spellcasting expert 7 / master 15 /
+ *                 legendary 19, Fortitude expert at 3, simple weapons expert at 11.
+ *   warpriest     a front-line caster: light and medium armor, Shield Block and Deadly Simplicity, Fortitude expert at
+ *                 1 and master at 15 with its success-to-critical, martial weapons at 3, expert weapons at 7,
+ *                 spellcasting expert at 11 and master at 19.
+ *   battle-creed  the Battle Harbinger: martial weapons at 1, the favored weapon expert at 5 (with its critical
+ *                 specialization) and master at 13, class DC expert 5 / master 15 / legendary 19, Reactive Strike at
+ *                 9, spellcasting expert at 11, Fortitude master at 13 with its success-to-critical, Will master at
+ *                 15 (no Resolute Faith), armor expert at 13 and master at 19. Two slots of its top two ranks, and
+ *                 the battle font: 4 (5 at 5th, 6 at 15th) extra top-rank slots for Bless, its auras on the class DC.
+ *                 Battle Harbinger Dedication fills its 2nd-level Slot (its own feats are archetype feats).
  *
- * Both: Heal from the font's extra slots and the regular slots, Bless, Divine Lance; Treat Wounds between fights.
+ * Slots beyond the class feats: the divine font at 3 (`healing` or `harmful`; a harm font's Harm is a basic
+ * Fortitude save of a d8 a rank against the living, Healing's slots go to Heal) and the deity at 5, by favored
+ * weapon: `mace` (simple d6, the Reference cleric's), `greatsword` (Gorum, martial d12, two hands), `scimitar`
+ * (Sarenrae, martial d6 forceful sweep). Deadly Simplicity steps a simple favored weapon's die (mace d6 → d8).
+ *
+ * Spells by role: Heal (2 actions, 30 feet, a d8 a rank + 8 a rank) from the font and the slots, Bless, Divine
+ * Lance; a cleric outside the Reference party also casts the 3-action Heal (a 30-foot emanation of a d8 a rank)
+ * and, from 4th rank, one Divine Wrath a rank (a d10 a rank in a 20-foot burst, Fortitude).
+ *
+ * Default line sources (summarised; dissent noted):
+ *   - Tarondor's Remastered Cleric guide v2.0, https://docs.google.com/document/d/1Bl0rDvel4aA4MxC4rUlzd63L3CwiEN7JJ_bOYFOCffY/
+ *     (thread https://paizo.com/threads/rzs79a34) — Healing Hands, Rapid Response, Divine Infusion, Replenishment of
+ *     War, Fast Channel, Channeling Block, Maker of Miracles; Cast Down and Channel Smite "must-haves" — they need a
+ *     harmful font, so they sit on the font Slot's harmful lines rather than the healing defaults. It rates
+ *     Warpriest's Armor and Communal Healing 2 stars (dissent on the warpriest's Warpriest's Armor).
+ *   - RPGBOT, Warpriest of Gorum remaster build, https://rpgbot.net/p2/characters/classes/cleric/warpriest/ — the
+ *     warpriest's greatsword, Warpriest's Armor, Restorative Strike, Divine Weapon, Heroic Recovery (it takes it at
+ *     10th over Replenishment of War; the warpriest line follows Tarondor's Replenishment, the cloistered line takes
+ *     Heroic Recovery), Defensive Recovery, Fast Channel, Eternal Blessing.
+ *   - RPGBOT's legacy Cleric handbook (Mar 2024), https://rpgbot.net/p2/characters/classes/cleric/, and RPGBOT's
+ *     remaster deities page, https://rpgbot.net/p2/characters/deities-remastered — the healing font for a healer.
+ *
+ * Approximations: Divine Infusion's 1d6 (2d6, 3d6) is its average as a flat bonus; Divine Weapon's 1d4 is +2;
+ * Eternal Blessing is Bless on every ally within 15 feet as each turn starts; Rapid Response moves the cleric up to
+ * its Speed + 10 toward the fallen ally.
  */
 import { weaponStrike, at } from "../chassis.mjs";
-import { chassisFor, cantripRank, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, shieldHardness, skillModifier, spell, treatWounds } from "./paizo.mjs";
+import { addEffect } from "../rules/conditions.mjs";
+import { rollFormula } from "../rules/dice.mjs";
+import { SUCCESS } from "../rules/degree.mjs";
+import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
+import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
+import { scoreOf, threatPerAction } from "../policy/greedy.mjs";
+import { cantripRank, catalogueMarks, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, shieldHardness, skillModifier, spell, treatWounds } from "./paizo.mjs";
+import { martialAllowed, martialPlugin, variant } from "./fighter.mjs";
 
-export const meta = { id: "cleric", catalogue: { class: "cleric" }, name: "Cleric", subclasses: ["cloistered", "warpriest"], defaultSubclass: "cloistered" };
+const DOCTRINES = ["cloistered", "warpriest", "battle-creed"];
 
 /** The doctrines' proficiency increases, on top of the class's own (sim/data/paizo-classes.json). */
 const DOCTRINE = {
     cloistered: { spell: { 1: 1, 7: 2, 15: 3, 19: 4 }, fortitude: { 1: 1, 3: 2 }, weapon: { 1: 1, 11: 2 } },
     warpriest: {
-        spell: { 1: 1, 11: 2, 19: 3 }, fortitude: { 1: 2, 15: 3 }, weapon: { 1: 1, 7: 2 },
+        spell: { 1: 1, 11: 2, 19: 3 }, fortitude: { 1: 2, 15: 3 }, weapon: { 1: 1, 7: 2, 19: 3 },
         armor: { 1: 1, 13: 2 }, // the class's own Divine Defense raises armor at 13 (classes/cleric.json)
+    },
+    "battle-creed": {
+        spell: { 1: 1, 11: 2 }, fortitude: { 1: 2, 13: 3 }, weapon: { 1: 1, 5: 2, 13: 3 }, armor: { 1: 1, 13: 2, 19: 3 },
+        will: { 1: 2, 15: 3 }, classDC: { 1: 1, 5: 2, 15: 3, 19: 4 },
     },
 };
 
-export function build(level, { subclass = meta.defaultSubclass, seat = "cleric" } = {}) {
+/** Favored weapons (`equipment/*.json`): the deity Slot. */
+const DEITIES = {
+    mace: { id: "mace", die: "d6", type: "bludgeoning", simple: true, hands: 1 },
+    greatsword: { id: "greatsword", die: "d12", type: "slashing", traits: ["versatile-p"], hands: 2 },
+    scimitar: { id: "scimitar", die: "d6", type: "slashing", traits: ["forceful", "sweep"], hands: 1 },
+};
+
+function lineFor(doctrine) {
+    if (doctrine === "warpriest") return { 1: "healing-hands", 2: "warpriests-armor", 3: "healing", 4: "restorative-strike", 5: "greatsword", 6: "divine-weapon", 8: "emblazon-armament", 10: "replenishment-of-war", 12: "defensive-recovery", 14: "fast-channel", 16: "eternal-blessing", 18: "inviolable", 20: "maker-of-miracles" };
+    if (doctrine === "battle-creed") return { 1: "healing-hands", 2: "battle-harbinger-dedication", 3: "healing", 4: "emblazon-armament", 5: "greatsword", 6: "divine-weapon", 8: "martyr", 10: "replenishment-of-war", 12: "defensive-recovery", 14: "fast-channel", 16: "eternal-blessing", 18: "inviolable", 20: "eternal-bane" };
+    return { 1: "healing-hands", 2: "rapid-response", 3: "healing", 4: "divine-infusion", 5: "mace", 6: "magic-hands", 8: "martyr", 10: "heroic-recovery", 12: "defensive-recovery", 14: "fast-channel", 16: "eternal-blessing", 18: "inviolable", 20: "maker-of-miracles" };
+}
+
+/** The Reference cleric: cloistered, healing font, a mace, and no class feats (the Band rests on it). */
+const REFERENCE_LINE = { 3: "healing", 5: "mace" };
+
+const PLAYED = {
+    1: ["healing-hands", "harming-hands"],
+    2: ["communal-healing", "emblazon-armament", "rapid-response", "sap-life", "warpriests-armor"],
+    4: ["channel-smite", "divine-infusion", "raise-symbol", "restorative-strike", "directed-channel"],
+    6: ["cast-down", "divine-weapon", "magic-hands"],
+    8: ["martyr"],
+    10: ["heroic-recovery", "replenishment-of-war"],
+    12: ["defensive-recovery", "shared-replenishment"],
+    14: ["fast-channel", "channeling-block"],
+    16: ["eternal-blessing", "eternal-bane"],
+    18: ["inviolable"],
+    20: ["maker-of-miracles"],
+};
+const ALL_PLAYED = Object.values(PLAYED).flat();
+const FEAT_LEVELS = [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
+const playableAt = (slot) => Object.entries(PLAYED).filter(([l]) => Number(l) <= slot).flatMap(([, s]) => s);
+
+function slotTable() {
+    const def = lineFor("cloistered");
+    const out = Object.fromEntries(FEAT_LEVELS.map((l) => [l, [def[l], ...playableAt(l).filter((s) => s !== def[l]), "none"]]));
+    out[3] = ["healing", "harmful"];
+    out[5] = ["mace", "greatsword", "scimitar"];
+    return out;
+}
+
+const CHASSIS = "a proficiency or save step, from the snapshot's chassis and the doctrine's overrides";
+const MARKS = catalogueMarks({
+    modelled: {
+        "the doctrine's proficiencies and features": ["cloistered-cleric", "warpriest", "battle-creed", "doctrine", "first-doctrine", "first-doctrine-cloistered-cleric", "first-doctrine-warpriest",
+            "second-doctrine", "second-doctrine-cloistered-cleric", "second-doctrine-warpriest", "third-doctrine", "third-doctrine-cloistered-cleric", "third-doctrine-warpriest",
+            "fourth-doctrine", "fourth-doctrine-cloistered-cleric", "fourth-doctrine-warpriest", "fifth-doctrine", "fifth-doctrine-cloistered-cleric", "fifth-doctrine-warpriest",
+            "final-doctrine", "final-doctrine-cloistered-cleric", "final-doctrine-warpriest", "initial-creed", "lesser-creed", "moderate-creed", "greater-creed", "major-creed", "true-creed", "final-creed"],
+        "prepared divine spells by rank (Heal, Bless, Divine Lance, Divine Wrath)": ["cleric-spellcasting", "deity-cleric"],
+        "the font Slot's extra Heal or Harm slots": ["divine-font"],
+        "a single 10th-rank slot from 19th": ["miraculous-spell"],
+        "the warpriest's and the creed's simple favored weapon one die larger": ["deadly-simplicity"],
+        [CHASSIS]: ["perception-expertise", "resolute-faith", "reflex-expertise", "divine-defense", "weapon-specialization"],
+    },
+    inert: {
+        "no benchmark creature is undead, holy or unholy, or off its home plane": ["divine-castigation", "panic-the-dead", "cremate-undead", "sanctify-armament", "castigating-weapon", "lasting-armament", "swift-banishment", "improved-swift-banishment"],
+        "hazards and mental effects: the benchmark has none": ["premonition-of-avoidance", "shared-avoidance", "premonition-of-clarity", "shared-clarity"],
+        "the benchmark's creatures inflict no conditions or afflictions on the party to remove": ["restorative-channel", "fortunate-relief", "remediate"],
+        "an area never catches allies on the benchmark's line, so there is nothing to select out": ["selective-energy"],
+        "Heal is cast at 30 feet with two actions; more range changes nothing on the line": ["reach-spell"],
+        "exploration, downtime or a choice of slots made between days": ["sacred-ground", "versatile-font", "cantrip-expansion", "splinter-faith", "miraculous-possibility", "divine-apex", "avatars-audience", "anathema-cleric"],
+    },
+    unmodelled: {
+        "domain spells are not chosen": ["domain-initiate", "expanded-domain-initiate", "advanced-domain", "domain-focus", "shield-of-faith", "deitys-protection", "surging-focus"],
+        "drained is not in the engine's conditions": ["void-siphon"],
+        "Steady Spellcasting's flat check against a disrupting reaction": ["steady-spellcasting"],
+        "a Stride after a self-only spell (the Builds' self spells are few)": ["zealous-rush"],
+        "Divine Rebuttal and Sapping Symbol answer an ally's save and a melee blow with checks the engine has no seat for": ["divine-rebuttal", "sapping-symbol"],
+        "Emblazon Energy and Emblazon Antimagic's alternative emblazons": ["emblazon-energy", "emblazon-antimagic"],
+        "a second harm-or-heal target from one spell (Ebb and Flow, Echoing Channel)": ["ebb-and-flow", "echoing-channel"],
+        "Rebounding Smite needs Channel Smite to miss and a second target": ["rebounding-smite"],
+        "fast healing after a revival": ["resurrectionist"],
+        "Avatar is not among the Builds' spells": ["avatars-protection"],
+        "a spellshape action folded into Heal": ["spellshape-channel"],
+    },
+});
+
+export const meta = {
+    id: "cleric",
+    catalogue: { class: "cleric" },
+    name: "Cleric",
+    subclasses: DOCTRINES,
+    defaultSubclass: "cloistered",
+    slots: slotTable(),
+    handles: ALL_PLAYED,
+    marks: MARKS,
+    lineFor,
+};
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  The plugin                                                                                       */
+/* ------------------------------------------------------------------------------------------------ */
+
+function clericPlugin(cfg) {
+    return {
+        id: "cleric",
+        on: {
+            turnStart: ({ fight, owner, actor }) => {
+                if (actor !== owner || !isUp(owner)) return;
+                // Eternal Blessing (16th): Bless on every ally within 15 feet.
+                if (cfg.eternalBless) {
+                    for (const a of alliesOf(fight, owner)) {
+                        if (!isUp(a)) continue;
+                        if (distance(owner, a) <= 15) addEffect(a, { slug: "eternal-blessing", feature: "eternal-blessing", modifiers: [{ domains: ["attack"], value: 1, type: "status" }] }, owner.id);
+                        else a.effects = a.effects.filter((e) => !(e.slug === "eternal-blessing" && e.source === owner.id));
+                    }
+                }
+                // Eternal Bane (16th): enemies within 15 feet save (Will) or take −1 status to attacks.
+                if (cfg.eternalBane) {
+                    const near = foesOf(fight, owner).filter((f) => distance(owner, f) <= 15 && !f.immuneTo.has(`bane:${owner.id}`));
+                    for (const f of near) f.immuneTo.add(`bane:${owner.id}`);
+                    const bane = [{ type: "effect", effect: { slug: "bane", modifiers: [{ domains: ["attack"], value: -1, type: "status" }] } }];
+                    if (near.length) saveAction(fight, owner, { action: { id: "eternal-bane", kind: "save", dc: cfg.auraDC, save: "will", effects: { failure: bane, criticalFailure: bane } }, targets: near });
+                }
+            },
+            actionEnd: ({ owner, actor, action }) => {
+                if (actor !== owner) return;
+                owner.effects = owner.effects.filter((e) => e.slug !== "cleric-transient");
+                // Divine Weapon (6th): a spell from a divine slot, then +1d4 spirit on the weapon until the turn ends.
+                if (cfg.divineWeapon && action.resource?.slot) addEffect(owner, { slug: "divine-weapon", feature: "divine-weapon", modifiers: [{ domains: ["strike-damage"], value: 2, type: "untyped" }], expiry: { of: owner.id, phase: "end", turns: 1 } }, owner.id);
+            },
+            strike: ({ fight, owner, actor, target, action, degree }) => {
+                // Replenishment of War (10th): a favored-weapon hit gives half the level (the level on a critical) in
+                // temporary Hit Points until the next turn — to an ally within 10 feet instead with Shared Replenishment.
+                if (cfg.replenishment && actor === owner && degree >= SUCCESS && action.favored) {
+                    const amount = degree === 3 ? cfg.level : Math.floor(cfg.level / 2);
+                    const ally = cfg.sharedReplenishment ? alliesOf(fight, owner, false).filter((a) => isUp(a) && distance(owner, a) <= 10).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0] : null;
+                    const who = ally && ally.hp / ally.maxHp < owner.hp / owner.maxHp ? ally : owner;
+                    who.temp = Math.max(who.temp, amount);
+                }
+                // Inviolable (18th): a creature that hits the cleric takes 3d6 spirit.
+                if (cfg.inviolable && target === owner && actor.side !== owner.side && degree >= SUCCESS && isUp(actor)) {
+                    dealDamage(fight, { actor: owner, target: actor, byType: new Map([["spirit", rollFormula("3d6", fight.rng)]]), feature: "inviolable" });
+                }
+            },
+            beforeDamage: ({ fight, owner, target, hit, physical }) => {
+                // Channeling Block (14th): Shield Block with a Heal spell expended: its rank in d8s more Hardness.
+                if (!cfg.channelingBlock || target !== owner || !physical || owner.reactionUsed || !owner.effects.some((e) => e.shieldRaised)) return;
+                const r = Object.keys(owner.slots).map(Number).filter((k) => owner.slots[k] > 0 && k <= 9).sort((a, b) => a - b)[0];
+                if (!r || hit.amount <= (owner.spec.shield?.hardness ?? 0)) return;
+                owner.slots[r] -= 1;
+                const extra = Math.min(hit.amount - (owner.spec.shield?.hardness ?? 0), rollFormula(`${r}d8`, fight.rng));
+                hit.amount -= extra;
+                fight.telemetry.add(owner.seat, "mitigated", extra, "channeling-block");
+            },
+            downed: ({ owner, target }) => {
+                // Rapid Response (2nd): an ally drops; Stride toward it with +10 feet.
+                if (!cfg.rapidResponse || target === owner || target.side !== owner.side || owner.reactionUsed || !isUp(owner) || target.spec.companionOf) return;
+                owner.reactionUsed = true;
+                const gap = target.position - owner.position;
+                owner.position += Math.sign(gap) * Math.min(Math.max(0, Math.abs(gap) - 5), (owner.spec.speed ?? 25) + 10);
+            },
+        },
+    };
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Build                                                                                            */
+/* ------------------------------------------------------------------------------------------------ */
+
+export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "cleric" } = {}) {
     const doctrine = DOCTRINE[subclass] ? subclass : meta.defaultSubclass;
+    const reference = String(seat).startsWith("ref-");
+    const line = reference ? REFERENCE_LINE : lineFor(doctrine);
+    const pickAt = (l) => (doctrine === "battle-creed" && l === 2 ? "battle-harbinger-dedication" : picks[l] ?? line[l]);
+    const chosen = new Set();
+    for (const l of FEAT_LEVELS) if (l <= level && pickAt(l) && pickAt(l) !== "none") chosen.add(pickAt(l));
+    const has = (slug) => chosen.has(slug);
+    const font = pickAt(3) === "harmful" ? "harmful" : "healing";
+    const deity = DEITIES[pickAt(5)] ?? DEITIES.mace;
     const warpriest = doctrine === "warpriest";
+    const creed = doctrine === "battle-creed";
+    const martial = warpriest || creed;
     const d = DOCTRINE[doctrine];
+    // A shield with a one-handed weapon at the front (a warpriest's or creed's), none with two hands.
+    const shielded = martial && deity.hands === 1;
+    const heavy = has("warpriests-armor") && martial;
     const c = chassisFor("cleric", {
-        level, key: "wis",
-        attributes: warpriest
-            ? { wis: "key", str: "high", con: "mid", dex: "low", cha: "low", int: "dump" }
+        level, key: creed ? "str" : "wis",
+        attributes: martial
+            ? { wis: creed ? "high" : "key", str: creed ? "key" : "high", con: "mid", dex: "low", cha: "low", int: "dump" }
             : { wis: "key", con: "mid", dex: "mid", str: "low", cha: "low", int: "dump" },
-        armor: warpriest ? { category: "medium", item: 4, dexCap: 1 } : { category: "unarmored", item: 0, dexCap: 99 },
+        // Breastplate (`equipment/breastplate.json`: +4, cap +1); full plate with Warpriest's Armor (+6, cap +0).
+        armor: martial ? (heavy ? { category: "medium", item: 6, dexCap: 0 } : { category: "medium", item: 4, dexCap: 1 }) : { category: "unarmored", item: 0, dexCap: 99 },
         weapon: { category: "simple" },
         spellAttribute: "wis",
-        overrides: { spell: d.spell, fortitude: d.fortitude, weapon: d.weapon, ...(d.armor ? { armor: d.armor } : {}) },
+        overrides: { spell: d.spell, fortitude: d.fortitude, weapon: d.weapon, ...(d.armor ? { armor: d.armor } : {}), ...(d.will ? { will: d.will } : {}), ...(d.classDC ? { classDC: d.classDC } : {}) },
     });
     const top = highestRank(level);
-    const slots = fullCasterSlots(level);
-    // Divine Font: extra slots of the highest rank, only for heal.
-    slots[top] = (slots[top] ?? 0) + at({ 1: 4, 5: 5, 15: 6 }, level);
-    const heals = [];
-    for (let r = 1; r <= top; r++) heals.push({ ...spell("heal", { rank: r, cost: 2, bonus: 8 * r }), id: `heal-${r}`, resource: { slot: r } });
+    let slots;
+    if (creed) {
+        // Battle Harbinger spells: two slots of the top rank and two of the next (`battle-creed.json`'s table), and
+        // the battle font's 4/5/6 top-rank slots, for Bless only.
+        slots = { [top]: 2, ...(top > 1 ? { [top - 1]: 2 } : {}) };
+        if (level <= 2) slots = { 1: level === 1 ? 1 : 2 };
+    } else {
+        slots = fullCasterSlots(level);
+    }
+    const fontSlots = at({ 1: 4, 5: 5, 15: 6 }, level);
+    if (!creed) slots[top] = (slots[top] ?? 0) + fontSlots;
+    if (has("maker-of-miracles") && level >= 19) slots[10] = (slots[10] ?? 0) + 1;
+    const die = has("healing-hands") ? "d10" : "d8";
+    const harmDie = has("harming-hands") ? "d10" : "d8";
+
+    const actions = [];
+    // Deadly Simplicity: a simple favored weapon's die steps up (a mace's d6 to d8), for the warpriest and the creed.
+    const weapon = { ...weaponStrike(c, { id: deity.id, die: martial && deity.simple ? "d8" : deity.die, type: deity.type, traits: deity.traits }), favored: true };
+    actions.push(weapon);
     const lance = spell("divine-lance", { rank: cantripRank(level), attack: c.spellAttack });
+    actions.push(lance);
     const bless = {
         id: "bless", kind: "buff", cost: 2, radius: 15, resource: { slot: 1 }, traits: ["manipulate"],
         effect: { slug: "bless", modifiers: [{ domains: ["attack"], value: 1, type: "status" }], duration: { turns: 10, phase: "end" } },
     };
+    if (creed) {
+        // The battle font's Bless: from the top-rank font slots, which only it may use.
+        actions.push({ ...bless, id: "bless-font", resource: { slot: 99 } });
+        slots[99] = fontSlots;
+    } else {
+        actions.push(bless);
+    }
+    const heals = [];
+    const healRanks = creed ? Object.keys(slots).map(Number).filter((r) => r < 99) : Array.from({ length: top }, (_, i) => i + 1);
+    const healingFontRank = (r) => font === "healing" || r !== top;
+    for (const r of healRanks) {
+        if (!healingFontRank(r) && !reference) continue;
+        heals.push({ ...spell("heal", { rank: r, cost: 2, bonus: 8 * r }), id: `heal-${r}`, rank: r, formula: `${r}${die}+${8 * r}`, resource: { slot: r } });
+    }
+    if (reference) {
+        actions.push(...heals);
+    } else {
+        // Each Heal, plus what spellshapes and passives add to it.
+        const extra = (r) => [
+            has("divine-infusion") && { id: "divine-infusion", mods: [{ domains: ["melee-damage"], value: r >= 8 ? 10 : r >= 5 ? 7 : 3, type: "untyped" }], turns: 1 },
+            has("heroic-recovery") && { id: "heroic-recovery", mods: [{ domains: ["attack"], value: 1, type: "status" }, { domains: ["damage"], value: 1, type: "status" }], turns: 1 },
+            has("defensive-recovery") && { id: "defensive-recovery", mods: [{ domains: ["ac", "saving-throw"], value: 2, type: "status" }], turns: 1 },
+        ].filter(Boolean);
+        for (const h of heals) {
+            const r = h.rank;
+            for (const shape of [null, ...extra(r), ...(has("martyr") ? [{ id: "martyr", martyr: true }] : [])]) {
+                actions.push({
+                    id: shape ? `${h.id}-${shape.id}` : h.id, kind: "custom", cost: shape ? 3 : 2, traits: ["healing", "manipulate", "vitality"], resource: { slot: r }, feature: shape ? shape.id : "heal",
+                    candidates: (fight, actor) => alliesOf(fight, actor).filter((a) => !a.dead && a.hp < a.maxHp && distance(actor, a) <= 30 && (!shape?.martyr || a !== actor)).map((a) => ({ targets: [a] })),
+                    score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: { kind: "heal", formula: h.formula }, targets: cand.targets }, state) + (shape ? (shape.martyr ? 0 : 0.6 * Math.max(1, threatPerAction(fight, cand.targets[0]))) - 0.5 * Math.max(1, threatPerAction(fight, actor)) : 0),
+                    run: (fight, actor, choice) => {
+                        const t = choice.targets[0];
+                        let amount = rollFormula(h.formula, fight.rng);
+                        if (shape?.martyr) {
+                            // Martyr: lose a d8 a rank, which the ally regains as well.
+                            const lost = Math.min(actor.hp - 1, rollFormula(`${r}d8`, fight.rng));
+                            actor.hp -= Math.max(0, lost);
+                            amount += Math.max(0, lost);
+                        }
+                        heal(fight, actor, t, amount, shape?.id ?? "heal");
+                        if (shape?.mods) addEffect(t, { slug: shape.id, feature: shape.id, modifiers: shape.mods, expiry: { of: t.id, phase: "end", turns: 1 } }, actor.id);
+                        // Communal Healing (2nd): the cleric (or another) regains the spell's rank.
+                        if (has("communal-healing") && t !== actor) heal(fight, actor, actor, r, "communal-healing");
+                    },
+                });
+            }
+            // The 3-action Heal (2 actions with Fast Channel): a 30-foot emanation, a die a rank to every ally.
+            const fast = has("fast-channel");
+            actions.push({
+                id: `${h.id}-area`, kind: "custom", cost: fast ? 2 : 3, traits: ["healing", "manipulate", "vitality"], resource: { slot: r }, feature: fast ? "fast-channel" : "heal",
+                candidates: (fight, actor) => {
+                    const hurt = alliesOf(fight, actor).filter((a) => !a.dead && a.hp < a.maxHp && distance(actor, a) <= 30);
+                    return hurt.length >= 2 ? [{ targets: hurt }] : [];
+                },
+                score: (fight, actor, cand, state) => cand.targets.reduce((s, t) => s + scoreOf(fight, actor, { action: { kind: "heal", formula: `${r}${die}` }, targets: [t] }, state), 0),
+                run: (fight, actor, choice) => {
+                    const amount = rollFormula(`${r}${die}`, fight.rng);
+                    for (const t of choice.targets) heal(fight, actor, t, amount, fast ? "fast-channel" : "heal");
+                },
+            });
+        }
+        // Harm against the living (the harmful font's top-rank slots): a d8 (d10, Harming Hands) a rank, basic
+        // Fortitude against the spell DC, 30 feet with two actions. Cast Down knocks a damaged target prone; Sap Life
+        // returns the rank to the cleric.
+        if (font === "harmful") {
+            for (let r = 1; r <= top; r++) {
+                const harm = { id: `harm-${r}`, feature: "harm", kind: "save", cost: 2, dc: "spell", save: "fortitude", basic: true, damage: `${r}${harmDie}`, type: "void", range: 30, resource: { slot: r }, traits: ["manipulate", "void"] };
+                if (r === top) {
+                    actions.push(sapping(harm, has("sap-life"), r));
+                    if (has("cast-down")) {
+                        const prone = [{ type: "condition", slug: "prone" }];
+                        actions.push(sapping({ ...harm, id: `harm-${r}-cast-down`, feature: "cast-down", cost: 3, effects: { success: prone, failure: prone, criticalFailure: prone } }, has("sap-life"), r));
+                    }
+                }
+            }
+        }
+        // Divine Wrath from 4th rank: one slot of each rank 4 and up (a d10 a rank, a 20-foot burst, Fortitude).
+        for (let r = 4; r <= Math.min(top, 9) && !creed; r++) {
+            if (font === "healing" && r === top) continue;
+            // Its ladder is a basic save's, with sickened 1 on a failure (`spells/rank-4/divine-wrath.json` text).
+            const sick = [{ type: "condition", slug: "sickened", value: 1 }];
+            actions.push({ ...spell("divine-wrath", { rank: r }), id: `divine-wrath-${r}`, dc: "spell", basic: true, effects: { failure: sick, criticalFailure: sick }, resource: { slot: r }, frequency: { per: "day", max: 1 } });
+        }
+    }
+
+    if (!reference) {
+        if (has("channel-smite") && font === "harmful") {
+            // Channel Smite (4th): a melee Strike; on a hit, Harm's 1-action version, a failed save (critical on a crit).
+            for (let r = 1; r <= top; r++) {
+                if (r !== top) continue;
+                const v = variant(weapon, { id: `channel-smite-${r}`, feature: "channel-smite", cost: 2, onHit: [{ type: "damage", formula: `${r}${harmDie}`, damageType: "void" }], onCrit: [{ type: "damage", formula: `${r}${harmDie}`, damageType: "void" }] });
+                actions.push({ ...v, resource: { slot: r } });
+            }
+        }
+        if (has("restorative-strike")) {
+            // Restorative Strike (4th): a 1-action Heal on oneself (a die a rank), then a Strike, +1 status with the
+            // favored weapon; a hit heals an ally beside the target by as much.
+            const r = top;
+            actions.push({
+                id: "restorative-strike", kind: "custom", cost: 2, traits: ["attack"], resource: { slot: r }, feature: "restorative-strike",
+                candidates: (fight, actor) => (actor.hp < actor.maxHp ? foesOf(fight, actor).filter((f) => distance(actor, f) <= (weapon.reach ?? 5)).map((f) => ({ targets: [f] })) : []),
+                score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: { ...weapon, attack: weapon.attack + 1 }, targets: cand.targets }, state) + Math.min(actor.maxHp - actor.hp, r * (die === "d10" ? 5.5 : 4.5)) * 0.4,
+                run: (fight, actor, choice) => {
+                    const amount = rollFormula(`${r}${die}`, fight.rng);
+                    heal(fight, actor, actor, amount, "restorative-strike");
+                    const result = strike(fight, actor, { action: { ...weapon, id: "restorative-strike", feature: "restorative-strike", attack: weapon.attack + 1 }, targets: choice.targets });
+                    if (result?.degree >= SUCCESS) {
+                        const ally = alliesOf(fight, actor, false).filter((a) => isUp(a) && a.hp < a.maxHp && Math.abs(a.position - choice.targets[0].position) <= 5)[0];
+                        if (ally) heal(fight, actor, ally, amount, "restorative-strike");
+                    }
+                },
+            });
+        }
+        if (has("raise-symbol")) {
+            actions.push({ id: "raise-symbol", kind: "buff", self: true, cost: 1, feature: "raise-symbol", effect: { slug: "raise-symbol", modifiers: [{ domains: ["saving-throw"], value: 2, type: "circumstance" }], duration: { turns: 1, phase: "start" } } });
+        }
+    }
+
     const medicine = primarySkill(level);
-    const saveAdjustments = saveAdjustmentsAt("cleric", level);
-    // fifth-doctrine-warpriest.json: a Fortitude success becomes a critical success.
-    if (warpriest && level >= 15) saveAdjustments.fortitude = { ...(saveAdjustments.fortitude ?? {}), success: "to-critical-success" };
-    // Deadly Simplicity (first-doctrine-warpriest.json): a simple favored weapon's die steps up — a mace's d6 to d8.
-    const weapon = weaponStrike(c, { id: "mace", die: warpriest ? "d8" : "d6", type: "bludgeoning" });
+    const saveAdjustments = creed ? {} : saveAdjustmentsAt("cleric", level);
+    // fifth-doctrine-warpriest.json / major-creed.json: a Fortitude success becomes a critical success.
+    if ((warpriest && level >= 15) || (creed && level >= 13)) saveAdjustments.fortitude = { ...(saveAdjustments.fortitude ?? {}), success: "to-critical-success" };
+    const tw = treatWounds(skillModifier(c.attr.wis, medicine, level), medicine);
+    // Magic Hands (6th): Treat Wounds in d10s (+1 a die) and + the level.
+    if (has("magic-hands")) tw.bonus += level + 2;
+    const standing = [];
+    if (has("emblazon-armament") && martial) standing.push({ slug: "emblazon-armament", feature: "emblazon-armament", modifiers: [{ domains: ["strike-damage"], value: 1, type: "status" }] });
+    const cfg = {
+        level, divineWeapon: has("divine-weapon"), replenishment: has("replenishment-of-war"), sharedReplenishment: has("shared-replenishment"),
+        inviolable: has("inviolable"), eternalBless: has("eternal-blessing"), eternalBane: has("eternal-bane"), channelingBlock: has("channeling-block") && shielded,
+        rapidResponse: has("rapid-response"), auraDC: creed ? "class" : "spell",
+    };
+    const reactions = [...(shielded ? ["shield-block"] : []), ...(creed && level >= 9 ? ["reactive-strike"] : [])];
     return {
         id: seat, name: "Cleric", side: "party", level, subclass: doctrine,
-        formation: warpriest ? "front" : "back",
-        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC,
+        formation: martial ? "front" : "back",
+        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC,
         skills: { medicine: skillModifier(c.attr.wis, medicine, level), religion: skillModifier(c.attr.wis, 1, level) },
-        medicine: treatWounds(skillModifier(c.attr.wis, medicine, level), medicine),
-        ...(warpriest ? { shield: { ac: 2, hardness: shieldHardness(level) }, reactions: ["shield-block"] } : {}),
+        medicine: tw,
+        ...(shielded ? { shield: { ac: 2, hardness: shieldHardness(level) + (has("emblazon-armament") ? 1 : 0) } } : {}),
+        ...(reactions.length ? { reactions } : {}),
+        ...(standing.length ? { standing } : {}),
         saveAdjustments,
         resources: { slots },
-        actions: [weapon, lance, bless, ...heals],
+        actions,
+        ...(reference ? {} : {
+            plugins: [clericPlugin(cfg), martialPlugin({})],
+            policy: { score: (cand, { actor, state }) => (martialAllowed(actor, cand.action, cand.targets?.[0], state) ? undefined : 0) },
+        }),
+        coverage: { modelled: [`${doctrine} doctrine`, ...[...chosen].filter((s) => ALL_PLAYED.includes(s))], unmodelled: [] },
     };
 }
 
+
+/** Harm as a save, with Sap Life's rank back to the cleric when it damages someone. */
+function sapping(harm, sap, rank) {
+    if (!sap) return harm;
+    return {
+        ...harm, kind: "custom",
+        candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= 30).map((f) => ({ targets: [f] })),
+        score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: { ...harm }, targets: cand.targets }, state) + rank * 0.4,
+        run: (fight, actor, choice) => {
+            const before = choice.targets[0].hp;
+            saveAction(fight, actor, { action: harm, targets: choice.targets });
+            if (choice.targets[0].hp < before) heal(fight, actor, actor, rank, "sap-life");
+        },
+    };
+}
 

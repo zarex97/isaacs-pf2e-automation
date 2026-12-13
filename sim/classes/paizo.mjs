@@ -131,3 +131,20 @@ export function treatWounds(modifier, rank) {
 export function shieldHardness(level) {
     return at({ 1: 5, 4: 8, 7: 10, 10: 13, 13: 15, 16: 17, 19: 20 }, level);
 }
+
+/**
+ * A spec's Catalogue verdicts (`meta.marks`, ADR 0012) from a compact table:
+ *
+ *   catalogueMarks({ modelled: { [reason]: [slugs] }, inert: { [reason]: [slugs] }, unmodelled: { [reason]: [slugs] } })
+ *
+ * A slug named twice keeps its first verdict, so a table can list the general case after the particular one.
+ */
+export function catalogueMarks(table) {
+    const out = {};
+    for (const status of ["modelled", "inert", "unmodelled"]) {
+        for (const [reason, slugs] of Object.entries(table[status] ?? {})) {
+            for (const slug of slugs) out[slug] ??= { status, ...(reason && reason !== "-" ? { reason } : {}) };
+        }
+    }
+    return out;
+}
