@@ -409,6 +409,60 @@ const { party, squad } = await squadSetup();
 }
 
 {
+    // Phase 3: riders read out of an item, feature credit, a class read out of content, the family report.
+    const { ridersToEffects, spellAction, extractClass, predicateHolds } = await import("../sim/extract.mjs");
+    const stun = [
+        { apply: { slug: "stunned", type: "condition", value: 1 }, outcomes: ["failure"] },
+        { apply: { slug: "stunned", type: "condition", value: 2 }, outcomes: ["criticalFailure"] },
+        { apply: { type: "persistent-damage", formula: "1d4", perStep: "1d4", perStepInterval: 2, damageType: "fire" }, outcomes: ["failure"] },
+        { apply: { slug: "prone", type: "condition" }, outcomes: ["criticalFailure"], predicate: ["feature:refined-release"] },
+        { apply: { type: "reaction" }, event: "damage-received" },
+    ];
+    const plain = ridersToEffects(stun, { rank: 5, baseRank: 1 });
+    check("riders: a condition on each failing degree", [plain.byDegree.failure[0].slug, plain.byDegree.failure[0].value, plain.byDegree.criticalFailure[0].value], ["stunned", 1, 2]);
+    check("riders: persistent damage heightens by its own interval (rank 5 from 1, every 2 ranks)", plain.byDegree.failure[1].formula, "3d4");
+    check("riders: a predicate the options do not meet leaves the rider out", plain.byDegree.criticalFailure.length, 1);
+    check("riders: a rider on another event is unmodelled", plain.unmodelled, ["rider on damage-received (reaction)"]);
+    check("riders: the options a predicate asks for bring it in", ridersToEffects(stun, { rank: 1, options: new Set(["feature:refined-release"]) }).byDegree.criticalFailure.length, 2);
+    check("predicates: a negated term", [predicateHolds([{ not: "x" }], new Set()), predicateHolds([{ not: "x" }], new Set(["x"]))], [true, false]);
+
+    const technique = {
+        name: "Test Technique", system: { slug: "test-technique", level: { value: 1 }, traits: { value: ["focus"] }, time: { value: "2" }, range: { value: "" },
+            area: { type: "emanation", value: 15 }, defense: { save: { basic: true, statistic: "reflex" } },
+            damage: { 0: { formula: "2d6", type: "fire", kinds: ["damage"] } }, heightening: { type: "interval", interval: 1, damage: { 0: "1d6" } } },
+        flags: { "some-module": { riders: stun.slice(0, 2), areaTargeting: { alternateArea: [{ area: { type: "emanation", value: 20 }, predicate: ["feature:refined-release"] }] } } },
+    };
+    const sealed = spellAction(technique, { rank: 3, dc: 20 }).action;
+    const refined = spellAction(technique, { rank: 3, dc: 20, options: new Set(["feature:refined-release"]) }).action;
+    check("extractor: a technique's damage heightens and its riders become effects", [sealed.damage[0].formula, sealed.area.size, sealed.effects.failure[0].slug], ["4d6", 15, "stunned"]);
+    check("extractor: an alternate area under its predicate", refined.area.size, 20);
+
+    const cls = { system: { slug: "tester", hp: 10, keyAbility: { value: ["str"] }, attacks: { simple: 1, martial: 1, unarmed: 1, advanced: 0 }, defenses: { light: 1, unarmored: 1 },
+        savingThrows: { fortitude: 2, reflex: 2, will: 1 }, perception: 1,
+        items: { a: { level: 5, name: "Expertise", uuid: "x.Expertise" }, b: { level: 11, name: "Juggernaut", uuid: "Compendium.pf2e.classfeatures.Item.Juggernaut" } } } };
+    const { classFromContent } = await import("../sim/classes/paizo.mjs");
+    const data = classFromContent(cls, (entry) => (entry.name === "Expertise" ? { name: "Expertise", system: { subfeatures: { proficiencies: { martial: { rank: 2 }, simple: { rank: 2 } } }, rules: [] } } : null));
+    check("content class: a feature's proficiencies and pf2e's Juggernaut from the snapshot", [data.ranks.martial[5], data.ranks.fortitude[11], data.saveAdjustments[0]?.feature], [2, 3, "Juggernaut"]);
+    check("content class: extractClass takes the lookup it is given", extractClass("tester", cls, () => null).features.filter((f) => f.missing).length, 2);
+
+    const credit = fightOf([fighter()], [dummy()], 5);
+    const [cf, cd] = credit.combatants;
+    for (let i = 0; i < 20; i++) strike(credit, cf, { action: longsword, targets: [cd] }, { attacksMade: 0 });
+    const ledger = credit.telemetry.features.get(cf.seat);
+    check("feature credit: a Strike's damage is filed under its action", Math.round(ledger.get("longsword").effectiveDamage), Math.round(credit.telemetry.seat(cf.seat).effectiveDamage));
+
+    const riderStrike = { ...longsword, id: "rider-strike", attack: 100, effects: { criticalSuccess: [{ type: "save", save: "fortitude", dc: 1000, effects: { criticalFailure: [{ type: "condition", slug: "frightened", value: 1 }] } }] } };
+    const rf = fightOf([fighter()], [dummy()], 9);
+    strike(rf, rf.combatants[0], { action: riderStrike, targets: [rf.combatants[1]] }, { attacksMade: 0 });
+    check("rider save: a critical hit's further save, failed by its DC, lands its condition", rf.combatants[1].conditions.get("frightened")?.feature, "rider-strike");
+
+    const { coverageShare, spreadOf } = await import("../sim/family.mjs");
+    check("coverage: whole 1, partly ½, not at all 0", coverageShare({ modelled: ["a", "b"], unmodelled: [{ item: "b" }, { item: "c" }] }), 0.5);
+    const row = (subclass, score) => ({ subclass, vorp: { score } });
+    check("sibling spread: the gap and its two ends", spreadOf([row("x", 3), row("y", -1), row("z", 1)]), { spread: 4, top: "x", bottom: "y", high: 3, low: -1 });
+}
+
+{
     // Ordering checks against Paizo's own classes: if these fail, the engine has stopped measuring what pf2e does.
     const { runBuild } = await import("../sim/matrix.mjs");
     const seat = (id) => String(new URL(`../sim/classes/${id}.mjs`, import.meta.url));

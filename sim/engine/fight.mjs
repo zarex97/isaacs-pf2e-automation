@@ -141,7 +141,8 @@ export class Fight {
         const fromSlow = slowed ? Math.min(3, slowed.value) : 0;
         const lost = Math.max(fromStun, fromSlow);
         if (!lost) return;
-        const source = fromStun >= fromSlow ? stunned.source : slowed.source;
+        const by = fromStun >= fromSlow ? stunned : slowed;
+        const source = by.source;
         const full = planValue(this, c, 3);
         const left = 3 - lost;
         const shadow = full - planValue(this, c, left);
@@ -150,27 +151,28 @@ export class Fight {
             stunned.value -= fromStun;
             if (stunned.value <= 0) c.conditions.delete("stunned");
         }
-        this.creditDenial(source, lost, shadow);
+        this.creditDenial(source, lost, shadow, by.feature);
         this.emit("actionsLost", { actor: c, lost, source, shadow });
     }
 
-    creditDenial(source, actions, value) {
+    creditDenial(source, actions, value, feature = null) {
         const s = this.byId.get(source);
         if (!s || s.side === undefined) return;
         this.telemetry.add(s.seat, "actionsDenied", actions);
-        this.telemetry.add(s.seat, "denialValue", Math.max(0, value));
+        this.telemetry.add(s.seat, "denialValue", Math.max(0, value), feature);
     }
 
     /** Standing up from prone, or Striding back after a shove, is an action someone else made it spend. */
     creditForcedStride(c, choice) {
         const kind = choice.action.kind;
         let source = null;
-        if (kind === "stand") source = c.conditions.get("prone")?.source;
-        else if (kind === "stride" && c.displacedBy) source = c.displacedBy;
+        let feature = null;
+        if (kind === "stand") ({ source = null, feature = null } = c.conditions.get("prone") ?? {});
+        else if (kind === "stride" && c.displacedBy) [source, feature] = [c.displacedBy, c.displacedFeature ?? null];
         if (kind === "stride") c.displacedBy = null;
         if (!source || source === c.id) return;
         const shadow = planValue(this, c, c.actionsLeft) - planValue(this, c, c.actionsLeft - 1);
-        this.creditDenial(source, 1, shadow);
+        this.creditDenial(source, 1, shadow, feature);
         this.emit("actionsLost", { actor: c, lost: 1, source, shadow });
     }
 
@@ -203,7 +205,7 @@ export class Fight {
         for (const p of c.persistent) {
             const amount = rollFormula(p.formula, this.rng);
             const actor = this.byId.get(p.source) ?? null;
-            dealDamage(this, { actor, target: c, byType: new Map([[p.type, amount]]) });
+            dealDamage(this, { actor, target: c, byType: new Map([[p.type, amount]]), feature: p.feature ?? null });
             if (this.rng.die(20) < 15) keep.push(p);
         }
         c.persistent = c.dead ? [] : keep;

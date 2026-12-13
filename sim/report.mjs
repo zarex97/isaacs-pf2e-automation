@@ -123,3 +123,117 @@ export function renderBand(band) {
     }
     return lines.join("\n");
 }
+
+/**
+ * A class family's report (sim/family.mjs): each Subclass's Band position, the sibling spread against the tolerance
+ * Paizo's own subclasses set, Coverage, the five pillars, the features that earned the most credit, and every
+ * unmodelled item.
+ */
+export function renderFamily({ meta, family, band = null, spreadOf, coverageShare }) {
+    const { subclasses, levels, cells, rows, coverage } = family;
+    const at = (level, cell, sub) => rows.find((r) => r.level === level && r.cell === cell && r.subclass === sub);
+    const trials = rows[0]?.test.trials ?? 0;
+    const mark = (score, b) => (!b || score == null ? "" : score > b.max ? " ▲" : score < b.min ? " ▼" : "");
+    const head = (first) => [`| ${first} | ${cells.join(" | ")} |`, `| ${first.split("|").map(() => "---").join(" | ")} | ${cells.map(() => "---").join(" | ")} |`];
+    const lines = [
+        `# ${meta?.name ?? meta?.id ?? "Class"} — the Simulator`,
+        "",
+        `${trials} trials per cell. Each Subclass sits in the fourth seat beside the Reference party (fighter,`,
+        "champion, cleric); every figure is VORP against the replacement in the same seat. A Moderate cell is a day of three",
+        "fights with 10-minute rests, a Severe cell one fight with the day's budget.",
+        ...(band ? ["", `Band: \`sim/data/band.json\` (${band.trials} trials, generated ${band.generated}). ▲ above the Band's max, ▼ below its min, unmarked inside.`] : []),
+        "",
+        "## Band position",
+        "",
+    ];
+    for (const level of levels) {
+        lines.push(`### Level ${level}`, "", ...head("Subclass"));
+        for (const sub of subclasses) {
+            lines.push(`| ${sub} | ${cells.map((c) => {
+                const s = at(level, c, sub)?.vorp.score;
+                return s == null ? "—" : `${s.toFixed(1)}${mark(s, band?.cells?.[level]?.[c])}`;
+            }).join(" | ")} |`);
+        }
+        if (band) lines.push(`| *Band* | ${cells.map((c) => {
+            const b = band.cells?.[level]?.[c];
+            return b ? `*${b.min.toFixed(1)} – ${b.max.toFixed(1)}*` : "—";
+        }).join(" | ")} |`);
+        lines.push("");
+    }
+
+    lines.push("## Sibling spread", "", "The gap between the best and worst Subclass in each cell, against the widest Paizo subclass spread there (the", "sibling tolerance). ⚠ marks a spread wider than the tolerance, naming the two ends.", "");
+    lines.push(...head("Level"));
+    const flagged = [];
+    for (const level of levels) {
+        lines.push(`| ${level} | ${cells.map((c) => {
+            const cellRows = subclasses.map((s) => at(level, c, s)).filter(Boolean);
+            if (cellRows.length < 2) return "—";
+            const sp = spreadOf(cellRows);
+            const tol = band?.tolerance?.[level]?.[c];
+            if (tol != null && sp.spread > tol) {
+                flagged.push({ level, cell: c, ...sp, tol });
+                return `⚠ ${sp.spread.toFixed(1)} / ${tol.toFixed(1)}`;
+            }
+            return tol != null ? `${sp.spread.toFixed(1)} / ${tol.toFixed(1)}` : sp.spread.toFixed(1);
+        }).join(" | ")} |`);
+    }
+    lines.push("");
+    if (flagged.length) {
+        lines.push("Wider than the tolerance:", "");
+        for (const f of flagged) lines.push(`- **${f.level} ${f.cell}**: ${f.top} ${f.high.toFixed(1)} to ${f.bottom} ${f.low.toFixed(1)} (spread ${f.spread.toFixed(1)}, tolerance ${f.tol.toFixed(1)})`);
+        lines.push("");
+    }
+
+    lines.push("## Coverage", "", "The share of each Build its verdict rests on: items modelled whole count 1, partly ½, not at all 0.", "",
+        `| Subclass | ${levels.join(" | ")} |`, `| --- | ${levels.map(() => "---").join(" | ")} |`);
+    for (const sub of subclasses) lines.push(`| ${sub} | ${levels.map((l) => {
+        const share = coverageShare(coverage[sub]?.[l]);
+        return share == null ? "—" : `${Math.round(100 * share)}%`;
+    }).join(" | ")} |`);
+    lines.push("");
+
+    lines.push("## The five pillars", "", "The fourth seat's per-round figures, averaged over the cells run: damage that landed (Effective DPR), the share of",
+        "allies' rolls it moved (Contributed), damage it prevented (Mitigated), healing that was needed, and the Shadow-turn",
+        "value of the actions it denied.", "");
+    for (const level of levels) {
+        lines.push(`### Level ${level}`, "", "| Subclass | Eff. DPR | Contributed | Mitigated | Healing | Denial value | Rounds | Someone down |", "| --- | --- | --- | --- | --- | --- | --- | --- |");
+        for (const sub of subclasses) {
+            const rs = cells.map((c) => at(level, c, sub)).filter(Boolean);
+            const mean = (fn) => rs.reduce((s, r) => s + fn(r), 0) / Math.max(1, rs.length);
+            const seat = (p) => mean((r) => r.test.seats.seat4?.[p]?.mean ?? 0);
+            lines.push(`| ${sub} | ${seat("effectiveDamage").toFixed(1)} | ${seat("contributed").toFixed(1)} | ${seat("mitigated").toFixed(1)} | ${seat("effectiveHealing").toFixed(1)} | ${seat("denialValue").toFixed(1)} | ${mean((r) => r.test.kpis.ttk.mean).toFixed(2)} | ${(100 * mean((r) => r.test.kpis.failure)).toFixed(0)}% |`);
+        }
+        lines.push("");
+    }
+
+    lines.push("## Top features by Counterfactual credit", "", "Credit per round (damage dealt, rolls moved, damage prevented, healing, denial), averaged over the cells run.", "");
+    for (const sub of subclasses) {
+        lines.push(`### ${sub}`, "", "| Level | Top features |", "| --- | --- |");
+        for (const level of levels) {
+            const rs = cells.map((c) => at(level, c, sub)).filter(Boolean);
+            const sums = new Map();
+            for (const r of rs) for (const [f, v] of Object.entries(r.test.features?.seat4 ?? {})) sums.set(f, (sums.get(f) ?? 0) + v.credit / rs.length);
+            const top = [...sums].sort((a, b) => b[1] - a[1]).slice(0, 6).filter(([, v]) => v >= 0.05);
+            lines.push(`| ${level} | ${top.map(([f, v]) => `${f} ${v.toFixed(1)}`).join(" · ") || "—"} |`);
+        }
+        lines.push("");
+    }
+
+    lines.push("## Unmodelled", "", "What each Build carries that the Simulator does not play, from the level it first appears.", "");
+    for (const sub of subclasses) {
+        const seen = new Map();
+        for (const level of levels) {
+            for (const u of coverage[sub]?.[level]?.unmodelled ?? []) {
+                const key = `${u.item} — ${u.what}`;
+                if (!seen.has(key)) seen.set(key, level);
+            }
+        }
+        lines.push(`### ${sub}`, "");
+        if (!seen.size) lines.push("Nothing reported.", "");
+        else {
+            for (const [key, level] of seen) lines.push(`- (${level}) ${key}`);
+            lines.push("");
+        }
+    }
+    return lines.join("\n");
+}

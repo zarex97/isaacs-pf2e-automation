@@ -80,8 +80,13 @@ export function resolveRoll(fight, o) {
         if (degreeFor(full & ~(1 << i)) !== degree) shifts.set(h, true);
     });
 
+    // The feature each helper's credit is filed under: the first labelled modifier it brought to this roll.
+    const features = new Map();
+    for (const m of [...rollMods, ...dcMods]) if (m.source != null && m.feature && !features.has(m.source)) features.set(m.source, m.feature);
+    for (const [s, f] of o.valueFeatures ?? []) if (!features.has(s)) features.set(s, f);
+
     fight.emit("rollJudged", { actor: o.actor, roller: o.roller, die: rolled.die, degree, modifier, dc });
-    return { die: rolled.die, degree, modifier, dc, credits, shifts, rollMods, dcMods };
+    return { die: rolled.die, degree, modifier, dc, credits, shifts, rollMods, dcMods, features };
 }
 
 const FACTORIAL = [1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880];
@@ -119,8 +124,9 @@ export function fileCredits(fight, actor, result) {
     for (const [source, value] of result.credits) {
         const c = fight.byId.get(source);
         if (!c) continue;
-        if (c.side === actor.side) fight.telemetry.add(c.seat, "contributed", value);
-        else fight.telemetry.add(c.seat, "mitigated", -value);
+        const feature = result.features?.get(source) ?? null;
+        if (c.side === actor.side) fight.telemetry.add(c.seat, "contributed", value, feature);
+        else fight.telemetry.add(c.seat, "mitigated", -value, feature);
     }
     for (const source of result.shifts.keys()) {
         const c = fight.byId.get(source);

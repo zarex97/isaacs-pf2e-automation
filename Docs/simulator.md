@@ -10,6 +10,7 @@ module: `sim/` never reaches `module.zip`. The vocabulary is `CONTEXT.md` › Th
 npm run sim -- fighter                       # a class through the whole matrix → Markdown on stdout
 npm run sim -- fighter --levels 5 --cells boss-moderate,squad-moderate --trials 2000 --out report.md
 npm run sim -- ../isaacsHBPF2e/sim/soulbound.mjs --subclass senbonzakura   # a spec from another repo
+npm run sim -- rogue --family --out report.md   # every Subclass against one baseline: the family report
 npm run sim:extract                          # re-read the Paizo snapshot from ../pf2e-14-dev (or PF2E_PATH)
 npm run sim:band                             # Paizo's Band and sibling tolerance → sim/data/band.json, Docs/sim/band.md
 npm run test:sim                             # the Simulator's checks
@@ -96,9 +97,34 @@ trial count, not on how many workers ran.
   - Effective healing excludes overheal; revives are counted apart.
   - Action denial is counted in actions, priced by Shadow turn: the greedy plan with the actions, less the plan
     without.
+- **Feature credit**: every pillar a seat earns is also filed under the feature that earned it — an action's id
+  (or its `feature` label), the `feature` an effect or condition carries from the action that applied it, a
+  plugin's own label, `flanking`, `shield-block`, `resistances`. A roll's Counterfactual credit to a helper is filed
+  under the first labelled modifier that helper brought to it. The family report's "top features" read this.
 - **Counterfactual credit** re-judges the same die without each helper's modifiers. Damage is rolled once and read at
   any degree, so the credit is the exact marginal damage. When several helpers moved one roll, Shapley values split
   it. Precision damage follows off-guard, so a flanker is credited the sneak attack it enabled.
+
+## A homebrew class
+
+A class spec is a JS module exporting `meta` (`{ id, name, subclasses, defaultSubclass, slots? }`) and
+`build(level, { subclass, picks, seat })` → a combatant spec. A homebrew spec lives beside its content
+(homebrew ADR 0008) and builds itself from it:
+
+- `classFromContent(classItem, findFeature)` (`sim/classes/paizo.mjs`) reads the class's chassis out of its own
+  class item and features, the way the Paizo snapshot is read; pf2e's own features it grants (Juggernaut, Evasion)
+  come from the snapshot's `coreFeatures`. `chassisOf(data, …)` and `saveAdjustmentsOf(data, level)` take it from there.
+- `spellAction(item, { rank, dc, attack, options })` (`sim/extract.mjs`) reads a technique or spell, its heightening,
+  and its authored **riders**: a condition, persistent damage, extra damage, a further save or a push on a degree of
+  the roll become the action's `effects` (a strike's too). Riders on other events, and every other apply type, are
+  returned as unmodelled. `options` are the roll options a rider's or an alternate area's predicate asks for.
+- `build(…).coverage` is `{ modelled: [item names], unmodelled: [{ item, what }] }`. The family report turns it into a
+  Coverage share per Subclass and level (whole 1, partly ½, not at all 0) and lists every unmodelled item.
+
+`npm run sim -- <spec> --family` runs every Subclass in each cell against one replacement baseline
+(`sim/family.mjs`) and writes the family report: Band position per Subclass, the sibling spread against the
+tolerance (wider is flagged, naming the two ends), Coverage, the five pillars, the top features by credit and the
+unmodelled list. `--json` keeps the raw rows.
 
 ## Known simplifications
 

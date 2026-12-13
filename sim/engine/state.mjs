@@ -92,9 +92,17 @@ export const PILLARS = [
     "revives", "actionsDenied", "denialValue", "degreeShifts", "downs", "deaths", "damageTaken",
 ];
 
+/** The pillars a feature is credited with: what it dealt, helped, prevented, healed and denied. */
+export const CREDIT_PILLARS = ["effectiveDamage", "contributed", "mitigated", "effectiveHealing", "denialValue"];
+
+/**
+ * Per-seat counters for one fight, and the same counters split by the feature that earned them (an action's id, an
+ * effect's or condition's `feature`, a plugin's own label) — the report's "top features by Counterfactual credit".
+ */
 export class Telemetry {
     constructor() {
         this.seats = new Map();
+        this.features = new Map();
     }
 
     seat(name) {
@@ -102,8 +110,19 @@ export class Telemetry {
         return this.seats.get(name);
     }
 
-    add(name, pillar, amount) {
+    add(name, pillar, amount, feature = null) {
         if (!amount) return;
         this.seat(name)[pillar] += amount;
+        if (!feature || !CREDIT_PILLARS.includes(pillar)) return;
+        let byFeature = this.features.get(name);
+        if (!byFeature) this.features.set(name, (byFeature = new Map()));
+        const row = byFeature.get(feature) ?? {};
+        row[pillar] = (row[pillar] ?? 0) + amount;
+        byFeature.set(feature, row);
     }
+}
+
+/** The feature an action is credited to: its own `feature` label, or its id. */
+export function featureOf(action) {
+    return action?.feature ?? action?.id ?? null;
 }
