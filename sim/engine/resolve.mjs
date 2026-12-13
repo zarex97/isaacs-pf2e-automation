@@ -38,9 +38,14 @@ export function resolveRoll(fight, o) {
     const dcMods = o.dcOwner ? [...touching(modifiersOn(o.dcOwner), o.dcDomains), ...(o.dcExtra ?? [])] : [...(o.dcExtra ?? [])];
     const extraSources = o.valueSources ?? [];
 
-    // A plugin may rewrite the die before it is judged (a feature that turns a natural 1 into something else).
+    // A plugin may rewrite the die before it is judged (a feature that turns a natural 1 into something else). It is
+    // told whose DC the roll is against and may ask what degree any face would give with every modifier in (a
+    // substituted d20, a 19 that counts as a critical hit).
     const rolled = { die: o.die ?? fight.rng.die(20) };
-    fight.emit("rollRolled", { actor: o.actor, roller: o.roller, rolled, kind: o.kind });
+    const fullModifier = o.rollBase + stack(rollMods).total;
+    const fullDC = o.dcBase + stack(dcMods).total;
+    const degreeAt = (die) => judge(die, fullModifier, fullDC, o.adjustments ?? null);
+    fight.emit("rollRolled", { actor: o.actor, roller: o.roller, rolled, kind: o.kind, target: o.dcOwner ?? null, degreeAt });
 
     const own = o.actor.id;
     const sources = new Set();
@@ -61,8 +66,8 @@ export function resolveRoll(fight, o) {
 
     const full = (1 << n) - 1;
     const degree = degreeFor(full);
-    const modifier = o.rollBase + stack(rollMods).total;
-    const dc = o.dcBase + stack(dcMods).total;
+    const modifier = fullModifier;
+    const dc = fullDC;
 
     const credits = new Map();
     const shifts = new Map();
