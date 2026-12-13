@@ -1,0 +1,344 @@
+/**
+ * Offline checks for the Simulator (`sim/`): the rules core against pf2e's numbers, the engine against closed-form
+ * expected values, and Counterfactual credit against the difference it claims to measure.
+ */
+import { check, report } from "./lib/check.mjs";
+import { createRng } from "../sim/lib/rng.mjs";
+import { summarize } from "../sim/lib/stats.mjs";
+import { averageOf, parseFormula, rollFormula } from "../sim/rules/dice.mjs";
+import { BASIC_SAVE, degreeDistribution, incapacitation, mapPenalty, ONE_BETTER } from "../sim/rules/degree.mjs";
+import { stack } from "../sim/rules/modifiers.mjs";
+import { addCondition, addEffect, endOfTurnDecrements, modifiersOn, tickExpiries, valueOf } from "../sim/rules/conditions.mjs";
+import { applyIWR, averageDamage, readDamage, rollDamage } from "../sim/rules/damage.mjs";
+import { shapley } from "../sim/engine/resolve.mjs";
+import { makeCombatant, Telemetry } from "../sim/engine/state.mjs";
+import { dealDamage, heal, strike, saveAction, checkAction } from "../sim/engine/actions.mjs";
+import { strikeEV, saveEV } from "../sim/engine/ev.mjs";
+import { Fight } from "../sim/engine/fight.mjs";
+import { planValue } from "../sim/policy/greedy.mjs";
+import { runCell, vorp } from "../sim/run.mjs";
+import { renderCell } from "../sim/report.mjs";
+import { runCellParallel } from "../sim/parallel.mjs";
+import squadSetup, { fighter as squadFighter } from "./fixtures/sim-squad.mjs";
+
+const near = (a, b, tolerance) => Math.abs(a - b) <= tolerance;
+const round = (n, d = 3) => Math.round(n * 10 ** d) / 10 ** d;
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Fixtures: level-5-ish numbers, chosen to be easy to check by hand                               */
+/* ------------------------------------------------------------------------------------------------ */
+
+const longsword = { id: "longsword", kind: "strike", attack: 15, damage: "2d8+4", type: "slashing", reach: 5 };
+const fighter = (over = {}) => ({
+    id: "fighter", side: "party", level: 5, hp: 75, ac: 22, speed: 25, perception: 12,
+    saves: { fortitude: 14, reflex: 12, will: 10 }, skills: { athletics: 14, intimidation: 10 },
+    actions: [longsword], ...over,
+});
+const dummy = (over = {}) => ({
+    id: "dummy", side: "enemy", level: 5, hp: 100000, ac: 22, speed: 25, perception: 10,
+    saves: { fortitude: 12, reflex: 12, will: 12 }, actions: [], ...over,
+});
+
+function fightOf(party, enemies, seed = 7, extra = {}) {
+    return new Fight({ party: party.map((s) => makeCombatant(s)), enemies, rng: createRng(seed), startDistance: 5, ...extra });
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Rules core                                                                                      */
+/* ------------------------------------------------------------------------------------------------ */
+
+check("formula: dice and flat parts", parseFormula("2d8+1d4-1"), { dice: [{ n: 2, faces: 8 }, { n: 1, faces: 4 }], flat: -1 });
+check("formula: average of 2d8+4", averageOf("2d8+4"), 13);
+{
+    const rng = createRng(3);
+    const rolls = Array.from({ length: 2000 }, () => rollFormula("2d6+1", rng));
+    check("formula: 2d6+1 stays within 3..13", [Math.min(...rolls), Math.max(...rolls)], [3, 13]);
+}
+check("degrees: +10 against DC 20", degreeDistribution(10, 20).map((p) => round(p)), [0.05, 0.4, 0.5, 0.05]);
+check("degrees: +20 against DC 20 — a natural 1 is only a failure", degreeDistribution(20, 20).map((p) => round(p)), [0, 0.05, 0.4, 0.55]);
+check("MAP: 0, −5, −10, still −10", [0, 1, 2, 3].map((n) => mapPenalty(n)), [0, -5, -10, -10]);
+check("MAP: agile 0, −4, −8", [0, 1, 2].map((n) => mapPenalty(n, true)), [0, -4, -8]);
+check("incapacitation: a 3rd-rank spell against a 10th-level target saves one step better", incapacitation(6, 10, "target"), ONE_BETTER);
+check("incapacitation: no protection at or below the effect's level", incapacitation(6, 6, "target"), null);
+check("basic save: double, full, half, none", BASIC_SAVE, [2, 1, 0.5, 0]);
+
+const mod = (value, type, source = null) => ({ value, type, source, domains: ["all"] });
+check("stacking: the better of two status bonuses", stack([mod(1, "status"), mod(2, "status")]).total, 2);
+check("stacking: status and circumstance both count", stack([mod(1, "status"), mod(2, "circumstance")]).total, 3);
+check("stacking: the worse of two status penalties", stack([mod(-1, "status"), mod(-2, "status")]).total, -2);
+check("stacking: a bonus and a penalty of one type both count", stack([mod(2, "circumstance"), mod(-2, "circumstance")]).total, 0);
+check("stacking: untyped penalties add up", stack([mod(-1, "untyped"), mod(-1, "untyped")]).total, -2);
+
+{
+    const c = makeCombatant(fighter());
+    addCondition(c, { slug: "frightened", value: 2, source: "bard" });
+    addCondition(c, { slug: "frightened", value: 1, source: "other" });
+    check("condition: a lower value changes nothing", [valueOf(c, "frightened"), c.conditions.get("frightened").source], [2, "bard"]);
+    check("condition: frightened is a status penalty to everything, from its source",
+        modifiersOn(c).map((m) => [m.value, m.type, m.source]), [[-2, "status", "bard"]]);
+    endOfTurnDecrements(c);
+    check("condition: frightened falls by one at the end of the turn", valueOf(c, "frightened"), 1);
+    addEffect(c, { slug: "raise-shield", modifiers: [{ domains: ["ac"], value: 2, type: "circumstance" }], expiry: { of: c.id, phase: "start", turns: 1 } }, c.id);
+    tickExpiries(c, c.id, "end");
+    check("effect: survives the end of the turn", c.effects.length, 1);
+    tickExpiries(c, c.id, "start");
+    check("effect: gone at the start of the next", c.effects.length, 0);
+}
+
+{
+    const fixed = { die: (f) => f };
+    const rolled = rollDamage([{ formula: "1d8+4", type: "piercing" }], fixed, ["deadly-d10"]);
+    check("damage: a hit is the roll", readDamage(rolled, { multiplier: 1 }).now.get("piercing"), 12);
+    check("damage: a crit doubles, then adds deadly", readDamage(rolled, { multiplier: 2, strikeCrit: true }).now.get("piercing"), 34);
+    const fatal = rollDamage([{ formula: "1d8+4", type: "slashing" }], fixed, ["fatal-d12"]);
+    check("damage: fatal crits roll d12s and add one after doubling", readDamage(fatal, { multiplier: 2, strikeCrit: true }).now.get("slashing"), 2 * (12 + 4) + 12);
+    const avg = averageDamage([{ formula: "2d6", type: "fire" }]);
+    check("damage: a basic success halves, rounding down", readDamage({ ...avg, normal: [{ type: "fire", value: 7 }] }, { multiplier: 0.5 }).now.get("fire"), 3);
+    check("IWR: resistance, then weakness only if damage remains",
+        [applyIWR(new Map([["fire", 10]]), { resistances: { fire: 5 } }).total, applyIWR(new Map([["fire", 3]]), { resistances: { fire: 5 }, weaknesses: { fire: 5 } }).total,
+         applyIWR(new Map([["cold", 4]]), { weaknesses: { cold: 5 } }).total, applyIWR(new Map([["poison", 9]]), { immunities: ["poison"] }).total],
+        [5, 0, 9, 0]);
+}
+
+{
+    const additive = (coalition) => coalition.length * 10;
+    const phi = shapley(["a", "b"], additive);
+    check("Shapley: two equal helpers split evenly", [phi.get("a"), phi.get("b")], [10, 10]);
+    const swallowed = (coalition) => (coalition.includes("b") ? 20 : coalition.includes("a") ? 10 : 0);
+    const s = shapley(["a", "b"], swallowed);
+    check("Shapley: a +1 under a better +2 earns half its solo worth", [s.get("a"), s.get("b")], [5, 15]);
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Engine against closed form                                                                       */
+/* ------------------------------------------------------------------------------------------------ */
+
+function meanStrikeDamage(fight, actor, target, action, n, attacksMade = 0) {
+    let total = 0;
+    for (let i = 0; i < n; i++) {
+        const before = target.hp;
+        strike(fight, actor, { action, targets: [target] }, { attacksMade, reaction: true });
+        total += before - target.hp;
+        target.hp = target.maxHp;
+    }
+    return total / n;
+}
+
+{
+    const fight = fightOf([fighter()], [dummy()], 11);
+    const [f, d] = fight.combatants;
+    const ev = strikeEV(fight, f, longsword, d, { attacksMade: 0, uncapped: true });
+    const sim = meanStrikeDamage(fight, f, d, longsword, 200000);
+    check(`closed form: one Strike's simulated mean matches its expected value (${sim.toFixed(3)} vs ${ev.toFixed(3)})`, near(sim, ev, ev * 0.01), true);
+    check("closed form: +15 vs AC 22, 2d8+4 — 11.7 expected", round(ev, 2), 11.7);
+    const ev3 = strikeEV(fight, f, longsword, d, { attacksMade: 2, uncapped: true });
+    const sim3 = meanStrikeDamage(fight, f, d, longsword, 100000, 2);
+    check(`closed form: the third Strike at −10 (${sim3.toFixed(3)} vs ${ev3.toFixed(3)})`, near(sim3, ev3, ev3 * 0.02), true);
+}
+
+{
+    const fireball = { id: "fireball", kind: "save", dc: 22, save: "reflex", basic: true, damage: "6d6", type: "fire", area: { type: "burst", size: 20 }, cost: 2 };
+    const fight = fightOf([fighter({ spellDC: 22, actions: [fireball] })], [dummy()], 13);
+    const [f, d] = fight.combatants;
+    const { ev } = saveEV(fight, f, fireball, d, { uncapped: true });
+    let total = 0;
+    const n = 100000;
+    for (let i = 0; i < n; i++) {
+        saveAction(fight, f, { action: fireball, targets: [d] });
+        total += d.maxHp - d.hp;
+        d.hp = d.maxHp;
+    }
+    check(`closed form: a basic Reflex save's simulated mean matches (${(total / n).toFixed(3)} vs ${ev.toFixed(3)})`, near(total / n, ev, ev * 0.01), true);
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Counterfactual credit                                                                            */
+/* ------------------------------------------------------------------------------------------------ */
+
+{
+    const fight = fightOf([fighter(), fighter({ id: "bard", actions: [] })], [dummy()], 17);
+    const [f, bard, d] = fight.combatants;
+    addEffect(f, { slug: "anthem", modifiers: [{ domains: ["attack", "damage"], value: 1, type: "status" }] }, bard.id);
+    const withAnthem = strikeEV(fight, f, longsword, d, { attacksMade: 0, uncapped: true });
+    f.effects = [];
+    const without = strikeEV(fight, f, longsword, d, { attacksMade: 0, uncapped: true });
+    addEffect(f, { slug: "anthem", modifiers: [{ domains: ["attack", "damage"], value: 1, type: "status" }] }, bard.id);
+    const n = 100000;
+    meanStrikeDamage(fight, f, d, longsword, n);
+    const credited = fight.telemetry.seat("bard").contributed / n;
+    check(`credit: the anthem's contribution matches the expected difference (${credited.toFixed(3)} vs ${(withAnthem - without).toFixed(3)})`,
+        near(credited, withAnthem - without, 0.05), true);
+    check("credit: the fighter's own damage is not the bard's", fight.telemetry.seat("fighter").contributed, 0);
+}
+
+{
+    const fight = fightOf([fighter(), fighter({ id: "ally" })], [dummy()], 19);
+    const [f, ally, d] = fight.combatants;
+    const flanked = strikeEV(fight, f, longsword, d, { attacksMade: 0, uncapped: true });
+    ally.position = 100;
+    const alone = strikeEV(fight, f, longsword, d, { attacksMade: 0, uncapped: true });
+    ally.position = d.position;
+    check("flanking: a second melee ally makes the target off-guard", flanked > alone, true);
+    const n = 100000;
+    meanStrikeDamage(fight, f, d, longsword, n);
+    check(`flanking: the partner is credited the difference (${(fight.telemetry.seat("ally").contributed / n).toFixed(3)} vs ${(flanked - alone).toFixed(3)})`,
+        near(fight.telemetry.seat("ally").contributed / n, flanked - alone, 0.05), true);
+}
+
+{
+    const sneak = { ...longsword, id: "rapier", extra: [{ formula: "2d6", type: "slashing", when: "off-guard" }] };
+    const fight = fightOf([fighter({ id: "rogue", actions: [sneak] }), fighter({ id: "ally" })], [dummy()], 23);
+    const [rogue, ally, d] = fight.combatants;
+    const flanked = strikeEV(fight, rogue, sneak, d, { attacksMade: 0, uncapped: true });
+    ally.position = 100;
+    const alone = strikeEV(fight, rogue, sneak, d, { attacksMade: 0, uncapped: true });
+    ally.position = d.position;
+    const n = 100000;
+    meanStrikeDamage(fight, rogue, d, sneak, n);
+    check(`precision: the flanker is credited the sneak attack it enabled (${(fight.telemetry.seat("ally").contributed / n).toFixed(3)} vs ${(flanked - alone).toFixed(3)})`,
+        near(fight.telemetry.seat("ally").contributed / n, flanked - alone, 0.08), true);
+}
+
+{
+    const fight = fightOf([fighter({ shield: { ac: 2, hardness: 5 }, reactions: ["shield-block"] })], [dummy({ actions: [longsword] })], 29);
+    const [f, d] = fight.combatants;
+    addEffect(f, { slug: "raise-shield", shieldRaised: true, modifiers: [{ domains: ["ac"], value: 2, type: "circumstance" }] }, f.id);
+    const n = 50000;
+    for (let i = 0; i < n; i++) {
+        f.reactionUsed = true;
+        strike(fight, d, { action: longsword, targets: [f] }, { attacksMade: 0, reaction: true });
+        f.hp = f.maxHp;
+        f.conditions.clear();
+    }
+    const withShield = strikeEV(fight, d, longsword, f, { attacksMade: 0, uncapped: true });
+    f.effects = [];
+    const bare = strikeEV(fight, d, longsword, f, { attacksMade: 0, uncapped: true });
+    check(`mitigation: a raised shield is credited the damage it prevented (${(fight.telemetry.seat("fighter").mitigated / n).toFixed(3)} vs ${(bare - withShield).toFixed(3)})`,
+        near(fight.telemetry.seat("fighter").mitigated / n, bare - withShield, 0.05), true);
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Shadow turns, dying, persistent damage                                                           */
+/* ------------------------------------------------------------------------------------------------ */
+
+{
+    const brute = dummy({ id: "brute", hp: 200, actions: [longsword] });
+    const fight = fightOf([fighter({ hp: 100000 }), fighter({ id: "caster", hp: 100000, actions: [] })], [brute], 31);
+    const [f, caster, b] = fight.combatants;
+    const three = planValue(fight, b, 3);
+    const two = planValue(fight, b, 2);
+    addCondition(b, { slug: "slowed", value: 1, source: caster.id });
+    fight.loseActions(b);
+    check("shadow turn: slowed 1 leaves two actions", b.actionsLeft, 2);
+    check("shadow turn: the slower is credited one action, priced at the third Strike", [fight.telemetry.seat("caster").actionsDenied, round(fight.telemetry.seat("caster").denialValue)], [1, round(three - two)]);
+    check("shadow turn: the lost third Strike is worth something", three - two > 0, true);
+}
+
+{
+    const fight = fightOf([fighter()], [dummy({ actions: [longsword] })], 37);
+    const [f, d] = fight.combatants;
+    dealDamage(fight, { actor: d, target: f, byType: new Map([["slashing", 80]]) });
+    check("dying: 0 Hit Points is unconscious, prone and dying 1", [f.hp, f.conditions.has("unconscious"), f.conditions.has("prone"), valueOf(f, "dying")], [0, true, true, 1]);
+    check("dying: overkill is not effective damage", fight.telemetry.seat("enemies").effectiveDamage, 75);
+    heal(fight, d, f, 10);
+    check("dying: healing wakes them, wounded 1", [f.hp, f.conditions.has("unconscious"), valueOf(f, "dying"), valueOf(f, "wounded")], [10, false, 0, 1]);
+    dealDamage(fight, { actor: d, target: f, byType: new Map([["slashing", 50]]), crit: true });
+    check("dying: a crit with wounded 1 is dying 3", valueOf(f, "dying"), 3);
+}
+
+{
+    const fight = fightOf([fighter()], [dummy({ hp: 1000 })], 41);
+    const [, d] = fight.combatants;
+    d.persistent.push({ formula: "5", type: "fire", source: "fighter" });
+    let turns = 0;
+    while (d.persistent.length && turns < 1000) { fight.persistentDamage(d); turns++; }
+    check("persistent: damage each turn, credited to its source", fight.telemetry.seat("fighter").effectiveDamage, 5 * turns);
+    check("persistent: a DC 15 flat check eventually ends it", d.persistent.length, 0);
+}
+
+{
+    const trip = { id: "trip", kind: "check", skill: "athletics", against: "reflex", reach: 5, traits: ["attack"],
+        effects: { success: [{ type: "condition", slug: "prone" }], criticalSuccess: [{ type: "condition", slug: "prone" }], criticalFailure: [{ type: "condition", slug: "prone", self: true }] } };
+    const fight = fightOf([fighter({ actions: [longsword, trip] })], [dummy({ actions: [longsword] })], 43);
+    const [f, d] = fight.combatants;
+    let prone = 0;
+    for (let i = 0; i < 2000; i++) {
+        f.attacksMade = 0;
+        checkAction(fight, f, { action: trip, targets: [d] });
+        if (d.conditions.has("prone")) prone++;
+        d.conditions.clear();
+        f.conditions.clear();
+    }
+    check(`trip: +14 against Reflex DC 22 succeeds about 65% of the time (${prone / 20}%)`, near(prone / 2000, 0.65, 0.03), true);
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Plugins and policy overrides                                                                     */
+/* ------------------------------------------------------------------------------------------------ */
+
+{
+    // A plugin that turns every natural 1 into a 20 — the shape of a homebrew die-rewriting feature.
+    const seen = new Set();
+    const lucky = { id: "lucky", on: {
+        rollRolled: ({ rolled, roller, owner }) => { if (roller === owner && rolled.die === 1) rolled.die = 20; },
+        turnStart: () => seen.add("turnStart"),
+        encounterEnd: () => seen.add("encounterEnd"),
+    } };
+    const fight = fightOf([fighter({ plugins: [lucky] })], [dummy()], 47);
+    const [f, d] = fight.combatants;
+    let ones = 0;
+    fight.emit = ((emit) => (name, payload) => { if (name === "rollJudged" && payload.die === 1) ones++; return emit.call(fight, name, payload); })(fight.emit);
+    for (let i = 0; i < 500; i++) strike(fight, f, { action: longsword, targets: [d] }, { attacksMade: 0, reaction: true });
+    check("plugin: a rollRolled handler rewrites the die before it is judged", ones, 0);
+    const day = fightOf([fighter({ plugins: [lucky] })], [dummy({ hp: 30 })], 53);
+    day.run();
+    check("plugin: turn and encounter events fire", [...seen].sort(), ["encounterEnd", "turnStart"]);
+}
+
+{
+    const trip = { id: "trip", kind: "check", skill: "athletics", against: "reflex", reach: 5, traits: ["attack"],
+        effects: { success: [{ type: "condition", slug: "prone" }], criticalSuccess: [{ type: "condition", slug: "prone" }] } };
+    const tripper = fighter({ actions: [longsword, trip], policy: { score: (cand) => (cand.action.id === "trip" ? 1000 : undefined) } });
+    const fight = fightOf([tripper], [dummy({ actions: [longsword] })], 59);
+    const [f] = fight.combatants;
+    f.actionsLeft = 3;
+    check("policy: a spec's score override decides the action", (await import("../sim/policy/greedy.mjs")).choose(fight, f)?.action.id, "trip");
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  A whole cell                                                                                     */
+/* ------------------------------------------------------------------------------------------------ */
+
+const { party, squad } = await squadSetup();
+
+{
+    const a = runCell({ party, cell: squad, trials: 200, seed: 5 });
+    const b = runCell({ party, cell: squad, trials: 200, seed: 5 });
+    check("cell: the same seed gives the same result", JSON.stringify(a.kpis) === JSON.stringify(b.kpis), true);
+    check("cell: rounds to clear are sensible", a.kpis.ttk.mean > 1 && a.kpis.ttk.mean < 10, true);
+    check("cell: attrition is a share", a.kpis.attrition.mean > 0 && a.kpis.attrition.mean < 1, true);
+    check("cell: every seat reports", Object.keys(a.seats).sort(), ["champion", "cleric", "enemies", "fighter", "seat4"]);
+    check("cell: the anthem bard contributes", a.seats.seat4.contributed.mean > 0, true);
+    check("cell: the champion's shield mitigates", a.seats.champion.mitigated.mean > 0, true);
+    const plain = runCell({ party: [...party.slice(0, 3), squadFighter({ id: "seat4", hp: 60 })], cell: squad, trials: 200, seed: 5 });
+    const v = vorp(a, plain);
+    check("VORP: a finite score", Number.isFinite(v.score), true);
+    check("report: renders the KPIs and every seat", /Rounds to clear/.test(renderCell(a, { vorp: v })) && /\| champion \|/.test(renderCell(a)), true);
+}
+
+{
+    const fixture = new URL("./fixtures/sim-squad.mjs", import.meta.url);
+    const one = await runCellParallel({ module: fixture, trials: 600, seed: 3, workers: 1 });
+    const three = await runCellParallel({ module: fixture, trials: 600, seed: 3, workers: 3 });
+    check("parallel: the result does not depend on the number of workers", JSON.stringify(one) === JSON.stringify(three), true);
+    check("parallel: every trial is counted", one.trials, 600);
+
+    // The speed target (10,000 fights in seconds) is measured on demand, not on every run: SIM_TIMING=1 npm run test:sim
+    if (process.env.SIM_TIMING) {
+        const started = Date.now();
+        await runCellParallel({ module: fixture, args: { fights: 1 }, trials: 10000, seed: 9 });
+        console.log(`  timing: 10,000 squad fights over worker threads in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+    }
+}
+
+report("Simulator tests");

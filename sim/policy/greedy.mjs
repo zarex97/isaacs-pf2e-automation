@@ -1,0 +1,328 @@
+/**
+ * The default policy: a greedy utility scorer. At every action it lists what the combatant could legally do, scores
+ * each candidate in hit-point equivalents, and takes the best. No fixed rotation — a controller trips the boss that
+ * is still standing, a healer heals the ally about to drop, a striker finishes the wounded.
+ *
+ * Scores are a steering heuristic only. What a class is *credited* with is measured by the engine (the dice,
+ * Counterfactual credit, Shadow turns), never by these numbers. A spec may override any candidate's score with
+ * `policy.score(candidate, ctx)` → number (or undefined to keep the default), and `ctx.helpers` exposes the
+ * functions below so a class policy builds on them rather than starting again.
+ */
+import { averageOf } from "../rules/dice.mjs";
+import { has } from "../rules/conditions.mjs";
+import { DEGREES } from "../rules/degree.mjs";
+import { affordable, areaTargets, costOf, traitsOf } from "../engine/actions.mjs";
+import { checkOdds, healAverage, saveEV, strikeEV, strikeOutlook } from "../engine/ev.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
+
+export const BASICS = {
+    stride: { id: "stride", kind: "stride", cost: 1, traits: ["move"] },
+    stand: { id: "stand", kind: "stand", cost: 1, traits: ["move"] },
+    raiseShield: { id: "raise-shield", kind: "raise-shield", cost: 1 },
+};
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Threat estimates                                                                                 */
+/* ------------------------------------------------------------------------------------------------ */
+
+/** The most a combatant's single action is expected to deal, against the average of its foes, ignoring MAP. */
+/**
+ * Threat and pressure are memoised for the length of one turn (the fight clears the memo as each turn starts): they
+ * steer, and a steer a few actions stale costs far less than recomputing every foe's every Strike per candidate.
+ */
+function memo(fight, key, compute) {
+    const m = (fight.memo ??= new Map());
+    if (!m.has(key)) m.set(key, compute());
+    return m.get(key);
+}
+
+export function threatPerAction(fight, c) {
+    return memo(fight, `t:${c.id}`, () => threatOf(fight, c));
+}
+
+function threatOf(fight, c) {
+    const foes = foesOf(fight, c);
+    if (!foes.length) return 0;
+    let best = 0;
+    for (const a of c.spec.actions) {
+        let v = 0;
+        if (a.kind === "strike") v = foes.reduce((s, f) => s + strikeEV(fight, c, a, f, { attacksMade: 0, uncapped: true }), 0) / foes.length;
+        else if (a.kind === "save" && a.damage) {
+            const n = Math.min(foes.length, a.area?.maxTargets ?? (a.area && a.area.type !== "single" ? Math.ceil(foes.length / 2) : 1));
+            v = (n * foes.reduce((s, f) => s + saveEV(fight, c, a, f, { uncapped: true }).ev, 0)) / foes.length / costOf(a);
+        }
+        best = Math.max(best, v);
+    }
+    return best;
+}
+
+/** What `target`'s foes are expected to deal it in a round: the value of lowering its defences. */
+export function pressureOn(fight, target) {
+    return memo(fight, `p:${target.id}`, () => pressureOf(fight, target));
+}
+
+function pressureOf(fight, target) {
+    let total = 0;
+    for (const f of foesOf(fight, target)) {
+        const strikes = f.spec.actions.filter((a) => a.kind === "strike");
+        if (!strikes.length) continue;
+        total += 2 * Math.max(...strikes.map((a) => strikeEV(fight, f, a, target, { attacksMade: 0, uncapped: true })));
+    }
+    return total;
+}
+
+/**
+ * Hit-point worth of putting `effect` on `target` (negative for a self-inflicted one). Heuristics, tuned to steer:
+ * an action denied is worth the target's threat per action, a −1 to its numbers about a twentieth of what moves.
+ */
+export function effectValue(fight, actor, target, effect) {
+    if (!target) return 0;
+    const sign = effect.self || target.side === actor.side ? -1 : 1;
+    const who = effect.self ? actor : target;
+    const threat = threatPerAction(fight, who);
+    const pressure = pressureOn(fight, who);
+    const v = effect.value ?? 1;
+    const turns = effect.duration?.turns ?? 1;
+    if (effect.type === "persistent") return sign * Math.min(who.hp, averageOf(effect.formula) * 3.3);
+    if (effect.type === "push") return sign * 0.5 * threat;
+    if (effect.type === "effect") return 0;
+    if (effect.type !== "condition" || has(who, effect.slug)) return 0;
+    switch (effect.slug) {
+        case "prone": return sign * (threat + 0.1 * pressure);
+        case "off-guard": return sign * 0.1 * pressure * turns;
+        case "frightened": return sign * ((v * (v + 1)) / 2) * 0.05 * (pressure + 3 * threat);
+        case "sickened": return sign * v * 0.05 * (pressure + 3 * threat) * turns;
+        case "clumsy": case "enfeebled": return sign * v * 0.04 * (pressure + 3 * threat) * turns;
+        case "slowed": return sign * v * threat * turns;
+        case "stunned": return sign * v * threat;
+        case "grabbed": case "immobilized": case "restrained": return sign * (0.1 * pressure + 0.5 * threat) * turns;
+        case "dazzled": return sign * 0.2 * 3 * threat * turns;
+        case "blinded": return sign * 0.45 * 3 * threat * turns;
+        default: return 0;
+    }
+}
+
+function effectsValue(fight, actor, target, effects = []) {
+    return effects.reduce((s, e) => s + effectValue(fight, actor, target, e), 0);
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Candidates                                                                                       */
+/* ------------------------------------------------------------------------------------------------ */
+
+function inReach(actor, action, target) {
+    const d = distance(actor, target);
+    if (action.kind === "strike") return isRanged(action) ? d <= (action.range ?? 30) * 6 : d <= (action.reach ?? 5);
+    if (action.range === "touch") return d <= 5;
+    if (action.reach) return d <= action.reach;
+    return d <= (action.range ?? 30);
+}
+
+/** Everything `actor` could do now, as `{ action, targets, point?, stopAt? }`. */
+export function candidates(fight, actor, state = actor) {
+    const out = [];
+    const foes = foesOf(fight, actor);
+    const allies = alliesOf(fight, actor).filter((a) => !a.dead);
+    const can = (a) => affordable({ ...actor, actionsLeft: state.actionsLeft }, a) && fight.allows(actor, a);
+    for (const action of actor.spec.actions) {
+        if (!can(action)) continue;
+        switch (action.kind) {
+            case "strike":
+                for (const f of foes) if (inReach(actor, action, f)) out.push({ action, targets: [f] });
+                break;
+            case "save":
+                if (!action.area || action.area.type === "single") {
+                    for (const f of foes) if (inReach(actor, action, f)) out.push({ action, targets: [f] });
+                } else if (["emanation", "cone", "line"].includes(action.area.type)) {
+                    const caught = areaTargets(fight, actor, action, null);
+                    if (caught.length) out.push({ action, targets: caught });
+                } else {
+                    for (const f of foes) if (inReach(actor, action, f)) out.push({ action, targets: areaTargets(fight, actor, action, f) });
+                }
+                break;
+            case "check":
+                for (const f of foes) {
+                    if (action.oncePerTarget && f.immuneTo.has(`${action.id}:${actor.id}`)) continue;
+                    if (inReach(actor, action, f)) out.push({ action, targets: [f] });
+                }
+                break;
+            case "heal":
+                for (const a of allies) if (a.hp < a.maxHp && inReach(actor, action, a)) out.push({ action, targets: [a] });
+                break;
+            case "buff": {
+                const targets = action.self ? [actor] : allies.filter((a) => isUp(a) && distance(actor, a) <= (action.radius ?? 30));
+                const fresh = targets.filter((t) => !t.effects.some((e) => e.slug === action.effect.slug));
+                if (fresh.length) out.push({ action, targets: fresh });
+                break;
+            }
+            case "custom":
+                for (const c of action.candidates?.(fight, actor, state) ?? []) out.push({ action, ...c });
+                break;
+        }
+    }
+    if (has(actor, "prone") && state.actionsLeft >= 1) out.push({ action: BASICS.stand, targets: [] });
+    if (actor.spec.shield && !actor.effects.some((e) => e.shieldRaised)) out.push({ action: BASICS.raiseShield, targets: [] });
+    const approach = approachFor(fight, actor);
+    if (approach) out.push(approach);
+    return out;
+}
+
+/** Stride toward the nearest foe when nothing it wants to do can reach one; ranged combatants close to range. */
+function approachFor(fight, actor) {
+    if (has(actor, "grabbed") || has(actor, "immobilized")) return null;
+    const foes = foesOf(fight, actor);
+    if (!foes.length) return null;
+    const nearest = foes.reduce((a, b) => (distance(actor, a) <= distance(actor, b) ? a : b));
+    const melee = actor.spec.actions.filter((a) => a.kind === "strike" && !isRanged(a));
+    const reach = reachOf(actor);
+    if (melee.length && distance(actor, nearest) > reach) {
+        return { action: BASICS.stride, targets: [nearest], point: nearest.position, stopAt: reach, approach: true };
+    }
+    const offence = actor.spec.actions.filter((a) => ["strike", "save", "check"].includes(a.kind));
+    if (!melee.length && offence.length && offence.every((a) => !inReach(actor, a, nearest))) {
+        const range = Math.max(...offence.map((a) => (a.kind === "strike" ? (a.range ?? 30) : (a.range ?? 30))));
+        return { action: BASICS.stride, targets: [nearest], point: nearest.position, stopAt: Math.max(5, range - 5), approach: true };
+    }
+    return null;
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Scoring                                                                                          */
+/* ------------------------------------------------------------------------------------------------ */
+
+export function scoreOf(fight, actor, cand, state = actor) {
+    const { action, targets } = cand;
+    const target = targets[0];
+    switch (action.kind) {
+        case "strike": {
+            const { p, damage } = strikeOutlook(fight, actor, action, target, { attacksMade: state.attacksMade });
+            const cap = target.hp + target.temp;
+            const ev = p.reduce((s, pd, deg) => s + pd * Math.min(cap, damage[deg]), 0);
+            const kill = p.reduce((s, pd, deg) => s + (damage[deg] >= cap ? pd : 0), 0);
+            const hit = p[2] + p[3];
+            // Threat is only worth computing when this blow might drop the target or carries a rider.
+            const finish = kill > 0 ? kill * threatPerAction(fight, target) : 0;
+            const rider = action.onHit ? hit * effectsValue(fight, actor, target, action.onHit) : 0;
+            return ev + finish + rider;
+        }
+        case "save": {
+            let total = 0;
+            for (const t of targets) {
+                const { ev, p } = saveEV(fight, actor, action, t);
+                total += ev;
+                p.forEach((pd, deg) => (total += pd * effectsValue(fight, actor, t, action.effects?.[DEGREES[deg]])));
+            }
+            return total;
+        }
+        case "check": {
+            const p = checkOdds(fight, actor, action, target, { attacksMade: state.attacksMade });
+            return p.reduce((s, pd, deg) => s + pd * effectsValue(fight, actor, target, action.effects?.[DEGREES[deg]]), 0);
+        }
+        case "heal": {
+            const amount = healAverage(action);
+            const eff = Math.min(amount, target.maxHp - target.hp);
+            if (target.hp <= 0) return eff + 2 * threatPerAction(fight, target) * 2;
+            return eff * (target.hp < 0.35 * target.maxHp ? 1.5 : 0.4);
+        }
+        case "buff": return buffValue(fight, actor, action, targets);
+        case "raise-shield": return shieldValue(fight, actor);
+        case "stand": return state.actionsLeft >= 2 ? 1e6 : 0.1;
+        case "stride": return cand.approach ? 0.8 * Math.max(1, threatPerAction(fight, actor)) : 0;
+        case "custom": return action.score?.(fight, actor, cand, state) ?? 0;
+        default: return 0;
+    }
+}
+
+/** A buff's worth: each target's extra damage (attack and damage modifiers) or damage avoided (AC), over its duration. */
+function buffValue(fight, actor, action, targets) {
+    const mods = action.effect.modifiers ?? [];
+    const sum = (domain) => mods.filter((m) => m.domains.includes(domain) || m.domains.includes("all")).reduce((s, m) => s + m.value, 0);
+    const attack = sum("attack");
+    const damage = sum("damage");
+    const ac = sum("ac");
+    const turns = Math.min(action.effect.duration?.turns ?? 3, 3);
+    let total = 0;
+    for (const t of targets) {
+        const foes = foesOf(fight, t);
+        if (!foes.length) continue;
+        const strikes = t.spec.actions.filter((a) => a.kind === "strike");
+        if ((attack || damage) && strikes.length) {
+            const f = foes[0];
+            const best = strikes.reduce((b, a) => (strikeEV(fight, t, a, f, { attacksMade: 0 }) > strikeEV(fight, t, b, f, { attacksMade: 0 }) ? a : b));
+            total += 2 * turns * (strikeEV(fight, t, best, f, { attacksMade: 0, extraRoll: attack, extraDamage: damage }) - strikeEV(fight, t, best, f, { attacksMade: 0 }));
+        }
+        if (ac) {
+            const share = 1 / Math.max(1, alliesOf(fight, t).filter(isUp).length);
+            for (const f of foes) {
+                for (const a of f.spec.actions.filter((x) => x.kind === "strike")) {
+                    total += 2 * turns * share * (strikeEV(fight, f, a, t, { attacksMade: 0 }) - strikeEV(fight, f, a, t, { attacksMade: 0, extraAC: ac })) / f.spec.actions.length;
+                }
+            }
+        }
+    }
+    return total;
+}
+
+/** A raised shield's worth until the start of the next turn: hits turned to misses, and a Shield Block. */
+function shieldValue(fight, actor) {
+    const share = 1 / Math.max(1, alliesOf(fight, actor).filter(isUp).length);
+    const shield = actor.spec.shield;
+    let total = 0;
+    for (const f of foesOf(fight, actor)) {
+        const strikes = f.spec.actions.filter((a) => a.kind === "strike");
+        if (!strikes.length) continue;
+        const a = strikes[0];
+        const before = strikeOutlook(fight, f, a, actor, { attacksMade: 0 });
+        const after = strikeEV(fight, f, a, actor, { attacksMade: 0, extraAC: shield.ac ?? 2 });
+        const hit = before.p[2] + before.p[3];
+        const blocked = (actor.spec.reactions ?? []).includes("shield-block") ? hit * (shield.hardness ?? 0) : 0;
+        const ev = before.p.reduce((s, pd, deg) => s + pd * before.damage[deg], 0);
+        total += 2 * share * (ev - after) + share * blocked;
+    }
+    return total;
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Choosing                                                                                         */
+/* ------------------------------------------------------------------------------------------------ */
+
+const HELPERS = { threatPerAction, pressureOn, effectValue, scoreOf, strikeEV, saveEV, checkOdds };
+
+function scored(fight, actor, state) {
+    const policy = actor.spec.policy;
+    return candidates(fight, actor, state).map((cand) => {
+        let s = scoreOf(fight, actor, cand, state);
+        if (policy?.score) {
+            const o = policy.score(cand, { fight, actor, state, base: s, helpers: HELPERS });
+            if (Number.isFinite(o)) s = o;
+        }
+        return { cand, s };
+    });
+}
+
+/** The best candidate worth taking, or null to end the turn. */
+export function choose(fight, actor) {
+    const list = scored(fight, actor, actor);
+    let best = null;
+    for (const x of list) if (x.s > 0 && (!best || x.s > best.s)) best = x;
+    return best?.cand ?? null;
+}
+
+/**
+ * What a turn with `actions` actions is worth to this combatant, planned greedily without rolling: the sum of the
+ * scores it would take, MAP advancing as it attacks. The difference between two plans is a Shadow turn's price.
+ */
+export function planValue(fight, actor, actions, attacksMade = 0) {
+    const state = { actionsLeft: actions, attacksMade };
+    let total = 0;
+    for (let guard = 0; guard < 6 && state.actionsLeft > 0; guard++) {
+        const list = scored(fight, actor, state).filter((x) => x.cand.action.kind !== "stand");
+        let best = null;
+        for (const x of list) if (x.s > 0 && (!best || x.s > best.s)) best = x;
+        if (!best) break;
+        total += best.s;
+        state.actionsLeft -= costOf(best.cand.action);
+        if (traitsOf(best.cand.action).has("attack")) state.attacksMade += 1;
+    }
+    return total;
+}
