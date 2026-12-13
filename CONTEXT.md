@@ -225,13 +225,22 @@ supplied the modifier, and split between providers when several did.
 The turn an enemy would have taken with the actions it was denied, used to price that denial.
 
 **Build**:
-A class, its subclass, and the feat taken at each slot, at one benchmark level. The thing the Simulator
+A class, its subclass, and the choice taken at each slot, at one benchmark level. The thing the Simulator
 measures; comparing subclasses or feats is comparing Builds that differ in one choice.
+
+**Slot**:
+A choice on a Build other than its Subclass, with a default and alternatives: a class feat level, or a class's
+second axis (a wizard's thesis, a cleric's deity, a sorcerer's tradition).
+
+**Swap**:
+A Build that differs from the Default line at one Slot only. Feats and second axes are measured by Swaps,
+never by searching whole lines.
 
 **Subclass**:
 The choice that splits a class into siblings — a Saint's Cloth, a Soulbound's Spirit, a Stargazer's Path, an
 Assimilator's Instinct, a Barbarian's instinct. Siblings are each placed against the Band, and their spread is
-held to the widest Paizo spread.
+held to the widest Paizo spread. A class that chooses two such things has one Subclass, its main axis; the other
+is a Slot.
 
 **Default line**:
 The feats a subclass's Build takes when nothing else is being compared — what a competent player picks.
@@ -251,9 +260,18 @@ _Avoid_: control, for the same reason as Reference party.
 **Mispricing**:
 A feature whose credited value in the Simulator disagrees with the points price its class guide gives it.
 
+**Catalogue**:
+Every class feat and class feature a class can take, each named in its spec and marked modelled, Inert or
+Unmodelled. Coverage is counted over the Catalogue.
+
+**Inert**:
+An item that changes nothing in the benchmark's fights — a downtime feat, a skill trick, an immunity no
+benchmark creature tests. Counted as covered, with its reason.
+_Avoid_: unmodelled, for these: an Inert item was looked at and has nothing to play.
+
 **Unmodelled**:
-Anything on an item the Simulator cannot read — a rule element or rider it does not understand. Listed in the
-report, never silently valued at zero.
+Anything that matters in a fight but the Simulator does not play yet — a rule element or rider it cannot read,
+an activity no one has written. Listed in the report, never silently valued at zero.
 
 **Coverage**:
 The share of a Build the Simulator modelled. Every Band position is stated with its coverage.
