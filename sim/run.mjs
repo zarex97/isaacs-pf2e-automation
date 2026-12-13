@@ -33,7 +33,7 @@ export function runCell(o) {
 export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins = [], roundCap = 10 }) {
     const rng = createRng(seed);
     const raw = { trials: 0, ttk: [], attrition: [], failed: [], tpk: [], seats: {}, rounds: 0, features: {} };
-    const partyMax = party.reduce((s, c) => s + c.hp + (c.companions ?? []).reduce((t, x) => t + x.hp, 0), 0);
+    const partyMax = party.reduce((s, c) => s + c.hp + (c.companions ?? []).reduce((t, x) => t + (x.sharesHp ? 0 : x.hp), 0), 0);
     for (let t = 0; t < trials; t++) {
         const day = runDay({
             party,
