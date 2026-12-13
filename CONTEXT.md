@@ -193,3 +193,67 @@ pattern sits on exactly one facet.
 **Precedent**:
 An implemented clause sharing patterns with the one being written: the first place to look before writing
 anything new.
+
+### The Simulator
+
+**Simulator**:
+The offline Monte Carlo combat engine that measures how strong a class is against Paizo's own classes,
+crediting every roll to whoever changed its outcome.
+_Avoid_: "balance system" — Libra's Balance and The Balance are homebrew names already.
+
+**Band**:
+The spread of VORP that Paizo's own classes reach at one level in one encounter: the range a class may sit in
+and be called on par.
+
+**Band position**:
+Where a class sits against the Band — above, inside or below. The Simulator's verdict.
+_Avoid_: "balanced" / "unbalanced" as a verdict; say which side of the Band.
+
+**VORP**:
+Value over replacement: what a party gains in clear speed, hit points kept and fights survived when the class
+under test fills the fourth seat instead of a neutral one.
+
+**Effective DPR**:
+Damage per round counting only the hit points a target actually had left. Overkill is not damage.
+_Avoid_: DPR unqualified when overkill matters; say Raw DPR for the uncapped figure.
+
+**Counterfactual credit**:
+The outcome change a modifier caused on one roll — the same roll re-judged without it — given to whoever
+supplied the modifier, and split between providers when several did.
+
+**Shadow turn**:
+The turn an enemy would have taken with the actions it was denied, used to price that denial.
+
+**Build**:
+A class, its subclass, and the feat taken at each slot, at one benchmark level. The thing the Simulator
+measures; comparing subclasses or feats is comparing Builds that differ in one choice.
+
+**Subclass**:
+The choice that splits a class into siblings — a Saint's Cloth, a Soulbound's Spirit, a Stargazer's Path, an
+Assimilator's Instinct, a Barbarian's instinct. Siblings are each placed against the Band, and their spread is
+held to the widest Paizo spread.
+
+**Default line**:
+The feats a subclass's Build takes when nothing else is being compared — what a competent player picks.
+
+**Reference party**:
+The three fixed Paizo characters who sit beside the class under test in every simulated fight.
+_Avoid_: control group — Control is the negative case of a drive in the homebrew's language.
+
+**Benchmark level**:
+One of the five levels a Build is measured at: 1, 5, 10, 15 and 20.
+_Avoid_: snapshot — a Snapshot is a rider's frozen origin.
+
+**Action denial**:
+Actions an enemy loses to a condition or forced movement, priced by its Shadow turn.
+_Avoid_: control, for the same reason as Reference party.
+
+**Mispricing**:
+A feature whose credited value in the Simulator disagrees with the points price its class guide gives it.
+
+**Unmodelled**:
+Anything on an item the Simulator cannot read — a rule element or rider it does not understand. Listed in the
+report, never silently valued at zero.
+
+**Coverage**:
+The share of a Build the Simulator modelled. Every Band position is stated with its coverage.
