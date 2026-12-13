@@ -17,6 +17,11 @@ This module knows nothing about any homebrew. A class's word, a homebrew trait o
 Every user-facing string lives in `lang/en.json` under `ISAACS_AUTOMATION` and is read with `t()` from
 `scripts/i18n.mjs`. `npm test` fails on a missing or an unused key.
 
+## The Simulator
+
+`sim/` is the offline balance engine and never ships in `module.zip` (`Docs/simulator.md`). It may import
+`scripts/lib`'s pure modules; nothing in `scripts/` imports `sim/`. `npm test` runs its checks too.
+
 ## Sibling repo
 
 `../isaacsHBPF2e` — the homebrew (The Saint, The Soulbound, The Assimilator, The Stargazer) this module

@@ -1,0 +1,479 @@
+/**
+ * What each kind of action does. An action spec is data; `kind` picks the executor:
+ *
+ *   strike   { attack, damage, type, traits, reach | range, extra?: [{ formula, type, precision, when: "off-guard" }],
+ *              onHit?: [effects], onCrit?: [effects] }
+ *   save     { dc: number | "spell" | "class", save, basic?, damage?, type?, area?: { type, size, maxTargets },
+ *              range?, rank?, effects?: { criticalSuccess, success, failure, criticalFailure }, incapacitation? }
+ *   check    { skill, against, reach | range, effects: { … }, oncePerTarget? }      Trip, Shove, Demoralize
+ *   heal     { formula, range, revive? }
+ *   buff     { effect: { slug, modifiers, duration }, radius? | self }
+ *   custom   { run(fight, actor, choice) }                                          anything a plugin needs
+ *
+ * Every action may carry `cost` (1–3, default 1), `traits` (attack, manipulate, move, …), `resource`
+ * ({ focus: 1 } | { slot: rank }) and `frequency` ({ per: "encounter" | "day", max }).
+ *
+ * Effects are `{ type: "condition", slug, value, duration?, self? }`, `{ type: "persistent", formula, damageType }`,
+ * `{ type: "push", feet }` and `{ type: "effect", effect }`. A duration is `{ turns, phase, of: "actor" | "target" }`.
+ */
+import { BASIC_SAVE, CRITICAL_SUCCESS, DEGREES, STRIKE, SUCCESS, incapacitation, mapPenalty } from "../rules/degree.mjs";
+import { DOMAINS, stack, touching } from "../rules/modifiers.mjs";
+import { addCondition, addEffect, concealmentDC, has, modifiersOn, removeCondition, senseDC, valueOf } from "../rules/conditions.mjs";
+import { applyIWR, instancesOf, readDamage, rollDamage } from "../rules/damage.mjs";
+import { rollFormula } from "../rules/dice.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, reachOf, saveOf, skillOf } from "./state.mjs";
+import { fileCredits, resolveRoll } from "./resolve.mjs";
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Shared setup: the same numbers feed the real roll and the policy's expected value               */
+/* ------------------------------------------------------------------------------------------------ */
+
+export function costOf(action) {
+    return action.cost ?? 1;
+}
+
+export function traitsOf(action) {
+    const traits = new Set(action.traits ?? []);
+    if (action.kind === "strike") traits.add("attack");
+    return traits;
+}
+
+/** Who flanks `target` alongside a melee `actor`: other foes of the target engaged with it in melee. */
+export function flankers(fight, actor, target) {
+    if (distance(actor, target) > reachOf(actor) || reachOf(actor) === 0) return [];
+    return fight.combatants.filter((o) => o !== actor && o.side === actor.side && isUp(o) && reachOf(o) > 0 && distance(o, target) <= reachOf(o));
+}
+
+/** Range increments past the first cost −2 each. */
+function rangePenalty(action, dist) {
+    if (!isRanged(action) || !action.range) return 0;
+    return -2 * Math.max(0, Math.ceil(dist / action.range) - 1);
+}
+
+export function strikeSetup(fight, actor, action, target, { attacksMade = actor.attacksMade } = {}) {
+    const ranged = isRanged(action);
+    const traits = traitsOf(action);
+    const map = mapPenalty(attacksMade, traits.has("agile"));
+    const rollExtra = [];
+    if (map) rollExtra.push({ slug: "map", value: map, type: "untyped", source: null, domains: [] });
+    const rp = rangePenalty(action, distance(actor, target));
+    if (rp) rollExtra.push({ slug: "range", value: rp, type: "untyped", source: null, domains: [] });
+    const dcExtra = [];
+    if (!ranged) {
+        for (const f of flankers(fight, actor, target)) {
+            dcExtra.push({ slug: "off-guard", value: -2, type: "circumstance", source: f.id, domains: ["ac"] });
+        }
+    }
+    const instances = [...instancesOf(action.damage, action.type ?? "untyped"), ...(action.extra ?? [])];
+    return {
+        roller: actor,
+        rollBase: action.attack,
+        rollDomains: ["attack", ranged ? "ranged-attack" : "melee-attack", "strike", "check", "all"],
+        rollExtra,
+        dcOwner: target,
+        dcBase: target.spec.ac,
+        dcDomains: DOMAINS.ac,
+        dcExtra,
+        instances,
+        traits: [...traits],
+        damageDomains: ["damage", ranged ? "ranged-damage" : "melee-damage", "strike-damage"],
+        flatDC: Math.max(concealmentDC(target), senseDC(actor)),
+    };
+}
+
+/** Whether the target counts as off-guard to this attack, given only the allowed sources' modifiers. */
+export function offGuardFrom(dcMods, allowed) {
+    return dcMods.some((m) => m.slug === "off-guard" && (m.source == null || allowed.has(m.source)));
+}
+
+/** The instances a coalition gets: precision riders only against an off-guard target. */
+export function instancesFor(setup, offGuard) {
+    return setup.instances.map((inst) => (inst.when === "off-guard" && !offGuard ? { ...inst, formula: "0" } : inst));
+}
+
+export function saveDCOf(actor, action) {
+    if (typeof action.dc === "number") return action.dc;
+    if (action.dc === "class") return actor.spec.classDC ?? 10;
+    return actor.spec.spellDC ?? actor.spec.classDC ?? 10;
+}
+
+export function saveSetup(fight, actor, action, target) {
+    const dcKind = action.dc === "class" ? "classDC" : "spellDC";
+    return {
+        roller: target,
+        rollBase: saveOf(target, action.save),
+        rollDomains: DOMAINS.save(action.save),
+        rollExtra: [],
+        dcOwner: actor,
+        dcBase: saveDCOf(actor, action),
+        dcDomains: DOMAINS[dcKind],
+        dcExtra: [],
+        adjustments: action.incapacitation ? incapacitation((action.rank ?? Math.ceil(actor.level / 2)) * 2, target.level, "target") : null,
+    };
+}
+
+export function checkSetup(fight, actor, action, target, { attacksMade = actor.attacksMade } = {}) {
+    const traits = traitsOf(action);
+    const rollExtra = [];
+    if (traits.has("attack")) {
+        const map = mapPenalty(attacksMade, traits.has("agile"));
+        if (map) rollExtra.push({ slug: "map", value: map, type: "untyped", source: null, domains: [] });
+    }
+    return {
+        roller: actor,
+        rollBase: skillOf(actor, action.skill),
+        rollDomains: DOMAINS.skill(action.skill),
+        rollExtra,
+        dcOwner: target,
+        dcBase: 10 + saveOf(target, action.against),
+        dcDomains: DOMAINS.saveDC(action.against),
+        dcExtra: [],
+        adjustments: action.incapacitation ? incapacitation(actor.level, target.level, "actor") : null,
+    };
+}
+
+/** Enemies an area catches, in the one-dimensional model: within `size` of its centre (the actor for an emanation, cone or line). */
+export function areaTargets(fight, actor, action, centre) {
+    const area = action.area;
+    const foes = foesOf(fight, actor);
+    if (!area || area.type === "single") return centre ? [centre] : [];
+    const origin = ["emanation", "cone", "line"].includes(area.type) ? actor.position : (centre ?? foes[0])?.position;
+    if (origin == null) return [];
+    const caught = foes.filter((f) => Math.abs(f.position - origin) <= area.size);
+    caught.sort((a, b) => Math.abs(a.position - origin) - Math.abs(b.position - origin));
+    return area.maxTargets ? caught.slice(0, area.maxTargets) : caught;
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Applying outcomes                                                                               */
+/* ------------------------------------------------------------------------------------------------ */
+
+function durationFor(d, actor, target) {
+    if (!d) return null;
+    return { of: d.of === "target" ? target.id : actor.id, phase: d.phase ?? "end", turns: d.turns ?? 1 };
+}
+
+export function applyEffects(fight, actor, target, effects = []) {
+    for (const e of effects) {
+        const who = e.self ? actor : target;
+        if (!who || who.dead) continue;
+        if (e.type === "condition") {
+            addCondition(who, { slug: e.slug, value: e.value ?? 1, source: actor.id, expiry: durationFor(e.duration, actor, who) });
+        } else if (e.type === "persistent") {
+            who.persistent.push({ formula: e.formula, type: e.damageType ?? "untyped", source: actor.id });
+        } else if (e.type === "push") {
+            const away = Math.sign(who.position - actor.position) || 1;
+            who.position += away * (e.feet ?? 5);
+            who.displacedBy = actor.id;
+        } else if (e.type === "effect") {
+            addEffect(who, { ...e.effect, expiry: durationFor(e.effect.duration, actor, who) }, actor.id);
+        } else if (e.type === "remove") {
+            removeCondition(who, e.slug);
+        }
+        fight.emit("effectApplied", { actor, target: who, effect: e });
+    }
+}
+
+/**
+ * Hit points off `target`. `byType` is damage before immunities, resistances and weaknesses. Credits the actor's
+ * seat with raw and effective damage (effective stops at the hit points the target had), the target's with what
+ * it took, and its Shield Block with what that prevented. Returns the hit points actually lost.
+ */
+export function dealDamage(fight, { actor, target, byType, crit = false, physical = false }) {
+    if (!target || target.dead) return 0;
+    const { total, resisted } = applyIWR(byType, target.spec.iwr);
+    if (resisted) fight.telemetry.add(target.seat, "mitigated", resisted);
+    let amount = total;
+    if (amount > 0 && physical) amount -= shieldBlock(fight, target, amount);
+    if (amount <= 0) return 0;
+    const before = target.hp + target.temp;
+    const fromTemp = Math.min(target.temp, amount);
+    target.temp -= fromTemp;
+    const lost = Math.min(target.hp, amount - fromTemp);
+    target.hp -= lost;
+    const effective = Math.min(before, amount);
+    if (actor) {
+        fight.telemetry.add(actor.seat, "rawDamage", amount);
+        fight.telemetry.add(actor.seat, "effectiveDamage", effective);
+    }
+    fight.telemetry.add(target.seat, "damageTaken", effective);
+    fight.emit("damage", { actor, target, amount, effective, crit });
+    if (target.hp <= 0) knockOut(fight, target, crit, actor);
+    else if (valueOf(target, "dying") > 0) worsenDying(fight, target, crit ? 2 : 1, actor);
+    return effective;
+}
+
+/** A raised shield blocks physical damage up to its Hardness, once per round, as a reaction. */
+function shieldBlock(fight, target, amount) {
+    const shield = target.spec.shield;
+    if (!shield || target.reactionUsed || !(target.spec.reactions ?? []).includes("shield-block")) return 0;
+    if (!target.effects.some((e) => e.shieldRaised)) return 0;
+    target.reactionUsed = true;
+    const blocked = Math.min(shield.hardness ?? 0, amount);
+    fight.telemetry.add(target.seat, "mitigated", blocked);
+    return blocked;
+}
+
+/** 0 Hit Points: an enemy dies; a character falls unconscious and dying (1 + wounded, one more on a crit). */
+export function knockOut(fight, target, crit, actor) {
+    target.hp = 0;
+    if (target.side === "enemy" || target.spec.diesAtZero) {
+        target.dead = true;
+        fight.emit("died", { target, actor });
+        return;
+    }
+    if (!has(target, "unconscious")) {
+        fight.telemetry.add(target.seat, "downs", 1);
+        fight.downs += 1;
+    }
+    addCondition(target, { slug: "unconscious" });
+    addCondition(target, { slug: "prone" });
+    const dying = Math.max(valueOf(target, "dying"), 1 + valueOf(target, "wounded") + (crit ? 1 : 0));
+    target.conditions.set("dying", { slug: "dying", value: dying, source: actor?.id ?? null, expiry: null });
+    checkDeath(fight, target);
+    fight.emit("downed", { target, actor });
+}
+
+export function worsenDying(fight, target, by, actor) {
+    const d = target.conditions.get("dying");
+    if (!d) return;
+    d.value += by;
+    checkDeath(fight, target, actor);
+}
+
+function checkDeath(fight, target) {
+    if (valueOf(target, "dying") >= 4 - valueOf(target, "doomed")) {
+        target.dead = true;
+        fight.telemetry.add(target.seat, "deaths", 1);
+        fight.emit("died", { target });
+    }
+}
+
+/** Healing: effective is what the target was missing; healing a dying creature brings it back. */
+export function heal(fight, actor, target, amount) {
+    if (!target || target.dead || amount <= 0) return 0;
+    const missing = target.maxHp - target.hp;
+    const effective = Math.min(missing, amount);
+    fight.telemetry.add(actor.seat, "effectiveHealing", effective);
+    fight.telemetry.add(actor.seat, "overheal", amount - effective);
+    const wasDown = target.hp <= 0;
+    target.hp += effective;
+    if (wasDown && target.hp > 0) {
+        fight.telemetry.add(actor.seat, "revives", 1);
+        if (target.conditions.has("dying")) {
+            target.conditions.delete("dying");
+            addCondition(target, { slug: "wounded", value: valueOf(target, "wounded") + 1 });
+        }
+        removeCondition(target, "unconscious");
+    }
+    fight.emit("healed", { actor, target, amount, effective });
+    return effective;
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Reactions                                                                                        */
+/* ------------------------------------------------------------------------------------------------ */
+
+/**
+ * Offer Reactive Strike to every foe of `mover` that has it, is up, has its reaction, and has `mover` in reach.
+ * `trigger` is "move", "manipulate" or "ranged". Returns true when a critical hit disrupted a manipulate action.
+ */
+export function offerReactiveStrikes(fight, mover, trigger, { reachFrom = mover.position } = {}) {
+    let disrupted = false;
+    for (const foe of fight.combatants) {
+        if (foe.side === mover.side || !isUp(foe) || foe.reactionUsed) continue;
+        if (!(foe.spec.reactions ?? []).includes("reactive-strike")) continue;
+        const melee = foe.spec.actions.filter((a) => a.kind === "strike" && !isRanged(a));
+        const best = melee.find((a) => Math.abs(foe.position - reachFrom) <= (a.reach ?? 5));
+        if (!best || !isUp(mover)) continue;
+        foe.reactionUsed = true;
+        const result = strike(fight, foe, { action: best, targets: [mover] }, { attacksMade: 0, reaction: true });
+        if (result?.degree === CRITICAL_SUCCESS && trigger === "manipulate") disrupted = true;
+    }
+    return disrupted;
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Executors                                                                                        */
+/* ------------------------------------------------------------------------------------------------ */
+
+export function strike(fight, actor, choice, { attacksMade = actor.attacksMade, reaction = false } = {}) {
+    const { action } = choice;
+    const target = choice.targets[0];
+    if (!target || !isUp(target)) return null;
+    if (!reaction && isRanged(action) && offerReactiveStrikes(fight, actor, "ranged")) return null;
+    if (!isUp(actor)) return null;
+    const setup = strikeSetup(fight, actor, action, target, { attacksMade });
+    if (setup.flatDC && fight.rng.die(20) < setup.flatDC) return { degree: -1 };
+
+    // The weapon's dice and the off-guard-only dice (sneak attack) are rolled apart, so a coalition that loses
+    // the flanker can be read without the precision dice and with every other die exactly as it fell.
+    const main = setup.instances.filter((i) => i.when !== "off-guard");
+    const precision = setup.instances.filter((i) => i.when === "off-guard");
+    const rolledMain = rollDamage(main, fight.rng, setup.traits);
+    const rolledPrecision = precision.length ? rollDamage(precision, fight.rng, []) : null;
+    const dmgMods = touching(modifiersOn(actor), setup.damageDomains);
+    const dcMods = [...touching(modifiersOn(target), setup.dcDomains), ...setup.dcExtra];
+    const hpBefore = target.hp + target.temp;
+    const physical = main.some((i) => ["bludgeoning", "piercing", "slashing"].includes(i.type));
+
+    const read = (degree, allowed) => {
+        const bonus = stack(dmgMods.filter((m) => m.source == null || allowed.has(m.source))).total;
+        const opts = { multiplier: STRIKE[degree], strikeCrit: degree === CRITICAL_SUCCESS };
+        const out = readDamage(rolledMain, { ...opts, bonus });
+        if (rolledPrecision && offGuardFrom(dcMods, allowed)) {
+            const extra = readDamage(rolledPrecision, opts);
+            for (const [type, v] of extra.now) out.now.set(type, (out.now.get(type) ?? 0) + v);
+            out.persistent.push(...extra.persistent);
+        }
+        return out;
+    };
+    const result = resolveRoll(fight, {
+        ...setup,
+        actor,
+        kind: "strike",
+        valueSources: dmgMods.map((m) => m.source),
+        value: (degree, allowed) => Math.min(hpBefore, applyIWR(read(degree, allowed).now, target.spec.iwr).total),
+    });
+    fileCredits(fight, actor, result);
+    if (!reaction && traitsOf(action).has("attack")) actor.attacksMade += 1;
+
+    const everyone = new Set(fight.combatants.map((c) => c.id));
+    const { now, persistent } = read(result.degree, everyone);
+    if (result.degree >= SUCCESS) {
+        dealDamage(fight, { actor, target, byType: now, crit: result.degree === CRITICAL_SUCCESS, physical });
+        for (const p of persistent) target.persistent.push({ formula: String(p.value), type: p.type, source: actor.id });
+        applyEffects(fight, actor, target, action.onHit);
+        if (result.degree === CRITICAL_SUCCESS) applyEffects(fight, actor, target, action.onCrit);
+    }
+    fight.emit("strike", { actor, target, action, degree: result.degree });
+    return result;
+}
+
+export function saveAction(fight, actor, choice) {
+    const { action } = choice;
+    const instances = instancesOf(action.damage, action.type ?? "untyped");
+    const rolled = instances.length ? rollDamage(instances, fight.rng, []) : null;
+    const results = [];
+    for (const target of choice.targets) {
+        if (!isUp(target)) continue;
+        const setup = saveSetup(fight, actor, action, target);
+        const hpBefore = target.hp + target.temp;
+        const value = (degree) => {
+            if (!rolled) return 0;
+            const mult = action.basic === false ? (degree <= 1 ? (degree === 0 ? 2 : 1) : 0) : BASIC_SAVE[degree];
+            return Math.min(hpBefore, applyIWR(readDamage(rolled, { multiplier: mult }).now, target.spec.iwr).total);
+        };
+        const result = resolveRoll(fight, { ...setup, actor, kind: "save", value });
+        fileCredits(fight, actor, result);
+        if (rolled) {
+            const mult = action.basic === false ? (result.degree <= 1 ? (result.degree === 0 ? 2 : 1) : 0) : BASIC_SAVE[result.degree];
+            const { now } = readDamage(rolled, { multiplier: mult });
+            dealDamage(fight, { actor, target, byType: now, crit: result.degree === 0 });
+        }
+        applyEffects(fight, actor, target, action.effects?.[DEGREES[result.degree]]);
+        results.push(result);
+    }
+    fight.emit("save", { actor, action, results });
+    return results;
+}
+
+export function checkAction(fight, actor, choice) {
+    const { action } = choice;
+    const target = choice.targets[0];
+    if (!target || !isUp(target)) return null;
+    const setup = checkSetup(fight, actor, action, target);
+    const result = resolveRoll(fight, { ...setup, actor, kind: "check" });
+    fileCredits(fight, actor, result);
+    if (traitsOf(action).has("attack")) actor.attacksMade += 1;
+    if (action.oncePerTarget) target.immuneTo.add(`${action.id}:${actor.id}`);
+    applyEffects(fight, actor, target, action.effects?.[DEGREES[result.degree]]);
+    fight.emit("check", { actor, target, action, degree: result.degree });
+    return result;
+}
+
+export function healAction(fight, actor, choice) {
+    const amount = rollFormula(choice.action.formula, fight.rng);
+    for (const t of choice.targets) heal(fight, actor, t, amount);
+}
+
+export function buffAction(fight, actor, choice) {
+    const { effect } = choice.action;
+    for (const t of choice.targets) {
+        addEffect(t, { ...effect, expiry: durationFor(effect.duration, actor, t) }, actor.id);
+    }
+}
+
+/** Move up to Speed toward (or away from) a point, stopping at `stopAt` feet from it. */
+export function stride(fight, actor, toward, stopAt) {
+    if (has(actor, "grabbed") || has(actor, "immobilized")) return;
+    const gap = toward - actor.position;
+    const want = Math.abs(gap) - stopAt;
+    const move = Math.max(0, Math.min(actor.spec.speed ?? 25, want));
+    actor.position += Math.sign(gap) * move;
+}
+
+/** Run one chosen action, paying its cost and resource. */
+export function execute(fight, actor, choice) {
+    const { action } = choice;
+    actor.actionsLeft -= costOf(action);
+    payResource(actor, action);
+    const traits = traitsOf(action);
+    fight.emit("actionStart", { actor, action, choice });
+    if (traits.has("manipulate") && offerReactiveStrikes(fight, actor, "manipulate")) {
+        fight.emit("actionDisrupted", { actor, action });
+        return;
+    }
+    // A Step is a move action that triggers nothing; every other move action can be punished as it starts.
+    if (traits.has("move") && action.kind !== "step") offerReactiveStrikes(fight, actor, "move");
+    if (!isUp(actor)) return;
+    switch (action.kind) {
+        case "strike": strike(fight, actor, choice); break;
+        case "save": saveAction(fight, actor, choice); break;
+        case "check": checkAction(fight, actor, choice); break;
+        case "heal": healAction(fight, actor, choice); break;
+        case "buff": buffAction(fight, actor, choice); break;
+        case "stride": stride(fight, actor, choice.point, choice.stopAt ?? 0); break;
+        case "step": actor.position += Math.sign(choice.point - actor.position) * 5; break;
+        case "stand": removeCondition(actor, "prone"); break;
+        case "raise-shield":
+            addEffect(actor, {
+                slug: "raise-shield",
+                shieldRaised: true,
+                modifiers: [{ domains: ["ac"], value: actor.spec.shield.ac ?? 2, type: "circumstance" }],
+                expiry: { of: actor.id, phase: "start", turns: 1 },
+            }, actor.id);
+            break;
+        case "custom": action.run(fight, actor, choice); break;
+        default: throw new Error(`Unknown action kind: ${action.kind}`);
+    }
+    fight.emit("actionEnd", { actor, action, choice });
+}
+
+function payResource(actor, action) {
+    const r = action.resource;
+    if (r?.focus) actor.focus -= r.focus;
+    if (r?.slot) actor.slots[r.slot] -= 1;
+    const f = action.frequency;
+    if (f) {
+        const key = action.id;
+        const map = f.per === "day" ? actor.dayUsed : actor.used;
+        map.set(key, (map.get(key) ?? 0) + 1);
+    }
+}
+
+/** Whether an action can be paid for now. */
+export function affordable(actor, action) {
+    if (costOf(action) > actor.actionsLeft) return false;
+    const r = action.resource;
+    if (r?.focus && actor.focus < r.focus) return false;
+    if (r?.slot && !(actor.slots[r.slot] > 0)) return false;
+    const f = action.frequency;
+    if (f) {
+        const map = f.per === "day" ? actor.dayUsed : actor.used;
+        if ((map.get(action.id) ?? 0) >= (f.max ?? 1)) return false;
+    }
+    return true;
+}
+
+export { alliesOf, foesOf };
