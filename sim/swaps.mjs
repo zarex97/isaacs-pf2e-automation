@@ -29,17 +29,19 @@ export function levelsFor(slot) {
     return i < 0 ? [] : BENCHMARK_LEVELS.slice(i, i + 2);
 }
 
-/** Every Slot and its alternatives, the default first. */
+/** Every Slot and its alternatives, the default first. A class whose feats start later names its `meta.featLevels`. */
 export function slotsOf(meta, subclass) {
     const handled = handledBy(meta);
     const cls = meta.catalogue?.class ?? meta.id;
-    const levels = new Set([...Object.keys(meta.slots ?? {}).map(Number), ...(meta.catalogue ? CLASS_FEAT_LEVELS : [])]);
+    const levels = new Set([...Object.keys(meta.slots ?? {}).map(Number), ...(meta.catalogue ? meta.featLevels ?? CLASS_FEAT_LEVELS : [])]);
     const out = [];
     for (const slot of [...levels].sort((a, b) => a - b)) {
         const listed = meta.slots?.[slot] ?? [];
         const def = listed[0] ?? null;
         const alts = new Map(listed.slice(1).filter((a) => a !== "none" || def !== "none").map((a) => [a, a]));
-        for (const e of meta.catalogue ? featsForSlot(meta, slot) : []) {
+        // A spec that names its feat levels keeps its other Slots (a second axis at 1st, 7th, 15th) free of feats.
+        const featSlot = !meta.featLevels || meta.featLevels.includes(slot);
+        for (const e of meta.catalogue && featSlot ? featsForSlot(meta, slot) : []) {
             if (e.slug === def || alts.has(e.slug)) continue;
             if (handled.has(e.slug)) {
                 alts.set(e.slug, e.item.name);
