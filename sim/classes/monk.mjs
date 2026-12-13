@@ -541,14 +541,14 @@ const UPHEAVAL = { slug: "inner-upheaval", feature: "qi-spells", modifiers: [{ d
  */
 function flurryAction(cfg, strikes, { id = "flurry-of-blows", steps = ["strike", "strike"], upheaval = null } = {}) {
     const moves = maneuvers(cfg);
-    const range = cfg.stance.abilityRange ?? Infinity;
+    const range = cfg.stance?.abilityRange ?? Infinity;
     const stun = {
         id: "stunning-blows", kind: "save", dc: "class", save: "fortitude", incapacitation: true, rank: cfg.level / 2,
         effects: { failure: [{ type: "condition", slug: "stunned", value: 1 }], criticalFailure: [{ type: "condition", slug: "stunned", value: 3 }] },
     };
     const boosted = (s) => (upheaval ? { ...s, extra: [...(s.extra ?? []), { formula: upheaval, type: "force" }] } : s);
     const scoredAs = (s) => (upheaval ? { ...boosted(s), attack: s.attack + 1 } : s);
-    const feint = cfg.feats.has("stumbling-feint") && cfg.stance.stumbling;
+    const feint = cfg.feats.has("stumbling-feint") && cfg.stance?.stumbling;
     const allStrikes = steps.every((x) => x === "strike");
     return {
         id, kind: "custom", cost: 1, attacksCounted: 2, qi: !!upheaval,
@@ -625,7 +625,7 @@ function flurryAction(cfg, strikes, { id = "flurry-of-blows", steps = ["strike",
             if (cfg.feats.has("stunning-blows") && allStrikes && both && hits.some((h) => h.degree >= SUCCESS) && isUp(target) && distance(actor, target) <= range) {
                 saveAction(fight, actor, { action: stun, targets: [target] });
             }
-            if (cfg.feats.has("pinning-fire") && both && cfg.stance.ranged && hits.every((h) => h.degree >= SUCCESS) && !actor.reactionUsed && isUp(target)) {
+            if (cfg.feats.has("pinning-fire") && both && cfg.stance?.ranged && hits.every((h) => h.degree >= SUCCESS) && !actor.reactionUsed && isUp(target)) {
                 actor.reactionUsed = true;
                 saveAction(fight, actor, { action: PIN, targets: [target] });
             }
@@ -641,7 +641,7 @@ const PIN = {
 
 /** A Feint: Deception against Perception DC. Its off-guard is kept by the caller (it is the monk's alone). */
 function feintCheck(cfg) {
-    return { id: "feint", kind: "check", skill: "deception", against: "perception", traits: ["mental"], bonus: cfg.stance.feintBonus ?? (cfg.stance.stumbling ? 1 : 0) };
+    return { id: "feint", kind: "check", skill: "deception", against: "perception", traits: ["mental"], bonus: cfg.stance?.feintBonus ?? (cfg.stance?.stumbling ? 1 : 0) };
 }
 
 /** A single-Strike activity: `extra` decorates the Strike, `after` runs on its result. */
@@ -1019,14 +1019,17 @@ function fight_of() {
 
 const SAVES = ["fortitude", "reflex", "will"];
 
-/** Path to Perfection's three choices, in feature order, validated. */
+/**
+ * Path to Perfection's three choices, in feature order. A choice the rules forbid (a second path on the first's save,
+ * a third on a save neither chose) or that is not a save — Swaps offer class feats at these Slots too — falls back to
+ * the default for that Slot, so a Swap there measures nothing rather than failing.
+ */
 function pathsFrom(picks) {
-    const first = picks[7] ?? "will";
-    const second = picks[11] ?? (first === "fortitude" ? "will" : "fortitude");
-    const third = picks[15] ?? first;
-    if (![first, second, third].every((s) => SAVES.includes(s))) throw new Error(`Path to Perfection takes ${SAVES.join(", ")}`);
-    if (second === first) throw new Error("Second Path to Perfection must choose a different save");
-    if (third !== first && third !== second) throw new Error("Third Path to Perfection must choose a save already chosen");
+    const save = (v) => (SAVES.includes(v) ? v : undefined);
+    const first = save(picks[7]) ?? "will";
+    const fallback2 = first === "fortitude" ? "will" : "fortitude";
+    const second = save(picks[11]) && picks[11] !== first ? picks[11] : fallback2;
+    const third = save(picks[15]) && (picks[15] === first || picks[15] === second) ? picks[15] : first;
     return { "Path to Perfection": first, "Second Path to Perfection": second, "Third Path to Perfection": third };
 }
 

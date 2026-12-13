@@ -821,7 +821,12 @@ function stanceAction(cfg, slug) {
         candidates: (fight, actor) => (stateOf(actor).aura && stateOf(actor).stance !== slug ? [{ targets: [] }] : []),
         score: (fight, actor) => {
             const cur = stateOf(actor).stance;
-            const gain = 3 * st.worth(cfg, fight, actor) - (cur ? 3 * STANCES[cur].worth(cfg, fight, actor) : 0);
+            const now = st.worth(cfg, fight, actor);
+            const held = cur ? STANCES[cur].worth(cfg, fight, actor) : 0;
+            // A stance held is kept unless the new one is clearly better: two stances that trade places as the
+            // fight shifts would otherwise spend an action every turn swapping.
+            if (cur && now < 1.5 * held + 2) return 0;
+            const gain = 3 * (now - held);
             return gain > 0 ? gain : 0;
         },
         run: (fight, actor) => enterStance(cfg, fight, actor, slug),
@@ -1510,7 +1515,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const blastDice = 1 + Math.floor((level - 1) / 4);
     const auraSize = feats.has("aura-shaping") && level >= 10 ? (level >= 20 ? 30 : level >= 15 ? 25 : 20) : 10;
     const cfg = {
-        level, primary, second, elements, feats, attack, blastDice, auraSize, classDC: c.classDC, fd: (n, die) => fd(n, die),
+        // The plugin reads only the feats its gate can take: an impulse of another element, picked at a Slot, plays nothing.
+        level, primary, second, elements, feats: new Set([...feats].filter(has)), attack, blastDice, auraSize, classDC: c.classDC, fd: (n, die) => fd(n, die),
         impulseJunction, critJunction, resistJunction, auraJunction, blasts: {}, blastIds: {}, stances: [],
         shatters: !!worn0?.shatters, carapaceAC: c.ac - lightAC,
     };
