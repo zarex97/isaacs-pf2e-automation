@@ -56,9 +56,10 @@ export function paizoEntries(cls) {
         seen.add(hit[0]);
         out.push({ slug: hit[0], kind: "feature", level: feat.level, item: hit[1] });
     }
-    // Subclass options (a muse, an instinct, a school) are class features carrying the class's trait.
+    // Subclass options (a muse, an instinct, a school) are class features carrying the class's trait. Legacy ones
+    // (`remaster: false`, a bloodline or an order the remaster dropped) are out of scope, not covered: left out.
     for (const [slug, f] of Object.entries(FEATS.features)) {
-        if (seen.has(slug) || !f.traits.includes(cls)) continue;
+        if (seen.has(slug) || !f.traits.includes(cls) || f.remaster === false) continue;
         seen.add(slug);
         out.push({ slug, kind: "feature", level: f.level || 1, item: f });
     }
