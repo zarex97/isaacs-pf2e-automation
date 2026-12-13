@@ -505,8 +505,13 @@ export function execute(fight, actor, choice) {
     const traits = traitsOf(action);
     fight.emit("actionStart", { actor, action, choice });
     if (traits.has("manipulate") && offerReactiveStrikes(fight, actor, "manipulate")) {
-        fight.emit("actionDisrupted", { actor, action });
-        return;
+        // A plugin may keep the action going (Steady Spellcasting's flat check) by clearing `disruption.disrupted`.
+        const disruption = { disrupted: true };
+        fight.emit("disrupting", { actor, action, choice, disruption });
+        if (disruption.disrupted) {
+            fight.emit("actionDisrupted", { actor, action });
+            return;
+        }
     }
     // A Step is a move action that triggers nothing; every other move action can be punished as it starts.
     if (traits.has("move") && action.kind !== "step") offerReactiveStrikes(fight, actor, "move");

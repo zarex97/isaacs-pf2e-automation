@@ -1,125 +1,425 @@
 /**
- * Druid (Player Core): a prepared primal caster, blaster and back-up healer, in hide armour with a shield.
+ * Druid (Player Core): a prepared primal caster, blaster and back-up healer, in hide armour with a shield. Every
+ * remaster order is a Subclass: animal, cultivation, leaf, spore, storm (the Default) and untamed. Flame, stone and
+ * wave are legacy-only (Secrets of Magic; `remaster: false` in the packs) and are left out.
  *
  * Read from pf2e's packs (`../pf2e-14-dev/packs/pf2e/`):
- *   - class-features/druid-spellcasting.json — two 1st-rank slots and five cantrips at 1st, the full-caster table;
- *   - class-features/druidic-order.json — the seven orders it lists (animal, flame, leaf, stone, storm, untamed, wave:
- *     `animal-order.json` … `wave-order.json`), each an order spell (a focus spell, pool of 1) and a 1st-level feat;
- *   - class-features/shield-block.json — Shield Block at 1st, so a shield (a sturdy one on the shieldHardness curve);
+ *   - class-features/druid-spellcasting.json — the full-caster table; druidic-order.json and the six `*-order.json`,
+ *     each an order spell (a focus spell, pool of 1) and a 1st-level feat; shield-block.json; primal-hierophant.json
+ *     (10th rank at 19);
  *   - classes/druid.json via sim/data/paizo-classes.json — medium armour trained (expert 13), spellcasting expert 7 /
- *     master 15 / legendary 19, Wild Willpower 11; Primal Hierophant's 10th-rank slot at 19 (fullCasterSlots gives it).
+ *     master 15 / legendary 19, Wild Willpower 11;
+ *   - spells/focus/*.json for every order spell; feats/class/druid/** for every feat played below;
+ *   - the battle forms Untamed Form takes, from each spell's text (spells/rank-2/animal-form.json, rank-4/dinosaur-form,
+ *     rank-5/elemental-form and plant-form, rank-6/dragon-form, rank-8/monstrosity-form) and its strikes from
+ *     spell-effects/spell-effect-*-form*.json;
+ *   - the animal companion: the packs carry no companion chassis (they live in the pf2e-animal-companions module), but
+ *     the iconic druid's companion does — iconics/lini/droogami-level-{1,3,5}.json, a cat: Str +2, Dex +3, Con +1,
+ *     Wis +2, 4 ancestry Hit Points, jaws 1d6 (finesse), claw 1d4 (agile, finesse), Speed 35, 1d4 precision against an
+ *     off-guard target — and its Mature Animal Companion feat: +1 Str, Dex, Con and Wis, two damage dice (a striking
+ *     rune), expert Perception and saves, one size larger. Its class item: trained unarmed and unarmored; a specialized
+ *     companion +1 Dex. Nimble (Incredible Companion, 8th) is Player Core's, not in the packs: +2 Dex, +1 Str, Con, Wis,
+ *     three damage dice, expert unarmored defense and unarmed attacks.
  *
  * Orders, as modelled:
- *   storm   — Tempest Surge (spells/focus/tempest-surge.json); Wind Caller (feats, 8th) adds Stormwind Flight, a second
- *             focus point. The Default.
- *   flame   — Wildfire (spells/focus/wildfire.json), read as one Reflex save against its persistent fire.
- *   stone   — Crushing Ground (spells/focus/crushing-ground.json).
- *   leaf    — Cornucopia (spells/focus/cornucopia.json), cast in each rest for (rank)×(1d6+4) Hit Points.
- *   untamed — Untamed Form (feats/class/druid/level-1/untamed-form.json, spells/focus/untamed-form.json): Animal Form
- *             (bear) from 3rd, Dinosaur Form (tyrannosaurus, Ferocious Shape at 8th) once its 7th rank is better.
- *   animal  — an animal companion (bear), Commanded for 1 action; mature at 4th, savage at 8th.
- *   wave    — Rising Surf is movement only; nothing in a fight.
+ *   storm       Tempest Surge; Wind Caller (8th) adds a point; Storm Retribution, Thunderclap Spell, Invoke Disaster.
+ *   untamed     Untamed Form (two focus spells: two points) into the best battle form its feats open; Form Control,
+ *               Toppling and Towering Transformation, Rip and Tear, the shape feats; true shapeshifter's kaiju.
+ *   animal      a cat companion, Commanded for 1 action (two of its own); mature at 4th, nimble at 8th; Heal Animal.
+ *   leaf        Cornucopia, eaten in each rest; Floral Restoration, Grown of Oak, Impaling Briars.
+ *   cultivation Cornucopia; Hedge Prison.
+ *   spore       Mushroom Patch (a lasting area of dazzle); Fungal Exhalation.
+ * Order Explorer (2nd) gives a storm druid Untamed Form (a second focus spell) and every other order Storm Born, which
+ * opens storm feats; Order Magic (4th) then gives the explored order's spell (Untamed Shift, or Tempest Surge).
  *
- * Prepared slots follow the Default line: one heal per rank, the rest primal blasts (thunderstrike, breathe fire,
- * lightning bolt, fireball, howling blizzard, chain lightning, sunburst, arctic rift, falling stars, cataclysm) and
- * slow; electric arc and ignition as cantrips.
+ * Approximations: a sustained spell's Sustain is not charged; the companion's Support benefit (the druid never Strikes)
+ * is not played; Hedge Prison's hedge is read as the actions its prisoner spends breaking out (stunned 1 / 2 / 3);
+ * Mushroom Patch's area holds where it was cast on the one-dimensional line.
+ *
+ * Default lines come from the guides, majority pick; the dissent is noted beside each Slot below.
+ *   Gortle's Guide to Druids PF2 Remastered (Player Core 2, Howl of the Wild, Wardens of Wildwood):
+ *     https://docs.google.com/document/d/e/2PACX-1vQ4ff6i5gmzw5qsoixCabPgQ8Q_TX0E9VyPqfIw6C2CD9q02Rd2ei1qELx308PjNMCGV2V_o-vUNijs/pub
+ *   RPGBOT Druid Handbook (Oct 2023, pre-remaster, dissent only): https://rpgbot.net/p2/characters/classes/druid/
+ *   Archives of Nethys, Druidic Orders: https://2e.aonprd.com/DruidicOrders.aspx
+ *   r/Pathfinder2e: "10 Spells per Rank – Primal" (Apr 2024) https://www.reddit.com/r/Pathfinder2e/comments/1byjran/,
+ *     druid guide (Jan 2026) https://www.reddit.com/r/Pathfinder2e/comments/1qdjoi2/, strongest druid (Aug 2026)
+ *     https://www.reddit.com/r/Pathfinder2e/comments/1w2cibg/, untamed routes (May 2026)
+ *     https://www.reddit.com/r/Pathfinder2e/comments/1tj6t4i/, best companions (Jul 2024)
+ *     https://www.reddit.com/r/Pathfinder2e/comments/1dv8gj4/, legacy orders (Jul 2026) https://www.reddit.com/r/Pathfinder2e/comments/1ukzgid/
  */
-import { addEffect } from "../rules/conditions.mjs";
-import { rollFormula } from "../rules/dice.mjs";
-import { heal, strike } from "../engine/actions.mjs";
+import { addCondition, addEffect } from "../rules/conditions.mjs";
+import { averageOf, rollFormula } from "../rules/dice.mjs";
+import { CRITICAL_SUCCESS, FAILURE, SUCCESS } from "../rules/degree.mjs";
+import { checkAction, heal, saveAction } from "../engine/actions.mjs";
+import { commandAction, companionOf } from "../engine/companions.mjs";
 import { strikeEV } from "../engine/ev.mjs";
-import { distance, foesOf, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
+import { pressureOn, threatPerAction } from "../policy/greedy.mjs";
+import { paizoItem } from "../catalogue.mjs";
 import { cantripRank, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, shieldHardness, skillModifier } from "./paizo.mjs";
-import { castSpell, casterPolicy, fill, preparedSlots } from "./wizard.mjs";
+import { ONE_MINUTE, castSpell, casterPlugin, casterPolicy, cond, coverageOf, fill, lineFor, markAll, preparedSlots, rounds, stupefied, withShapes } from "./wizard.mjs";
+
+/**
+ * The primal list by rank and role, the guides' consensus the extractor can read (heal a staple at every rank;
+ * thunderstrike, slow, haste, lightning bolt, howling blizzard, chain lightning; Gortle keeps fireball where Reddit's
+ * top ten drops it).
+ */
+const PRIMAL = {
+    1: { heal: ["heal"], blast: ["thunderstrike", "breathe-fire"], control: ["fear"] },
+    2: { heal: ["heal"], blast: ["sudden-blight", "thunderstrike"], control: ["fear"] },
+    3: { heal: ["heal"], blast: ["lightning-bolt", "fireball"], control: ["slow"], buff: ["haste"] },
+    4: { heal: ["heal"], blast: ["hydraulic-torrent", "lightning-bolt"], control: ["slow"], buff: ["haste"] },
+    5: { heal: ["heal"], blast: ["howling-blizzard", "lightning-bolt"], control: ["slow"], buff: ["haste"] },
+    6: { heal: ["heal"], blast: ["chain-lightning", "howling-blizzard"], control: ["slow"], buff: ["haste"] },
+    7: { heal: ["heal"], blast: ["sunburst", "chain-lightning"], control: ["slow"], buff: ["haste"] },
+    8: { heal: ["heal"], blast: ["arctic-rift", "desiccate"], control: ["slow"], buff: ["haste"] },
+    9: { heal: ["heal"], blast: ["falling-stars", "chain-lightning"], control: ["slow"], buff: ["haste"] },
+    10: { blast: ["cataclysm"] },
+};
+
+/** Cantrips: electric arc (the most popular), needle darts and frostbite (tangle vine's Speed penalty is not modelled). */
+const CANTRIPS = ["electric-arc", "needle-darts", "frostbite"];
+
+/** Each order: its feature, granted feat, order spell (null where it is played by hand) and roles in order of preference. */
+const ORDERS = {
+    animal: { feature: "animal-order", feat: "animal-companion", prefer: ["blast", "heal"] },
+    cultivation: { feature: "cultivation-order", feat: "leshy-familiar", prefer: ["heal", "blast"] },
+    leaf: { feature: "leaf-order", feat: "leshy-familiar", prefer: ["heal", "blast"] },
+    spore: { feature: "spore-order", feat: "leshy-familiar", prefer: ["blast", "heal"] },
+    storm: { feature: "storm-order", feat: "storm-born", prefer: ["blast", "heal"] },
+    untamed: { feature: "untamed-order", feat: "untamed-form", prefer: ["blast", "control"] },
+};
+
+/**
+ * The Default line per order (Gortle's remastered stars, Reddit; RPGBOT is pre-remaster). Dissent:
+ *   1  widen spell (RPGBOT's "essential" for blasters) — reach spell (Gortle rates the two alike).
+ *   2  order explorer (★★★★★): storm into untamed for the second point; the rest into storm.
+ *   4  storm/leaf/cultivation/spore: order magic — snowdrift spell; untamed: form control — rip and tear, brutal crush;
+ *      animal: mature animal companion.
+ *   6  storm: storm retribution (★★; one Reddit build); untamed: toppling transformation — insect shape; leaf: grown of
+ *      oak; cultivation: hedge prison; spore: fungal exhalation; animal: instinctive support (no guide rates it).
+ *   8  wind caller (storm, and the explorers) — untamed: ferocious shape; leaf: floral restoration; animal: incredible
+ *      companion.
+ *  10  overwhelming energy — untamed: soaring shape (for Dragon Shape; plant shape is the dissent); animal: side by side
+ *      (primal howl ties).
+ *  12  primal focus (Reddit: near-useless with long rests) — untamed: dragon shape (★★★★★).
+ *  14  sow spell — untamed: towering transformation; animal: specialized companion.
+ *  16  effortless concentration — untamed: monstrosity shape; leaf: impaling briars.
+ *  18  primal aegis — untamed: perfect form control; storm: invoke disaster is the dissent.
+ *  20  hierophant's power — untamed: true shapeshifter.
+ */
+const CASTER = { 1: "widen-spell", 2: "order-explorer", 4: "order-magic", 6: "storm-retribution", 8: "wind-caller", 10: "overwhelming-energy", 12: "primal-focus", 14: "sow-spell", 16: "effortless-concentration", 18: "primal-aegis", 20: "hierophants-power" };
+const LINES = {
+    storm: { ...CASTER },
+    leaf: { ...CASTER, 6: "grown-of-oak", 8: "floral-restoration", 16: "impaling-briars" },
+    cultivation: { ...CASTER, 6: "hedge-prison" },
+    spore: { ...CASTER, 6: "fungal-exhalation" },
+    animal: { ...CASTER, 4: "mature-animal-companion-druid", 6: "instinctive-support", 8: "incredible-companion-druid", 10: "side-by-side-druid", 14: "specialized-companion-druid" },
+    untamed: { 1: "widen-spell", 2: "order-explorer", 4: "form-control", 6: "toppling-transformation", 8: "ferocious-shape", 10: "soaring-shape", 12: "dragon-shape", 14: "towering-transformation", 16: "monstrosity-shape", 18: "perfect-form-control", 20: "true-shapeshifter" },
+};
+
+const PLAYED = [
+    "druid-spellcasting", "druidic-order", "shield-block", "primal-hierophant", "expert-spellcaster", "master-spellcaster",
+    "legendary-spellcaster", "fortitude-expertise", "reflex-expertise", "perception-expertise", "medium-armor-expertise",
+    ...Object.values(ORDERS).map((o) => o.feature),
+    "animal-companion", "untamed-form", "widen-spell", "reach-spell", "order-explorer", "order-magic",
+    "form-control", "rip-and-tear", "brutal-crush", "mature-animal-companion-druid", "current-spell", "fungal-exhalation",
+    "hedge-prison", "instinctive-support", "misty-transformation", "steady-spellcasting", "storm-retribution",
+    "toppling-transformation", "deimatic-display", "ferocious-shape", "floral-restoration", "incredible-companion-druid",
+    "raise-menhir", "soaring-shape", "wind-caller", "elemental-shape", "healing-transformation", "plant-shape",
+    "thunderclap-spell", "dragon-shape", "explosive-metamorphosis", "primal-focus", "grown-of-oak",
+    "specialized-companion-druid", "towering-transformation", "impaling-briars", "monstrosity-shape", "invoke-disaster",
+    "primal-aegis", "hierophants-power", "ley-line-conduit", "true-shapeshifter", "insect-shape",
+];
+
+const INERT = (reason, slugs) => markAll("inert", reason, slugs);
+const UNMODELLED = (reason, slugs) => markAll("unmodelled", reason, slugs);
 
 export const meta = {
     id: "druid",
     catalogue: { class: "druid" }, name: "Druid",
-    subclasses: ["animal", "flame", "leaf", "stone", "storm", "untamed", "wave"], defaultSubclass: "storm",
+    subclasses: Object.keys(ORDERS), defaultSubclass: "storm",
+    slots: {
+        1: ["widen-spell", "reach-spell"],
+        2: ["order-explorer"],
+        4: ["order-magic", "form-control", "mature-animal-companion-druid", "rip-and-tear", "brutal-crush"],
+        6: ["storm-retribution", "toppling-transformation", "grown-of-oak", "hedge-prison", "fungal-exhalation", "instinctive-support", "current-spell", "misty-transformation", "steady-spellcasting"],
+        8: ["wind-caller", "ferocious-shape", "floral-restoration", "incredible-companion-druid", "soaring-shape", "deimatic-display", "raise-menhir"],
+        10: ["overwhelming-energy", "soaring-shape", "side-by-side-druid", "plant-shape", "elemental-shape", "healing-transformation", "thunderclap-spell"],
+        12: ["primal-focus", "dragon-shape", "explosive-metamorphosis"],
+        14: ["sow-spell", "towering-transformation", "specialized-companion-druid"],
+        16: ["effortless-concentration", "monstrosity-shape", "impaling-briars"],
+        18: ["primal-aegis", "perfect-form-control", "invoke-disaster"],
+        20: ["hierophants-power", "true-shapeshifter", "ley-line-conduit"],
+    },
+    handles: PLAYED,
+    marks: {
+        ...INERT("a language, an anathema or an empathy: nothing in a fight", ["anathema-druid", "wildsong", "voice-of-nature", "animal-empathy", "plant-empathy"]),
+        ...INERT("a familiar's abilities never act in the benchmark's fights", ["leshy-familiar", "enhanced-familiar", "leshy-familiar-secrets"]),
+        ...INERT("exploration, downtime or terrain the benchmark has none of", ["forest-passage", "eerie-traces", "eerie-environs", "cant-you-see", "forgotten-presence", "fey-caller", "wandering-oasis", "verdant-metamorphosis", "anthropomorphic-shape", "verdant-weapon", "pristine-weapon", "eerie-proclamation"]),
+        ...INERT("the benchmark's creatures deal no poison or disease, frighten nobody and grab nobody", ["poison-resistance", "timeless-nature", "creature-comforts", "too-much-to-swallow", "cleansing-transformation"]),
+        ...INERT("the benchmark's creatures have no resistances or weaknesses to pierce or exploit", ["overwhelming-energy", "bizarre-transformation"]),
+        ...INERT("its effect hides a spell, which no benchmark creature notices", ["cryptic-spell"]),
+        ...INERT("flight, which the one-dimensional line cannot use", ["uplifting-winds"]),
+        ...INERT("no sustained spell costs an action here (Sustain is not charged)", ["effortless-concentration"]),
+        ...INERT("the druid stands at the back, so it is never adjacent to its companion's foe", ["side-by-side-druid"]),
+        ...INERT("a day of three fights fits inside Form Control's hour already", ["perfect-form-control"]),
+        ...INERT("a weapon proficiency or specialization for a caster who never Strikes outside a battle form", ["weapon-expertise", "druid-weapon-expertise", "weapon-specialization"]),
+        ...INERT("weather penalties and concealment the benchmark has none of", ["storm-born"]),
+        ...UNMODELLED("legacy order (Secrets of Magic), not remastered", ["flame-order", "stone-order", "wave-order"]),
+        ...UNMODELLED("summons are not modelled", ["call-of-the-wild", "elemental-summons", "primal-summons"]),
+        ...UNMODELLED("difficult or hazardous terrain is not modelled on the one-dimensional line", ["snowdrift-spell", "garland-spell"]),
+        ...UNMODELLED("the advanced maneuver's text lives in the animal companion module, not the packs", ["primal-howl"]),
+        ...UNMODELLED("a delayed, triggered spell has no seat in the engine", ["sow-spell"]),
+        ...UNMODELLED("a reaction that changes a roll's degree or casts a form mid-attack needs a hook the engine lacks", ["defensive-dismissal", "reactive-transformation"]),
+        ...UNMODELLED("an elemental medicine stance (Tian Xia) outside the class's own line", ["intensified-element-stance"]),
+    },
 };
 
-/** The regular slots' line per rank: a heal first, then the Player Core primal list's strongest blasts. */
-const PRIMAL_LINE = {
-    1: ["heal", "thunderstrike", "breathe-fire"],
-    2: ["heal", "thunderstrike", "sudden-blight"],
-    3: ["heal", "lightning-bolt", "fireball", "slow"],
-    4: ["heal", "lightning-bolt", "fireball", "hydraulic-torrent"],
-    5: ["heal", "howling-blizzard", "lightning-bolt"],
-    6: ["heal", "chain-lightning", "howling-blizzard"],
-    7: ["heal", "sunburst", "chain-lightning"],
-    8: ["heal", "arctic-rift", "chain-lightning"],
-    9: ["heal", "falling-stars", "chain-lightning"],
-    10: ["cataclysm"],
-};
+/** Which order Order Explorer opens: a storm druid explores the untamed (a second focus spell), the rest the storm. */
+const exploredFor = (order) => (order === "storm" ? "untamed" : "storm");
+
+/** The feats a Build holds at `level`: its order's feat, the Default line with any picks at their Slots. */
+function featsFor(level, order, picks) {
+    const feats = new Set([ORDERS[order].feat]);
+    for (const [slot, def] of Object.entries(LINES[order])) {
+        if (Number(slot) > level) continue;
+        const pick = picks[slot] ?? def;
+        if (pick && pick !== "none") feats.add(pick);
+    }
+    if (feats.has("order-explorer")) feats.add(ORDERS[exploredFor(order)].feat);
+    return feats;
+}
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  Untamed: battle forms                                                                            */
 /* ------------------------------------------------------------------------------------------------ */
 
 /**
- * The battle form Untamed Form gives at the focus rank. spells/rank-2/animal-form.json (bear: jaws 2d8 piercing, claw
- * 1d8 slashing agile), heightened 3rd/4th/5th; spells/rank-4/dinosaur-form.json (tyrannosaurus: jaws 1d12 piercing
- * deadly d12, tail 1d10), heightened 5th/7th, from Ferocious Shape (8th). The form's own attack modifier is used: the
- * druid's unarmed attack (trained, low Strength) never beats it, so untamed form's +2 status never applies.
+ * Every battle form Untamed Form can take at a spell rank, given the feats that open it: AC (its number plus the
+ * level), temporary HP, the form's attack modifier, Athletics, reach, size, and its Strikes (dice before heightening,
+ * the damage bonus added). From each spell's text; strikes from the spell effects.
  */
-function battleForm(level, rank) {
-    if (rank < 2) return null;                                       // 1st rank is Pest Form only
-    if (level >= 8 && rank >= 7) {
-        return { name: "tyrannosaurus", ac: 21 + level, temp: 25, attack: 25, reach: 20,
-            strikes: [{ id: "jaws", die: "2d12", bonus: 15, type: "piercing", traits: ["deadly-d12"] }, { id: "tail", die: "2d10", bonus: 15, type: "bludgeoning" }] };
+function formsAt(level, rank, feats) {
+    const out = [];
+    const strike = (id, n, die, type, bonus, extra = {}) => ({ id, die: `${n}${die}`, bonus, type, ...extra });
+    if (rank >= 2) {
+        // Animal form, bear: jaws 2d8, claw 1d8 agile. Heightened 3rd/4th/5th.
+        const t = { 2: [16, 5, 9, 1, 1, 5, 9, "medium"], 3: [17, 10, 14, 5, 1, 5, 14, "medium"], 4: [18, 15, 16, 9, 1, 10, 16, "large"], 5: [18, 20, 18, 7, 2, 15, 20, "huge"] }[Math.min(5, rank)];
+        out.push({ name: "bear", ac: t[0], temp: t[1], attack: t[2], reach: t[5], athletics: t[6], size: t[7],
+            strikes: [strike("jaws", 2 * t[4], "d8", "piercing", t[3]), strike("claw", t[4], "d8", "slashing", t[3], { traits: ["agile"] })] });
     }
-    const r = Math.min(5, rank);
-    const t = {
-        2: { ac: 16 + level, temp: 5, attack: 9, bonus: 1, n: 1, reach: 5 },
-        3: { ac: 17 + level, temp: 10, attack: 14, bonus: 5, n: 1, reach: 5 },
-        4: { ac: 18 + level, temp: 15, attack: 16, bonus: 9, n: 1, reach: 10 },
-        5: { ac: 18 + level, temp: 20, attack: 18, bonus: 7, n: 2, reach: 15 },
-    }[r];
-    return { name: "bear", ac: t.ac, temp: t.temp, attack: t.attack, reach: t.reach,
-        strikes: [{ id: "jaws", die: `${2 * t.n}d8`, bonus: t.bonus, type: "piercing" }, { id: "claw", die: `${t.n}d8`, bonus: t.bonus, type: "slashing", traits: ["agile"] }] };
+    if (rank >= 4 && feats.has("ferocious-shape")) {
+        // Dinosaur form, triceratops (horn 2d8 + 1d6 bleed on a crit, foot 2d6). Heightened 5th (Huge, double dice) and 7th.
+        const t = rank >= 7 ? [21, 25, 25, 15, 2, 20, 25, "gargantuan"] : rank >= 5 ? [18, 20, 18, 6, 2, 15, 21, "huge"] : [18, 15, 16, 9, 1, 5, 18, "large"];
+        out.push({ name: "triceratops", ac: t[0], temp: t[1], attack: t[2], reach: t[5], athletics: t[6] + 1, size: t[7],
+            strikes: [strike("horn", 2 * t[4], "d8", "piercing", t[3], { onCrit: [{ type: "persistent", formula: "1d6", damageType: "bleed" }] }), strike("foot", 2 * t[4], "d6", "bludgeoning", t[3])] });
+    }
+    if (rank >= 5 && feats.has("elemental-shape")) {
+        // Elemental form, earth: boulder 2d10. Heightened 6th (Large) and 7th (Huge, double dice).
+        const t = rank >= 7 ? [22, 20, 25, 11, 2, 15, 25, "huge"] : rank >= 6 ? [22, 15, 23, 13, 1, 10, 23, "large"] : [19, 10, 18, 9, 1, 5, 20, "medium"];
+        out.push({ name: "earth elemental", ac: t[0], temp: t[1], attack: t[2], reach: t[5], athletics: t[6], size: t[7], resist: 5,
+            strikes: [strike("boulder", 2 * t[4], "d10", "bludgeoning", t[3])] });
+    }
+    if (rank >= 5 && feats.has("plant-shape")) {
+        // Plant form, arboreal: branch 2d10 (reach 15), foot 2d8. Heightened 6th (Huge, reach +5).
+        const t = rank >= 6 ? [22, 24, 21, 16, 20, 22, "huge"] : [19, 12, 17, 11, 15, 19, "large"];
+        out.push({ name: "arboreal", ac: t[0], temp: t[1], attack: t[2], reach: t[4], athletics: t[5], size: t[6],
+            strikes: [strike("branch", 2, "d10", "bludgeoning", t[3]), strike("foot", 2, "d8", "bludgeoning", t[3])] });
+    }
+    if (rank >= 6 && feats.has("dragon-shape")) {
+        // Dragon form: jaws 2d12 + 2d6 of the breath's type, claw 3d10 agile, tail 3d10 (reach 10); Dragon Breath 10d6
+        // (+4d6 at 8th), a 30-ft cone, once every 1d4 rounds. Heightened 8th (Huge).
+        const t = rank >= 8 ? [21, 15, 28, 12, 10, 28, "huge"] : [18, 10, 22, 6, 5, 23, "large"];
+        out.push({ name: "dragon", ac: t[0], temp: t[1], attack: t[2], reach: t[4], athletics: t[5], size: t[6], breath: rank >= 8 ? "14d6" : "10d6",
+            strikes: [strike("jaws", 2, "d12", "piercing", t[3], { extra: [{ formula: "2d6", type: "fire" }] }), strike("claw", 3, "d10", "slashing", t[3], { traits: ["agile"] })] });
+    }
+    if (rank >= 8 && feats.has("monstrosity-shape")) {
+        // Monstrosity form, cave worm: jaws 2d12+20, stinger 2d8+15 agile + 2d6 persistent poison (reach 10).
+        // Heightened 9th: one more damage die.
+        const n = rank >= 9 ? 3 : 2;
+        out.push({ name: "cave worm", ac: rank >= 9 ? 22 : 20, temp: rank >= 9 ? 25 : 20, attack: rank >= 9 ? 31 : 28, reach: 10, athletics: rank >= 9 ? 33 : 30, size: "huge",
+            strikes: [strike("jaws", n, "d12", "piercing", 20), strike("stinger", n, "d8", "piercing", 15, { traits: ["agile"], onHit: [{ type: "persistent", formula: "2d6", damageType: "poison" }] })] });
+    }
+    return out.map((f) => ({ ...f, ac: f.ac + level }));
 }
 
-function untamed(level, baseAc) {
+/** A form's worth for choosing among them: its first Strike's average damage (extra dice too), plus its attack modifier weighed in. */
+const formWorth = (f) => averageOf(`${f.strikes[0].die}+${f.strikes[0].bonus}`) + (f.strikes[0].extra ?? []).reduce((s, e) => s + averageOf(e.formula), 0) + 1.5 * f.attack;
+
+function bestForm(level, rank, feats) {
+    const forms = formsAt(level, rank, feats);
+    return forms.length ? forms.reduce((a, b) => (formWorth(b) > formWorth(a) ? b : a)) : null;
+}
+
+/** spell-effects/spell-effect-monstrosity-form-kaiju.json (True Shapeshifter's nature incarnate): claw 3d8+20 agile, jaws 3d12+20, reach 20, +31. */
+const KAIJU = (level) => ({ name: "kaiju", ac: 22 + level, temp: 25, attack: 31, reach: 20, athletics: 33, size: "gargantuan", resistPhysical: 5,
+    strikes: [{ id: "jaws", die: "3d12", bonus: 20, type: "piercing" }, { id: "claw", die: "3d8", bonus: 20, type: "slashing", traits: ["agile"] }] });
+
+const LARGE = new Set(["large", "huge", "gargantuan"]);
+
+/**
+ * Untamed Form as actions and a plugin: the transformation (2 actions, a Focus Point), the form's Strikes, Rip and Tear
+ * and Brutal Crush, Dragon Breath, and the transformation feats (Toppling, Towering, Misty, Explosive Metamorphosis,
+ * Healing Transformation, Form Control, True Shapeshifter).
+ */
+function untamed(level, c, feats) {
     const rank = cantripRank(level);
-    const form = battleForm(level, rank);
-    if (!form) return { actions: [], gate: null };
-    const strikes = form.strikes.map((s) => ({
-        id: `untamed-${s.id}`, name: `${form.name} ${s.id}`, kind: "strike", cost: 1, formOnly: true,
-        attack: form.attack, damage: `${s.die}+${s.bonus}`, type: s.type, traits: ["unarmed", ...(s.traits ?? [])], reach: form.reach,
+    const form = bestForm(level, rank, feats);
+    if (!form) return { actions: [], gate: null, plugins: [] };
+    const kaiju = feats.has("true-shapeshifter") ? KAIJU(level) : null;
+    const forms = [form, ...(kaiju ? [kaiju] : [])];
+    const strikesOf = (f) => f.strikes.map((s) => ({
+        id: `${f.name}-${s.id}`, name: `${f.name} ${s.id}`, kind: "strike", cost: 1, formOnly: f.name,
+        attack: f.attack, damage: `${s.die}+${s.bonus}`, type: s.type, traits: ["unarmed", ...(s.traits ?? [])], reach: f.reach,
+        ...(s.extra ? { extra: s.extra } : {}), ...(s.onCrit ? { onCrit: s.onCrit } : {}), ...(s.onHit ? { onHit: s.onHit } : {}),
     }));
-    const inForm = (actor) => actor.effects.some((e) => e.slug === "untamed-form");
-    const transform = {
-        id: "untamed-form", name: `Untamed Form (${form.name})`, kind: "custom", cost: 2, rank,
-        traits: ["concentrate", "druid", "focus", "manipulate", "polymorph"], resource: { focus: 1 },
-        candidates: (fight, actor) => (inForm(actor) || !foesOf(fight, actor).length ? [] : [{ targets: [actor] }]),
+    const strikes = forms.flatMap(strikesOf);
+    const inForm = (actor) => actor.effects.find((e) => e.slug === "untamed-form");
+    const formName = (actor) => inForm(actor)?.form ?? null;
+
+    /** Take a form: its AC replaces the druid's own (armour and shield included), and its temporary Hit Points. */
+    const take = (fight, actor, f, { temp = true } = {}) => {
+        addEffect(actor, { slug: "untamed-form", form: f.name, modifiers: [{ domains: ["ac"], value: f.ac - c.ac, type: "untyped" }], expiry: { of: actor.id, phase: "start", turns: ONE_MINUTE } }, actor.id);
+        if (temp) actor.temp = Math.max(actor.temp, f.temp);
+        actor.memory.formResist = f.resistPhysical ?? 0;
+        actor.memory.athletics = f.athletics;
+    };
+    /** The feats that answer a transformation (Toppling and Towering on growing, Misty Transformation). */
+    const onTransform = (fight, actor, f) => {
+        const foes = foesOf(fight, actor);
+        if (LARGE.has(f.size) && feats.has("toppling-transformation") && !actor.reactionUsed) {
+            // toppling-transformation.json: Trip an adjacent creature (Athletics, the form's modifier) as a reaction.
+            const t = foes.find((x) => distance(actor, x) <= f.reach);
+            if (t) {
+                actor.reactionUsed = true;
+                checkAction(fight, actor, { action: { id: "toppling-transformation", kind: "check", skill: "athletics", against: "reflex", traits: ["attack"], effects: { criticalSuccess: [cond("prone")], success: [cond("prone")] } }, targets: [t] });
+            }
+        }
+        if (LARGE.has(f.size) && feats.has("towering-transformation") && !actor.reactionUsed) {
+            // towering-transformation.json: each smaller enemy within 30 ft, Will against the spell DC; frightened 1 / 2.
+            const caught = foes.filter((x) => distance(actor, x) <= 30);
+            if (caught.length) {
+                actor.reactionUsed = true;
+                saveAction(fight, actor, { action: { id: "towering-transformation", kind: "save", dc: "spell", save: "will", area: { type: "emanation", size: 30 }, effects: { failure: [cond("frightened", 1)], criticalFailure: [cond("frightened", 2), { type: "push", feet: 10 }] } }, targets: caught });
+            }
+        }
+        if (feats.has("misty-transformation") && !actor.reactionUsed && (actor.memory.mistyRound ?? -99) + ONE_MINUTE <= fight.round) {
+            // misty-transformation.json: concealed until the start of the next turn, once a minute.
+            actor.reactionUsed = true;
+            actor.memory.mistyRound = fight.round;
+            addEffect(actor, { slug: "misty-transformation", concealed: true, expiry: { of: actor.id, phase: "start", turns: 1 } }, actor.id);
+        }
+    };
+
+    const transform = (f, { id = "untamed-form", cost = 2, resource = { focus: 1 }, frequency, extra = 0, after = null, name = null } = {}) => ({
+        id, name: name ?? `Untamed Form (${f.name})`, kind: "custom", cost: cost + extra, rank, resource, ...(frequency ? { frequency } : {}),
+        traits: ["concentrate", "druid", "focus", "manipulate", "polymorph"], becomes: f.name,
+        candidates: (fight, actor) => (formName(actor) === f.name || !foesOf(fight, actor).length ? [] : [{ targets: [actor] }]),
         // Worth about three rounds of the form's two Strikes against the nearest foe, since the form lasts the fight.
         score: (fight, actor) => {
             const foes = foesOf(fight, actor);
-            const f = foes.reduce((a, b) => (distance(actor, a) <= distance(actor, b) ? a : b));
-            return 3 * (strikeEV(fight, actor, strikes[0], f, { attacksMade: 0 }) + strikeEV(fight, actor, strikes[1], f, { attacksMade: 1 }));
+            const t = foes.reduce((a, b) => (distance(actor, a) <= distance(actor, b) ? a : b));
+            const [s1, s2] = strikesOf(f);
+            const own = 3 * (strikeEV(fight, actor, s1, t, { attacksMade: 0 }) + (s2 ? strikeEV(fight, actor, s2, t, { attacksMade: 1 }) : 0));
+            const current = inForm(actor) ? 0.7 * own : 0;
+            return own - current + (after?.worth?.(fight, actor) ?? 0) - extra * 0.8 * threatPerAction(fight, actor);
         },
         run: (fight, actor) => {
-            addEffect(actor, {
-                slug: "untamed-form",
-                // The battle form's AC replaces the druid's own (armour and shield included).
-                modifiers: [{ domains: ["ac"], value: form.ac - baseAc, type: "untyped" }],
-                expiry: { of: actor.id, phase: "start", turns: 10 },
-            }, actor.id);
-            actor.temp = Math.max(actor.temp, form.temp);
+            take(fight, actor, f);
+            onTransform(fight, actor, f);
+            after?.run(fight, actor);
         },
-    };
+    });
+    const actions = [transform(form), ...strikes];
+    // explosive-metamorphosis.json (12th): +1 action, a 5-ft emanation of (rank)d6 fire, basic Reflex.
+    if (feats.has("explosive-metamorphosis")) {
+        actions.push(transform(form, { id: "untamed-form", extra: 1, name: `Untamed Form (${form.name}) [Explosive]`, after: {
+            worth: (fight, actor) => foesOf(fight, actor).filter((x) => distance(actor, x) <= form.reach).length * 0.6 * averageOf(`${rank}d6`),
+            run: (fight, actor) => {
+                const caught = foesOf(fight, actor).filter((x) => distance(actor, x) <= Math.max(5, form.reach));
+                if (caught.length) saveAction(fight, actor, { action: { id: "explosive-metamorphosis", kind: "save", dc: "spell", save: "reflex", basic: true, damage: [{ formula: `${rank}d6`, type: "fire" }], area: { type: "emanation", size: 5 } }, targets: caught });
+            },
+        } }));
+    }
+    // healing-transformation.json (10th): +1 action, the polymorph also heals (rank)d6.
+    if (feats.has("healing-transformation")) {
+        actions.push(transform(form, { id: "untamed-form", extra: 1, name: `Untamed Form (${form.name}) [Healing]`, after: {
+            worth: (fight, actor) => Math.min(actor.maxHp - actor.hp, averageOf(`${rank}d6`)),
+            run: (fight, actor) => heal(fight, actor, actor, rollFormula(`${rank}d6`, fight.rng), "healing-transformation"),
+        } }));
+    }
+    // true-shapeshifter.json (20th): nature incarnate's kaiju once a day, with no Focus Point.
+    if (kaiju) actions.push(transform(kaiju, { id: "true-shapeshifter", resource: undefined, frequency: { per: "day", max: 1 }, name: "True Shapeshifter (kaiju)" }));
+    // Dragon form's Dragon Breath: 2 actions, a 30-ft cone, basic Reflex against the spell DC, then 1d4 rounds to recharge.
+    if (form.breath) {
+        actions.push({
+            ...castSpell("breathe-fire", c, { rank: 1 }), id: "dragon-breath", name: "Dragon Breath", cost: 2, formOnly: form.name, damage: [{ formula: form.breath, type: "fire" }],
+            area: { type: "cone", size: 30 }, basic: true, spell: false, cantrip: false, breath: true,
+        });
+    }
+    // rip-and-tear.json / brutal-crush.json (4th): after a form Strike of the right type, another at the same target —
+    // 1d6 (2d6 from 12th) persistent bleed / stupefied 2 (3 on a crit) for 1 round.
+    for (const s of strikes) {
+        if (feats.has("rip-and-tear") && ["piercing", "slashing"].includes(s.type)) actions.push({ ...s, id: `rip-and-tear-${s.id}`, name: `Rip and Tear (${s.name})`, follows: ["piercing", "slashing"], onHit: [...(s.onHit ?? []), { type: "persistent", formula: level >= 12 ? "2d6" : "1d6", damageType: "bleed" }] });
+        if (feats.has("brutal-crush") && s.type === "bludgeoning") actions.push({ ...s, id: `brutal-crush-${s.id}`, name: `Brutal Crush (${s.name})`, follows: ["bludgeoning"], onHit: [...(s.onHit ?? []), stupefied(2)] });
+    }
+
     // In a battle form the druid Strikes only with the form's attacks and cannot cast spells or raise a shield.
     const gate = (cand, ctx) => {
-        const { actor } = ctx;
+        const { actor, fight } = ctx;
         const a = cand.action;
-        if (a.formOnly) return inForm(actor) ? undefined : 0;
+        if (a.formOnly) {
+            if (formName(actor) !== a.formOnly) return 0;
+            if (a.breath && (actor.memory.breathReady ?? 0) > fight.round) return 0;
+            if (a.follows) {
+                const last = actor.memory.lastFormStrike;
+                if (!last || last.round !== fight.round || last.target !== cand.targets[0]?.id || !a.follows.includes(last.type)) return 0;
+            }
+            return undefined;
+        }
         // Out of form, the battle form's reach must not draw the druid into melee while a cantrip can reach a foe.
-        if (!inForm(actor)) return cand.approach && foesOf(ctx.fight, actor).some((f) => distance(actor, f) <= 30) ? 0 : undefined;
-        if (a.kind === "raise-shield" || a.resource?.slot || a.id === "untamed-form") return 0;
-        if (["save", "heal"].includes(a.kind) || (a.kind === "strike" && !a.formOnly)) return 0;
+        if (!inForm(actor)) return cand.approach && foesOf(fight, actor).some((f) => distance(actor, f) <= 30) ? 0 : undefined;
+        if (a.becomes) return undefined;
+        if (a.kind === "raise-shield" || a.resource?.slot || a.resource?.focus || a.spell || ["save", "heal"].includes(a.kind) || a.kind === "strike") return 0;
         return undefined;
     };
-    return { actions: [transform, ...strikes], gate };
+    const plugin = {
+        id: "untamed-forms",
+        on: {
+            encounterStart: ({ fight, owner }) => {
+                owner.memory.breathReady = 0;
+                owner.memory.lastFormStrike = null;
+                // form-control.json (4th): untamed form 2 ranks lower lasts an hour — cast before the day's first fight, it
+                // holds through the rest (its temporary Hit Points only the first time). Taken only when the smaller form
+                // keeps up (four-fifths of the full form's worth).
+                if (!feats.has("form-control")) return;
+                const small = bestForm(level, Math.max(1, rank - 2), feats);
+                if (!small || formWorth(small) < 0.8 * formWorth(form)) return;
+                if (!owner.memory.formControlled) {
+                    if (owner.focus < 1) return;
+                    owner.focus -= 1;
+                    owner.memory.formControlled = true;
+                    take(fight, owner, small);
+                } else take(fight, owner, small, { temp: false });
+            },
+            strike: ({ fight, actor, target, action, owner }) => {
+                if (actor !== owner) return;
+                owner.memory.lastFormStrike = action.formOnly ? { round: fight.round, target: target.id, type: action.type } : null;
+            },
+            actionEnd: ({ fight, actor, action, owner }) => {
+                if (actor === owner && action.breath) owner.memory.breathReady = fight.round + 1 + Math.ceil(fight.rng.next() * 4);
+            },
+            beforeDamage: ({ fight, target, hit, physical, owner }) => {
+                if (target !== owner || !physical || !owner.memory.formResist || !inForm(owner)) return;
+                const prevented = Math.min(hit.amount, owner.memory.formResist);
+                hit.amount -= prevented;
+                fight.telemetry.add(owner.seat, "mitigated", prevented, "untamed-form");
+            },
+        },
+    };
+    // The druid rolls Athletics only in a battle form (Toppling Transformation's Trip), so its spec carries the form's.
+    return { actions, gate, plugins: [plugin], form };
 }
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -127,122 +427,37 @@ function untamed(level, baseAc) {
 /* ------------------------------------------------------------------------------------------------ */
 
 /**
- * A bear companion (Player Core's animal companions, which the pf2e packs carry no chassis for — these numbers are the
- * book's as recalled, and the first thing to check if the animal order looks wrong): young Str +3, trained, jaws 1d8,
- * claw 1d6 agile; mature (Mature Animal Companion, 4th) +1 Str and two damage dice; savage (Incredible Companion, 8th)
- * +2 Str and +2 damage; expert in its attacks from 14th (Specialized Companion). Level is the druid's; no runes.
- *
- * The Simulator has no summons, so the companion is not a combatant: it Strikes through the druid, its damage filed
- * under the druid's seat, and foes never attack it. Its position is tracked (Speed 35) so it must close to attack.
+ * The cat companion (iconics/lini/droogami-level-*.json; see the header) as a combatant on the druid's seat: Commanded
+ * for 1 action it takes 2 of its own; mature, it takes 1 on the druid's turn uncommanded (the plugin).
  */
-function companion(level) {
-    const str = level >= 8 ? 6 : level >= 4 ? 4 : 3;
-    const dice = level >= 4 ? 2 : 1;
-    const flat = str + (level >= 8 ? 2 : 0);
-    const prof = level + 2 * (level >= 14 ? 2 : 1);
-    const actions = [
-        { id: "companion-jaws", kind: "strike", attack: prof + str, damage: `${dice}d8+${flat}`, type: "piercing", traits: ["unarmed"], reach: 5 },
-        { id: "companion-claw", kind: "strike", attack: prof + str, damage: `${dice}d6+${flat}`, type: "slashing", traits: ["unarmed", "agile"], reach: 5 },
-    ];
-    const SPEED = 35;
-
-    /** The druid's companion for this fight, made on first use. */
-    const pet = (fight, owner) => {
-        const m = owner.memory;
-        if (m.companionFight !== fight) {
-            m.companionFight = fight;
-            m.companion = {
-                id: `${owner.id}:companion`, name: "Animal companion", side: owner.side, seat: owner.seat, level,
-                spec: { id: `${owner.id}:companion`, side: owner.side, actions, ac: 10, saves: {} },
-                hp: 1, maxHp: 1, temp: 0, position: owner.position, conditions: new Map(), effects: [], persistent: [],
-                attacksMade: 0, reactionUsed: true, dead: false, memory: {}, used: new Map(), immuneTo: new Set(),
-            };
-        }
-        return m.companion;
+function catCompanion(level, feats) {
+    const mature = feats.has("mature-animal-companion-druid");
+    const nimble = feats.has("incredible-companion-druid");
+    const specialized = feats.has("specialized-companion-druid");
+    const str = 2 + (mature ? 1 : 0) + (nimble ? 1 : 0);
+    const dex = 3 + (mature ? 1 : 0) + (nimble ? 2 : 0) + (specialized ? 1 : 0);
+    const con = 1 + (mature ? 1 : 0) + (nimble ? 1 : 0);
+    const wis = 2 + (mature ? 1 : 0) + (nimble ? 1 : 0);
+    const prof = (rank) => level + 2 * rank;
+    const attackRank = nimble || specialized ? 2 : 1;
+    const saveRank = mature ? 2 : 1;
+    const dice = nimble ? 3 : mature ? 2 : 1;
+    const precision = [{ formula: "1d4", type: "piercing", when: "off-guard", precision: true }];
+    return {
+        id: "cat", name: "Cat companion", level, formation: "front",
+        hp: 4 + level * (6 + con), ac: 10 + dex + prof(nimble ? 2 : 1), speed: 35,
+        perception: wis + prof(saveRank),
+        saves: { fortitude: con + prof(saveRank), reflex: dex + prof(saveRank), will: wis + prof(saveRank) },
+        actions: [
+            { id: "cat-jaws", name: "Cat jaws", kind: "strike", attack: dex + prof(attackRank), damage: `${dice}d6+${str}`, type: "piercing", traits: ["unarmed", "finesse"], reach: 5, extra: precision },
+            { id: "cat-claw", name: "Cat claw", kind: "strike", attack: dex + prof(attackRank), damage: `${dice}d4+${str}`, type: "slashing", traits: ["unarmed", "agile", "finesse"], reach: 5, extra: precision },
+        ],
     };
-    const nearest = (fight, owner, from) => {
-        const foes = foesOf(fight, owner);
-        return foes.length ? foes.reduce((a, b) => (Math.abs(a.position - from) <= Math.abs(b.position - from) ? a : b)) : null;
-    };
-    /** Spend `n` companion actions on `target`: Stride until adjacent, then Strike (jaws, then the agile claw). */
-    const act = (fight, owner, target, n) => {
-        const c = pet(fight, owner);
-        for (let i = 0; i < n && target && isUp(target); i++) {
-            const gap = target.position - c.position;
-            if (Math.abs(gap) > 5) {
-                c.position += Math.sign(gap) * Math.min(SPEED, Math.abs(gap) - 5);
-                continue;
-            }
-            const a = c.attacksMade === 0 ? actions[0] : actions[1];
-            strike(fight, c, { action: a, targets: [target] });
-        }
-    };
-    /** Expected damage of `n` companion actions on `target`, for the policy. */
-    const worth = (fight, owner, target, n) => {
-        const c = pet(fight, owner);
-        let pos = c.position;
-        let made = c.attacksMade;
-        let total = 0;
-        for (let i = 0; i < n; i++) {
-            if (Math.abs(target.position - pos) > 5) {
-                pos += Math.sign(target.position - pos) * Math.min(SPEED, Math.abs(target.position - pos) - 5);
-                continue;
-            }
-            total += strikeEV(fight, c, made === 0 ? actions[0] : actions[1], target, { attacksMade: made });
-            made += 1;
-        }
-        return total;
-    };
-    const command = {
-        id: "command-an-animal", name: "Command an Animal", kind: "custom", cost: 1, traits: ["auditory", "concentrate"],
-        candidates: (fight, actor) => (actor.memory.commandedRound === fight.round ? [] : foesOf(fight, actor).map((f) => ({ targets: [f] }))),
-        score: (fight, actor, cand) => worth(fight, actor, cand.targets[0], 2),
-        run: (fight, actor, choice) => {
-            actor.memory.commandedRound = fight.round;
-            act(fight, actor, choice.targets[0], 2);
-        },
-    };
-    const plugin = {
-        id: "animal-companion",
-        on: {
-            encounterStart: ({ owner }) => {
-                owner.memory.commandedRound = null;
-            },
-            turnStart: ({ fight, actor, owner }) => {
-                if (actor === owner) pet(fight, owner).attacksMade = 0;
-            },
-            // Mature: uncommanded, it still takes 1 action on the druid's turn (Strike or Stride).
-            turnEnd: ({ fight, actor, owner }) => {
-                if (actor !== owner || level < 4 || owner.memory.commandedRound === fight.round || !isUp(owner)) return;
-                act(fight, owner, nearest(fight, owner, pet(fight, owner).position), 1);
-            },
-        },
-    };
-    return { actions: [command], plugin };
 }
 
 /* ------------------------------------------------------------------------------------------------ */
-/*  Order spells                                                                                     */
+/*  Order spells and the druid's plugin                                                              */
 /* ------------------------------------------------------------------------------------------------ */
-
-/** The order's focus action at `rank`, or null. */
-function orderSpell(order, c, rank) {
-    switch (order) {
-        case "storm": return castSpell("tempest-surge", c, { rank, focus: true });
-        case "stone": return castSpell("crushing-ground", c, { rank, focus: true });
-        // spells/focus/wildfire.json: a 10-ft burst of hazardous terrain for a sustained minute; a creature ending its turn
-        // there fails a Reflex save or takes 1 persistent fire (+1 per 2 ranks). Read as one save on casting.
-        case "flame": {
-            const p = { type: "persistent", formula: String(1 + Math.floor((rank - 1) / 2)), damageType: "fire" };
-            return {
-                id: "wildfire", name: "Wildfire", kind: "save", cost: 2, rank, range: 30, dc: "spell", save: "reflex",
-                traits: ["concentrate", "fire", "focus", "manipulate"], area: { type: "burst", size: 10 }, resource: { focus: 1 },
-                effects: { failure: [p], criticalFailure: [p] },
-            };
-        }
-        default: return null;
-    }
-}
 
 /** spells/focus/cornucopia.json: (rank) pieces of produce, each 1d6+4 Hit Points, eaten in the rest after a fight. */
 function cornucopia(rank) {
@@ -257,15 +472,40 @@ function cornucopia(rank) {
                 for (let i = 0; i < rank; i++) {
                     const p = party.filter((x) => !x.dead && x.hp < x.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
                     if (!p) break;
-                    heal(fight, owner, p, rollFormula("1d6+4", fight.rng));
+                    heal(fight, owner, p, rollFormula("1d6+4", fight.rng), "cornucopia");
                 }
             },
         },
     };
 }
 
-export function build(level, { subclass = meta.defaultSubclass, seat = "druid" } = {}) {
-    if (!meta.subclasses.includes(subclass)) throw new Error(`Unknown druidic order "${subclass}"; one of ${meta.subclasses.join(", ")}`);
+/**
+ * A lasting area or bolt the druid holds (Mushroom Patch's spores each round; Impaling Briars' impale and Storm Lord's
+ * bolt, a single action once a round while it lasts). `kind` names it in memory.
+ */
+function heldSpell({ id, name, cost, rank, traits, area, run, worth, bolt }) {
+    const cast = {
+        id, name, kind: "custom", cost, rank, traits, resource: { focus: 1 }, spell: true,
+        candidates: (fight, actor) => ((actor.memory[id] ?? 0) > fight.round || !foesOf(fight, actor).length ? [] : [{ targets: foesOf(fight, actor) }]),
+        score: (fight, actor, cand) => worth(fight, actor, cand.targets) * 3,
+        run: (fight, actor, choice) => {
+            actor.memory[id] = fight.round + ONE_MINUTE;
+            actor.memory[`${id}:at`] = (choice.targets.find(isUp) ?? choice.targets[0])?.position ?? actor.position;
+            run(fight, actor, choice);
+        },
+    };
+    const follow = bolt ? {
+        ...bolt, id: `${id}-bolt`, name: `${name}: ${bolt.name}`, cost: 1,
+        held: id,
+    } : null;
+    return { cast, follow, area };
+}
+
+export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "druid" } = {}) {
+    const order = ORDERS[subclass];
+    if (!order) throw new Error(`Unknown druidic order "${subclass}"; one of ${meta.subclasses.join(", ")}`);
+    const feats = featsFor(level, subclass, picks);
+    const has = (f) => feats.has(f);
     // Hide armour (equipment/hide-armor.json): +3 AC, Dex cap +2, Strength +2 or −5 ft Speed.
     const c = chassisFor("druid", {
         level, key: "wis",
@@ -275,48 +515,254 @@ export function build(level, { subclass = meta.defaultSubclass, seat = "druid" }
         spellAttribute: "wis",
     });
     const top = Math.min(9, highestRank(level));
-    const slots = fullCasterSlots(level);
-    const plan = [];
-    for (let r = 1; r <= top; r++) plan.push({ rank: r, spells: fill(PRIMAL_LINE[r], slots[r]) });
-    if (slots[10]) plan.push({ rank: 10, spells: fill(PRIMAL_LINE[10], slots[10]) });
-
     const cr = cantripRank(level);
-    const actions = [
-        castSpell("electric-arc", c, { rank: cr }),
-        castSpell("ignition", c, { rank: cr }),
-        ...preparedSlots(c, plan),
-    ];
+    const slots = fullCasterSlots(level);
+    if (slots[10] && has("hierophants-power")) slots[10] += 1;
+    const plan = [];
+    for (let r = 1; r <= top; r++) plan.push({ rank: r, spells: fill(lineFor(PRIMAL, order.prefer, r), slots[r]) });
+    if (slots[10]) plan.push({ rank: 10, spells: fill(PRIMAL[10].blast, slots[10]) });
+
+    const spells = [...CANTRIPS.map((s) => castSpell(s, c, { rank: cr })), ...preparedSlots(c, plan)];
+    const actions = [];
     const plugins = [];
-    let gate = null;
-    let focus = 1;
-    const order = orderSpell(subclass, c, cr);
-    if (order) actions.push(order);
-    if (subclass === "storm" && level >= 8) focus = 2;              // Wind Caller: Stormwind Flight, a second order spell
-    if (subclass === "leaf") plugins.push(cornucopia(cr));
+    const gates = [];
+    const focusSpells = new Set();
+    const companions = [];
+    let formAthletics = null;
+
+    // The order spells (and those Order Magic and feats teach).
+    const explored = has("order-explorer") ? exploredFor(subclass) : null;
+    const knowsSurge = subclass === "storm" || (explored === "storm" && has("order-magic"));
+    if (knowsSurge) {
+        spells.push(castSpell("tempest-surge", c, { rank: cr, focus: true }));
+        focusSpells.add("tempest-surge");
+    }
+    // Untamed Form explored by another order adds its Focus Point only: the guides take it for a second Tempest Surge,
+    // and that druid's line casts, so it never transforms.
+    if (has("untamed-form")) focusSpells.add("untamed-form");
     if (subclass === "untamed") {
-        const u = untamed(level, c.ac);
+        focusSpells.add("untamed-shift");
+        const u = untamed(level, c, feats);
+        formAthletics = u.form?.athletics ?? null;
         actions.push(...u.actions);
-        gate = u.gate;
-        focus = 2;                                                    // untamed shift + untamed form
+        if (u.gate) gates.push(u.gate);
+        plugins.push(...u.plugins);
     }
-    if (subclass === "animal") {
-        const a = companion(level);
-        actions.push(...a.actions);
-        plugins.push(a.plugin);
+    if (explored === "untamed" && has("order-magic")) focusSpells.add("untamed-shift");      // claws: not played at the back
+    if (subclass === "leaf" || subclass === "cultivation") {
+        focusSpells.add("cornucopia");
+        plugins.push(cornucopia(cr));
     }
+    if (has("wind-caller")) focusSpells.add("stormwind-flight");                            // flight: its point is what counts
+    if (has("fungal-exhalation") && cr >= 3) {
+        spells.push(castSpell("fungal-exhalation", c, { rank: cr, focus: true }));
+        focusSpells.add("fungal-exhalation");
+    }
+    // spells/focus/hedge-prison.json (cultivation, 6th): Reflex; trapped in a hedge it must break (AC 5, Hardness 5, 20 HP,
+    // more from 4th) — read as the actions spent breaking out: stunned 1 / 2 / 3.
+    if (has("hedge-prison") && cr >= 3) {
+        spells.push({ id: "hedge-prison", name: "Hedge Prison", kind: "save", cost: 2, rank: cr, range: 30, dc: "spell", save: "reflex", spell: true,
+            traits: ["concentrate", "druid", "focus", "manipulate"], area: { type: "single" }, resource: { focus: 1 },
+            effects: { success: [cond("stunned", 1)], failure: [cond("stunned", 2)], criticalFailure: [cond("stunned", 3)] } });
+        focusSpells.add("hedge-prison");
+    }
+    // spells/focus/mushroom-patch.json (spore): a burst (10 ft; 20 at 3rd, 30 at 6th, 40 at 9th) within 60 ft for a
+    // minute; on casting and each round, Fortitude: dazzled 1 round, and slowed 1 on a critical failure.
+    if (subclass === "spore") {
+        const size = cr >= 9 ? 40 : cr >= 6 ? 30 : cr >= 3 ? 20 : 10;
+        const spores = { id: "mushroom-patch", kind: "save", dc: "spell", save: "fortitude", basic: false, area: { type: "burst", size },
+            effects: { success: [cond("dazzled", 1, 1)], failure: [cond("dazzled", 1, 1)], criticalFailure: [cond("dazzled", 1, 1), cond("slowed", 1, 1)] } };
+        const held = heldSpell({ id: "mushroom-patch", name: "Mushroom Patch", cost: 2, rank: cr, traits: ["concentrate", "druid", "focus", "manipulate"],
+            worth: (fight, actor, targets) => targets.filter((t) => distance(actor, t) <= 60 + size).slice(0, 5).reduce((s, t) => s + 0.6 * 0.2 * 3 * threatPerAction(fight, t), 0),
+            run: (fight, actor, choice) => saveAction(fight, actor, { action: spores, targets: choice.targets.filter((t) => Math.abs(t.position - actor.memory["mushroom-patch:at"]) <= size).slice(0, 6) }) });
+        spells.push(held.cast);
+        focusSpells.add("mushroom-patch");
+        plugins.push({ id: "mushroom-patch", on: { turnStart: ({ fight, actor, owner }) => {
+            if (actor !== owner || !((owner.memory["mushroom-patch"] ?? 0) > fight.round)) return;
+            const caught = foesOf(fight, owner).filter((t) => Math.abs(t.position - owner.memory["mushroom-patch:at"]) <= size).slice(0, 6);
+            if (caught.length) saveAction(fight, owner, { action: spores, targets: caught });
+        } } });
+    }
+    // spells/focus/impaling-briars.json (leaf, 16th): 3 actions, a 100-ft emanation; ensnare on casting (Reflex: −10 ft,
+    // immobilized 1 round on a critical failure), then once a round a single action impales: spell attack, 10d6 piercing.
+    // spells/focus/storm-lord.json (Invoke Disaster, 18th): 2 actions; once a round a single action calls a bolt, 10d6
+    // electricity, basic Reflex.
+    const helds = [];
+    if (has("impaling-briars") && cr >= 8) {
+        helds.push(heldSpell({ id: "impaling-briars", name: "Impaling Briars", cost: 3, rank: cr, traits: ["concentrate", "druid", "focus", "manipulate", "plant", "wood"],
+            worth: (fight, actor, targets) => averageOf("10d6") * 0.6,
+            run: (fight, actor, choice) => saveAction(fight, actor, { action: { id: "impaling-briars", kind: "save", dc: "spell", save: "reflex", basic: false, area: { type: "emanation", size: 100 }, effects: { criticalFailure: [cond("immobilized", 1, 1)] } }, targets: choice.targets.slice(0, 6) }),
+            bolt: { name: "Impale", kind: "strike", attack: c.spellAttack, damage: "10d6", type: "piercing", range: 100, traits: ["concentrate", "manipulate", "ranged"], onCrit: [cond("immobilized", 1, 1)] } }));
+        focusSpells.add("impaling-briars");
+    }
+    if (has("invoke-disaster") && cr >= 9) {
+        helds.push(heldSpell({ id: "storm-lord", name: "Storm Lord", cost: 2, rank: cr, traits: ["air", "concentrate", "druid", "electricity", "focus", "manipulate"],
+            worth: () => averageOf("10d6") * 0.6, run: () => {},
+            bolt: { name: "Lightning", kind: "save", dc: "spell", save: "reflex", basic: true, damage: [{ formula: "10d6", type: "electricity" }], area: { type: "single" }, range: 100, traits: ["concentrate", "manipulate"] } }));
+        focusSpells.add("storm-lord");
+    }
+    for (const h of helds) {
+        spells.push(h.cast);
+        actions.push(h.follow);
+    }
+    // feats/class/druid/level-8/floral-restoration.json (leaf): once a day, 1 Focus Point and (4 + 1 per 2 levels past
+    // 7th)d8 Hit Points.
+    if (has("floral-restoration")) {
+        const formula = `${4 + Math.max(0, Math.floor((level - 7) / 2))}d8`;
+        actions.push({ id: "floral-restoration", name: "Floral Restoration", kind: "custom", cost: 1, frequency: { per: "day", max: 1 }, traits: ["healing", "vitality"],
+            candidates: (fight, actor) => (actor.hp < actor.maxHp * 0.6 || actor.focus < actor.focusMax ? [{ targets: [actor] }] : []),
+            score: (fight, actor) => 0.6 * Math.min(actor.maxHp - actor.hp, averageOf(formula)) + (actor.focus < actor.focusMax ? 0.5 * threatPerAction(fight, actor) : 0),
+            run: (fight, actor) => {
+                heal(fight, actor, actor, rollFormula(formula, fight.rng), "floral-restoration");
+                actor.focus = Math.min(actor.focusMax, actor.focus + 1);
+            } });
+    }
+    // feats/class/druid/level-8/deimatic-display.json: Intimidation (−2 against creatures not animal, fungus or plant) to
+    // Demoralize each enemy within 30 ft; frightened 1 / 2; then immune for a minute.
+    const intimidation = skillModifier(c.attr.cha, subclass === "untamed" || subclass === "spore" ? primarySkill(level) : 0, level) - 2;
+    if (has("deimatic-display")) {
+        actions.push({ id: "deimatic-display", name: "Deimatic Display", kind: "custom", cost: 1, traits: ["visual"],
+            candidates: (fight, actor) => {
+                const t = foesOf(fight, actor).filter((f) => distance(actor, f) <= 30 && !f.immuneTo.has(`deimatic:${actor.id}`));
+                return t.length ? [{ targets: t }] : [];
+            },
+            score: (fight, actor, cand) => cand.targets.length * 0.35 * 0.05 * 4 * threatPerAction(fight, cand.targets[0]),
+            run: (fight, actor, choice) => {
+                for (const t of choice.targets) {
+                    checkAction(fight, actor, { action: { id: "deimatic-display", kind: "check", skill: "intimidation", against: "will", effects: { criticalSuccess: [cond("frightened", 2)], success: [cond("frightened", 1)] } }, targets: [t] });
+                    t.immuneTo.add(`deimatic:${actor.id}`);
+                }
+            } });
+    }
+    // feats/class/druid/level-8/raise-menhir.json: 2 actions, once an hour; +2 status to saves against magic within 15 ft
+    // for a round (Sustain not charged: 3 rounds) — read as the front allies' saves.
+    if (has("raise-menhir")) {
+        actions.push({ id: "raise-menhir", name: "Raise Menhir", kind: "custom", cost: 2, frequency: { per: "encounter", max: 1 }, traits: [],
+            candidates: (fight, actor) => (foesOf(fight, actor).some((f) => f.spec.spellDC && f.spec.actions.some((a) => a.id === "area-blast")) ? [{ targets: alliesOf(fight, actor).filter((a) => isUp(a)).sort((a, b) => b.position - a.position).slice(0, 3) }] : []),
+            score: (fight, actor, cand) => cand.targets.length * 2,
+            run: (fight, actor, choice) => {
+                for (const t of choice.targets) addEffect(t, { slug: "raise-menhir", feature: "raise-menhir", modifiers: [{ domains: ["saving-throw"], value: 2, type: "status" }], expiry: { of: actor.id, phase: "start", turns: 3 } }, actor.id);
+            } });
+    }
+    // feats/class/druid/level-20/ley-line-conduit.json: once a minute, +1 action, a spell of 5th rank or lower with no
+    // duration is cast without spending its slot (the variant pays no slot and no copy).
+    if (has("ley-line-conduit")) {
+        for (const a of spells.filter((x) => x.resource?.slot && x.rank <= 5 && !x.lasting && x.kind !== "custom" && (x.cost ?? 1) <= 2)) {
+            const { resource, frequency, ...rest } = a;
+            actions.push({ ...rest, id: "ley-line-conduit", name: `${a.name ?? a.id} [Ley Line]`, cost: (a.cost ?? 1) + 1, frequency: { per: "encounter", max: 1 } });
+        }
+    }
+
+    // Animal order: the cat, Commanded for 1 action; Heal Animal (spells/focus/heal-animal.json: 2 actions, (rank)d8 + 8 ×
+    // rank to the companion); Instinctive Support.
+    if (has("animal-companion")) {
+        const cat = catCompanion(level, feats);
+        companions.push(cat);
+        actions.push(commandAction({ id: "command-an-animal", companion: "cat", feature: "Command an Animal" }));
+        focusSpells.add("heal-animal");
+        actions.push({ id: "heal-animal", name: "Heal Animal", kind: "custom", cost: 2, rank: cr, resource: { focus: 1 }, spell: true,
+            traits: ["druid", "focus", "healing", "manipulate", "vitality"],
+            candidates: (fight, actor) => {
+                const pet = companionOf(fight, actor, "cat");
+                return pet && !pet.dead && pet.hp < pet.maxHp * 0.6 ? [{ targets: [pet] }] : [];
+            },
+            score: (fight, actor, cand) => 0.6 * Math.min(cand.targets[0].maxHp - cand.targets[0].hp, averageOf(`${cr}d8+${8 * cr}`)) + (cand.targets[0].hp <= 0 ? 2 * threatPerAction(fight, cand.targets[0]) : 0),
+            run: (fight, actor, choice) => {
+                heal(fight, actor, choice.targets[0], rollFormula(`${cr}d8+${8 * cr}`, fight.rng), "heal-animal");
+                // instinctive-support.json (6th): the companion then acts as if Commanded (its Support does nothing for a
+                // druid who never Strikes, so one action of its own).
+                if (feats.has("instinctive-support") && actor.memory.commandedRound !== fight.round) {
+                    actor.memory.commandedRound = fight.round;
+                    fight.subTurn(choice.targets[0], 1);
+                }
+            } });
+        // mature-animal-companion-druid.json: uncommanded, it still takes 1 action on the druid's turn (Strike or Stride).
+        plugins.push({ id: "animal-companion", on: {
+            encounterStart: ({ owner }) => {
+                owner.memory.commandedRound = null;
+            },
+            turnEnd: ({ fight, actor, owner }) => {
+                if (actor !== owner || !feats.has("mature-animal-companion-druid") || owner.memory.commandedRound === fight.round || !isUp(owner)) return;
+                const pet = companionOf(fight, owner, "cat");
+                if (pet && isUp(pet)) fight.subTurn(pet, 1);
+            },
+        } });
+    }
+
+    // The druid's own reactions and auras.
+    const wis = c.attr.wis;
+    plugins.push({
+        id: "druid-order",
+        on: {
+            // storm-retribution.json (6th): a melee critical hit from an adjacent opponent is answered with Tempest Surge and a
+            // push of 5 ft (10 on a critical failure).
+            strike: ({ fight, actor, target, degree, action, owner }) => {
+                if (!has("storm-retribution") || !knowsSurge || target !== owner || degree !== CRITICAL_SUCCESS || owner.reactionUsed || owner.focus < 1 || !isUp(owner) || !isUp(actor) || distance(owner, actor) > 5) return;
+                owner.reactionUsed = true;
+                owner.focus -= 1;
+                const surge = castSpell("tempest-surge", c, { rank: cr, focus: true });
+                saveAction(fight, owner, { action: { ...surge, feature: "storm-retribution", effects: { ...surge.effects, failure: [...surge.effects.failure, { type: "push", feet: 5 }], criticalFailure: [...surge.effects.criticalFailure, { type: "push", feet: 10 }] } }, targets: [actor] });
+            },
+            beforeDamage: ({ fight, actor, target, hit, physical, owner }) => {
+                // primal-aegis.json (18th): the druid and allies within 30 ft resist acid, cold, electricity, fire, vitality and
+                // void by its Wisdom — the benchmark's fire.
+                if (has("primal-aegis") && !physical && target.side === owner.side && distance(owner, target) <= 30 && isUp(owner)) {
+                    const prevented = Math.min(hit.amount, wis);
+                    hit.amount -= prevented;
+                    fight.telemetry.add(owner.seat, "mitigated", prevented, "primal-aegis");
+                }
+                // grown-of-oak.json (leaf, 6th): oaken resilience at will, one rank below the highest, cast before each fight —
+                // resistance to bludgeoning and piercing (2 per 2 ranks), weakness 3 per 2 ranks to fire.
+                if (has("grown-of-oak") && target === owner) {
+                    const r = Math.max(2, top - 1);
+                    const steps = Math.floor((r - 2) / 2);
+                    const attackerType = actor?.spec.actions.find((a) => a.kind === "strike")?.type;
+                    if (physical && ["bludgeoning", "piercing"].includes(attackerType)) {
+                        const prevented = Math.min(hit.amount, 2 + 2 * steps);
+                        hit.amount -= prevented;
+                        fight.telemetry.add(owner.seat, "mitigated", prevented, "grown-of-oak");
+                    } else if (!physical) hit.amount += 3 + 3 * steps;
+                }
+            },
+        },
+    });
+
+    // Order Explorer opened the other order's prerequisites; Order Magic (its spell) and the feats teaching a focus spell
+    // each add a Focus Point, to 3.
+    const focus = Math.min(3, Math.max(1, focusSpells.size));
+    const shaped = withShapes(spells, feats, { top });
+    const gate = (cand, ctx) => {
+        for (const g of gates) {
+            const v = g(cand, ctx);
+            if (v !== undefined) return v;
+        }
+        const a = cand.action;
+        // A held spell's single action only while it lasts, once a round.
+        if (a.held) {
+            if (!((ctx.actor.memory[a.held] ?? 0) > ctx.fight.round) || ctx.actor.memory[`${a.held}:round`] === ctx.fight.round) return 0;
+        }
+        return undefined;
+    };
+    plugins.push({ id: "held-spells", on: { actionStart: ({ fight, actor, action, owner }) => {
+        if (actor === owner && action.held) owner.memory[`${action.held}:round`] = fight.round;
+    } } });
+
     const shield = { ac: 2, hardness: shieldHardness(level) };
+    const coverage = coverageOf(feats, { handles: new Set(PLAYED), marks: meta.marks, extraModelled: [paizoItem(order.feature)?.name ?? subclass] });
     return {
         id: seat, name: "Druid", side: "party", level, formation: "back",
         hp: c.hp, ac: c.ac, speed: c.attr.str >= 2 ? 25 : 20, perception: c.perception, saves: c.saves,
         spellDC: c.spellDC, classDC: c.classDC,
-        skills: { nature: skillModifier(c.attr.wis, primarySkill(level), level), medicine: skillModifier(c.attr.wis, 1, level) },
+        skills: { nature: skillModifier(c.attr.wis, primarySkill(level), level), medicine: skillModifier(c.attr.wis, 1, level), intimidation, athletics: formAthletics ?? skillModifier(c.attr.str, 1, level) },
         saveAdjustments: saveAdjustmentsAt("druid", level),
         shield,
         reactions: ["shield-block"],
         resources: { slots, focus },
-        actions,
-        policy: casterPolicy(gate ?? undefined),
-        plugins,
+        actions: [...actions, ...shaped],
+        ...(companions.length ? { companions } : {}),
+        policy: casterPolicy(gate),
+        plugins: [...plugins, casterPlugin({ feats, refill: has("primal-focus"), label: "druid" })],
+        coverage,
+        notes: { order: subclass, feats: [...feats] },
     };
 }
-

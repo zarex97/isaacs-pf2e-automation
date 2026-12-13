@@ -7,7 +7,7 @@
  *
  * Events a plugin may hang off (`plugin.on[name](payload)`): encounterStart, turnStart, rollRolled, rollJudged,
  * beforeDamage (lower `hit.amount` to reduce the damage — a champion's reaction),
- * actionStart, actionEnd, actionDisrupted, strike, save, check, damage, healed, downed, died, effectApplied,
+ * actionStart, actionEnd, disrupting (clear `disruption.disrupted` to keep the action), actionDisrupted, strike, save, check, damage, healed, downed, died, effectApplied,
  * actionsLost, turnEnd, encounterEnd. Payloads carry the fight and the combatants involved.
  */
 import { addEffect, endOfTurnDecrements, has, tickExpiries, valueOf } from "../rules/conditions.mjs";
