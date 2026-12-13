@@ -13,6 +13,12 @@ import CLASSES from "../data/paizo-classes.json" with { type: "json" };
 import SPELLS from "../data/paizo-spells.json" with { type: "json" };
 import { at, chassis } from "../chassis.mjs";
 import { extractClass, spellAction } from "../extract.mjs";
+import { fileCredits, resolveRoll } from "../engine/resolve.mjs";
+import { modifiersOn } from "../rules/conditions.mjs";
+import { degreeDistribution } from "../rules/degree.mjs";
+import { stack, touching } from "../rules/modifiers.mjs";
+// A cycle (catalogue.mjs reads classData from here); both sides only call each other at run time.
+import { paizoEntries, paizoItem } from "../catalogue.mjs";
 
 export function classData(slug) {
     const data = CLASSES.classes[slug];
@@ -130,6 +136,73 @@ export function treatWounds(modifier, rank) {
 /** A sturdy shield's Hardness by level (steel shield first): what a shield-bearer buys as they go. */
 export function shieldHardness(level) {
     return at({ 1: 5, 4: 8, 7: 10, 10: 13, 13: 15, 16: 17, 19: 20 }, level);
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Checks a spec rolls itself, and armor (shared by the expansion's class specs)                    */
+/* ------------------------------------------------------------------------------------------------ */
+
+/** The DC domains of a creature's Perception DC (a Feint, a Hide), read the way the engine reads every DC. */
+export const PERCEPTION_DC = ["perception", "dc", "all"];
+
+/**
+ * A check a spec rolls itself — a Feint, a Tumble Through, a Recall Knowledge, a counteract — against `target`'s DC
+ * (or a fixed DC with no owner), one d20 credited the way the engine's own checks are. Returns the resolved roll.
+ */
+export function rollCheck(fight, actor, { base, domains, target = null, dcBase, dcDomains = [], rollExtra = [], dcExtra = [], adjustments = null, kind = "check" }) {
+    const result = resolveRoll(fight, {
+        actor, kind, roller: actor, rollBase: base, rollDomains: domains, rollExtra,
+        dcOwner: target, dcBase, dcDomains, dcExtra, adjustments,
+    });
+    fileCredits(fight, actor, result);
+    return result;
+}
+
+/** The degree odds of such a check, read with the same modifiers the roll will see. */
+export function checkOddsOf(actor, { base, domains, target = null, dcBase, dcDomains = [], extra = 0, adjustments = null }) {
+    const modifier = base + extra + stack(touching(modifiersOn(actor), domains)).total;
+    const dc = dcBase + (target ? stack(touching(modifiersOn(target), dcDomains)).total : 0);
+    return degreeDistribution(modifier, dc, adjustments);
+}
+
+/** The armor of `options` ({ item, dexCap }) that gives the most AC at this Dexterity; ties go to the first. */
+export function bestArmor(options, dex) {
+    return options.reduce((b, o) => (o.item + Math.min(dex, o.dexCap) > b.item + Math.min(dex, b.dexCap) ? o : b));
+}
+
+const slugOfName = (name) => name.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** The Catalogue slugs of the class features a Paizo class has by `level` (its class item's, not a subclass's). */
+export function classFeatureSlugs(cls, level) {
+    const entries = paizoEntries(cls).filter((e) => e.kind === "feature");
+    const out = [];
+    for (const f of classData(cls).features) {
+        if (f.level > level) continue;
+        const e = entries.find((x) => x.item.name === f.name) ?? entries.find((x) => x.slug === slugOfName(f.name));
+        if (e && !out.includes(e.slug)) out.push(e.slug);
+    }
+    return out;
+}
+
+/**
+ * A Build's `coverage` ({ modelled, unmodelled }) read off its spec's Catalogue verdicts: every slug it carries is
+ * modelled when the spec handles it (partly, with `meta.partial[slug]` saying what is left out), modelled when marked
+ * Inert (nothing in a fight to play) or modelled, and unmodelled with the mark's reason otherwise.
+ */
+export function coverageOf(meta, slugs) {
+    const handles = new Set(meta.handles ?? []);
+    const name = (slug) => paizoItem(slug)?.name ?? slug;
+    const out = { modelled: [], unmodelled: [] };
+    for (const slug of new Set(slugs)) {
+        const mark = meta.marks?.[slug];
+        if (handles.has(slug) || mark?.status === "modelled" || mark?.status === "inert") {
+            out.modelled.push(name(slug));
+            if (meta.partial?.[slug]) out.unmodelled.push({ item: name(slug), what: meta.partial[slug] });
+        } else {
+            out.unmodelled.push({ item: name(slug), what: mark?.reason ?? "not looked at" });
+        }
+    }
+    return out;
 }
 
 /**
