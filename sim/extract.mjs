@@ -116,6 +116,14 @@ export function spellAction(item, { rank, dc, attack, cost, as = null, bonus = 0
             incapacitation: traits.includes("incapacitation"),
             ...effects,
         };
+    } else if (save && Object.keys(riders.byDegree).length) {
+        // A save that only imposes conditions (a binding, a hypnosis): its riders are the whole of it.
+        action = {
+            ...common, kind: "save", dc, save: save.statistic, basic: false, damage: [],
+            area: area ?? { type: "single" },
+            incapacitation: traits.includes("incapacitation"),
+            ...effects,
+        };
     } else if (traits.includes("attack") && hurting.length) {
         action = {
             ...common, kind: "strike", attack,

@@ -436,6 +436,10 @@ const { party, squad } = await squadSetup();
     const refined = spellAction(technique, { rank: 3, dc: 20, options: new Set(["feature:refined-release"]) }).action;
     check("extractor: a technique's damage heightens and its riders become effects", [sealed.damage[0].formula, sealed.area.size, sealed.effects.failure[0].slug], ["4d6", 15, "stunned"]);
     check("extractor: an alternate area under its predicate", refined.area.size, 20);
+    const binding = { name: "Binding", system: { slug: "binding", level: { value: 1 }, traits: { value: ["focus"] }, time: { value: "1" }, range: { value: "30 feet" },
+        defense: { save: { basic: false, statistic: "reflex" } }, damage: {} }, flags: { m: { riders: [{ apply: { slug: "immobilized", type: "condition" }, outcomes: ["failure", "criticalFailure"] }] } } };
+    const bound = spellAction(binding, { rank: 1, dc: 20 }).action;
+    check("extractor: a save with only riders is a save that imposes them", [bound?.kind, bound?.effects.failure[0].slug, bound?.damage.length], ["save", "immobilized", 0]);
 
     const cls = { system: { slug: "tester", hp: 10, keyAbility: { value: ["str"] }, attacks: { simple: 1, martial: 1, unarmed: 1, advanced: 0 }, defenses: { light: 1, unarmored: 1 },
         savingThrows: { fortitude: 2, reflex: 2, will: 1 }, perception: 1,
