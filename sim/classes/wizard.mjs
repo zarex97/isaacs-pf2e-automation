@@ -1,28 +1,59 @@
 /**
- * Wizard (Player Core): a prepared arcane blaster. Int key, unarmoured, at the back.
+ * Wizard (Player Core): a prepared arcane caster. Int key, unarmoured, at the back. Every remaster arcane school is a
+ * Subclass; the arcane thesis is Slot 0 (chosen at 1st, before any feat), so a Swap can change it alone.
  *
  * Read from pf2e's packs (`../pf2e-14-dev/packs/pf2e/`):
  *   - class-features/wizard-spellcasting.json — two 1st-rank slots and five cantrips at 1st, the full-caster table,
- *     "one extra curriculum cantrip and one extra curriculum spell of each rank you can cast from your arcane school";
- *   - class-features/arcane-school.json and school-of-*.json — the seven Player Core schools, their curricula and
- *     school spells (initial; advanced at 8th through the Advanced School Spell feat, which only raises the pool);
+ *     one extra curriculum spell of each rank it can cast from its school;
+ *   - class-features/school-of-*.json — the seventeen remaster schools, their curricula and school spells (initial;
+ *     advanced through Advanced School Spell at 8th, which also raises the pool). Rooted Wisdom takes its
+ *     Tempest-Sun Mages branch (class-features/tempest-sun-mages.json), the branch with blasts;
  *   - class-features/arcane-bond.json, actions/drain-bonded-item.json — once per day recast a spell already cast,
- *     modelled as one extra top-rank slot per day (unified magical theory: one per rank it can cast);
- *   - class-features/archwizards-spellcraft.json — one 10th-rank slot at 19th (fullCasterSlots gives it);
+ *     read as one extra top-rank slot per day (unified magical theory: one per rank it can cast);
+ *   - class-features/arcane-thesis.json and its five theses; class-features/archwizards-spellcraft.json (10th rank at 19);
+ *   - feats/class/wizard/** for every feat played below; spells/** for every spell (focus spells in spells/focus);
  *   - proficiencies (spellcasting expert 7, master 15, legendary 19; Prodigious Will 17) from sim/data/paizo-classes.json.
  *
- * The Default line prepares blasts (force barrage, breathe fire, fireball, lightning bolt, howling blizzard, chain
- * lightning, eclipse burst, falling stars, cataclysm) plus slow, with the school's curriculum spell in the curriculum
- * slot, and electric arc / ignition / telekinetic projectile as cantrips. The arcane thesis is not modelled (no
- * thesis changes a fight in the one-dimensional model except Spell Blending, which trades slots rather than adds).
+ * The thesis, as modelled:
+ *   spell-blending        (the Default) at daily preparations two slots of each of the lowest ranks — every rank up to
+ *                         four below the highest, and always the 1st — become one slot two ranks higher;
+ *   experimental-spellshaping  Widen Spell free, and from 4th a daily spellshape feat of up to half its level
+ *                         (Elemental Defense, Knockback Spell at 16th, Quickened Casting at 20th);
+ *   staff-nexus           a makeshift staff holding force barrage (1st rank), charged each day by expending the lowest
+ *                         spells (one, two at 8th, three at 16th) for as many casts as their ranks;
+ *   spell-substitution, improved-familiar-attunement   nothing a fight here reads: every fight of a day is the same
+ *                         cell, so re-preparing between them changes no plan, and a familiar's abilities never act.
  *
- * This file also exports the spell helpers bard.mjs and druid.mjs build on (`castSpell`, `autoHit`, `casterPolicy`,
- * `preparedSlots`), so a fix to how a spell is read lands in all three casters at once.
+ * Approximations: a spell's lasting effect is as the HAND table reads it (Sustain is not charged: protective wards,
+ * circle of weakness and grasping vine hold for their stated rounds); "stupefied" lowers only a spell DC (the benchmark
+ * spellcaster's area); heroism's touch is read as a pre-fight cast that reaches its ally; haste's extra action may
+ * be spent on anything, not only Strike and Stride.
+ *
+ * Default lines come from the guides (sources below), majority pick; the dissent is noted beside each Slot.
+ *   RPGBOT remastered wizard, schools, thesis, feats and arcane list (Oct 2026):
+ *     https://rpgbot.net/p2/characters/classes/remastered-wizard/ (and /arcane-schools/, /arcane-thesis/, /wizard-feats/)
+ *     https://rpgbot.net/p2/characters/remastered-arcane-spell-list/
+ *   Gortle's remastered spell guide (Aug 2026): https://docs.google.com/document/u/0/d/16Jw63bxQsTLTWwfa072XusX6ctFNsYr1aJO7Vq-bh8k/mobilebasic
+ *   Tarondor's Remastered Wizard v4.0 (Jul 2024): https://docs.google.com/document/d/1nMvKYaoImIfQFUo9mCRgg8KyUQw48AWFt4xKixoM6RY/
+ *   r/Pathfinder2e: school analysis https://www.reddit.com/r/Pathfinder2e/comments/191dkc1/, thesis
+ *     https://www.reddit.com/r/Pathfinder2e/comments/1jr59t0/, best school (2026) https://www.reddit.com/r/Pathfinder2e/comments/1v81s15/,
+ *     Quickened Casting https://www.reddit.com/r/Pathfinder2e/comments/1efwwpu/
+ *   Paizo forums, "Wizard feats are better than you think" (Aug 2026): https://paizo.com/threads/rzs8p1ig
+ *   Know Direction, Impossible Magic (Jul 2026): https://knowdirectionpodcast.com/2026/07/investing-in-impossible-magic/
+ *
+ * This file also exports the caster helpers bard.mjs and druid.mjs build on (`castSpell`, `autoHit`, `casterPolicy`,
+ * `preparedSlots`, `withShapes`, `casterPlugin`, the HAND spells), so a fix to how a spell is read lands in all three.
  */
+import SPELLS from "../data/paizo-spells.json" with { type: "json" };
+import { paizoItem } from "../catalogue.mjs";
 import { applyIWR } from "../rules/damage.mjs";
 import { averageOf, rollFormula } from "../rules/dice.mjs";
-import { dealDamage } from "../engine/actions.mjs";
-import { distance, foesOf, isUp } from "../engine/state.mjs";
+import { addCondition, addEffect, has } from "../rules/conditions.mjs";
+import { CRITICAL_SUCCESS } from "../rules/degree.mjs";
+import { areaTargets, dealDamage, heal, saveAction } from "../engine/actions.mjs";
+import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
+import { strikeEV } from "../engine/ev.mjs";
+import { pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { cantripRank, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, skillModifier, spell } from "./paizo.mjs";
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -35,13 +66,78 @@ export const rounds = (turns = 1) => ({ turns, phase: "start" });
 /** A condition effect, optionally timed. */
 export const cond = (slug, value = 1, turns = null) => ({ type: "condition", slug, value, ...(turns ? { duration: rounds(turns) } : {}) });
 
-const ONE_MINUTE = 10;
+export const ONE_MINUTE = 10;
+
+/** Stupefied, as an effect: the engine's conditions carry no spell penalty, so it lowers the target's spell DC. */
+export const stupefied = (v, turns = 1) => ({ type: "effect", effect: { slug: "stupefied", modifiers: [{ domains: ["spell-dc"], value: -v, type: "status" }], duration: rounds(turns) } });
+
+/** A −1 status penalty to one save, as an effect (appeal to authority). */
+const savePenalty = (slug, save, v, turns) => ({ type: "effect", effect: { slug, modifiers: [{ domains: [save], value: -v, type: "status" }], duration: rounds(turns) } });
+
+/** A rough hit-point worth for debuff effects the greedy policy reads as 0 (a spell penalty, a save penalty). */
+function effectsWorth(fight, actor, targets, effects) {
+    let total = 0;
+    for (const t of targets) {
+        for (const e of effects ?? []) {
+            if (e.type !== "effect") continue;
+            const mods = e.effect.modifiers ?? [];
+            if (mods.some((m) => m.domains.includes("spell-dc"))) total += t.spec.spellDC ? 0.05 * 3 * threatPerAction(fight, t) * Math.abs(mods[0].value) : 0;
+            else if (mods.some((m) => ["will", "fortitude", "reflex"].some((d) => m.domains.includes(d)))) total += 0.05 * threatPerAction(fight, actor) * 3 * ((e.effect.duration?.turns ?? 1) > 1 ? 3 : 1);
+            if (e.effect.weakness) total += e.effect.weakness * 1.5;
+        }
+    }
+    return total;
+}
+
+/** An ally buff on the single best ally in range (heroism, halcyon mists): a custom action valued as a buff is. */
+function oneAllyBuff({ id, name, cost = 2, rank, range = 30, traits = ["concentrate", "manipulate"], effect, self = false, worth }) {
+    return {
+        id, name, kind: "custom", cost, rank, range, traits, spell: true,
+        candidates: (fight, actor) => alliesOf(fight, actor)
+            .filter((a) => isUp(a) && (self || a !== actor) && distance(actor, a) <= range && !a.effects.some((e) => e.slug === effect.slug))
+            .map((a) => ({ targets: [a] })),
+        score: (fight, actor, cand) => (worth ? worth(fight, actor, cand.targets[0]) : scoreOf(fight, actor, { action: { kind: "buff", effect }, targets: cand.targets })),
+        run: (fight, actor, choice) => {
+            for (const t of choice.targets) addEffect(t, { feature: id, ...effect, expiry: { of: actor.id, phase: "start", turns: effect.duration?.turns ?? 1 } }, actor.id);
+        },
+    };
+}
+
+/** Haste (spells/rank-3/haste.json) and the like: quickened allies, an extra action each turn while it lasts. */
+export function quickenAllies({ id, name, cost, rank, range = 30, count = 1, turns = ONE_MINUTE, traits = ["concentrate", "manipulate"], resource, extra = {} }) {
+    return {
+        id, name, kind: "custom", cost, rank, range, traits, spell: true, ...(resource ? { resource } : {}), ...extra,
+        candidates: (fight, actor) => {
+            const allies = alliesOf(fight, actor)
+                .filter((a) => isUp(a) && a !== actor && distance(actor, a) <= range && !a.effects.some((e) => e.quickened)
+                    && a.spec.actions.some((x) => x.kind === "strike"))
+                .sort((a, b) => threatPerAction(fight, b) - threatPerAction(fight, a))
+                .slice(0, count);
+            return allies.length ? [{ targets: allies }] : [];
+        },
+        // An extra action a round for the rounds a fight has left (about three), each worth the ally's third Strike.
+        score: (fight, actor, cand) => cand.targets.reduce((s, t) => s + Math.min(turns, 3) * thirdStrike(fight, t), 0),
+        run: (fight, actor, choice) => {
+            for (const t of choice.targets) addEffect(t, { slug: id, quickened: true, feature: id, expiry: { of: actor.id, phase: "start", turns } }, actor.id);
+        },
+    };
+}
+
+/** What one more action is worth to an ally: its best Strike at the third attack's penalty, against its nearest foe. */
+function thirdStrike(fight, t) {
+    const foes = foesOf(fight, t);
+    if (!foes.length) return 0;
+    const f = foes.reduce((a, b) => (distance(t, a) <= distance(t, b) ? a : b));
+    let best = 0;
+    for (const a of t.spec.actions) if (a.kind === "strike") best = Math.max(best, strikeEV(fight, t, a, f, { attacksMade: 2 }));
+    return best;
+}
 
 /**
  * Spells the extractor cannot read (lasting effects) or reads too coarsely, written by hand from the spell text in
  * `packs/pf2e/spells/`. Each returns an action spec at `rank`.
  */
-const HAND = {
+export const HAND = {
     // spells/rank-1/fear.json: Will; frightened 1 / 2 / 3 (+ fleeing 1 round, not modelled). Heightened (3rd): 5 targets.
     fear: (rank) => ({
         id: "fear", name: "Fear", kind: "save", cost: 2, rank, range: 30, dc: "spell", save: "will",
@@ -97,6 +193,109 @@ const HAND = {
         id: "charming-push", name: "Charming Push", kind: "save", cost: 1, rank, range: 30, dc: "spell", save: "will",
         traits: ["concentrate", "focus", "mental", "wizard"], incapacitation: true, area: { type: "single" },
         effects: { criticalFailure: [cond("stunned", 1)] },
+    }),
+    // spells/focus/debilitating-terror.json (Red Mantis): the same shape as charming push — 1 action, Will, incapacitation;
+    // only the critical failure (stunned 1) reaches past the caster.
+    "debilitating-terror": (rank) => ({
+        id: "debilitating-terror", name: "Debilitating Terror", kind: "save", cost: 1, rank, range: 30, dc: "spell", save: "will",
+        traits: ["concentrate", "fear", "focus", "incapacitation", "mental", "wizard"], incapacitation: true, area: { type: "single" },
+        effects: { criticalFailure: [cond("stunned", 1)] },
+    }),
+    // spells/rank-1/befuddle.json: Will; clumsy 1 + stupefied 1 / clumsy 2 + stupefied 2 / clumsy 3 + stupefied 3 (and
+    // confused, not modelled), all for 1 round.
+    befuddle: (rank) => ({
+        id: "befuddle", name: "Befuddle", kind: "save", cost: 2, rank, range: 30, dc: "spell", save: "will",
+        traits: ["concentrate", "emotion", "manipulate", "mental"], area: { type: "single" },
+        effects: {
+            success: [cond("clumsy", 1, 1), stupefied(1)],
+            failure: [cond("clumsy", 2, 1), stupefied(2)],
+            criticalFailure: [cond("clumsy", 3, 1), stupefied(3)],
+        },
+    }),
+    // spells/rank-5/synaptic-pulse.json: 30-ft emanation of enemies, Will, incapacitation; stunned 1 / 2 / for 1 round
+    // (read as stunned 3).
+    "synaptic-pulse": (rank) => ({
+        id: "synaptic-pulse", name: "Synaptic Pulse", kind: "save", cost: 2, rank, range: 30, dc: "spell", save: "will",
+        traits: ["concentrate", "incapacitation", "manipulate", "mental"], incapacitation: true,
+        area: { type: "emanation", size: 30 },
+        effects: { success: [cond("stunned", 1)], failure: [cond("stunned", 2)], criticalFailure: [cond("stunned", 3)] },
+    }),
+    // spells/rank-5/wave-of-despair.json: 30-ft cone (60 ft at 7th), Will. A success or failure makes the creature save
+    // again each turn or be slowed 1 for it (1 round / 1 minute): read as nothing / slowed 1 for 2 rounds; a critical
+    // failure slows 1 for 1 minute outright.
+    "wave-of-despair": (rank) => ({
+        id: "wave-of-despair", name: "Wave of Despair", kind: "save", cost: 2, rank, range: 30, dc: "spell", save: "will",
+        traits: ["concentrate", "emotion", "manipulate", "mental"], area: { type: "cone", size: rank >= 7 ? 60 : 30 },
+        effects: { failure: [cond("slowed", 1, 2)], criticalFailure: [cond("slowed", 1, ONE_MINUTE)] },
+    }),
+    // spells/rank-3/haste.json: one ally quickened for 1 minute (6 allies from 7th).
+    haste: (rank) => quickenAllies({ id: "haste", name: "Haste", cost: 2, rank, count: rank >= 7 ? 6 : 1 }),
+    // spells/rank-3/heroism.json: +1 status to attack rolls, Perception, saves and skills for 10 minutes; +2 at 6th, +3 at 9th.
+    heroism: (rank) => {
+        const v = rank >= 9 ? 3 : rank >= 6 ? 2 : 1;
+        return oneAllyBuff({
+            id: "heroism", name: "Heroism", rank, cost: 2, traits: ["concentrate", "manipulate", "mental"],
+            effect: { slug: "heroism", modifiers: [{ domains: ["attack"], value: v, type: "status" }, { domains: ["saving-throw"], value: v, type: "status" }], duration: rounds(100) },
+        });
+    },
+    // spells/focus/appeal-to-authority.json (Breathtaking Influence): 1 action, Will; −1 status to saves against the
+    // caster's emotion effects (read as Will saves) until it saves again (success: 1 round) or for 1 minute.
+    "appeal-to-authority": (rank) => ({
+        id: "appeal-to-authority", name: "Appeal to Authority", kind: "save", cost: 1, rank, range: 30, dc: "spell", save: "will",
+        traits: ["concentrate", "emotion", "focus", "mental", "subtle", "wizard"], area: { type: "single" },
+        effects: { success: [savePenalty("appeal-to-authority", "will", 1, 1)], failure: [savePenalty("appeal-to-authority", "will", 1, ONE_MINUTE)], criticalFailure: [savePenalty("appeal-to-authority", "will", 1, ONE_MINUTE)] },
+        worth: (fight, actor, cand) => effectsWorth(fight, actor, cand.targets, [savePenalty("x", "will", 1, ONE_MINUTE)]) * 0.6,
+    }),
+    // spells/focus/unexpected-windfall.json (Kalistrade): Fortitude; encumbered (clumsy 1, and −10 ft not modelled) for
+    // 1 round / 1 minute, + prone on a critical failure.
+    "unexpected-windfall": (rank) => ({
+        id: "unexpected-windfall", name: "Unexpected Windfall", kind: "save", cost: 2, rank, range: 30, dc: "spell", save: "fortitude",
+        traits: ["concentrate", "focus", "manipulate", "metal", "wizard"], area: { type: "single" },
+        effects: { success: [cond("clumsy", 1, 1)], failure: [cond("clumsy", 1, ONE_MINUTE)], criticalFailure: [cond("clumsy", 1, ONE_MINUTE), cond("prone")] },
+    }),
+    // spells/focus/grasping-vine.json (the Reclamation): Reflex; grabbed until the end of the caster's next turn, or for
+    // as long as it is Sustained (read as 3 rounds; Sustain not charged).
+    "grasping-vine": (rank) => ({
+        id: "grasping-vine", name: "Grasping Vine", kind: "save", cost: 2, rank, range: 60, dc: "spell", save: "reflex",
+        traits: ["concentrate", "focus", "manipulate", "plant", "wizard", "wood"], area: { type: "single" },
+        effects: { success: [cond("grabbed", 1, 1)], failure: [cond("grabbed", 1, 3)], criticalFailure: [cond("grabbed", 1, 3)] },
+    }),
+    // spells/focus/unsettling-perspective.json (Keen Inquiry, advanced): 1 action, 2d10 mental, Will; half on a success;
+    // the snapshot has no heightening, so it stays 2d10. A critical failure stuns 1.
+    "unsettling-perspective": (rank) => ({
+        id: "unsettling-perspective", name: "Unsettling Perspective", kind: "save", cost: 1, rank, range: 30, dc: "spell", save: "will",
+        basic: true, damage: [{ formula: "2d10", type: "mental" }], traits: ["concentrate", "emotion", "focus", "mental", "wizard"],
+        area: { type: "single" }, effects: { criticalFailure: [cond("stunned", 1)] },
+    }),
+    // spells/focus/circle-of-weakness.json (Quantic Control): a 15-ft burst within 60 ft, Fortitude; weakness 1 / 2 to the
+    // caster's damage type for 1 round, renewed while Sustained (read as 3 rounds on a failure, Sustain not charged).
+    // The weakness is read off the caster's own damage only (its plugin).
+    "circle-of-weakness": (rank) => {
+        const weak = (v, turns) => ({ type: "effect", effect: { slug: "circle-of-weakness", weakness: v, modifiers: [], duration: rounds(turns) } });
+        return {
+            id: "circle-of-weakness", name: "Circle of Weakness", kind: "save", cost: 1, rank, range: 60, dc: "spell", save: "fortitude",
+            traits: ["concentrate", "focus", "manipulate", "wizard"], area: { type: "burst", size: 15 },
+            effects: { success: [weak(1, 1)], failure: [weak(2, 3)], criticalFailure: [weak(2, 3)] },
+            worth: (fight, actor, cand) => cand.targets.length * 2 * 2,
+        };
+    },
+    // spells/focus/halcyon-mists.json (Rooted Wisdom): 2 actions, an ally gains (rank)d8 temporary HP, one persistent
+    // damage ends, and it is concealed until its next turn starts.
+    "halcyon-mists": (rank) => ({
+        id: "halcyon-mists", name: "Halcyon Mists", kind: "custom", cost: 2, rank, range: 30, spell: true,
+        traits: ["concentrate", "focus", "manipulate", "water"],
+        candidates: (fight, actor) => alliesOf(fight, actor).filter((a) => isUp(a) && distance(actor, a) <= 30 && a.hp < a.maxHp).map((a) => ({ targets: [a] })),
+        score: (fight, actor, cand) => {
+            const t = cand.targets[0];
+            const temp = Math.max(0, averageOf(`${rank}d8`) - t.temp);
+            return 0.6 * Math.min(temp, pressureOn(fight, t)) + (t.persistent.length ? 6 * rank : 0) + 0.3 * pressureOn(fight, t);
+        },
+        run: (fight, actor, choice) => {
+            const t = choice.targets[0];
+            t.temp = Math.max(t.temp, rollFormula(`${rank}d8`, fight.rng));
+            t.persistent = t.persistent.slice(1);
+            addEffect(t, { slug: "halcyon-mists", concealed: true, feature: "halcyon-mists", expiry: { of: t.id, phase: "start", turns: 1 } }, actor.id);
+        },
     }),
 };
 
@@ -164,7 +363,20 @@ const TWEAKS = {
         basic: true,
         effects: { failure: [cond("off-guard", 1, 1)], criticalFailure: [cond("off-guard", 1, 1), cond("immobilized", 1, 1)] },
     }),
+    // fungal exhalation (spells/focus, spore order): sickened 1 / 2 on a failure / critical failure.
+    "fungal-exhalation": () => ({ effects: { failure: [cond("sickened", 1, 2)], criticalFailure: [cond("sickened", 2, 2)] } }),
+    // impaling spike: a failure also immobilizes while impaled (read as 2 rounds).
+    "impaling-spike": () => ({ basic: true, effects: { failure: [cond("immobilized", 1, 2)], criticalFailure: [cond("immobilized", 1, 2)] } }),
 };
+
+const ENERGY = new Set(["acid", "cold", "electricity", "fire", "force", "sonic", "vitality", "void"]);
+const ELEMENTS = ["air", "earth", "fire", "metal", "water", "wood"];
+
+/** The damage types an action deals. */
+export function damageTypes(a) {
+    if (Array.isArray(a.damage)) return a.damage.map((d) => d.type);
+    return a.type ? [a.type] : [];
+}
 
 /**
  * One spell as an action spec at `rank`, cast from a `slot` of that rank (null for a cantrip or focus spell). A
@@ -173,12 +385,16 @@ const TWEAKS = {
  * healing spell (heal's 2-action, ranged version: +8 per rank, spells/rank-1/heal.json).
  */
 export function castSpell(slug, c, { rank, slot = null, copies = 0, cost, bonus = 0, focus = false } = {}) {
-    const base = HAND[slug] ? HAND[slug](rank) : spell(slug, { rank, dc: c.spellDC, attack: c.spellAttack, cost, bonus });
+    const base = HAND[slug] ? HAND[slug](rank, c) : spell(slug, { rank, dc: c.spellDC, attack: c.spellAttack, cost, bonus });
     if (!base) throw new Error(`Spell "${slug}" has no readable effect; write it in HAND`);
-    const action = { ...base, ...(TWEAKS[slug]?.(rank, base) ?? {}), id: `${slug}-${rank}`, rank };
+    const action = { ...base, ...(TWEAKS[slug]?.(rank, base) ?? {}), id: `${slug}-${rank}`, rank, spell: true, slug };
+    const item = SPELLS.spells[slug];
+    action.lasting = !!item?.system.duration?.value;
+    action.elements = (item?.system.traits.value ?? []).filter((t) => ELEMENTS.includes(t));
     if (cost) action.cost = cost;
     if (slot) action.resource = { slot };
     if (focus) action.resource = { focus: 1 };
+    if (!slot && !focus) action.cantrip = true;
     if (copies) action.frequency = { per: "day", max: copies };
     return action;
 }
@@ -190,24 +406,24 @@ export function castSpell(slug, c, { rank, slot = null, copies = 0, cost, bonus 
 export function autoHit({ id, name, formula, type = "force", cost = 1, range = 30, rank, resource, frequency, traits }) {
     const value = (t) => Math.min(t.hp + t.temp, applyIWR(new Map([[type, averageOf(formula)]]), t.spec.iwr).total);
     return {
-        id, name, kind: "custom", cost, rank, range, resource, frequency,
+        id, name, kind: "custom", cost, rank, range, resource, frequency, spell: true, damage: [{ formula, type }],
         traits: traits ?? ["concentrate", "manipulate", "force"],
         candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= range).map((f) => ({ targets: [f] })),
         score: (fight, actor, cand) => value(cand.targets[0]),
         run: (fight, actor, choice) => {
             const t = choice.targets[0];
             if (!t || !isUp(t)) return;
-            dealDamage(fight, { actor, target: t, byType: new Map([[type, rollFormula(formula, fight.rng)]]) });
+            dealDamage(fight, { actor, target: t, byType: new Map([[type, rollFormula(formula, fight.rng)]]), feature: id });
         },
     };
 }
 
 /** spells/rank-1/force-barrage.json: 1–3 actions, a 1d4+1 force shard per action; heightened (+2) one more shard per action. */
-export function forceBarrage(rank, { slot, copies }) {
+export function forceBarrage(rank, { slot = null, copies, id = `force-barrage-${rank}` } = {}) {
     const perAction = 1 + Math.floor((rank - 1) / 2);
     return [1, 2, 3].map((n) => autoHit({
-        id: `force-barrage-${rank}`, name: `Force Barrage (${n})`, formula: `${n * perAction}d4+${n * perAction}`,
-        cost: n, range: 120, rank, resource: { slot }, ...(copies ? { frequency: { per: "day", max: copies } } : {}),
+        id, name: `Force Barrage (${n})`, formula: `${n * perAction}d4+${n * perAction}`,
+        cost: n, range: 120, rank, resource: slot ? { slot } : undefined, ...(copies ? { frequency: { per: "day", max: copies } } : {}),
     }));
 }
 
@@ -225,38 +441,266 @@ function capped(action) {
     return changed ? { ...action, effects } : null;
 }
 
+/* ------------------------------------------------------------------------------------------------ */
+/*  Spellshapes                                                                                      */
+/* ------------------------------------------------------------------------------------------------ */
+
+const addEffects = (effects, more) => {
+    const out = { ...(effects ?? {}) };
+    for (const [deg, list] of Object.entries(more)) out[deg] = [...(out[deg] ?? []), ...list];
+    return out;
+};
+const isSave = (a) => a.kind === "save";
+const areaOf = (a) => a.area?.type ?? "single";
+const QUICKENED = "quickened-casting";
+
+/**
+ * Spellshape feats as variants of a spell action: the spellshape's action is added to the cast's cost (none with
+ * Spellshape Mastery) and the variant shares the spell's id, so its slot and copies are spent alike. `after` runs as
+ * the variant's cast ends (its caster's `casterPlugin`); `worth` is what the policy adds for it, in hit points.
+ */
+export const SPELLSHAPES = {
+    // feats/class/wizard/level-1/reach-spell.json: +30 ft range (touch becomes 30 ft).
+    "reach-spell": { label: "Reach", traits: ["concentrate"], fits: (a) => (a.range ?? 0) > 0 && a.range <= 60 && !["emanation", "cone", "line"].includes(areaOf(a)), make: (a) => ({ range: a.range + 30 }) },
+    // widen-spell.json: a burst of 10 ft or more +5 ft; a cone or line of 15 ft or less +5 ft, a longer one +10 ft; no duration.
+    "widen-spell": {
+        label: "Widen", traits: ["manipulate"],
+        fits: (a) => isSave(a) && !a.lasting && ((areaOf(a) === "burst" && a.area.size >= 10) || ["cone", "line"].includes(areaOf(a))),
+        make: (a) => ({ area: { ...a.area, size: a.area.size + (a.area.type === "burst" || a.area.size <= 15 ? 5 : 10) } }),
+    },
+    // level-8/knockback-spell.json: a burst, cone, emanation or line with no duration and a Reflex or Fortitude save
+    // pushes a failure 5 ft, a critical failure 10 ft.
+    "knockback-spell": {
+        label: "Knockback", traits: ["manipulate"],
+        fits: (a) => isSave(a) && !a.lasting && areaOf(a) !== "single" && ["reflex", "fortitude"].includes(a.save),
+        make: (a) => ({ effects: addEffects(a.effects, { failure: [{ type: "push", feet: 5 }], criticalFailure: [{ type: "push", feet: 10 }] }) }),
+    },
+    // level-16/scintillating-spell.json: a Reflex save with no duration; dazzled 1 round on a failure, blinded 1 round on
+    // a critical failure.
+    "scintillating-spell": {
+        label: "Scintillating", traits: ["concentrate", "light"],
+        fits: (a) => isSave(a) && !a.lasting && a.save === "reflex",
+        make: (a) => ({ effects: addEffects(a.effects, { failure: [cond("dazzled", 1, 1)], criticalFailure: [cond("blinded", 1, 1)] }) }),
+    },
+    // druid level-10/thunderclap-spell.json: electricity, no duration, a save; a failure deafened (not modelled), a
+    // critical failure also prone.
+    "thunderclap-spell": {
+        label: "Thunderclap", traits: ["sonic"],
+        fits: (a) => isSave(a) && !a.lasting && (a.traits.includes("electricity") || damageTypes(a).includes("electricity")),
+        make: (a) => ({ effects: addEffects(a.effects, { criticalFailure: [cond("prone")] }) }),
+    },
+    // level-14/dizzying-spell.json: a single target's Will save; stupefied 2 (3) for 1 round on a (critical) failure.
+    "dizzying-spell": {
+        label: "Dizzying", traits: ["concentrate"],
+        fits: (a) => isSave(a) && a.save === "will" && areaOf(a) === "single",
+        make: (a) => ({ effects: addEffects(a.effects, { failure: [stupefied(2)], criticalFailure: [stupefied(3)] }) }),
+        worth: (fight, actor, cand) => effectsWorth(fight, actor, cand.targets, [stupefied(2)]),
+    },
+    // level-2/energy-ablation.json: a spell dealing energy damage; resistance (rank) to one energy type until the end of
+    // the caster's next turn — fire, the benchmark spellcaster's.
+    "energy-ablation": {
+        label: "Energy Ablation", traits: ["manipulate"],
+        fits: (a) => damageTypes(a).some((t) => ENERGY.has(t)),
+        after: (fight, owner, a) => addEffect(owner, { slug: "energy-ablation", resist: a.rank, expiry: { of: owner.id, phase: "end", turns: 2 } }, owner.id),
+        worth: (fight, actor, cand) => 0.5 * cand.action.rank * casterFoes(fight, actor),
+    },
+    // level-2/elemental-defense.json: a spell with an element trait; resistance (2 × rank) to effects of that element until
+    // the start of the caster's next turn. Only fire is dealt by the benchmark, so only a fire spell protects.
+    "elemental-defense": {
+        label: "Elemental Defense", traits: [],
+        fits: (a) => (a.elements ?? []).includes("fire"),
+        after: (fight, owner, a) => addEffect(owner, { slug: "elemental-defense", resist: 2 * a.rank, expiry: { of: owner.id, phase: "start", turns: 1 } }, owner.id),
+        worth: (fight, actor, cand) => 0.5 * 2 * cand.action.rank * casterFoes(fight, actor),
+    },
+    // level-12/forcible-energy.json: acid, cold, electricity, fire or sonic; one damaged target gains weakness 5 to it until
+    // the end of the caster's next turn (read off the caster's own damage: no ally here deals the same type).
+    "forcible-energy": {
+        label: "Forcible", traits: ["manipulate"],
+        fits: (a) => damageTypes(a).some((t) => ["acid", "cold", "electricity", "fire", "sonic"].includes(t)),
+        after: (fight, owner, a, choice) => {
+            const t = choice.targets.filter(isUp).sort((x, y) => y.hp - x.hp)[0];
+            if (t) addEffect(t, { slug: "forcible-energy", weakness: 5, modifiers: [], expiry: { of: owner.id, phase: "end", turns: 2 } }, owner.id);
+        },
+        worth: () => 5,
+    },
+    // level-14/secondary-detonation-array.json: a damaging area spell with no duration leaves a 5-ft circle that detonates
+    // at the start of the caster's next turn for (rank)d6 of the spell's type, basic Reflex.
+    "secondary-detonation-array": {
+        label: "Secondary Detonation", traits: ["manipulate"],
+        fits: (a) => isSave(a) && !a.lasting && areaOf(a) !== "single" && (a.damage?.length ?? 0) > 0,
+        after: (fight, owner, a, choice) => {
+            const at = choice.targets.find(isUp);
+            if (at) (owner.memory.detonations ??= []).push({ rank: a.rank, type: damageTypes(a)[0] ?? "force", centre: at.id });
+        },
+        worth: (fight, actor, cand) => 0.6 * averageOf(`${cand.action.rank}d6`) * Math.min(2, cand.targets.length),
+    },
+    // druid level-6/current-spell.json: an air or water spell; +1 circumstance to AC until the start of the next turn.
+    "current-spell": {
+        label: "Current", traits: ["concentrate"],
+        fits: (a) => (a.elements ?? []).some((e) => e === "air" || e === "water"),
+        after: (fight, owner) => addEffect(owner, { slug: "current-spell", modifiers: [{ domains: ["ac"], value: 1, type: "circumstance" }], expiry: { of: owner.id, phase: "start", turns: 1 } }, owner.id),
+        worth: (fight, actor) => 0.1 * pressureOn(fight, actor),
+    },
+};
+
+/** How many benchmark spellcasters still stand against `actor` (the only fire, the only area). */
+function casterFoes(fight, actor) {
+    return foesOf(fight, actor).filter((f) => f.spec.spellDC && f.spec.actions.some((a) => a.id === "spell-ray")).length;
+}
+
+/**
+ * The spell actions plus a variant per spellshape feat the Build has that fits each (and Quickened Casting's cheaper
+ * cast: a cantrip or a spell at least 2 ranks below the highest, once a day). `top` is the highest slot rank;
+ * `mastery` (Spellshape Mastery) makes a 1-action spellshape free.
+ */
+export function withShapes(actions, feats, { top, mastery = false } = {}) {
+    const out = [...actions];
+    for (const a of actions) {
+        if (!a.spell || a.kind === "heal") continue;
+        for (const [slug, shape] of Object.entries(SPELLSHAPES)) {
+            if (!feats.has(slug) || !shape.fits(a)) continue;
+            const extra = mastery ? 0 : 1;
+            if ((a.cost ?? 1) + extra > 3) continue;
+            out.push({ ...a, ...(shape.make?.(a) ?? {}), cost: (a.cost ?? 1) + extra, shape: slug, shapeCost: extra, name: `${a.name ?? a.id} [${shape.label}]`, traits: [...new Set([...(a.traits ?? []), ...shape.traits])] });
+        }
+        if (feats.has(QUICKENED) && (a.cost ?? 1) >= 2 && (a.cantrip || (a.rank ?? 0) <= top - 2) && !a.resource?.focus) {
+            out.push({ ...a, cost: a.cost - 1, quickened: true, name: `${a.name ?? a.id} [Quickened]` });
+        }
+    }
+    return out;
+}
+
 /**
  * The casters' policy: the greedy one, with a lasting condition (slowed for a minute) valued over 3 rounds rather than
- * its full duration — a fight lasts about four, and buffs are already valued over three. `gate(cand, ctx)` answers
- * first for class rules (a number, or undefined to fall through).
+ * its full duration — a fight lasts about four, and buffs are already valued over three. A spellshape variant pays for
+ * its extra action at the caster's own threat per action; a Quickened cast saves one, once a day. `gate(cand, ctx)`
+ * answers first for class rules (a number, or undefined to fall through).
  */
 export function casterPolicy(gate) {
     const cache = new WeakMap();
     return {
         score(cand, ctx) {
+            const a = cand.action;
+            const { fight, actor } = ctx;
+            if (a.quickened && (actor.dayUsed.get(QUICKENED) ?? 0) >= 1) return 0;
             const g = gate?.(cand, ctx);
             if (g !== undefined) return g;
-            const a = cand.action;
-            if (a.kind !== "save" || !a.effects) return undefined;
-            if (!cache.has(a)) cache.set(a, capped(a));
-            const clone = cache.get(a);
-            return clone ? ctx.helpers.scoreOf(ctx.fight, ctx.actor, { ...cand, action: clone }, ctx.state) : undefined;
+            let s = ctx.base;
+            let changed = false;
+            if (a.kind === "save" && a.effects) {
+                if (!cache.has(a)) cache.set(a, capped(a));
+                const clone = cache.get(a);
+                if (clone) {
+                    s = ctx.helpers.scoreOf(fight, actor, { ...cand, action: clone }, ctx.state);
+                    changed = true;
+                }
+            }
+            if (a.worth && a.kind !== "custom") {
+                s += a.worth(fight, actor, cand);
+                changed = true;
+            }
+            if (a.shape) {
+                s += (SPELLSHAPES[a.shape]?.worth?.(fight, actor, cand) ?? 0) - (a.shapeCost ?? 1) * 0.8 * threatPerAction(fight, actor);
+                changed = true;
+            }
+            if (a.quickened) {
+                s += 0.5 * threatPerAction(fight, actor);
+                changed = true;
+            }
+            return changed ? s : undefined;
         },
     };
 }
 
 /**
- * A prepared caster's slot actions: for each rank, `n` slots spread over that rank's line of spells, first choice
- * first. Returns actions with per-day frequencies, so a prepared spell is spent like the slot it sits in.
+ * The plugin every caster carries: Quickened Casting's daily count, spellshapes' after-effects, Steady Spellcasting's
+ * flat check, quickened allies' extra action, Secondary Detonation Array's circle, the resistances and weaknesses its
+ * effects carry, Second Thoughts, and a pool refilled by Refocus (`refill`: Inspirational Focus, Bonded Focus, Primal
+ * Focus).
+ */
+export function casterPlugin({ feats = new Set(), refill = false, label = "caster" } = {}) {
+    return {
+        id: `${label}-caster`,
+        on: {
+            encounterStart: ({ owner }) => {
+                owner.memory.detonations = [];
+            },
+            actionStart: ({ actor, action, owner }) => {
+                if (actor === owner && action.quickened) owner.dayUsed.set(QUICKENED, (owner.dayUsed.get(QUICKENED) ?? 0) + 1);
+                if (actor === owner) owner.memory.lastSave = null;
+            },
+            save: ({ actor, results, owner }) => {
+                if (actor === owner) owner.memory.lastSave = results;
+            },
+            actionEnd: ({ fight, actor, action, choice, owner }) => {
+                if (actor !== owner) return;
+                SPELLSHAPES[action.shape]?.after?.(fight, owner, action, choice);
+                // feats/class/wizard/level-18/second-thoughts.json: a single-target mental spell the target critically
+                // saves against is cast again at another creature, as a reaction, with no slot.
+                const res = owner.memory.lastSave;
+                if (feats.has("second-thoughts") && res?.length === 1 && res[0].degree === CRITICAL_SUCCESS && action.kind === "save"
+                    && areaOf(action) === "single" && (action.traits ?? []).includes("mental") && !owner.reactionUsed) {
+                    const other = foesOf(fight, owner).find((f) => f !== choice.targets[0] && distance(owner, f) <= (action.range ?? 30));
+                    if (other) {
+                        owner.reactionUsed = true;
+                        saveAction(fight, owner, { action: { ...action, feature: "second-thoughts" }, targets: [other] });
+                    }
+                }
+            },
+            // feats/class/*/steady-spellcasting.json: a disrupted spell goes ahead on a DC 15 flat check.
+            disrupting: ({ fight, actor, action, disruption, owner }) => {
+                if (actor === owner && feats.has("steady-spellcasting") && action.spell && fight.rng.die(20) >= 15) disruption.disrupted = false;
+            },
+            turnStart: ({ fight, actor, owner }) => {
+                // Quickened by this caster (haste, allegro): one more action this turn.
+                if (actor.effects.some((e) => e.quickened && e.source === owner.id)) actor.actionsLeft += 1;
+                if (actor !== owner) return;
+                for (const d of owner.memory.detonations ?? []) {
+                    const centre = fight.byId.get(d.centre);
+                    if (!centre) continue;
+                    const action = { id: "secondary-detonation-array", kind: "save", dc: "spell", save: "reflex", basic: true, damage: [{ formula: `${d.rank}d6`, type: d.type }], area: { type: "burst", size: 5 }, rank: d.rank };
+                    const targets = areaTargets(fight, owner, action, centre);
+                    if (targets.length) saveAction(fight, owner, { action, targets });
+                }
+                owner.memory.detonations = [];
+            },
+            beforeDamage: ({ fight, actor, target, hit, physical, owner }) => {
+                // Resistance from the caster's own effects (Energy Ablation, Elemental Defense, energy absorption): the
+                // benchmark's only energy damage is its spellcaster's fire.
+                if (target === owner && !physical) {
+                    const r = Math.max(0, ...owner.effects.filter((e) => e.resist).map((e) => e.resist));
+                    if (r) {
+                        const prevented = Math.min(hit.amount, r);
+                        hit.amount -= prevented;
+                        fight.telemetry.add(owner.seat, "mitigated", prevented, owner.effects.find((e) => e.resist === r)?.slug);
+                    }
+                }
+                // Weakness the caster's spells laid (Forcible Energy, circle of weakness), read off its own damage.
+                if (actor === owner && target.side !== owner.side) {
+                    const w = target.effects.filter((e) => e.weakness && e.source === owner.id).reduce((s, e) => s + e.weakness, 0);
+                    if (w) hit.amount += w;
+                }
+            },
+            rest: ({ owner }) => {
+                if (refill && !owner.dead) owner.focus = owner.focusMax;
+            },
+        },
+    };
+}
+
+/**
+ * A prepared caster's slot actions: for each rank, its slots spread over that rank's line of spells, first choice
+ * first. Returns actions with per-day frequencies, so a prepared spell is spent like the slot it sits in. A plan entry's
+ * `curriculum` names its curriculum spell (Linked Focus reads it).
  */
 export function preparedSlots(c, plan) {
     const actions = [];
-    for (const { rank, spells } of plan) {
+    for (const { rank, spells, curriculum } of plan) {
         const copies = new Map();
         for (const slug of spells) copies.set(slug, (copies.get(slug) ?? 0) + 1);
         for (const [slug, n] of copies) {
-            if (slug === "force-barrage") actions.push(...forceBarrage(rank, { slot: rank, copies: n }));
-            else actions.push(castSpell(slug, c, { rank, slot: rank, copies: n, ...(slug === "heal" ? { cost: 2, bonus: 8 * rank } : {}) }));
+            if (slug === "force-barrage") actions.push(...forceBarrage(rank, { slot: rank, copies: n }).map((a) => ({ ...a, curriculum: slug === curriculum })));
+            else actions.push({ ...castSpell(slug, c, { rank, slot: rank, copies: n, ...(slug === "heal" ? { cost: 2, bonus: 8 * rank } : {}) }), curriculum: slug === curriculum });
         }
     }
     return actions;
@@ -267,51 +711,215 @@ export function fill(line, n) {
     return Array.from({ length: n }, (_, i) => line[i % line.length]);
 }
 
+/**
+ * A rank's line from a role table (`{ blast: [...], control: [...], buff: [...], heal: [...] }` per rank), roles in the
+ * Subclass's order of preference: the first two roles' first choices, the first role's second, then the other roles'
+ * first choices (a buff, a heal), and the rest after.
+ */
+export function lineFor(table, prefer, rank) {
+    const row = table[rank] ?? {};
+    const pick = (role, i) => row[role]?.[i];
+    const [p0, p1] = prefer;
+    const others = ["blast", "control", "buff", "heal"].filter((r) => !prefer.includes(r));
+    const order = [pick(p0, 0), pick(p1, 0), pick(p0, 1), ...others.map((r) => pick(r, 0)), pick(p1, 1), pick(p0, 2), ...others.map((r) => pick(r, 1)), pick(p1, 2)];
+    return [...new Set(order.filter(Boolean))];
+}
+
+/** The Build's coverage: the items its code played, and the items it took that it does not play. */
+export function coverageOf(feats, { handles, marks, extraModelled = [] }) {
+    const modelled = [...extraModelled];
+    const unmodelled = [];
+    for (const slug of feats) {
+        const name = paizoItem(slug)?.name ?? slug;
+        const mark = marks[slug];
+        if (mark && mark.status === "unmodelled") unmodelled.push({ item: name, what: mark.reason });
+        else if (handles.has(slug) || mark) modelled.push(name);
+    }
+    return { modelled, unmodelled };
+}
+
+/** Marks for a list of slugs: `{ slug: { status, reason } }`. */
+export const markAll = (status, reason, slugs) => Object.fromEntries(slugs.map((s) => [s, { status, reason }]));
+
 /* ------------------------------------------------------------------------------------------------ */
 /*  The wizard                                                                                       */
 /* ------------------------------------------------------------------------------------------------ */
 
 /**
- * The best combat curriculum spell for a slot of each rank (a lower-rank curriculum spell heightened into it), from
- * each school's class feature. `null` where the curriculum has nothing the Simulator can use in a fight.
+ * The arcane list by rank and role — the guides' consensus picks the extractor or HAND can play (RPGBOT, Gortle and
+ * Tarondor agree on slow above all, then fireball, howling blizzard, chain lightning and eclipse burst; breathe fire is
+ * RPGBOT's red, kept as the second 1st-rank blast for want of another readable one).
  */
-const SCHOOLS = {
-    // school-of-battle-magic.json: breathe fire, force barrage / fireball / howling blizzard / chain lightning / falling stars.
-    "battle-magic": { focus: "force-bolt", curriculum: { 1: "force-barrage", 2: "breathe-fire", 3: "fireball", 4: "fireball", 5: "howling-blizzard", 6: "chain-lightning", 7: "chain-lightning", 8: "chain-lightning", 9: "falling-stars" } },
-    // school-of-civic-wizardry.json: pummeling rubble / disintegrate (6th) / earthquake (8th). Earthworks is terrain.
-    "civic-wizardry": { focus: null, curriculum: { 1: "pummeling-rubble", 2: "pummeling-rubble", 3: "pummeling-rubble", 4: "pummeling-rubble", 5: "pummeling-rubble", 6: "disintegrate", 7: "disintegrate", 8: "earthquake", 9: "earthquake" } },
-    // school-of-mentalism.json: dizzying colors / vision of death (4th) / phantasmal calamity (6th) / phantasmagoria (9th).
-    mentalism: { focus: "charming-push", curriculum: { 1: "dizzying-colors", 2: "dizzying-colors", 3: "dizzying-colors", 4: "vision-of-death", 5: "vision-of-death", 6: "phantasmal-calamity", 7: "phantasmal-calamity", 8: "phantasmal-calamity", 9: "phantasmagoria" } },
-    // school-of-protean-form.json: vampiric feast (3rd, touch) / toxic cloud (5th) / desiccate (8th).
-    "protean-form": { focus: "scramble-body", curriculum: { 3: "vampiric-feast", 4: "vampiric-feast", 5: "toxic-cloud", 6: "toxic-cloud", 7: "toxic-cloud", 8: "desiccate", 9: "desiccate" } },
-    // school-of-the-boundary.json: grim tendrils / vampiric exsanguination (6th) / eclipse burst (7th). Fortify Summoning
-    // needs a summon, which the Simulator does not model.
-    boundary: { focus: null, curriculum: { 1: "grim-tendrils", 2: "grim-tendrils", 3: "grim-tendrils", 4: "grim-tendrils", 5: "grim-tendrils", 6: "vampiric-exsanguination", 7: "eclipse-burst", 8: "eclipse-burst", 9: "eclipse-burst" } },
-    // school-of-ars-grammatica.json: runes, dispels and wards; Protective Wards is the school spell.
-    "ars-grammatica": { focus: "protective-wards", curriculum: {} },
-    // school-of-unified-magical-theory.json: no curriculum; Drain Bonded Item once per day per rank; Hand of the Apprentice.
-    "unified-magical-theory": { focus: "hand-of-the-apprentice", curriculum: null },
+const ARCANE = {
+    1: { blast: ["force-barrage", "breathe-fire"], control: ["fear"] },
+    2: { blast: ["acid-grip", "breathe-fire"], control: ["fear"] },
+    3: { blast: ["fireball", "lightning-bolt"], control: ["slow"], buff: ["haste"] },
+    4: { blast: ["fireball", "vision-of-death"], control: ["slow"], buff: ["haste"] },
+    5: { blast: ["howling-blizzard", "fireball"], control: ["slow", "wave-of-despair"], buff: ["haste"] },
+    6: { blast: ["chain-lightning", "disintegrate"], control: ["slow"], buff: ["haste"] },
+    7: { blast: ["eclipse-burst", "chain-lightning"], control: ["slow"], buff: ["haste"] },
+    8: { blast: ["arctic-rift", "desiccate"], control: ["slow"], buff: ["haste"] },
+    9: { blast: ["falling-stars", "massacre"], control: ["slow"], buff: ["haste"] },
+    10: { blast: ["cataclysm"] },
 };
 
-/** The regular slots' line per rank (Player Core arcane list, rank-for-rank the strongest blasts, slow for control). */
-const ARCANE_LINE = {
-    1: ["force-barrage", "breathe-fire"],
-    2: ["breathe-fire", "acid-grip"],
-    3: ["fireball", "lightning-bolt", "slow"],
-    4: ["fireball", "lightning-bolt", "slow"],
-    5: ["howling-blizzard", "fireball", "slow"],
-    6: ["chain-lightning", "fireball", "slow"],
-    7: ["eclipse-burst", "chain-lightning", "fireball"],
-    8: ["eclipse-burst", "chain-lightning", "arctic-rift"],
-    9: ["falling-stars", "eclipse-burst", "chain-lightning"],
-    10: ["cataclysm"],
+/** Cantrips every school prepares: electric arc (the guides' best), telekinetic projectile and needle darts. */
+const CANTRIPS = ["electric-arc", "telekinetic-projectile", "needle-darts"];
+
+/**
+ * Each school (class-features/school-of-*.json): its roles in order of preference, its initial and advanced school
+ * spells (null where nothing in them reaches a fight here), and the best combat curriculum spell for a slot of each
+ * rank (a lower-rank curriculum spell heightened into it). `{}` where the curriculum has nothing the Simulator plays.
+ */
+const SCHOOLS = {
+    // Breathe fire, force barrage / fireball / howling blizzard / chain lightning / arctic rift / falling stars.
+    "battle-magic": { feature: "school-of-battle-magic", prefer: ["blast", "control"], focus: "force-bolt", advanced: "energy-absorption",
+        curriculum: { 1: "force-barrage", 2: "breathe-fire", 3: "fireball", 4: "fireball", 5: "howling-blizzard", 6: "chain-lightning", 7: "chain-lightning", 8: "arctic-rift", 9: "falling-stars" } },
+    // Pummeling rubble / disintegrate (6th) / earthquake (8th). Earthworks is terrain (not modelled).
+    "civic-wizardry": { feature: "school-of-civic-wizardry", prefer: ["control", "blast"], focus: null, advanced: "community-restoration",
+        curriculum: { 1: "pummeling-rubble", 2: "pummeling-rubble", 3: "pummeling-rubble", 4: "pummeling-rubble", 5: "pummeling-rubble", 6: "disintegrate", 7: "disintegrate", 8: "earthquake", 9: "earthquake" } },
+    // Dizzying colors / vision of death (4th) / phantasmal calamity (6th) / phantasmagoria (9th). Invisibility cloak (advanced)
+    // ends on a hostile act; not modelled.
+    mentalism: { feature: "school-of-mentalism", prefer: ["control", "blast"], focus: "charming-push", advanced: null,
+        curriculum: { 1: "dizzying-colors", 2: "dizzying-colors", 3: "dizzying-colors", 4: "vision-of-death", 5: "vision-of-death", 6: "phantasmal-calamity", 7: "phantasmal-calamity", 8: "phantasmal-calamity", 9: "phantasmagoria" } },
+    // Vampiric feast (3rd) / toxic cloud (5th) / desiccate (8th). Shifting form (advanced) is movement or a claw.
+    "protean-form": { feature: "school-of-protean-form", prefer: ["blast", "control"], focus: "scramble-body", advanced: null,
+        curriculum: { 3: "vampiric-feast", 4: "vampiric-feast", 5: "toxic-cloud", 6: "toxic-cloud", 7: "toxic-cloud", 8: "desiccate", 9: "desiccate" } },
+    // Grim tendrils / invoke spirits (5th) / vampiric exsanguination (6th) / eclipse burst (7th) / massacre (9th). Fortify
+    // Summoning needs a summon, which the Simulator does not model; spiral of horrors (advanced) is played.
+    boundary: { feature: "school-of-the-boundary", prefer: ["blast", "control"], focus: null, advanced: "spiral-of-horrors",
+        curriculum: { 1: "grim-tendrils", 2: "grim-tendrils", 3: "grim-tendrils", 4: "grim-tendrils", 5: "invoke-spirits", 6: "vampiric-exsanguination", 7: "eclipse-burst", 8: "eclipse-burst", 9: "massacre" } },
+    // Runes, dispels and wards; Protective Wards is the school spell; rune of observation (advanced) is scrying.
+    "ars-grammatica": { feature: "school-of-ars-grammatica", prefer: ["control", "blast"], focus: "protective-wards", advanced: null, curriculum: {} },
+    // No curriculum; Drain Bonded Item once per day per rank; Hand of the Apprentice; an extra 1st-level feat (Widen
+    // Spell). Interdisciplinary incantation (advanced) answers an enemy's arcane spell, which the benchmark has none of.
+    "unified-magical-theory": { feature: "school-of-unified-magical-theory", prefer: ["blast", "control"], focus: "hand-of-the-apprentice", advanced: null, curriculum: null },
+    // Fear / wave of despair (5th); appeal to authority; hot air (advanced, 4d6 fire basic Fortitude).
+    "breathtaking-influence": { feature: "school-of-breathtaking-influence", prefer: ["control", "blast"], focus: "appeal-to-authority", advanced: "hot-air",
+        curriculum: { 1: "fear", 2: "fear", 3: "fear", 4: "fear", 5: "wave-of-despair", 6: "wave-of-despair", 7: "wave-of-despair", 8: "wave-of-despair", 9: "wave-of-despair" } },
+    // Teleportation and travel; friendly push moves an ally (no grid to move on); rapid retreat (advanced) is played.
+    gates: { feature: "school-of-gates", prefer: ["blast", "control"], focus: null, advanced: "rapid-retreat", curriculum: {} },
+    // Charms and wards; unexpected windfall; capital dividend (advanced) is played.
+    kalistrade: { feature: "school-of-kalistrade", prefer: ["control", "blast"], focus: "unexpected-windfall", advanced: "capital-dividend", curriculum: {} },
+    // Divination; fact check answers Recall Knowledge (not modelled); unsettling perspective (advanced) is played.
+    "keen-inquiry": { feature: "school-of-keen-inquiry", prefer: ["control", "blast"], focus: null, advanced: "unsettling-perspective", curriculum: {} },
+    // Animated assault (2nd) / impaling spike (5th) / beheading buzz saw (7th); augmented body is a self-buff of 1 point;
+    // conjured clockwork (advanced) read as one save as it is cast.
+    "magical-technologies": { feature: "school-of-magical-technologies", prefer: ["blast", "control"], focus: null, advanced: "conjured-clockwork",
+        curriculum: { 2: "animated-assault", 3: "animated-assault", 4: "animated-assault", 5: "impaling-spike", 6: "impaling-spike", 7: "beheading-buzz-saw", 8: "beheading-buzz-saw", 9: "beheading-buzz-saw" } },
+    // Planar spaces; extradimensional cover and unbounded sphere shape a grid the Simulator does not have.
+    "nexian-spaces": { feature: "school-of-nexian-spaces", prefer: ["blast", "control"], focus: null, advanced: null, curriculum: {} },
+    // Pummeling rubble / arctic rift (8th) / implosion (9th); circle of weakness; quantic dampening (advanced) steps a
+    // save, which the engine cannot do after the roll.
+    "quantic-control": { feature: "school-of-quantic-control", prefer: ["control", "blast"], focus: "circle-of-weakness", advanced: null,
+        curriculum: { 1: "pummeling-rubble", 2: "pummeling-rubble", 3: "pummeling-rubble", 4: "pummeling-rubble", 5: "pummeling-rubble", 6: "pummeling-rubble", 7: "pummeling-rubble", 8: "arctic-rift", 9: "implosion" } },
+    // The Magaambya trunk with its Tempest-Sun Mages branch: breathe fire / fireball (3rd) / implosion (9th); halcyon mists;
+    // call the ten (advanced).
+    "rooted-wisdom": { feature: "school-of-rooted-wisdom", prefer: ["blast", "control"], focus: "halcyon-mists", advanced: "call-the-ten",
+        curriculum: { 1: "breathe-fire", 2: "breathe-fire", 3: "fireball", 4: "fireball", 5: "fireball", 6: "fireball", 7: "fireball", 8: "fireball", 9: "implosion" } },
+    // Gust of wind; grasping vine; unsettling knowledge (advanced) fascinates (not modelled).
+    reclamation: { feature: "school-of-the-reclamation", prefer: ["control", "blast"], focus: "grasping-vine", advanced: null,
+        curriculum: { 1: "gust-of-wind", 2: "gust-of-wind", 3: "gust-of-wind", 4: "gust-of-wind", 5: "gust-of-wind", 6: "gust-of-wind", 7: "gust-of-wind", 8: "gust-of-wind", 9: "gust-of-wind" } },
+    // Red Mantis: phantasmal calamity (6th) / phantasmagoria (9th); debilitating terror; shroud of the mantis (invisibility).
+    "red-mantis": { feature: "red-mantis-magic-school", prefer: ["control", "blast"], focus: "debilitating-terror", advanced: null,
+        curriculum: { 6: "phantasmal-calamity", 7: "phantasmal-calamity", 8: "phantasmal-calamity", 9: "phantasmagoria" } },
 };
+
+/**
+ * The Default line, Slot by Slot (the arcane thesis is Slot 0). Majority pick; dissent:
+ *   0  spell blending — RPGBOT's top is spell substitution; Tarondor rates the two equal.
+ *   1  reach spell — widen spell for pure blasters (unified magical theory takes widen as its extra feat).
+ *   2  cantrip expansion — conceal spell (Unicore), energy ablation / elemental defense.
+ *   4  linked focus — spell protection array; most guides take an archetype feat here.
+ *   6  explosive arrival — steady spellcasting and split slot (Tarondor 3, RPGBOT red), irresistible magic.
+ *   8  advanced school spell — bond conservation (unified magical theory's pick), knockback spell.
+ *  10  scroll adept — quickened casting (Reddit and Paizo threads, for hard fights).
+ *  12  forcible energy.  14 secondary detonation array — superior bond, dizzying spell.
+ *  16  effortless concentration (unanimous) — scintillating spell.  18 second thoughts — infinite possibilities.
+ *  20  archwizard's might — spell mastery.
+ */
+const LINE = {
+    0: "spell-blending", 1: "reach-spell", 2: "cantrip-expansion", 4: "linked-focus", 6: "explosive-arrival",
+    8: "advanced-school-spell", 10: "scroll-adept", 12: "forcible-energy", 14: "secondary-detonation-array",
+    16: "effortless-concentration", 18: "second-thoughts", 20: "archwizards-might",
+};
+
+/** Slugs this spec's code plays (the theses, the schools and every feat below). */
+const PLAYED = [
+    "arcane-bond", "arcane-school", "arcane-thesis", "wizard-spellcasting", "archwizards-spellcraft",
+    "expert-spellcaster", "master-spellcaster", "legendary-spellcaster", "reflex-expertise", "magical-fortitude",
+    "perception-expertise", "defensive-robes",
+    "spell-blending", "experimental-spellshaping", "staff-nexus",
+    ...Object.values(SCHOOLS).map((s) => s.feature), "tempest-sun-mages",
+    "reach-spell", "widen-spell", "energy-ablation", "elemental-defense", "linked-focus", "spell-protection-array",
+    "steady-spellcasting", "advanced-school-spell", "bond-conservation", "knockback-spell", "quickened-casting",
+    "scroll-adept", "forcible-energy", "bonded-focus", "dizzying-spell", "secondary-detonation-array", "superior-bond",
+    "scintillating-spell", "reprepare-spell", "second-thoughts", "archwizards-might", "spell-mastery", "spellshape-mastery",
+];
+
+const INERT = (reason, slugs) => markAll("inert", reason, slugs);
+const UNMODELLED = (reason, slugs) => markAll("unmodelled", reason, slugs);
 
 export const meta = {
     id: "wizard",
     catalogue: { class: "wizard" }, name: "Wizard",
     subclasses: Object.keys(SCHOOLS), defaultSubclass: "battle-magic",
+    // Slot 0 is the arcane thesis; the rest are class feat levels. The first of each is the Default line's pick.
+    slots: {
+        0: ["spell-blending", "experimental-spellshaping", "staff-nexus", "spell-substitution", "improved-familiar-attunement"],
+        1: ["reach-spell", "widen-spell"],
+        2: ["cantrip-expansion", "energy-ablation", "elemental-defense"],
+        4: ["linked-focus", "spell-protection-array"],
+        6: ["explosive-arrival", "steady-spellcasting"],
+        8: ["advanced-school-spell", "bond-conservation", "knockback-spell"],
+        10: ["scroll-adept", "quickened-casting"],
+        12: ["forcible-energy"],
+        14: ["secondary-detonation-array", "superior-bond", "dizzying-spell", "bonded-focus"],
+        16: ["effortless-concentration", "scintillating-spell"],
+        18: ["second-thoughts", "reprepare-spell"],
+        20: ["archwizards-might", "spell-mastery", "spellshape-mastery"],
+    },
+    handles: PLAYED,
+    marks: {
+        ...INERT("a familiar's abilities never act in the benchmark's fights", ["familiar", "enhanced-familiar", "improved-familiar-attunement"]),
+        ...INERT("every fight of a day is the same cell, so re-preparing between fights changes no plan", ["spell-substitution", "split-slot", "infinite-possibilities"]),
+        ...INERT("the three combat cantrips are already prepared; more cantrips known change no fight", ["cantrip-expansion"]),
+        ...INERT("downtime or exploration: nothing in a fight", ["spellbook-prodigy", "call-wizardly-tools", "spatial-awareness", "keen-magical-detection", "magic-sense", "spell-tinker"]),
+        ...INERT("its effect is hiding or softening a spell, which no benchmark creature notices", ["conceal-spell", "nonlethal-spell", "incriminating-spell"]),
+        ...INERT("the benchmark's creatures have no resistances, status bonuses against magic, teleportation or illusions to disbelieve", ["overwhelming-energy", "irresistible-magic", "redirect-teleportation", "convincing-illusion"]),
+        ...INERT("no sustained spell on the Default line to keep up", ["effortless-concentration"]),
+        ...INERT("a weapon proficiency or critical specialization for a caster who never Strikes", ["weapon-expertise", "wizard-weapon-expertise", "weapon-specialization", "bespell-strikes"]),
+        ...INERT("a Magaambya branch that only widens Rooted Wisdom's curriculum; Rooted Wisdom here takes the Tempest-Sun Mages", ["cascade-bearers", "emerald-boughs", "rain-scribes", "uzunjati"]),
+        ...UNMODELLED("a class archetype (runelord, war mage): a different chassis and Build, not a school", ["runelord", "war-magic", "school-of-thassilonian-rune-magic", "envy", "gluttony", "greed", "lust", "pride", "sloth", "wrath"]),
+        ...UNMODELLED("Counterspell needs the foe's spell in a slot; the benchmark spellcaster's spells are generic", ["counterspell-prepared", "clever-counterspell", "shrink-spell", "reflect-spell"]),
+        ...UNMODELLED("summons are not modelled", ["explosive-arrival"]),
+        ...UNMODELLED("Recall Knowledge is not modelled", ["knowledge-is-power-wizard"]),
+        ...UNMODELLED("its fascination and an ally's temporary Focus Point have no seat in the engine", ["spellbinding-speech", "shared-focus"]),
+        ...UNMODELLED("merging two spells into one slot is not written yet", ["spell-combination"]),
+        "form-retention": { status: "inert", reason: "no wizard Build here casts a battle form" },
+    },
 };
+
+/** The feats a Build holds at `level`: the Default line with any picks at their Slots, plus what its school grants. */
+function featsFor(level, subclass, picks) {
+    const feats = new Set();
+    for (const [slot, def] of Object.entries(LINE)) {
+        const n = Number(slot);
+        if (n > level) continue;
+        let pick = picks[slot] ?? def;
+        if (n === 8 && picks[slot] === undefined && subclass === "unified-magical-theory") pick = "bond-conservation";
+        if (pick && pick !== "none") feats.add(pick);
+    }
+    if (subclass === "unified-magical-theory") feats.add(feats.has("widen-spell") ? "reach-spell" : "widen-spell");
+    // Experimental Spellshaping: a free 1st-level spellshape feat, and from 4th a daily one of up to half the level.
+    if (feats.has("experimental-spellshaping")) {
+        feats.add(feats.has("widen-spell") ? "reach-spell" : "widen-spell");
+        if (level >= 20) feats.add("quickened-casting");
+        else if (level >= 16) feats.add("knockback-spell");
+        else if (level >= 4) feats.add("elemental-defense");
+    }
+    return feats;
+}
 
 /** The school spell as an action at the focus rank, or null if it does nothing the Simulator models. */
 function schoolSpell(slug, c, rank) {
@@ -323,12 +931,22 @@ function schoolSpell(slug, c, rank) {
         }
         case "charming-push":
         case "scramble-body":
+        case "appeal-to-authority":
+        case "unexpected-windfall":
+        case "grasping-vine":
+        case "debilitating-terror":
+        case "circle-of-weakness":
+        case "halcyon-mists":
+        case "unsettling-perspective":
+        case "hot-air":
+        case "conjured-clockwork":
+        case "call-the-ten":
             return castSpell(slug, c, { rank, focus: true });
         // spells/focus/protective-wards.json: 1 action, +1 status bonus to AC in a 5-ft emanation that grows 5 ft per
         // Sustain (to 30 ft). Read as a 15-ft aura for a minute; Sustaining is not charged.
         case "protective-wards":
             return {
-                id: "protective-wards", name: "Protective Wards", kind: "buff", cost: 1, radius: 15, rank, resource: { focus: 1 },
+                id: "protective-wards", name: "Protective Wards", kind: "buff", cost: 1, radius: 15, rank, resource: { focus: 1 }, spell: true,
                 traits: ["aura", "focus", "manipulate", "wizard"],
                 effect: { slug: "protective-wards", modifiers: [{ domains: ["ac"], value: 1, type: "status" }], duration: rounds(ONE_MINUTE) },
             };
@@ -336,18 +954,106 @@ function schoolSpell(slug, c, rank) {
         // runes) with a spell attack; the weapon's damage plus the spellcasting modifier.
         case "hand-of-the-apprentice":
             return {
-                id: "hand-of-the-apprentice", name: "Hand of the Apprentice", kind: "strike", cost: 1, rank, range: 500,
+                id: "hand-of-the-apprentice", name: "Hand of the Apprentice", kind: "strike", cost: 1, rank, range: 500, spell: true,
                 attack: c.spellAttack, damage: `${c.strikingDice}d4+${c.attr.int}`, type: "bludgeoning",
                 traits: ["attack", "focus", "manipulate", "wizard", "ranged"], resource: { focus: 1 },
             };
+        // spells/focus/spiral-of-horrors.json (Boundary, advanced): 2 actions, enemies within a 30-ft emanation are
+        // frightened 1 and cannot go below 1 for a minute (the plugin holds it).
+        case "spiral-of-horrors": {
+            return {
+                id: "spiral-of-horrors", name: "Spiral of Horrors", kind: "custom", cost: 2, rank, resource: { focus: 1 }, spell: true,
+                traits: ["aura", "concentrate", "emotion", "fear", "focus", "manipulate", "mental", "wizard"],
+                candidates: (fight, actor) => (actor.memory.spiralUntil > fight.round ? [] : [{ targets: foesOf(fight, actor) }]),
+                score: (fight, actor, cand) => cand.targets.filter((f) => distance(actor, f) <= 40).length * 2.5 * 0.05 * 4 * threatPerAction(fight, cand.targets[0]),
+                run: (fight, actor) => {
+                    actor.memory.spiralUntil = fight.round + ONE_MINUTE;
+                    for (const f of foesOf(fight, actor)) if (distance(actor, f) <= 30) addCondition(f, { slug: "frightened", value: 1, source: actor.id, feature: "spiral-of-horrors" });
+                },
+            };
+        }
         default:
             return null;
     }
 }
 
-export function build(level, { subclass = meta.defaultSubclass, seat = "wizard" } = {}) {
+/**
+ * The wizard's own plugin: the school's reactions (energy absorption, rapid retreat, capital dividend, community
+ * restoration), spiral of horrors' hold on fear, Linked Focus, Reprepare Spell.
+ */
+function wizardPlugin({ advanced, rank, level, feats }) {
+    const react = (owner) => owner.focus >= 1 && !owner.reactionUsed && isUp(owner);
+    return {
+        id: "wizard-school",
+        on: {
+            encounterStart: ({ owner }) => {
+                owner.memory.spiralUntil = 0;
+            },
+            beforeDamage: ({ fight, target, hit, physical, owner }) => {
+                if (target !== owner || hit.amount <= 0) return;
+                let prevented = 0;
+                let feature = null;
+                if (advanced === "energy-absorption" && !physical && hit.amount >= 10 && react(owner)) {
+                    // spells/focus/energy-absorption.json: resistance 15 (+5 per rank above 4th) to the triggering energy.
+                    prevented = Math.min(hit.amount, 15 + 5 * (rank - 4));
+                    feature = "energy-absorption";
+                } else if (advanced === "rapid-retreat" && hit.amount >= Math.max(10, level) && react(owner)) {
+                    // spells/focus/rapid-retreat.json: teleport 20 ft out of harm and resist the damage by its level.
+                    prevented = Math.min(hit.amount, level);
+                    feature = "rapid-retreat";
+                    owner.position -= 20;
+                } else if (advanced === "capital-dividend" && hit.amount >= owner.hp + owner.temp && react(owner)) {
+                    // spells/focus/capital-dividend.json: reduced to 0 Hit Points, remain at 1.
+                    prevented = hit.amount - (owner.hp + owner.temp - 1);
+                    feature = "capital-dividend";
+                }
+                if (!feature) return;
+                owner.focus -= 1;
+                owner.reactionUsed = true;
+                hit.amount -= prevented;
+                fight.telemetry.add(owner.seat, "mitigated", prevented, feature);
+            },
+            actionEnd: ({ fight, actor, action, choice, owner }) => {
+                if (actor !== owner) return;
+                // spells/focus/community-restoration.json: a slot spell that helps allies without harming them gives 2 ×
+                // its rank in temporary Hit Points to the caster and as much to share among them.
+                if (advanced === "community-restoration" && action.resource?.slot && action.kind === "custom" && !action.damage && react(owner)) {
+                    owner.focus -= 1;
+                    owner.reactionUsed = true;
+                    const amount = 2 * (action.rank ?? 1);
+                    for (const t of [owner, ...(choice.targets ?? [])]) t.temp = Math.max(t.temp, amount);
+                }
+                // feats/class/wizard/level-4/linked-focus.json: once a day, a curriculum spell cast gives back a Focus Point.
+                if (feats.has("linked-focus") && action.curriculum && !owner.dayUsed.get("linked-focus") && owner.focus < owner.focusMax) {
+                    owner.dayUsed.set("linked-focus", 1);
+                    owner.focus += 1;
+                }
+            },
+            // Spiral of horrors: an enemy within 30 ft cannot reduce its frightened value below 1 while it lasts.
+            turnEnd: ({ fight, actor, owner }) => {
+                if (!(owner.memory.spiralUntil > fight.round) || actor.side === owner.side || !isUp(actor) || distance(owner, actor) > 30) return;
+                addCondition(actor, { slug: "frightened", value: 1, source: owner.id, feature: "spiral-of-horrors" });
+            },
+            // feats/class/wizard/level-18/reprepare-spell.json: 10 minutes to prepare again a spell of 4th rank or lower
+            // with no duration that was cast today.
+            rest: ({ owner }) => {
+                if (!feats.has("reprepare-spell") || owner.dead) return;
+                for (let r = 4; r >= 1; r--) {
+                    const spent = owner.spec.actions.find((a) => a.resource?.slot === r && !a.lasting && (owner.dayUsed.get(a.id) ?? 0) > 0);
+                    if (!spent) continue;
+                    owner.dayUsed.set(spent.id, owner.dayUsed.get(spent.id) - 1);
+                    owner.slots[r] = (owner.slots[r] ?? 0) + 1;
+                    break;
+                }
+            },
+        },
+    };
+}
+
+export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "wizard" } = {}) {
     const school = SCHOOLS[subclass];
     if (!school) throw new Error(`Unknown arcane school "${subclass}"; one of ${meta.subclasses.join(", ")}`);
+    const feats = featsFor(level, subclass, picks);
     const c = chassisFor("wizard", {
         level, key: "int",
         attributes: { int: "key", dex: "mid", con: "mid", wis: "low", str: "dump", cha: "dump" },
@@ -358,40 +1064,104 @@ export function build(level, { subclass = meta.defaultSubclass, seat = "wizard" 
     c.strikingDice = level >= 19 ? 4 : level >= 12 ? 3 : level >= 4 ? 2 : 1;
     const top = Math.min(9, highestRank(level));
     const regular = fullCasterSlots(level);
-    const slots = { ...regular };
+    const count = { ...regular };
+    const extra = {};
+    const add = (r, n = 1) => {
+        if (r >= 1 && r <= top) extra[r] = (extra[r] ?? 0) + n;
+    };
 
-    // Each rank's prepared spells: the regular slots from the arcane line, plus the curriculum slot.
-    const plan = [];
-    for (let r = 1; r <= top; r++) {
-        const spells = fill(ARCANE_LINE[r], regular[r]);
-        const extra = school.curriculum?.[r];
-        if (school.curriculum) slots[r] += 1;                // the curriculum slot exists even if its spell is no use here
-        if (extra) spells.push(extra);
-        // Drain Bonded Item: one spell already cast, recast — read as one more of the rank's first choice.
-        if (subclass === "unified-magical-theory" || r === top) {
-            slots[r] += 1;
-            spells.push(ARCANE_LINE[r][0]);
+    // The thesis's slot changes. Spell Blending: two slots of each low rank (the 1st, and every rank at least four below
+    // the highest) become one slot two ranks higher.
+    if (feats.has("spell-blending")) {
+        for (let r = 1; r + 2 <= top && (r === 1 || r <= top - 4); r++) {
+            if (count[r] < 2) continue;
+            count[r] -= 2;
+            add(r + 2);
         }
-        plan.push({ rank: r, spells });
     }
-    if (regular[10]) plan.push({ rank: 10, spells: fill(ARCANE_LINE[10], regular[10]) });
+    // Staff Nexus: the lowest spells expended into charges — one, two at 8th, three at 16th — each charge a force barrage.
+    let staffCharges = 0;
+    if (feats.has("staff-nexus")) {
+        const n = level >= 16 ? 3 : level >= 8 ? 2 : 1;
+        const r = top >= 2 ? 2 : 1;
+        const spend = Math.min(n, count[r] - 1);
+        count[r] -= spend;
+        staffCharges = spend * r;
+    }
+    if (feats.has("scroll-adept")) { add(top - 2); add(top - 3); }           // two temporary scrolls, ranks 2+ below the highest
+    if (feats.has("bond-conservation")) add(top - 2);                         // a second drain, 2 ranks lower
+    if (feats.has("superior-bond")) add(top - 2);                             // another drain, 2 ranks lower
+    if (feats.has("spell-mastery")) for (const r of [9, 8, 7, 6]) add(r);     // four mastered spells, a slot each
+    // Arcane Bond: one spell recast a day, read as one more of the top rank's first choice (unified magical theory: every rank).
+    for (let r = 1; r <= top; r++) if (subclass === "unified-magical-theory" || r === top) add(r);
+
+    const plan = [];
+    const slots = {};
+    for (let r = 1; r <= top; r++) {
+        const line = lineFor(ARCANE, school.prefer, r);
+        const spells = [...fill(line, count[r]), ...fill(line, extra[r] ?? 0)];
+        const curriculum = school.curriculum?.[r] ?? null;
+        slots[r] = count[r] + (extra[r] ?? 0);
+        if (school.curriculum) {
+            slots[r] += 1;                                                    // the curriculum slot exists even if its spell is no use here
+            if (curriculum) spells.push(curriculum);
+        }
+        plan.push({ rank: r, spells, curriculum });
+    }
+    if (regular[10]) {
+        slots[10] = regular[10] + (feats.has("archwizards-might") ? 1 : 0);
+        plan.push({ rank: 10, spells: fill(ARCANE[10].blast, slots[10]) });
+    }
 
     const cr = cantripRank(level);
     const focusAction = school.focus ? schoolSpell(school.focus, c, cr) : null;
+    const advanced = feats.has("advanced-school-spell") ? school.advanced : null;
+    const advancedAction = advanced ? schoolSpell(advanced, c, cr) : null;
+    // A focus pool of 1 (the initial school spell), one more with Advanced School Spell.
+    const pool = Math.min(3, 1 + (feats.has("advanced-school-spell") ? 1 : 0));
+
+    let actions = [
+        ...CANTRIPS.map((s) => castSpell(s, c, { rank: cr })),
+        ...(focusAction ? [focusAction] : []),
+        ...(advancedAction ? [advancedAction] : []),
+        ...preparedSlots(c, plan),
+        ...(staffCharges ? forceBarrage(1, { copies: staffCharges, id: "staff-nexus-force-barrage" }) : []),
+    ];
+    // feats/class/wizard/level-4/spell-protection-array.json: +1 status to saves against magic in a 5-ft burst within 30 ft
+    // until the end of the next turn (Sustain not charged: read as 2 rounds on the two front allies).
+    if (feats.has("spell-protection-array")) {
+        actions.push({
+            id: "spell-protection-array", name: "Spell Protection Array", kind: "custom", cost: 1, traits: ["arcane", "manipulate"],
+            candidates: (fight, actor) => {
+                if (!casterFoes(fight, actor) || actor.memory.arrayRound >= fight.round) return [];
+                const front = alliesOf(fight, actor).filter((a) => isUp(a) && distance(actor, a) <= 30).sort((a, b) => b.position - a.position).slice(0, 2);
+                return front.length ? [{ targets: front }] : [];
+            },
+            score: (fight, actor, cand) => cand.targets.length * 0.5 * casterFoes(fight, actor),
+            run: (fight, actor, choice) => {
+                actor.memory.arrayRound = fight.round + 1;
+                for (const t of choice.targets) addEffect(t, { slug: "spell-protection-array", feature: "spell-protection-array", modifiers: [{ domains: ["saving-throw"], value: 1, type: "status" }], expiry: { of: actor.id, phase: "end", turns: 2 } }, actor.id);
+            },
+        });
+    }
+    actions = withShapes(actions, feats, { top, mastery: feats.has("spellshape-mastery") });
+
+    const coverage = coverageOf(feats, { handles: new Set(PLAYED), marks: meta.marks, extraModelled: [paizoItem(school.feature)?.name ?? subclass] });
+    if (!school.focus) coverage.unmodelled.push({ item: `${subclass} initial school spell`, what: "nothing in it reaches the benchmark's fights" });
+    if (feats.has("advanced-school-spell") && !school.advanced) coverage.unmodelled.push({ item: `${subclass} advanced school spell`, what: "not modelled" });
     return {
         id: seat, name: "Wizard", side: "party", level, formation: "back",
         hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC,
         skills: { arcana: skillModifier(c.attr.int, primarySkill(level), level) },
         saveAdjustments: saveAdjustmentsAt("wizard", level),
-        // A focus pool of 1 (the initial school spell); Advanced School Spell at 8th adds a second school spell and point.
-        resources: { slots, focus: focusAction ? (level >= 8 ? 2 : 1) : 0 },
-        actions: [
-            castSpell("electric-arc", c, { rank: cr }),
-            castSpell("ignition", c, { rank: cr }),
-            castSpell("telekinetic-projectile", c, { rank: cr }),
-            ...(focusAction ? [focusAction] : []),
-            ...preparedSlots(c, plan),
-        ],
+        resources: { slots, focus: pool },
+        actions,
         policy: casterPolicy(),
+        plugins: [
+            casterPlugin({ feats, refill: feats.has("bonded-focus"), label: "wizard" }),
+            wizardPlugin({ advanced, rank: cr, level, feats }),
+        ],
+        coverage,
+        notes: { school: subclass, thesis: [...feats].find((f) => meta.slots[0].includes(f)) ?? "none", feats: [...feats] },
     };
 }
