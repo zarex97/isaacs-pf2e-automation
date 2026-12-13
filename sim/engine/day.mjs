@@ -39,7 +39,7 @@ export function runDay(o) {
             telemetry,
             roundCap: o.roundCap,
             startDistance: o.startDistance,
-            allowance: slotPlan(alive, o.encounters.length - i, o.severe),
+            allowance: slotPlan(alive, Math.max(o.encounters.length, o.budgetFights ?? 0) - i, o.severe),
             log: o.log,
         });
         const result = fight.run();
@@ -81,19 +81,18 @@ function settle(party) {
 }
 
 /**
- * Rest: Refocus restores a Focus Point per 10 minutes; the best medic Treats Wounds on one patient per 10 minutes,
- * the most hurt first. A medic is a spec's `medicine: { modifier, dc, bonus }` (dc 15/20/30/40 with bonus 0/10/30/50).
+ * A short rest between fights (10 minutes by default): every wounded character gets one Treat Wounds from the best
+ * medic, the most hurt first — the party shares the work, as a table does — and everyone Refocuses once per 10
+ * minutes. A medic is a spec's `medicine: { modifier, dc, bonus }` (dc 15/20/30/40 with bonus 0/10/30/50). Treat
+ * Wounds' hour of immunity means a longer rest heals no more.
  */
 export function rest(party, rng, minutes, fight) {
-    const blocks = Math.floor(minutes / 10);
+    const blocks = Math.max(1, Math.floor(minutes / 10));
     const living = party.filter((c) => !c.dead);
     for (const c of living) c.focus = Math.min(c.focusMax, c.focus + blocks);
     const medic = living.filter((c) => c.spec.medicine && c.hp > 0).sort((a, b) => b.spec.medicine.modifier - a.spec.medicine.modifier)[0];
-    const treated = new Set();
-    for (let b = 0; b < blocks && medic; b++) {
-        const patient = living.filter((c) => c.hp < c.maxHp && !treated.has(c)).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
-        if (!patient) break;
-        treated.add(patient);
+    const patients = medic ? living.filter((c) => c.hp < c.maxHp).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp) : [];
+    for (const patient of patients) {
         const { modifier, dc = 15, bonus = 0 } = medic.spec.medicine;
         const degree = judge(rng.die(20), modifier, dc);
         if (degree === CRITICAL_FAILURE) {

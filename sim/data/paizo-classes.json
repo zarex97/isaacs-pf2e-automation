@@ -1,0 +1,6561 @@
+{
+ "source": "pf2e system packs",
+ "pf2eVersion": "8.3.0",
+ "classes": {
+  "alchemist": {
+   "hp": 8,
+   "keyAttributes": [
+    "int"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 0
+    },
+    "simple": {
+     "1": 1,
+     "7": 2,
+     "15": 3
+    },
+    "unarmed": {
+     "1": 1,
+     "7": 2,
+     "15": 3
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "medium": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "fortitude": {
+     "1": 2,
+     "11": 3
+    },
+    "reflex": {
+     "1": 2,
+     "15": 3
+    },
+    "will": {
+     "1": 1,
+     "7": 2
+    },
+    "perception": {
+     "1": 1,
+     "9": 2
+    },
+    "classDC": {
+     "1": 1,
+     "9": 2,
+     "17": 3
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 11,
+     "save": "fortitude",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Chemical Hardiness"
+    },
+    {
+     "level": 15,
+     "save": "reflex",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Explosion Dodger"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Alchemy",
+     "slug": null,
+     "rules": [
+      "GrantItem",
+      "Note"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Research Field",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Field Discovery",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Powerful Alchemy",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Will Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 7,
+     "name": "Alchemical Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Perception Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 9,
+     "name": "Double Brew",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 9,
+     "name": "Alchemical Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Chemical Hardiness",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Advanced Vials",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Medium Armor Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Greater Field Discovery",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Alchemical Weapon Mastery",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Explosion Dodger",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Abundant Vials",
+     "slug": null,
+     "rules": [
+      "GrantItem",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Alchemical Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Medium Armor Mastery",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "animist": {
+   "hp": 8,
+   "keyAttributes": [
+    "wis"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 0
+    },
+    "simple": {
+     "1": 1,
+     "11": 2
+    },
+    "unarmed": {
+     "1": 1,
+     "11": 2
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "11": 2
+    },
+    "medium": {
+     "1": 1,
+     "11": 2
+    },
+    "unarmored": {
+     "1": 1,
+     "11": 2
+    },
+    "fortitude": {
+     "1": 1,
+     "3": 2
+    },
+    "reflex": {
+     "1": 1,
+     "11": 2
+    },
+    "will": {
+     "1": 2,
+     "13": 3
+    },
+    "perception": {
+     "1": 1,
+     "9": 2
+    },
+    "classDC": {
+     "1": 1
+    },
+    "spellcasting": {
+     "1": 1,
+     "7": 2,
+     "15": 3,
+     "19": 4
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 13,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Master of Mind and Spirit"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Apparition Attunement",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 1,
+     "name": "Animistic Practice",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Animist & Apparition Spellcasting",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 3,
+     "name": "Fortitude Expertise",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Third Apparition",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Expert Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Perception Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Expert Protections",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Simple Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Master of Mind and Spirit",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Fourth Apparition",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Master Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Supreme Incarnation",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Legendary Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    }
+   ]
+  },
+  "barbarian": {
+   "hp": 12,
+   "keyAttributes": [
+    "str"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "simple": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "unarmed": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "medium": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "fortitude": {
+     "1": 2,
+     "7": 3,
+     "13": 4
+    },
+    "reflex": {
+     "1": 1,
+     "9": 2
+    },
+    "will": {
+     "1": 2,
+     "15": 3
+    },
+    "perception": {
+     "1": 2,
+     "17": 3
+    },
+    "classDC": {
+     "1": 1,
+     "11": 2,
+     "19": 3
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 7,
+     "save": "fortitude",
+     "adjustment": {
+      "success": "to-critical-success"
+     },
+     "feature": "Juggernaut"
+    },
+    {
+     "level": 13,
+     "save": "fortitude",
+     "adjustment": {
+      "criticalFailure": "one-degree-better"
+     },
+     "feature": "Greater Juggernaut"
+    },
+    {
+     "level": 15,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Indomitable Will"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Instinct",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem",
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Rage",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Quick-Tempered",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Furious Footfalls",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Brutality",
+     "slug": null,
+     "rules": [
+      "CriticalSpecialization"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Juggernaut",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Reflex Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 9,
+     "name": "Raging Resistance",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Mighty Rage",
+     "slug": null,
+     "rules": [
+      "RollOption",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Greater Juggernaut",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess",
+      "Note"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Medium Armor Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Weapon Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Indomitable Will",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Greater Weapon Specialization (Barbarian)",
+     "slug": null,
+     "rules": [
+      "AdjustModifier",
+      "RollOption"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Perception Mastery",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Revitalizing Rage",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Devastator",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Armor Mastery",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    }
+   ]
+  },
+  "bard": {
+   "hp": 8,
+   "keyAttributes": [
+    "cha"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 1,
+     "11": 2
+    },
+    "simple": {
+     "1": 1,
+     "11": 2
+    },
+    "unarmed": {
+     "1": 1,
+     "11": 2
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "13": 2
+    },
+    "medium": {
+     "1": 0
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2
+    },
+    "fortitude": {
+     "1": 1,
+     "9": 2
+    },
+    "reflex": {
+     "1": 1,
+     "3": 2
+    },
+    "will": {
+     "1": 2,
+     "9": 3,
+     "17": 4
+    },
+    "perception": {
+     "1": 2,
+     "11": 3
+    },
+    "classDC": {
+     "1": 1
+    },
+    "spellcasting": {
+     "1": 1,
+     "7": 2,
+     "15": 3,
+     "19": 4
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 9,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Performer's Heart"
+    },
+    {
+     "level": 17,
+     "save": "will",
+     "adjustment": {
+      "criticalFailure": "one-degree-better"
+     },
+     "feature": "Greater Performer's Heart"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Spell Repertoire",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Composition Spells",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 1,
+     "name": "Muses",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Occult Spellcasting",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 3,
+     "name": "Reflex Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 3,
+     "name": "Signature Spells",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 7,
+     "name": "Expert Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Performer's Heart",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Fortitude Expertise",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Perception Mastery",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Bard Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "CriticalSpecialization"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Light Armor Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Master Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Greater Performer's Heart",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess",
+      "Note"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Magnum Opus",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Legendary Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    }
+   ]
+  },
+  "champion": {
+   "hp": 10,
+   "keyAttributes": [
+    "dex",
+    "str"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "simple": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "unarmed": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "heavy": {
+     "1": 1,
+     "7": 2,
+     "13": 3,
+     "17": 4
+    },
+    "light": {
+     "1": 1,
+     "7": 2,
+     "13": 3,
+     "17": 4
+    },
+    "medium": {
+     "1": 1,
+     "7": 2,
+     "13": 3,
+     "17": 4
+    },
+    "unarmored": {
+     "1": 1,
+     "7": 2,
+     "13": 3,
+     "17": 4
+    },
+    "fortitude": {
+     "1": 2,
+     "9": 3
+    },
+    "reflex": {
+     "1": 1,
+     "9": 2
+    },
+    "will": {
+     "1": 2,
+     "11": 3
+    },
+    "perception": {
+     "1": 1,
+     "11": 2
+    },
+    "classDC": {
+     "1": 1,
+     "9": 2,
+     "17": 3
+    },
+    "spellcasting": {
+     "1": 1,
+     "9": 2,
+     "17": 3
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 9,
+     "save": "fortitude",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Sacred Body"
+    },
+    {
+     "level": 11,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Divine Will"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Deity (Champion)",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem",
+      "ActorTraits",
+      "AdjustStrike"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Cause",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Devotion Spells",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 1,
+     "name": "Shield Block",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Blessing of the Devoted",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Armor Expertise",
+     "slug": null,
+     "rules": [
+      "Resistance"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Champion Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 9,
+     "name": "Reflex Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 9,
+     "name": "Relentless Reaction",
+     "slug": null,
+     "rules": [
+      "ItemAlteration",
+      "FlatModifier"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Sacred Body",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Exalted Reaction",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Divine Will",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Perception Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Armor Mastery",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Martial Weapon Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Greater Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Champion Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 17,
+     "name": "Legendary Armor",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Hero's Defiance",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "cleric": {
+   "hp": 8,
+   "keyAttributes": [
+    "wis"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 0
+    },
+    "simple": {
+     "1": 1
+    },
+    "unarmed": {
+     "1": 1
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 0
+    },
+    "medium": {
+     "1": 0
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2
+    },
+    "fortitude": {
+     "1": 1
+    },
+    "reflex": {
+     "1": 1,
+     "11": 2
+    },
+    "will": {
+     "1": 2,
+     "9": 3
+    },
+    "perception": {
+     "1": 1,
+     "5": 2
+    },
+    "classDC": {
+     "1": 1
+    },
+    "spellcasting": {
+     "1": 1
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 9,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Resolute Faith"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Deity (Cleric)",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem",
+      "ActorTraits",
+      "Strike",
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Cleric Spellcasting",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 1,
+     "name": "Doctrine",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "First Doctrine",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Divine Font",
+     "slug": null,
+     "rules": [
+      "ChoiceSet"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Second Doctrine",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Perception Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 7,
+     "name": "Third Doctrine",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Resolute Faith",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Reflex Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Fourth Doctrine",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Divine Defense",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Fifth Doctrine",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Final Doctrine",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Miraculous Spell",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "commander": {
+   "hp": 8,
+   "keyAttributes": [
+    "int"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "simple": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "unarmed": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "heavy": {
+     "1": 1,
+     "11": 2,
+     "17": 3
+    },
+    "light": {
+     "1": 1,
+     "11": 2,
+     "17": 3
+    },
+    "medium": {
+     "1": 1,
+     "11": 2,
+     "17": 3
+    },
+    "unarmored": {
+     "1": 1,
+     "11": 2,
+     "17": 3
+    },
+    "fortitude": {
+     "1": 1,
+     "9": 2
+    },
+    "reflex": {
+     "1": 2,
+     "15": 3
+    },
+    "will": {
+     "1": 2,
+     "11": 3
+    },
+    "perception": {
+     "1": 2,
+     "13": 3
+    },
+    "classDC": {
+     "1": 1,
+     "7": 2,
+     "15": 3,
+     "19": 4
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 11,
+     "save": "will",
+     "adjustment": {
+      "success": "to-critical-success"
+     },
+     "feature": "Commanding Will"
+    },
+    {
+     "level": 15,
+     "save": "reflex",
+     "adjustment": {
+      "success": "to-critical-success"
+     },
+     "feature": "Battlefield Intuition"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Commander's Banner",
+     "slug": null,
+     "rules": [
+      "RollOption",
+      "Aura"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Tactics",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Drilled Reactions",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 1,
+     "name": "Shield Block",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Warfare Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 5,
+     "name": "Military Expertise",
+     "slug": null,
+     "rules": [
+      "CriticalSpecialization"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Expert Tactician",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Fortitude Expertise",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Commanding Will",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Armor Expertise",
+     "slug": null,
+     "rules": [
+      "Resistance"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Weapon Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Perception Mastery",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Master Tactician",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Greater Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Battlefield Intuition",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Armor Mastery",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Legendary Tactician",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    }
+   ]
+  },
+  "druid": {
+   "hp": 8,
+   "keyAttributes": [
+    "wis"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 0
+    },
+    "simple": {
+     "1": 1,
+     "11": 2
+    },
+    "unarmed": {
+     "1": 1,
+     "11": 2
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "13": 2
+    },
+    "medium": {
+     "1": 1,
+     "13": 2
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2
+    },
+    "fortitude": {
+     "1": 1,
+     "3": 2
+    },
+    "reflex": {
+     "1": 1,
+     "5": 2
+    },
+    "will": {
+     "1": 2,
+     "11": 3
+    },
+    "perception": {
+     "1": 1,
+     "3": 2
+    },
+    "classDC": {
+     "1": 1
+    },
+    "spellcasting": {
+     "1": 1,
+     "7": 2,
+     "15": 3,
+     "19": 4
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 11,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Wild Willpower"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Anathema (Druid)",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 1,
+     "name": "Druid Spellcasting",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 1,
+     "name": "Druidic Order",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Wildsong",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 1,
+     "name": "Shield Block",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Voice of Nature",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Perception Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 3,
+     "name": "Fortitude Expertise",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Reflex Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 7,
+     "name": "Expert Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Wild Willpower",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Medium Armor Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Master Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Legendary Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Primal Hierophant",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "exemplar": {
+   "hp": 10,
+   "keyAttributes": [
+    "dex",
+    "str"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "simple": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "unarmed": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "medium": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "fortitude": {
+     "1": 2,
+     "15": 3
+    },
+    "reflex": {
+     "1": 1,
+     "9": 2
+    },
+    "will": {
+     "1": 2,
+     "7": 3,
+     "13": 4
+    },
+    "perception": {
+     "1": 1,
+     "9": 2,
+     "17": 3
+    },
+    "classDC": {
+     "1": 1,
+     "9": 2,
+     "17": 3
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 7,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Unassailable Soul"
+    },
+    {
+     "level": 13,
+     "save": "will",
+     "adjustment": {
+      "criticalFailure": "one-degree-better"
+     },
+     "feature": "Greater Unassailable Soul"
+    },
+    {
+     "level": 15,
+     "save": "fortitude",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Mortality Reforged"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Shield Block",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Humble Strikes",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Divine Spark and Ikons",
+     "slug": null,
+     "rules": [
+      "GrantItem",
+      "ChoiceSet",
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Root Epithet",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Spirit Striking",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Unassailable Soul",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Dominion Epithet",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Perception Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 9,
+     "name": "Divine Premonition",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 9,
+     "name": "Godly Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Greater Unassailable Soul",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Divine Weapon Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Burnished Armor Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Sovereignty Epithet",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Greater Spirit Striking",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Mortality Reforged",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Deific Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 17,
+     "name": "Perception Mastery",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Burnished Armor Mastery",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "fighter": {
+   "hp": 10,
+   "keyAttributes": [
+    "dex",
+    "str"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "martial": {
+     "1": 2,
+     "13": 3,
+     "19": 4
+    },
+    "simple": {
+     "1": 2,
+     "13": 3,
+     "19": 4
+    },
+    "unarmed": {
+     "1": 2,
+     "13": 3,
+     "19": 4
+    },
+    "heavy": {
+     "1": 1,
+     "11": 2,
+     "17": 3
+    },
+    "light": {
+     "1": 1,
+     "11": 2,
+     "17": 3
+    },
+    "medium": {
+     "1": 1,
+     "11": 2,
+     "17": 3
+    },
+    "unarmored": {
+     "1": 1,
+     "11": 2,
+     "17": 3
+    },
+    "fortitude": {
+     "1": 2,
+     "9": 3
+    },
+    "reflex": {
+     "1": 2,
+     "15": 3
+    },
+    "will": {
+     "1": 1,
+     "3": 2
+    },
+    "perception": {
+     "1": 2,
+     "7": 3
+    },
+    "classDC": {
+     "1": 1,
+     "11": 2,
+     "19": 3
+    },
+    "chosenWeapon": {
+     "5": 3,
+     "13": 4
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 3,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Bravery"
+    },
+    {
+     "level": 9,
+     "save": "fortitude",
+     "adjustment": {
+      "success": "to-critical-success"
+     },
+     "feature": "Battle Hardened"
+    },
+    {
+     "level": 15,
+     "save": "reflex",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Tempered Reflexes"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Reactive Strike",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Shield Block",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Bravery",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Fighter Weapon Mastery",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "MartialProficiency",
+      "CriticalSpecialization"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Battlefield Surveyor",
+     "slug": null,
+     "rules": [
+      "FlatModifier"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Battle Hardened",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Combat Flexibility",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Fighter Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Armor Expertise",
+     "slug": null,
+     "rules": [
+      "Resistance"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Weapon Legend",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "MartialProficiency"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Tempered Reflexes",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Improved Flexibility",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Greater Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Armor Mastery",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Versatile Legend",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "guardian": {
+   "hp": 12,
+   "keyAttributes": [
+    "str"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "simple": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "unarmed": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "heavy": {
+     "1": 1,
+     "5": 2,
+     "11": 3,
+     "15": 4
+    },
+    "light": {
+     "1": 1,
+     "11": 2,
+     "15": 3
+    },
+    "medium": {
+     "1": 1,
+     "5": 2,
+     "11": 3,
+     "15": 4
+    },
+    "unarmored": {
+     "1": 1,
+     "11": 2,
+     "15": 3
+    },
+    "fortitude": {
+     "1": 2,
+     "9": 3
+    },
+    "reflex": {
+     "1": 1,
+     "7": 2
+    },
+    "will": {
+     "1": 2,
+     "17": 3
+    },
+    "perception": {
+     "1": 1,
+     "7": 2
+    },
+    "classDC": {
+     "1": 1,
+     "9": 2,
+     "19": 3
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 9,
+     "save": "fortitude",
+     "adjustment": {
+      "success": "to-critical-success"
+     },
+     "feature": "Battle Hardened"
+    },
+    {
+     "level": 17,
+     "save": "will",
+     "adjustment": {
+      "success": "to-critical-success"
+     },
+     "feature": "Unyielding Resolve"
+    },
+    {
+     "level": 19,
+     "save": "reflex",
+     "adjustment": {
+      "success": "to-critical-success"
+     },
+     "feature": "Guardian Mastery"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Taunt",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Guardian's Techniques",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Shield Block",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Guardian's Armor",
+     "slug": null,
+     "rules": [
+      "Resistance"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Tough To Kill",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Unbreakable Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 5,
+     "name": "Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Reaction Time",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 7,
+     "name": "Reflex Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 9,
+     "name": "Battle Hardened",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Guardian Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Unbreakable Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Weapon Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Unbreakable Legend",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 17,
+     "name": "Unyielding Resolve",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Greater Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Guardian Mastery",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier",
+      "AdjustDegreeOfSuccess"
+     ]
+    }
+   ]
+  },
+  "gunslinger": {
+   "hp": 8,
+   "keyAttributes": [
+    "dex"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "simple": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "unarmed": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "medium": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "fortitude": {
+     "1": 2,
+     "17": 3
+    },
+    "reflex": {
+     "1": 2,
+     "11": 3
+    },
+    "will": {
+     "1": 1,
+     "3": 2
+    },
+    "perception": {
+     "1": 2,
+     "7": 3,
+     "19": 4
+    },
+    "classDC": {
+     "1": 1,
+     "9": 2,
+     "17": 3
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 11,
+     "save": "reflex",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Blast Dodger"
+    },
+    {
+     "level": 17,
+     "save": "fortitude",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Lead Constitution"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Gunslinger's Way",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Slinger's Precision",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier",
+      "DamageDice",
+      "DamageAlteration",
+      "MartialProficiency"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Stubborn",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 5,
+     "name": "Gunslinger Weapon Mastery",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Perception Mastery",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Gunslinger Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 9,
+     "name": "Advanced Deed",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Blast Dodger",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Medium Armor Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Gunslinging Legend",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Greater Deed",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Greater Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Shootist's Edge",
+     "slug": null,
+     "rules": [
+      "RollOption"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Lead Constitution",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Perception Legend",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Medium Armor Mastery",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "inventor": {
+   "hp": 8,
+   "keyAttributes": [
+    "int"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "simple": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "unarmed": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "11": 2,
+     "19": 3
+    },
+    "medium": {
+     "1": 1,
+     "11": 2,
+     "19": 3
+    },
+    "unarmored": {
+     "1": 1,
+     "11": 2,
+     "19": 3
+    },
+    "fortitude": {
+     "1": 2,
+     "17": 3
+    },
+    "reflex": {
+     "1": 1,
+     "7": 2
+    },
+    "will": {
+     "1": 2,
+     "11": 3
+    },
+    "perception": {
+     "1": 1,
+     "13": 2
+    },
+    "classDC": {
+     "1": 1,
+     "9": 2,
+     "17": 3
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 11,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Churning Mind"
+    },
+    {
+     "level": 17,
+     "save": "fortitude",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Anvil's Hardness"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Peerless Inventor",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Shield Block",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Explode",
+     "slug": null,
+     "rules": [
+      "GrantItem",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Overdrive",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Innovation",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Reconfigure",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 3,
+     "name": "Expert Overdrive",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Inventor Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "CriticalSpecialization"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Master Overdrive",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Reflex Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 7,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Breakthrough Innovation",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Offensive Boost",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "DamageDice",
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Inventive Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Medium Armor Expertise (Inventor)",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Churning Mind",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Perception Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Complete Reconfiguration",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Inventor Weapon Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Greater Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Revolutionary Innovation",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Legendary Overdrive",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Anvil's Hardness",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Inventive Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Medium Armor Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Infinite Invention",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "investigator": {
+   "hp": 8,
+   "keyAttributes": [
+    "int"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "simple": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "unarmed": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "medium": {
+     "1": 0
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "fortitude": {
+     "1": 1,
+     "9": 2
+    },
+    "reflex": {
+     "1": 2,
+     "15": 3
+    },
+    "will": {
+     "1": 2,
+     "11": 3,
+     "17": 4
+    },
+    "perception": {
+     "1": 2,
+     "7": 3,
+     "13": 4
+    },
+    "classDC": {
+     "1": 1,
+     "9": 2,
+     "19": 3
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 11,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Dogged Will"
+    },
+    {
+     "level": 15,
+     "save": "reflex",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Savvy Reflexes"
+    },
+    {
+     "level": 17,
+     "save": "will",
+     "adjustment": {
+      "criticalFailure": "one-degree-better"
+     },
+     "feature": "Greater Dogged Will"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "On the Case",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Methodology",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Devise a Stratagem",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Strategic Strike",
+     "slug": null,
+     "rules": [
+      "DamageDice"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Keen Recollection",
+     "slug": null,
+     "rules": [
+      "FlatModifier"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Skillful Lessons",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 5,
+     "name": "Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Perception Mastery",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Fortitude Expertise",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Investigator Expertise",
+     "slug": null,
+     "rules": [
+      "ItemAlteration",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Deductive Improvisation",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Dogged Will",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Perception Legend",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Martial Weapon Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Light Armor Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Savvy Reflexes",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Greater Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Greater Dogged Will",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess",
+      "Note"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Light Armor Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Master Detective",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "kineticist": {
+   "hp": 8,
+   "keyAttributes": [
+    "con"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 0
+    },
+    "simple": {
+     "1": 1,
+     "11": 2
+    },
+    "unarmed": {
+     "1": 1,
+     "11": 2
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "medium": {
+     "1": 0
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "fortitude": {
+     "1": 2,
+     "7": 3,
+     "15": 4
+    },
+    "reflex": {
+     "1": 2,
+     "11": 3
+    },
+    "will": {
+     "1": 1,
+     "3": 2
+    },
+    "perception": {
+     "1": 1,
+     "9": 2
+    },
+    "classDC": {
+     "1": 1,
+     "7": 2,
+     "15": 3,
+     "19": 4
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 7,
+     "save": "fortitude",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Kinetic Durability"
+    },
+    {
+     "level": 11,
+     "save": "reflex",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Kinetic Quickness"
+    },
+    {
+     "level": 15,
+     "save": "fortitude",
+     "adjustment": {
+      "criticalFailure": "one-degree-better"
+     },
+     "feature": "Greater Kinetic Durability"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Kinetic Aura",
+     "slug": null,
+     "rules": [
+      "GrantItem",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Kinetic Gate",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Impulses",
+     "slug": null,
+     "rules": [
+      "SpecialStatistic",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Will Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 3,
+     "name": "Extract Element",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Gate's Threshold",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Kinetic Durability",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Kinetic Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 9,
+     "name": "Second Gate's Threshold",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Perception Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Reflow Elements",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Kinetic Quickness",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Light Armor Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Third Gate's Threshold",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Kinetic Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Greater Kinetic Durability",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess",
+      "Note"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Fourth Gate's Threshold",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Double Reflow",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Light Armor Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Kinetic Legend",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Final Gate",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "magus": {
+   "hp": 8,
+   "keyAttributes": [
+    "dex",
+    "str"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "simple": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "unarmed": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "11": 2,
+     "17": 3
+    },
+    "medium": {
+     "1": 1,
+     "11": 2,
+     "17": 3
+    },
+    "unarmored": {
+     "1": 1,
+     "11": 2,
+     "17": 3
+    },
+    "fortitude": {
+     "1": 2
+    },
+    "reflex": {
+     "1": 1,
+     "5": 2
+    },
+    "will": {
+     "1": 2,
+     "9": 3
+    },
+    "perception": {
+     "1": 1,
+     "9": 2
+    },
+    "classDC": {
+     "1": 1
+    },
+    "spellcasting": {
+     "1": 1,
+     "9": 2,
+     "17": 3
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 9,
+     "save": "will",
+     "adjustment": {
+      "success": "to-critical-success"
+     },
+     "feature": "Twofold Will"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Arcane Cascade",
+     "missing": true
+    },
+    {
+     "level": 1,
+     "name": "Spellstrike",
+     "missing": true
+    },
+    {
+     "level": 1,
+     "name": "Magus Spellcasting",
+     "missing": true
+    },
+    {
+     "level": 1,
+     "name": "Hybrid Study",
+     "missing": true
+    },
+    {
+     "level": 1,
+     "name": "Conflux Spells",
+     "missing": true
+    },
+    {
+     "level": 5,
+     "name": "Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Reflex Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 7,
+     "name": "Studious Spells",
+     "missing": true
+    },
+    {
+     "level": 7,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Perception Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 9,
+     "name": "Twofold Will",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Expert Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Medium Armor Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Weapon Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Greater Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Spell-Tempered Body",
+     "missing": true
+    },
+    {
+     "level": 17,
+     "name": "Medium Armor Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 17,
+     "name": "Master Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Double Spellstrike",
+     "missing": true
+    }
+   ]
+  },
+  "monk": {
+   "hp": 10,
+   "keyAttributes": [
+    "dex",
+    "str"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 0
+    },
+    "simple": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "unarmed": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 0
+    },
+    "medium": {
+     "1": 0
+    },
+    "unarmored": {
+     "1": 2,
+     "13": 3,
+     "17": 4
+    },
+    "fortitude": {
+     "1": 2
+    },
+    "reflex": {
+     "1": 2
+    },
+    "will": {
+     "1": 2
+    },
+    "perception": {
+     "1": 1,
+     "5": 2
+    },
+    "classDC": {
+     "1": 1,
+     "9": 2,
+     "17": 3
+    },
+    "pathToPerfection": {
+     "7": 3,
+     "11": 3,
+     "15": 4
+    },
+    "spellcasting": {
+     "9": 2,
+     "17": 3
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 7,
+     "save": "chosen",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Path to Perfection"
+    },
+    {
+     "level": 11,
+     "save": "chosen",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Second Path to Perfection"
+    },
+    {
+     "level": 15,
+     "save": "chosen",
+     "adjustment": {
+      "criticalFailure": "one-degree-better"
+     },
+     "feature": "Third Path to Perfection"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Flurry of Blows",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 1,
+     "name": "Powerful Fist",
+     "slug": null,
+     "rules": [
+      "Strike",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Mystic Strikes",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Incredible Movement",
+     "slug": null,
+     "rules": [
+      "FlatModifier"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Expert Strikes",
+     "slug": null,
+     "rules": [
+      "CriticalSpecialization"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Perception Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 7,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Path to Perfection",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "ActiveEffectLike",
+      "AdjustDegreeOfSuccess",
+      "RollOption"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Monk Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Metal Strikes",
+     "slug": null,
+     "rules": [
+      "AdjustStrike"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Second Path to Perfection",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "ActiveEffectLike",
+      "AdjustDegreeOfSuccess",
+      "RollOption"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Graceful Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Master Strikes",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Greater Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Third Path to Perfection",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "ActiveEffectLike",
+      "AdjustDegreeOfSuccess",
+      "Note"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Graceful Legend",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Adamantine Strikes",
+     "slug": null,
+     "rules": [
+      "AdjustStrike"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Perfected Form",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "necromancer": {
+   "hp": 8,
+   "keyAttributes": [
+    "int"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 0
+    },
+    "simple": {
+     "1": 1,
+     "11": 2
+    },
+    "unarmed": {
+     "1": 1,
+     "11": 2
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "13": 2
+    },
+    "medium": {
+     "1": 0
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2
+    },
+    "fortitude": {
+     "1": 2
+    },
+    "reflex": {
+     "1": 1,
+     "5": 2
+    },
+    "will": {
+     "1": 2
+    },
+    "perception": {
+     "1": 1,
+     "7": 2
+    },
+    "classDC": {
+     "1": 1
+    },
+    "spellcasting": {
+     "1": 1
+    }
+   },
+   "saveAdjustments": [],
+   "features": [
+    {
+     "level": 1,
+     "name": "Fatal Method",
+     "missing": true
+    },
+    {
+     "level": 1,
+     "name": "Necromancer Spellcasting",
+     "missing": true
+    },
+    {
+     "level": 1,
+     "name": "Grave Spells",
+     "missing": true
+    },
+    {
+     "level": 1,
+     "name": "Undead Lore",
+     "missing": true
+    },
+    {
+     "level": 1,
+     "name": "Mastery of Life and Death",
+     "missing": true
+    },
+    {
+     "level": 1,
+     "name": "Grim Fascination",
+     "missing": true
+    },
+    {
+     "level": 3,
+     "name": "Inevitable Return",
+     "missing": true
+    },
+    {
+     "level": 3,
+     "name": "Mental Wards",
+     "missing": true
+    },
+    {
+     "level": 5,
+     "name": "Reflex Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 7,
+     "name": "Perception Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 7,
+     "name": "Expert Necromancy",
+     "missing": true
+    },
+    {
+     "level": 11,
+     "name": "Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Unnatural Fortitude",
+     "missing": true
+    },
+    {
+     "level": 13,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Light Armor Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Master Necromancy",
+     "missing": true
+    },
+    {
+     "level": 17,
+     "name": "Undying Resilience",
+     "missing": true
+    },
+    {
+     "level": 19,
+     "name": "Epitaph",
+     "missing": true
+    },
+    {
+     "level": 19,
+     "name": "Legendary Necromancy",
+     "missing": true
+    }
+   ]
+  },
+  "oracle": {
+   "hp": 8,
+   "keyAttributes": [
+    "cha"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 0
+    },
+    "simple": {
+     "1": 1,
+     "11": 2
+    },
+    "unarmed": {
+     "1": 1,
+     "11": 2
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "13": 2
+    },
+    "medium": {
+     "1": 0
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2
+    },
+    "fortitude": {
+     "1": 1,
+     "9": 2
+    },
+    "reflex": {
+     "1": 1,
+     "13": 2
+    },
+    "will": {
+     "1": 2,
+     "7": 3,
+     "17": 4
+    },
+    "perception": {
+     "1": 1,
+     "11": 2
+    },
+    "classDC": {
+     "1": 1
+    },
+    "spellcasting": {
+     "1": 1,
+     "7": 2,
+     "15": 3,
+     "19": 4
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 7,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Mysterious Resolve"
+    },
+    {
+     "level": 17,
+     "save": "will",
+     "adjustment": {
+      "criticalFailure": "one-degree-better"
+     },
+     "feature": "Greater Mysterious Resolve"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Oracle Spellcasting",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 1,
+     "name": "Mystery",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Oracular Curse",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Revelation Spells",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 1,
+     "name": "Spell Repertoire",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Signature Spells",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 7,
+     "name": "Mysterious Resolve",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Expert Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Magical Fortitude",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Major Curse",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Divine Access",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Oracular Senses",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Premonition Reflexes",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Light Armor Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Master Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Greater Mysterious Resolve",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess",
+      "Note"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Extreme Curse",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Legendary Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Oracular Clarity",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "psychic": {
+   "hp": 6,
+   "keyAttributes": [],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 0
+    },
+    "simple": {
+     "1": 1,
+     "11": 2
+    },
+    "unarmed": {
+     "1": 1,
+     "11": 2
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 0
+    },
+    "medium": {
+     "1": 0
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2
+    },
+    "fortitude": {
+     "1": 1,
+     "9": 2
+    },
+    "reflex": {
+     "1": 1,
+     "5": 2
+    },
+    "will": {
+     "1": 2,
+     "11": 3,
+     "17": 4
+    },
+    "perception": {
+     "1": 1,
+     "11": 2
+    },
+    "classDC": {
+     "1": 1
+    },
+    "spellcasting": {
+     "1": 1,
+     "7": 2,
+     "15": 3,
+     "19": 4
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 11,
+     "save": "will",
+     "adjustment": {
+      "success": "to-critical-success"
+     },
+     "feature": "Walls of Will"
+    },
+    {
+     "level": 17,
+     "save": "will",
+     "adjustment": {
+      "criticalFailure": "to-failure"
+     },
+     "feature": "Fortress of Will"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Psychic Spellcasting",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 1,
+     "name": "Psi Cantrips and Amps",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "RollOption",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Unleash Psyche",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Subconscious Mind",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Conscious Mind",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Spell Repertoire",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Signature Spells",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 5,
+     "name": "Clarity of Focus",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Precognitive Reflexes",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 7,
+     "name": "Expert Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Fortitude Expertise",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Extrasensory Perception",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Walls of Will",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Personal Barrier",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Psychic Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier",
+      "RollOption"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Master Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Fortress of Will",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess",
+      "Note"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Infinite Mind",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Legendary Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    }
+   ]
+  },
+  "ranger": {
+   "hp": 10,
+   "keyAttributes": [
+    "dex",
+    "str"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "simple": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "unarmed": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "11": 2,
+     "19": 3
+    },
+    "medium": {
+     "1": 1,
+     "11": 2,
+     "19": 3
+    },
+    "unarmored": {
+     "1": 1,
+     "11": 2,
+     "19": 3
+    },
+    "fortitude": {
+     "1": 2,
+     "11": 3
+    },
+    "reflex": {
+     "1": 2,
+     "7": 3,
+     "15": 4
+    },
+    "will": {
+     "1": 1,
+     "3": 2
+    },
+    "perception": {
+     "1": 2,
+     "7": 3,
+     "15": 4
+    },
+    "classDC": {
+     "1": 1,
+     "9": 2,
+     "17": 3
+    },
+    "spellcasting": {
+     "9": 2,
+     "17": 3
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 7,
+     "save": "reflex",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Natural Reflexes"
+    },
+    {
+     "level": 11,
+     "save": "fortitude",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Warden's Endurance"
+    },
+    {
+     "level": 15,
+     "save": "reflex",
+     "adjustment": {
+      "criticalFailure": "one-degree-better"
+     },
+     "feature": "Greater Natural Reflexes"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Hunter's Edge",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Hunt Prey",
+     "slug": null,
+     "rules": [
+      "GrantItem",
+      "RollOption"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Will Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 5,
+     "name": "Trackless Journey",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 5,
+     "name": "Ranger Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "CriticalSpecialization"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Natural Reflexes",
+     "slug": null,
+     "rules": [
+      "Note",
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Perception Mastery",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Nature's Edge",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 9,
+     "name": "Ranger Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Medium Armor Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Warden's Endurance",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Unimpeded Journey",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Martial Weapon Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Greater Natural Reflexes",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess",
+      "Note"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Greater Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Perception Legend",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 17,
+     "name": "Masterful Hunter",
+     "slug": null,
+     "rules": [
+      "AdjustModifier",
+      "RollOption",
+      "ActiveEffectLike",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Medium Armor Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Swift Prey",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "rogue": {
+   "hp": 8,
+   "keyAttributes": [
+    "dex"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "simple": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "unarmed": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "medium": {
+     "1": 0
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "fortitude": {
+     "1": 1,
+     "9": 2
+    },
+    "reflex": {
+     "1": 2,
+     "7": 3,
+     "13": 4
+    },
+    "will": {
+     "1": 2,
+     "17": 3
+    },
+    "perception": {
+     "1": 2,
+     "7": 3,
+     "13": 4
+    },
+    "classDC": {
+     "1": 1,
+     "11": 2,
+     "19": 3
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 7,
+     "save": "reflex",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Evasive Reflexes"
+    },
+    {
+     "level": 9,
+     "save": "fortitude",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Rogue Resilience"
+    },
+    {
+     "level": 13,
+     "save": "reflex",
+     "adjustment": {
+      "criticalFailure": "one-degree-better"
+     },
+     "feature": "Greater Rogue Reflexes"
+    },
+    {
+     "level": 17,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Agile Mind"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Rogue's Racket",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Sneak Attack",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "RollOption",
+      "ItemAlteration",
+      "DamageDice"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Surprise Attack",
+     "slug": null,
+     "rules": [
+      "EphemeralEffect"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Deny Advantage",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Weapon Tricks",
+     "slug": null,
+     "rules": [
+      "CriticalSpecialization"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Perception Mastery",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Evasive Reflexes",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Rogue Resilience",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Debilitating Strike",
+     "slug": null,
+     "rules": [
+      "GrantItem",
+      "RollOption",
+      "Note"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Rogue Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Master Tricks",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Light Armor Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Greater Rogue Reflexes",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess",
+      "Note"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Perception Legend",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Greater Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Double Debilitation",
+     "slug": null,
+     "rules": [
+      "RollOption",
+      "Note"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Agile Mind",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Light Armor Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Master Strike",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    }
+   ]
+  },
+  "runesmith": {
+   "hp": 8,
+   "keyAttributes": [
+    "int"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "simple": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "unarmed": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "medium": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "fortitude": {
+     "1": 2
+    },
+    "reflex": {
+     "1": 1,
+     "7": 2
+    },
+    "will": {
+     "1": 2
+    },
+    "perception": {
+     "1": 1,
+     "13": 2
+    },
+    "classDC": {
+     "1": 1
+    }
+   },
+   "saveAdjustments": [],
+   "features": [
+    {
+     "level": 1,
+     "name": "Runic Repertoire",
+     "missing": true
+    },
+    {
+     "level": 1,
+     "name": "Runes",
+     "missing": true
+    },
+    {
+     "level": 1,
+     "name": "Shield Block",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 2,
+     "name": "Runic Crafter",
+     "missing": true
+    },
+    {
+     "level": 5,
+     "name": "Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Reflex Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 7,
+     "name": "Runic Optimization",
+     "missing": true
+    },
+    {
+     "level": 7,
+     "name": "Expert Runes",
+     "missing": true
+    },
+    {
+     "level": 9,
+     "name": "Assured Runic Crafter",
+     "missing": true
+    },
+    {
+     "level": 11,
+     "name": "Forged Endurance",
+     "missing": true
+    },
+    {
+     "level": 13,
+     "name": "Perception Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Medium Armor Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Weapon Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Masterful Runes",
+     "missing": true
+    },
+    {
+     "level": 15,
+     "name": "Greater Runic Optimization",
+     "missing": true
+    },
+    {
+     "level": 19,
+     "name": "Legendary Runes",
+     "missing": true
+    },
+    {
+     "level": 19,
+     "name": "Medium Armor Mastery",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "sorcerer": {
+   "hp": 6,
+   "keyAttributes": [
+    "cha"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 0
+    },
+    "simple": {
+     "1": 1,
+     "11": 2
+    },
+    "unarmed": {
+     "1": 1,
+     "11": 2
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 0
+    },
+    "medium": {
+     "1": 0
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2
+    },
+    "fortitude": {
+     "1": 1,
+     "5": 2
+    },
+    "reflex": {
+     "1": 1,
+     "9": 2
+    },
+    "will": {
+     "1": 2,
+     "17": 3
+    },
+    "perception": {
+     "1": 1,
+     "11": 2
+    },
+    "classDC": {
+     "1": 1
+    },
+    "spellcasting": {
+     "1": 1,
+     "7": 2,
+     "15": 3,
+     "19": 4
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 17,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Majestic Will"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Spell Repertoire",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Sorcerous Potency",
+     "slug": null,
+     "rules": [
+      "RollOption",
+      "FlatModifier"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Sorcerer Spellcasting",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 1,
+     "name": "Bloodline",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Bloodline Spells",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 3,
+     "name": "Signature Spells",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 5,
+     "name": "Magical Fortitude",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Expert Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Reflex Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Perception Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Defensive Robes",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Master Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Majestic Will",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Bloodline Paragon",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Legendary Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    }
+   ]
+  },
+  "summoner": {
+   "hp": 10,
+   "keyAttributes": [
+    "cha"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 0
+    },
+    "simple": {
+     "1": 1,
+     "11": 2
+    },
+    "unarmed": {
+     "1": 1,
+     "11": 2
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 0
+    },
+    "medium": {
+     "1": 0
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2
+    },
+    "fortitude": {
+     "1": 2
+    },
+    "reflex": {
+     "1": 1
+    },
+    "will": {
+     "1": 2
+    },
+    "perception": {
+     "1": 1
+    },
+    "classDC": {
+     "1": 1
+    },
+    "spellcasting": {
+     "1": 1,
+     "9": 2,
+     "17": 3
+    }
+   },
+   "saveAdjustments": [],
+   "features": [
+    {
+     "level": 1,
+     "name": "Eidolon",
+     "missing": true
+    },
+    {
+     "level": 1,
+     "name": "Evolution Feat",
+     "missing": true
+    },
+    {
+     "level": 1,
+     "name": "Summoner Spellcasting",
+     "missing": true
+    },
+    {
+     "level": 1,
+     "name": "Spell Repertoire",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Link Spells",
+     "missing": true
+    },
+    {
+     "level": 3,
+     "name": "Shared Vigilance",
+     "missing": true
+    },
+    {
+     "level": 3,
+     "name": "Signature Spells",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 5,
+     "name": "Eidolon Unarmed Expertise",
+     "missing": true
+    },
+    {
+     "level": 7,
+     "name": "Eidolon Symbiosis",
+     "missing": true
+    },
+    {
+     "level": 7,
+     "name": "Eidolon Weapon Specialization",
+     "missing": true
+    },
+    {
+     "level": 9,
+     "name": "Expert Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Shared Reflexes",
+     "missing": true
+    },
+    {
+     "level": 11,
+     "name": "Eidolon Defensive Expertise",
+     "missing": true
+    },
+    {
+     "level": 11,
+     "name": "Twin Juggernauts",
+     "missing": true
+    },
+    {
+     "level": 11,
+     "name": "Simple Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Eidolon Unarmed Mastery",
+     "missing": true
+    },
+    {
+     "level": 13,
+     "name": "Defensive Robes",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Shared Resolve",
+     "missing": true
+    },
+    {
+     "level": 15,
+     "name": "Greater Eidolon Specialization",
+     "missing": true
+    },
+    {
+     "level": 17,
+     "name": "Master Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Eidolon Transcendence",
+     "missing": true
+    },
+    {
+     "level": 19,
+     "name": "Instant Manifestation",
+     "missing": true
+    },
+    {
+     "level": 19,
+     "name": "Eidolon Defensive Mastery",
+     "missing": true
+    }
+   ]
+  },
+  "swashbuckler": {
+   "hp": 10,
+   "keyAttributes": [
+    "dex"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "simple": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "unarmed": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "medium": {
+     "1": 0
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2,
+     "19": 3
+    },
+    "fortitude": {
+     "1": 1,
+     "3": 2
+    },
+    "reflex": {
+     "1": 2,
+     "7": 3,
+     "13": 4
+    },
+    "will": {
+     "1": 2,
+     "17": 3
+    },
+    "perception": {
+     "1": 2,
+     "11": 3
+    },
+    "classDC": {
+     "1": 1,
+     "9": 2,
+     "19": 3
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 7,
+     "save": "reflex",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Confident Evasion"
+    },
+    {
+     "level": 13,
+     "save": "reflex",
+     "adjustment": {
+      "criticalFailure": "one-degree-better"
+     },
+     "feature": "Assured Evasion"
+    },
+    {
+     "level": 17,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Reinforced Ego"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Panache",
+     "slug": null,
+     "rules": [
+      "Note",
+      "ItemAlteration",
+      "RollOption"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Precise Strike",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "FlatModifier",
+      "DamageDice"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Confident Finisher",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Swashbuckler's Style",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Stylish Combatant",
+     "slug": null,
+     "rules": [
+      "FlatModifier"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Vivacious Speed",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Stylish Tricks",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 3,
+     "name": "Opportune Riposte",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Fortitude Expertise",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Confident Evasion",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Exemplary Finisher",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 9,
+     "name": "Swashbuckler Expertise",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Perception Mastery",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Continuous Flair",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Assured Evasion",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess",
+      "Note"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Light Armor Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Martial Weapon Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Greater Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Keen Flair",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Reinforced Ego",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Eternal Confidence",
+     "slug": null,
+     "rules": [
+      "RollOption"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Light Armor Mastery",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "thaumaturge": {
+   "hp": 8,
+   "keyAttributes": [
+    "cha"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "simple": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "unarmed": {
+     "1": 1,
+     "5": 2,
+     "13": 3
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 1,
+     "11": 2,
+     "19": 3
+    },
+    "medium": {
+     "1": 1,
+     "11": 2,
+     "19": 3
+    },
+    "unarmored": {
+     "1": 1,
+     "11": 2,
+     "19": 3
+    },
+    "fortitude": {
+     "1": 2,
+     "15": 3
+    },
+    "reflex": {
+     "1": 1,
+     "3": 2
+    },
+    "will": {
+     "1": 2,
+     "7": 3,
+     "13": 4
+    },
+    "perception": {
+     "1": 2,
+     "9": 3
+    },
+    "classDC": {
+     "1": 1,
+     "9": 2,
+     "17": 3
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 7,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Disciplined Mind"
+    },
+    {
+     "level": 13,
+     "save": "will",
+     "adjustment": {
+      "criticalFailure": "to-failure"
+     },
+     "feature": "Perfected Mind"
+    },
+    {
+     "level": 15,
+     "save": "fortitude",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Earned Resilience"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "First Implement and Esoterica",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Esoteric Lore",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Implement's Empowerment",
+     "slug": null,
+     "rules": [
+      "RollOption",
+      "FlatModifier"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Exploit Vulnerability",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 3,
+     "name": "Reflex Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 5,
+     "name": "Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Second Implement",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Implement Adept",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Disciplined Mind",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Intensify Vulnerability",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Thaumaturgic Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 9,
+     "name": "Perception Mastery",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Medium Armor Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Second Adept",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Weapon Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Perfected Mind",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess",
+      "Note"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Greater Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Third Implement",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Earned Resilience",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Implement Paragon",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Thaumaturgic Mastery",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Unlimited Esoterica",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 19,
+     "name": "Medium Armor Mastery",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "witch": {
+   "hp": 6,
+   "keyAttributes": [
+    "int"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 0
+    },
+    "simple": {
+     "1": 1,
+     "11": 2
+    },
+    "unarmed": {
+     "1": 1,
+     "11": 2
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 0
+    },
+    "medium": {
+     "1": 0
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2
+    },
+    "fortitude": {
+     "1": 1,
+     "5": 2
+    },
+    "reflex": {
+     "1": 1,
+     "9": 2
+    },
+    "will": {
+     "1": 2,
+     "17": 3
+    },
+    "perception": {
+     "1": 1,
+     "11": 2
+    },
+    "classDC": {
+     "1": 1
+    },
+    "spellcasting": {
+     "1": 1,
+     "7": 2,
+     "15": 3,
+     "19": 4
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 17,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Will of the Pupil"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Witch Spellcasting",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 1,
+     "name": "Familiar (Witch)",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Hex Spells",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 1,
+     "name": "Patron",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Magical Fortitude",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 7,
+     "name": "Expert Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Reflex Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Perception Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Defensive Robes",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 13,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 15,
+     "name": "Master Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Will of the Pupil",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Legendary Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Patron's Gift",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  },
+  "wizard": {
+   "hp": 6,
+   "keyAttributes": [
+    "int"
+   ],
+   "ranks": {
+    "advanced": {
+     "1": 0
+    },
+    "martial": {
+     "1": 0
+    },
+    "simple": {
+     "1": 1,
+     "11": 2
+    },
+    "unarmed": {
+     "1": 1,
+     "11": 2
+    },
+    "heavy": {
+     "1": 0
+    },
+    "light": {
+     "1": 0
+    },
+    "medium": {
+     "1": 0
+    },
+    "unarmored": {
+     "1": 1,
+     "13": 2
+    },
+    "fortitude": {
+     "1": 1,
+     "9": 2
+    },
+    "reflex": {
+     "1": 1,
+     "5": 2
+    },
+    "will": {
+     "1": 2,
+     "17": 3
+    },
+    "perception": {
+     "1": 1,
+     "11": 2
+    },
+    "classDC": {
+     "1": 1
+    },
+    "spellcasting": {
+     "1": 1,
+     "7": 2,
+     "15": 3,
+     "19": 4
+    }
+   },
+   "saveAdjustments": [
+    {
+     "level": 17,
+     "save": "will",
+     "adjustment": {
+      "success": "one-degree-better"
+     },
+     "feature": "Prodigious Will"
+    }
+   ],
+   "features": [
+    {
+     "level": 1,
+     "name": "Wizard Spellcasting",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Arcane School",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Arcane Bond",
+     "slug": null,
+     "rules": [
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 1,
+     "name": "Arcane Thesis",
+     "slug": null,
+     "rules": [
+      "ChoiceSet",
+      "GrantItem"
+     ]
+    },
+    {
+     "level": 5,
+     "name": "Reflex Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 7,
+     "name": "Expert Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 9,
+     "name": "Magical Fortitude",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 11,
+     "name": "Perception Expertise",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 11,
+     "name": "Weapon Expertise",
+     "slug": null,
+     "rules": [
+      "ActiveEffectLike",
+      "CriticalSpecialization",
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Weapon Specialization",
+     "slug": null,
+     "rules": [
+      "FlatModifier",
+      "AdjustModifier"
+     ]
+    },
+    {
+     "level": 13,
+     "name": "Defensive Robes",
+     "slug": null,
+     "rules": []
+    },
+    {
+     "level": 15,
+     "name": "Master Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 17,
+     "name": "Prodigious Will",
+     "slug": null,
+     "rules": [
+      "AdjustDegreeOfSuccess"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Legendary Spellcaster",
+     "slug": null,
+     "rules": [
+      "ItemAlteration"
+     ]
+    },
+    {
+     "level": 19,
+     "name": "Archwizard's Spellcraft",
+     "slug": null,
+     "rules": []
+    }
+   ]
+  }
+ }
+}

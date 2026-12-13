@@ -341,4 +341,71 @@ const { party, squad } = await squadSetup();
     }
 }
 
+/* ------------------------------------------------------------------------------------------------ */
+/*  Phase 2a: the Paizo snapshot, the chassis, synthetic enemies, the matrix                         */
+/* ------------------------------------------------------------------------------------------------ */
+
+{
+    const { classData, saveAdjustmentsAt, spell } = await import("../sim/classes/paizo.mjs");
+    const f = classData("fighter").ranks;
+    check("snapshot: a fighter's chosen weapon is master at 5 and legendary at 13", f.chosenWeapon, { 5: 3, 13: 4 });
+    check("snapshot: Armor Mastery reaches a fighter ({ not: class:barbarian })", f.heavy[17], 3);
+    check("snapshot: … and not a barbarian", classData("barbarian").ranks.heavy, { 1: 0 });
+    check("snapshot: a champion is legendary in heavy armor at 17", classData("champion").ranks.heavy[17], 4);
+    check("snapshot: a barbarian's Juggernaut turns a Fortitude success into a critical success", saveAdjustmentsAt("barbarian", 7).fortitude, { success: "to-critical-success" });
+    const fireball = spell("fireball", { rank: 5, dc: 25 });
+    check("extractor: fireball at rank 5 is a 10d6 basic Reflex save in a 20-foot burst",
+        [fireball.kind, fireball.damage[0].formula, fireball.save, fireball.basic, fireball.area], ["save", "10d6", "reflex", true, { type: "burst", size: 20 }]);
+    check("extractor: heal is cast for its healing, with the two-action bonus the spec adds", spell("heal", { rank: 3, cost: 2, bonus: 24 }).formula, "3d8+24");
+    const { spellAction } = await import("../sim/extract.mjs");
+    const SPELLS = (await import("../sim/data/paizo-spells.json", { with: { type: "json" } })).default.spells;
+    const slow = spellAction(SPELLS.slow, { rank: 3, dc: 20 });
+    check("extractor: what it cannot read is unmodelled, never valued at zero", [slow.action, slow.unmodelled.length > 0], [null, true]);
+}
+
+{
+    const fighterSpec = await import("../sim/classes/fighter.mjs");
+    const pick = (l) => { const s = fighterSpec.build(l); return [s.hp, s.ac, s.actions[0].attack, s.actions[0].damage]; };
+    check("chassis: fighter 1 — 20 HP, AC 19, +9, 1d12+4", pick(1), [20, 19, 9, "1d12+4"]);
+    check("chassis: fighter 5 — master greatsword +16, striking", pick(5), [73, 24, 16, "2d12+4"]);
+    check("chassis: fighter 20 — legendary +38, major striking, greater specialization", pick(20), [308, 45, 38, "4d12+15"]);
+    const pa = fighterSpec.build(5).actions.find((a) => a.id === "power-attack");
+    check("Power Attack: two actions, an extra die, two attacks for MAP", [pa.cost, pa.damage, pa.attacksCounted], [2, "3d12+4", 2]);
+}
+
+{
+    const { enemy, cellFor, MATRIX } = await import("../sim/enemies.mjs");
+    const s = enemy("soldier", 5);
+    check("enemies: a level-5 soldier is GM Core's high column", [s.hp, s.ac, s.saves.fortitude, s.actions[0].attack, s.actions[0].damage], [94, 22, 15, 15, "2d8+7"]);
+    const b = enemy("brute", 5);
+    check("enemies: a brute has low AC and extreme damage, and a two-action sweep", [b.ac, b.actions[0].damage, b.actions[1].cost], [19, "2d12+7", 2]);
+    const severe = cellFor(MATRIX.find((m) => m.id === "boss-severe"), 5);
+    check("matrix: a Severe cell is one fight on a three-fight budget", [severe.fights, severe.budgetFights, severe.make().length], [1, 3, 1]);
+    check("matrix: a level-1 swarm is clamped to level −1", cellFor(MATRIX.find((m) => m.id === "swarm-moderate"), 1).clamped, true);
+}
+
+{
+    const champion = await import("../sim/classes/champion.mjs");
+    const fight = fightOf([champion.build(5), fighter({ id: "ally" })], [dummy({ actions: [longsword] })], 61);
+    const [c, ally, d] = fight.combatants;
+    dealDamage(fight, { actor: d, target: ally, byType: new Map([["slashing", 30]]) });
+    check("Glimpse of Redemption: an ally's damage less 2 + level, the attacker enfeebled 2", [ally.maxHp - ally.hp, valueOf(d, "enfeebled"), fight.telemetry.seat("champion").mitigated], [23, 2, 7]);
+}
+
+{
+    const juggernaut = fightOf([fighter({ saveAdjustments: { fortitude: { success: "to-critical-success" } } })], [dummy()], 67);
+    const [f, d] = juggernaut.combatants;
+    const poison = { id: "p", kind: "save", dc: 20, save: "fortitude", basic: true, damage: "4d6", type: "poison" };
+    const { saveEV: ev } = await import("../sim/engine/ev.mjs");
+    const plain = fightOf([fighter()], [dummy()], 67);
+    check("save adjustments: Juggernaut takes less from a basic Fortitude save",
+        ev(juggernaut, d, poison, f, { uncapped: true }).ev < ev(plain, plain.combatants[1], poison, plain.combatants[0], { uncapped: true }).ev, true);
+}
+
+{
+    const { runBuild } = await import("../sim/matrix.mjs");
+    const rows = await runBuild({ seatModule: String(new URL("../sim/classes/fighter.mjs", import.meta.url)), levels: [5], cells: ["squad-moderate"], trials: 100, workers: 2 });
+    check("matrix: a Build's row carries both runs and a finite VORP", [rows.length, rows[0].test.trials, rows[0].baseline.trials, Number.isFinite(rows[0].vorp.score)], [1, 100, 100, true]);
+}
+
 report("Simulator tests");
