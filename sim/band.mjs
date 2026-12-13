@@ -10,12 +10,26 @@ import { runCellCached as runCellParallel } from "./cache.mjs";
 import { vorp } from "./run.mjs";
 import { BENCHMARK_LEVELS, MATRIX } from "./enemies.mjs";
 import { REPLACEMENT } from "./matrix.mjs";
+import fs from "node:fs";
 
 const SETUP = new URL("./setup.mjs", import.meta.url);
 const classUrl = (id) => String(new URL(`./classes/${id}.mjs`, import.meta.url));
 
-/** The eight classes whose default Builds set the Band. */
+/** Band v1's eight classes (kept to recompute it; Band v2 is every Paizo class with a spec). */
 export const BAND_CLASSES = ["fighter", "barbarian", "rogue", "ranger", "monk", "bard", "wizard", "druid"];
+
+/** Band v2 (#135): every Paizo class spec in sim/classes — all but the shared helpers and the replacement. */
+export function bandClasses() {
+    const dir = new URL("./classes/", import.meta.url);
+    return fs.readdirSync(dir).filter((f) => f.endsWith(".mjs") && !["paizo.mjs", "replacement.mjs"].includes(f)).map((f) => f.replace(/\.mjs$/, "")).sort();
+}
+
+/** Band v2's subclass families: every class spec with two Subclasses or more. */
+export async function familyClasses(classes = bandClasses()) {
+    const out = [];
+    for (const id of classes) if (((await import(classUrl(id))).meta?.subclasses ?? []).length >= 2) out.push(id);
+    return out;
+}
 
 /** The Paizo subclass families whose spreads set the sibling tolerance. */
 export const FAMILIES = ["barbarian", "kineticist", "rogue", "cleric"];
@@ -35,8 +49,8 @@ function median(values) {
 export async function computeBand(o = {}) {
     const levels = o.levels ?? BENCHMARK_LEVELS;
     const cells = o.cells ?? MATRIX.map((m) => m.id);
-    const classes = o.classes ?? BAND_CLASSES;
-    const familyIds = o.families ?? FAMILIES;
+    const classes = o.classes ?? bandClasses();
+    const familyIds = o.families ?? (await familyClasses(classes));
     const common = { trials: o.trials ?? 2000, seed: o.seed ?? 1, workers: o.workers };
 
     const families = {};
@@ -46,7 +60,7 @@ export async function computeBand(o = {}) {
     let done = 0;
     const tick = (label) => o.onProgress?.(++done, total, label);
 
-    const out = { generated: new Date().toISOString().slice(0, 10), trials: common.trials, seed: common.seed, classes, levels, cells: {}, families: {}, tolerance: {} };
+    const out = { version: o.version ?? 2, generated: new Date().toISOString().slice(0, 10), trials: common.trials, seed: common.seed, classes, levels, cells: {}, families: {}, tolerance: {} };
     for (const level of levels) {
         out.cells[level] = {};
         out.tolerance[level] = {};

@@ -16,6 +16,22 @@ import FEATS from "./data/paizo-feats.json" with { type: "json" };
 import { classData } from "./classes/paizo.mjs";
 import { compileItem } from "./compile.mjs";
 
+/**
+ * A pf2e item (a pack entry, or a homebrew `content/` file) in the snapshot's shape: what the compiler and the
+ * Catalogue read. A homebrew spec's `meta.catalogue.items` maps its content through this.
+ */
+export function slimItem(j) {
+    const sy = j.system ?? {};
+    const strip = (html) => String(html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim();
+    return {
+        name: j.name, type: j.type, slug: sy.slug ?? null, level: sy.level?.value ?? 0, category: sy.category ?? null,
+        traits: sy.traits?.value ?? [], otherTags: sy.traits?.otherTags ?? [], rarity: sy.traits?.rarity ?? "common",
+        actionType: sy.actionType?.value ?? "passive", actions: sy.actions?.value ?? null, frequency: sy.frequency ?? null,
+        prerequisites: (sy.prerequisites?.value ?? []).map((p) => p.value), selfEffect: sy.selfEffect?.name ?? null,
+        remaster: true, rules: sy.rules ?? [], text: strip(sy.description?.value),
+    };
+}
+
 /** The snapshot's item for a slug, feat or feature. */
 export function paizoItem(slug) {
     return FEATS.feats[slug] ?? FEATS.features[slug] ?? null;

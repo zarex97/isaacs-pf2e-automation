@@ -283,3 +283,20 @@ export function renderCatalogue({ counts, coverage, levels }) {
         "",
     ].join("\n");
 }
+
+/** How far each cell's Band moved from an archived one: min, max and median, new minus old. */
+export function renderBandMove(old, band, label = "v1") {
+    const f = (n) => (Number.isFinite(n) ? `${n > 0 ? "+" : ""}${n.toFixed(1)}` : "—");
+    const levels = Object.keys(band.cells).map(Number);
+    const cells = Object.keys(band.cells[levels[0]] ?? {});
+    const lines = [`## How far the Band moved from ${label}`, "", `Each cell: the change in the Band's min / median / max (new minus ${label}). Band ${label} had ${old.classes?.length ?? "?"} classes; this one has ${band.classes.length}.`, "",
+        `| Level | ${cells.join(" | ")} |`, `| --- | ${cells.map(() => "---").join(" | ")} |`];
+    for (const l of levels) {
+        lines.push(`| ${l} | ${cells.map((c) => {
+            const a = old.cells?.[l]?.[c], b = band.cells[l][c];
+            return a ? `${f(b.min - a.min)} / ${f(b.median - a.median)} / ${f(b.max - a.max)}` : "—";
+        }).join(" | ")} |`);
+    }
+    lines.push("");
+    return lines.join("\n");
+}

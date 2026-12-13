@@ -1,15 +1,19 @@
 #!/usr/bin/env node
 /**
- * npm run sim:band -- [--trials 2000] [--levels 1,5,10,15,20] [--cells …] [--workers n] [--no-families]
+ * npm run sim:band -- [--trials 2000] [--levels 1,5,10,15,20] [--cells …] [--workers n] [--no-families] [--v1]
+ *                      [--archive v1]
  *
- * Runs Paizo's eight Band classes and the four subclass families through the matrix, then writes
- * `sim/data/band.json` (what Builds are placed against) and `Docs/sim/band.md` (the readable version).
+ * Runs every Paizo class spec (Band v2; `--v1` for the original eight and four families) and every class with two
+ * Subclasses or more through the matrix, then writes `sim/data/band.json` (what Builds are placed against) and
+ * `Docs/sim/band.md` (the readable version). `--archive v1` first keeps the current Band as `band-v1.json` /
+ * `band-v1.md`, and the new report says how far each cell moved. Every cell goes through the run cache, so an
+ * interrupted run resumes.
  */
 import fs from "node:fs";
 import path from "node:path";
 import url from "node:url";
-import { computeBand } from "./band.mjs";
-import { renderBand } from "./report.mjs";
+import { BAND_CLASSES, FAMILIES, computeBand } from "./band.mjs";
+import { renderBand, renderBandMove } from "./report.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {
@@ -17,6 +21,16 @@ const flag = (name, fallback) => {
     return i >= 0 ? args[i + 1] : fallback;
 };
 const root = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), "..");
+const json = path.join(root, "sim", "data", "band.json");
+const md = path.join(root, "Docs", "sim", "band.md");
+const archive = flag("archive");
+let previous = null;
+if (archive && fs.existsSync(json)) {
+    previous = JSON.parse(fs.readFileSync(json, "utf8"));
+    fs.copyFileSync(json, path.join(root, "sim", "data", `band-${archive}.json`));
+    if (fs.existsSync(md)) fs.copyFileSync(md, path.join(root, "Docs", "sim", `band-${archive}.md`));
+}
+const v1 = args.includes("--v1");
 const started = Date.now();
 const band = await computeBand({
     trials: Number(flag("trials", 2000)),
@@ -24,13 +38,13 @@ const band = await computeBand({
     levels: flag("levels")?.split(",").map(Number),
     cells: flag("cells")?.split(","),
     workers: flag("workers") ? Number(flag("workers")) : undefined,
-    families: args.includes("--no-families") ? [] : undefined,
+    families: args.includes("--no-families") ? [] : v1 ? FAMILIES : undefined,
+    classes: v1 ? BAND_CLASSES : undefined,
+    version: v1 ? 1 : 2,
     onProgress: (done, total, label) => process.stderr.write(`\r  ${done}/${total} ${label}`.padEnd(80)),
 });
 process.stderr.write(`\n  done in ${((Date.now() - started) / 60000).toFixed(1)} min\n`);
-const json = path.join(root, "sim", "data", "band.json");
 fs.writeFileSync(json, `${JSON.stringify(band, null, 1)}\n`);
-const md = path.join(root, "Docs", "sim", "band.md");
 fs.mkdirSync(path.dirname(md), { recursive: true });
-fs.writeFileSync(md, renderBand(band));
+fs.writeFileSync(md, renderBand(band) + (previous ? `\n${renderBandMove(previous, band, archive)}` : ""));
 console.error(`  wrote ${path.relative(root, json)} and ${path.relative(root, md)}`);
