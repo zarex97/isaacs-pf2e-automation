@@ -22,12 +22,7 @@ const PACKS = path.join(PF2E, "packs", "pf2e");
 const OUT = path.join(ROOT, "sim", "data", "paizo-classes.json");
 const SPELLS_OUT = path.join(ROOT, "sim", "data", "paizo-spells.json");
 
-/** The spells Paizo specs use. Add a slug here and re-run to make another available to a spec. */
-const SPELLS = [
-    "heal", "bless", "divine-lance", "void-warp", "electric-arc", "ignition", "force-barrage", "fireball",
-    "breathe-fire", "slow", "fear", "courageous-anthem", "needle-darts", "caustic-blast", "frostbite",
-    "thunderstrike", "chain-lightning", "lightning-bolt", "haste",
-];
+/** Every spell in the packs is kept (its mechanical fields only), so a spec can use any of them. */
 
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const jsonFiles = (dir) => fs.readdirSync(dir).filter((f) => f.endsWith(".json") && !f.startsWith("_"));
@@ -142,10 +137,9 @@ function spellFiles(dir, out = new Map()) {
 const allSpells = spellFiles(path.join(PACKS, "spells"));
 const spells = {};
 const missing = [];
-for (const slug of SPELLS) {
-    const file = allSpells.get(slug);
-    if (!file) { missing.push(slug); continue; }
+for (const [slug, file] of [...allSpells].sort((x, y) => x[0].localeCompare(y[0]))) {
     const j = read(file);
+    if (j.type !== "spell") continue;
     const sys = j.system;
     spells[slug] = {
         name: j.name,
@@ -156,7 +150,7 @@ for (const slug of SPELLS) {
         },
     };
 }
-fs.writeFileSync(SPELLS_OUT, `${JSON.stringify({ source: "pf2e system packs", pf2eVersion, spells }, null, 1)}\n`);
+fs.writeFileSync(SPELLS_OUT, `${JSON.stringify({ source: "pf2e system packs", pf2eVersion, spells })}\n`);
 console.log(`Wrote ${Object.keys(spells).length} spells to ${path.relative(ROOT, SPELLS_OUT)}${missing.length ? `; not found: ${missing.join(", ")}` : ""}.`);
 fs.writeFileSync(OUT, `${JSON.stringify({ source: "pf2e system packs", pf2eVersion, classes }, null, 1)}\n`);
 console.log(`Wrote ${Object.keys(classes).length} classes from pf2e ${pf2eVersion} to ${path.relative(ROOT, OUT)}.`);
