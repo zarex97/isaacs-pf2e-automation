@@ -564,6 +564,57 @@ const { party, squad } = await squadSetup();
         [referenceParty(5, "classic").map((c) => c.seat ?? c.id), referenceParty(5).map((c) => c.seat ?? c.id)],
         [["ref-fighter", "ref-champion", "ref-cleric"], ["ref-fighter", "ref-fighter-2", "ref-champion"]]);
     check("party: an unknown party is refused, and the default is no-healer", [benchOf().party, (() => { try { benchOf({ party: "x" }); return "read"; } catch { return "refused"; } })()], ["no-healer", "refused"]);
+    // The bestiary Roster (#153).
+    const B = await import("../sim/bestiary.mjs");
+    const { MATRIX: M, cellFor } = await import("../sim/enemies.mjs");
+    const off = [];
+    for (const level of [1, 5, 10, 15, 20]) for (const entry of M) for (const enc of B.encountersFor(entry, level)) {
+        const xp = B.xpOfEncounter(enc, level);
+        if (xp !== (entry.severe ? 120 : 80)) off.push(`${entry.id}@${level}: ${xp}`);
+    }
+    check("roster: every sampled encounter spends exactly its XP budget (Moderate 80, Severe 120)", off, []);
+    const names = (encs) => encs.map((e) => e.map((c) => c.id).join(",")).join(";");
+    check("roster: the twenty encounters of a cell are drawn the same every time", names(B.drawEncounters(M[2], 10)) === names(B.drawEncounters(M[2], 10)) && B.encountersFor(M[2], 10).length, 20);
+    check("roster: --roster synthetic still builds GM Core's archetypes", cellFor(M[0], 5, { roster: "synthetic" }).make()[0].archetype, "soldier");
+    check("roster: a bestiary cell's fights are real creatures", !!cellFor(M[0], 5, { roster: "bestiary" }).make(createRng(1))[0].bestiary, true);
+    const base = { id: "x", name: "X", level: 5, hp: 75, ac: 22, perception: 12, saves: { fortitude: 13, reflex: 10, will: 9 }, strikes: [{ name: "Jaws", attack: 15, damage: [{ formula: "2d8+7", type: "piercing" }], traits: [], effects: [] }], casting: [] };
+    const e = B.elite(base);
+    check("roster: Elite is a level up, +2 to its numbers, +20 Hit Points at 5th", [e.level, e.ac, e.saves.will, e.hp, e.strikes[0].attack, B.elite({ ...base, level: 0 }).level], [6, 24, 11, 95, 17, 2]);
+    const rolls = B.rollsOf("breathes in a @Template[cone|distance:30] that deals @Damage[6d6[fire]|options:area-damage] damage (@Check[reflex|dc:24|basic]). It can't use Breath Weapon again for 1d4 rounds.");
+    check("roster: a Breath Weapon's inline rolls read as damage, a basic save, an area and a recharge", [rolls.damage[0].formula, rolls.save, rolls.area, rolls.recharge], ["6d6", { save: "reflex", dc: 24, basic: true }, { type: "cone", size: 30 }, true]);
+    const dragon = B.abilityOf({ name: "Frightful Presence", actionType: "passive", text: "90 feet. @Check[will|dc:30|options:area-effect,inflicts:frightened]" }, { id: "d" }, []);
+    {
+        // Frightful Presence is an aura: one Will save per foe within it, at the creature's first turn, and not again.
+        const owner = makeCombatant({ ...dummy({ id: "drake", hp: 50 }), plugins: [dragon.plugin] });
+        const near = makeCombatant({ ...dummy({ id: "near", side: "party", saves: { fortitude: 0, reflex: 0, will: -20 } }) }, 10);
+        const far = makeCombatant({ ...dummy({ id: "far", side: "party", saves: { fortitude: 0, reflex: 0, will: -20 } }) }, 200);
+        const fake = { combatants: [owner, near, far], rng: createRng(1), round: 1, telemetry: { add() {}, seat: () => ({}) }, emit() {}, plugins: [] };
+        dragon.plugin.on.turnStart({ fight: fake, actor: owner, owner });
+        const first = [near.conditions.get("frightened")?.value ?? 0, far.conditions.get("frightened")?.value ?? 0];
+        near.conditions.delete("frightened");
+        dragon.plugin.on.turnStart({ fight: fake, actor: owner, owner });
+        check("roster: Frightful Presence frightens a foe within its 90 feet who critically fails, once an encounter", [...first, near.conditions.has("frightened")], [2, 0, false]);
+    }
+    {
+        // A real creature plays its kit: a young horned dragon frightens with its presence and casts its spells.
+        const data = (await import("../sim/data/bestiary.json", { with: { type: "json" } })).default;
+        const spec = B.creatureSpec(data.creatures.find((c) => c.id === "monster-core/horned-dragon-young-spellcaster")).spec;
+        const used = new Set();
+        const conditions = new Set();
+        const watch = { id: "watch", on: { save: ({ action, results }) => { used.add(action.id); for (const r of results) for (const [slug] of r.target?.conditions ?? []) conditions.add(slug); } } };
+        const party = [1, 2, 3].map((i) => fighter({ id: `p${i}`, hp: 100000, saves: { fortitude: 5, reflex: 5, will: 0 } }));
+        const fight = fightOf(party, [{ ...spec, id: "dragon" }], 3, { plugins: [watch] });
+        fight.run();
+        const frightened = [...used].includes("frightful-presence");
+        check("roster: a young horned dragon uses Frightful Presence and its spells in a fight", [frightened, [...used].some((id) => id !== "frightful-presence")], [true, true]);
+    }
+    const { counteracts } = await import("../sim/rules/counteract.mjs");
+    check("counteract: a critical success ends up to 3 ranks higher, a success 1, a failure only lower, a critical failure nothing",
+        [counteracts(3, 3, 6), counteracts(3, 3, 7), counteracts(2, 3, 4), counteracts(2, 3, 5), counteracts(1, 3, 2), counteracts(1, 3, 3), counteracts(0, 3, 1)],
+        [true, false, true, false, true, false, false]);
+    const { saveSetup } = await import("../sim/engine/actions.mjs");
+    const warded = { spec: { saves: { will: 10 }, saveBonuses: [{ value: 1, type: "status", vs: "magic" }] } };
+    check("roster: +1 status to saves vs. magic applies to a spell and not to a Strike's rider", [saveSetup({}, { spec: {}, level: 5 }, { save: "will", spell: true, dc: 20 }, warded).rollExtra.length, saveSetup({}, { spec: {}, level: 5 }, { save: "will", dc: 20 }, warded).rollExtra.length], [1, 0]);
     const { shardOf, shardOfKey } = await import("../sim/cache.mjs");
     const crypto = await import("node:crypto");
     const keys = Array.from({ length: 400 }, (_, i) => crypto.createHash("sha256").update(String(i)).digest("hex").slice(0, 32));
@@ -589,8 +640,9 @@ const { party, squad } = await squadSetup();
     const dir = new URL("./sim-checks/", import.meta.url);
     for (const file of fsx.readdirSync(dir).filter((f) => f.endsWith(".mjs")).sort()) {
         const mod = await import(new URL(file, dir));
-        // The orderings were written against the classic party; they test a class's own mechanics, so they keep it.
-        await mod.default({ check, runBuild: (o) => runBuild({ party: "classic", ...o }), seat, near });
+        // The orderings were written against the classic party and the synthetic Roster; they test a class's own
+        // mechanics, so they keep both.
+        await mod.default({ check, runBuild: (o) => runBuild({ party: "classic", roster: "synthetic", ...o }), seat, near });
     }
 }
 

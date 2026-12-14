@@ -123,13 +123,28 @@ export function saveDCOf(actor, action) {
     return actor.spec.spellDC ?? actor.spec.classDC ?? 10;
 }
 
+const MAGIC = new Set(["magical", "arcane", "divine", "occult", "primal", "impulse", "hex", "spell"]);
+
+/**
+ * A creature's own bonus to saves against some things (`saveBonuses: [{ value, type, vs }]`): `vs: "magic"` against a
+ * spell or anything magical, else against an action with that trait (+2 status vs. mental).
+ */
+function saveBonusesAgainst(target, action) {
+    const list = target.spec.saveBonuses;
+    if (!list?.length) return [];
+    const traits = new Set(action.traits ?? []);
+    const magic = !!action.spell || [...traits].some((t) => MAGIC.has(t));
+    return list.filter((b) => (b.vs === "magic" ? magic : traits.has(b.vs)))
+        .map((b) => ({ slug: `saves-vs-${b.vs}`, value: b.value, type: b.type, source: null, domains: [] }));
+}
+
 export function saveSetup(fight, actor, action, target) {
     const dcKind = action.dc === "class" ? "classDC" : "spellDC";
     return {
         roller: target,
         rollBase: saveOf(target, action.save),
         rollDomains: DOMAINS.save(action.save),
-        rollExtra: [],
+        rollExtra: saveBonusesAgainst(target, action),
         dcOwner: actor,
         dcBase: saveDCOf(actor, action),
         dcDomains: DOMAINS[dcKind],
