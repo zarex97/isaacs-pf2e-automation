@@ -74,6 +74,7 @@ import { CRITICAL_SUCCESS, SUCCESS } from "../rules/degree.mjs";
 import { DOMAINS } from "../rules/modifiers.mjs";
 import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { saveEV, strikeEV } from "../engine/ev.mjs";
+import { moveToward as gridMove } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
 import { effectValue, threatPerAction } from "../policy/greedy.mjs";
 import { catalogueMarks, checkOddsOf, chassisFor, classFeatureSlugs, coverageOf, featureLevel, primarySkill, rollCheck, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
@@ -239,11 +240,11 @@ const auraOf = (cfg) => (cfg.feats.has("glorious-banner") ? 60 : 30);
 
 /** Where the banner's aura is measured from: the commander, or where it was planted. */
 function bannerAt(owner) {
-    return cmd(owner).banner ?? owner.position;
+    return cmd(owner).banner ?? owner;
 }
 
 function inAura(owner, cfg, c) {
-    return Math.abs(c.position - bannerAt(owner)) <= auraOf(cfg);
+    return distance(c, bannerAt(owner)) <= auraOf(cfg);
 }
 
 /** The allies who may answer a tactic now (the commander is a squadmate too, where a tactic lets it be). */
@@ -302,9 +303,7 @@ function safe(fn) {
 /** Move `c` toward `target` by up to `feet`, stopping at `stop`. */
 function moveToward(c, target, feet, stop) {
     if (has(c, "grabbed") || has(c, "immobilized")) return;
-    const gap = target.position - c.position;
-    const move = Math.max(0, Math.min(feet, Math.abs(gap) - stop));
-    c.position += Math.sign(gap) * move;
+    gridMove(null, c, target, feet, stop);
 }
 
 /**
@@ -693,9 +692,9 @@ function plantBanner(cfg) {
     return {
         id: "plant-banner", name: "Plant Banner", feature: "Plant Banner", kind: "custom", cost: 1, traits: ["commander", "manipulate"],
         candidates: (fight, owner) => (cmd(owner).banner == null ? [{ targets: [] }] : []),
-        score: (fight, owner) => alliesOf(fight, owner).filter((a) => isUp(a) && Math.abs(a.position - owner.position) <= 30).length * temp * 1.5,
+        score: (fight, owner) => alliesOf(fight, owner).filter((a) => isUp(a) && distance(a, owner) <= 30).length * temp * 1.5,
         run: (fight, owner) => {
-            cmd(owner).banner = owner.position;
+            cmd(owner).banner = { ...owner.position };
             for (const a of alliesOf(fight, owner)) if (isUp(a) && inAura(owner, cfg, a)) a.temp = Math.max(a.temp, temp);
         },
         plantTemp: temp,

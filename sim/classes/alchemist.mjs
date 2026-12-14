@@ -309,8 +309,8 @@ function splashOf(cfg, action) {
 }
 
 function splashTargets(fight, owner, target, splash) {
-    return foesOf(fight, owner).filter((f) => f !== target && Math.abs(f.position - target.position) <= splash.radius)
-        .sort((a, b) => Math.abs(a.position - target.position) - Math.abs(b.position - target.position)).slice(0, splash.others);
+    return foesOf(fight, owner).filter((f) => f !== target && distance(f, target) <= splash.radius)
+        .sort((a, b) => distance(a, target) - distance(b, target)).slice(0, splash.others);
 }
 
 /** The additive a Quick Alchemy bomb carries: Debilitating Bomb first, then Sticky Bomb, then Sour Bomb. */
@@ -397,7 +397,7 @@ function elixirAction(cfg, { source }) {
             heal(fight, actor, t, hp, "elixir-of-life");
             if (temp && !t.dead) t.temp = Math.max(t.temp, temp);
             if (thrown) {
-                for (const o of alliesOf(fight, actor).filter((x) => x !== t && !x.dead && Math.abs(x.position - t.position) <= 5).slice(0, 2)) heal(fight, actor, o, dice, "healing-bomb");
+                for (const o of alliesOf(fight, actor).filter((x) => x !== t && !x.dead && distance(x, t) <= 5).slice(0, 2)) heal(fight, actor, o, dice, "healing-bomb");
             }
         },
     };

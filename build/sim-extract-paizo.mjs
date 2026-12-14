@@ -66,6 +66,19 @@ function spellFiles(dir, out = new Map()) {
     return out;
 }
 const allSpells = spellFiles(path.join(PACKS, "spells"));
+/**
+ * Whom an area spell catches, from its text (the grid's friendly fire, #154): "enemies" when it says so ("each enemy",
+ * "creatures of your choice"), "allies" for a spell that only helps ("you and your allies", "willing"), else "all" —
+ * pf2e's default, every creature in the area.
+ */
+function affectsOf(html, sys) {
+    const text = html.replace(/<[^>]+>/g, " ");
+    if (/\b(each|every|all) enem(y|ies)\b|\benemies (in|within|inside)\b|creatures? of your choice|\benemy creatures\b/i.test(text)) return "enemies";
+    const harmful = Object.keys(sys.damage ?? {}).length || sys.defense?.save;
+    if (!harmful && /\b(you and your allies|your allies|allies in|each ally|willing creatures?)\b/i.test(text)) return "allies";
+    return "all";
+}
+
 const spells = {};
 const missing = [];
 for (const [slug, file] of [...allSpells].sort((x, y) => x[0].localeCompare(y[0]))) {
@@ -78,6 +91,7 @@ for (const [slug, file] of [...allSpells].sort((x, y) => x[0].localeCompare(y[0]
             slug, level: sys.level, traits: { value: sys.traits.value, traditions: sys.traits.traditions },
             damage: sys.damage, heightening: sys.heightening ?? null, range: sys.range, area: sys.area, defense: sys.defense,
             time: sys.time, duration: sys.duration, target: sys.target, rules: sys.rules ?? [],
+            ...(sys.area ? { affects: affectsOf(sys.description?.value ?? "", sys) } : {}),
         },
     };
 }

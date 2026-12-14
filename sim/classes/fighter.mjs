@@ -176,7 +176,7 @@ export function suddenCharge(pick, { id = "sudden-charge", strides = 2, traits =
             const reach = s.reach ?? 5;
             for (let i = 0; i < strides && isUp(actor) && isUp(target) && distance(actor, target) > reach; i++) {
                 if (provokes) offerReactiveStrikes(fight, actor, "move");
-                if (isUp(actor)) stride(fight, actor, target.position, reach);
+                if (isUp(actor)) stride(fight, actor, target, reach);
             }
             if (isUp(actor) && isUp(target) && distance(actor, target) <= reach) strike(fight, actor, { action: s, targets: [target] });
         },
@@ -885,7 +885,7 @@ export function build(level, { picks = {}, seat = "fighter" } = {}) {
                 const far = foesOf(fight, actor).filter((f) => distance(actor, f) >= 30);
                 if (far.length < 2) return [];
                 const centre = far[0];
-                return [far.filter((f) => Math.abs(f.position - centre.position) <= 10).slice(0, 4).map((f) => [bow, f])];
+                return [far.filter((f) => distance(f, centre) <= 10).slice(0, 4).map((f) => [bow, f])];
             },
         }));
     }

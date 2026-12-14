@@ -1,9 +1,9 @@
 /**
  * One encounter: initiative, rounds, turns, until one side is down or the round cap is reached.
  *
- * Positions are one-dimensional (the range-band model): the party starts at 0 and the enemies at `startDistance`
- * feet. Distance is the gap between two numbers; reach, range, areas and flanking are all read off it. That keeps
- * what positioning costs in pf2e — Striding to close, Reactive Strike on the way, Reach mattering — without a grid.
+ * Positions are on pf2e's grid (engine/grid.mjs, #154): 5-foot squares, every second diagonal 10 feet. Each side
+ * starts in a row facing the other `startDistance` feet apart, its back line 25 feet behind; reach, range, areas
+ * and flanking are read off where creatures stand, and a Stride ends on a free square, flanking when it can.
  *
  * Events a plugin may hang off (`plugin.on[name](payload)`): encounterStart, turnStart, rollRolled, rollJudged,
  * beforeDamage (lower `hit.amount` to reduce the damage — a champion's reaction),
@@ -15,6 +15,7 @@
  * start of its turn once past their maximum. A spec's `freeSustain: { feature, spellsOnly }` Sustains its best running
  * spell for nothing as each of its turns begins (Effortless Concentration), and is credited with the action it saved.
  */
+import { placeSides, setFight } from "./grid.mjs";
 import { addEffect, endOfTurnDecrements, has, tickExpiries, valueOf } from "../rules/conditions.mjs";
 import { applyIWR } from "../rules/damage.mjs";
 import { rollFormula } from "../rules/dice.mjs";
@@ -38,8 +39,7 @@ export class Fight {
      */
     constructor(o) {
         this.rng = o.rng;
-        // Flanking positions (engine/actions.mjs flankers): a chance per pair and round, salted per fight.
-        this.flankChance = o.flankChance;
+        // Kept so the fight draws from its random source exactly as before the grid: the line's flanking coin's salt.
         this.flankSalt = Math.floor(o.rng.next() * 4294967296) | 0;
         this.telemetry = o.telemetry ?? new Telemetry();
         this.roundCap = o.roundCap ?? 10;
@@ -48,11 +48,11 @@ export class Fight {
         this.fightsLeft = o.fightsLeft ?? 1;
         const start = o.startDistance ?? 30;
         const enemies = o.enemies.map((e) => (e.spec ? e : makeCombatant(e, start)));
-        // Formation: a spec with `formation: "back"` starts 25 feet behind its side's line, so a foe must get past
-        // the front (and its Reactive Strikes) to reach it.
-        const back = (c) => (c.spec.formation === "back" ? c.spec.backDistance ?? 25 : 0);
-        for (const e of enemies) e.position = start + back(e);
-        for (const p of o.party) p.position = -back(p);
+        // Formation (engine/grid.mjs placeSides): each side's front line in a row `start` feet from the other's, and a
+        // spec with `formation: "back"` 25 feet behind its own, so a foe must get past the front (and its Reactive
+        // Strikes) to reach it.
+        placeSides(o.party, enemies, start);
+        setFight(this);
         this.combatants = [...o.party, ...enemies];
         this.byId = new Map(this.combatants.map((c) => [c.id, c]));
         for (const c of this.combatants) for (const p of c.spec.plugins ?? []) this.plugins.push({ ...p, owner: c });
@@ -75,6 +75,7 @@ export class Fight {
     }
 
     run() {
+        setFight(this);
         for (const c of this.combatants) {
             c.used = new Map();
             c.immuneTo = new Set();

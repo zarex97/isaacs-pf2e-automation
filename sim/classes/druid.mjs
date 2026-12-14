@@ -495,7 +495,7 @@ function heldSpell({ id, name, cost, rank, traits, area, run, worth, bolt, susta
         score: (fight, actor, cand) => worth(fight, actor, cand.targets) * (sustain ? 2 : 3),
         run: (fight, actor, choice) => {
             if (!sustain) actor.memory[id] = fight.round + ONE_MINUTE;
-            actor.memory[`${id}:at`] = (choice.targets.find(isUp) ?? choice.targets[0])?.position ?? actor.position;
+            actor.memory[`${id}:at`] = { ...((choice.targets.find(isUp) ?? choice.targets[0])?.position ?? actor.position) };
             run(fight, actor, choice);
         },
         ...(sustain ? { sustain: { max: ONE_MINUTE, ...sustain } } : {}),
@@ -586,12 +586,12 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             effects: { success: [cond("dazzled", 1, 1)], failure: [cond("dazzled", 1, 1)], criticalFailure: [cond("dazzled", 1, 1), cond("slowed", 1, 1)] } };
         const held = heldSpell({ id: "mushroom-patch", name: "Mushroom Patch", cost: 2, rank: cr, traits: ["concentrate", "druid", "focus", "manipulate"],
             worth: (fight, actor, targets) => targets.filter((t) => distance(actor, t) <= 60 + size).slice(0, 5).reduce((s, t) => s + 0.6 * 0.2 * 3 * threatPerAction(fight, t), 0),
-            run: (fight, actor, choice) => saveAction(fight, actor, { action: spores, targets: choice.targets.filter((t) => Math.abs(t.position - actor.memory["mushroom-patch:at"]) <= size).slice(0, 6) }) });
+            run: (fight, actor, choice) => saveAction(fight, actor, { action: spores, targets: choice.targets.filter((t) => distance(t, actor.memory["mushroom-patch:at"]) <= size).slice(0, 6) }) });
         spells.push(held.cast);
         focusSpells.add("mushroom-patch");
         plugins.push({ id: "mushroom-patch", on: { turnStart: ({ fight, actor, owner }) => {
             if (actor !== owner || !((owner.memory["mushroom-patch"] ?? 0) > fight.round)) return;
-            const caught = foesOf(fight, owner).filter((t) => Math.abs(t.position - owner.memory["mushroom-patch:at"]) <= size).slice(0, 6);
+            const caught = foesOf(fight, owner).filter((t) => distance(t, owner.memory["mushroom-patch:at"]) <= size).slice(0, 6);
             if (caught.length) saveAction(fight, owner, { action: spores, targets: caught });
         } } });
     }
@@ -655,7 +655,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     // for a round, Sustained to a minute (not a spell: no free Sustain) — read as the front allies' saves.
     if (has("raise-menhir")) {
         actions.push({ id: "raise-menhir", name: "Raise Menhir", kind: "custom", cost: 2, frequency: { per: "encounter", max: 1 }, traits: [],
-            candidates: (fight, actor) => (foesOf(fight, actor).some((f) => f.spec.spellDC && f.spec.actions.some((a) => a.id === "area-blast")) ? [{ targets: alliesOf(fight, actor).filter((a) => isUp(a)).sort((a, b) => b.position - a.position).slice(0, 3) }] : []),
+            candidates: (fight, actor) => (foesOf(fight, actor).some((f) => f.spec.spellDC && f.spec.actions.some((a) => a.id === "area-blast")) ? [{ targets: alliesOf(fight, actor).filter((a) => isUp(a)).sort((a, b) => b.position.y - a.position.y).slice(0, 3) }] : []),
             score: (fight, actor, cand) => cand.targets.length * 2 * (2 / 3),
             run: (fight, actor, choice) => {
                 for (const t of choice.targets) addEffect(t, { slug: "raise-menhir", feature: "raise-menhir", modifiers: [{ domains: ["saving-throw"], value: 2, type: "status" }], expiry: { of: actor.id, phase: "start", turns: 1 + ONE_MINUTE } }, actor.id);

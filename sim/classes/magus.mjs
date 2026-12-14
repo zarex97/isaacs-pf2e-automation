@@ -58,6 +58,7 @@ import { CRITICAL_SUCCESS, STRIKE } from "../rules/degree.mjs";
 import { instancesOf, readDamage, rollDamage } from "../rules/damage.mjs";
 import { areaTargets, dealDamage, saveAction, strike } from "../engine/actions.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
+import { moveToward } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { autoHit, castSpell, casterPolicy } from "./wizard.mjs";
@@ -304,7 +305,7 @@ function rechargeAction(id, { stride = false } = {}) {
             recharge(actor);
             if (stride) {
                 const foe = foesOf(fight, actor).sort((a, b) => distance(actor, a) - distance(actor, b))[0];
-                if (foe && distance(actor, foe) > 5 && !has(actor, "immobilized")) actor.position += Math.sign(foe.position - actor.position) * Math.min((actor.spec.speed ?? 25) / 2, distance(actor, foe) - 5);
+                if (foe && distance(actor, foe) > 5 && !has(actor, "immobilized")) moveToward(null, actor, foe, (actor.spec.speed ?? 25) / 2, 5);
             }
         },
     };
@@ -335,7 +336,7 @@ function confluxAction(cfg, { id, weapon = cfg.weapon, before = null, after = nu
             if (extraCascade) m.aloof = true;
             for (const t of choice.targets) {
                 if (!isUp(t) || !isUp(actor)) continue;
-                if (!inReach(actor, weapon, t)) actor.position = t.position + Math.sign(actor.position - t.position || -1) * 5;
+                if (!inReach(actor, weapon, t)) moveToward(null, actor, t, 1000, 5);
                 const r = strike(fight, actor, { action: weapon, targets: [t] });
                 after?.(fight, actor, t, r?.degree ?? 0);
             }

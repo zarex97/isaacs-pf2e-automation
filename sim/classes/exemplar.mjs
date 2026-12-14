@@ -81,6 +81,7 @@ import { DOMAINS } from "../rules/modifiers.mjs";
 import { addDice } from "../extract.mjs";
 import { areaTargets, dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { saveEV, strikeEV } from "../engine/ev.mjs";
+import { moveToward } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import {
@@ -408,8 +409,7 @@ function afterTranscend(fight, owner, cfg, affected = []) {
         const f = foesOf(fight, owner).filter((x) => distance(x, owner) > reach && !s.onceFoes.has(`brave:${x.id}`)).sort((x, y) => distance(x, owner) - distance(y, owner))[0];
         if (!f || cfg.b.ikon.ranged) return false;
         s.onceFoes.add(`brave:${f.id}`);
-        const gap = f.position - owner.position;
-        owner.position += Math.sign(gap) * Math.min((owner.spec.speed ?? 25) / 2, Math.abs(gap) - reach);
+        moveToward(fight, owner, f, (owner.spec.speed ?? 25) / 2, reach);
         return true;
     });
     if (b.root === "the-cunning") tries.push(() => {
@@ -538,8 +538,7 @@ function weaponTranscendences(cfg) {
                 run: (fight, owner, choice) => {
                     const t = choice.targets[0];
                     const reach = cfgStrike(owner, cfg).reach ?? 5;
-                    const gap = t.position - owner.position;
-                    owner.position += Math.sign(gap) * Math.max(0, Math.min((owner.spec.speed ?? 25) / 2, Math.abs(gap) - reach));
+                    moveToward(fight, owner, t, (owner.spec.speed ?? 25) / 2, reach);
                     if (distance(owner, t) <= reach) strike(fight, owner, { action: cfgStrike(owner, cfg), targets: [t] }, { attacksMade: ex(owner).last.made });
                 },
             }));
@@ -864,7 +863,7 @@ function critSpec(fight, owner, cfg, target) {
         case "spear": addCondition(target, { slug: "clumsy", value: 1, source: owner.id, feature: "Peerless Under Heaven", expiry: { of: owner.id, phase: "start", turns: 1 } }); break;
         case "hammer": addCondition(target, { slug: "prone", source: owner.id, feature: "Peerless Under Heaven" }); break;
         case "axe": {
-            const other = foesOf(fight, owner).find((f) => f !== target && Math.abs(f.position - target.position) <= 5);
+            const other = foesOf(fight, owner).find((f) => f !== target && distance(f, target) <= 5);
             if (other) dealDamage(fight, { actor: owner, target: other, byType: new Map([[cfg.main.type, rollFormula(`${cfg.dice}d${parseFormula(cfg.main.damage).dice[0].faces}`, fight.rng)]]), feature: "Peerless Under Heaven" });
             break;
         }
@@ -964,7 +963,7 @@ function exemplarPlugin(cfg) {
                         if (b.ikon.persistentPerDie) target.persistent.push({ formula: String(b.ikon.persistentPerDie * cfg.dice * (degree === CRITICAL_SUCCESS ? 2 : 1)), type: "spirit", source: owner.id, feature: b.ikon.name });
                         if (b.ikon.splashPerDie) {
                             const splash = b.ikon.splashPerDie * cfg.dice;
-                            for (const f of foesOf(fight, owner).filter((x) => Math.abs(x.position - target.position) <= 5)) dealDamage(fight, { actor: owner, target: f, byType: new Map([["spirit", splash]]), feature: b.ikon.name });
+                            for (const f of foesOf(fight, owner).filter((x) => distance(x, target) <= 5)) dealDamage(fight, { actor: owner, target: f, byType: new Map([["spirit", splash]]), feature: b.ikon.name });
                         }
                     }
                     if (s.moment && isUp(target)) {
@@ -980,7 +979,7 @@ function exemplarPlugin(cfg) {
                         if (dom === "peerless-under-heaven") critSpec(fight, owner, cfg, target);
                         if (dom === "whose-cry-is-thunder") saveAction(fight, owner, { action: { id: "thunderclap", feature: "Whose Cry Is Thunder", kind: "save", dc: "class", save: "fortitude", effects: { failure: [{ type: "condition", slug: "prone" }], criticalFailure: [{ type: "condition", slug: "prone" }] } }, targets: [target] });
                         if (dom === "trespasser-in-deaths-realm") saveAction(fight, owner, { action: { id: "trespasser-crit", feature: "Trespasser in Death's Realm", kind: "save", dc: "class", save: "will", effects: { failure: [{ type: "condition", slug: "enfeebled", value: 1, duration: { turns: 10, phase: "start" } }], criticalFailure: [{ type: "condition", slug: "enfeebled", value: 1, duration: { turns: 10, phase: "start" } }] } }, targets: [target] });
-                        if (dom === "restless-as-the-tide") for (const f of foesOf(fight, owner).filter((x) => Math.abs(x.position - target.position) <= 10)) dealDamage(fight, { actor: owner, target: f, byType: new Map([["bludgeoning", cfg.dice]]), feature: "Restless as the Tide" });
+                        if (dom === "restless-as-the-tide") for (const f of foesOf(fight, owner).filter((x) => distance(x, target) <= 10)) dealDamage(fight, { actor: owner, target: f, byType: new Map([["bludgeoning", cfg.dice]]), feature: "Restless as the Tide" });
                         if (dom === "born-of-the-bones-of-the-earth") addCondition(target, { slug: "immobilized", source: owner.id, feature: "Born of the Bones of the Earth", expiry: { of: target.id, phase: "end", turns: 1 } });
                         if (dom === "plunderer-of-the-hives-riches") owner.temp = Math.max(owner.temp, Math.floor(target.level / 2));
                     }

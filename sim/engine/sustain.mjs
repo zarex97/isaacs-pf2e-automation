@@ -90,7 +90,7 @@ export function begin(fight, actor, action, choice, seen) {
         castRound: fight.round,
         sustainedRound: fight.round,
         sustains: 0,
-        centre: choice.targets?.find((t) => t)?.position ?? actor.position,
+        centre: { ...(choice.targets?.find((t) => t)?.position ?? actor.position) },
         hit: new Set((choice.targets ?? []).map((t) => t.id)),
         targets: [...(choice.targets ?? [])],
         stamped: stampsSince(fight, actor, seen, s.keeps ?? []).filter((x) => x.kind !== "persistent" || s.endsPersistent),

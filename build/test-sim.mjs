@@ -174,10 +174,14 @@ function meanStrikeDamage(fight, actor, target, action, n, attacksMade = 0) {
 {
     const fight = fightOf([fighter(), fighter({ id: "ally" })], [dummy()], 19);
     const [f, ally, d] = fight.combatants;
+    // On the grid: the fighter north of the dummy, the ally south of it — opposite sides.
+    d.position = { x: 0, y: 5 };
+    f.position = { x: 0, y: 0 };
+    ally.position = { x: 0, y: 10 };
     const flanked = strikeEV(fight, f, longsword, d, { attacksMade: 0, uncapped: true });
-    ally.position = 100;
+    ally.position = { x: 100, y: 100 };
     const alone = strikeEV(fight, f, longsword, d, { attacksMade: 0, uncapped: true });
-    ally.position = d.position;
+    ally.position = { x: 0, y: 10 };
     check("flanking: a second melee ally makes the target off-guard", flanked > alone, true);
     const n = 100000;
     meanStrikeDamage(fight, f, d, longsword, n);
@@ -189,10 +193,13 @@ function meanStrikeDamage(fight, actor, target, action, n, attacksMade = 0) {
     const sneak = { ...longsword, id: "rapier", extra: [{ formula: "2d6", type: "slashing", when: "off-guard" }] };
     const fight = fightOf([fighter({ id: "rogue", actions: [sneak] }), fighter({ id: "ally" })], [dummy()], 23);
     const [rogue, ally, d] = fight.combatants;
+    d.position = { x: 0, y: 5 };
+    rogue.position = { x: 0, y: 0 };
+    ally.position = { x: 0, y: 10 };
     const flanked = strikeEV(fight, rogue, sneak, d, { attacksMade: 0, uncapped: true });
-    ally.position = 100;
+    ally.position = { x: 100, y: 100 };
     const alone = strikeEV(fight, rogue, sneak, d, { attacksMade: 0, uncapped: true });
-    ally.position = d.position;
+    ally.position = { x: 0, y: 10 };
     const n = 100000;
     meanStrikeDamage(fight, rogue, d, sneak, n);
     check(`precision: the flanker is credited the sneak attack it enabled (${(fight.telemetry.seat("ally").contributed / n).toFixed(3)} vs ${(flanked - alone).toFixed(3)})`,
@@ -467,21 +474,40 @@ const { party, squad } = await squadSetup();
 }
 
 {
-    // Flanking is a chance per pair and round, not a given: two melee allies on one foe flank it about half the rounds.
-    const { flankers, FLANK_CHANCE } = await import("../sim/engine/actions.mjs");
-    const pair = (chance) => {
-        const f = fightOf([fighter({ id: "a" }), fighter({ id: "b" })], [dummy()], 11, chance == null ? {} : { flankChance: chance });
-        const [a, , d] = f.combatants;
-        let n = 0;
-        for (let r = 1; r <= 400; r++) { f.round = r; n += flankers(f, a, d).length; }
-        return n / 400;
-    };
-    check("flanking: always at chance 1, never at 0", [pair(1), pair(0)], [1, 0]);
-    const half = pair();
-    check(`flanking: about half the rounds at the default ${FLANK_CHANCE} (${half})`, half > 0.4 && half < 0.6, true);
+    // The grid (#154): flanking is where creatures stand, as pf2e reads it.
+    const { flankers } = await import("../sim/engine/actions.mjs");
+    const G = await import("../sim/engine/grid.mjs");
+    const at = (x, y, size) => ({ spec: { size }, position: { x, y } });
+    check("grid: 5 feet to a neighbour, diagonals alternate 5 and 10, a large creature measured from its nearest square",
+        [G.distance(at(0, 0), at(5, 0)), G.distance(at(0, 0), at(5, 5)), G.distance(at(0, 0), at(10, 10)), G.distance(at(0, 0), at(15, 15)), G.distance(at(0, 0), at(10, 0, "lg"))],
+        [5, 5, 15, 20, 10]);
+    check("grid: reach 10 reaches two squares diagonally, reach 5 only one", [G.inReach(at(0, 0), at(10, 10), 10), G.inReach(at(0, 0), at(10, 10), 5), G.inReach(at(0, 0), at(5, 5), 5)], [true, false, true]);
+    const foe = at(5, 5);
+    check("grid: opposite sides and opposite corners flank; two on one side do not",
+        [G.flanks(at(0, 5), at(10, 5), foe), G.flanks(at(5, 0), at(5, 10), foe), G.flanks(at(0, 0), at(10, 10), foe), G.flanks(at(0, 5), at(0, 10), foe), G.flanks(at(0, 0), at(10, 5), foe)],
+        [true, true, true, false, false]);
+    // A 10-foot burst is the 4-by-4 block of squares around its intersection, its corners cut off.
+    check("grid: a 10-foot burst catches the squares around its intersection, not its corners or past them",
+        [G.inArea({ type: "burst", point: { x: 0, y: 0 }, size: 10 }, at(0, 0)), G.inArea({ type: "burst", point: { x: 0, y: 0 }, size: 10 }, at(5, 0)), G.inArea({ type: "burst", point: { x: 0, y: 0 }, size: 10 }, at(-10, -5)), G.inArea({ type: "burst", point: { x: 0, y: 0 }, size: 10 }, at(5, 5)), G.inArea({ type: "burst", point: { x: 0, y: 0 }, size: 10 }, at(-10, -10)), G.inArea({ type: "burst", point: { x: 0, y: 0 }, size: 10 }, at(15, 0))],
+        [true, true, true, false, false, false]);
+    const caster = at(0, 0);
+    check("grid: a 15-foot cone reaches ahead of its caster, not behind; a line only along its path",
+        [G.inArea({ type: "cone", from: caster, toward: { x: 2.5, y: 50 }, size: 15 }, at(0, 15)), G.inArea({ type: "cone", from: caster, toward: { x: 2.5, y: 50 }, size: 15 }, at(0, -10)),
+            G.inArea({ type: "line", from: caster, toward: { x: 2.5, y: 100 }, size: 60 }, at(0, 50)), G.inArea({ type: "line", from: caster, toward: { x: 2.5, y: 100 }, size: 60 }, at(15, 30))],
+        [true, false, true, false]);
     const f = fightOf([fighter({ id: "a" }), fighter({ id: "b" })], [dummy()], 11);
     f.round = 3;
     const [a, b, d] = f.combatants;
+    d.position = { x: 0, y: 30 };
+    a.position = { x: 0, y: 25 };
+    b.position = { x: 0, y: 35 };
+    check("flanking: two allies on opposite sides of a foe flank it", flankers(f, a, d).length, 1);
+    b.position = { x: 5, y: 25 };
+    check("flanking: two allies side by side do not", flankers(f, a, d).length, 0);
+    b.position = { x: 0, y: 15 };
+    G.moveToward(f, b, d, 30, 5);
+    check("grid: a Stride toward a foe an ally already holds ends on the far side, flanking", flankers(f, a, d).length, 1);
+    b.position = { x: 0, y: 35 };
     check("flanking: the same pair agrees within a round, whichever of them asks", flankers(f, a, d).length, flankers(f, b, d).length);
 }
 

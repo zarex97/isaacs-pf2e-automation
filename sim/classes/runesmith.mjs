@@ -74,6 +74,7 @@ import { DOMAINS } from "../rules/modifiers.mjs";
 import { addDice } from "../extract.mjs";
 import { areaTargets, dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { saveEV } from "../engine/ev.mjs";
+import { centreOf, inArea, moveToward } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { bestArmor, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, primarySkill, rollCheck, skillModifier } from "./paizo.mjs";
@@ -243,7 +244,7 @@ function invokeAction(fight, owner, cfg, r) {
     const action = { id: `invoke-${r.slug}`, feature: def.name, kind: "save", dc: "class", ...inv };
     let targets = [];
     if (def.on === "creature") {
-        if (inv.area) targets = foesOf(fight, owner).filter((f) => Math.abs(f.position - r.bearer.position) <= inv.area && !rs(owner).immune.has(`${r.slug}:${f.id}`));
+        if (inv.area) targets = foesOf(fight, owner).filter((f) => distance(f, r.bearer) <= inv.area && !rs(owner).immune.has(`${r.slug}:${f.id}`));
         else targets = isUp(r.bearer) ? [r.bearer] : [];
     } else if (inv.cone) {
         targets = areaTargets(fight, r.bearer, { area: { type: "cone", size: inv.cone } }, null);
@@ -283,7 +284,7 @@ function bestTrace(fight, owner, cfg, target) {
     let best = null;
     for (const slug of creatureRunes(cfg)) {
         if (rs(owner).runes.some((r) => r.slug === slug && r.bearer === target)) continue;
-        if (slug === "trolistri" && foesOf(fight, owner).filter((f) => Math.abs(f.position - target.position) <= 15 && !rs(owner).immune.has(`trolistri:${f.id}`)).length < 1) continue;
+        if (slug === "trolistri" && foesOf(fight, owner).filter((f) => distance(f, target) <= 15 && !rs(owner).immune.has(`trolistri:${f.id}`)).length < 1) continue;
         let v = 0.85 * invokeWorth(fight, owner, cfg, { slug, bearer: target, kind: "traced" });
         if (slug === "ranshu") v += 0.6 * RUNES.ranshu.static(cfg.level);
         if (!best || v > best.v) best = { slug, v };
@@ -420,9 +421,9 @@ function featActions(cfg) {
                 const list = rs(owner).runes.filter((r) => isUp(r.bearer) && distance(owner, r.bearer) <= cfg.invokeRange + 30 && RUNES[r.slug].invoke && r.bearer.side !== owner.side);
                 if (list.length < 2) return [];
                 const [a, b] = list.slice(0, 2);
-                const lo = Math.min(a.bearer.position, b.bearer.position);
-                const hi = Math.max(a.bearer.position, b.bearer.position);
-                const between = foesOf(fight, owner).filter((x) => x !== a.bearer && x !== b.bearer && x.position >= lo && x.position <= hi).slice(0, 3);
+                // Between the two bearers: on the 5-foot line from one to the other (engine/grid.mjs).
+                const line = { type: "line", from: a.bearer, toward: centreOf(b.bearer), size: distance(a.bearer, b.bearer) + 5 };
+                const between = foesOf(fight, owner).filter((x) => x !== a.bearer && x !== b.bearer && inArea(line, x)).slice(0, 3);
                 return [{ targets: between, pair: [a, b] }];
             },
             score: (fight, owner, cand) => cand.pair.reduce((s, r) => s + invokeWorth(fight, owner, cfg, r), 0) + cand.targets.reduce((s, t) => s + saveEV(fight, owner, chain, t).ev, 0),
@@ -452,7 +453,7 @@ function featActions(cfg) {
                 if (isUp(a)) strike(fight, owner, { action: cfg.main, targets: [a] }, { attacksMade: made });
                 const second = isUp(b) ? b : foesOf(fight, owner).find((x) => distance(owner, x) <= 10);
                 if (second) {
-                    if (distance(owner, second) > 5) owner.position += Math.sign(second.position - owner.position) * 5;
+                    if (distance(owner, second) > 5) moveToward(null, owner, second, 5, 5);
                     const r = strike(fight, owner, { action: cfg.main, targets: [second] }, { attacksMade: made });
                     if (r?.degree >= SUCCESS && isUp(second)) {
                         const bt = bestTrace(fight, owner, cfg, second);
@@ -475,8 +476,7 @@ function featActions(cfg) {
             run: (fight, owner, choice) => {
                 rs(owner).flourished = fight.round;
                 const t = choice.targets[0];
-                const gap = t.position - owner.position;
-                owner.position += Math.sign(gap) * Math.max(0, Math.min(2 * (owner.spec.speed ?? 25), Math.abs(gap) - 5));
+                moveToward(null, owner, t, 2 * (owner.spec.speed ?? 25), 5);
                 const b = distance(owner, t) <= 5 ? bestTrace(fight, owner, cfg, t) : null;
                 if (b) place(owner, b.slug, t, "traced");
             },
@@ -555,7 +555,7 @@ function runesmithPlugin(cfg) {
                     if (!isUp(target)) break;
                     if (r.slug === "esvadir") target.persistent.push({ formula: String(2 * dice), type: "bleed", source: owner.id, feature: RUNES.esvadir.name });
                     if (r.slug === "cruonign") dealDamage(fight, { actor: owner, target, byType: new Map([["void", 3 + Math.floor((cfg.level - 9) / 2)]]), feature: RUNES.cruonign.name });
-                    if (r.slug === "marssyl") for (const f of foesOf(fight, owner).filter((x) => Math.abs(x.position - target.position) <= 5)) dealDamage(fight, { actor: owner, target: f, byType: new Map([["bludgeoning", dice]]), feature: RUNES.marssyl.name });
+                    if (r.slug === "marssyl") for (const f of foesOf(fight, owner).filter((x) => distance(x, target) <= 5)) dealDamage(fight, { actor: owner, target: f, byType: new Map([["bludgeoning", dice]]), feature: RUNES.marssyl.name });
                 }
                 // Marssyl's invocation: the wielder's next hit deals one more weapon die, and Fortitude or pushed 10 feet.
                 if (s.marssylNext?.wielder === actor && isUp(target)) {

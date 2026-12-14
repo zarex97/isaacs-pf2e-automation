@@ -84,6 +84,7 @@ import { CRITICAL_FAILURE, CRITICAL_SUCCESS, DEGREES, SUCCESS, degreeDistributio
 import { applyEffects, areaTargets, checkSetup, dealDamage, flankers, heal, saveAction, saveDCOf, saveSetup, stride, strike } from "../engine/actions.mjs";
 import { fileCredits, resolveRoll } from "../engine/resolve.mjs";
 import { checkOdds, saveEV, strikeEV, strikeOutlook } from "../engine/ev.mjs";
+import { moveToward } from "../engine/grid.mjs";
 import { distance, foesOf, isRanged, isUp, reachOf, saveOf } from "../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { addDice } from "../extract.mjs";
@@ -764,7 +765,7 @@ function monkPlugin(cfg, strikes) {
                         const r = Math.max(...strikes.filter((s) => allowedNow(owner, s, cfg)).map(reachOfStrike), 5);
                         if (foes.length && !foes.some((f) => distance(owner, f) <= r)) {
                             const near = foes.reduce((a, b) => (distance(owner, a) <= distance(owner, b) ? a : b));
-                            stride(fight, owner, near.position, cfg.stance?.ranged ? Math.max(5, r - 5) : r);
+                            stride(fight, owner, near, cfg.stance?.ranged ? Math.max(5, r - 5) : r);
                         }
                     }
                     return;
@@ -854,8 +855,8 @@ function monkPlugin(cfg, strikes) {
                 if ((action.traits ?? []).includes("move") && action.kind !== "step" && isUp(actor)) {
                     const reach = reachOf(owner);
                     if (!reach || distance(owner, actor) > reach) return;
-                    const pos = actor.position;
-                    if (cfg.stance?.hold && st.inStance && choice.point != null && Math.abs(choice.point - owner.position) > distance(owner, actor)) {
+                    const pos = { ...actor.position };
+                    if (cfg.stance?.hold && st.inStance && choice.point != null && distance(owner, choice.point) > distance(owner, actor)) {
                         const setup = saveSetup(fight, owner, { dc: "class", save: "reflex" }, actor);
                         const r = resolveRoll(fight, { ...setup, actor: owner, kind: "save" });
                         fileCredits(fight, owner, r);
@@ -995,7 +996,7 @@ function monkPlugin(cfg, strikes) {
                     if (level >= cfg.expertStrikes && action.group === "brawling" && isUp(target)) saveAction(fight, owner, { action: brawlingSave, targets: [target] });
                     // Kaiju Stance: a critical hit splashes 1 per weapon die on everything within 10 feet of the target.
                     if (cfg.stance?.kaiju && action.needsStance) {
-                        for (const f of foesOf(fight, owner).filter((x) => Math.abs(x.position - target.position) <= 10)) {
+                        for (const f of foesOf(fight, owner).filter((x) => distance(x, target) <= 10)) {
                             dealDamage(fight, { actor: owner, target: f, byType: new Map([["bludgeoning", cfg.dice]]), feature: "kaiju-stance" });
                         }
                         // Wake of Devastation: the ground has buckled; the target is pummelled into it (immobilized).
@@ -1589,8 +1590,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             run: (fight, actor, choice) => {
                 stateOf(actor).windingRound = fight.round;
                 const t = choice.targets[0];
-                const gap = t.position - actor.position;
-                actor.position += Math.sign(gap) * Math.max(0, Math.min((actor.spec.speed ?? 25) + 5, Math.abs(gap) - choice.stopAt));
+                moveToward(null, actor, t, (actor.spec.speed ?? 25) + 5, choice.stopAt);
             },
         });
         played("Winding Flow");
@@ -1673,8 +1673,7 @@ function dragonRoarAction(dc) {
  */
 function chargeAction(cfg, horn, speed, { id, cost, twice }) {
     const close = (actor, t) => {
-        const gap = t.position - actor.position;
-        actor.position += Math.sign(gap) * Math.max(0, Math.min(actor.spec.speed ?? speed, Math.abs(gap) - (horn.reach ?? 5)));
+        moveToward(null, actor, t, actor.spec.speed ?? speed, horn.reach ?? 5);
     };
     return {
         id, kind: "custom", cost, traits: ["attack", "move"], attacksCounted: twice ? 2 : 1, needsStance: true, feature: id,
@@ -1685,7 +1684,7 @@ function chargeAction(cfg, horn, speed, { id, cost, twice }) {
         score: (fight, actor, cand, state) => {
             const t = cand.targets[0];
             const st = stateOf(actor);
-            const was = actor.position;
+            const was = { ...actor.position };
             const last = st.last;
             st.last = "move";
             close(actor, t);

@@ -86,6 +86,10 @@ export function spellAction(item, { rank, dc, attack, cost, as = null, bonus = 0
         if (alt.area && predicateHolds(alt.predicate, options)) area = { type: AREA_TYPES[alt.area.type] ?? "burst", size: alt.area.value };
     }
     if (area && h?.type === "interval" && h.area && steps) area = { ...area, size: area.size + h.area * steps };
+    // Whom the area catches (the grid's friendly fire): the spell's own text, read at extraction, or an authored
+    // `areaTargeting.affects` on homebrew content; pf2e's default is every creature in it.
+    const authored = flagsOf(item, "areaTargeting")?.affects;
+    const affects = area ? s.affects ?? (authored === "enemies" || authored === "allies" ? authored : authored ? "all" : "all") : undefined;
     const riders = ridersToEffects(flagsOf(item, "riders") ?? [], { steps: Math.max(0, castRank - base), options });
     unmodelled.push(...riders.unmodelled);
     for (const key of ["lingering", "bypass", "overlap", "chargeSpend"]) if (flagsOf(item, key)) unmodelled.push(key);
@@ -113,6 +117,7 @@ export function spellAction(item, { rank, dc, attack, cost, as = null, bonus = 0
             ...common, kind: "save", dc, save: save.statistic, basic: !!save.basic,
             damage: hurting.map(({ formula, type, persistent }) => ({ formula, type, persistent })),
             area: area ?? { type: "single" },
+            ...(affects ? { affects } : {}),
             incapacitation: traits.includes("incapacitation"),
             ...effects,
         };
@@ -121,6 +126,7 @@ export function spellAction(item, { rank, dc, attack, cost, as = null, bonus = 0
         action = {
             ...common, kind: "save", dc, save: save.statistic, basic: false, damage: [],
             area: area ?? { type: "single" },
+            ...(affects ? { affects } : {}),
             incapacitation: traits.includes("incapacitation"),
             ...effects,
         };

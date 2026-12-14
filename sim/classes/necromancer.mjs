@@ -68,6 +68,7 @@
  */
 import { AREA_CAP, dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
+import { moveToward } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isUp, makeCombatant } from "../engine/state.mjs";
 import { pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { addEffect } from "../rules/conditions.mjs";
@@ -240,14 +241,19 @@ function raiseThrall(fight, owner, cfg, position, extra = {}) {
     const t = makeCombatant(spec, position);
     fight.combatants.push(t);
     fight.byId.set(t.id, t);
+    // On the grid a thrall takes the free square nearest where it is raised.
+    moveToward(fight, t, { ...t.position }, 1000, 5);
     return t;
 }
 
 /** Where a thrall raised against `foe` stands: at the foe when it is within 30 ft, else 30 ft toward it. */
 function spotToward(owner, foe, range = 30) {
-    if (!foe) return owner.position;
-    const gap = foe.position - owner.position;
-    return Math.abs(gap) <= range + 5 ? foe.position : owner.position + Math.sign(gap) * range;
+    if (!foe) return { ...owner.position };
+    const d = distance(owner, foe);
+    if (d <= range + 5) return { ...foe.position };
+    const k = range / d;
+    const snap = (v) => Math.round(v / 5) * 5;
+    return { x: snap(owner.position.x + (foe.position.x - owner.position.x) * k), y: snap(owner.position.y + (foe.position.y - owner.position.y) * k) };
 }
 
 /** Destroy a thrall, and every rider its fall carries. */
@@ -383,7 +389,7 @@ function thrallCharge(cfg) {
             const t = choice.thrall;
             const f = choice.targets[0];
             if (!isUp(t) || !isUp(f)) return;
-            t.position = f.position;
+            moveToward(fight, t, f, 1000, 5);
             const extra = `${chargeDice(rank)}d6${t.spec.chargeBonus ? `+${t.spec.chargeBonus}` : ""}`;
             const spare = thrallsOf(fight, owner).length >= 3 && t.spec.hp === 1;
             if (t.spec.double) {
@@ -423,11 +429,11 @@ function graveSpell(cfg, { id, name, cost = 2, save = null, area = null, reach =
             for (const t of thrallsOf(fight, owner)) {
                 if (distance(owner, t) > 30) continue;
                 if (area) {
-                    const caught = foesOf(fight, owner).filter((f) => Math.abs(f.position - t.position) <= area.size)
-                        .sort((a, b) => Math.abs(a.position - t.position) - Math.abs(b.position - t.position)).slice(0, area.cap ?? AREA_CAP[area.type]?.(area.size) ?? 3);
+                    const caught = foesOf(fight, owner).filter((f) => distance(f, t) <= area.size)
+                        .sort((a, b) => distance(a, t) - distance(b, t)).slice(0, area.cap ?? AREA_CAP[area.type]?.(area.size) ?? 3);
                     if (caught.length) out.push({ targets: caught, thrall: t });
                 } else {
-                    for (const f of foesOf(fight, owner)) if (Math.abs(f.position - t.position) <= reach) out.push({ targets: [f], thrall: t });
+                    for (const f of foesOf(fight, owner)) if (distance(f, t) <= reach) out.push({ targets: [f], thrall: t });
                 }
             }
             return out.slice(0, 6);
@@ -511,7 +517,7 @@ function graveSpells(cfg) {
     // zombie-horde.json (3rd): the thrall becomes a 10-ft horde; a creature starting its turn there takes (rank)d4, basic Fortitude.
     if (has("zombie-horde-necromancer") && r >= 3) out.push(graveSpell(cfg, { id: "zombie-horde", name: "Zombie Horde", area: { type: "burst", size: 10 },
         worth: (fight, owner, cand) => (stateOf(owner).horde?.fight === fight ? 0 : cand.targets.length * 2 * averageOf(`${r}d4`) * 0.6),
-        after: (fight, owner, choice) => { stateOf(owner).horde = { fight, position: choice.thrall.position, rank: r }; } }));
+        after: (fight, owner, choice) => { stateOf(owner).horde = { fight, position: { ...choice.thrall.position }, rank: r }; } }));
     // bloody-tendrils.json (3rd, 1 action): three stationary tendrils, reach 10, immune to physical damage; a foe ending its
     // turn within reach takes (1 + 1 per 3 ranks above 3rd)d12, basic Reflex.
     if (has("bloody-tendrils") && r >= 3) out.push({
@@ -563,7 +569,7 @@ function graveSpells(cfg) {
             const at = spotToward(owner, f, 120);
             raiseThrall(fight, owner, cfg, at, { name: "Living graveyard", hp: 400, speed: 60, reach: 15, chargeBonus: "3d6" });
             for (let i = 0; i < 5; i++) raiseThrall(fight, owner, cfg, at);
-            const near = foesOf(fight, owner).filter((x) => Math.abs(x.position - at) <= 10).slice(0, 4);
+            const near = foesOf(fight, owner).filter((x) => distance(x, at) <= 10).slice(0, 4);
             saveAction(fight, owner, { action: saveSpec("living-graveyard", "fortitude", { basic: false, effects: { failure: [cond("prone")], criticalFailure: [cond("prone")] } }), targets: near });
         },
         (fight, owner) => 4 * threatPerAction(fight, owner)));
@@ -620,7 +626,7 @@ function featActions(cfg) {
         },
         score: (fight, owner) => 0.8 * threatPerAction(fight, owner),
         run: (fight, owner, choice) => {
-            const at = choice.pair[0].position;
+            const at = { ...choice.pair[0].position };
             stateOf(owner).amalgam = fight;
             for (const t of choice.pair) destroyThrall(fight, owner, t, cfg);
             raiseThrall(fight, owner, cfg, at, { name: "Amalgamation", reach: 10, speed: 25, strikeBonus: L });
@@ -714,7 +720,7 @@ function necromancerPlugin(cfg) {
                 }
                 // zombie-horde.json: a foe starting its turn in the horde.
                 const h = m.horde;
-                if (h?.fight === fight && actor.side !== owner.side && isUp(actor) && Math.abs(actor.position - h.position) <= 10) {
+                if (h?.fight === fight && actor.side !== owner.side && isUp(actor) && distance(actor, h.position) <= 10) {
                     saveAction(fight, owner, { action: saveSpec("zombie-horde", "fortitude", { damage: [{ formula: `${h.rank}d4`, type: "bludgeoning" }] }), targets: [actor] });
                 }
             },

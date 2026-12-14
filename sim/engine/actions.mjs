@@ -27,6 +27,7 @@ import { addCondition, addEffect, concealmentDC, has, modifiersOn, removeConditi
 import { applyIWR, instancesOf, readDamage, rollDamage } from "../rules/damage.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { alliesOf, distance, featureOf, foesOf, isRanged, isUp, reachOf, saveOf, skillOf } from "./state.mjs";
+import { cornerAt, centreOf, flanks, inArea, inReach, moveToward, pushAway } from "./grid.mjs";
 import { fileCredits, resolveRoll } from "./resolve.mjs";
 import { begin as beginSustained, markSustained, restamp, snapshot, watch as watchSustained } from "./sustain.mjs";
 
@@ -45,29 +46,13 @@ export function traitsOf(action) {
 }
 
 /**
- * How often two creatures both engaged with a foe stand on opposite sides of it. The one-dimensional model cannot see
- * a grid, so a pair engaged with the same foe flanks it in a round with this chance (`fight.flankChance` overrides)
- * — not always, which made every melee pair a flanking pair and sold ranged classes short.
+ * Who flanks `target` alongside a melee `actor`: allies of the actor who can reach it too and stand so the line
+ * between their centres crosses opposite sides or corners of its space (engine/grid.mjs flanks).
  */
-export const FLANK_CHANCE = 0.5;
-
-/** A deterministic coin for one pair against one foe in one round: the policy's estimate and the roll agree. */
-function flankCoin(fight, a, b, target) {
-    const [x, y] = a.id < b.id ? [a.id, b.id] : [b.id, a.id];
-    let h = (fight.flankSalt ?? 0) ^ Math.imul(fight.round ?? 0, 0x9e3779b1);
-    for (const ch of `${x}|${y}|${target.id}`) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193);
-    h ^= h >>> 16;
-    h = Math.imul(h, 0x45d9f3b);
-    h ^= h >>> 16;
-    return (h >>> 0) / 4294967296;
-}
-
-/** Who flanks `target` alongside a melee `actor` this round: other foes of the target engaged with it, in position. */
 export function flankers(fight, actor, target) {
-    if (distance(actor, target) > reachOf(actor) || reachOf(actor) === 0) return [];
-    const chance = fight.flankChance ?? FLANK_CHANCE;
-    return fight.combatants.filter((o) => o !== actor && o.side === actor.side && isUp(o) && reachOf(o) > 0 && distance(o, target) <= reachOf(o)
-        && (chance >= 1 || flankCoin(fight, actor, o, target) < chance));
+    if (reachOf(actor) === 0 || !inReach(actor, target, reachOf(actor))) return [];
+    return fight.combatants.filter((o) => o !== actor && o.side === actor.side && isUp(o) && reachOf(o) > 0 && inReach(o, target, reachOf(o))
+        && flanks(actor, o, target));
 }
 
 /** Range increments past the first cost −2 each. */
@@ -192,9 +177,8 @@ export function checkSetup(fight, actor, action, target, { attacksMade = actor.a
 }
 
 /**
- * How many foes a template of a shape and size plausibly catches on a real grid. The one-dimensional model would
- * otherwise catch every foe within the area's size — a 60-foot line taking a whole swarm — so an area with no
- * `maxTargets` of its own is capped by this table (first written for the kineticist's impulses).
+ * How many foes a template of a shape and size plausibly catches. The engine's own areas are read off the grid now
+ * (#154) and no longer capped; a few specs still cap counts of their own by this table, as they were written before.
  */
 export const AREA_CAP = {
     line: (size, wide) => (wide ? 3 : 2),
@@ -203,17 +187,36 @@ export const AREA_CAP = {
     emanation: (size) => (size <= 5 ? 2 : size <= 10 ? 3 : size <= 15 ? 4 : size <= 20 ? 5 : 6),
 };
 
-/** Enemies an area catches, in the one-dimensional model: within `size` of its centre (the actor for an emanation, cone or line), capped by AREA_CAP. */
+/**
+ * Who an area catches, on the grid (engine/grid.mjs inArea): a burst at the grid intersection nearest `centre` (a
+ * creature, or a point; the nearest foe by default), an emanation around the actor, a cone or a line from the actor
+ * toward `centre` (the nearest foe by default). Nearest the origin first; `area.maxTargets` caps it.
+ *
+ * Whom it catches is `action.affects`: `"all"` (pf2e's default — an area catches every creature in it, allies too),
+ * `"enemies"` or `"allies"`. A spell reads it from its text (`sim/data/paizo-spells.json`); an action a spec wrote
+ * by hand catches enemies unless it says so, as each was written before the grid could tell.
+ */
 export function areaTargets(fight, actor, action, centre) {
     const area = action.area;
     const foes = foesOf(fight, actor);
     if (!area || area.type === "single") return centre ? [centre] : [];
-    const origin = ["emanation", "cone", "line"].includes(area.type) ? actor.position : (centre ?? foes[0])?.position;
-    if (origin == null) return [];
-    const caught = foes.filter((f) => Math.abs(f.position - origin) <= area.size);
-    caught.sort((a, b) => Math.abs(a.position - origin) - Math.abs(b.position - origin));
-    const cap = area.maxTargets ?? AREA_CAP[area.type]?.(area.size, area.wide);
-    return cap ? caught.slice(0, cap) : caught;
+    const nearest = () => foes.filter(isUp).sort((a, b) => distance(actor, a) - distance(actor, b))[0];
+    const aim = centre ?? nearest();
+    let shape;
+    if (area.type === "emanation") shape = { type: "emanation", from: actor, size: area.size };
+    else if (area.type === "cone" || area.type === "line") {
+        if (!aim) return [];
+        shape = { type: area.type, from: actor, toward: aim.spec ? centreOf(aim) : aim, size: area.size };
+    } else {
+        if (!aim) return [];
+        shape = { type: "burst", point: aim.spec ? cornerAt(aim) : aim, size: area.size };
+    }
+    const affects = action.affects ?? area.affects ?? "enemies";
+    const pool = affects === "all" ? fight.combatants : affects === "allies" ? alliesOf(fight, actor) : foes;
+    const caught = pool.filter((c) => isUp(c) && (shape.type !== "emanation" || c !== actor) && inArea(shape, c));
+    const origin = shape.point ?? actor;
+    caught.sort((a, b) => distance(origin, a) - distance(origin, b));
+    return area.maxTargets ? caught.slice(0, area.maxTargets) : caught;
 }
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -236,8 +239,7 @@ export function applyEffects(fight, actor, target, effects = [], feature = null)
         } else if (e.type === "persistent") {
             who.persistent.push({ formula: e.formula, type: e.damageType ?? "untyped", source: actor.id, feature: label });
         } else if (e.type === "push") {
-            const away = Math.sign(who.position - actor.position) || 1;
-            who.position += away * (e.feet ?? 5);
+            pushAway(fight, who, actor, e.feet ?? 5);
             who.displacedBy = actor.id;
             who.displacedFeature = label;
         } else if (e.type === "effect") {
@@ -375,7 +377,8 @@ export function offerReactiveStrikes(fight, mover, trigger, { reachFrom = mover.
         // The Strikes it could make now: a spec's policy that rules one out (a form not held) rules out its reaction too.
         const usable = (a) => foe.spec.policy?.score?.({ action: a, targets: [mover] }, { fight, actor: foe, state: foe }) !== 0;
         const melee = foe.spec.actions.filter((a) => a.kind === "strike" && !isRanged(a) && usable(a));
-        const best = melee.find((a) => Math.abs(foe.position - reachFrom) <= (a.reach ?? 5));
+        const from = { spec: mover.spec, position: reachFrom };
+        const best = melee.find((a) => inReach(foe, from, a.reach ?? 5));
         if (!best || !isUp(mover)) continue;
         foe.reactionUsed = true;
         const result = strike(fight, foe, { action: best, targets: [mover] }, { attacksMade: 0, reaction: true });
@@ -507,12 +510,14 @@ export function buffAction(fight, actor, choice) {
 }
 
 /** Move up to Speed toward (or away from) a point, stopping at `stopAt` feet from it. */
-export function stride(fight, actor, toward, stopAt) {
-    if (has(actor, "grabbed") || has(actor, "immobilized")) return;
-    const gap = toward - actor.position;
-    const want = Math.abs(gap) - stopAt;
-    const move = Math.max(0, Math.min(actor.spec.speed ?? 25, want));
-    actor.position += Math.sign(gap) * move;
+/**
+ * Stride toward `toward` — a creature, a creature's `position`, or a point — stopping within `stopAt` of it on a
+ * free square, flanking if it can (engine/grid.mjs moveToward). `feet` defaults to the actor's Speed.
+ */
+export function stride(fight, actor, toward, stopAt, feet = actor.spec.speed ?? 25) {
+    if (has(actor, "grabbed") || has(actor, "immobilized")) return 0;
+    const target = toward?.spec ? toward : fight.combatants.find((c) => c.position === toward) ?? toward;
+    return moveToward(fight, actor, target, feet, stopAt);
 }
 
 /** Run one chosen action, paying its cost and resource. */
@@ -551,7 +556,11 @@ export function perform(fight, actor, choice) {
         case "heal": healAction(fight, actor, choice); break;
         case "buff": buffAction(fight, actor, choice); break;
         case "stride": stride(fight, actor, choice.point, choice.stopAt ?? 0); break;
-        case "step": actor.position += Math.sign(choice.point - actor.position) * 5; break;
+        case "step": {
+            const to = choice.point?.spec ? choice.point : fight.combatants.find((c) => c.position === choice.point) ?? choice.point;
+            moveToward(fight, actor, to, 5, to?.spec ? 5 : 0);
+            break;
+        }
         case "stand": removeCondition(actor, "prone"); break;
         case "raise-shield":
             addEffect(actor, {

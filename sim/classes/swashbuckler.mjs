@@ -493,7 +493,7 @@ function finishers(cfg) {
             id: "mobile-finisher", feature: "Mobile Finisher",
             candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) > 5 && distance(actor, f) <= (actor.spec.speed ?? 25) + 5).map((f) => ({ targets: [f] })),
             pre: (fight, actor, t) => {
-                stride(fight, actor, t.position, 5);
+                stride(fight, actor, t, 5);
                 return t;
             },
         }));

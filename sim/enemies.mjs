@@ -17,6 +17,7 @@ import TABLES from "./data/gm-core-creatures.json" with { type: "json" };
 import { parseFormula } from "./rules/dice.mjs";
 import { strike as strikeAction } from "./engine/actions.mjs";
 import { strikeEV } from "./engine/ev.mjs";
+import { distance } from "./engine/state.mjs";
 import { bestiaryCell } from "./bestiary.mjs";
 
 const ROADMAPS = {
@@ -55,7 +56,7 @@ export function enemy(archetype, level, id = `${archetype}-${level}`) {
             id: "brutal-sweep", kind: "custom", cost: 2, traits: ["attack"],
             /** One attack roll per engaged foe, up to two, counting as one attack for MAP. */
             candidates: (fight, actor) => {
-                const engaged = fight.combatants.filter((o) => o.side !== actor.side && o.hp > 0 && !o.dead && Math.abs(o.position - actor.position) <= 5);
+                const engaged = fight.combatants.filter((o) => o.side !== actor.side && o.hp > 0 && !o.dead && distance(o, actor) <= 5);
                 return engaged.length >= 2 ? [{ targets: engaged.slice(0, 2) }] : [];
             },
             score: (fight, actor, cand, state) => cand.targets.reduce((sum, t) => sum + strikeEV(fight, actor, strike, t, { attacksMade: state.attacksMade }), 0),

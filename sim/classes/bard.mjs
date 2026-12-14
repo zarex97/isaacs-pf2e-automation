@@ -45,6 +45,7 @@ import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS, judge } from "../rules/degree.mjs";
 import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { strikeEV } from "../engine/ev.mjs";
+import { moveToward, pushAway } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, saveOf } from "../engine/state.mjs";
 import { effectValue, threatPerAction, pressureOn } from "../policy/greedy.mjs";
 import { cantripRank, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
@@ -225,9 +226,7 @@ function bestReactionStrike(fight, actor, allies, stride = 0) {
 
 /** Stride `ally` toward `target` until in reach. */
 function strideTo(ally, target, reach) {
-    const gap = target.position - ally.position;
-    const move = Math.max(0, Math.min(ally.spec.speed ?? 25, Math.abs(gap) - reach));
-    ally.position += Math.sign(gap) * move;
+    moveToward(null, ally, target, ally.spec.speed ?? 25, reach);
 }
 
 /**
