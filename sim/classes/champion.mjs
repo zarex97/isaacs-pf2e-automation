@@ -450,7 +450,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
                 const t = choice.targets[0];
                 addEffect(actor, { slug: "raise-shield", shieldRaised: true, modifiers: [{ domains: ["ac"], value: 2, type: "circumstance" }], expiry: { of: actor.id, phase: "start", turns: 1 } }, actor.id);
                 offerReactiveStrikes(fight, actor, "move");
-                if (isUp(actor)) stride(fight, actor, t.position, 5);
+                if (isUp(actor)) stride(fight, actor, t, 5);
                 if (isUp(actor) && isUp(t) && distance(actor, t) <= 5) strike(fight, actor, { action: longsword, targets: [t] });
             },
         });

@@ -45,6 +45,7 @@ import { addEffect } from "../rules/conditions.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { SUCCESS } from "../rules/degree.mjs";
 import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
+import { moveToward, pushAway } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
 import { scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { cantripRank, catalogueMarks, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, shieldHardness, skillModifier, spell, treatWounds } from "./paizo.mjs";
@@ -214,8 +215,7 @@ function clericPlugin(cfg) {
                 // Rapid Response (2nd): an ally drops; Stride toward it with +10 feet.
                 if (!cfg.rapidResponse || target === owner || target.side !== owner.side || owner.reactionUsed || !isUp(owner) || target.spec.companionOf) return;
                 owner.reactionUsed = true;
-                const gap = target.position - owner.position;
-                owner.position += Math.sign(gap) * Math.min(Math.max(0, Math.abs(gap) - 5), (owner.spec.speed ?? 25) + 10);
+                moveToward(null, owner, target, (owner.spec.speed ?? 25) + 10, 5);
             },
         },
     };
@@ -386,7 +386,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
                     heal(fight, actor, actor, amount, "restorative-strike");
                     const result = strike(fight, actor, { action: { ...weapon, id: "restorative-strike", feature: "restorative-strike", attack: weapon.attack + 1 }, targets: choice.targets });
                     if (result?.degree >= SUCCESS) {
-                        const ally = alliesOf(fight, actor, false).filter((a) => isUp(a) && a.hp < a.maxHp && Math.abs(a.position - choice.targets[0].position) <= 5)[0];
+                        const ally = alliesOf(fight, actor, false).filter((a) => isUp(a) && a.hp < a.maxHp && distance(a, choice.targets[0]) <= 5)[0];
                         if (ally) heal(fight, actor, ally, amount, "restorative-strike");
                     }
                 },

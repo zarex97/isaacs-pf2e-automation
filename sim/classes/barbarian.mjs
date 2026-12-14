@@ -289,7 +289,7 @@ function barbarianPlugin(cfg, strikes) {
     const cleaveFrom = (fight, owner, dead, depth) => {
         if (!isUp(owner)) return;
         const s = primaryStrike(owner, strikes);
-        const next = foesOf(fight, owner).find((f) => Math.abs(f.position - dead.position) <= 5 && distance(owner, f) <= (s.reach ?? 5));
+        const next = foesOf(fight, owner).find((f) => distance(f, dead) <= 5 && distance(owner, f) <= (s.reach ?? 5));
         if (!next) return;
         const r = strike(fight, owner, { action: { ...s, id: "cleave", feature: "cleave" }, targets: [next] }, { attacksMade: owner.attacksMade, reaction: true });
         if (cfg.greatCleave && depth < 6 && r && !isUp(next)) cleaveFrom(fight, owner, next, depth + 1);

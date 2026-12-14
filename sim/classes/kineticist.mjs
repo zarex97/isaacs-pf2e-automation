@@ -90,6 +90,7 @@ import { addCondition, addEffect, has, removeCondition } from "../rules/conditio
 import { rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, SUCCESS } from "../rules/degree.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
+import { moveToward, pointToward, retreat } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
 import { planValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
@@ -347,8 +348,8 @@ function customImpulse(o) {
 
 /** Foes whose position lies within `size` feet of `centre`, nearest first, capped as the engine caps an area. */
 function caughtAround(fight, actor, centre, type, size, cap) {
-    const foes = foesOf(fight, actor).filter((f) => Math.abs(f.position - centre) <= size);
-    foes.sort((a, b) => Math.abs(a.position - centre) - Math.abs(b.position - centre));
+    const foes = foesOf(fight, actor).filter((f) => distance(f, centre) <= size);
+    foes.sort((a, b) => distance(a, centre) - distance(b, centre));
     return foes.slice(0, cap ?? AREA_CAP[type]?.(size) ?? foes.length);
 }
 
@@ -388,7 +389,7 @@ function impulseActions(slug, k) {
         case "the-shattered-mountain-weeps": return [customImpulse({
             id: slug, name: "The Shattered Mountain Weeps", elements: els, cost: 3, overflow: true,
             spec: SI({ id: slug, name: "The Shattered Mountain Weeps", cost: 3, overflow: true, damage: `${L >= 20 ? 10 : 9}d10`, type: "bludgeoning", save: "fortitude", area: area("burst", 20), range: 120, effects: { failure: prone, criticalFailure: prone } }),
-            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= 120).map((f) => ({ targets: areaTargets(fight, actor, { area: area("burst", 20) }, f), centre: f.position })),
+            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= 120).map((f) => ({ targets: areaTargets(fight, actor, { area: area("burst", 20) }, f), centre: { ...f.position } })),
             score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: cand.action.spec, targets: cand.targets }, state) * 1.4,
             run: (fight, actor, choice) => {
                 saveAction(fight, actor, { action: choice.action.spec, targets: choice.targets });
@@ -522,16 +523,15 @@ function impulseActions(slug, k) {
                 return front.length ? [{ targets: [front[0]] }] : [];
             },
             score: (fight, actor) => 0.6 * 10 * Math.ceil(L / 2),
-            run: (fight, actor, choice) => (stateOf(actor).tree = { hp: 10 * Math.ceil(L / 2), position: choice.targets[0].position }),
+            run: (fight, actor, choice) => (stateOf(actor).tree = { hp: 10 * Math.ceil(L / 2), position: { ...choice.targets[0].position } }),
         })];
         // ---- composite
         case "lava-leap": {
             const spec = SI({ id: slug, name: "Lava Leap", cost: 2, overflow: true, damage: [{ formula: `${s(4, 3) + 1}d6`, type: "bludgeoning" }, { formula: fd(s(4, 3) + 2, 6), type: "fire" }], type: "fire", save: "reflex", area: area("emanation", 10) });
             const landing = (fight, actor) => {
                 const near = foesOf(fight, actor).reduce((a, b) => (!a || distance(actor, b) < distance(actor, a) ? b : a), null);
-                if (!near) return actor.position;
-                const gap = near.position - actor.position;
-                return actor.position + Math.sign(gap) * Math.max(0, Math.min(actor.spec.speed ?? 25, Math.abs(gap) - 5));
+                if (!near) return { ...actor.position };
+                return pointToward(actor, near, Math.max(0, Math.min(actor.spec.speed ?? 25, distance(actor, near) - 5)));
             };
             return [customImpulse({
                 id: slug, name: "Lava Leap", elements: els, cost: 2, overflow: true, spec,
@@ -543,7 +543,7 @@ function impulseActions(slug, k) {
                 },
                 score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: spec, targets: cand.targets }, state),
                 run: (fight, actor, choice) => {
-                    actor.position = choice.point;
+                    moveToward(fight, actor, choice.point, 1000, 0);
                     saveAction(fight, actor, { action: spec, targets: caughtAround(fight, actor, actor.position, "emanation", 10) });
                     addEffect(actor, { slug: "lava-leap", modifiers: [{ domains: ["ac"], value: 2, type: "circumstance" }], expiry: { of: actor.id, phase: "start", turns: 1 } }, actor.id);
                 },
@@ -664,8 +664,8 @@ function sustainedImpulse(k, o) {
     const centreFor = (fight, actor, prev) => {
         const foes = foesOf(fight, actor).filter((f) => distance(actor, f) <= o.range);
         if (!foes.length) return null;
-        if (prev != null) return foes.reduce((a, b) => (Math.abs(b.position - prev) < Math.abs(a.position - prev) ? b : a)).position;
-        return foes.reduce((a, b) => (b.hp > a.hp ? b : a)).position;
+        if (prev != null) return { ...foes.reduce((a, b) => (distance(b, prev) < distance(a, prev) ? b : a)).position };
+        return { ...foes.reduce((a, b) => (b.hp > a.hp ? b : a)).position };
     };
     const pulseValue = (fight, actor, spec, centre) => {
         if (!spec || centre == null) return 0;
@@ -696,7 +696,7 @@ function sustainedImpulse(k, o) {
                 if (o.heals && results.length) {
                     const best = Math.max(0, ...targets.map((t) => (t.maxHp - t.hp)));
                     const amount = Math.floor(Math.min(best, rollAvg(spec.damage[0].formula)) / 2);
-                    for (const a of alliesOf(fight, actor).filter((x) => isUp(x) && Math.abs(x.position - entry.centre) <= o.heals)) heal(fight, actor, a, amount, o.id);
+                    for (const a of alliesOf(fight, actor).filter((x) => isUp(x) && distance(x, entry.centre) <= o.heals)) heal(fight, actor, a, amount, o.id);
                 }
             }
         }
@@ -949,8 +949,7 @@ function impulseTargets(fight, actor, impulse) {
 function advanceAction(cfg, blast, offence, impulses) {
     const after = (actor, cand, fn) => {
         const was = actor.position;
-        const gap = cand.targets[0].position - was;
-        actor.position += Math.sign(gap) * Math.max(0, Math.min(actor.spec.speed ?? 25, Math.abs(gap) - cand.stopAt));
+        moveToward(null, actor, cand.targets[0], actor.spec.speed ?? 25, cand.stopAt);
         try {
             return fn();
         } finally {
@@ -977,7 +976,7 @@ function advanceAction(cfg, blast, offence, impulses) {
             const oneAction = bestNow(fight, actor, [blast], { actionsLeft: 1, attacksMade: state.attacksMade }, cfg);
             return there > here + oneAction ? there : 0;
         },
-        run: (fight, actor, choice) => stride(fight, actor, choice.targets[0].position, choice.stopAt),
+        run: (fight, actor, choice) => stride(fight, actor, choice.targets[0], choice.stopAt),
     };
 }
 
@@ -1029,8 +1028,8 @@ function chainAction(blast, cost) {
         const out = [first];
         let from = first;
         while (out.length < 5) {
-            const next = foesOf(fight, actor).filter((f) => !out.includes(f) && Math.abs(f.position - from.position) <= blast.maxRange)
-                .sort((a, b) => Math.abs(a.position - from.position) - Math.abs(b.position - from.position))[0];
+            const next = foesOf(fight, actor).filter((f) => !out.includes(f) && distance(f, from) <= blast.maxRange)
+                .sort((a, b) => distance(a, from) - distance(b, from))[0];
             if (!next) break;
             out.push(next);
             from = next;
@@ -1061,8 +1060,8 @@ function chainAction(blast, cost) {
                 hit.push(t);
                 if (!(r?.degree >= SUCCESS)) break;
                 const from = t;
-                t = foesOf(fight, actor).filter((f) => !hit.includes(f) && Math.abs(f.position - from.position) <= blast.maxRange)
-                    .sort((a, b) => Math.abs(a.position - from.position) - Math.abs(b.position - from.position))[0];
+                t = foesOf(fight, actor).filter((f) => !hit.includes(f) && distance(f, from) <= blast.maxRange)
+                    .sort((a, b) => distance(a, from) - distance(b, from))[0];
             }
         },
     };
@@ -1207,7 +1206,7 @@ function kineticistPlugin(cfg) {
                 }
                 if (actor.side === owner.side || !isUp(actor)) return;
                 // The Shattered Mountain's rocks fall on whoever ends its turn in the area.
-                if (m.rocks && fight.round <= m.rocks.until && Math.abs(actor.position - m.rocks.centre) <= 20) {
+                if (m.rocks && fight.round <= m.rocks.until && distance(actor, m.rocks.centre) <= 20) {
                     dealDamage(fight, { actor: owner, target: actor, byType: new Map([["bludgeoning", rollFormula(m.rocks.formula, fight.rng)]]), feature: "the-shattered-mountain-weeps" });
                 }
                 if (!m.aura || !inAura(cfg, owner, actor)) return;
@@ -1226,7 +1225,7 @@ function kineticistPlugin(cfg) {
             actionStart: ({ fight, owner, actor, action }) => {
                 const m = stateOf(owner);
                 m.current.set(actor.id, action);
-                if (actor.side !== owner.side && (action.kind === "stride" || (action.traits ?? []).includes("move"))) m.moved.set(actor.id, actor.position);
+                if (actor.side !== owner.side && (action.kind === "stride" || (action.traits ?? []).includes("move"))) m.moved.set(actor.id, { ...actor.position });
                 if (actor !== owner) {
                     // Kindle Inner Flames, Ghosts in the Storm: a move action by a creature in the aura.
                     if (actor.side === owner.side && m.aura && (action.kind === "stride" || action.kind === "step") && inAura(cfg, owner, actor)) {
@@ -1261,13 +1260,14 @@ function kineticistPlugin(cfg) {
                 if (!m.moved.has(actor.id)) return;
                 const from = m.moved.get(actor.id);
                 m.moved.delete(actor.id);
-                if (!isUp(actor) || from === actor.position) return;
+                if (!isUp(actor) || (from.x === actor.position.x && from.y === actor.position.y)) return;
                 const muddy = actor.effects.some((e) => e.mud && e.source === owner.id);
                 if (muddy) slip(fight, owner, actor, "roiling-mudslide", cfg.classDC);
                 if (!m.aura || !m.stance) return;
-                const lo = owner.position - cfg.auraSize;
-                const hi = owner.position + cfg.auraSize;
-                const inside = Math.max(0, Math.min(hi, Math.max(from, actor.position)) - Math.max(lo, Math.min(from, actor.position)));
+                // The feet of its move inside the aura: the whole of it when it started or ended there, up to the aura's size.
+                const inAuraAt = (p) => distance(owner, { spec: actor.spec, position: p }) <= cfg.auraSize;
+                const moved = distance({ spec: actor.spec, position: from }, actor);
+                const inside = inAuraAt(from) || inAuraAt(actor.position) ? Math.min(moved, cfg.auraSize) : 0;
                 if (inside <= 0) return;
                 if (m.stance === "winter-sleet") slip(fight, owner, actor, "winter-sleet", cfg.classDC - 2);
                 if (m.stance === "ravel-of-thorns") {
@@ -1279,7 +1279,7 @@ function kineticistPlugin(cfg) {
                 const m = stateOf(owner);
                 // Water's critical blast: 2 splash per blast die, to the target and the foes beside it.
                 if (actor === owner && action.blast && cfg.critJunction.has("water") && action.element === "water" && degree === CRITICAL_SUCCESS && target) {
-                    for (const f of foesOf(fight, owner).filter((x) => Math.abs(x.position - target.position) <= 5)) {
+                    for (const f of foesOf(fight, owner).filter((x) => distance(x, target) <= 5)) {
                         dealDamage(fight, { actor: owner, target: f, byType: new Map([[action.type, 2 * cfg.blastDice]]), feature: action.id });
                     }
                 }
@@ -1333,7 +1333,7 @@ function kineticistPlugin(cfg) {
                 if (target.side !== owner.side || actor.side === owner.side) return;
                 const inA = m.aura && inAura(cfg, owner, target);
                 // A Protector Tree (Timber Sentinel) takes a Strike's damage for an ally beside it.
-                if (m.tree && m.tree.hp > 0 && isStrikeLike(m.current.get(actor.id)) && Math.abs(target.position - m.tree.position) <= 5) {
+                if (m.tree && m.tree.hp > 0 && isStrikeLike(m.current.get(actor.id)) && distance(target, m.tree.position) <= 5) {
                     const taken = Math.min(m.tree.hp, hit.amount);
                     m.tree.hp -= taken;
                     hit.amount -= taken;
@@ -1403,7 +1403,7 @@ function kineticistPlugin(cfg) {
                 // Volcanic Escape: an enemy in the aura that damaged the kineticist (overflow).
                 if (cfg.feats.has("volcanic-escape") && m.aura && inAura(cfg, owner, actor) && isUp(owner) && react(owner)) {
                     saveAction(fight, owner, { action: { id: "volcanic-escape", kind: "save", dc: "class", save: "reflex", basic: true, damage: [{ formula: cfg.fd(Math.floor((level - 6) / 4) + 1, 6, true), type: "fire" }], type: "fire" }, targets: [actor] });
-                    owner.position += Math.sign(owner.position - actor.position || -1) * Math.floor((owner.spec.speed ?? 25) / 2 / 5) * 5;
+                    retreat(null, owner, actor, Math.floor((owner.spec.speed ?? 25) / 2 / 5) * 5);
                     dropAura(fight, owner);
                 }
             },

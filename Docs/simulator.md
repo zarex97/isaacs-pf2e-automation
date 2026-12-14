@@ -232,17 +232,26 @@ unmodelled list. `--json` keeps the raw rows.
 Each one is a choice made to keep the engine fast and the results explainable. Any of them can be lifted when a
 class turns out to depend on it.
 
-- **Positions are one number.** A spec with `formation: "back"` starts 25 feet behind its side's line (casters),
-  so foes must get past the front first.
-  - Distance is the gap between two positions.
-  - Flanking: two melee foes engaged with the target flank it in a round with `FLANK_CHANCE` (½), a deterministic
-    coin per pair, foe and round, so the policy's estimate and the roll agree.
-  - An area catches every foe within its size of its centre (the caster, for emanations, cones and lines).
-  - An area with no `maxTargets` of its own is capped by `AREA_CAP` (`sim/engine/actions.mjs`), how many foes such a
-    template plausibly catches on a grid: a line catches 2, a 30-foot cone 4, a 20-foot burst 5.
-  - Areas never catch allies.
-  - Flanking used to be free (any two melee foes engaged made the target off-guard), which favoured melee over
-    ranged attackers and made Sneak Attack nearly constant. The ½ chance is a stand-in for the grid the model lacks.
+- **Positions are on pf2e's grid** (`sim/engine/grid.mjs`, #154): `{ x, y }` in feet on 5-foot squares, a creature
+  filling a space of its size (Large 2×2, Huge 3×3, Gargantuan 4×4).
+  - Each side starts in a row facing the other, a square between creatures; a spec with `formation: "back"`
+    (casters) starts 25 feet behind its side's front, so foes must get past it first.
+  - Distance is pf2e's: square by square, every second diagonal 10 feet, from the nearest squares of two spaces.
+    Reach 10 also reaches two squares diagonally.
+  - A Stride ends on a free square within reach of its target, and takes one opposite an ally already there — a
+    flank — before a nearer one.
+  - Flanking is the rulebook's: the line between two allies' centres crosses opposite sides or corners of the
+    foe's space, both reaching it.
+  - Areas are their shapes: a burst from the grid intersection nearest its target, an emanation around its
+    creator, a cone (a quarter circle) or a 5-foot line from its caster toward a target. Cones, lines and bursts
+    are aimed at each foe in turn, so a caster can choose a placement.
+  - **Friendly fire.** An area catches whom its `affects` says: a spell reads it from its text at extraction
+    (`"enemies"` for "each enemy" or "creatures of your choice", `"allies"` for a spell that only helps, else
+    `"all"`, pf2e's default — 401 of the 451 area spells). An ally caught counts against the cast, weighed 1.5 times
+    a foe, so a caster spares its own unless the trade is worth it. A spec's hand-written class feature still catches
+    enemies only unless it says otherwise; going through them is left for later.
+  - A homebrew spec reaches the grid through its door (`sim/engine.mjs` there), which falls back to the line on an
+    automation from before #154.
 - **Persistent damage from a Strike's crit** is the rolled value, fixed, rather than re-rolled each tick. Persistent
   damage from a save lands on a failure, doubled on a critical failure.
 - **A non-basic save** deals full damage on a failure, double on a critical failure and none on a success. Spells whose

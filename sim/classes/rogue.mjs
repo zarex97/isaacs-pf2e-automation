@@ -97,6 +97,7 @@ import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { dealDamage, flankers, saveAction, strike as strikeAction } from "../engine/actions.mjs";
 import { saveEV } from "../engine/ev.mjs";
 import { fileCredits, resolveRoll } from "../engine/resolve.mjs";
+import { moveToward } from "../engine/grid.mjs";
 import { distance, foesOf, isRanged, isUp, reachOf, saveOf } from "../engine/state.mjs";
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
@@ -676,7 +677,7 @@ function openingCheck({ id, skill, save, traits, cost = 1, range, attack = false
         },
         run: (fight, actor, choice) => {
             const t = choice.targets[0];
-            if (distance(actor, t) > reachOf(actor)) actor.position = t.position - Math.sign(t.position - actor.position || 1) * 5;
+            if (distance(actor, t) > reachOf(actor)) moveToward(null, actor, t, 1000, 5);
             const m = mapOf(actor.attacksMade);
             const rollExtra = m ? [{ slug: "map", value: m, type: "untyped", source: null, domains: [] }] : [];
             const r = rollSkill(fight, actor, { skill, base: R.skills[skill], target: t, dcBase: saveDC(t, save), dcDomains: DC, rollExtra, action: choice.action });
@@ -705,7 +706,7 @@ function underhandedAction(R, strikes) {
         },
         run: (fight, actor, choice) => {
             const t = choice.targets[0];
-            if (distance(actor, t) > reachOf(actor)) actor.position = t.position - Math.sign(t.position - actor.position || 1) * reachOf(actor);
+            if (distance(actor, t) > reachOf(actor)) moveToward(null, actor, t, 1000, reachOf(actor));
             const rollExtra = [{ slug: "underhanded", value: -2, type: "untyped", source: null, domains: [] }];
             const r = rollSkill(fight, actor, { skill: "stealth", base: R.skills.stealth, target: t, dcBase: perceptionDC(t), dcDomains: PERCEPTION_DC, rollExtra, action: choice.action });
             if (r.degree >= 2) R.rogueStrike(fight, actor, main, t, { force: true });

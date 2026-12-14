@@ -229,8 +229,8 @@ function earthsBile(rank) {
         damage: [{ formula: `${n}d4`, type: "fire" }, { formula: `${n}d4`, type: "bludgeoning" }, { formula: String(Math.ceil(rank / 2)), type: "fire", persistent: true }],
         area: { type: "burst", size: 10 },
     };
-    const targetsAt = (fight, actor, centre) => foesOf(fight, actor).filter((f) => Math.abs(f.position - centre.position) <= 10)
-        .sort((a, b) => Math.abs(a.position - centre.position) - Math.abs(b.position - centre.position)).slice(0, AREA_CAP.burst(10));
+    const targetsAt = (fight, actor, centre) => foesOf(fight, actor).filter((f) => distance(f, centre) <= 10)
+        .sort((a, b) => distance(a, centre) - distance(b, centre)).slice(0, AREA_CAP.burst(10));
     return vessel("earths-bile", "Earth's Bile", {
         rank, traits: ["earth", "fire", "manipulate"],
         candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= 30).map((f) => ({ targets: targetsAt(fight, actor, f) })),

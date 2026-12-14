@@ -67,6 +67,7 @@ import { DOMAINS } from "../rules/modifiers.mjs";
 import { affordable, areaTargets, costOf, dealDamage, execute, heal, knockOut, saveAction, strike } from "../engine/actions.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
 import { companionOf } from "../engine/companions.mjs";
+import { moveToward } from "../engine/grid.mjs";
 import { distance, foesOf, isUp } from "../engine/state.mjs";
 import { candidates, choose as greedyChoose, effectValue, planValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { castSpell, casterPolicy } from "./wizard.mjs";
@@ -236,7 +237,7 @@ function typeActions(type, level, cfg, { primary, secondary }) {
             run: (fight, eid, choice) => {
                 const t = choice.targets[0];
                 const moved = Math.max(0, distance(eid, t) - primary.reach);
-                eid.position = t.position + Math.sign(eid.position - t.position || -1) * primary.reach;
+                moveToward(null, eid, t, 1000, primary.reach);
                 strikeAt(fight, eid, t, moved >= 20 ? { ...primary, attack: primary.attack + 1 } : primary);
             },
         });
@@ -498,7 +499,7 @@ function manifestAction(cfg) {
             eid.temp = owner.temp;
             eid.conditions = new Map();
             eid.effects = [];
-            eid.position = owner.position;
+            moveToward(null, eid, owner, 1000, 5);
             eidolonActs(fight, owner, eid, 1, { once: true });
         },
     };
@@ -518,7 +519,7 @@ function summonerPlugin(cfg) {
                 if (eid) {
                     eid.memory.breathReady = true;
                     eid.memory.assaultReady = true;
-                    eid.position = owner.position + (owner.spec.formation === "back" ? 25 : 0);
+                    moveToward(null, eid, { x: owner.position.x, y: owner.position.y + (owner.spec.formation === "back" ? 25 : 0) }, 1000, 5);
                 }
                 m.pool = null;
             },

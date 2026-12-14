@@ -66,6 +66,7 @@ import { CRITICAL_SUCCESS, FAILURE, SUCCESS } from "../rules/degree.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { applyEffects, areaTargets, dealDamage, offerReactiveStrikes, saveAction, strike, stride, traitsOf } from "../engine/actions.mjs";
 import { saveEV, strikeOutlook } from "../engine/ev.mjs";
+import { moveToward } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { checkOddsOf, chassisFor, classData, classFeatureSlugs, coverageOf, featureLevel, primarySkill, rollCheck, saveAdjustmentsAt, shieldHardness, skillModifier } from "./paizo.mjs";
@@ -387,7 +388,7 @@ function buildActions(cfg, main) {
             run: (fight, actor, choice) => {
                 raiseShield(actor, cfg);
                 const t = choice.targets[0];
-                for (let i = 0; i < 2 && distance(actor, t) > (main.reach ?? 5); i++) actor.position += Math.sign(t.position - actor.position) * 5;
+                moveToward(fight, actor, t, 10, main.reach ?? 5);
             },
         });
     }
@@ -507,7 +508,7 @@ function advanceAction({ id, feature, cost, traits, main, cfg, raise = false, re
         run: (fight, actor, choice) => {
             const t = choice.targets[0];
             if (raise) raiseShield(actor, cfg);
-            stride(fight, actor, t.position, main.reach ?? 5);
+            stride(fight, actor, t, main.reach ?? 5);
             if (!isUp(actor) || !isUp(t) || distance(actor, t) > (main.reach ?? 5)) return;
             const ally = rescue && alliesOf(fight, actor, false).some((a) => isUp(a) && distance(a, t) <= 5);
             strike(fight, actor, { action: { ...main, feature, attack: main.attack + (ally ? 2 : 0) }, targets: [t] });
@@ -539,8 +540,8 @@ function maneuvers(cfg) {
             },
             run: (fight, actor, choice) => {
                 const t = choice.targets[0];
-                stride(fight, actor, t.position, 5);
-                actor.position += Math.sign(t.position - actor.position) * Math.min(10, Math.max(0, distance(actor, t) - 5));
+                stride(fight, actor, t, 5);
+                moveToward(fight, actor, t, 10, 5);
                 if (!isUp(actor) || !isUp(t) || distance(actor, t) > 5) return;
                 const r = rollCheck(fight, actor, { base: athletics, domains: DOMAINS.skill("athletics"), target: t, dcBase: 10 + t.spec.saves.reflex, dcDomains: DOMAINS.saveDC("reflex"),
                     rollExtra: actor.attacksMade ? [{ slug: "map", value: actor.attacksMade >= 2 ? -10 : -5, type: "untyped", source: null, domains: [] }] : [] });
@@ -763,7 +764,7 @@ function guardianPlugin(cfg, main) {
                 const worth = hit.amount >= target.hp + target.temp || target.hp - hit.amount < 0.4 * target.maxHp || takes < hit.amount;
                 if (!worth || owner.hp + owner.temp - takes < 0.25 * owner.maxHp) return;
                 guardianReaction(owner);
-                owner.position += Math.sign(target.position - owner.position) * Math.max(0, Math.min(distance(owner, target) - 5, reach === 15 ? owner.spec.speed ?? 25 : 5));
+                moveToward(null, owner, target, reach === 15 ? owner.spec.speed ?? 25 : 5, 5);
                 const amount = hit.amount;
                 hit.amount = 0;
                 // The guardian takes it through its own resistance, credited to Intercept Attack as what it kept off the

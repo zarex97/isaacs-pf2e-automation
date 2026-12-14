@@ -56,6 +56,7 @@ import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { addCondition, addEffect, has } from "../rules/conditions.mjs";
 import { CRITICAL_SUCCESS } from "../rules/degree.mjs";
 import { areaTargets, dealDamage, heal, saveAction } from "../engine/actions.mjs";
+import { moveToward } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
 import { strikeEV } from "../engine/ev.mjs";
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
@@ -1106,7 +1107,7 @@ function wizardPlugin({ advanced, rank, level, feats }) {
                     // spells/focus/rapid-retreat.json: teleport 20 ft out of harm and resist the damage by its level.
                     prevented = Math.min(hit.amount, level);
                     feature = "rapid-retreat";
-                    owner.position -= 20;
+                    moveToward(null, owner, { x: owner.position.x, y: owner.position.y - 20 }, 1000, 0);
                 } else if (advanced === "capital-dividend" && hit.amount >= owner.hp + owner.temp && react(owner)) {
                     // spells/focus/capital-dividend.json: reduced to 0 Hit Points, remain at 1.
                     prevented = hit.amount - (owner.hp + owner.temp - 1);
@@ -1235,7 +1236,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     // feats/class/wizard/level-4/spell-protection-array.json: +1 status to saves against magic in a 5-ft burst within 30 ft
     // (read as the two front allies) until the end of the next turn, Sustained to a minute. Not a spell: no free Sustain.
     if (feats.has("spell-protection-array")) {
-        const front = (fight, actor) => alliesOf(fight, actor).filter((a) => isUp(a) && distance(actor, a) <= 30).sort((a, b) => b.position - a.position).slice(0, 2);
+        const front = (fight, actor) => alliesOf(fight, actor).filter((a) => isUp(a) && distance(actor, a) <= 30).sort((a, b) => b.position.y - a.position.y).slice(0, 2);
         actions.push({
             id: "spell-protection-array", name: "Spell Protection Array", kind: "custom", cost: 1, traits: ["arcane", "manipulate"],
             candidates: (fight, actor) => {

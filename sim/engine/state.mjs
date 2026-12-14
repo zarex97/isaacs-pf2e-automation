@@ -12,6 +12,13 @@
  * `seat` is the name results are filed under; it defaults to `id`, and every enemy files under "enemies".
  */
 import { has } from "../rules/conditions.mjs";
+import { distance as gridDistance } from "./grid.mjs";
+
+/** A position on the grid (engine/grid.mjs); a bare number is feet along the y axis, as the line it replaced read. */
+export function asPosition(p) {
+    if (p && typeof p === "object") return { x: p.x ?? 0, y: p.y ?? 0 };
+    return { x: 0, y: Math.round((p ?? 0) / 5) * 5 };
+}
 
 export function makeCombatant(spec, position = 0) {
     return {
@@ -24,7 +31,7 @@ export function makeCombatant(spec, position = 0) {
         maxHp: spec.hp,
         hp: spec.hp,
         temp: 0,
-        position,
+        position: asPosition(position),
         conditions: new Map(),
         effects: [],
         persistent: [],
@@ -50,8 +57,9 @@ export function isUp(c) {
     return !c.dead && c.hp > 0 && !has(c, "unconscious");
 }
 
+/** Feet between two creatures' spaces (or a creature and a point), as pf2e counts them on a grid (engine/grid.mjs). */
 export function distance(a, b) {
-    return Math.abs(a.position - b.position);
+    return gridDistance(a, b);
 }
 
 export function foesOf(fight, c) {

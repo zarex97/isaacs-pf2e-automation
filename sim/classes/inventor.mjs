@@ -211,7 +211,7 @@ function explodeAction(cfg) {
     const caught = (fight, actor) => {
         const origin = cfg.innovation === "construct" ? constructOf(fight, actor) : actor;
         if (!origin || !isUp(origin)) return [];
-        return foesOf(fight, actor).filter((f) => Math.abs(f.position - origin.position) <= size).slice(0, AREA_CAP.emanation(size));
+        return foesOf(fight, actor).filter((f) => distance(f, origin) <= size).slice(0, AREA_CAP.emanation(size));
     };
     return {
         id: "explode", kind: "custom", cost: 2, traits: ["fire", "inventor", "manipulate", "unstable"], feature: "explode",

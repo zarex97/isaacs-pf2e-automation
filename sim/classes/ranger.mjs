@@ -773,7 +773,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         actions.push(multiStrikeAction({
             id: "impossible-volley", cost: 3, traits: ["flourish"], weapon, hunter, flourish: true,
             plan: (fight, actor, t, am) => {
-                const caught = foesOf(fight, actor).filter((f) => Math.abs(f.position - t.position) <= 10).sort((a, b) => Math.abs(a.position - t.position) - Math.abs(b.position - t.position)).slice(0, AREA_CAP.burst(10));
+                const caught = foesOf(fight, actor).filter((f) => distance(f, t) <= 10).sort((a, b) => distance(a, t) - distance(b, t)).slice(0, AREA_CAP.burst(10));
                 return caught.length >= 2 ? caught.map((f) => [f, am, -2]) : [];
             },
         }));

@@ -11,7 +11,7 @@
 import { averageOf } from "../rules/dice.mjs";
 import { has } from "../rules/conditions.mjs";
 import { DEGREES } from "../rules/degree.mjs";
-import { AREA_CAP, affordable, areaTargets, costOf, traitsOf } from "../engine/actions.mjs";
+import { affordable, areaTargets, costOf, traitsOf } from "../engine/actions.mjs";
 import { checkOdds, healAverage, saveEV, strikeEV, strikeOutlook } from "../engine/ev.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
 import { SUSTAIN, againAction, live, sustainable } from "../engine/sustain.mjs";
@@ -147,11 +147,22 @@ function actionCandidates(fight, actor, action, state, out, foes = foesOf(fight,
             case "save":
                 if (!action.area || action.area.type === "single") {
                     for (const f of foes) if (inReach(actor, action, f)) out.push({ action, targets: [f] });
-                } else if (["emanation", "cone", "line"].includes(action.area.type)) {
+                } else if (action.area.type === "emanation") {
                     const caught = areaTargets(fight, actor, action, null);
-                    if (caught.length) out.push({ action, targets: caught });
+                    if (caught.some((c) => c.side !== actor.side)) out.push({ action, targets: caught });
+                } else if (action.area.type === "cone" || action.area.type === "line") {
+                    // Aimed at each foe in turn, so the caster can choose a facing that spares its allies.
+                    for (const f of foes) {
+                        if (distance(actor, f) > action.area.size) continue;
+                        const caught = areaTargets(fight, actor, action, f);
+                        if (caught.some((c) => c.side !== actor.side)) out.push({ action, targets: caught, centre: f });
+                    }
                 } else {
-                    for (const f of foes) if (inReach(actor, action, f)) out.push({ action, targets: areaTargets(fight, actor, action, f) });
+                    for (const f of foes) {
+                        if (!inReach(actor, action, f)) continue;
+                        const caught = areaTargets(fight, actor, action, f);
+                        if (caught.some((c) => c.side !== actor.side)) out.push({ action, targets: caught, centre: f });
+                    }
                 }
                 break;
             case "check":
@@ -208,10 +219,8 @@ function againChoice(fight, actor, entry, state) {
         if (targets.length) list = [{ action, targets }];
     } else if (mode === "area") {
         const size = action.area?.size ?? 0;
-        const caught = foesOf(fight, actor).filter((f) => Math.abs(f.position - entry.centre) <= size)
-            .sort((a, b) => Math.abs(a.position - entry.centre) - Math.abs(b.position - entry.centre));
-        const cap = action.area?.maxTargets ?? AREA_CAP[action.area?.type]?.(size, action.area?.wide);
-        const targets = cap ? caught.slice(0, cap) : caught;
+        const targets = action.area && action.area.type !== "single" ? areaTargets(fight, actor, action, entry.centre)
+            : foesOf(fight, actor).filter((f) => distance(f, entry.centre) <= size);
         if (targets.length) list = [{ action, targets }];
     } else {
         list = actionCandidates(fight, actor, action, { ...state, actionsLeft: 3 }, []);
@@ -325,7 +334,9 @@ export function scoreOf(fight, actor, cand, state = actor) {
             let total = 0;
             for (const t of targets) {
                 const { ev, p } = saveEV(fight, actor, action, t);
-                total += ev;
+                // Friendly fire (#154): damage to an ally caught in the area counts against the cast, weighted above a
+                // foe's so a caster spares its own unless the trade is clearly worth it.
+                total += t.side === actor.side ? -1.5 * ev : ev;
                 p.forEach((pd, deg) => (total += pd * effectsValue(fight, actor, t, action.effects?.[DEGREES[deg]])));
             }
             return total;

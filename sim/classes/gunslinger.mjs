@@ -65,6 +65,7 @@ import { rollFormula } from "../rules/dice.mjs";
 import { DOMAINS } from "../rules/modifiers.mjs";
 import { applyEffects, dealDamage, offerReactiveStrikes, saveAction, strike, stride, traitsOf } from "../engine/actions.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
+import { moveToward, retreat } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import {
@@ -444,8 +445,7 @@ function reloadActions(cfg) {
             // Stepping out of reach before reloading is what it buys a ranged gunslinger.
             score: (fight, actor, cand, state) => reloadWorth(fight, actor, cfg, state) + 0.3 * cand.targets.reduce((s, f) => s + threatPerAction(fight, f), 0),
             run: (fight, actor, choice) => {
-                const away = actor.position + Math.sign(actor.position - choice.targets[0].position || -1) * (actor.spec.speed ?? 25);
-                stride(fight, actor, away, 0);
+                if (!has(actor, "grabbed") && !has(actor, "immobilized")) retreat(fight, actor, choice.targets[0], actor.spec.speed ?? 25);
                 stateOf(actor).loaded = true;
             },
         });
@@ -508,7 +508,7 @@ function deedActions(cfg) {
                 let n = 0;
                 for (const t of choice.targets) {
                     if (!isUp(t) || !isUp(actor)) continue;
-                    actor.position = t.position + (actor.position < t.position ? -5 : 5);
+                    moveToward(null, actor, t, 1000, 5);
                     const m = stateOf(actor);
                     if (m.loaded && !m.jammed && n === 0) fire(fight, actor, cfg, t, { feature: "Drifter's Wake", quiet: true, attacksMade: made });
                     else meleeStrike(fight, actor, cfg, t, "Drifter's Wake", { attacksMade: made });
@@ -553,7 +553,7 @@ function deedActions(cfg) {
             score: (fight, actor, cand, state) => shotWorth(fight, actor, cfg, cand.targets[0], state, { ...cfg.gun, extra: [...(cfg.gun.extra ?? []), { formula: "3d8", type: "bludgeoning" }] }) + 0.5,
             run: (fight, actor, choice) => {
                 const t = choice.targets[0];
-                stride(fight, actor, t.position, 5);
+                stride(fight, actor, t, 5);
                 if (!isUp(actor) || distance(actor, t) > 5) return;
                 fire(fight, actor, cfg, t, { variant: { ...cfg.gun, extra: [...(cfg.gun.extra ?? []), { formula: "3d8", type: "bludgeoning" }] }, feature: "Siegebreaker" });
                 addEffect(actor, { slug: "siegebreaker", feature: "Siegebreaker", modifiers: [{ domains: ["ac"], value: 1, type: "circumstance" }], expiry: { of: actor.id, phase: "start", turns: 1 } }, actor.id);
@@ -754,7 +754,7 @@ function featActions(cfg) {
             score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: cfg.melee, targets: cand.targets }, state) + shotWorth(fight, actor, cfg, cand.targets[0], { ...state, attacksMade: state.attacksMade + 1 }),
             run: (fight, actor, choice) => {
                 const t = choice.targets[0];
-                if (distance(actor, t) > 5) actor.position += Math.sign(t.position - actor.position) * 5;
+                if (distance(actor, t) > 5) moveToward(null, actor, t, 5, 5);
                 meleeStrike(fight, actor, cfg, t, "Drifter's Juke");
                 if (isUp(t)) fire(fight, actor, cfg, t, { feature: "Drifter's Juke" });
             },
@@ -798,8 +798,8 @@ function gunPlugin(cfg) {
                     m.firstTurn = false;
                     // Into the Fray: a free Stride toward a foe. Ten Paces: a free 10-foot Step (away, for a pistolero).
                     const near = foesOf(fight, owner).sort((a, b) => distance(owner, a) - distance(owner, b))[0];
-                    if (near && cfg.way === "drifter") stride(fight, owner, near.position, 5);
-                    if (near && cfg.way === "pistolero" && distance(owner, near) <= 10) owner.position += Math.sign(owner.position - near.position || -1) * 10;
+                    if (near && cfg.way === "drifter") stride(fight, owner, near, 5);
+                    if (near && cfg.way === "pistolero" && distance(owner, near) <= 10) retreat(null, owner, near, 10);
                 }
                 // Perfect Readiness: an extra action, for a reload (or a Step).
                 if (took("perfect-readiness")) {
