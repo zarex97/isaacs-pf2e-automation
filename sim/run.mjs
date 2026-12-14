@@ -29,7 +29,7 @@ export function runCell(o) {
     return summarizeTrials(simulateTrials(o), o.cell?.name);
 }
 
-/** The raw per-day samples, before summarising: what a worker sends back, and what shards merge from. */
+/** The raw per-day samples, before summarising: what a worker sends back, and what trial blocks merge from. */
 export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins = [], roundCap = 10 }) {
     const rng = createRng(seed);
     const raw = { trials: 0, ttk: [], attrition: [], failed: [], tpk: [], seats: {}, rounds: 0, features: {} };
@@ -65,10 +65,10 @@ export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins 
     return raw;
 }
 
-/** Concatenate shards' raw samples, in shard order. */
-export function mergeTrials(shards) {
+/** Concatenate trial blocks' raw samples, in block order. */
+export function mergeTrials(blocks) {
     const out = { trials: 0, ttk: [], attrition: [], failed: [], tpk: [], seats: {}, rounds: 0, features: {} };
-    for (const r of shards) {
+    for (const r of blocks) {
         out.trials += r.trials;
         out.rounds += r.rounds ?? 0;
         addFeatures(out.features, Object.entries(r.features ?? {}));

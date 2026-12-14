@@ -275,3 +275,12 @@ an activity no one has written. Listed in the report, never silently valued at z
 
 **Coverage**:
 The share of a Build the Simulator modelled. Every Band position is stated with its coverage.
+
+**Shard**:
+One of n slices of a run's work items, each item in exactly one slice. The Simulator's results do not depend
+on how a run is sharded: n slices merged give the same report as one run.
+_Avoid_: batch, chunk — a Shard is defined by the run's item order, not by size.
+
+**Spread run**:
+A Simulator command run as many Shards on separate machines at once, their results merged into one report.
+_Avoid_: distributed run, cloud run — where the Shards execute is not part of the term.

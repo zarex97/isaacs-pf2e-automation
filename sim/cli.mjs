@@ -2,11 +2,15 @@
 /**
  * npm run sim -- <class> [--subclass id | --family [--subclasses a,b] | --swaps [--subclass id]] [--levels 1,5,10,15,20] [--cells boss-moderate,…]
  *                        [--trials 2000] [--seed 1] [--workers n] [--out path.md] [--json path.json] [--no-band]
+ *                        [--shard k/n | --cache-only]
  *
  * <class> is a spec module: a name under sim/classes/ ("fighter") or a path to one (a homebrew repo's spec).
  * Writes the Build's report as Markdown — to --out, or to stdout. With --family, every Subclass of the spec runs
  * against one shared baseline and the report is the family's (sim/family.mjs, renderFamily); --json also keeps the
  * raw rows for a later re-render.
+ *
+ * `--shard k/n` runs one Shard of a Spread run: only its own cells, into the cache, and no report. `--cache-only`
+ * writes the report from a merged cache and fails on any cell missing from it (sim/cache.mjs).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -17,13 +21,14 @@ import { renderBuild, renderCatalogue, renderFamily, renderSwaps } from "./repor
 import { runSwaps } from "./swaps.mjs";
 import { catalogue, catalogueCounts, catalogueCoverage } from "./catalogue.mjs";
 import { BENCHMARK_LEVELS } from "./enemies.mjs";
+import { cacheStats } from "./cache.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {
     const i = args.indexOf(`--${name}`);
     return i >= 0 ? args[i + 1] : fallback;
 };
-const BARE = new Set(["--family", "--no-band", "--swaps", "--no-confirm"]);
+const BARE = new Set(["--family", "--no-band", "--swaps", "--no-confirm", "--cache-only"]);
 const target = args.find((a, i) => !a.startsWith("--") && (i === 0 || !args[i - 1].startsWith("--") || BARE.has(args[i - 1])));
 if (!target) {
     console.error("usage: npm run sim -- <class | path/to/spec.mjs> [--subclass id | --family] [--levels 1,5] [--cells …] [--trials n] [--out file.md]");
@@ -35,6 +40,10 @@ if (!fs.existsSync(file)) {
     console.error(`No spec module at ${file}`);
     process.exit(2);
 }
+if (flag("shard")) process.env.SIM_SHARD = flag("shard");
+if (args.includes("--cache-only")) process.env.SIM_CACHE_ONLY = "1";
+/** A Shard's results are its cache entries; what it would report is played from one-trial stand-ins. */
+const sharded = Boolean(process.env.SIM_SHARD);
 const seatModule = String(url.pathToFileURL(file));
 const mod = await import(seatModule);
 const common = {
@@ -63,25 +72,27 @@ let md;
 if (args.includes("--swaps")) {
     const swaps = await runSwaps({ ...common, subclass: flag("subclass", mod.meta?.defaultSubclass), trials: Number(flag("trials", 300)), confirmTrials: Number(flag("confirm-trials", 2000)), confirm: !args.includes("--no-confirm") });
     process.stderr.write(`\n  done in ${((Date.now() - started) / 1000).toFixed(0)} s\n`);
-    md = renderSwaps({ meta: mod.meta, swaps });
+    if (!sharded) md = renderSwaps({ meta: mod.meta, swaps });
 } else if (args.includes("--family")) {
     const family = await runFamily({ ...common, subclasses: flag("subclasses")?.split(",") });
     process.stderr.write(`\n  done in ${((Date.now() - started) / 1000).toFixed(0)} s\n`);
     const json = flag("json");
-    if (json) {
+    if (json && !sharded) {
         fs.mkdirSync(path.dirname(path.resolve(json)), { recursive: true });
         const slim = { ...family, rows: family.rows.map(({ entry, baseline, ...r }) => r) };
         fs.writeFileSync(json, `${JSON.stringify(slim)}\n`);
     }
-    md = renderFamily({ meta: mod.meta, family, band, spreadOf, coverageShare }) + "\n" + catalogueSection(family.levels);
+    if (!sharded) md = renderFamily({ meta: mod.meta, family, band, spreadOf, coverageShare }) + "\n" + catalogueSection(family.levels);
 } else {
     const subclass = flag("subclass", mod.meta?.defaultSubclass);
     const rows = await runBuild({ ...common, subclass });
     process.stderr.write(`\n  done in ${((Date.now() - started) / 1000).toFixed(0)} s\n`);
-    md = renderBuild({ meta: mod.meta, subclass, rows, band });
+    if (!sharded) md = renderBuild({ meta: mod.meta, subclass, rows, band });
 }
 const out = flag("out");
-if (out) {
+if (sharded) {
+    console.error(`  Shard ${process.env.SIM_SHARD}: ran ${cacheStats.ran} cells, ${cacheStats.hits} from the cache, left ${cacheStats.deferred} to other Shards`);
+} else if (out) {
     fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
     fs.writeFileSync(out, md);
     console.error(`  wrote ${out}`);

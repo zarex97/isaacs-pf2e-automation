@@ -1,6 +1,6 @@
 /**
- * One Simulator worker in the pool (sim/parallel.mjs): it runs whatever shard it is sent, building each job's cell
- * once and keeping it while further shards of that job arrive.
+ * One Simulator worker in the pool (sim/parallel.mjs): it runs whatever trial block it is sent, building each job's cell
+ * once and keeping it while further blocks of that job arrive.
  */
 import { parentPort } from "node:worker_threads";
 import { simulateTrials } from "./run.mjs";
@@ -19,7 +19,7 @@ parentPort.on("message", async (msg) => {
     if (!msg) return process.exit(0);
     try {
         const setup = await setupFor(msg.job);
-        const raw = simulateTrials({ ...setup, trials: msg.shard.trials, seed: msg.shard.seed });
+        const raw = simulateTrials({ ...setup, trials: msg.block.trials, seed: msg.block.seed });
         parentPort.postMessage({ id: msg.id, raw, name: setup.cell?.name });
     } catch (err) {
         parentPort.postMessage({ id: msg.id, error: String(err?.stack ?? err) });
