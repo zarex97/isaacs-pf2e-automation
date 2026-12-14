@@ -4,6 +4,7 @@
  */
 import { runCellCached as runCellParallel } from "./cache.mjs";
 import { vorp } from "./run.mjs";
+import { benchOf } from "./bench.mjs";
 import { BENCHMARK_LEVELS, MATRIX } from "./enemies.mjs";
 
 const SETUP = new URL("./setup.mjs", import.meta.url);
@@ -26,7 +27,7 @@ export async function runBuild(o) {
     for (const level of levels) {
         for (const entry of cells) {
             const common = { trials: o.trials ?? 2000, seed: o.seed ?? 1, workers: o.workers };
-            const args = { level, cellId: entry.id, subclass: o.subclass, picks: o.picks };
+            const args = { level, cellId: entry.id, subclass: o.subclass, picks: o.picks, ...benchOf(o) };
             const test = await runCellParallel({ module: SETUP, args: { ...args, seatModule: o.seatModule }, ...common });
             o.onProgress?.(++done, total, `${entry.id} @ ${level} (build)`);
             const baseline = await runCellParallel({ module: SETUP, args: { ...args, seatModule: o.replacement ?? REPLACEMENT, subclass: undefined, picks: undefined }, ...common });

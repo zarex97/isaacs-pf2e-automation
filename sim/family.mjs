@@ -10,6 +10,7 @@
  */
 import { runCellCached as runCellParallel } from "./cache.mjs";
 import { vorp } from "./run.mjs";
+import { benchOf } from "./bench.mjs";
 import { BENCHMARK_LEVELS, MATRIX } from "./enemies.mjs";
 import { REPLACEMENT } from "./matrix.mjs";
 
@@ -33,7 +34,7 @@ export async function runFamily(o) {
     const rows = [];
     for (const level of levels) {
         for (const entry of cells) {
-            const run = (seatModule, subclass) => runCellParallel({ module: SETUP, args: { level, cellId: entry.id, seatModule, subclass, picks: o.picks }, ...common });
+            const run = (seatModule, subclass) => runCellParallel({ module: SETUP, args: { level, cellId: entry.id, seatModule, subclass, picks: o.picks, ...benchOf(o) }, ...common });
             const baseline = await run(o.replacement ?? REPLACEMENT);
             o.onProgress?.(++done, total, `${entry.id} @ ${level} replacement`);
             for (const subclass of subclasses) {

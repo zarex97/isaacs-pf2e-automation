@@ -8,6 +8,7 @@
  */
 import { runCellCached as runCellParallel } from "./cache.mjs";
 import { vorp } from "./run.mjs";
+import { benchOf } from "./bench.mjs";
 import { BENCHMARK_LEVELS, MATRIX } from "./enemies.mjs";
 import { REPLACEMENT } from "./matrix.mjs";
 import fs from "node:fs";
@@ -45,7 +46,7 @@ function median(values) {
 }
 
 /**
- * @param o.levels, o.cells, o.trials, o.seed, o.workers
+ * @param o.levels, o.cells, o.trials, o.seed, o.workers, o.party
  * @param o.classes   default BAND_CLASSES
  * @param o.families  default FAMILIES (pass [] to skip the sibling spreads)
  * @param o.onProgress (done, total, label)
@@ -56,6 +57,7 @@ export async function computeBand(o = {}) {
     const classes = o.classes ?? bandClasses();
     const familyIds = o.families ?? (await familyClasses(classes));
     const common = { trials: o.trials ?? 2000, seed: o.seed ?? 1, workers: o.workers };
+    const bench = benchOf(o);
 
     const families = {};
     for (const id of familyIds) families[id] = (await import(classUrl(id))).meta.subclasses;
@@ -64,12 +66,12 @@ export async function computeBand(o = {}) {
     let done = 0;
     const tick = (label) => o.onProgress?.(++done, total, label);
 
-    const out = { version: o.version ?? 2, generated: new Date().toISOString().slice(0, 10), trials: common.trials, seed: common.seed, classes, levels, cells: {}, families: {}, tolerance: {} };
+    const out = { version: o.version ?? 2, generated: new Date().toISOString().slice(0, 10), trials: common.trials, seed: common.seed, bench, classes, levels, cells: {}, families: {}, tolerance: {} };
     for (const level of levels) {
         out.cells[level] = {};
         out.tolerance[level] = {};
         for (const cellId of cells) {
-            const run = (seatModule, subclass) => runCellParallel({ module: SETUP, args: { level, cellId, seatModule, subclass }, ...common });
+            const run = (seatModule, subclass) => runCellParallel({ module: SETUP, args: { level, cellId, seatModule, subclass, ...bench }, ...common });
             const baseline = await run(REPLACEMENT);
             tick(`${cellId} @ ${level} replacement`);
             const members = {};

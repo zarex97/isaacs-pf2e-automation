@@ -2,7 +2,7 @@
 /**
  * npm run sim -- <class> [--subclass id | --family [--subclasses a,b] | --swaps [--subclass id]] [--levels 1,5,10,15,20] [--cells boss-moderate,…]
  *                        [--trials 2000] [--seed 1] [--workers n] [--out path.md] [--json path.json] [--no-band]
- *                        [--shard k/n | --cache-only]
+ *                        [--party classic|no-healer] [--shard k/n | --cache-only]
  *
  * <class> is a spec module: a name under sim/classes/ ("fighter") or a path to one (a homebrew repo's spec).
  * Writes the Build's report as Markdown — to --out, or to stdout. With --family, every Subclass of the spec runs
@@ -22,6 +22,7 @@ import { runSwaps } from "./swaps.mjs";
 import { catalogue, catalogueCounts, catalogueCoverage } from "./catalogue.mjs";
 import { BENCHMARK_LEVELS } from "./enemies.mjs";
 import { cacheStats } from "./cache.mjs";
+import { benchLine, benchOf, benchOfBand } from "./bench.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {
@@ -53,6 +54,7 @@ const common = {
     trials: Number(flag("trials", 2000)),
     seed: Number(flag("seed", 1)),
     workers: flag("workers") ? Number(flag("workers")) : undefined,
+    party: flag("party"),
     onProgress: (done, total, label) => process.stderr.write(`\r  ${done}/${total} ${label}`.padEnd(70)),
 };
 const started = Date.now();
@@ -88,6 +90,15 @@ if (args.includes("--swaps")) {
     const rows = await runBuild({ ...common, subclass });
     process.stderr.write(`\n  done in ${((Date.now() - started) / 1000).toFixed(0)} s\n`);
     if (!sharded) md = renderBuild({ meta: mod.meta, subclass, rows, band });
+}
+const bench = benchOf(common);
+if (md != null) {
+    md += `\n_${benchLine(bench)}_\n`;
+    if (band && benchOfBand(band).party !== bench.party) {
+        const note = `The Band in sim/data/band.json was measured with the ${benchOfBand(band).party} party, not this one: read Band positions with care.`;
+        md += `\n> ⚠ ${note}\n`;
+        console.error(`  ⚠ ${note}`);
+    }
 }
 const out = flag("out");
 if (sharded) {

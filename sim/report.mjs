@@ -90,6 +90,8 @@ export function renderBand(band) {
         `generated ${band.generated} by \`npm run sim:band\`. Each figure is VORP against the replacement; a class is on par`,
         "when its VORP sits between the Band's min and max.",
         "",
+        benchLine(benchOfBand(band)),
+        "",
         "## The Band (min – max, median)",
         "",
         `| Level | ${cells.join(" | ")} |`,
@@ -303,4 +305,5 @@ export function renderBandMove(old, band, label = "v1") {
     }
     lines.push("");
     return lines.join("\n");
-}
+}import { benchLine, benchOfBand } from "./bench.mjs";
+

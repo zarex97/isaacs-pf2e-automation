@@ -12,6 +12,7 @@
  */
 import { runCellCached } from "./cache.mjs";
 import { vorp } from "./run.mjs";
+import { benchOf } from "./bench.mjs";
 import { BENCHMARK_LEVELS, MATRIX } from "./enemies.mjs";
 import { REPLACEMENT } from "./matrix.mjs";
 import { EFFECTS, featsForSlot } from "./catalogue.mjs";
@@ -64,7 +65,7 @@ export async function runSwaps(o) {
         const common = { trials, seed: o.seed ?? 1, workers: o.workers };
         let sum = 0;
         for (const cellId of cells) {
-            const args = { level, cellId, subclass, picks };
+            const args = { level, cellId, subclass, picks, ...benchOf(o) };
             const test = await runCellCached({ module: SETUP, args: { ...args, seatModule: o.seatModule }, ...common });
             const base = await runCellCached({ module: SETUP, args: { ...args, seatModule: o.replacement ?? REPLACEMENT, subclass: undefined, picks: undefined }, ...common });
             sum += vorp(test, base).score;
