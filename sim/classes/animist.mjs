@@ -37,6 +37,8 @@
  * True Channel Spell.
  *
  * Approximations and gaps:
+ * - Vessel spells and the sustained apparition spells (aqueous orb, invoke spirits, implosion, …) are Sustained for real
+ *   (engine/sustain.mjs, wizard.mjs SUSTAINED): unsustained, a vessel spell ends, and casting it again costs a Focus Point.
  * - Channeler's Stance's bonus is added to each creature's damage after its save (pf2e adds it before halving).
  * - Cardinal Guardians' −2 to saves holds against every later spell of the animist's, not only another apparition's.
  * - The other apparitions' vessel spells (forms, auras, mirrors, a stored reaction) and Supreme Incarnation's avatar are
@@ -62,7 +64,7 @@ import { addEffect } from "../rules/conditions.mjs";
 import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { FAILURE } from "../rules/degree.mjs";
 import { bestArmor, cantripRank, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, highestRank, primarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
-import { castSpell, casterPlugin, casterPolicy, fill, preparedSlots, withShapes } from "./wizard.mjs";
+import { ONE_MINUTE, castSpell, casterPlugin, casterPolicy, fill, preparedSlots, withShapes } from "./wizard.mjs";
 
 const CLS = "animist";
 
@@ -197,29 +199,26 @@ function stateOf(actor) {
     return (actor.memory.animist ??= { vessels: {} });
 }
 
-/** A vessel spell: cast for a Focus Point (one action), then Sustained (one action) once a round, never both in a round. */
+/**
+ * A vessel spell: cast for a Focus Point (one action), then Sustained (one action) once a round — the engine's Sustain
+ * (engine/sustain.mjs), which ends it at a turn it is not Sustained in; cast again, it costs another point. Its pulse
+ * happens as it is cast and at each Sustain, aimed anew. Valued as it is cast: now and, while Sustained, about once more.
+ */
 function vessel(id, name, { rank, pulse, candidates, worth, traits }) {
-    const fresh = (fight, actor) => stateOf(actor).vessels[id]?.fight !== fight;
-    const used = (fight, actor) => stateOf(actor).vessels[id]?.round === fight.round;
     const cast = {
         id, name, feature: id, kind: "custom", cost: 1, rank, spell: true, vessel: true, apparition: true, resource: { focus: 1 }, traits: ["animist", "focus", ...traits],
-        candidates: (fight, actor) => (fresh(fight, actor) ? candidates(fight, actor) : []),
-        score: (fight, actor, cand, state) => 2.2 * worth(fight, actor, cand, state),
-        run: (fight, actor, choice) => {
-            stateOf(actor).vessels[id] = { fight, round: fight.round, choice };
-            pulse(fight, actor, choice);
+        candidates: (fight, actor) => (actor.sustaining.some((e) => e.id === id) ? [] : candidates(fight, actor)),
+        score: (fight, actor, cand, state) => 2 * worth(fight, actor, cand, state),
+        run: (fight, actor, choice) => pulse(fight, actor, choice),
+        sustain: {
+            max: ONE_MINUTE,
+            again: { id, name: `Sustain ${name}`, feature: id, kind: "custom", rank, vessel: true, apparition: true, traits: ["concentrate"],
+                candidates: (fight, actor) => candidates(fight, actor),
+                score: (fight, actor, cand, state) => worth(fight, actor, cand, state),
+                run: (fight, actor, choice) => pulse(fight, actor, choice) },
         },
     };
-    const sustain = {
-        id: `${id}-sustain`, name: `Sustain ${name}`, feature: id, kind: "custom", cost: 1, rank, vessel: true, apparition: true, traits: ["concentrate"],
-        candidates: (fight, actor) => (!fresh(fight, actor) && !used(fight, actor) ? candidates(fight, actor) : []),
-        score: (fight, actor, cand, state) => worth(fight, actor, cand, state),
-        run: (fight, actor, choice) => {
-            stateOf(actor).vessels[id].round = fight.round;
-            pulse(fight, actor, choice);
-        },
-    };
-    return [cast, sustain];
+    return [cast];
 }
 
 /** spells/focus/animist/earths-bile.json. */
@@ -323,13 +322,14 @@ function animistPlugin(cfg) {
         on: {
             encounterStart: ({ owner }) => {
                 const m = stateOf(owner);
-                m.vessels = {};
                 m.blazing = false;
             },
             actionStart: ({ actor, action, choice, owner }) => {
                 if (actor !== owner) return;
                 stateOf(owner).targets = (choice?.targets ?? []).filter(isUp);
-                stateOf(owner).casting = action.apparition ? action.rank ?? cfg.cantripRank : null;
+                // A Sustain of an apparition or vessel spell is that spell's damage again (Channeler's Stance reads it).
+                const spell = action.kind === "sustain" ? choice.sustain?.action : action;
+                stateOf(owner).casting = spell?.apparition ? spell.rank ?? cfg.cantripRank : null;
                 stateOf(owner).lastFromSlot = !!action.resource?.slot;
             },
             actionEnd: ({ actor, owner }) => {

@@ -11,9 +11,10 @@
 import { averageOf } from "../rules/dice.mjs";
 import { has } from "../rules/conditions.mjs";
 import { DEGREES } from "../rules/degree.mjs";
-import { affordable, areaTargets, costOf, traitsOf } from "../engine/actions.mjs";
+import { AREA_CAP, affordable, areaTargets, costOf, traitsOf } from "../engine/actions.mjs";
 import { checkOdds, healAverage, saveEV, strikeEV, strikeOutlook } from "../engine/ev.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
+import { SUSTAIN, againAction, live, sustainable } from "../engine/sustain.mjs";
 
 export const BASICS = {
     stride: { id: "stride", kind: "stride", cost: 1, traits: ["move"] },
@@ -74,8 +75,9 @@ function pressureOf(fight, target) {
 /**
  * Hit-point worth of putting `effect` on `target` (negative for a self-inflicted one). Heuristics, tuned to steer:
  * an action denied is worth the target's threat per action, a −1 to its numbers about a twentieth of what moves.
+ * `held` values a condition the target already carries — what keeping it there is worth (a Sustain).
  */
-export function effectValue(fight, actor, target, effect) {
+export function effectValue(fight, actor, target, effect, { held = false } = {}) {
     if (!target) return 0;
     const sign = effect.self || target.side === actor.side ? -1 : 1;
     const who = effect.self ? actor : target;
@@ -86,7 +88,7 @@ export function effectValue(fight, actor, target, effect) {
     if (effect.type === "persistent") return sign * Math.min(who.hp, averageOf(effect.formula) * 3.3);
     if (effect.type === "push") return sign * 0.5 * threat;
     if (effect.type === "effect") return 0;
-    if (effect.type !== "condition" || has(who, effect.slug)) return 0;
+    if (effect.type !== "condition" || (!held && has(who, effect.slug))) return 0;
     switch (effect.slug) {
         case "prone": return sign * (threat + 0.1 * pressure);
         case "off-guard": return sign * 0.1 * pressure * turns;
@@ -126,6 +128,18 @@ export function candidates(fight, actor, state = actor) {
     const can = (a) => affordable({ ...actor, actionsLeft: state.actionsLeft }, a) && fight.allows(actor, a);
     for (const action of actor.spec.actions) {
         if (!can(action)) continue;
+        actionCandidates(fight, actor, action, state, out, foes, allies);
+    }
+    if (has(actor, "prone") && state.actionsLeft >= 1) out.push({ action: BASICS.stand, targets: [] });
+    if (actor.spec.shield && !actor.effects.some((e) => e.shieldRaised)) out.push({ action: BASICS.raiseShield, targets: [] });
+    if (state.actionsLeft >= 1 && actor.sustaining?.length) out.push(...sustainCandidates(fight, actor, state));
+    const approach = approachFor(fight, actor);
+    if (approach) out.push(approach);
+    return out;
+}
+
+/** The candidates one action offers now, pushed onto `out`. */
+function actionCandidates(fight, actor, action, state, out, foes = foesOf(fight, actor), allies = alliesOf(fight, actor).filter((a) => !a.dead)) {
         switch (action.kind) {
             case "strike":
                 for (const f of foes) if (inReach(actor, action, f)) out.push({ action, targets: [f] });
@@ -159,12 +173,114 @@ export function candidates(fight, actor, state = actor) {
                 for (const c of action.candidates?.(fight, actor, state) ?? []) out.push({ action, ...c });
                 break;
         }
-    }
-    if (has(actor, "prone") && state.actionsLeft >= 1) out.push({ action: BASICS.stand, targets: [] });
-    if (actor.spec.shield && !actor.effects.some((e) => e.shieldRaised)) out.push({ action: BASICS.raiseShield, targets: [] });
-    const approach = approachFor(fight, actor);
-    if (approach) out.push(approach);
     return out;
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Sustaining                                                                                       */
+/* ------------------------------------------------------------------------------------------------ */
+
+/**
+ * A Sustain for each spell `actor` may Sustain now (engine/sustain.mjs), with what it would do again chosen as the
+ * policy chooses anything: the best-scoring target for the spell's `again` among those its `target` rule allows.
+ * Cackle and Effortless Concentration take these same candidates and pay for them another way. `filter` narrows the
+ * entries (a free Sustain of class spells only).
+ */
+export function sustainCandidates(fight, actor, state = actor, filter = null) {
+    const out = [];
+    for (const entry of sustainable(fight, actor, state)) {
+        if (filter && !filter(entry)) continue;
+        const again = againChoice(fight, actor, entry, state);
+        if (entry.sustain.again && !again && !entry.stamped.some(live) && !entry.sustain.value) continue;
+        out.push({ action: SUSTAIN, targets: again?.targets ?? [], sustain: entry, again });
+    }
+    return out;
+}
+
+/** The best target for what a Sustain repeats, or null when it has none in reach. */
+function againChoice(fight, actor, entry, state) {
+    const action = againAction(entry);
+    if (!action) return null;
+    const mode = entry.sustain.target;
+    let list = [];
+    if (mode === "same") {
+        const targets = entry.targets.filter((t) => isUp(t));
+        if (targets.length) list = [{ action, targets }];
+    } else if (mode === "area") {
+        const size = action.area?.size ?? 0;
+        const caught = foesOf(fight, actor).filter((f) => Math.abs(f.position - entry.centre) <= size)
+            .sort((a, b) => Math.abs(a.position - entry.centre) - Math.abs(b.position - entry.centre));
+        const cap = action.area?.maxTargets ?? AREA_CAP[action.area?.type]?.(size, action.area?.wide);
+        const targets = cap ? caught.slice(0, cap) : caught;
+        if (targets.length) list = [{ action, targets }];
+    } else {
+        list = actionCandidates(fight, actor, action, { ...state, actionsLeft: 3 }, []);
+        if (mode === "fresh") list = list.filter((c) => c.targets.every((t) => !entry.hit.has(t.id)));
+    }
+    let best = null;
+    for (const cand of list) {
+        const s = scoreOf(fight, actor, cand, state);
+        if (!best || s > best.s) best = { cand, s };
+    }
+    return best ? best.cand : null;
+}
+
+/**
+ * What one more round of a sustained spell is worth, in hit points: what it would do again, the round more of every
+ * condition and effect it holds on the board (`effectValue` and the buff scoring, over one round), and its spec's own
+ * `value`. A spell with a fixed duration (`optional`) holds nothing a Sustain decides.
+ *
+ * A spell let lapse is cast again at full cost, so a Sustain is worth at least the actions that recast would take
+ * beyond its one — but never more than what the spell still holds over the rounds it has left, so a spell doing
+ * little is not kept up for its price alone.
+ */
+export function sustainValue(fight, actor, cand, state = actor) {
+    const entry = cand.sustain;
+    let total = cand.again ? scoreOf(fight, actor, cand.again, state) : 0;
+
+    if (!entry.sustain.optional) total += heldValue(fight, actor, entry);
+    total += entry.sustain.value?.(fight, actor, entry, state) ?? 0;
+    const extra = costOf(entry.action) - 1;
+    if (!entry.sustain.optional && extra > 0 && total > 0) {
+        const left = Math.min(3, entry.sustain.max - (fight.round - entry.castRound));
+        total = Math.max(total, Math.min(extra * threatPerAction(fight, actor), total * left));
+    }
+    return total;
+}
+
+/** A round more of what an entry holds on the board. */
+export function heldValue(fight, actor, entry) {
+    let total = 0;
+    for (const stamp of entry.stamped) {
+        if (!live(stamp)) continue;
+        const { bearer, kind, ref } = stamp;
+        if (!isUp(bearer)) continue;
+        const friend = bearer.side === actor.side;
+        if (kind === "condition") {
+            total += effectValue(fight, actor, bearer, { type: "condition", slug: ref.slug, value: ref.value, duration: { turns: 1 } }, { held: true });
+        } else if (kind === "effect") {
+            if (ref.modifiers?.length) {
+                const v = buffValue(fight, actor, { effect: { ...ref, duration: { turns: 1 } } }, [bearer]);
+                total += friend ? v : -v;
+            }
+            if (ref.weakness && !friend) total += 1.5 * ref.weakness;
+            if ((ref.concealed || ref.hidden) && friend) total += 0.2 * pressureOn(fight, bearer);
+            if (ref.fastHealing && friend) total += 0.6 * Math.min(bearer.maxHp - bearer.hp, ref.fastHealing);
+        } else if (kind === "persistent" && !friend) {
+            total += Math.min(bearer.hp, averageOf(ref.formula) * 0.85);
+        }
+    }
+    return total;
+}
+
+/** The Sustain the policy values most among those `filter` allows, or null when none is worth anything. */
+export function bestSustain(fight, actor, filter = null) {
+    let best = null;
+    for (const cand of sustainCandidates(fight, actor, actor, filter)) {
+        const s = sustainValue(fight, actor, cand);
+        if (s > 0 && (!best || s > best.s)) best = { cand, s };
+    }
+    return best?.cand ?? null;
 }
 
 /** Stride toward the nearest foe when nothing it wants to do can reach one; ranged combatants close to range. */
@@ -229,6 +345,7 @@ export function scoreOf(fight, actor, cand, state = actor) {
         case "stand": return state.actionsLeft >= 2 ? 1e6 : 0.1;
         case "stride": return cand.approach ? 0.8 * Math.max(1, threatPerAction(fight, actor)) : 0;
         case "custom": return action.score?.(fight, actor, cand, state) ?? 0;
+        case "sustain": return sustainValue(fight, actor, cand, state);
         default: return 0;
     }
 }
@@ -240,7 +357,8 @@ function buffValue(fight, actor, action, targets) {
     const attack = sum("attack");
     const damage = sum("damage");
     const ac = sum("ac");
-    const turns = Math.min(action.effect.duration?.turns ?? 3, 3);
+    // A sustained buff is valued as it is cast: now and, while it may be Sustained, about once more.
+    const turns = Math.min(action.effect.duration?.turns ?? 3, action.sustain ? 2 : 3);
     let total = 0;
     for (const t of targets) {
         const foes = foesOf(fight, t);
@@ -313,7 +431,8 @@ export function choose(fight, actor) {
  * scores it would take, MAP advancing as it attacks. The difference between two plans is a Shadow turn's price.
  */
 export function planValue(fight, actor, actions, attacksMade = 0) {
-    const state = { actionsLeft: actions, attacksMade };
+    // `sustained`: the spells a plan has already Sustained, so a Sustain (or a free one) is counted once.
+    const state = { actionsLeft: actions, attacksMade, sustained: new Set() };
     let total = 0;
     for (let guard = 0; guard < 6 && state.actionsLeft > 0; guard++) {
         const list = scored(fight, actor, state).filter((x) => x.cand.action.kind !== "stand");
@@ -323,6 +442,7 @@ export function planValue(fight, actor, actions, attacksMade = 0) {
         total += best.s;
         state.actionsLeft -= costOf(best.cand.action);
         if (traitsOf(best.cand.action).has("attack")) state.attacksMade += best.cand.action.attacksCounted ?? 1;
+        if (best.cand.sustain) state.sustained.add(best.cand.sustain.key);
     }
     return total;
 }

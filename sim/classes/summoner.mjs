@@ -154,7 +154,8 @@ export const meta = {
             "a Secrets of Magic eidolon the remaster does not reprint": ["construct-eidolon", "psychopomp-eidolon"],
             "attribute boosts are the chassis's tiers": ["ability-boosts"],
             "free heightening: the Default line casts each spell at its slot's rank": ["unlimited-signature-spells"],
-            "outside combat": ["dual-studies", "expanded-senses", "glider-form", "unfetter-eidolon", "amphibious-form", "steed-form", "skilled-partner", "vibration-sense", "shrink-down", "miniaturize", "burrowing-form", "airborne-form", "flexible-transmogrification", "true-transmogrification", "master-summoner", "boost-summons", "legendary-summoner", "share-eidolon-magic", "magical-understudy", "magical-adept", "magical-master", "effortless-concentration", "alacritous-action", "transpose", "tandem-movement", "ever-vigilant-senses"],
+            "no sustained spell in the repertoire here to keep up": ["effortless-concentration"],
+            "outside combat": ["dual-studies", "expanded-senses", "glider-form", "unfetter-eidolon", "amphibious-form", "steed-form", "skilled-partner", "vibration-sense", "shrink-down", "miniaturize", "burrowing-form", "airborne-form", "flexible-transmogrification", "true-transmogrification", "master-summoner", "boost-summons", "legendary-summoner", "share-eidolon-magic", "magical-understudy", "magical-adept", "magical-master", "alacritous-action", "transpose", "tandem-movement", "ever-vigilant-senses"],
         },
         unmodelled: {
             "a reaction not played": ["reactive-dismissal", "protective-bond", "summoners-call"],

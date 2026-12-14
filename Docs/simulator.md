@@ -106,6 +106,7 @@ gh run download <run id> -n report             # then commit the report as usual
 | `sim/engine/resolve.mjs` | One d20 against one DC, then Counterfactual credit over the helpers |
 | `sim/engine/ev.mjs` | Exact expected values over the d20, from the same setup the real roll uses |
 | `sim/engine/fight.mjs` | Initiative, turns, action loss and Shadow turns, dying, persistent damage. **The plugin events are listed here** |
+| `sim/engine/sustain.mjs` | Sustained spells: what each keeps on the board, when it lapses, ends or expires. **The `sustain` block is documented here** |
 | `sim/engine/day.mjs` | Fights in a row, slot rationing, Refocus and Treat Wounds between them |
 | `sim/policy/greedy.mjs` | The default policy: score every legal action in hit-point equivalents, take the best |
 | `sim/run.mjs`, `sim/parallel.mjs`, `sim/report.mjs` | Many days summarised, the same over worker threads, Markdown |
@@ -125,6 +126,15 @@ gh run download <run id> -n report             # then commit the report as usual
   - Effective healing excludes overheal; revives are counted apart.
   - Action denial is counted in actions, priced by Shadow turn: the greedy plan with the actions, less the plan
     without.
+- **Sustained spells** (`sim/engine/sustain.mjs`, #157): a spell with a sustained duration lasts until the end of its
+  caster's next turn and is extended by the Sustain action (1 action, concentrate, once a round), to its pf2e maximum
+  duration. Whatever its cast put on the board (conditions, effects, persistent damage it names) ends with it. The policy
+  offers a Sustain for every running spell and weighs it against everything else by a round more of what it holds
+  (`effectValue`, the buff scoring) and what a Sustain does again (implosion's new target, a cloud's damage). A spell
+  with a fixed duration whose Sustain only does something (bless grows, spirit object Strikes) never lapses. A free
+  Sustain — Cackle (a free action, a Focus Point, the turn's hex), Effortless Concentration (as each turn begins) — is
+  the same Sustain paid another way, and is credited in the family report with the actions it saved (`actionsSaved`,
+  counted per feature, outside the credit).
 - **Feature credit**: every pillar a seat earns is also filed under the feature that earned it — an action's id
   (or its `feature` label), the `feature` an effect or condition carries from the action that applied it, a
   plugin's own label, `flanking`, `shield-block`, `resistances`. A roll's Counterfactual credit to a helper is filed
@@ -215,6 +225,9 @@ class turns out to depend on it.
 - **Grabbed** ends with its duration; there is no Escape action yet.
 - **The policy is greedy**, deciding one action at a time. Its heuristic values steer play only and never decide
   credit. Threat and pressure are recomputed once per turn.
+- **A sustained spell's cast is valued over two rounds** (now, and while it may be Sustained, about once more); each
+  Sustain is then weighed on its own. An area that hurts whoever ends a turn in it (conjured clockwork, ice storm,
+  voracious gestalt) is read as one save a round for its occupants, as it is Sustained.
 - **Spell slots** are rationed per fight: the slots left of each rank divided by the fights left in the day's budget,
   rounded up, plus one in a Severe fight.
 - **Rests** are 10 minutes. Every wounded character gets one Treat Wounds from the best medic, and everyone Refocuses

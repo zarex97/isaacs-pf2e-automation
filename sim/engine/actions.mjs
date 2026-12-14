@@ -9,9 +9,11 @@
  *   heal     { formula, range, revive? }
  *   buff     { effect: { slug, modifiers, duration }, radius? | self }
  *   custom   { run(fight, actor, choice) }                                          anything a plugin needs
+ *   sustain  the engine's own: Sustain one of the actor's running spells (choice.sustain, engine/sustain.mjs)
  *
  * Every action may carry `cost` (1–3, default 1), `traits` (attack, manipulate, move, …), `resource`
- * ({ focus: 1 } | { slot: rank }) and `frequency` ({ per: "encounter" | "day", max }).
+ * ({ focus: 1 } | { slot: rank }), `frequency` ({ per: "encounter" | "day", max }) and `sustain` (a sustained spell:
+ * engine/sustain.mjs).
  *
  * Effects are `{ type: "condition", slug, value, duration?, self? }`, `{ type: "persistent", formula, damageType }`,
  * `{ type: "push", feet }`, `{ type: "effect", effect }`, `{ type: "damage", formula, damageType, multiplier? }` and
@@ -26,6 +28,7 @@ import { applyIWR, instancesOf, readDamage, rollDamage } from "../rules/damage.m
 import { rollFormula } from "../rules/dice.mjs";
 import { alliesOf, distance, featureOf, foesOf, isRanged, isUp, reachOf, saveOf, skillOf } from "./state.mjs";
 import { fileCredits, resolveRoll } from "./resolve.mjs";
+import { begin as beginSustained, markSustained, restamp, snapshot, watch as watchSustained } from "./sustain.mjs";
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  Shared setup: the same numbers feed the real roll and the policy's expected value               */
@@ -516,6 +519,16 @@ export function execute(fight, actor, choice) {
     // A Step is a move action that triggers nothing; every other move action can be punished as it starts.
     if (traits.has("move") && action.kind !== "step") offerReactiveStrikes(fight, actor, "move");
     if (!isUp(actor)) return;
+    // A sustained spell: what it puts on the board is watched, so it can end with the spell (engine/sustain.mjs).
+    const seen = watchSustained(fight, actor, action);
+    perform(fight, actor, choice);
+    if (seen) beginSustained(fight, actor, action, choice, seen);
+    fight.emit("actionEnd", { actor, action, choice });
+}
+
+/** What an action does, once it is paid for and under way: the executor its kind names. */
+export function perform(fight, actor, choice) {
+    const { action } = choice;
     switch (action.kind) {
         case "strike": strike(fight, actor, choice); break;
         case "save": saveAction(fight, actor, choice); break;
@@ -534,9 +547,28 @@ export function execute(fight, actor, choice) {
             }, actor.id);
             break;
         case "custom": action.run(fight, actor, choice); break;
+        case "sustain": sustainSpell(fight, actor, choice.sustain, { again: choice.again }); break;
         default: throw new Error(`Unknown action kind: ${action.kind}`);
     }
-    fight.emit("actionEnd", { actor, action, choice });
+}
+
+/**
+ * Sustain one running spell (`entry`, engine/sustain.mjs): it lasts to the end of the caster's next turn, and what it
+ * does again (`again`, chosen by the policy: a new target, the area's occupants) and its own `onSustain` happen now.
+ * Whatever they put on the board ends with the spell too. The Sustain action pays for this through `execute`; Cackle
+ * and Effortless Concentration call it directly, and `feature` names them.
+ */
+export function sustainSpell(fight, actor, entry, { again = null, feature = null } = {}) {
+    if (!entry || !(actor.sustaining ?? []).includes(entry)) return;
+    markSustained(fight, entry);
+    const seen = snapshot(fight);
+    if (again && (!again.targets?.length || again.targets.some((t) => t && isUp(t)))) {
+        perform(fight, actor, again);
+        for (const t of again.targets ?? []) if (t) entry.hit.add(t.id);
+    }
+    entry.sustain.onSustain?.(fight, actor, entry);
+    restamp(fight, actor, entry, seen);
+    fight.emit("sustained", { actor, entry, feature });
 }
 
 function payResource(actor, action) {

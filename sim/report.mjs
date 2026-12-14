@@ -206,7 +206,7 @@ export function renderFamily({ meta, family, band = null, spreadOf, coverageShar
         lines.push("");
     }
 
-    lines.push("## Top features by Counterfactual credit", "", "Credit per round (damage dealt, rolls moved, damage prevented, healing, denial), averaged over the cells run.", "");
+    lines.push("## Top features by Counterfactual credit", "", "Credit per round (damage dealt, rolls moved, damage prevented, healing, denial), averaged over the cells run; a free Sustain's actions saved per round after it.", "");
     for (const sub of subclasses) {
         lines.push(`### ${sub}`, "", "| Level | Top features |", "| --- | --- |");
         for (const level of levels) {
@@ -214,7 +214,11 @@ export function renderFamily({ meta, family, band = null, spreadOf, coverageShar
             const sums = new Map();
             for (const r of rs) for (const [f, v] of Object.entries(r.test.features?.seat4 ?? {})) sums.set(f, (sums.get(f) ?? 0) + v.credit / rs.length);
             const top = [...sums].sort((a, b) => b[1] - a[1]).slice(0, 6).filter(([, v]) => v >= 0.05);
-            lines.push(`| ${level} | ${top.map(([f, v]) => `${f} ${v.toFixed(1)}`).join(" · ") || "—"} |`);
+            // A free Sustain (Cackle, Effortless Concentration) is credited in the actions it saved, not in hit points.
+            const saved = new Map();
+            for (const r of rs) for (const [f, v] of Object.entries(r.test.features?.seat4 ?? {})) if (v.actionsSaved) saved.set(f, (saved.get(f) ?? 0) + v.actionsSaved / rs.length);
+            const savedText = [...saved].filter(([, v]) => v >= 0.01).map(([f, v]) => `${f} saves ${v.toFixed(2)} actions`).join(" · ");
+            lines.push(`| ${level} | ${top.map(([f, v]) => `${f} ${v.toFixed(1)}`).join(" · ") || "—"}${savedText ? ` · ${savedText}` : ""} |`);
         }
         lines.push("");
     }

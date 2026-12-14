@@ -12,7 +12,7 @@
 import { createRng } from "./lib/rng.mjs";
 import { rate, summarize } from "./lib/stats.mjs";
 import { runDay } from "./engine/day.mjs";
-import { CREDIT_PILLARS, PILLARS } from "./engine/state.mjs";
+import { CREDIT_PILLARS, FEATURE_COUNTS, PILLARS } from "./engine/state.mjs";
 
 /** Add one telemetry's per-feature counters into a plain `{ seat: { feature: { pillar: sum } } }`. */
 function addFeatures(into, features) {
@@ -91,7 +91,9 @@ export function summarizeTrials(raw, name) {
         features[seat] = {};
         for (const [feature, row] of Object.entries(byFeature)) {
             const perRound = Object.fromEntries(CREDIT_PILLARS.map((p) => [p, (row[p] ?? 0) / rounds]));
-            features[seat][feature] = { ...perRound, credit: CREDIT_PILLARS.reduce((s, p) => s + perRound[p], 0) };
+            // Counts (actions a free Sustain saved) ride along, per round, outside the credit.
+            const counts = Object.fromEntries(FEATURE_COUNTS.filter((p) => row[p]).map((p) => [p, row[p] / rounds]));
+            features[seat][feature] = { ...perRound, ...counts, credit: CREDIT_PILLARS.reduce((s, p) => s + perRound[p], 0) };
         }
     }
     return {

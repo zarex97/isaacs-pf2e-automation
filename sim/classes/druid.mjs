@@ -32,9 +32,14 @@
  * Order Explorer (2nd) gives a storm druid Untamed Form (a second focus spell) and every other order Storm Born, which
  * opens storm feats; Order Magic (4th) then gives the explored order's spell (Untamed Shift, or Tempest Surge).
  *
- * Approximations: a sustained spell's Sustain is not charged; the companion's Support benefit (the druid never Strikes)
- * is not played; Hedge Prison's hedge is read as the actions its prisoner spends breaking out (stunned 1 / 2 / 3);
- * Mushroom Patch's area holds where it was cast on the one-dimensional line.
+ * Sustained spells are Sustained for real (engine/sustain.mjs): Impaling Briars and Storm Lord last while the druid
+ * spends the action (and a Sustain re-runs the briars' Ensnare), Raise Menhir's monument the same, and Effortless
+ * Concentration Sustains the best running spell free as each turn begins.
+ *
+ * Approximations: the companion's Support benefit (the druid never Strikes) is not played; Hedge Prison's hedge is read
+ * as the actions its prisoner spends breaking out (stunned 1 / 2 / 3), spent at its next turn — before the first Sustain
+ * falls due, so Sustaining the hedge adds nothing here; Mushroom Patch's area holds where it was cast on the
+ * one-dimensional line; a Sustain of Storm Lord chooses no weather (none reaches a fight here).
  *
  * Default lines come from the guides, majority pick; the dissent is noted beside each Slot below.
  *   Gortle's Guide to Druids PF2 Remastered (Player Core 2, Howl of the Wild, Wardens of Wildwood):
@@ -57,7 +62,7 @@ import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
 import { pressureOn, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { cantripRank, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, shieldHardness, skillModifier } from "./paizo.mjs";
-import { ONE_MINUTE, castSpell, casterPlugin, casterPolicy, cond, coverageOf, fill, lineFor, markAll, preparedSlots, rounds, stupefied, withShapes } from "./wizard.mjs";
+import { EFFORTLESS, ONE_MINUTE, castSpell, casterPlugin, casterPolicy, cond, coverageOf, fill, lineFor, markAll, preparedSlots, rounds, stupefied, withShapes } from "./wizard.mjs";
 
 /**
  * The primal list by rank and role, the guides' consensus the extractor can read (heal a staple at every rank;
@@ -129,7 +134,7 @@ const PLAYED = [
     "raise-menhir", "soaring-shape", "wind-caller", "elemental-shape", "healing-transformation", "plant-shape",
     "thunderclap-spell", "dragon-shape", "explosive-metamorphosis", "primal-focus", "grown-of-oak",
     "specialized-companion-druid", "towering-transformation", "impaling-briars", "monstrosity-shape", "invoke-disaster",
-    "primal-aegis", "hierophants-power", "ley-line-conduit", "true-shapeshifter", "insect-shape",
+    "primal-aegis", "hierophants-power", "ley-line-conduit", "true-shapeshifter", "insect-shape", "effortless-concentration",
 ];
 
 const INERT = (reason, slugs) => markAll("inert", reason, slugs);
@@ -161,7 +166,6 @@ export const meta = {
         ...INERT("the benchmark's creatures have no resistances or weaknesses to pierce or exploit", ["overwhelming-energy", "bizarre-transformation"]),
         ...INERT("its effect hides a spell, which no benchmark creature notices", ["cryptic-spell"]),
         ...INERT("flight, which the one-dimensional line cannot use", ["uplifting-winds"]),
-        ...INERT("no sustained spell costs an action here (Sustain is not charged)", ["effortless-concentration"]),
         ...INERT("the druid stands at the back, so it is never adjacent to its companion's foe", ["side-by-side-druid"]),
         ...INERT("a day of three fights fits inside Form Control's hour already", ["perfect-form-control"]),
         ...INERT("a weapon proficiency or specialization for a caster who never Strikes outside a battle form", ["weapon-expertise", "druid-weapon-expertise", "weapon-specialization"]),
@@ -483,22 +487,29 @@ function cornucopia(rank) {
  * A lasting area or bolt the druid holds (Mushroom Patch's spores each round; Impaling Briars' impale and Storm Lord's
  * bolt, a single action once a round while it lasts). `kind` names it in memory.
  */
-function heldSpell({ id, name, cost, rank, traits, area, run, worth, bolt }) {
+function heldSpell({ id, name, cost, rank, traits, area, run, worth, bolt, sustain }) {
     const cast = {
         id, name, kind: "custom", cost, rank, traits, resource: { focus: 1 }, spell: true,
-        candidates: (fight, actor) => ((actor.memory[id] ?? 0) > fight.round || !foesOf(fight, actor).length ? [] : [{ targets: foesOf(fight, actor) }]),
-        score: (fight, actor, cand) => worth(fight, actor, cand.targets) * 3,
+        candidates: (fight, actor) => (heldActive(fight, actor, id) || !foesOf(fight, actor).length ? [] : [{ targets: foesOf(fight, actor) }]),
+        // A sustained one is valued as it is cast: now and, while it may be Sustained, about once more.
+        score: (fight, actor, cand) => worth(fight, actor, cand.targets) * (sustain ? 2 : 3),
         run: (fight, actor, choice) => {
-            actor.memory[id] = fight.round + ONE_MINUTE;
+            if (!sustain) actor.memory[id] = fight.round + ONE_MINUTE;
             actor.memory[`${id}:at`] = (choice.targets.find(isUp) ?? choice.targets[0])?.position ?? actor.position;
             run(fight, actor, choice);
         },
+        ...(sustain ? { sustain: { max: ONE_MINUTE, ...sustain } } : {}),
     };
     const follow = bolt ? {
         ...bolt, id: `${id}-bolt`, name: `${name}: ${bolt.name}`, cost: 1,
         held: id,
     } : null;
     return { cast, follow, area };
+}
+
+/** Whether a held spell is up: Sustained (engine/sustain.mjs), or within its fixed minute. */
+function heldActive(fight, actor, id) {
+    return actor.sustaining?.some((e) => e.id === id) || (actor.memory[id] ?? 0) > fight.round;
 }
 
 export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "druid" } = {}) {
@@ -559,10 +570,11 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         focusSpells.add("fungal-exhalation");
     }
     // spells/focus/hedge-prison.json (cultivation, 6th): Reflex; trapped in a hedge it must break (AC 5, Hardness 5, 20 HP,
-    // more from 4th) — read as the actions spent breaking out: stunned 1 / 2 / 3.
+    // more from 4th) — read as the actions spent breaking out: stunned 1 / 2 / 3. Sustained to a minute; the read is
+    // spent before a Sustain falls due, so it is never worth one.
     if (has("hedge-prison") && cr >= 3) {
         spells.push({ id: "hedge-prison", name: "Hedge Prison", kind: "save", cost: 2, rank: cr, range: 30, dc: "spell", save: "reflex", spell: true,
-            traits: ["concentrate", "druid", "focus", "manipulate"], area: { type: "single" }, resource: { focus: 1 },
+            traits: ["concentrate", "druid", "focus", "manipulate"], area: { type: "single" }, resource: { focus: 1 }, sustain: { max: ONE_MINUTE },
             effects: { success: [cond("stunned", 1)], failure: [cond("stunned", 2)], criticalFailure: [cond("stunned", 3)] } });
         focusSpells.add("hedge-prison");
     }
@@ -583,21 +595,26 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             if (caught.length) saveAction(fight, owner, { action: spores, targets: caught });
         } } });
     }
-    // spells/focus/impaling-briars.json (leaf, 16th): 3 actions, a 100-ft emanation; ensnare on casting (Reflex: −10 ft,
-    // immobilized 1 round on a critical failure), then once a round a single action impales: spell attack, 10d6 piercing.
-    // spells/focus/storm-lord.json (Invoke Disaster, 18th): 2 actions; once a round a single action calls a bolt, 10d6
-    // electricity, basic Reflex.
+    // spells/focus/impaling-briars.json (leaf, 16th): 3 actions, a 100-ft emanation, Sustained to a minute; ensnare on
+    // casting and the first Sustain each turn (Reflex: −10 ft, immobilized 1 round on a critical failure), and while it
+    // lasts, once a round a single action impales: spell attack, 10d6 piercing.
+    // spells/focus/storm-lord.json (Invoke Disaster, 18th): 2 actions, Sustained to a minute; while it lasts, once a
+    // round a single action calls a bolt, 10d6 electricity, basic Reflex.
+    // A Sustain of either keeps next round's single action open: worth half of it (the action it will cost is its own).
     const helds = [];
     if (has("impaling-briars") && cr >= 8) {
+        const ensnare = (fight, actor, targets) => saveAction(fight, actor, { action: { id: "impaling-briars", kind: "save", dc: "spell", save: "reflex", basic: false, area: { type: "emanation", size: 100 }, effects: { criticalFailure: [cond("immobilized", 1, 1)] } }, targets: targets.filter(isUp).slice(0, 6) });
         helds.push(heldSpell({ id: "impaling-briars", name: "Impaling Briars", cost: 3, rank: cr, traits: ["concentrate", "druid", "focus", "manipulate", "plant", "wood"],
             worth: (fight, actor, targets) => averageOf("10d6") * 0.6,
-            run: (fight, actor, choice) => saveAction(fight, actor, { action: { id: "impaling-briars", kind: "save", dc: "spell", save: "reflex", basic: false, area: { type: "emanation", size: 100 }, effects: { criticalFailure: [cond("immobilized", 1, 1)] } }, targets: choice.targets.slice(0, 6) }),
+            run: (fight, actor, choice) => ensnare(fight, actor, choice.targets),
+            sustain: { onSustain: (fight, actor) => ensnare(fight, actor, foesOf(fight, actor)), value: () => 0.5 * averageOf("10d6") * 0.6 },
             bolt: { name: "Impale", kind: "strike", attack: c.spellAttack, damage: "10d6", type: "piercing", range: 100, traits: ["concentrate", "manipulate", "ranged"], onCrit: [cond("immobilized", 1, 1)] } }));
         focusSpells.add("impaling-briars");
     }
     if (has("invoke-disaster") && cr >= 9) {
         helds.push(heldSpell({ id: "storm-lord", name: "Storm Lord", cost: 2, rank: cr, traits: ["air", "concentrate", "druid", "electricity", "focus", "manipulate"],
             worth: () => averageOf("10d6") * 0.6, run: () => {},
+            sustain: { value: () => 0.5 * averageOf("10d6") * 0.6 },
             bolt: { name: "Lightning", kind: "save", dc: "spell", save: "reflex", basic: true, damage: [{ formula: "10d6", type: "electricity" }], area: { type: "single" }, range: 100, traits: ["concentrate", "manipulate"] } }));
         focusSpells.add("storm-lord");
     }
@@ -635,14 +652,16 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             } });
     }
     // feats/class/druid/level-8/raise-menhir.json: 2 actions, once an hour; +2 status to saves against magic within 15 ft
-    // for a round (Sustain not charged: 3 rounds) — read as the front allies' saves.
+    // for a round, Sustained to a minute (not a spell: no free Sustain) — read as the front allies' saves.
     if (has("raise-menhir")) {
         actions.push({ id: "raise-menhir", name: "Raise Menhir", kind: "custom", cost: 2, frequency: { per: "encounter", max: 1 }, traits: [],
             candidates: (fight, actor) => (foesOf(fight, actor).some((f) => f.spec.spellDC && f.spec.actions.some((a) => a.id === "area-blast")) ? [{ targets: alliesOf(fight, actor).filter((a) => isUp(a)).sort((a, b) => b.position - a.position).slice(0, 3) }] : []),
-            score: (fight, actor, cand) => cand.targets.length * 2,
+            score: (fight, actor, cand) => cand.targets.length * 2 * (2 / 3),
             run: (fight, actor, choice) => {
-                for (const t of choice.targets) addEffect(t, { slug: "raise-menhir", feature: "raise-menhir", modifiers: [{ domains: ["saving-throw"], value: 2, type: "status" }], expiry: { of: actor.id, phase: "start", turns: 3 } }, actor.id);
-            } });
+                for (const t of choice.targets) addEffect(t, { slug: "raise-menhir", feature: "raise-menhir", modifiers: [{ domains: ["saving-throw"], value: 2, type: "status" }], expiry: { of: actor.id, phase: "start", turns: 1 + ONE_MINUTE } }, actor.id);
+            },
+            // A round more of +2 to their saves against the benchmark spellcaster's magic.
+            sustain: { max: ONE_MINUTE, value: (fight, actor, entry) => entry.targets.filter(isUp).length * 2 / 3 } });
     }
     // feats/class/druid/level-20/ley-line-conduit.json: once a minute, +1 action, a spell of 5th rank or lower with no
     // duration is cast without spending its slot (the variant pays no slot and no copy).
@@ -739,7 +758,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         const a = cand.action;
         // A held spell's single action only while it lasts, once a round.
         if (a.held) {
-            if (!((ctx.actor.memory[a.held] ?? 0) > ctx.fight.round) || ctx.actor.memory[`${a.held}:round`] === ctx.fight.round) return 0;
+            if (!heldActive(ctx.fight, ctx.actor, a.held) || ctx.actor.memory[`${a.held}:round`] === ctx.fight.round) return 0;
         }
         return undefined;
     };
@@ -760,6 +779,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         resources: { slots, focus },
         actions: [...actions, ...shaped],
         ...(companions.length ? { companions } : {}),
+        ...(has("effortless-concentration") ? { freeSustain: EFFORTLESS } : {}),
         policy: casterPolicy(gate),
         plugins: [...plugins, casterPlugin({ feats, refill: has("primal-focus"), label: "druid" })],
         coverage,

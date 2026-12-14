@@ -17,12 +17,21 @@
  * The familiar is inert unless a familiar ability matters in combat: Spirit Familiar's Shed Spirit and Patron's Claim
  * are its only blows, each a Command (1 action of the witch); it never takes hits (it stays out of reach).
  *
- * Approximations: Sustaining a hex is not charged, so Cackle is only its Focus Point; a hex whose condition "can't be
- * reduced while the spell is active" (evil eye, scrounger's glee) holds for the fight; sting of the sea's save each turn
- * is read as dazzled for 3 rounds; murmuration is one Will save as it is cast; spirit object's Sustained Strike is a
- * 1-action spell attack each turn; nudge fate's retroactive +1 is +1 status to an ally's next round of attacks; blood
- * ward's creature trait is read as every benchmark creature's; needle of vengeance hurts its target whenever it acts
- * against anyone; Waters, aura and emanation reach the front line.
+ * Hexes are Sustained for real (engine/sustain.mjs): nearly every hex lasts while the witch spends the action, to its
+ * minute, and what it holds on the board ends with it. Cackle (spells/focus/cackle.json: a free action, a hex, a Focus
+ * Point) Sustains a spell for nothing but the point and the turn's hex; Hex Master's Cackle Sustains every running hex;
+ * Effortless Concentration Sustains the best running spell free as each turn begins.
+ *
+ * Approximations: a hex's sickened that "can't be reduced while the spell is active" (evil eye, buzzing bites) ends with
+ * the spell — the engine has no Retch, so the creature is read as shaking it off once the hex lets it; scrounger's
+ * glee's frightened is held at 1 while Sustained, then falls as frightened does; murmuration is one Will save as it is
+ * cast; spirit object Strikes only when Sustained (its cast just places it), its object read as within 30 ft of every
+ * foe; nudge fate's retroactive +1 is +1 status to an ally's next round of attacks; blood ward's creature trait is read
+ * as every benchmark creature's; needle of vengeance hurts its target whenever it acts against anyone; personal
+ * blizzard's concealment both ways is not modelled; clinging ice's and pact broker's lasting penalties are not, so they
+ * are never Sustained; Waters, aura and emanation reach the front line. Cackle is taken when the Sustain it saves is
+ * worth a quarter of the witch's action, and is valued as that Sustain plus the action it frees (no more than the
+ * Sustain itself: a Sustain not worth an action would have lapsed).
  *
  * Default lines come from the guides (majority pick; the dissent beside each Slot below):
  *   RPGBOT remastered witch (Dec 2026): https://rpgbot.net/p2/characters/classes/remastered-witch/ (and /witch-patrons/,
@@ -36,13 +45,14 @@
  * Mattrellen 4★); the Inscribed One and Wilding Steward weakest.
  */
 import { addCondition, addEffect } from "../rules/conditions.mjs";
-import { heal, saveAction } from "../engine/actions.mjs";
-import { saveEV } from "../engine/ev.mjs";
+import { DEGREES } from "../rules/degree.mjs";
+import { heal, saveAction, sustainSpell } from "../engine/actions.mjs";
+import { saveEV, strikeEV } from "../engine/ev.mjs";
 import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
-import { pressureOn } from "../policy/greedy.mjs";
+import { effectValue, pressureOn, sustainCandidates, sustainValue, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { cantripRank, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
-import { ONE_MINUTE, castSpell, casterPlugin, casterPolicy, cond, fill, lineFor, rounds, stupefied, withShapes } from "./wizard.mjs";
+import { EFFORTLESS, ONE_MINUTE, castSpell, casterPlugin, casterPolicy, cond, fill, lineFor, rounds, stupefied, withShapes } from "./wizard.mjs";
 import { CANTRIPS, TRADITIONS, castable, oneAlly, spellAt } from "./casting.mjs";
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -71,10 +81,17 @@ const PATRONS = {
 
 const hexTraits = ["cantrip", "concentrate", "hex", "manipulate", "witch"];
 
-/** A save hex: a 1-action single-target spell, one a turn. */
+/** A sustained hex's minute (spells/focus/*.json: "sustained", up to 1 minute). */
+const HEX_SUSTAIN = { max: ONE_MINUTE };
+
+/** A save hex: a 1-action single-target spell, one a turn, Sustained to its minute. */
 const saveHex = (id, name, rank, save, effects, extra = {}) => ({
-    id, name, kind: "save", cost: 1, rank, range: 30, dc: "spell", save, area: { type: "single" }, traits: hexTraits, spell: true, hex: true, effects, ...extra,
+    id, name, kind: "save", cost: 1, rank, range: 30, dc: "spell", save, area: { type: "single" }, traits: hexTraits, spell: true, hex: true, effects,
+    sustain: HEX_SUSTAIN, ...extra,
 });
+
+/** Until the end of the target's own turn (sting of the sea's dazzle). */
+const ownTurn = (slug) => ({ type: "condition", slug, value: 1, duration: { of: "target", phase: "end", turns: 1 } });
 
 /**
  * A hex cantrip as an action at `rank`, from its text (spells/cantrip/*.json), or null where nothing reaches a fight
@@ -83,41 +100,95 @@ const saveHex = (id, name, rank, save, effects, extra = {}) => ({
 function hexCantrip(slug, c, rank) {
     const read = (extra = {}) => ({ ...castSpell(slug, c, { rank }), hex: true, cost: 1, ...extra });
     switch (slug) {
-        // evil-eye.json: Will; sickened 1 / 2, not reduced while sustained (read as held).
+        // evil-eye.json: Will; sickened 1 / 2, not reduced below 1 while the hex is Sustained — and shaken off (no Retch
+        // here) once it is not.
         case "evil-eye": return saveHex("evil-eye", "Evil Eye", rank, "will", { failure: [cond("sickened", 1)], criticalFailure: [cond("sickened", 2)] });
-        // information-overload.json: Will; stupefied 1 / 2 for its minute (read as 3 rounds).
-        case "information-overload": return saveHex("information-overload", "Information Overload", rank, "will", { failure: [stupefied(1, 3)], criticalFailure: [stupefied(2, 3)] });
-        // scroungers-glee.json: Will; frightened 1 / 2, not below 1 while active (the witch's plugin holds it).
+        // information-overload.json: Will; stupefied 1 / 2 for as long as it is Sustained.
+        case "information-overload": return saveHex("information-overload", "Information Overload", rank, "will", { failure: [stupefied(1, ONE_MINUTE)], criticalFailure: [stupefied(2, ONE_MINUTE)] });
+        // scroungers-glee.json: Will; frightened 1 / 2, not below 1 while Sustained (the witch's plugin holds it while its
+        // marker lasts); the frightened itself stays and falls as frightened does once the hex ends.
         case "scroungers-glee": {
             const glee = { type: "effect", effect: { slug: "scroungers-glee", glee: true, modifiers: [] } };
-            return saveHex("scroungers-glee", "Scrounger's Glee", rank, "will", { failure: [cond("frightened", 1), glee], criticalFailure: [cond("frightened", 2), glee] });
+            return saveHex("scroungers-glee", "Scrounger's Glee", rank, "will", { failure: [cond("frightened", 1), glee], criticalFailure: [cond("frightened", 2), glee] },
+                { sustain: { ...HEX_SUSTAIN, keeps: ["frightened"],
+                    // A round more of the hold: frightened 1 the creature would otherwise shed.
+                    value: (fight, actor, entry) => entry.targets.filter((t) => isUp(t) && t.effects.some((e) => e.glee && e.source === actor.id))
+                        .reduce((s, t) => s + effectValue(fight, actor, t, { type: "condition", slug: "frightened", value: 1 }, { held: true }), 0) } });
         }
-        // shroud-of-night.json: Will; on a failure all creatures are concealed to it (read as dazzled) for the minute.
+        // shroud-of-night.json: Will; on a failure all creatures are concealed to it (read as dazzled) while Sustained.
         case "shroud-of-night": return saveHex("shroud-of-night", "Shroud of Night", rank, "will", { failure: [cond("dazzled", 1, ONE_MINUTE)], criticalFailure: [cond("dazzled", 1, ONE_MINUTE)] });
-        // sting-of-the-sea.json: Fortitude each turn; dazzled (blinded on a critical failure) until the end of its turn.
-        case "sting-of-the-sea": return saveHex("sting-of-the-sea", "Sting of the Sea", rank, "fortitude", { failure: [cond("dazzled", 1, 3)], criticalFailure: [cond("blinded", 1, 1), cond("dazzled", 1, 3)] });
-        // buzzing-bites.json: 1d4 piercing a rank, Fortitude; success halves; sickened 1 held on a critical failure.
+        // sting-of-the-sea.json: while Sustained, a Fortitude save at the start of each of the target's turns — dazzled
+        // (blinded on a critical failure) until the end of that turn. The witch's plugin rolls it; the cast rolls nothing.
+        case "sting-of-the-sea": {
+            const roll = { id: "sting-of-the-sea", kind: "save", dc: "spell", save: "fortitude", area: { type: "single" }, rank,
+                effects: { failure: [ownTurn("dazzled")], criticalFailure: [ownTurn("blinded")] } };
+            const round = (fight, actor, t) => {
+                const { p } = saveEV(fight, actor, roll, t);
+                return p.reduce((s, pd, deg) => s + pd * (roll.effects[DEGREES[deg]] ?? []).reduce((v, e) => v + effectValue(fight, actor, t, e), 0), 0);
+            };
+            return {
+                id: "sting-of-the-sea", name: "Sting of the Sea", kind: "custom", cost: 1, rank, range: 30, traits: hexTraits, spell: true, hex: true, sting: roll,
+                candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= 30 && !f.effects.some((e) => e.sting && e.source === actor.id)).map((f) => ({ targets: [f] })),
+                score: (fight, actor, cand) => 2 * round(fight, actor, cand.targets[0]),
+                run: (fight, actor, choice) => addEffect(choice.targets[0], { slug: "sting-of-the-sea", sting: roll, feature: "sting-of-the-sea", modifiers: [], expiry: { of: actor.id, phase: "start", turns: ONE_MINUTE } }, actor.id),
+                sustain: { ...HEX_SUSTAIN, value: (fight, actor, entry) => entry.targets.filter(isUp).reduce((s, t) => s + round(fight, actor, t), 0) },
+            };
+        }
+        // buzzing-bites.json: 1d4 piercing a rank, Fortitude; success halves; sickened 1 on a critical failure, held while
+        // Sustained (the damage is once).
         case "buzzing-bites": return read({ basic: true, effects: { criticalFailure: [cond("sickened", 1)] } });
-        // trade-death-for-life.json: 1d4 void a rank, basic Fortitude (the ally's fast healing is not modelled).
-        case "trade-death-for-life": return read({ basic: true });
-        // clinging-ice.json: 1d4 cold a rank, Reflex; success halves (the Speed penalty is not modelled).
+        // trade-death-for-life.json: 1d4 void a rank, basic Fortitude, once; if it took damage, the most hurt ally within
+        // 30 ft gains fast healing 1 a rank for as long as the hex is Sustained (the witch's plugin heals it).
+        case "trade-death-for-life": {
+            const blow = read({ basic: true });
+            const ally = (fight, actor) => alliesOf(fight, actor).filter((a) => isUp(a) && distance(actor, a) <= 30 && a.hp < a.maxHp)
+                .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+            return {
+                ...blow, kind: "custom",
+                candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= 30).map((f) => ({ targets: [f] })),
+                score: (fight, actor, cand) => {
+                    const { ev, p } = saveEV(fight, actor, blow, cand.targets[0]);
+                    const a = ally(fight, actor);
+                    return ev + (a ? (1 - p[3]) * 2 * 0.6 * Math.min(a.maxHp - a.hp, rank) : 0);
+                },
+                run: (fight, actor, choice) => {
+                    const [r] = saveAction(fight, actor, { action: blow, targets: choice.targets });
+                    const a = ally(fight, actor);
+                    if (r && r.degree < 3 && a) addEffect(a, { slug: "trade-death-for-life", fastHealing: rank, feature: "trade-death-for-life", modifiers: [], expiry: { of: actor.id, phase: "start", turns: ONE_MINUTE } }, actor.id);
+                },
+            };
+        }
+        // clinging-ice.json: 1d4 cold a rank, Reflex; success halves (the Speed penalty it holds is not modelled, so it is
+        // never Sustained).
         case "clinging-ice": return read({ basic: true });
-        // pact-broker.json: Will as the target acts against the party; 2d4 mental (+ a rank) on a failure.
+        // pact-broker.json: Will as the target acts against the party; 2d4 mental (+ a rank) on a failure (its −1 to the
+        // target's attacks while Sustained is not modelled).
         case "pact-broker": return read({ basic: false });
-        // murmuration.json: rank d4 piercing, Will, as the target closes on the party (read as one save on casting).
+        // murmuration.json: rank d4 piercing, Will, as the target closes on the party (read as one save on casting; a
+        // Sustain holds nothing the engine reads).
         case "murmuration": return saveHex("murmuration", "Murmuration", rank, "will", {}, { basic: true, damage: [{ formula: `${rank}d4`, type: "piercing" }] });
-        // stoke-the-heart.json: an ally gains +2 status to damage (+1 per 2 ranks) for the minute.
+        // stoke-the-heart.json: an ally gains +2 status to damage (+1 per 2 ranks) for as long as it is Sustained.
         case "stoke-the-heart":
-            return { ...oneAlly({ id: "stoke-the-heart", name: "Stoke the Heart", cost: 1, rank, traits: hexTraits,
+            return { ...oneAlly({ id: "stoke-the-heart", name: "Stoke the Heart", cost: 1, rank, traits: hexTraits, sustain: HEX_SUSTAIN,
                 effect: { slug: "stoke-the-heart", modifiers: [{ domains: ["damage"], value: 2 + Math.floor((rank - 1) / 2), type: "status" }], duration: rounds(ONE_MINUTE) } }), hex: true };
         // nudge-fate.json: +1 status retroactively to an ally's failing roll (read as +1 status to its attacks for a round).
         case "nudge-fate":
             return { ...oneAlly({ id: "nudge-fate", name: "Nudge Fate", cost: 1, rank, traits: hexTraits,
                 effect: { slug: "nudge-fate", modifiers: [{ domains: ["attack"], value: 1, type: "status" }], duration: rounds(1) } }), hex: true };
-        // spirit-object.json: an object Strikes an adjacent creature with a melee spell attack, 2d4 (read as a rank's d4s).
-        case "spirit-object":
-            return { id: "spirit-object", name: "Spirit Object", kind: "strike", cost: 1, rank, attack: c.spellAttack, damage: `${Math.max(2, rank)}d4`, type: "bludgeoning",
-                range: 30, traits: [...hexTraits, "ranged"], spell: true, hex: true };
+        // spirit-object.json: a 1-minute hex (not a sustained one): the cast animates an object, and once a round a Sustain
+        // commands it to Strike a creature beside it — a melee spell attack for 2d4 (+2d4 a rank).
+        case "spirit-object": {
+            const blow = { id: "spirit-object", name: "Spirit Object (Strike)", kind: "strike", attack: c.spellAttack, damage: `${2 * rank}d4`, type: "bludgeoning",
+                range: 30, traits: ["attack", "concentrate", "ranged", "witch"], spell: true };
+            return {
+                id: "spirit-object", name: "Spirit Object", kind: "custom", cost: 1, rank, range: 30, traits: ["cantrip", "hex", "manipulate", "witch"], spell: true, hex: true,
+                candidates: (fight, actor) => (actor.sustaining.some((e) => e.id === "spirit-object") || !foesOf(fight, actor).some((f) => distance(actor, f) <= 30) ? [] : [{ targets: [] }]),
+                // The Strikes it will make when Sustained, discounted for the action each costs.
+                score: (fight, actor) => 1.2 * Math.max(0, ...foesOf(fight, actor).filter((f) => distance(actor, f) <= 30).map((f) => strikeEV(fight, actor, blow, f, { attacksMade: 0 }))),
+                run: () => {},
+                sustain: { max: ONE_MINUTE, optional: true, again: blow },
+            };
+        }
         default: return null;
     }
 }
@@ -149,46 +220,87 @@ const TIERS = { 2: ["basic"], 6: ["basic", "greater"], 10: ["basic", "greater", 
 function lessonHex(slug, c, rank) {
     const focus = { resource: { focus: 1 }, hex: true, spell: true };
     switch (slug) {
-        // veil-of-dreams.json: Will; −1 status to Perception, attack rolls and Will for the minute on a success or worse
-        // (a failure adds a flat check on concentrate actions, not modelled).
+        // veil-of-dreams.json: Will; −1 status to Perception, attack rolls and Will on a success or worse, for as long as
+        // it is Sustained (a failure adds a flat check on concentrate actions, not modelled).
         case "veil-of-dreams": {
             const veil = { type: "effect", effect: { slug: "veil-of-dreams", modifiers: [{ domains: ["attack", "will", "perception"], value: -1, type: "status" }], duration: rounds(ONE_MINUTE) } };
             return { ...saveHex("veil-of-dreams", "Veil of Dreams", rank, "will", { success: [veil], failure: [veil], criticalFailure: [veil] }), ...focus,
-                worth: (fight, actor, cand) => 0.05 * cand.targets.reduce((s, t) => s + 3 * pressureOn(fight, t) / 2, 0) * 0.8 };
+                worth: (fight, actor, cand) => 0.05 * cand.targets.reduce((s, t) => s + 2 * pressureOn(fight, t) / 2, 0) * 0.8 };
         }
-        // elemental-betrayal.json: weakness 2 (+1 per 2 ranks) to the chosen element for the minute — read off the witch's
+        // elemental-betrayal.json: weakness 2 (+1 per 2 ranks) to the chosen element while Sustained — read off the witch's
         // own damage (the caster plugin's weakness), a fire for its spells.
         case "elemental-betrayal": {
             const v = 2 + Math.floor((rank - 1) / 2);
             return { id: "elemental-betrayal", name: "Elemental Betrayal", kind: "custom", cost: 1, rank, range: 30, traits: ["concentrate", "focus", "hex", "manipulate", "witch"], ...focus,
                 candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= 30 && !f.effects.some((e) => e.slug === "elemental-betrayal")).map((f) => ({ targets: [f] })),
                 score: (fight, actor) => 2 * v,
-                run: (fight, actor, choice) => addEffect(choice.targets[0], { slug: "elemental-betrayal", feature: "elemental-betrayal", weakness: v, modifiers: [], expiry: { of: actor.id, phase: "start", turns: ONE_MINUTE } }, actor.id) };
+                run: (fight, actor, choice) => addEffect(choice.targets[0], { slug: "elemental-betrayal", feature: "elemental-betrayal", weakness: v, modifiers: [], expiry: { of: actor.id, phase: "start", turns: ONE_MINUTE } }, actor.id),
+                sustain: HEX_SUSTAIN };
         }
         // life-boost.json: an ally gains fast healing 2 a rank for 4 rounds (the witch's plugin heals it at its turn start).
         case "life-boost":
             return { ...oneAlly({ id: "life-boost", name: "Life Boost", cost: 1, rank, traits: ["focus", "healing", "hex", "manipulate", "witch"], resource: { focus: 1 },
                 effect: { slug: "life-boost", fastHealing: 2 * rank, modifiers: [], duration: rounds(4) },
                 worth: (fight, actor, t) => Math.min(t.maxHp - t.hp + 2 * rank * 2, 2 * rank * 3) * (t.hp < 0.6 * t.maxHp ? 1 : 0.3) }), hex: true };
-        // blood-ward.json: an ally gains +1 status (+2 at 5th) to saves and AC against one creature trait for the minute.
+        // blood-ward.json: an ally gains +1 status (+2 at 5th) to saves and AC against one creature trait while Sustained.
         case "blood-ward": {
             const v = rank >= 5 ? 2 : 1;
-            return { ...oneAlly({ id: "blood-ward", name: "Blood Ward", cost: 1, rank, traits: ["focus", "hex", "manipulate", "witch"], resource: { focus: 1 },
+            return { ...oneAlly({ id: "blood-ward", name: "Blood Ward", cost: 1, rank, traits: ["focus", "hex", "manipulate", "witch"], resource: { focus: 1 }, sustain: HEX_SUSTAIN,
                 effect: { slug: "blood-ward", modifiers: [{ domains: ["ac"], value: v, type: "status" }, { domains: ["saving-throw"], value: v, type: "status" }], duration: rounds(ONE_MINUTE) } }), hex: true };
         }
-        // needle-of-vengeance.json: 2 mental a rank, basic Will, each time the target acts against the party (the plugin).
-        case "needle-of-vengeance":
+        // needle-of-vengeance.json: 2 mental a rank, basic Will, each time the target acts against the party (the plugin),
+        // while Sustained.
+        case "needle-of-vengeance": {
+            const round = (t) => 0.5 * 2 * rank * Math.min(2, t.spec.actions.length);
             return { id: "needle-of-vengeance", name: "Needle of Vengeance", kind: "custom", cost: 1, rank, range: 30, traits: ["focus", "hex", "manipulate", "mental", "witch"], ...focus,
                 candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= 30 && !f.effects.some((e) => e.slug === "needle-of-vengeance")).map((f) => ({ targets: [f] })),
-                score: (fight, actor, cand) => 0.5 * 2 * rank * 3 * Math.min(2, cand.targets[0].spec.actions.length),
-                run: (fight, actor, choice) => addEffect(choice.targets[0], { slug: "needle-of-vengeance", feature: "needle-of-vengeance", needle: 2 * rank, modifiers: [], expiry: { of: actor.id, phase: "start", turns: ONE_MINUTE } }, actor.id) };
-        // malicious-shadow.json: 2 actions, a melee spell attack (2d10 + a rank's die, the extractor's read) at cast.
+                score: (fight, actor, cand) => 2 * round(cand.targets[0]),
+                run: (fight, actor, choice) => addEffect(choice.targets[0], { slug: "needle-of-vengeance", feature: "needle-of-vengeance", needle: 2 * rank, modifiers: [], expiry: { of: actor.id, phase: "start", turns: ONE_MINUTE } }, actor.id),
+                sustain: { ...HEX_SUSTAIN, value: (fight, actor, entry) => entry.targets.filter(isUp).reduce((s, t) => s + round(t), 0) } };
+        }
+        // malicious-shadow.json: 2 actions, a melee spell attack (2d10 + a rank's die, the extractor's read) at cast and
+        // again at each Sustain (wizard.mjs SUSTAINED).
         case "malicious-shadow": return { ...castSpell("malicious-shadow", c, { rank, focus: true }), ...focus };
-        // personal-blizzard.json: 1 action, Fortitude; 1d6 cold on a success, and 1d6 persistent cold on a failure.
+        // personal-blizzard.json: 1 action, Fortitude; 1d6 cold on a success (and the spell ends), and 1d6 persistent cold
+        // on a failure that ends when the spell does.
         case "personal-blizzard":
-            return saveHex("personal-blizzard", "Personal Blizzard", rank, "fortitude", {}, { ...focus, basic: true, damage: [{ formula: "1d6", type: "cold" }, { formula: `${Math.max(1, Math.floor(rank / 2))}d6`, type: "cold", persistent: true }] });
+            return saveHex("personal-blizzard", "Personal Blizzard", rank, "fortitude", {}, { ...focus, basic: true, damage: [{ formula: "1d6", type: "cold" }, { formula: `${Math.max(1, Math.floor(rank / 2))}d6`, type: "cold", persistent: true }],
+                sustain: { ...HEX_SUSTAIN, endsPersistent: true } });
         default: return null;
     }
+}
+
+/**
+ * Cackle: Sustain a running spell as a free action, for a Focus Point and the turn's hex. Offered when the Sustain is
+ * worth a quarter of the witch's action, and valued as that Sustain plus the action it frees — capped at the Sustain's
+ * own worth, since a Sustain worth less than an action would have lapsed rather than been paid for. `all` (Hex Master):
+ * every running hex with a sustained duration at once.
+ */
+function cackle({ all = false } = {}) {
+    const worth = (fight, actor, cands) => {
+        const v = cands.reduce((s, x) => s + sustainValue(fight, actor, x), 0);
+        const action = 0.8 * threatPerAction(fight, actor);
+        return v >= 0.25 * action ? v + Math.min(v, action) : 0;
+    };
+    const options = (fight, actor, state) => {
+        if (all) {
+            const hexes = sustainCandidates(fight, actor, state, (e) => !!e.action.hex && !e.sustain.optional);
+            return hexes.length ? [{ targets: [], sustain: hexes[0].sustain, all: hexes }] : [];
+        }
+        return sustainCandidates(fight, actor, state).map((x) => ({ targets: x.targets, sustain: x.sustain, again: x.again, all: [x] }));
+    };
+    return {
+        id: "cackle", name: "Cackle", kind: "custom", cost: 0, rank: 1, resource: { focus: 1 }, spell: true, hex: true,
+        traits: ["concentrate", "focus", "hex", "witch"],
+        candidates: (fight, actor, state) => options(fight, actor, state),
+        score: (fight, actor, cand) => worth(fight, actor, cand.all),
+        run: (fight, actor, choice) => {
+            for (const x of choice.all) {
+                sustainSpell(fight, actor, x.sustain, { again: x.again, feature: "cackle" });
+                fight.telemetry.add(actor.seat, "actionsSaved", 1, "cackle");
+            }
+        },
+    };
 }
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -219,7 +331,7 @@ const PLAYED = [
     "lesson-of-dreams", "lesson-of-elements", "lesson-of-life", "lesson-of-protection", "lesson-of-vengeance", "lesson-of-shadow", "lesson-of-snow",
     "basic-lesson", "greater-lesson", "major-lesson",
     "reach-spell", "widen-spell", "cackle", "steady-spellcasting", "ceremonial-knife", "spirit-familiar-witch", "quickened-casting",
-    "hex-focus", "siphon-power", "patrons-claim", "split-hex", "hex-master", "patrons-truth",
+    "hex-focus", "siphon-power", "patrons-claim", "split-hex", "hex-master", "patrons-truth", "effortless-concentration",
 ];
 
 const CHASSIS = "a proficiency step, from the snapshot's chassis";
@@ -249,7 +361,6 @@ export const meta = {
     slots: slotTable(),
     handles: PLAYED,
     partial: {
-        cackle: "the free Sustain (Sustaining is not charged here); only its Focus Point is played",
         "familiar-witch": "a familiar's abilities act only through Spirit Familiar and Patron's Claim",
         "choir-politic": "share vision (Perception)", "the-inscribed-one": "discern secrets (Recall Knowledge)", "wilding-steward": "wilding word (attacks on a witch at the back)",
         "ripple-in-the-deep": "its familiar's push", "spinner-of-threads": "nudge fate read as +1 to an ally's next round of attacks",
@@ -264,7 +375,6 @@ export const meta = {
             "the combat cantrips are already prepared; more cantrips known change no fight": ["cantrip-expansion"],
             "exploration, crafting or downtime: nothing in a fight": ["cauldron", "double-double", "witchs-bottle", "witchs-broom", "witchs-hut", "murksight", "witchs-charge", "witchs-communion", "rites-of-transfiguration", "lesson-of-memory", "lesson-of-renewal"],
             "hiding a spell: no benchmark creature notices": ["conceal-spell", "lesson-of-mischief"],
-            "no sustained spell on the Default lines to keep up (Sustaining is not charged)": ["effortless-concentration"],
             "the benchmark has no swarms": ["scatter-swarm"],
             "an unarmed attack for a caster who never Strikes": ["witchs-armaments", "wild-witchs-armaments", "sympathetic-strike"],
         },
@@ -323,9 +433,13 @@ function witchPlugin({ feats }) {
                 }
             },
             turnStart: ({ fight, actor, owner }) => {
-                // Life Boost's fast healing.
-                const lb = actor.effects.find((e) => e.fastHealing && e.source === owner.id);
-                if (lb && actor.hp > 0) heal(fight, owner, actor, lb.fastHealing, "life-boost");
+                // Life Boost's and Trade Death for Life's fast healing.
+                // Fast healing does not stack: the best one heals.
+                const fh = actor.effects.filter((e) => e.fastHealing && e.source === owner.id).sort((a, b) => b.fastHealing - a.fastHealing)[0];
+                if (fh && actor.hp > 0) heal(fight, owner, actor, fh.fastHealing, fh.feature ?? "life-boost");
+                // Sting of the Sea: a Fortitude save at the start of each of its target's turns while it is Sustained.
+                const sting = actor.side !== owner.side && isUp(actor) && actor.effects.find((e) => e.sting && e.source === owner.id);
+                if (sting) saveAction(fight, owner, { action: sting.sting, targets: [actor] });
             },
             turnEnd: ({ actor, owner }) => {
                 // A hex condition that can't fall while the hex lasts (scrounger's glee): held at its floor.
@@ -423,6 +537,9 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             },
         });
     }
+    // spells/focus/cackle.json (Cackle, 1st): a free action, a hex and a Focus Point — Sustain a spell. With Hex Master
+    // (20th) it Sustains every running hex with a sustained duration.
+    if (has("cackle")) actions.push(cackle({ all: has("hex-master") }));
     // Split Hex (18th): a harmful single-target hex takes a second target, at 2 ranks lower (read as the same rank).
     let all = actions;
     if (has("split-hex")) {
@@ -450,6 +567,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         saveAdjustments: saveAdjustmentsAt("witch", level),
         resources: { slots, focus: pool },
         actions: all,
+        ...(has("effortless-concentration") ? { freeSustain: EFFORTLESS } : {}),
         policy: casterPolicy(gate),
         plugins: [casterPlugin({ feats, refill: has("hex-focus"), label: "witch" }), witchPlugin({ feats })],
         coverage,

@@ -24,10 +24,15 @@
  *   spell-substitution, improved-familiar-attunement   nothing a fight here reads: every fight of a day is the same
  *                         cell, so re-preparing between them changes no plan, and a familiar's abilities never act.
  *
- * Approximations: a spell's lasting effect is as the HAND table reads it (Sustain is not charged: protective wards,
- * circle of weakness and grasping vine hold for their stated rounds); "stupefied" lowers only a spell DC (the benchmark
- * spellcaster's area); heroism's touch is read as a pre-fight cast that reaches its ally; haste's extra action may
- * be spent on anything, not only Strike and Stride.
+ * Sustained spells are Sustained for real (engine/sustain.mjs): a spell whose pf2e duration is sustained lasts while
+ * its caster spends the action, to its maximum duration, and SUSTAINED below says what each Sustain does again
+ * (implosion's new target, circle of weakness's new saves, animated assault's damage); protective wards grows 5 ft a
+ * Sustain from 5 ft; Effortless Concentration Sustains the best running spell free as each turn begins.
+ *
+ * Approximations: a spell's lasting effect is as the HAND table reads it; "stupefied" lowers only a spell DC (the
+ * benchmark spellcaster's area); heroism's touch is read as a pre-fight cast that reaches its ally; haste's extra
+ * action may be spent on anything, not only Strike and Stride; an area that hurts whoever ends a turn in it (conjured
+ * clockwork, ice storm, voracious gestalt) is read as one save a round for its occupants, as it is Sustained.
  *
  * Default lines come from the guides (sources below), majority pick; the dissent is noted beside each Slot.
  *   RPGBOT remastered wizard, schools, thesis, feats and arcane list (Oct 2026):
@@ -53,7 +58,7 @@ import { CRITICAL_SUCCESS } from "../rules/degree.mjs";
 import { areaTargets, dealDamage, heal, saveAction } from "../engine/actions.mjs";
 import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
 import { strikeEV } from "../engine/ev.mjs";
-import { pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
+import { effectValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { cantripRank, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, skillModifier, spell } from "./paizo.mjs";
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -67,6 +72,13 @@ export const rounds = (turns = 1) => ({ turns, phase: "start" });
 export const cond = (slug, value = 1, turns = null) => ({ type: "condition", slug, value, ...(turns ? { duration: rounds(turns) } : {}) });
 
 export const ONE_MINUTE = 10;
+
+/**
+ * feats/class/shared-class-feats/level-16/effortless-concentration.json (bard, druid, necromancer, sorcerer, summoner,
+ * witch, wizard): as each turn begins, the effects of a Sustain for one active class spell — a spec's `freeSustain`
+ * (engine/fight.mjs). Every spell a Build here casts is a class spell.
+ */
+export const EFFORTLESS = { feature: "effortless-concentration", spellsOnly: true };
 
 /** Stupefied, as an effect: the engine's conditions carry no spell penalty, so it lowers the target's spell DC. */
 export const stupefied = (v, turns = 1) => ({ type: "effect", effect: { slug: "stupefied", modifiers: [{ domains: ["spell-dc"], value: -v, type: "status" }], duration: rounds(turns) } });
@@ -247,18 +259,19 @@ export const HAND = {
         worth: (fight, actor, cand) => effectsWorth(fight, actor, cand.targets, [savePenalty("x", "will", 1, ONE_MINUTE)]) * 0.6,
     }),
     // spells/focus/unexpected-windfall.json (Kalistrade): Fortitude; encumbered (clumsy 1, and −10 ft not modelled) for
-    // 1 round / 1 minute, + prone on a critical failure.
+    // 1 round / for as long as the spell is Sustained, + prone on a critical failure.
     "unexpected-windfall": (rank) => ({
         id: "unexpected-windfall", name: "Unexpected Windfall", kind: "save", cost: 2, rank, range: 30, dc: "spell", save: "fortitude",
         traits: ["concentrate", "focus", "manipulate", "metal", "wizard"], area: { type: "single" },
         effects: { success: [cond("clumsy", 1, 1)], failure: [cond("clumsy", 1, ONE_MINUTE)], criticalFailure: [cond("clumsy", 1, ONE_MINUTE), cond("prone")] },
     }),
-    // spells/focus/grasping-vine.json (the Reclamation): Reflex; grabbed until the end of the caster's next turn, or for
-    // as long as it is Sustained (read as 3 rounds; Sustain not charged).
+    // spells/focus/grasping-vine.json (the Reclamation): Reflex; grabbed until the end of the caster's next turn on a
+    // success, and on a failure for as long as the spell is Sustained (its Reposition is not modelled).
     "grasping-vine": (rank) => ({
         id: "grasping-vine", name: "Grasping Vine", kind: "save", cost: 2, rank, range: 60, dc: "spell", save: "reflex",
         traits: ["concentrate", "focus", "manipulate", "plant", "wizard", "wood"], area: { type: "single" },
-        effects: { success: [cond("grabbed", 1, 1)], failure: [cond("grabbed", 1, 3)], criticalFailure: [cond("grabbed", 1, 3)] },
+        effects: { success: [cond("grabbed", 1, 1)], failure: [cond("grabbed", 1, ONE_MINUTE)], criticalFailure: [cond("grabbed", 1, ONE_MINUTE)] },
+        sustain: { max: ONE_MINUTE },
     }),
     // spells/focus/unsettling-perspective.json (Keen Inquiry, advanced): 1 action, 2d10 mental, Will; half on a success;
     // the snapshot has no heightening, so it stays 2d10. A critical failure stuns 1.
@@ -267,16 +280,18 @@ export const HAND = {
         basic: true, damage: [{ formula: "2d10", type: "mental" }], traits: ["concentrate", "emotion", "focus", "mental", "wizard"],
         area: { type: "single" }, effects: { criticalFailure: [cond("stunned", 1)] },
     }),
-    // spells/focus/circle-of-weakness.json (Quantic Control): a 15-ft burst within 60 ft, Fortitude; weakness 1 / 2 to the
-    // caster's damage type for 1 round, renewed while Sustained (read as 3 rounds on a failure, Sustain not charged).
-    // The weakness is read off the caster's own damage only (its plugin).
+    // spells/focus/circle-of-weakness.json (Quantic Control): a 15-ft burst within 60 ft, Fortitude, as it is cast and
+    // the first time it is Sustained each turn (SUSTAINED); weakness 1 (+1 per 2 ranks), doubled on a failure, to the
+    // caster's damage type for 1 round; immobilized 1 round as well on a critical failure. The weakness is read off the
+    // caster's own damage only (its plugin).
     "circle-of-weakness": (rank) => {
-        const weak = (v, turns) => ({ type: "effect", effect: { slug: "circle-of-weakness", weakness: v, modifiers: [], duration: rounds(turns) } });
+        const v = 1 + Math.floor((rank - 1) / 2);
+        const weak = (w) => ({ type: "effect", effect: { slug: "circle-of-weakness", weakness: w, modifiers: [], duration: rounds(1) } });
         return {
             id: "circle-of-weakness", name: "Circle of Weakness", kind: "save", cost: 1, rank, range: 60, dc: "spell", save: "fortitude",
             traits: ["concentrate", "focus", "manipulate", "wizard"], area: { type: "burst", size: 15 },
-            effects: { success: [weak(1, 1)], failure: [weak(2, 3)], criticalFailure: [weak(2, 3)] },
-            worth: (fight, actor, cand) => cand.targets.length * 2 * 2,
+            effects: { success: [weak(v)], failure: [weak(2 * v)], criticalFailure: [weak(2 * v), cond("immobilized", 1, 1)] },
+            worth: (fight, actor, cand) => cand.targets.length * 2 * v,
         };
     },
     // spells/focus/halcyon-mists.json (Rooted Wisdom): 2 actions, an ally gains (rank)d8 temporary HP, one persistent
@@ -391,6 +406,13 @@ export function castSpell(slug, c, { rank, slot = null, copies = 0, cost, bonus 
     const item = SPELLS.spells[slug];
     action.lasting = !!item?.system.duration?.value;
     action.elements = (item?.system.traits.value ?? []).filter((t) => ELEMENTS.includes(t));
+    // A sustained spell (its pf2e duration says so) is Sustained for real, to its maximum duration (engine/sustain.mjs);
+    // SUSTAINED says what its Sustain does again. A spec's own `sustain` (HAND) stands.
+    if (item?.system.duration?.sustained && action.sustain === undefined) {
+        action.sustain = { max: durationRounds(item.system.duration.value), ...(SUSTAINED[slug]?.(rank, action) ?? {}) };
+    } else if (action.sustain && action.sustain.max === undefined) {
+        action.sustain = { ...action.sustain, max: durationRounds(item?.system.duration?.value) };
+    }
     if (cost) action.cost = cost;
     if (slot) action.resource = { slot };
     if (focus) action.resource = { focus: 1 };
@@ -427,19 +449,81 @@ export function forceBarrage(rank, { slot = null, copies, id = `force-barrage-${
     }));
 }
 
-/** A copy of a save action whose condition durations are capped at 3 rounds, the horizon buffs are valued over. */
+/**
+ * A copy of a save action whose condition durations are capped at 3 rounds, the horizon buffs are valued over — at 2
+ * for a sustained spell, valued as it is cast: now and, while it may be Sustained, about once more (each Sustain is
+ * then weighed on its own, engine/sustain.mjs).
+ */
 function capped(action) {
+    const cap = action.sustain && !action.sustain.optional ? 2 : 3;
     let changed = false;
     const effects = {};
     for (const [degree, list] of Object.entries(action.effects ?? {})) {
         effects[degree] = list.map((e) => {
-            if ((e.duration?.turns ?? 0) <= 3) return e;
+            if ((e.duration?.turns ?? 0) <= cap) return e;
             changed = true;
-            return { ...e, duration: { ...e.duration, turns: 3 } };
+            return { ...e, duration: { ...e.duration, turns: cap } };
         });
     }
     return changed ? { ...action, effects } : null;
 }
+
+/** pf2e's duration text as rounds: "1 minute" 10, "4 rounds" 4, "10 minutes" 100, "1 hour" 600; 10 when unread. */
+export function durationRounds(text) {
+    const m = String(text ?? "").match(/(\d+)\s*(round|minute|hour|day)/i);
+    if (!m) return ONE_MINUTE;
+    const n = Number(m[1]);
+    return { round: n, minute: 10 * n, hour: 600 * n, day: 14400 * n }[m[2].toLowerCase()];
+}
+
+/**
+ * What each sustained spell's Sustain does again, from its text in `packs/pf2e/spells/` (keyed by slug; `(rank,
+ * action)` → a sustain block, engine/sustain.mjs). A spell not listed holds only what its cast put on the board — or
+ * nothing the engine reads (hot air's burn when its target speaks, revival's raised dead), and lapses unsustained.
+ */
+export const SUSTAINED = {
+    // rank-9/implosion.json: the first Sustain each round implodes a new creature, never one it already took.
+    implosion: () => ({ again: true, target: "fresh" }),
+    // rank-2/animated-assault.json: the first Sustain each round, (rank/2)d10 bludgeoning, basic Reflex, in the area.
+    "animated-assault": (rank, a) => ({ again: { ...a, damage: [{ formula: `${Math.floor(rank / 2)}d10`, type: "bludgeoning" }] }, target: "area" }),
+    // rank-5/invoke-spirits.json: the first Sustain each round moves the area up to 30 ft and those in it save again.
+    "invoke-spirits": () => ({ again: true }),
+    // rank-2/floating-flame.json: a Sustain flies the flame 10 ft, the same damage to those it passes (read as any foe in
+    // range: the flame is never far from where the fight is).
+    "floating-flame": () => ({ again: true }),
+    // focus/interstellar-void.json (oracle, cosmos): 3d6 cold again on the same target the first Sustain each round.
+    "interstellar-void": () => ({ again: true, target: "same" }),
+    // focus/malicious-shadow.json (witch, lesson of shadow): the shadow Strikes its target again at each Sustain (it
+    // uses and adds to the multiple attack penalty).
+    "malicious-shadow": () => ({ again: true, target: "same" }),
+    // rank-4/sanguine-mist.json: (rank − 2)d6 void, basic Fortitude, in the cloud the first Sustain each round (the
+    // caster's temporary Hit Points from it are not modelled).
+    "sanguine-mist": (rank, a) => ({ again: { ...a, damage: [{ formula: `${Math.max(1, rank - 2)}d6`, type: "void" }] }, target: "area" }),
+    // rank-7/devouring-void.json: the same void damage in its area the first time each round it is Sustained.
+    "devouring-void": () => ({ again: true, target: "area" }),
+    // rank-9/voracious-gestalt.json: chosen creatures ending their turns in the aura take (rank − 3)d6 void, basic
+    // Fortitude — read as one save a round, as it is Sustained (its growth on a kill is not modelled).
+    "voracious-gestalt": (rank, a) => ({ again: { ...a, damage: [{ formula: `${rank - 3 + (rank >= 10 ? 1 : 0)}d6`, type: "void" }] } }),
+    // rank-10/dragon-turret.json: the dragon breathes again once a round when Sustained.
+    "dragon-turret": () => ({ again: true }),
+    // focus/conjured-clockwork.json: each creature ending its turn in the area takes the damage, once a turn — read as
+    // one save a round for those in it, as it is Sustained (the 5-ft growth and difficult terrain are not modelled).
+    "conjured-clockwork": () => ({ again: true, target: "area" }),
+    // rank-7/hungry-depths.json: each Sustain moves the vortex 10 ft, and those it moves through take the damage again.
+    "hungry-depths": () => ({ again: true }),
+    // focus/circle-of-weakness.json: the first Sustain each turn, every creature in the circle saves again.
+    "circle-of-weakness": () => ({ again: true, target: "area" }),
+    // rank-4/ice-storm.json: a creature ending its turn under the cloud takes (rank/2) cold — read as once a round for
+    // those in it, as it is Sustained (the difficult terrain is not modelled).
+    "ice-storm": (rank, a) => {
+        const n = Math.floor(rank / 2);
+        return { again: { id: a.id, kind: "custom", area: a.area, feature: a.id, spell: true,
+            score: (fight, actor, cand) => cand.targets.length * n,
+            run: (fight, actor, choice) => {
+                for (const t of choice.targets) if (isUp(t)) dealDamage(fight, { actor, target: t, byType: new Map([["cold", n]]), feature: a.id });
+            } }, target: "area" };
+    },
+};
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  Spellshapes                                                                                      */
@@ -855,6 +939,7 @@ const PLAYED = [
     "steady-spellcasting", "advanced-school-spell", "bond-conservation", "knockback-spell", "quickened-casting",
     "scroll-adept", "forcible-energy", "bonded-focus", "dizzying-spell", "secondary-detonation-array", "superior-bond",
     "scintillating-spell", "reprepare-spell", "second-thoughts", "archwizards-might", "spell-mastery", "spellshape-mastery",
+    "effortless-concentration",
 ];
 
 const INERT = (reason, slugs) => markAll("inert", reason, slugs);
@@ -887,7 +972,6 @@ export const meta = {
         ...INERT("downtime or exploration: nothing in a fight", ["spellbook-prodigy", "call-wizardly-tools", "spatial-awareness", "keen-magical-detection", "magic-sense", "spell-tinker"]),
         ...INERT("its effect is hiding or softening a spell, which no benchmark creature notices", ["conceal-spell", "nonlethal-spell", "incriminating-spell"]),
         ...INERT("the benchmark's creatures have no resistances, status bonuses against magic, teleportation or illusions to disbelieve", ["overwhelming-energy", "irresistible-magic", "redirect-teleportation", "convincing-illusion"]),
-        ...INERT("no sustained spell on the Default line to keep up", ["effortless-concentration"]),
         ...INERT("a weapon proficiency or critical specialization for a caster who never Strikes", ["weapon-expertise", "wizard-weapon-expertise", "weapon-specialization", "bespell-strikes"]),
         ...INERT("a Magaambya branch that only widens Rooted Wisdom's curriculum; Rooted Wisdom here takes the Tempest-Sun Mages", ["cascade-bearers", "emerald-boughs", "rain-scribes", "uzunjati"]),
         ...UNMODELLED("a class archetype (runelord, war mage): a different chassis and Build, not a school", ["runelord", "war-magic", "school-of-thassilonian-rune-magic", "envy", "gluttony", "greed", "lust", "pride", "sloth", "wrath"]),
@@ -942,14 +1026,34 @@ function schoolSpell(slug, c, rank) {
         case "conjured-clockwork":
         case "call-the-ten":
             return castSpell(slug, c, { rank, focus: true });
-        // spells/focus/protective-wards.json: 1 action, +1 status bonus to AC in a 5-ft emanation that grows 5 ft per
-        // Sustain (to 30 ft). Read as a 15-ft aura for a minute; Sustaining is not charged.
-        case "protective-wards":
-            return {
-                id: "protective-wards", name: "Protective Wards", kind: "buff", cost: 1, radius: 15, rank, resource: { focus: 1 }, spell: true,
-                traits: ["aura", "focus", "manipulate", "wizard"],
-                effect: { slug: "protective-wards", modifiers: [{ domains: ["ac"], value: 1, type: "status" }], duration: rounds(ONE_MINUTE) },
+        // spells/focus/protective-wards.json: 1 action, +1 status bonus to AC to the caster and allies in a 5-ft emanation
+        // that grows 5 ft with each Sustain (to 30 ft), for as long as it is Sustained. An ally the growing ring reaches
+        // gains the bonus then.
+        case "protective-wards": {
+            const ward = { slug: "protective-wards", modifiers: [{ domains: ["ac"], value: 1, type: "status" }], duration: rounds(ONE_MINUTE) };
+            const inside = (fight, actor, radius) => alliesOf(fight, actor).filter((a) => isUp(a) && distance(actor, a) <= radius);
+            const fresh = (fight, actor, radius) => inside(fight, actor, radius).filter((a) => !a.effects.some((e) => e.slug === "protective-wards" && e.source === actor.id));
+            const cover = (fight, actor, radius) => {
+                for (const t of fresh(fight, actor, radius)) addEffect(t, { feature: "protective-wards", ...ward, expiry: { of: actor.id, phase: "start", turns: ONE_MINUTE } }, actor.id);
             };
+            const worth = (fight, actor, targets) => scoreOf(fight, actor, { action: { kind: "buff", effect: ward, sustain: true }, targets });
+            return {
+                id: "protective-wards", name: "Protective Wards", kind: "custom", cost: 1, rank, resource: { focus: 1 }, spell: true,
+                traits: ["aura", "focus", "manipulate", "wizard"],
+                candidates: (fight, actor) => (actor.sustaining.some((e) => e.id === "protective-wards") ? [] : [{ targets: inside(fight, actor, 5) }]),
+                score: (fight, actor, cand) => worth(fight, actor, cand.targets),
+                run: (fight, actor) => cover(fight, actor, 5),
+                sustain: {
+                    max: ONE_MINUTE,
+                    onSustain: (fight, actor, entry) => {
+                        entry.data.radius = Math.min(30, (entry.data.radius ?? 5) + 5);
+                        cover(fight, actor, entry.data.radius);
+                    },
+                    // Beyond the round more for those it covers: the allies the next 5 ft reaches.
+                    value: (fight, actor, entry) => worth(fight, actor, fresh(fight, actor, Math.min(30, (entry.data.radius ?? 5) + 5))),
+                },
+            };
+        }
         // spells/focus/hand-of-the-apprentice.json: hurl a held melee weapon (a staff, d4, with the wealth curve's striking
         // runes) with a spell attack; the weapon's damage plus the spellcasting modifier.
         case "hand-of-the-apprentice":
@@ -959,17 +1063,21 @@ function schoolSpell(slug, c, rank) {
                 traits: ["attack", "focus", "manipulate", "wizard", "ranged"], resource: { focus: 1 },
             };
         // spells/focus/spiral-of-horrors.json (Boundary, advanced): 2 actions, enemies within a 30-ft emanation are
-        // frightened 1 and cannot go below 1 for a minute (the plugin holds it).
+        // frightened 1 and cannot go below 1 for as long as it is Sustained (the plugin holds it); the frightened falls
+        // on its own once the spiral ends.
         case "spiral-of-horrors": {
+            const near = (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= 30);
             return {
                 id: "spiral-of-horrors", name: "Spiral of Horrors", kind: "custom", cost: 2, rank, resource: { focus: 1 }, spell: true,
                 traits: ["aura", "concentrate", "emotion", "fear", "focus", "manipulate", "mental", "wizard"],
-                candidates: (fight, actor) => (actor.memory.spiralUntil > fight.round ? [] : [{ targets: foesOf(fight, actor) }]),
-                score: (fight, actor, cand) => cand.targets.filter((f) => distance(actor, f) <= 40).length * 2.5 * 0.05 * 4 * threatPerAction(fight, cand.targets[0]),
+                candidates: (fight, actor) => (actor.sustaining.some((e) => e.id === "spiral-of-horrors") ? [] : [{ targets: foesOf(fight, actor) }]),
+                score: (fight, actor, cand) => cand.targets.filter((f) => distance(actor, f) <= 40).length * 2.5 * 0.05 * 2 * threatPerAction(fight, cand.targets[0]),
                 run: (fight, actor) => {
-                    actor.memory.spiralUntil = fight.round + ONE_MINUTE;
-                    for (const f of foesOf(fight, actor)) if (distance(actor, f) <= 30) addCondition(f, { slug: "frightened", value: 1, source: actor.id, feature: "spiral-of-horrors" });
+                    for (const f of near(fight, actor)) addCondition(f, { slug: "frightened", value: 1, source: actor.id, feature: "spiral-of-horrors" });
                 },
+                // A round more of the hold: frightened 1 on every enemy within 30 ft.
+                sustain: { max: ONE_MINUTE, keeps: ["frightened"],
+                    value: (fight, actor) => near(fight, actor).reduce((s, f) => s + effectValue(fight, actor, f, { type: "condition", slug: "frightened", value: 1 }, { held: true }), 0) },
             };
         }
         default:
@@ -986,9 +1094,6 @@ function wizardPlugin({ advanced, rank, level, feats }) {
     return {
         id: "wizard-school",
         on: {
-            encounterStart: ({ owner }) => {
-                owner.memory.spiralUntil = 0;
-            },
             beforeDamage: ({ fight, target, hit, physical, owner }) => {
                 if (target !== owner || hit.amount <= 0) return;
                 let prevented = 0;
@@ -1029,9 +1134,9 @@ function wizardPlugin({ advanced, rank, level, feats }) {
                     owner.focus += 1;
                 }
             },
-            // Spiral of horrors: an enemy within 30 ft cannot reduce its frightened value below 1 while it lasts.
+            // Spiral of horrors: an enemy within 30 ft cannot reduce its frightened value below 1 while it is Sustained.
             turnEnd: ({ fight, actor, owner }) => {
-                if (!(owner.memory.spiralUntil > fight.round) || actor.side === owner.side || !isUp(actor) || distance(owner, actor) > 30) return;
+                if (!owner.sustaining?.some((e) => e.id === "spiral-of-horrors") || actor.side === owner.side || !isUp(actor) || distance(owner, actor) > 30) return;
                 addCondition(actor, { slug: "frightened", value: 1, source: owner.id, feature: "spiral-of-horrors" });
             },
             // feats/class/wizard/level-18/reprepare-spell.json: 10 minutes to prepare again a spell of 4th rank or lower
@@ -1128,20 +1233,22 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         ...(staffCharges ? forceBarrage(1, { copies: staffCharges, id: "staff-nexus-force-barrage" }) : []),
     ];
     // feats/class/wizard/level-4/spell-protection-array.json: +1 status to saves against magic in a 5-ft burst within 30 ft
-    // until the end of the next turn (Sustain not charged: read as 2 rounds on the two front allies).
+    // (read as the two front allies) until the end of the next turn, Sustained to a minute. Not a spell: no free Sustain.
     if (feats.has("spell-protection-array")) {
+        const front = (fight, actor) => alliesOf(fight, actor).filter((a) => isUp(a) && distance(actor, a) <= 30).sort((a, b) => b.position - a.position).slice(0, 2);
         actions.push({
             id: "spell-protection-array", name: "Spell Protection Array", kind: "custom", cost: 1, traits: ["arcane", "manipulate"],
             candidates: (fight, actor) => {
-                if (!casterFoes(fight, actor) || actor.memory.arrayRound >= fight.round) return [];
-                const front = alliesOf(fight, actor).filter((a) => isUp(a) && distance(actor, a) <= 30).sort((a, b) => b.position - a.position).slice(0, 2);
-                return front.length ? [{ targets: front }] : [];
+                if (!casterFoes(fight, actor) || actor.sustaining.some((e) => e.id === "spell-protection-array")) return [];
+                const t = front(fight, actor);
+                return t.length ? [{ targets: t }] : [];
             },
             score: (fight, actor, cand) => cand.targets.length * 0.5 * casterFoes(fight, actor),
             run: (fight, actor, choice) => {
-                actor.memory.arrayRound = fight.round + 1;
-                for (const t of choice.targets) addEffect(t, { slug: "spell-protection-array", feature: "spell-protection-array", modifiers: [{ domains: ["saving-throw"], value: 1, type: "status" }], expiry: { of: actor.id, phase: "end", turns: 2 } }, actor.id);
+                for (const t of choice.targets) addEffect(t, { slug: "spell-protection-array", feature: "spell-protection-array", modifiers: [{ domains: ["saving-throw"], value: 1, type: "status" }], expiry: { of: actor.id, phase: "end", turns: 1 + ONE_MINUTE } }, actor.id);
             },
+            // A round more of +1 to the front's saves against the benchmark spellcaster's magic.
+            sustain: { max: ONE_MINUTE, value: (fight, actor, entry) => entry.targets.filter(isUp).length * 0.25 * casterFoes(fight, actor) },
         });
     }
     actions = withShapes(actions, feats, { top, mastery: feats.has("spellshape-mastery") });
@@ -1156,6 +1263,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         saveAdjustments: saveAdjustmentsAt("wizard", level),
         resources: { slots, focus: pool },
         actions,
+        ...(feats.has("effortless-concentration") ? { freeSustain: EFFORTLESS } : {}),
         policy: casterPolicy(),
         plugins: [
             casterPlugin({ feats, refill: feats.has("bonded-focus"), label: "wizard" }),

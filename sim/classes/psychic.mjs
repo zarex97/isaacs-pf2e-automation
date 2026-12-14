@@ -18,6 +18,10 @@
  *   - proficiencies (spellcasting expert 7, master 15, legendary 19; Walls of Will 11, Fortress of Will 17) from
  *     sim/data/paizo-classes.json. A psychic has no 1st-level class feat: a pick at Slot 1 is not taken.
  *
+ * Sustained spells (the oscillating wave's ice storm, the distant grasp's implosion) are Sustained for real
+ * (engine/sustain.mjs, wizard.mjs SUSTAINED); ice storm's cold on those ending a turn under it is read as once a round
+ * for its occupants, as it is Sustained.
+ *
  * Approximations: stupefied lowers only the psychic's spell DC (the engine's stupefied); the oscillating wave's
  * Conservation of Energy alternation is not enforced; an amped frostbite's temporary Hit Points are half its average
  * damage; forbidden thought's lock is read as its save at casting; telekinetic rend's two 5-ft bursts and redistribute

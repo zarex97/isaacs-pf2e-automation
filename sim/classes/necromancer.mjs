@@ -41,6 +41,9 @@
  * Instant Army, Mortem Ultimatum.
  *
  * Approximations and gaps:
+ * - The occult line's sustained spells (sanguine mist, devouring void, voracious gestalt) are Sustained for real
+ *   (engine/sustain.mjs, wizard.mjs SUSTAINED), the gestalt's aura read as one save a round as it is Sustained; Effortless
+ *   Concentration Sustains the best of them free as each turn begins.
  * - A thrall is placed on the one-dimensional line within 30 ft of its maker, at the foe it is raised against when that
  *   foe is in reach; a Command's Stride is folded into thrall charge.
  * - Zombie horde and bloody tendrils hold where they were made; the horde does not grow. Instant Army raises ten, not
@@ -72,7 +75,7 @@ import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, SUCCESS } from "../rules/degree.mjs";
 import { weaponStrike } from "../chassis.mjs";
 import { bestArmor, cantripRank, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, highestRank, skillModifier, primarySkill } from "./paizo.mjs";
-import { castSpell, casterPlugin, casterPolicy, cond, fill, preparedSlots, withShapes } from "./wizard.mjs";
+import { EFFORTLESS, castSpell, casterPlugin, casterPolicy, cond, fill, preparedSlots, withShapes } from "./wizard.mjs";
 
 const CLS = "necromancer";
 
@@ -86,7 +89,7 @@ const LINES = {
 
 /** Feats this spec's code plays. */
 const PLAYED = [
-    "widespread-fascination", "the-hallowed-dead", "the-unholy-dead", "deathly-scream", "draining-strike", "muscle-barrier", "song-of-the-soul",
+    "effortless-concentration", "widespread-fascination", "the-hallowed-dead", "the-unholy-dead", "deathly-scream", "draining-strike", "muscle-barrier", "song-of-the-soul",
     "body-shield", "bony-barrage", "bind-heroic-spirit", "bloody-tendrils", "bone-burst", "reclaim-power", "zombie-horde-necromancer",
     "steady-spellcasting", "conglomerate-of-limbs", "final-spite", "expanded-necromancy", "quickened-casting", "become-as-spirit", "endless-return",
     "grave-focus", "reinforced-skeleton", "sanguine-mastery", "thick-skin", "amalgamate", "instinctual-creation", "recurring-nightmare",
@@ -149,7 +152,6 @@ export const meta = {
             "only holy or unholy creatures take its damage; the benchmark's are neither": ["corrupted-ground", "hallowed-earth"],
             "a Speed penalty, which the line does not price": ["overburdening-spell"],
             "a 60-ft emanation catches no more than the 30-ft one already does (AREA_CAP)": ["overwhelming-harm"],
-            "no Sustain costs an action here": ["effortless-concentration"],
             "scouting eyes: nothing in a fight": ["ocular-flesh"],
         },
         unmodelled: {
@@ -915,6 +917,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         reaperWeapon: weapon,
         resources: { slots, focus },
         actions,
+        ...(feats.has("effortless-concentration") ? { freeSustain: EFFORTLESS } : {}),
         policy: casterPolicy(method === "reaper" ? reaperGate(weapon) : undefined),
         plugins: [necromancerPlugin(cfg), casterPlugin({ feats, label: "necromancer" })],
         coverage,
