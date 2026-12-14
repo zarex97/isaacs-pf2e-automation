@@ -229,12 +229,22 @@ function againChoice(fight, actor, entry, state) {
  * What one more round of a sustained spell is worth, in hit points: what it would do again, the round more of every
  * condition and effect it holds on the board (`effectValue` and the buff scoring, over one round), and its spec's own
  * `value`. A spell with a fixed duration (`optional`) holds nothing a Sustain decides.
+ *
+ * A spell let lapse is cast again at full cost, so a Sustain is worth at least the actions that recast would take
+ * beyond its one — but never more than what the spell still holds over the rounds it has left, so a spell doing
+ * little is not kept up for its price alone.
  */
 export function sustainValue(fight, actor, cand, state = actor) {
     const entry = cand.sustain;
     let total = cand.again ? scoreOf(fight, actor, cand.again, state) : 0;
+
     if (!entry.sustain.optional) total += heldValue(fight, actor, entry);
     total += entry.sustain.value?.(fight, actor, entry, state) ?? 0;
+    const extra = costOf(entry.action) - 1;
+    if (!entry.sustain.optional && extra > 0 && total > 0) {
+        const left = Math.min(3, entry.sustain.max - (fight.round - entry.castRound));
+        total = Math.max(total, Math.min(extra * threatPerAction(fight, actor), total * left));
+    }
     return total;
 }
 
