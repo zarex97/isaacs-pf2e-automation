@@ -47,6 +47,9 @@ export class Fight {
         this.plugins = [...(o.plugins ?? [])];
         this.allowance = o.allowance ?? (() => true);
         this.fightsLeft = o.fightsLeft ?? 1;
+        // How creatures pick targets (#159): "priority" (focus and protection by Priority) or "expected" (the most
+        // expected damage, closing on the nearest foe — the targeting before #159).
+        this.targeting = o.targeting ?? "priority";
         const start = o.startDistance ?? 30;
         const enemies = o.enemies.map((e) => (e.spec ? e : makeCombatant(e, start)));
         // Formation (engine/grid.mjs placeSides): each side's front line in a row `start` feet from the other's, and a

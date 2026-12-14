@@ -772,6 +772,39 @@ const { party, squad } = await squadSetup();
 }
 
 {
+    // Targeting and protection by Priority (#159).
+    const { priorityOf, choose } = await import("../sim/policy/greedy.mjs");
+    const strong = (id, over = {}) => fighter({ id, actions: [{ ...longsword, damage: "4d8+10" }], ...over });
+    // The glass cannon is harder to hit than the tank but drops in a few blows: expected damage picks the tank, Priority the glass.
+    const f = fightOf([strong("glass", { hp: 40, ac: 20 }), strong("tank", { hp: 400, ac: 16 })], [dummy({ id: "ogre", hp: 300, actions: [longsword] })], 6);
+    f.round = 1;
+    f.memo = new Map();
+    const [glass, tank, ogre] = f.combatants;
+    glass.position = { x: 0, y: 0 };
+    tank.position = { x: 10, y: 0 };
+    ogre.position = { x: 5, y: 5 };
+    check("priority: of two that would deal alike, the one that drops easier ranks first", priorityOf(f, glass) > priorityOf(f, tank), true);
+    ogre.actionsLeft = 3;
+    f.memo = new Map();
+    check("priority: a foe with both in reach strikes the one with the higher Priority", choose(f, ogre)?.targets[0]?.id, "glass");
+    f.targeting = "expected";
+    f.memo = new Map();
+    check("priority: with expected targeting it strikes the one it hits more (the lower AC), as before", choose(f, ogre)?.targets[0]?.id, "tank");
+}
+{
+    const { choose } = await import("../sim/policy/greedy.mjs");
+    const healer = fighter({ id: "healer", actions: [{ id: "mend", kind: "heal", cost: 1, formula: "30", range: 30 }] });
+    const f = fightOf([healer, fighter({ id: "striker", hp: 100, actions: [{ ...longsword, damage: "6d8+10" }] }), fighter({ id: "plodder", hp: 100, actions: [{ ...longsword, damage: "1d4" }] })], [dummy({ id: "ogre", actions: [longsword] })], 2);
+    f.round = 1;
+    f.memo = new Map();
+    const [h, striker, plodder] = f.combatants;
+    striker.hp = 60;
+    plodder.hp = 60;
+    h.actionsLeft = 3;
+    check("priority: of two allies wounded alike, the healer mends the one that contributes more", choose(f, h)?.targets[0]?.id, "striker");
+}
+
+{
     // Per-class checks: every module in build/sim-checks (each batch adds its own).
     const fsx = await import("node:fs");
     const { runBuild } = await import("../sim/matrix.mjs");
@@ -779,9 +812,9 @@ const { party, squad } = await squadSetup();
     const dir = new URL("./sim-checks/", import.meta.url);
     for (const file of fsx.readdirSync(dir).filter((f) => f.endsWith(".mjs")).sort()) {
         const mod = await import(new URL(file, dir));
-        // The orderings were written against the classic party and the synthetic Roster; they test a class's own
+        // The orderings were written against the classic party, the synthetic Roster and expected-damage targeting; they test a class's own
         // mechanics, so they keep both.
-        await mod.default({ check, runBuild: (o) => runBuild({ party: "classic", roster: "synthetic", ...o }), seat, near });
+        await mod.default({ check, runBuild: (o) => runBuild({ party: "classic", roster: "synthetic", targeting: "expected", ...o }), seat, near });
     }
 }
 

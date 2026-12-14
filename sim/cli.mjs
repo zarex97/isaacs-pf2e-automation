@@ -2,7 +2,7 @@
 /**
  * npm run sim -- <class> [--subclass id | --family [--subclasses a,b] | --swaps [--subclass id]] [--levels 1,5,10,15,20] [--cells boss-moderate,…]
  *                        [--trials 2000] [--seed 1] [--workers n] [--out path.md] [--json path.json] [--no-band]
- *                        [--party classic|no-healer] [--roster bestiary|synthetic] [--shard k/n | --cache-only]
+ *                        [--party classic|no-healer] [--roster bestiary|synthetic] [--targeting priority|expected] [--shard k/n | --cache-only]
  *
  * <class> is a spec module: a name under sim/classes/ ("fighter") or a path to one (a homebrew repo's spec).
  * Writes the Build's report as Markdown — to --out, or to stdout. With --family, every Subclass of the spec runs
@@ -58,6 +58,7 @@ const common = {
     workers: flag("workers") ? Number(flag("workers")) : undefined,
     party: flag("party"),
     roster: flag("roster"),
+    targeting: flag("targeting"),
     onProgress: (done, total, label) => process.stderr.write(`\r  ${done}/${total} ${label}`.padEnd(70)),
 };
 const started = Date.now();
@@ -102,8 +103,8 @@ if (md != null) {
         md += `\n_${rosterLine(entries, common.levels ?? BENCHMARK_LEVELS)}_\n`;
     }
     const banded = band ? benchOfBand(band) : null;
-    if (banded && (banded.party !== bench.party || banded.roster !== bench.roster)) {
-        const note = `The Band in sim/data/band.json was measured with the ${banded.party} party and the ${banded.roster} Roster, not these: read Band positions with care.`;
+    if (banded && (banded.party !== bench.party || banded.roster !== bench.roster || banded.targeting !== bench.targeting)) {
+        const note = `The Band in sim/data/band.json was measured with the ${banded.party} party, the ${banded.roster} Roster and ${banded.targeting} targeting, not these: read Band positions with care.`;
         md += `\n> ⚠ ${note}\n`;
         console.error(`  ⚠ ${note}`);
     }

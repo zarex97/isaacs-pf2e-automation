@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * npm run sim:band -- [--trials 2000] [--levels 1,5,10,15,20] [--cells …] [--workers n] [--no-families] [--v1]
- *                      [--archive v1] [--party classic|no-healer] [--roster bestiary|synthetic] [--shard k/n | --cache-only]
+ *                      [--archive v1] [--party classic|no-healer] [--roster bestiary|synthetic] [--targeting priority|expected] [--shard k/n | --cache-only]
  *
  * Runs every Paizo class spec (Band v2; `--v1` for the original eight and four families) and every class with two
  * Subclasses or more through the matrix, then writes `sim/data/band.json` (what Builds are placed against) and
@@ -45,6 +45,7 @@ const band = await computeBand({
     workers: flag("workers") ? Number(flag("workers")) : undefined,
     party: flag("party"),
     roster: flag("roster"),
+    targeting: flag("targeting"),
     families: args.includes("--no-families") ? [] : v1 ? FAMILIES : undefined,
     classes: v1 ? BAND_CLASSES : undefined,
     version: v1 ? 1 : 2,
