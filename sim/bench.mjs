@@ -8,7 +8,8 @@ export const PARTIES = {
     "no-healer": "two fighters and a champion",
 };
 
-export const BENCH_DEFAULTS = { party: "classic" };
+/** The no-healer party is the default since its pilot (#158): a tested healer is no longer one cleric among two. */
+export const BENCH_DEFAULTS = { party: "no-healer" };
 
 /** The settings a runner was given, defaults filled in, refusing a name it does not know. */
 export function benchOf(o = {}) {
@@ -24,5 +25,5 @@ export function benchLine(bench) {
 
 /** The settings a Band was measured with; a Band from before they existed had the classic party. */
 export function benchOfBand(band) {
-    return { ...BENCH_DEFAULTS, ...(band?.bench ?? {}) };
+    return { party: "classic", ...(band?.bench ?? {}) };
 }

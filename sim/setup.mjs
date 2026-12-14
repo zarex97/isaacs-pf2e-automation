@@ -11,7 +11,7 @@ import * as cleric from "./classes/cleric.mjs";
 import { MATRIX, cellFor } from "./enemies.mjs";
 import { buildSeat } from "./seat.mjs";
 
-export function referenceParty(level, party = "classic") {
+export function referenceParty(level, party = "no-healer") {
     if (party === "no-healer") return [fighter.build(level, { seat: "ref-fighter" }), fighter.build(level, { seat: "ref-fighter-2" }), champion.build(level, { seat: "ref-champion" })];
     if (party !== "classic") throw new Error(`Unknown Reference party "${party}"`);
     return [fighter.build(level, { seat: "ref-fighter" }), champion.build(level, { seat: "ref-champion" }), cleric.build(level, { seat: "ref-cleric" })];

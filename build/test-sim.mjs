@@ -561,9 +561,9 @@ const { party, squad } = await squadSetup();
     const { referenceParty } = await import("../sim/setup.mjs");
     const { benchOf } = await import("../sim/bench.mjs");
     check("party: the classic Reference party has the cleric, the no-healer one two fighters and a champion",
-        [referenceParty(5).map((c) => c.seat ?? c.id), referenceParty(5, "no-healer").map((c) => c.seat ?? c.id)],
+        [referenceParty(5, "classic").map((c) => c.seat ?? c.id), referenceParty(5).map((c) => c.seat ?? c.id)],
         [["ref-fighter", "ref-champion", "ref-cleric"], ["ref-fighter", "ref-fighter-2", "ref-champion"]]);
-    check("party: an unknown party is refused, and the default is classic", [benchOf().party, (() => { try { benchOf({ party: "x" }); return "read"; } catch { return "refused"; } })()], ["classic", "refused"]);
+    check("party: an unknown party is refused, and the default is no-healer", [benchOf().party, (() => { try { benchOf({ party: "x" }); return "read"; } catch { return "refused"; } })()], ["no-healer", "refused"]);
     const { shardOf, shardOfKey } = await import("../sim/cache.mjs");
     const crypto = await import("node:crypto");
     const keys = Array.from({ length: 400 }, (_, i) => crypto.createHash("sha256").update(String(i)).digest("hex").slice(0, 32));
@@ -589,7 +589,8 @@ const { party, squad } = await squadSetup();
     const dir = new URL("./sim-checks/", import.meta.url);
     for (const file of fsx.readdirSync(dir).filter((f) => f.endsWith(".mjs")).sort()) {
         const mod = await import(new URL(file, dir));
-        await mod.default({ check, runBuild, seat, near });
+        // The orderings were written against the classic party; they test a class's own mechanics, so they keep it.
+        await mod.default({ check, runBuild: (o) => runBuild({ party: "classic", ...o }), seat, near });
     }
 }
 
