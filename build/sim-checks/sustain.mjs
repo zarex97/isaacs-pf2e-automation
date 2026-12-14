@@ -97,7 +97,7 @@ export default async function ({ check }) {
         fight.round = 1;
         c.actionsLeft = 3;
         fight.memo = new Map();
-        fight.byId.get("dummy").position = { x: 0, y: 5 };
+        fight.byId.get("dummy").position = { x: 0, y: 10 };
         const { perform } = await import("../../sim/engine/actions.mjs");
         const { watch, begin } = await import("../../sim/engine/sustain.mjs");
         const choice = { action: c.spec.actions[0], targets: [fight.byId.get("dummy")] };

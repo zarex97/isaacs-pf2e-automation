@@ -27,7 +27,7 @@ import { addCondition, addEffect, cannotMove, concealmentDC, has, modifiersOn, r
 import { applyIWR, instancesOf, readDamage, rollDamage } from "../rules/damage.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { alliesOf, distance, featureOf, foesOf, isRanged, isUp, reachOf, saveOf, skillOf } from "./state.mjs";
-import { cornerAt, centreOf, flanks, inArea, inReach, moveToward, pushAway } from "./grid.mjs";
+import { cornerAt, centreOf, flanks, inArea, inReach, moveToward, pushAway, retreat } from "./grid.mjs";
 import { fileCredits, resolveRoll } from "./resolve.mjs";
 import { begin as beginSustained, markSustained, restamp, snapshot, watch as watchSustained } from "./sustain.mjs";
 
@@ -585,6 +585,10 @@ export function perform(fight, actor, choice) {
         case "buff": buffAction(fight, actor, choice); break;
         case "stride": stride(fight, actor, choice.point, choice.stopAt ?? 0); break;
         case "step": {
+            if (choice.away) {
+                retreat(fight, actor, choice.away, 5);
+                break;
+            }
             const to = choice.point?.spec ? choice.point : fight.combatants.find((c) => c.position === choice.point) ?? choice.point;
             moveToward(fight, actor, to, 5, to?.spec ? 5 : 0);
             break;

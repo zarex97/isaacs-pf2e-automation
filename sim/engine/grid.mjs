@@ -141,6 +141,7 @@ export function moveToward(fight, c, target, feet, stopAt = 5) {
         return walk(start, c.position);
     }
     c.position = best.cost <= feet ? { x: best.x, y: best.y } : nearestFree(taken, c, along(start, { x: best.x, y: best.y }, feet), start, feet);
+    fight?.afterMove?.(c, start);
     return walk(start, c.position);
 }
 
@@ -191,7 +192,11 @@ export function pointToward(a, b, feet) {
 
 /** Move `c` straight away from `from` by up to `feet` of its own movement (a Step back, a retreat). */
 export function retreat(fight, c, from, feet) {
-    return pushAway(fight, c, from, feet);
+    fight ??= CURRENT;
+    const start = { ...c.position };
+    const moved = pushAway(fight, c, from, feet);
+    if (moved) fight?.afterMove?.(c, start);
+    return moved;
 }
 
 /**

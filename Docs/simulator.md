@@ -267,6 +267,12 @@ class turns out to depend on it.
     `"all"`, pf2e's default — 401 of the 451 area spells). An ally caught counts against the cast, weighed 1.5 times
     a foe, so a caster spares its own unless the trade is worth it. A spec's hand-written class feature still catches
     enemies only unless it says otherwise; going through them is left for later.
+  - **Damage avoided by position** (#156). A combatant that fights from range (`formation: "back"`, or no melee
+    reach), standing in a melee foe's reach, may Step 5 feet out of it — no Reactive Strike — weighed at about an
+    action of each foe it leaves. A creature that moves of its own accord out of a foe's reach marks that foe kited;
+    the Stride the foe then spends to close again is priced as its Shadow turn and credited to the mover under
+    Mitigated (feature `kiting`), as a Shove's is. Areas a creature is not in because of where it stands are not
+    credited: nobody chose to stand there.
   - A homebrew spec reaches the grid through its door (`sim/engine.mjs` there), which falls back to the line on an
     automation from before #154.
 - **Persistent damage from a Strike's crit** is the rolled value, fixed, rather than re-rolled each tick. Persistent
