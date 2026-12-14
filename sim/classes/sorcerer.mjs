@@ -21,6 +21,9 @@
  * damage it. Explosion of Power is taken instead when a foe stands within 5 feet; Reflect Harm when a foe spellcaster
  * stands and nothing else applies.
  *
+ * Sustained spells in the repertoire (floating flame, implosion) are Sustained for real (engine/sustain.mjs, wizard.mjs
+ * SUSTAINED), and Effortless Concentration Sustains the best of them free as each turn begins.
+ *
  * Approximations: a draconic sorcerer's exemplar is arcane (Gortle: arcane is the strongest list) and an elemental one's
  * influence fire (Gortle's and the Paizo optimizers' blaster pick); blood magic damage is dealt after the spell rather than
  * combined with it before resistances (the benchmark has none); Ancestral Memories lowers its foe's saves until the end
@@ -43,7 +46,7 @@ import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
 import { pressureOn, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { cantripRank, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, highestRank, primarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
-import { ONE_MINUTE, castSpell, casterPlugin, casterPolicy, cond, rounds, stupefied, withShapes } from "./wizard.mjs";
+import { EFFORTLESS, ONE_MINUTE, castSpell, casterPlugin, casterPolicy, cond, rounds, stupefied, withShapes } from "./wizard.mjs";
 import { CANTRIPS, TRADITIONS, castable, oneAlly, penaltyWorth, repertoireActions, spellAt, spontaneousSlots } from "./casting.mjs";
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -267,7 +270,7 @@ const PLAYED = [
     "reach-spell", "widen-spell", "anoint-ally", "bleed-out", "divine-evolution", "split-shot", "advanced-bloodline", "energy-ward",
     "steady-spellcasting", "bloodline-resistance", "explosion-of-power", "quickened-casting", "greater-bloodline", "bloodline-focus",
     "reflect-harm", "scintillating-spell", "greater-vital-evolution", "echoing-spell", "spellshape-mastery", "bloodline-conduit",
-    "bloodline-perfection",
+    "bloodline-perfection", "effortless-concentration",
 ];
 
 const CHASSIS = "a proficiency step, from the snapshot's chassis";
@@ -314,7 +317,6 @@ export const meta = {
             "exploration, skills or a repertoire choice made between days: nothing in a fight": ["tap-into-blood", "arcane-evolution", "occult-evolution", "magic-sense", "signature-spell-expansion", "greater-mental-evolution", "terraforming-trickery"],
             "the benchmark's creatures have no resistances, incorporeality or spell effects to dispel": ["overwhelming-energy", "greater-spiritual-evolution", "interweave-dispel"],
             "areas never catch allies on the benchmark's line, the sorcerer included": ["safeguard-spell"],
-            "no sustained spell on the Default lines to keep up": ["effortless-concentration"],
             "a weapon feat for a caster who never Strikes": ["bespell-strikes"],
             "summons are not modelled, and the slot casts only a summon": ["primal-evolution"],
         },
@@ -593,6 +595,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         resources: { slots, focus: pool },
         standing,
         actions,
+        ...(has("effortless-concentration") ? { freeSustain: EFFORTLESS } : {}),
         policy: casterPolicy(gate),
         plugins: [
             casterPlugin({ feats, refill: has("bloodline-focus"), label: "sorcerer" }),

@@ -27,8 +27,10 @@
  *
  * Approximations: Oracular Warning gives its temporary Hit Points (the initiative bonus is not modelled); Whispers of
  * Weakness lends +2 to the oracle's next attack roll this turn; Waters of Creation's 15-ft emanation is read as reaching
- * the front line; Debilitating Dichotomy's damage to the oracle is taken from its Hit Points with the degree one better;
- * a sustained revelation spell (interstellar void) is read as its first cast.
+ * the front line; Debilitating Dichotomy's damage to the oracle is taken from its Hit Points with the degree one better.
+ * A sustained spell (interstellar void, revival) is Sustained for real (engine/sustain.mjs): interstellar void's cold
+ * falls on its target again at each Sustain (wizard.mjs SUSTAINED); revival's raised dead are not modelled, so it is
+ * never Sustained.
  *
  * Default lines come from the guides (majority pick; the dissent beside each Slot below):
  *   blammit's "Divine Gift" remaster oracle guide (Sep 2025): https://docs.google.com/document/d/1vmy5baYDhKXjKTkAHu3QLEinagy_8MTB8-cJDy2W9CY/
@@ -99,7 +101,8 @@ function revelation(slug, c, rank) {
         case "soul-siphon": return read({ basic: true });
         // A 15-ft cone, 2d4 fire (+1d4 a rank), Reflex; dazzled 1 / 3 rounds / 1 minute.
         case "spray-of-stars": return read({ basic: true, effects: { success: [cond("dazzled", 1, 1)], failure: [cond("dazzled", 1, 3)], criticalFailure: [cond("dazzled", 1, ONE_MINUTE)] } });
-        // 3d6 cold (+1d6 a rank), basic Fortitude, again at each Sustain (read as the first cast); fatigued (not modelled).
+        // 3d6 cold (+1d6 a rank), basic Fortitude, again on its target at the first Sustain each round (wizard.mjs
+        // SUSTAINED); fatigued while it lasts (not modelled).
         case "interstellar-void": return read({ basic: true });
         // A 5-ft burst within 30 ft (a second at 5th, read as a 10-ft burst), 5d6 fire (+3d6 per 2 ranks), basic Reflex.
         case "whirling-flames": return read({ basic: true, range: 30, area: { type: "burst", size: rank >= 5 ? 10 : 5 } });
@@ -170,7 +173,7 @@ export const meta = {
     partial: {
         "oracular-warning": "its +2 status to initiative (initiative reads Perception only)",
         ancestors: "ancestral defense and ancestral form", ashes: "ash form; incendiary ashes' weakness to fire", battle: "weapon trance, battlefield persistence and revel in retribution",
-        blight: "purging toxins", bones: "armor of bones and claim undead; soul siphon's drained and temporary HP", cosmos: "moonlight bridge; interstellar void's Sustain",
+        blight: "purging toxins", bones: "armor of bones and claim undead; soul siphon's drained and temporary HP", cosmos: "moonlight bridge; interstellar void's fatigue",
         flames: "incendiary aura and flaming fusillade", life: "life link, delay affliction and life-giving form", lore: "access lore and dread secret",
         tempest: "tempest form", time: "temporal distortion and time skip",
         "waters-of-creation": "its 15-ft emanation is read as reaching the front line",

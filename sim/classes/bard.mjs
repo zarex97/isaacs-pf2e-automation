@@ -20,7 +20,11 @@
  * spells are summons and Sure Strike), so their Default lines take Multifarious Muse (maestro) at 2nd for Lingering
  * Composition — except zoophonia, whose guides take Bestial Snarling and Songbird's Call.
  *
- * Approximations: a composition's Sustain is not charged; Call and Response's ally spends its third action (its worst)
+ * Compositions last a round and are not Sustained (spells/focus/*.json: courageous and rallying anthem, dirge of doom);
+ * hymn of healing (4 rounds) and songbird's call (a minute) are, and are Sustained for real (engine/sustain.mjs), as is
+ * any sustained spell in the repertoire; Effortless Concentration Sustains the best of them free as each turn begins.
+ *
+ * Approximations: Call and Response's ally spends its third action (its worst)
  * each round to keep the anthem up; haste's and allegro's extra action may be spent on anything; Ode to Ouroboros,
  * Triple Time and House of Imaginary Walls have no seat in the engine (see the Catalogue's marks).
  *
@@ -37,14 +41,14 @@
  */
 import { at, weaponStrike } from "../chassis.mjs";
 import { addCondition, addEffect } from "../rules/conditions.mjs";
-import { rollFormula } from "../rules/dice.mjs";
+import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS, judge } from "../rules/degree.mjs";
 import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { strikeEV } from "../engine/ev.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, saveOf } from "../engine/state.mjs";
 import { effectValue, threatPerAction, pressureOn } from "../policy/greedy.mjs";
 import { cantripRank, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
-import { ONE_MINUTE, castSpell, forceBarrage, casterPlugin, casterPolicy, coverageOf, lineFor, markAll, quickenAllies, rounds, withShapes } from "./wizard.mjs";
+import { EFFORTLESS, ONE_MINUTE, castSpell, forceBarrage, casterPlugin, casterPolicy, coverageOf, lineFor, markAll, quickenAllies, rounds, withShapes } from "./wizard.mjs";
 import { paizoItem } from "../catalogue.mjs";
 
 /** GM Core's DCs by level (Table 10–5), for Lingering Composition's "standard-difficulty DC of a level". */
@@ -118,7 +122,7 @@ const PLAYED = [
     "fortissimo-composition", "call-and-response", "songbirds-call", "courageous-assault", "quickened-casting",
     "inspirational-focus", "shared-assault", "allegro", "soothing-ballad", "vigorous-anthem", "courageous-onslaught",
     "studious-capacity", "deep-lore", "discordant-voice", "eternal-composition", "fatal-aria", "perfect-encore",
-    "symphony-of-the-muse",
+    "symphony-of-the-muse", "effortless-concentration",
 ];
 
 const INERT = (reason, slugs) => markAll("inert", reason, slugs);
@@ -148,7 +152,6 @@ export const meta = {
         ...INERT("the benchmark's creatures use no auditory, visual or sonic effects, and impose no condition it would answer", ["well-versed", "educate-allies", "reverberate", "resounding-finale", "symphony-of-the-unfettered-heart"]),
         ...INERT("no benchmark ally rolls Athletics, and no benchmark creature Shoves or Trips", ["song-of-strength"]),
         ...INERT("needs an animal companion or summon, which no bard Build here has", ["zoophonic-composition", "chorus-companion", "pack-performance"]),
-        ...INERT("no sustained spell on the Default line costs an action here (Sustain is not charged)", ["effortless-concentration"]),
         ...INERT("the repertoire table already heightens every combat spell it knows", ["ultimate-polymath"]),
         ...INERT("more cantrips known change no fight: three combat cantrips are already known", ["cantrip-expansion"]),
         ...INERT("a critical specialization for a bard who never Strikes in melee", ["bard-weapon-expertise"]),
@@ -239,7 +242,7 @@ function compositions({ level, performance, feats, cha }) {
         id: "bard-compositions",
         on: {
             encounterStart: ({ fight, owner }) => {
-                Object.assign(owner.memory, { dirge: false, compositions: 0, harmonized: false, call: null, songbirds: 0, extended: false, castRound: 0 });
+                Object.assign(owner.memory, { dirge: false, compositions: 0, harmonized: false, call: null, extended: false, castRound: 0 });
                 // feats/class/bard/level-18/eternal-composition.json: the anthem is up before the bard's first turn.
                 if (feats.has("eternal-composition")) {
                     for (const a of alliesOf(fight, owner)) addEffect(a, { feature: "eternal-composition", ...COURAGEOUS(1, 1), expiry: { of: owner.id, phase: "start", turns: 1 } }, owner.id);
@@ -341,7 +344,6 @@ function compositions({ level, performance, feats, cha }) {
                     const responder = choice.targets.filter((a) => a !== owner && isUp(a)).sort((a, b) => threatPerAction(fight, a) - threatPerAction(fight, b))[0];
                     owner.memory.call = responder?.id ?? null;
                 }
-                if (action.songbirds) owner.memory.songbirds = fight.round + ONE_MINUTE;
             },
             strike: ({ fight, actor, target, action, degree, owner }) => {
                 if (degree < SUCCESS) return;
@@ -363,7 +365,7 @@ function compositions({ level, performance, feats, cha }) {
             turnEnd: ({ fight, actor, owner }) => {
                 if (actor.side === owner.side || !isUp(actor)) return;
                 if (owner.memory.dirge && distance(owner, actor) <= 30) addCondition(actor, { slug: "frightened", value: 1, source: owner.id, feature: "dirge-of-doom" });
-                if (owner.memory.songbirds > fight.round && distance(owner, actor) <= 15) {
+                if (owner.sustaining?.some((e) => e.id === "songbirds-call") && distance(owner, actor) <= 15) {
                     const rank = cantripRank(level);
                     saveAction(fight, owner, { action: { id: "songbirds-call", kind: "save", dc: "spell", save: "reflex", basic: true, damage: [{ formula: `${1 + Math.floor((rank - 4) / 2)}d6`, type: "piercing" }], area: { type: "single" } }, targets: [actor] });
                 }
@@ -451,19 +453,24 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         for (const base of actions.filter((x) => x.composition && x.cost === 1 && !x.harmonized)) actions.push({ ...base, cost: 0, eternal: true, name: `${base.name ?? base.id} (Eternal)` });
     }
 
-    // spells/focus/hymn-of-healing.json: 2 actions, fast healing 2 per rank for 4 rounds (and as many temporary HP on cast).
+    // spells/focus/hymn-of-healing.json: 2 actions, fast healing 2 per rank while Sustained, to 4 rounds; as many
+    // temporary Hit Points (for a round) as it is cast and the first time it is Sustained each round.
     if (has("hymn-of-healing")) {
         const v = 2 * cr;
+        const temp = (t) => { if (isUp(t)) t.temp = Math.max(t.temp, v); };
         actions.push({
             id: "hymn-of-healing", name: "Hymn of Healing", kind: "custom", cost: 2, rank: cr, range: 30, composition: false, resource: { focus: 1 },
             traits: ["bard", "composition", "concentrate", "focus", "healing", "vitality"],
             candidates: (fight, actor) => alliesOf(fight, actor).filter((a) => isUp(a) && a.hp < a.maxHp * 0.7 && !a.effects.some((e) => e.fastHealing)).map((a) => ({ targets: [a] })),
-            score: (fight, actor, cand) => 0.6 * Math.min(cand.targets[0].maxHp - cand.targets[0].hp, 4 * v) + 0.3 * Math.min(v, pressureOn(fight, cand.targets[0])),
+            score: (fight, actor, cand) => 0.6 * Math.min(cand.targets[0].maxHp - cand.targets[0].hp, 2 * v) + 0.3 * Math.min(v, pressureOn(fight, cand.targets[0])),
             run: (fight, actor, choice) => {
                 const t = choice.targets[0];
-                t.temp = Math.max(t.temp, v);
+                temp(t);
                 addEffect(t, { slug: "hymn-of-healing", fastHealing: v, feature: "hymn-of-healing", expiry: { of: actor.id, phase: "start", turns: 4 } }, actor.id);
             },
+            // The round more of fast healing is read by the engine; the temporary Hit Points it adds, here.
+            sustain: { max: 4, onSustain: (fight, actor, entry) => entry.targets.forEach(temp),
+                value: (fight, actor, entry) => entry.targets.filter(isUp).reduce((s, t) => s + 0.3 * Math.min(Math.max(0, v - t.temp), pressureOn(fight, t)), 0) },
         });
         focusSpells.push("hymn-of-healing");
     }
@@ -485,15 +492,18 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         });
         focusSpells.push("soothing-ballad");
     }
-    // spells/focus/songbirds-call.json (8th): a 15-ft aura around the bard for a minute, everything in it concealed, foes
-    // ending their turns in it pecked (the plugin). Read as concealment for the bard.
+    // spells/focus/songbirds-call.json (8th): a 15-ft aura around the bard while Sustained (to a minute), everything in
+    // it concealed, foes ending their turns in it pecked (the plugin). Read as concealment for the bard.
     if (has("songbirds-call") && cr >= 4) {
+        const pecks = (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= 15).length * 0.5 * averageOf(`${1 + Math.floor((cr - 4) / 2)}d6`);
         actions.push({
             id: "songbirds-call", name: "Songbird's Call", kind: "custom", cost: 2, rank: cr, resource: { focus: 1 }, songbirds: true,
             traits: ["aura", "bard", "composition", "concentrate", "focus"],
-            candidates: (fight, actor) => (actor.memory.songbirds > fight.round ? [] : [{ targets: [actor] }]),
-            score: (fight, actor) => 0.2 * pressureOn(fight, actor) * 3 + foesOf(fight, actor).filter((f) => distance(actor, f) <= 20).length * 4,
+            candidates: (fight, actor) => (actor.sustaining.some((e) => e.id === "songbirds-call") ? [] : [{ targets: [actor] }]),
+            score: (fight, actor) => 0.2 * pressureOn(fight, actor) * 2 + foesOf(fight, actor).filter((f) => distance(actor, f) <= 20).length * 4,
             run: (fight, actor) => addEffect(actor, { slug: "songbirds-call", concealed: true, feature: "songbirds-call", expiry: { of: actor.id, phase: "start", turns: ONE_MINUTE } }, actor.id),
+            // The concealment it holds is read by the engine; the pecks of a round more, here.
+            sustain: { max: ONE_MINUTE, value: (fight, actor) => pecks(fight, actor) },
         });
         focusSpells.push("songbirds-call");
     }
@@ -581,6 +591,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         // Counter Performance and each focus spell a feat teaches add a Focus Point, to 3.
         resources: { slots, focus },
         actions,
+        ...(has("effortless-concentration") ? { freeSustain: EFFORTLESS } : {}),
         policy: casterPolicy(gate),
         plugins: [
             compositions({ level, performance, feats, cha: c.attr.cha }),

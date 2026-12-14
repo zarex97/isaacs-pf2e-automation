@@ -39,6 +39,8 @@ export function makeCombatant(spec, position = 0) {
         dayUsed: new Map(),
         immuneTo: new Set(),
         displacedBy: null,
+        // Sustained spells this combatant has running (engine/sustain.mjs): each lasts while it is Sustained.
+        sustaining: [],
         memory: {},
     };
 }
@@ -89,11 +91,17 @@ export function isRanged(action) {
  */
 export const PILLARS = [
     "rawDamage", "effectiveDamage", "contributed", "mitigated", "effectiveHealing", "overheal",
-    "revives", "actionsDenied", "denialValue", "degreeShifts", "downs", "deaths", "damageTaken",
+    "revives", "actionsDenied", "denialValue", "degreeShifts", "downs", "deaths", "damageTaken", "actionsSaved",
 ];
 
 /** The pillars a feature is credited with: what it dealt, helped, prevented, healed and denied. */
 export const CREDIT_PILLARS = ["effectiveDamage", "contributed", "mitigated", "effectiveHealing", "denialValue"];
+
+/**
+ * Counts filed under the feature that earned them as well as the seat, but not summed into its credit: the actions a
+ * free Sustain saved (Cackle, Effortless Concentration), counted in actions as Action denial is.
+ */
+export const FEATURE_COUNTS = ["actionsSaved"];
 
 /**
  * Per-seat counters for one fight, and the same counters split by the feature that earned them (an action's id, an
@@ -113,7 +121,7 @@ export class Telemetry {
     add(name, pillar, amount, feature = null) {
         if (!amount) return;
         this.seat(name)[pillar] += amount;
-        if (!feature || !CREDIT_PILLARS.includes(pillar)) return;
+        if (!feature || !(CREDIT_PILLARS.includes(pillar) || FEATURE_COUNTS.includes(pillar))) return;
         let byFeature = this.features.get(name);
         if (!byFeature) this.features.set(name, (byFeature = new Map()));
         const row = byFeature.get(feature) ?? {};

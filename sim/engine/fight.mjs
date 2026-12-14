@@ -8,15 +8,21 @@
  * Events a plugin may hang off (`plugin.on[name](payload)`): encounterStart, turnStart, rollRolled, rollJudged,
  * beforeDamage (lower `hit.amount` to reduce the damage — a champion's reaction),
  * actionStart, actionEnd, disrupting (clear `disruption.disrupted` to keep the action), actionDisrupted, strike, save, check, damage, healed, downed, died, effectApplied,
- * actionsLost, turnEnd, encounterEnd. Payloads carry the fight and the combatants involved.
+ * actionsLost, sustainStarted, sustained, sustainEnded, turnEnd, encounterEnd. Payloads carry the fight and the
+ * combatants involved.
+ *
+ * Sustained spells (engine/sustain.mjs) lapse at the end of their caster's turn unless Sustained in it, and end at the
+ * start of its turn once past their maximum. A spec's `freeSustain: { feature, spellsOnly }` Sustains its best running
+ * spell for nothing as each of its turns begins (Effortless Concentration), and is credited with the action it saved.
  */
 import { addEffect, endOfTurnDecrements, has, tickExpiries, valueOf } from "../rules/conditions.mjs";
 import { applyIWR } from "../rules/damage.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS, judge } from "../rules/degree.mjs";
-import { choose as greedyChoose, planValue } from "../policy/greedy.mjs";
-import { dealDamage, execute } from "./actions.mjs";
+import { bestSustain, choose as greedyChoose, planValue } from "../policy/greedy.mjs";
+import { dealDamage, execute, sustainSpell } from "./actions.mjs";
 import { Telemetry, foesOf, isUp, makeCombatant } from "./state.mjs";
+import { dropAll, expire, lapse } from "./sustain.mjs";
 
 export class Fight {
     /**
@@ -72,6 +78,7 @@ export class Fight {
         for (const c of this.combatants) {
             c.used = new Map();
             c.immuneTo = new Set();
+            c.sustaining = [];
         }
         const partyHpStart = this.party().reduce((s, c) => s + Math.max(0, c.hp), 0);
         // Standing effects (a spec's `standing`: compiled feats and features) are on from the first roll of every fight.
@@ -82,7 +89,11 @@ export class Fight {
         while (this.round < this.roundCap) {
             this.round += 1;
             for (const c of order) {
-                if (c.dead) continue;
+                if (c.dead) {
+                    // A dead caster sustains nothing.
+                    if (c.sustaining?.length) dropAll(this, c);
+                    continue;
+                }
                 this.turn(c);
                 if (!this.sideUp("enemy")) { outcome = "cleared"; break; }
                 if (!this.sideUp("party")) { outcome = "tpk"; break; }
@@ -119,6 +130,7 @@ export class Fight {
         if (c.spec.companionOf && !c.spec.independent) return this.endTurn(c);
         this.memo = new Map();
         for (const o of this.combatants) tickExpiries(o, c.id, "start");
+        if (c.sustaining?.length) expire(this, c);
         c.reactionUsed = false;
         c.attacksMade = 0;
         c.actionsLeft = 3;
@@ -128,6 +140,7 @@ export class Fight {
 
         this.loseActions(c);
         this.emit("turnStart", { actor: c });
+        this.freeSustain(c);
 
         const policy = c.spec.policy?.choose ?? greedyChoose;
         for (let guard = 0; guard < 8 && c.actionsLeft > 0 && isUp(c) && foesOf(this, c).length; guard++) {
@@ -221,8 +234,22 @@ export class Fight {
         }
     }
 
+    /**
+     * Effortless Concentration (feats/class/shared-class-feats/level-16/effortless-concentration.json): as the turn
+     * begins, the effects of a Sustain for one of the caster's active class spells — the one the policy values most.
+     */
+    freeSustain(c) {
+        const free = c.spec.freeSustain;
+        if (!free || !isUp(c) || !c.sustaining?.length) return;
+        const best = bestSustain(this, c, free.spellsOnly ? (e) => !!e.action.spell : null);
+        if (!best) return;
+        sustainSpell(this, c, best.sustain, { again: best.again, feature: free.feature });
+        this.telemetry.add(c.seat, "actionsSaved", 1, free.feature);
+    }
+
     endTurn(c) {
         if (!c.dead) this.persistentDamage(c);
+        if (c.sustaining?.length) lapse(this, c);
         endOfTurnDecrements(c);
         for (const o of this.combatants) tickExpiries(o, c.id, "end");
         this.emit("turnEnd", { actor: c });

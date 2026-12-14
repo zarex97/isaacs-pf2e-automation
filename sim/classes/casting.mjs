@@ -32,14 +32,17 @@ export function spontaneousSlots(level, { per = 4, first = 3 } = {}) {
     return slots;
 }
 
-/** A single-ally buff (diabolic edict, stoke the heart): the best ally in range, valued as the engine values a buff. */
-export function oneAlly({ id, name, cost = 1, rank, range = 30, traits = ["concentrate", "manipulate"], effect, resource, worth, self = false }) {
+/**
+ * A single-ally buff (diabolic edict, stoke the heart): the best ally in range, valued as the engine values a buff.
+ * `sustain` makes it a sustained spell (engine/sustain.mjs): the buff lasts while it is Sustained.
+ */
+export function oneAlly({ id, name, cost = 1, rank, range = 30, traits = ["concentrate", "manipulate"], effect, resource, worth, self = false, sustain }) {
     return {
-        id, name, kind: "custom", cost, rank, range, traits, spell: true, ...(resource ? { resource } : {}),
+        id, name, kind: "custom", cost, rank, range, traits, spell: true, ...(resource ? { resource } : {}), ...(sustain ? { sustain } : {}),
         candidates: (fight, actor) => alliesOf(fight, actor)
             .filter((a) => isUp(a) && (self || a !== actor) && distance(actor, a) <= range && !a.effects.some((e) => e.slug === effect.slug))
             .map((a) => ({ targets: [a] })),
-        score: (fight, actor, cand) => (worth ? worth(fight, actor, cand.targets[0]) : scoreOf(fight, actor, { action: { kind: "buff", effect }, targets: cand.targets })),
+        score: (fight, actor, cand) => (worth ? worth(fight, actor, cand.targets[0]) : scoreOf(fight, actor, { action: { kind: "buff", effect, sustain }, targets: cand.targets })),
         run: (fight, actor, choice) => {
             for (const t of choice.targets) addEffect(t, { feature: id, ...effect, expiry: { of: actor.id, phase: "start", turns: effect.duration?.turns ?? 1 } }, actor.id);
         },
@@ -66,12 +69,34 @@ export function penaltyWorth(fight, actor, targets, { save = 0, ac = 0, turns = 
 
 /** Spells castSpell cannot read, written from their text. Each returns an action spec at `rank`. */
 const EXTRA = {
-    // spells/rank-1/bless.json: +1 status to attack rolls in a 15-ft emanation that grows 10 ft per Sustain, for 1 minute.
-    // Read as 30 ft (one Sustain), the reach a caster at the back needs to cover the front line; Sustaining is not charged.
-    bless: (rank) => ({
-        id: "bless", name: "Bless", kind: "buff", cost: 2, rank, radius: 30, traits: ["aura", "concentrate", "manipulate"],
-        effect: { slug: "bless", modifiers: [{ domains: ["attack"], value: 1, type: "status" }], duration: rounds(ONE_MINUTE) },
-    }),
+    // spells/rank-1/bless.json: +1 status to attack rolls in a 15-ft emanation for 1 minute; once a round a Sustain grows
+    // it 10 ft (engine/sustain.mjs: a fixed duration, so unsustained it stays as it is). A caster at the back reaches the
+    // front line, 25 ft off, with one Sustain; the cast is valued with half of what that Sustain would add.
+    bless: (rank) => {
+        const effect = { slug: "bless", modifiers: [{ domains: ["attack"], value: 1, type: "status" }], duration: rounds(ONE_MINUTE) };
+        const fresh = (fight, actor, radius) => alliesOf(fight, actor).filter((a) => isUp(a) && distance(actor, a) <= radius && !a.effects.some((e) => e.slug === "bless"));
+        const worth = (fight, actor, targets) => (targets.length ? scoreOf(fight, actor, { action: { kind: "buff", effect }, targets }) : 0);
+        const cover = (fight, actor, radius) => {
+            for (const t of fresh(fight, actor, radius)) addEffect(t, { feature: "bless", ...effect, expiry: { of: actor.id, phase: "start", turns: ONE_MINUTE } }, actor.id);
+        };
+        return {
+            id: "bless", name: "Bless", kind: "custom", cost: 2, rank, traits: ["aura", "concentrate", "manipulate"], effect,
+            candidates: (fight, actor) => (actor.sustaining.some((e) => e.action.slug === "bless") ? [] : [{ targets: fresh(fight, actor, 15) }]),
+            score: (fight, actor, cand) => {
+                const now = cand.targets;
+                return worth(fight, actor, now) + 0.5 * worth(fight, actor, fresh(fight, actor, 25).filter((a) => !now.includes(a)));
+            },
+            run: (fight, actor) => cover(fight, actor, 15),
+            sustain: {
+                optional: true, max: ONE_MINUTE,
+                onSustain: (fight, actor, entry) => {
+                    entry.data.radius = (entry.data.radius ?? 15) + 10;
+                    cover(fight, actor, entry.data.radius);
+                },
+                value: (fight, actor, entry) => worth(fight, actor, fresh(fight, actor, (entry.data.radius ?? 15) + 10)),
+            },
+        };
+    },
     // spells/rank-1/harm.json, two actions: 30 ft, 1d8 void a rank to a living creature, basic Fortitude.
     harm: (rank, c) => ({ ...spell("harm", { rank, dc: c.spellDC, attack: c.spellAttack, as: "damage" }), cost: 2, range: 30, area: { type: "single" } }),
 };
@@ -92,7 +117,7 @@ const FIX = {
     "volcanic-eruption": () => ({ basic: true, effects: { failure: [cond("clumsy", 1, ONE_MINUTE)], criticalFailure: [cond("clumsy", 1, ONE_MINUTE)] } }),
     // spells/rank-5/divine-immolation.json: (rank − 3)d6 persistent fire on a failure, doubled on a critical failure.
     "divine-immolation": (r, a) => ({ damage: [...a.damage, { formula: `${r - 3}d6`, type: "fire", persistent: true }] }),
-    // spells/rank-9/implosion.json is sustained, one target a round: read as its first cast.
+    // spells/rank-9/implosion.json: basic Fortitude; Sustained, a new target each round (wizard.mjs SUSTAINED).
     implosion: () => ({ basic: true }),
 };
 
