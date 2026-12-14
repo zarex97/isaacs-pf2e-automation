@@ -15,14 +15,15 @@
  * start of its turn once past their maximum. A spec's `freeSustain: { feature, spellsOnly }` Sustains its best running
  * spell for nothing as each of its turns begins (Effortless Concentration), and is credited with the action it saved.
  */
+import { inReach, moveToward, retreat } from "./grid.mjs";
 import { placeSides, setFight } from "./grid.mjs";
 import { addEffect, endOfTurnDecrements, has, tickExpiries, valueOf } from "../rules/conditions.mjs";
 import { applyIWR } from "../rules/damage.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS, judge } from "../rules/degree.mjs";
-import { bestSustain, choose as greedyChoose, planValue } from "../policy/greedy.mjs";
-import { dealDamage, execute, sustainSpell } from "./actions.mjs";
-import { Telemetry, foesOf, isUp, makeCombatant } from "./state.mjs";
+import { bestSustain, choose as greedyChoose, conditionPrice, effectsWorth, planValue, threatPerAction } from "../policy/greedy.mjs";
+import { dealDamage, execute, strike as strikeAction, sustainSpell } from "./actions.mjs";
+import { Telemetry, foesOf, isRanged, isUp, makeCombatant } from "./state.mjs";
 import { dropAll, expire, lapse } from "./sustain.mjs";
 
 export class Fight {
@@ -139,9 +140,12 @@ export class Fight {
         if (has(c, "dying")) this.recoveryCheck(c);
         if (!isUp(c)) return this.endTurn(c);
 
+        if (has(c, "quickened")) c.actionsLeft = 4;
         this.loseActions(c);
+        this.creditHeld(c);
         this.emit("turnStart", { actor: c });
         this.freeSustain(c);
+        if (this.lostTurn(c)) return this.endTurn(c);
 
         const policy = c.spec.policy?.choose ?? greedyChoose;
         for (let guard = 0; guard < 8 && c.actionsLeft > 0 && isUp(c) && foesOf(this, c).length; guard++) {
@@ -196,6 +200,112 @@ export class Fight {
         }
         this.creditDenial(source, lost, shadow, by.feature);
         this.emit("actionsLost", { actor: c, lost, source, shadow });
+    }
+
+    /**
+     * Paralyzed and petrified take the whole turn; fleeing spends it running from the nearest foe; confused spends
+     * it at random — a Strike at whoever stands nearest, friend or foe, else a Stride toward someone (#155). The turn
+     * it would have had is priced as a Shadow turn and credited to whoever imposed the condition. Returns whether the
+     * turn is gone.
+     */
+    lostTurn(c) {
+        const slug = ["paralyzed", "petrified", "fleeing", "confused"].find((s) => has(c, s));
+        if (!slug) return false;
+        const cond = c.conditions.get(slug);
+        const actions = c.actionsLeft;
+        const held = new Map(c.conditions);
+        c.conditions.delete(slug);
+        this.memo = new Map();
+        const shadow = planValue(this, c, actions);
+        c.conditions = held;
+        this.memo = new Map();
+        this.creditDenial(cond.source, actions, shadow, cond.feature);
+        this.emit("actionsLost", { actor: c, lost: actions, source: cond.source, shadow });
+        if (slug === "fleeing") {
+            const near = foesOf(this, c).filter(isUp).sort((a, b) => this.dist(c, a) - this.dist(c, b))[0];
+            if (near) retreat(this, c, near, Math.min(2, actions) * (c.spec.speed ?? 25));
+        } else if (slug === "confused") {
+            for (let i = 0; i < actions && isUp(c); i++) this.confusedAction(c);
+        }
+        c.actionsLeft = 0;
+        return true;
+    }
+
+    dist(a, b) {
+        return Math.hypot(a.position.x - b.position.x, a.position.y - b.position.y);
+    }
+
+    /** One confused action: a melee Strike at a random creature in reach, else a Stride toward a random one. */
+    confusedAction(c) {
+        const others = this.combatants.filter((o) => o !== c && isUp(o));
+        if (!others.length) return;
+        const melee = c.spec.actions.filter((a) => a.kind === "strike" && !isRanged(a));
+        const inRange = melee.length ? others.filter((o) => melee.some((a) => inReach(c, o, a.reach ?? 5))) : [];
+        if (inRange.length) {
+            const t = this.rng.pick(inRange);
+            const a = melee.find((x) => inReach(c, t, x.reach ?? 5));
+            strikeAction(this, c, { action: a, targets: [t] }, { attacksMade: c.attacksMade });
+            c.attacksMade += 1;
+        } else {
+            moveToward(this, c, this.rng.pick(others), c.spec.speed ?? 25, 5);
+        }
+    }
+
+    /**
+     * Conditions that hold a creature without taking its actions — grabbed, immobilized, restrained, fascinated —
+     * cost it the plan it cannot make: the turn priced with and without each, and the difference credited to whoever
+     * imposed it (#155).
+     */
+    creditHeld(c) {
+        for (const slug of ["grabbed", "immobilized", "restrained", "fascinated"]) {
+            const cond = c.conditions.get(slug);
+            if (!cond?.source) continue;
+            const source = this.byId.get(cond.source);
+            if (!source || source.side === c.side) continue;
+            const held = new Map(c.conditions);
+            this.memo = new Map();
+            const now = planValue(this, c, c.actionsLeft);
+            c.conditions.delete(slug);
+            this.memo = new Map();
+            const free = planValue(this, c, c.actionsLeft);
+            c.conditions = held;
+            this.memo = new Map();
+            if (free > now) this.creditDenial(cond.source, 0, free - now, cond.feature);
+        }
+    }
+
+    /** What effects landing on `target` are worth to `actor`'s side (policy/greedy.mjs effectsWorth): roll credit. */
+    effectsWorth(actor, target, effects) {
+        if (!effects?.length) return 0;
+        return effectsWorth(this, actor, target, effects);
+    }
+
+    /**
+     * A condition taken off before it ends — a cleanse, a counteract — is Condition averted: what it would still have
+     * cost its bearer, credited to whoever took it off (mitigated for a friend, denial undone for a foe's).
+     */
+    creditRemoval(actor, bearer, cond, feature = null) {
+        if (!isUp(bearer) || bearer.side !== actor.side) return;
+        // Priced as though it were not there yet: the condition is lifted for the reading, then put back for the caller.
+        const rounds = Math.min(3, cond.expiry?.turns ?? 2);
+        bearer.conditions.delete(cond.slug);
+        const priced = conditionPrice(this, bearer, cond.slug, cond.value ?? 1) * rounds;
+        bearer.conditions.set(cond.slug, cond);
+        this.telemetry.add(actor.seat, "mitigated", Math.max(0, priced), feature);
+    }
+
+    /**
+     * Stupefied: a spell is lost on a failed DC 5 + value flat check (pf2e). The action spent is denied, credited to
+     * whoever stupefied the caster. Returns whether the spell is lost.
+     */
+    stupefiedFails(c, action) {
+        const cond = c.conditions.get("stupefied");
+        if (!cond || !action.spell) return false;
+        if (judge(this.rng.die(20), 0, 5 + cond.value) >= SUCCESS) return false;
+        const cost = action.cost ?? 1;
+        this.creditDenial(cond.source, cost, cost * threatPerAction(this, c), cond.feature);
+        this.emit("actionDisrupted", { actor: c, action });
+        return true;
     }
 
     creditDenial(source, actions, value, feature = null) {

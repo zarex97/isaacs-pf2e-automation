@@ -23,7 +23,7 @@
  */
 import { BASIC_SAVE, CRITICAL_SUCCESS, DEGREES, STRIKE, SUCCESS, incapacitation, mapPenalty } from "../rules/degree.mjs";
 import { DOMAINS, stack, touching } from "../rules/modifiers.mjs";
-import { addCondition, addEffect, concealmentDC, has, modifiersOn, removeCondition, senseDC, valueOf } from "../rules/conditions.mjs";
+import { addCondition, addEffect, cannotMove, concealmentDC, has, modifiersOn, removeCondition, senseDC, valueOf } from "../rules/conditions.mjs";
 import { applyIWR, instancesOf, readDamage, rollDamage } from "../rules/damage.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { alliesOf, distance, featureOf, foesOf, isRanged, isUp, reachOf, saveOf, skillOf } from "./state.mjs";
@@ -79,7 +79,7 @@ export function strikeSetup(fight, actor, action, target, { attacksMade = actor.
     return {
         roller: actor,
         rollBase: action.attack,
-        rollDomains: ["attack", ranged ? "ranged-attack" : "melee-attack", "strike", "check", "all"],
+        rollDomains: ["attack", ranged ? "ranged-attack" : "melee-attack", ...(action.spell ? ["spell-attack"] : []), "strike", "check", "all"],
         rollExtra,
         dcOwner: target,
         dcBase: target.spec.ac,
@@ -235,7 +235,14 @@ export function applyEffects(fight, actor, target, effects = [], feature = null)
         if (!who || who.dead) continue;
         const label = e.feature ?? feature;
         if (e.type === "condition") {
-            addCondition(who, { slug: e.slug, value: e.value ?? 1, source: actor.id, expiry: durationFor(e.duration, actor, who), feature: label });
+            const before = who.conditions.get(e.slug)?.value ?? 0;
+            const landed = addCondition(who, { slug: e.slug, value: e.value ?? 1, source: actor.id, expiry: durationFor(e.duration, actor, who), feature: label });
+            // Drained: Hit Points and maximum Hit Points fall by level × the rise in its value.
+            if (landed && e.slug === "drained") {
+                const loss = Math.max(0, (who.level ?? 1) * ((e.value ?? 1) - before));
+                who.maxHp = Math.max(1, who.maxHp - loss);
+                who.hp = Math.min(who.hp, who.maxHp);
+            }
         } else if (e.type === "persistent") {
             who.persistent.push({ formula: e.formula, type: e.damageType ?? "untyped", source: actor.id, feature: label });
         } else if (e.type === "push") {
@@ -245,6 +252,9 @@ export function applyEffects(fight, actor, target, effects = [], feature = null)
         } else if (e.type === "effect") {
             addEffect(who, { feature: label, ...e.effect, expiry: durationFor(e.effect.duration, actor, who) }, actor.id);
         } else if (e.type === "remove") {
+            // Taking a condition off an ally before it ends is Condition averted, credited to who took it off (#155).
+            const held = who.conditions.get(e.slug);
+            if (held) fight.creditRemoval?.(actor, who, held, label);
             removeCondition(who, e.slug);
         } else if (e.type === "damage") {
             const amount = Math.floor(rollFormula(e.formula, fight.rng) * (e.multiplier ?? 1));
@@ -422,13 +432,14 @@ export function strike(fight, actor, choice, { attacksMade = actor.attacksMade, 
         }
         return out;
     };
+    const riders = effectsByDegree(fight, actor, target, (d) => (d === CRITICAL_SUCCESS ? [...(action.onHit ?? []), ...(action.onCrit ?? [])] : d === SUCCESS ? action.onHit : null));
     const result = resolveRoll(fight, {
         ...setup,
         actor,
         kind: "strike",
         valueSources: dmgMods.map((m) => m.source),
         valueFeatures: dmgMods.map((m) => [m.source, m.feature]),
-        value: (degree, allowed) => Math.min(hpBefore, applyIWR(read(degree, allowed).now, target.spec.iwr).total),
+        value: (degree, allowed) => Math.min(hpBefore, applyIWR(read(degree, allowed).now, target.spec.iwr).total) + riders(degree),
     });
     fileCredits(fight, actor, result);
     if (!reaction && traitsOf(action).has("attack")) actor.attacksMade += action.attacksCounted ?? 1;
@@ -462,7 +473,8 @@ export function saveAction(fight, actor, choice) {
             const mult = (action.basic === false ? (degree <= 1 ? (degree === 0 ? 2 : 1) : 0) : BASIC_SAVE[degree]) * (action.damageMultiplier ?? 1);
             return Math.min(hpBefore, applyIWR(readDamage(rolled, { multiplier: mult }).now, target.spec.iwr).total);
         };
-        const result = resolveRoll(fight, { ...setup, actor, kind: "save", value });
+        const worth = effectsByDegree(fight, actor, target, (d) => action.effects?.[DEGREES[d]]);
+        const result = resolveRoll(fight, { ...setup, actor, kind: "save", value: (degree, allowed) => value(degree, allowed) + worth(degree) });
         fileCredits(fight, actor, result);
         if (rolled) {
             const mult = (action.basic === false ? (result.degree <= 1 ? (result.degree === 0 ? 2 : 1) : 0) : BASIC_SAVE[result.degree]) * (action.damageMultiplier ?? 1);
@@ -488,7 +500,8 @@ export function checkAction(fight, actor, choice) {
     const target = choice.targets[0];
     if (!target || !isUp(target)) return null;
     const setup = checkSetup(fight, actor, action, target);
-    const result = resolveRoll(fight, { ...setup, actor, kind: "check" });
+    const worth = effectsByDegree(fight, actor, target, (d) => action.effects?.[DEGREES[d]]);
+    const result = resolveRoll(fight, { ...setup, actor, kind: "check", value: (degree) => worth(degree) });
     fileCredits(fight, actor, result);
     if (traitsOf(action).has("attack")) actor.attacksMade += 1;
     if (action.oncePerTarget) target.immuneTo.add(`${action.id}:${actor.id}`);
@@ -515,9 +528,23 @@ export function buffAction(fight, actor, choice) {
  * free square, flanking if it can (engine/grid.mjs moveToward). `feet` defaults to the actor's Speed.
  */
 export function stride(fight, actor, toward, stopAt, feet = actor.spec.speed ?? 25) {
-    if (has(actor, "grabbed") || has(actor, "immobilized")) return 0;
+    if (cannotMove(actor)) return 0;
     const target = toward?.spec ? toward : fight.combatants.find((c) => c.position === toward) ?? toward;
     return moveToward(fight, actor, target, feet, stopAt);
+}
+
+/**
+ * What a roll's effects at each degree are worth to the actor's side (#155): the conditions it lands priced by
+ * what they cost, so a helper who flips the roll — a bonus that lands a frightened, a save bonus that keeps one off
+ * an ally (Condition averted) — is credited for it. Read once per degree, on demand.
+ */
+function effectsByDegree(fight, actor, target, byDegree) {
+    const memo = new Map();
+    return (degree) => {
+        if (!fight.effectsWorth) return 0;
+        if (!memo.has(degree)) memo.set(degree, fight.effectsWorth(actor, target, byDegree(degree)));
+        return memo.get(degree);
+    };
 }
 
 /** Run one chosen action, paying its cost and resource. */
@@ -536,6 +563,7 @@ export function execute(fight, actor, choice) {
             return;
         }
     }
+    if (fight.stupefiedFails?.(actor, action)) return;
     // A Step is a move action that triggers nothing; every other move action can be punished as it starts.
     if (traits.has("move") && action.kind !== "step") offerReactiveStrikes(fight, actor, "move");
     if (!isUp(actor)) return;

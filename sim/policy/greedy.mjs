@@ -9,7 +9,7 @@
  * functions below so a class policy builds on them rather than starting again.
  */
 import { averageOf } from "../rules/dice.mjs";
-import { has } from "../rules/conditions.mjs";
+import { FORBIDS, NO_TURN, cannotMove, has } from "../rules/conditions.mjs";
 import { DEGREES } from "../rules/degree.mjs";
 import { affordable, areaTargets, costOf, traitsOf } from "../engine/actions.mjs";
 import { checkOdds, healAverage, saveEV, strikeEV, strikeOutlook } from "../engine/ev.mjs";
@@ -125,7 +125,9 @@ export function candidates(fight, actor, state = actor) {
     const out = [];
     const foes = foesOf(fight, actor);
     const allies = alliesOf(fight, actor).filter((a) => !a.dead);
-    const can = (a) => affordable({ ...actor, actionsLeft: state.actionsLeft }, a) && fight.allows(actor, a);
+    // Fascinated rules out concentrate actions, restrained attacks, moves and manipulates (#155).
+    const forbidden = Object.entries(FORBIDS).filter(([slug]) => has(actor, slug)).map(([, rule]) => rule);
+    const can = (a) => affordable({ ...actor, actionsLeft: state.actionsLeft }, a) && fight.allows(actor, a) && !forbidden.some((rule) => rule(traitsOf(a)));
     for (const action of actor.spec.actions) {
         if (!can(action)) continue;
         actionCandidates(fight, actor, action, state, out, foes, allies);
@@ -136,6 +138,65 @@ export function candidates(fight, actor, state = actor) {
     const approach = approachFor(fight, actor);
     if (approach) out.push(approach);
     return out;
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  What a condition costs (#155)                                                                    */
+/* ------------------------------------------------------------------------------------------------ */
+
+/** Actions a condition takes at the start of its bearer's turn. */
+function actionsTaken(slug, value) {
+    if (slug === "stunned" || slug === "slowed") return Math.min(3, value);
+    return NO_TURN.has(slug) ? 3 : 0;
+}
+
+/**
+ * What one round of a condition costs its bearer's side, measured: the plan its turn loses (its Shadow turn) and the
+ * damage its foes are expected to deal it more (pressure). Read with the condition put on for a moment and taken off
+ * again, so it costs whatever the condition does here — a stronger one more, one this creature shrugs off nothing.
+ */
+export function conditionPrice(fight, target, slug, value = 1) {
+    if (!target || !isUp(target)) return 0;
+    const held = target.conditions.get(slug);
+    if (held && held.value >= value) return 0;
+    const keep = fight.memo;
+    try {
+        fight.memo = new Map();
+        const offence0 = planValue(fight, target, 3);
+        const pressure0 = pressureOn(fight, target);
+        target.conditions.set(slug, { slug, value, source: null, expiry: null });
+        fight.memo = new Map();
+        const offence1 = planValue(fight, target, Math.max(0, 3 - actionsTaken(slug, value)));
+        const pressure1 = pressureOn(fight, target);
+        return Math.max(0, offence0 - offence1) + Math.max(0, pressure1 - pressure0);
+    } finally {
+        if (held) target.conditions.set(slug, held);
+        else target.conditions.delete(slug);
+        fight.memo = keep;
+    }
+}
+
+/** How many rounds a condition is priced over: its duration, frightened's value, a stun's one turn; else two. */
+function roundsOf(e) {
+    if (e.slug === "stunned") return 1;
+    if (e.slug === "frightened") return Math.min(3, e.value ?? 1);
+    return Math.min(3, e.duration?.turns ?? 2);
+}
+
+/**
+ * What `effects` landing on `target` are worth to `actor`'s side, in hit points: each condition's price over its
+ * rounds, persistent damage at about two rounds' worth. Positive on a foe, negative on an ally (friendly fire).
+ */
+export function effectsWorth(fight, actor, target, effects = []) {
+    let total = 0;
+    for (const e of effects ?? []) {
+        const bearer = e.self ? actor : target;
+        if (!bearer) continue;
+        const sign = bearer.side === actor.side ? -1 : 1;
+        if (e.type === "condition") total += sign * conditionPrice(fight, bearer, e.slug, e.value ?? 1) * roundsOf(e);
+        else if (e.type === "persistent") total += sign * Math.min(bearer.hp, 1.7 * averageOf(e.formula));
+    }
+    return total;
 }
 
 /** The candidates one action offers now, pushed onto `out`. */
@@ -294,7 +355,7 @@ export function bestSustain(fight, actor, filter = null) {
 
 /** Stride toward the nearest foe when nothing it wants to do can reach one; ranged combatants close to range. */
 function approachFor(fight, actor) {
-    if (has(actor, "grabbed") || has(actor, "immobilized")) return null;
+    if (cannotMove(actor)) return null;
     const foes = foesOf(fight, actor);
     if (!foes.length) return null;
     const nearest = foes.reduce((a, b) => (distance(actor, a) <= distance(actor, b) ? a : b));

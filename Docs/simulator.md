@@ -154,6 +154,23 @@ gh run download <run id> -n report             # then commit the report as usual
   - Effective healing excludes overheal; revives are counted apart.
   - Action denial is counted in actions, priced by Shadow turn: the greedy plan with the actions, less the plan
     without.
+- **Conditions** (#155): every pf2e condition that touches a fight is modelled (`sim/rules/conditions.mjs`).
+  - On rolls: frightened, sickened, clumsy, enfeebled, stupefied (and its DC 5 + value flat check to cast a
+    spell), drained (also Hit Points and maximum Hit Points, level × value), fatigued, fascinated, deafened, blinded,
+    off-guard, prone, grabbed, restrained, paralyzed, confused.
+  - On turns: stunned and slowed take actions; paralyzed and petrified the whole turn; fleeing spends it running
+    from the nearest foe; confused spends it at random, Striking whoever stands nearest, friend or foe. Quickened
+    gives a fourth action. Fascinated rules out concentrate actions, restrained attacks, moves and manipulates.
+  - **Credited by what each measurably changes.** A condition's price is read by putting it on for a moment and
+    taking it off: the Shadow turn its bearer loses (the plan with it, less the plan without) and the damage its
+    foes are expected to deal it more. So a stronger condition earns more, with no price table.
+    - Rolls it flips (an attack that misses because of sickened) credit its source, as before.
+    - A turn it takes (paralyzed, fleeing, confused, a lost spell) and a plan it rules out (grabbed, immobilized,
+      restrained, fascinated) are action denial, priced by Shadow turn.
+    - A helper who flips the roll that lands one — a bonus to a save DC, a penalty to the save — is credited its
+      price, and so is one whose bonus to an ally's save keeps it off: **Condition averted**, under Mitigated.
+    - Taking a condition off an ally before it ends (`effects: remove`) is Condition averted too, at what it would
+      still have cost.
 - **Sustained spells** (`sim/engine/sustain.mjs`, #157): a spell with a sustained duration lasts until the end of its
   caster's next turn and is extended by the Sustain action (1 action, concentrate, once a round), to its pf2e maximum
   duration. Whatever its cast put on the board (conditions, effects, persistent damage it names) ends with it. The policy
