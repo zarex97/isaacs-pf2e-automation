@@ -3,7 +3,7 @@
  * fighter, champion and cleric, or with `party: "no-healer"` two fighters and a champion (#158) — plus whoever sits in
  * the fourth seat, in one matrix cell at one party level.
  *
- *   args { seatModule, subclass?, picks?, level, cellId, party?, fights?, startDistance? }
+ *   args { seatModule, subclass?, picks?, level, cellId, party?, roster?, fights?, startDistance? }
  */
 import * as fighter from "./classes/fighter.mjs";
 import * as champion from "./classes/champion.mjs";
@@ -24,6 +24,6 @@ export default async function setup(args) {
     if (!entry) throw new Error(`No matrix cell "${args.cellId}"`);
     return {
         party: [...referenceParty(args.level, args.party), seat],
-        cell: cellFor(entry, args.level, { fights: args.fights, startDistance: args.startDistance }),
+        cell: cellFor(entry, args.level, { fights: args.fights, startDistance: args.startDistance, roster: args.roster ?? "synthetic" }),
     };
 }

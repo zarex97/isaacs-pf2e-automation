@@ -17,6 +17,7 @@ import TABLES from "./data/gm-core-creatures.json" with { type: "json" };
 import { parseFormula } from "./rules/dice.mjs";
 import { strike as strikeAction } from "./engine/actions.mjs";
 import { strikeEV } from "./engine/ev.mjs";
+import { bestiaryCell } from "./bestiary.mjs";
 
 const ROADMAPS = {
     brute: { perception: "low", ac: "low", fortitude: "high", reflex: "low", will: "low", hp: "high", attack: "moderate", damage: "extreme", speed: 25 },
@@ -108,7 +109,8 @@ export const BENCHMARK_LEVELS = [1, 5, 10, 15, 20];
  * Severe cell is one fight — the day's climax — with spell slots rationed as though two more were to come. Three
  * Severe fights back to back end in a TPK nearly every day, and a cell every class loses cannot tell them apart.
  */
-export function cellFor(entry, partyLevel, { fights = entry.severe ? 1 : 3, startDistance = 30 } = {}) {
+export function cellFor(entry, partyLevel, { fights = entry.severe ? 1 : 3, startDistance = 30, roster = "synthetic" } = {}) {
+    if (roster === "bestiary") return bestiaryCell(entry, partyLevel, { fights, startDistance });
     const specs = entry.roster.map(([archetype, offset], i) => enemy(archetype, partyLevel + offset, `${archetype}${i}`));
     const clamped = entry.roster.some(([, offset]) => partyLevel + offset < -1);
     return {

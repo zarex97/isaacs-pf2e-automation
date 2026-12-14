@@ -351,7 +351,7 @@ export function scoreOf(fight, actor, cand, state = actor) {
 }
 
 /** A buff's worth: each target's extra damage (attack and damage modifiers) or damage avoided (AC), over its duration. */
-function buffValue(fight, actor, action, targets) {
+export function buffValue(fight, actor, action, targets) {
     const mods = action.effect.modifiers ?? [];
     const sum = (domain) => mods.filter((m) => m.domains.includes(domain) || m.domains.includes("all")).reduce((s, m) => s + m.value, 0);
     const attack = sum("attack");

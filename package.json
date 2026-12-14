@@ -17,7 +17,8 @@
     "test:sim": "node build/test-sim.mjs",
     "sim:extract": "node build/sim-extract-paizo.mjs",
     "sim": "node sim/cli.mjs",
-    "sim:band": "node sim/band-cli.mjs"
+    "sim:band": "node sim/band-cli.mjs",
+    "sim:extract-bestiary": "node build/sim-extract-bestiary.mjs"
   },
   "engines": {
     "node": ">=22"

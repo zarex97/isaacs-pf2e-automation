@@ -2,7 +2,7 @@
 /**
  * npm run sim -- <class> [--subclass id | --family [--subclasses a,b] | --swaps [--subclass id]] [--levels 1,5,10,15,20] [--cells boss-moderate,…]
  *                        [--trials 2000] [--seed 1] [--workers n] [--out path.md] [--json path.json] [--no-band]
- *                        [--party classic|no-healer] [--shard k/n | --cache-only]
+ *                        [--party classic|no-healer] [--roster bestiary|synthetic] [--shard k/n | --cache-only]
  *
  * <class> is a spec module: a name under sim/classes/ ("fighter") or a path to one (a homebrew repo's spec).
  * Writes the Build's report as Markdown — to --out, or to stdout. With --family, every Subclass of the spec runs
@@ -23,6 +23,8 @@ import { catalogue, catalogueCounts, catalogueCoverage } from "./catalogue.mjs";
 import { BENCHMARK_LEVELS } from "./enemies.mjs";
 import { cacheStats } from "./cache.mjs";
 import { benchLine, benchOf, benchOfBand } from "./bench.mjs";
+import { rosterLine } from "./bestiary.mjs";
+import { MATRIX } from "./enemies.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {
@@ -55,6 +57,7 @@ const common = {
     seed: Number(flag("seed", 1)),
     workers: flag("workers") ? Number(flag("workers")) : undefined,
     party: flag("party"),
+    roster: flag("roster"),
     onProgress: (done, total, label) => process.stderr.write(`\r  ${done}/${total} ${label}`.padEnd(70)),
 };
 const started = Date.now();
@@ -94,8 +97,13 @@ if (args.includes("--swaps")) {
 const bench = benchOf(common);
 if (md != null) {
     md += `\n_${benchLine(bench)}_\n`;
-    if (band && benchOfBand(band).party !== bench.party) {
-        const note = `The Band in sim/data/band.json was measured with the ${benchOfBand(band).party} party, not this one: read Band positions with care.`;
+    if (bench.roster === "bestiary") {
+        const entries = common.cells ? MATRIX.filter((m) => common.cells.includes(m.id)) : MATRIX;
+        md += `\n_${rosterLine(entries, common.levels ?? BENCHMARK_LEVELS)}_\n`;
+    }
+    const banded = band ? benchOfBand(band) : null;
+    if (banded && (banded.party !== bench.party || banded.roster !== bench.roster)) {
+        const note = `The Band in sim/data/band.json was measured with the ${banded.party} party and the ${banded.roster} Roster, not these: read Band positions with care.`;
         md += `\n> ⚠ ${note}\n`;
         console.error(`  ⚠ ${note}`);
     }

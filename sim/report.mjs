@@ -1,6 +1,9 @@
 /**
  * A cell's results as Markdown: the KPIs with their spread, then each seat's pillars per round.
  */
+import { benchLine, benchOfBand } from "./bench.mjs";
+import { rosterLine } from "./bestiary.mjs";
+import { MATRIX } from "./enemies.mjs";
 const fmt = (n, digits = 1) => (Number.isFinite(n) ? n.toFixed(digits) : "—");
 const pct = (n) => `${fmt(100 * n)}%`;
 
@@ -91,6 +94,7 @@ export function renderBand(band) {
         "when its VORP sits between the Band's min and max.",
         "",
         benchLine(benchOfBand(band)),
+        ...(benchOfBand(band).roster === "bestiary" ? ["", rosterLine(MATRIX.filter((m) => band.cells[band.levels[0]]?.[m.id]), band.levels)] : []),
         "",
         "## The Band (min – max, median)",
         "",
@@ -305,5 +309,4 @@ export function renderBandMove(old, band, label = "v1") {
     }
     lines.push("");
     return lines.join("\n");
-}import { benchLine, benchOfBand } from "./bench.mjs";
-
+}
