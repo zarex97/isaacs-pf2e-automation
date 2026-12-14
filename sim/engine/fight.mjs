@@ -23,7 +23,7 @@ import { rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS, judge } from "../rules/degree.mjs";
 import { bestSustain, choose as greedyChoose, conditionPrice, effectsWorth, planValue, threatPerAction } from "../policy/greedy.mjs";
 import { dealDamage, execute, strike as strikeAction, sustainSpell } from "./actions.mjs";
-import { Telemetry, foesOf, isRanged, isUp, makeCombatant } from "./state.mjs";
+import { Telemetry, foesOf, isRanged, isUp, makeCombatant, reachOf } from "./state.mjs";
 import { dropAll, expire, lapse } from "./sustain.mjs";
 
 export class Fight {
@@ -323,10 +323,34 @@ export class Fight {
         if (kind === "stand") ({ source = null, feature = null } = c.conditions.get("prone") ?? {});
         else if (kind === "stride" && c.displacedBy) [source, feature] = [c.displacedBy, c.displacedFeature ?? null];
         if (kind === "stride") c.displacedBy = null;
+        // Kited (#156): a foe that stepped out of this creature's reach made it spend this Stride to close again —
+        // the damage that action would have dealt is damage the foe avoided by where it stood.
+        if (kind === "stride" && c.kitedBy) {
+            const kiter = this.byId.get(c.kitedBy);
+            c.kitedBy = null;
+            if (kiter && kiter.side !== c.side) {
+                const avoided = planValue(this, c, c.actionsLeft) - planValue(this, c, c.actionsLeft - 1);
+                if (avoided > 0) this.telemetry.add(kiter.seat, "mitigated", avoided, "kiting");
+            }
+        }
         if (!source || source === c.id) return;
         const shadow = planValue(this, c, c.actionsLeft) - planValue(this, c, c.actionsLeft - 1);
         this.creditDenial(source, 1, shadow, feature);
         this.emit("actionsLost", { actor: c, lost: 1, source, shadow });
+    }
+
+    /**
+     * After a creature moves of its own accord (engine/grid.mjs): each foe whose reach it was in and is no longer is
+     * marked kited by it, so the Stride that foe spends to close again is credited as damage avoided (#156).
+     */
+    afterMove(c, from) {
+        if (!isUp(c)) return;
+        const was = { spec: c.spec, position: from };
+        for (const f of foesOf(this, c)) {
+            if (!isUp(f)) continue;
+            const r = reachOf(f);
+            if (r && inReach(f, was, r) && !inReach(f, c, r)) f.kitedBy = c.id;
+        }
     }
 
     /** Flat DC 10 + dying: critical success −2, success −1, failure +1, critical failure +2. */
@@ -359,6 +383,7 @@ export class Fight {
     }
 
     endTurn(c) {
+        c.kitedBy = null;
         if (!c.dead) this.persistentDamage(c);
         if (c.sustaining?.length) lapse(this, c);
         endOfTurnDecrements(c);

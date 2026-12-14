@@ -15,12 +15,39 @@ import { affordable, areaTargets, costOf, traitsOf } from "../engine/actions.mjs
 import { checkOdds, healAverage, saveEV, strikeEV, strikeOutlook } from "../engine/ev.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
 import { SUSTAIN, againAction, live, sustainable } from "../engine/sustain.mjs";
+import { pushAway } from "../engine/grid.mjs";
 
 export const BASICS = {
     stride: { id: "stride", kind: "stride", cost: 1, traits: ["move"] },
     stand: { id: "stand", kind: "stand", cost: 1, traits: ["move"] },
     raiseShield: { id: "raise-shield", kind: "raise-shield", cost: 1 },
+    step: { id: "step", kind: "step", cost: 1, traits: ["move"] },
 };
+
+/**
+ * Step back (#156): a combatant that fights from range, in a melee foe's reach, may Step 5 feet out of it — no
+ * Reactive Strike — so the foe must spend an action closing again. Worth that action of the foe's, for each foe it
+ * leaves; the policy weighs it against shooting from where it stands.
+ */
+function stepBack(fight, actor, state) {
+    if (state.actionsLeft < 1 || cannotMove(actor)) return null;
+    const ranged = actor.spec.formation === "back" || reachOf(actor) === 0;
+    if (!ranged) return null;
+    const threats = foesOf(fight, actor).filter((f) => isUp(f) && reachOf(f) > 0 && distance(actor, f) <= reachOf(f));
+    if (!threats.length) return null;
+    const near = threats.sort((a, b) => distance(actor, a) - distance(actor, b))[0];
+    const from = actor.position;
+    retreatProbe(fight, actor, near);
+    const left = threats.filter((f) => distance(actor, f) > reachOf(f));
+    actor.position = from;
+    if (!left.length) return null;
+    return { action: BASICS.step, targets: [], away: near, leaves: left };
+}
+
+/** Where a Step back would put `actor`, without telling the fight it moved. */
+function retreatProbe(fight, actor, from) {
+    pushAway(fight, actor, from, 5);
+}
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  Threat estimates                                                                                 */
@@ -135,6 +162,8 @@ export function candidates(fight, actor, state = actor) {
     if (has(actor, "prone") && state.actionsLeft >= 1) out.push({ action: BASICS.stand, targets: [] });
     if (actor.spec.shield && !actor.effects.some((e) => e.shieldRaised)) out.push({ action: BASICS.raiseShield, targets: [] });
     if (state.actionsLeft >= 1 && actor.sustaining?.length) out.push(...sustainCandidates(fight, actor, state));
+    const back = stepBack(fight, actor, state);
+    if (back) out.push(back);
     const approach = approachFor(fight, actor);
     if (approach) out.push(approach);
     return out;
@@ -416,6 +445,8 @@ export function scoreOf(fight, actor, cand, state = actor) {
         case "raise-shield": return shieldValue(fight, actor);
         case "stand": return state.actionsLeft >= 2 ? 1e6 : 0.1;
         case "stride": return cand.approach ? 0.8 * Math.max(1, threatPerAction(fight, actor)) : 0;
+        // A Step back: about an action of each foe it leaves, which must close again (or find another target).
+        case "step": return cand.leaves ? 0.6 * cand.leaves.reduce((sum, f) => sum + threatPerAction(fight, f), 0) : 0;
         case "custom": return action.score?.(fight, actor, cand, state) ?? 0;
         case "sustain": return sustainValue(fight, actor, cand, state);
         default: return 0;

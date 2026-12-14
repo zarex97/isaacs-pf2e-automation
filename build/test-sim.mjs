@@ -736,6 +736,42 @@ const { party, squad } = await squadSetup();
 }
 
 {
+    // Damage avoided by position (#156): a Step out of a foe's reach, and the Stride it then spends, credited.
+    const { candidates } = await import("../sim/policy/greedy.mjs");
+    const archer = (over = {}) => fighter({ id: "archer", formation: "back", actions: [{ id: "bow", kind: "strike", attack: 15, damage: "1d8+2", type: "piercing", range: 100, traits: ["ranged"] }], ...over });
+    const setUp = (foeReach = 5) => {
+        const f = fightOf([archer()], [dummy({ id: "ogre", hp: 200, speed: 25, actions: [{ ...longsword, reach: foeReach }] })], 4);
+        f.memo = new Map();
+        f.round = 1;
+        const [a, o] = f.combatants;
+        a.position = { x: 0, y: 0 };
+        o.position = { x: 0, y: 5 };
+        a.actionsLeft = 3;
+        o.actionsLeft = 3;
+        return { f, a, o };
+    };
+    {
+        const { f, a } = setUp(5);
+        const front = setUp(5);
+        front.a.spec = { ...front.a.spec, formation: "front", actions: [longsword] };
+        check("avoided: an archer in a foe's reach is offered a Step back; a front-liner, or one a reach-10 foe still holds, is not",
+            [candidates(f, a).some((c) => c.action.kind === "step"), candidates(front.f, front.a).some((c) => c.action.kind === "step"), candidates(setUp(10).f, setUp(10).a).some((c) => c.action.kind === "step")],
+            [true, false, false]);
+    }
+    {
+        const { f, a, o } = setUp(5);
+        const { execute } = await import("../sim/engine/actions.mjs");
+        const step = candidates(f, a).find((c) => c.action.kind === "step");
+        execute(f, a, step);
+        const kited = o.kitedBy;
+        const before = f.telemetry.seat("archer").mitigated;
+        f.turn(o);
+        check("avoided: a foe left behind by a Step is kited, and the Stride it spends to close is credited to the archer",
+            [kited, f.telemetry.seat("archer").mitigated > before], ["archer", true]);
+    }
+}
+
+{
     // Per-class checks: every module in build/sim-checks (each batch adds its own).
     const fsx = await import("node:fs");
     const { runBuild } = await import("../sim/matrix.mjs");
