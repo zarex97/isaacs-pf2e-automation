@@ -267,6 +267,15 @@ class turns out to depend on it.
     `"all"`, pf2e's default — 401 of the 451 area spells). An ally caught counts against the cast, weighed 1.5 times
     a foe, so a caster spares its own unless the trade is worth it. A spec's hand-written class feature still catches
     enemies only unless it says otherwise; going through them is left for later.
+  - **Targeting by Priority** (#159, `--targeting priority`, the default; `expected` is the targeting before it).
+    A creature's Priority is what its next turn is expected to contribute — its best plan's worth in hit points
+    (damage, healing, buffs, debuffs, denial), read once a round — over how hard it is to drop: Hit Points left over
+    the chance its foes' attacks hit its AC. Among the targets of one action a creature picks by score weighed by
+    Priority (×0.75 to ×1.5 against its side's average), so focus chooses whom, never which action. Enemies close on
+    the Priority they can reach soonest; a party member closes on the foe nearest the ally it most wants kept up; a
+    healer mends the more valuable of two wounded allies first. Bodies do not block yet: a Stride walks through
+    squares, and no one forms a line. The per-class ordering checks keep `expected` targeting, as they test a
+    class's own mechanics. Planning every creature's turn once a round costs about twice the time per fight.
   - **Damage avoided by position** (#156). A combatant that fights from range (`formation: "back"`, or no melee
     reach), standing in a melee foe's reach, may Step 5 feet out of it — no Reactive Strike — weighed at about an
     action of each foe it leaves. A creature that moves of its own accord out of a foe's reach marks that foe kited;

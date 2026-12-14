@@ -262,8 +262,9 @@ A condition kept off an ally — resisted, avoided or removed — priced by its 
 taken from that ally. The mirror of Action denial, credited to whoever kept it off.
 
 **Priority**:
-How much a side wants a creature gone, or kept up: the damage it is expected to deal in a round over how hard it
-is to drop. Enemies focus the highest Priority they can reach; allies protect their own.
+How much a side wants a creature gone, or kept up: what its next turn is expected to contribute — damage, healing,
+help and hindrance alike — over how hard it is to drop. Enemies focus the highest Priority they can reach; allies
+protect their own.
 _Avoid_: threat — Threat per action is the policy's own measure of what one action is worth.
 
 **Roster**:

@@ -42,6 +42,7 @@ export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins 
             plugins,
             roundCap,
             startDistance: cell.startDistance,
+            targeting: cell.targeting,
             severe: cell.severe,
             budgetFights: cell.budgetFights,
             restMinutes: cell.restMinutes,

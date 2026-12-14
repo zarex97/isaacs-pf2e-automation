@@ -383,11 +383,88 @@ export function bestSustain(fight, actor, filter = null) {
 }
 
 /** Stride toward the nearest foe when nothing it wants to do can reach one; ranged combatants close to range. */
+/* ------------------------------------------------------------------------------------------------ */
+/*  Priority (#159)                                                                                  */
+/* ------------------------------------------------------------------------------------------------ */
+
+/** Above 0 while a plan is being priced: closing then takes the nearest foe, not the one Priority would pick. */
+let pricing = 0;
+
+/** The best Strike attack bonus a creature has, or a level-appropriate guess. */
+function bestAttack(c) {
+    const strikes = c.spec.actions.filter((a) => a.kind === "strike" && Number.isFinite(a.attack));
+    return strikes.length ? Math.max(...strikes.map((a) => a.attack)) : (c.level ?? 1) + 10;
+}
+
+/**
+ * Priority: how much a side wants a creature gone, or kept up — what its next turn is expected to contribute (its best
+ * plan's worth: damage, healing, buffs, debuffs and denial, all in hit points) over how hard it is to drop (its Hit
+ * Points left, divided by how often its foes' attacks hit its AC). A cleric about to heal 30 counts as a fighter about
+ * to deal 30; of two that contribute alike, the one that drops easier comes first.
+ */
+export function priorityOf(fight, c) {
+    return memo(fight, `pr:${c.id}`, () => {
+        if (!isUp(c)) return 0;
+        // Its next turn's worth, read once a round (a plan is costly); how easily it drops, read live.
+        fight.contribution ??= new Map();
+        const key = `${fight.round}:${c.id}`;
+        if (!fight.contribution.has(key)) fight.contribution.set(key, Math.max(0, planValue(fight, c, 3)));
+        const dpr = fight.contribution.get(key);
+        const foes = foesOf(fight, c).filter(isUp);
+        const attack = foes.length ? foes.reduce((s, f) => s + bestAttack(f), 0) / foes.length : (c.level ?? 1) + 10;
+        const hit = Math.max(0.05, Math.min(0.95, (21 + attack - (c.spec.ac ?? 10)) / 20));
+        return dpr / Math.max(1, (c.hp + c.temp) / hit);
+    });
+}
+
+/** A target's Priority against the mean of its side's: 0 for the average, up to 1 above, down to −0.5 below. */
+function relativePriority(fight, t) {
+    const pool = (t.side === "party" ? fight.party() : fight.enemies?.() ?? fight.combatants.filter((c) => c.side === t.side)).filter(isUp);
+    const mean = pool.reduce((s, c) => s + priorityOf(fight, c), 0) / Math.max(1, pool.length);
+    if (!mean) return 0;
+    return Math.max(-0.5, Math.min(1, priorityOf(fight, t) / mean - 1));
+}
+
+/**
+ * Focus (#159): an attack on a single foe is weighed up by its Priority, so a side spends its blows on what it most
+ * wants gone; a heal on an ally likewise, so the most valuable ally is kept up first. Only for choosing — a Shadow
+ * turn's price (planValue) stays in hit points.
+ */
+function focus(fight, actor, cand) {
+    if (fight.targeting === "expected") return 1;
+    const t = cand.targets?.length === 1 ? cand.targets[0] : null;
+    if (!t || t === actor) return 1;
+    const kind = cand.action.kind;
+    const hostile = t.side !== actor.side && (kind === "strike" || kind === "check" || (kind === "save" && (!cand.action.area || cand.action.area.type === "single")));
+    const helpful = t.side === actor.side && kind === "heal";
+    if (!hostile && !helpful) return 1;
+    return 1 + 0.5 * relativePriority(fight, t);
+}
+
+/** Where a creature closes: an enemy on the Priority it can reach soonest; a party member on the foe nearest the ally it most wants kept up. */
+function approachTarget(fight, actor, foes) {
+    if (pricing || fight.targeting === "expected") return foes.reduce((a, b) => (distance(actor, a) <= distance(actor, b) ? a : b));
+    const speed = Math.max(5, actor.spec.speed ?? 25);
+    if (actor.side === "enemy") {
+        return foes.reduce((best, f) => {
+            const v = (priorityOf(fight, f) + 1e-6) / (1 + distance(actor, f) / (2 * speed));
+            return !best || v > best.v ? { f, v } : best;
+        }, null).f;
+    }
+    const allies = alliesOf(fight, actor).filter((a) => a !== actor && isUp(a));
+    const ward = allies.sort((a, b) => priorityOf(fight, b) - priorityOf(fight, a))[0];
+    const nearest = foes.reduce((a, b) => (distance(actor, a) <= distance(actor, b) ? a : b));
+    if (!ward) return nearest;
+    const threat = foes.reduce((a, b) => (distance(ward, a) <= distance(ward, b) ? a : b));
+    // Protect the ward when its threat is within two Strides; else the nearest foe.
+    return distance(actor, threat) <= 2 * speed ? threat : nearest;
+}
+
 function approachFor(fight, actor) {
     if (cannotMove(actor)) return null;
-    const foes = foesOf(fight, actor);
+    const foes = foesOf(fight, actor).filter(isUp);
     if (!foes.length) return null;
-    const nearest = foes.reduce((a, b) => (distance(actor, a) <= distance(actor, b) ? a : b));
+    const nearest = approachTarget(fight, actor, foes);
     const melee = actor.spec.actions.filter((a) => a.kind === "strike" && !isRanged(a));
     const reach = reachOf(actor);
     if (melee.length && distance(actor, nearest) > reach) {
@@ -521,11 +598,23 @@ function scored(fight, actor, state) {
     });
 }
 
-/** The best candidate worth taking, or null to end the turn. */
+/**
+ * The best candidate worth taking, or null to end the turn. Focus (#159) chooses the target, not the action: within
+ * each action its candidates are ranked by score weighed by Priority, and the actions then compete on their own
+ * scores — so a blast is aimed at the foe the side most wants gone without ever outranking a better area.
+ */
 export function choose(fight, actor) {
     const list = scored(fight, actor, actor);
+    const byAction = new Map();
+    for (const x of list) {
+        if (!(x.s > 0)) continue;
+        const key = x.cand.action;
+        const w = x.s * focus(fight, actor, x.cand);
+        const held = byAction.get(key);
+        if (!held || w > held.w) byAction.set(key, { ...x, w });
+    }
     let best = null;
-    for (const x of list) if (x.s > 0 && (!best || x.s > best.s)) best = x;
+    for (const x of byAction.values()) if (!best || x.s > best.s) best = x;
     return best?.cand ?? null;
 }
 
@@ -534,6 +623,16 @@ export function choose(fight, actor) {
  * scores it would take, MAP advancing as it attacks. The difference between two plans is a Shadow turn's price.
  */
 export function planValue(fight, actor, actions, attacksMade = 0) {
+    // Pricing a plan never asks for Priority (closing takes the nearest foe), so the two never call each other round.
+    pricing++;
+    try {
+        return planTurn(fight, actor, actions, attacksMade);
+    } finally {
+        pricing--;
+    }
+}
+
+function planTurn(fight, actor, actions, attacksMade) {
     // `sustained`: the spells a plan has already Sustained, so a Sustain (or a free one) is counted once.
     const state = { actionsLeft: actions, attacksMade, sustained: new Set() };
     let total = 0;

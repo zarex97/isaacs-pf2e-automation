@@ -19,7 +19,7 @@ import { Telemetry, makeCombatant } from "./state.mjs";
  * @param o.plugins
  * @param o.restMinutes minutes of rest between fights (default 10)
  * @param o.severe      whether the fights are Severe (an extra slot each)
- * @param o.roundCap, o.startDistance — passed to each Fight
+ * @param o.roundCap, o.startDistance, o.targeting — passed to each Fight
  */
 export function runDay(o) {
     // A companion (an animal companion, an eidolon, a construct) is an extra combatant on its owner's seat (#128).
@@ -40,6 +40,7 @@ export function runDay(o) {
             telemetry,
             roundCap: o.roundCap,
             startDistance: o.startDistance,
+            targeting: o.targeting,
             allowance: slotPlan(alive, Math.max(o.encounters.length, o.budgetFights ?? 0) - i, o.severe),
             fightsLeft: o.encounters.length - i,
             log: o.log,
