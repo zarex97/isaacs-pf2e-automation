@@ -659,6 +659,83 @@ const { party, squad } = await squadSetup();
 }
 
 {
+    // Every condition modelled and credited (#155).
+    const { conditionPrice } = await import("../sim/policy/greedy.mjs");
+    const { applyEffects, saveAction } = await import("../sim/engine/actions.mjs");
+    const make = (seed = 5) => {
+        const f = fightOf([fighter({ id: "hero" }), fighter({ id: "aide" })], [dummy({ id: "brute", hp: 200, actions: [longsword] })], seed);
+        f.memo = new Map();
+        f.round = 1;
+        const [hero, aide, brute] = f.combatants;
+        hero.position = { x: 0, y: 0 };
+        aide.position = { x: 5, y: 0 };
+        brute.position = { x: 0, y: 5 };
+        return { f, hero, aide, brute };
+    };
+    {
+        const { f, hero, brute } = make();
+        check("conditions: frightened 2 costs a striker something, and a stronger condition costs more",
+            [conditionPrice(f, brute, "frightened", 2) > 0, conditionPrice(f, brute, "paralyzed") > conditionPrice(f, brute, "frightened", 1), conditionPrice(f, hero, "frightened", 2) > 0], [true, true, true]);
+    }
+    {
+        const { f, hero, brute } = make();
+        brute.conditions.set("paralyzed", { slug: "paralyzed", value: 1, source: hero.id, expiry: null });
+        const before = f.telemetry.seat("hero").denialValue;
+        const hp = hero.hp;
+        f.turn(brute);
+        check("conditions: a paralyzed creature loses its turn, credited to whoever paralyzed it", [hero.hp, f.telemetry.seat("hero").denialValue > before], [hp, true]);
+    }
+    {
+        const { f, hero, brute } = make();
+        brute.conditions.set("fleeing", { slug: "fleeing", value: 1, source: hero.id, expiry: null });
+        const was = Math.abs(brute.position.y - hero.position.y);
+        f.turn(brute);
+        check("conditions: a fleeing creature spends its turn running away", Math.abs(brute.position.y - hero.position.y) > was, true);
+    }
+    {
+        const { f, hero, brute } = make();
+        brute.conditions.set("fascinated", { slug: "fascinated", value: 1, source: hero.id, expiry: null });
+        const { candidates } = await import("../sim/policy/greedy.mjs");
+        brute.spec = { ...brute.spec, actions: [longsword, { id: "chant", kind: "custom", cost: 1, traits: ["concentrate"], candidates: () => [{ targets: [] }], score: () => 50, run: () => {} }] };
+        brute.actionsLeft = 3;
+        check("conditions: fascinated rules out concentrate actions", candidates(f, brute).some((c) => c.action.id === "chant"), false);
+    }
+    {
+        const { f, hero } = make();
+        applyEffects(f, hero, hero, [{ type: "condition", slug: "drained", value: 2 }]);
+        check("conditions: drained 2 at 5th takes 10 Hit Points and 10 maximum", [hero.maxHp, hero.hp], [fighter().hp - 10, fighter().hp - 10]);
+    }
+    {
+        // Condition averted: an ally's bonus to the hero's Will save, when it turns a failure into a success, is credited.
+        const { f, hero, aide, brute } = make(9);
+        let credited = 0;
+        const scare = { id: "scare", kind: "save", save: "will", dc: 22, basic: false, damage: [], area: { type: "single" }, effects: { failure: [{ type: "condition", slug: "frightened", value: 2 }], criticalFailure: [{ type: "condition", slug: "frightened", value: 3 }] } };
+        for (let i = 0; i < 200; i++) {
+            hero.conditions.delete("frightened");
+            hero.effects = [];
+            addEffect(hero, { slug: "courage", modifiers: [{ domains: ["will"], value: 2, type: "status" }] }, aide.id);
+            f.memo = new Map();
+            saveAction(f, brute, { action: scare, targets: [hero] });
+        }
+        credited = f.telemetry.seat("aide").mitigated;
+        check("conditions: a save bonus that keeps frightened off an ally is credited as Condition averted", credited > 0, true);
+    }
+    {
+        const { f, hero, aide } = make();
+        hero.conditions.set("frightened", { slug: "frightened", value: 2, source: "brute", expiry: null });
+        applyEffects(f, aide, hero, [{ type: "remove", slug: "frightened" }], "clear-mind");
+        check("conditions: taking frightened off an ally is credited to who took it off", [hero.conditions.has("frightened"), f.telemetry.seat("aide").mitigated > 0], [false, true]);
+    }
+    {
+        const { f, hero, brute } = make(3);
+        brute.conditions.set("stupefied", { slug: "stupefied", value: 4, source: hero.id, expiry: null });
+        let lost = 0;
+        for (let i = 0; i < 400; i++) if (f.stupefiedFails(brute, { spell: true, cost: 2 })) lost++;
+        check(`conditions: stupefied 4 loses a spell on a failed DC 9 flat check, about 40% (${(lost / 4).toFixed(0)}%)`, lost > 120 && lost < 200, true);
+    }
+}
+
+{
     // Per-class checks: every module in build/sim-checks (each batch adds its own).
     const fsx = await import("node:fs");
     const { runBuild } = await import("../sim/matrix.mjs");
