@@ -558,6 +558,13 @@ const { party, squad } = await squadSetup();
 
     const { stable } = await import("../sim/cache.mjs");
     check("cache: a spec's key text is stable across key order and holds its code", [stable({ b: 1, a: [2] }) === stable({ a: [2], b: 1 }), stable({ f: () => 1 }) !== stable({ f: () => 2 })], [true, true]);
+    const { shardOf, shardOfKey } = await import("../sim/cache.mjs");
+    const crypto = await import("node:crypto");
+    const keys = Array.from({ length: 400 }, (_, i) => crypto.createHash("sha256").update(String(i)).digest("hex").slice(0, 32));
+    const sizes = Array(7).fill(0);
+    for (const k of keys) sizes[shardOfKey(k, 7)]++;
+    check("spread run: every key falls in one Shard of seven, and none is left empty", [sizes.reduce((x, y) => x + y), Math.min(...sizes) > 0], [400, true]);
+    check("spread run: SIM_SHARD reads k/n and refuses anything else", [shardOf("3/20"), shardOf(undefined), ["20/20", "x", "1/0"].map((v) => { try { shardOf(v); return "read"; } catch { return "refused"; } })], [{ k: 3, n: 20 }, null, ["refused", "refused", "refused"]]);
 
     // A companion: commanded, it acts inside its owner's turn; its fall is not a character's.
     const { commandAction } = await import("../sim/engine/companions.mjs");

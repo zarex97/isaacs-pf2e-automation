@@ -1,0 +1,156 @@
+# A Spread run (Docs/simulator.md): one Simulator command split into Shards, each on its own runner, their caches
+# merged and the report written from the merge. The result is the same as one run on one machine.
+#
+# Run it from the Actions tab, or:
+#   gh workflow run spread-run.yml -f command="isaacsHBPF2e/sim/saint.mjs --swaps --out report/saint-swaps.md"
+#   gh workflow run spread-run.yml -f tool=band -f command="--archive v2"
+# then fetch the report with `gh run download <run id> -n report`.
+#
+# Paths in the command are from the workspace, where this repo is `isaacs-pf2e-automation/` and the homebrew repo
+# `isaacsHBPF2e/`. Write the report under `report/`. A Shard that fails or runs out of time still uploads what it
+# finished, and re-running the failed jobs picks up from there.
+name: Spread run
+
+on:
+  workflow_dispatch:
+    inputs:
+      tool:
+        description: "sim (npm run sim) or band (npm run sim:band)"
+        type: choice
+        options: [sim, band]
+        default: sim
+      command:
+        description: "Its arguments, e.g. isaacsHBPF2e/sim/saint.mjs --swaps --out report/saint-swaps.md"
+        required: true
+      shards:
+        description: "How many Shards (20 runners at most run at once)"
+        default: "20"
+      homebrew-ref:
+        description: "The isaacsHBPF2e branch, tag or commit to check out"
+        default: main
+
+run-name: "Spread run: ${{ inputs.tool }} ${{ inputs.command }}"
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "26"
+  COMMAND: ${{ inputs.command }}
+  SIM_CACHE: ${{ github.workspace }}/cache
+  CLI: ${{ inputs.tool == 'band' && 'band-cli.mjs' || 'cli.mjs' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+      screen: ${{ steps.plan.outputs.screen }}
+    steps:
+      - id: plan
+        env:
+          N: ${{ inputs.shards }}
+        run: |
+          [[ "$N" =~ ^[0-9]+$ ]] && (( N >= 1 && N <= 256 )) || { echo "::error::shards must be 1 to 256"; exit 1; }
+          echo "shards=$(node -e 'console.log(JSON.stringify([...Array(+process.env.N).keys()]))')" >> "$GITHUB_OUTPUT"
+          # Swaps confirm the best screened picks, so their confirm cells are only known once the screen is merged.
+          if [[ " $COMMAND " == *" --swaps "* && " $COMMAND " != *" --no-confirm "* ]]; then echo "screen=true" >> "$GITHUB_OUTPUT"; else echo "screen=false" >> "$GITHUB_OUTPUT"; fi
+
+  screen:
+    needs: plan
+    if: needs.plan.outputs.screen == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: isaacs-pf2e-automation }
+      - uses: actions/checkout@v4
+        with: { repository: zarex97/isaacsHBPF2e, ref: "${{ inputs.homebrew-ref }}", path: isaacsHBPF2e }
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}" }
+      - name: What this Shard finished before (a re-run)
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: "cache-screen-${{ matrix.shard }}", path: prev }
+      - name: Run the screen
+        run: |
+          mkdir -p cache new; cp prev/*.json cache/ 2>/dev/null || true
+          touch .marker
+          timeout 330m node "isaacs-pf2e-automation/sim/$CLI" $COMMAND --no-confirm --shard ${{ matrix.shard }}/${{ inputs.shards }}
+      - name: Keep what it ran
+        if: always()
+        run: |
+          mkdir -p new; cp prev/*.json new/ 2>/dev/null || true
+          find cache -name '*.json' -newer .marker -exec cp {} new/ \;
+          echo "$(ls new | wc -l) cells"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "cache-screen-${{ matrix.shard }}", path: new, overwrite: true, if-no-files-found: ignore, retention-days: 7 }
+
+  run:
+    needs: [plan, screen]
+    if: always() && !cancelled() && needs.plan.result == 'success' && (needs.screen.result == 'success' || needs.screen.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: isaacs-pf2e-automation }
+      - uses: actions/checkout@v4
+        with: { repository: zarex97/isaacsHBPF2e, ref: "${{ inputs.homebrew-ref }}", path: isaacsHBPF2e }
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}" }
+      - name: The merged screen
+        if: needs.plan.outputs.screen == 'true'
+        uses: actions/download-artifact@v4
+        with: { pattern: "cache-screen-*", merge-multiple: true, path: cache }
+      - name: What this Shard finished before (a re-run)
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with: { name: "cache-run-${{ matrix.shard }}", path: prev }
+      - name: Run
+        run: |
+          mkdir -p cache new; cp prev/*.json cache/ 2>/dev/null || true
+          touch .marker
+          timeout 330m node "isaacs-pf2e-automation/sim/$CLI" $COMMAND --shard ${{ matrix.shard }}/${{ inputs.shards }}
+      - name: Keep what it ran
+        if: always()
+        run: |
+          mkdir -p new; cp prev/*.json new/ 2>/dev/null || true
+          find cache -name '*.json' -newer .marker -exec cp {} new/ \;
+          echo "$(ls new | wc -l) cells"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "cache-run-${{ matrix.shard }}", path: new, overwrite: true, if-no-files-found: ignore, retention-days: 7 }
+
+  report:
+    needs: [plan, screen, run]
+    if: always() && !cancelled() && needs.run.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: isaacs-pf2e-automation }
+      - uses: actions/checkout@v4
+        with: { repository: zarex97/isaacsHBPF2e, ref: "${{ inputs.homebrew-ref }}", path: isaacsHBPF2e }
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}" }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "cache-*", merge-multiple: true, path: cache }
+      - name: Write the report from the merged cache
+        run: |
+          echo "$(ls cache | wc -l) cells merged"
+          mkdir -p report
+          node "isaacs-pf2e-automation/sim/$CLI" $COMMAND --cache-only
+          if [[ "$CLI" == band-cli.mjs ]]; then
+            cp isaacs-pf2e-automation/sim/data/band*.json isaacs-pf2e-automation/Docs/sim/band*.md report/
+          fi
+          ls -la report
+      - uses: actions/upload-artifact@v4
+        with: { name: report, path: report, retention-days: 30 }

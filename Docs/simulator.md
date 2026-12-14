@@ -13,6 +13,8 @@ npm run sim -- ../isaacsHBPF2e/sim/soulbound.mjs --subclass senbonzakura   # a s
 npm run sim -- rogue --family --out report.md   # every Subclass against one baseline: the family report
 npm run sim -- fighter --swaps [--subclass x]   # every Slot's alternatives against the Default line (300-trial screen, 2000 confirm)
 SIM_CACHE=dir / SIM_NO_CACHE=1                   # where finished cells are kept (default sim/.cache), or no cache
+npm run sim -- fighter --swaps --shard 3/20     # one Shard of a Spread run: its own cells into the cache, no report
+npm run sim -- fighter --swaps --cache-only     # the report from a merged cache; fails on any cell missing from it
 npm run sim:extract                          # re-read the Paizo snapshot from ../pf2e-14-dev (or PF2E_PATH)
 npm run sim:band                             # Paizo's Band and sibling tolerance → sim/data/band.json, Docs/sim/band.md
 npm run test:sim                             # the Simulator's checks
@@ -31,8 +33,30 @@ const score = vorp(test, baseline);                                          // 
 A **cell** is one benchmark encounter repeated through an adventuring day:
 `{ name, fights: 3, make(rng) → enemy specs, startDistance: 30, severe?, restMinutes? }`. For worker threads the
 cell comes from a module whose export returns `{ party, cell, plugins?, roundCap? }`, because specs carry functions
-and functions cannot be posted to a worker. Shards have fixed seeds, so the result depends on the seed and the
-trial count, not on how many workers ran.
+and functions cannot be posted to a worker. Trial blocks have fixed seeds, so the result depends on the seed and
+the trial count, not on how many workers ran.
+
+### A Spread run
+
+A long command — a homebrew class's Swaps, a new Band — runs as many Shards at once on GitHub's runners, through
+`.github/workflows/spread-run.yml` (free on a public repository; twenty runners of four cores at a time):
+
+```sh
+gh workflow run spread-run.yml -f command="isaacsHBPF2e/sim/saint.mjs --swaps --out report/saint-swaps.md"
+gh workflow run spread-run.yml -f tool=band -f command="--archive v2" -f shards=20
+gh run download <run id> -n report             # then commit the report as usual
+```
+
+- Each cell belongs to the one Shard its cache key falls in, so no two Shards run the same cell, and a cell shared
+  by many items (a baseline) runs once.
+- A Shard walks the whole command, plays every cell not its own for one trial that is kept nowhere, and uploads its
+  cache entries. The report job merges them and writes the report with `--cache-only`, so it is the same report a
+  single machine would write, or an error naming a cell that is missing.
+- Swaps take two rounds: the screen (`--no-confirm`) first, because which picks are confirmed depends on it.
+- A Shard stops itself at five and a half hours, before GitHub's six, and uploads what it finished; re-running the
+  failed jobs resumes it.
+- The cache key includes the engine's files as checked out, so a runner's cache and a Windows checkout's never
+  share entries.
 
 ## The benchmark
 

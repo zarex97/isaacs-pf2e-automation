@@ -3,8 +3,8 @@
  * posted to a worker, so a worker is given a module to import instead: its export, called with `args`, returns
  * `{ party, cell, plugins?, roundCap? }`.
  *
- * Trials are cut into fixed shards, each with its own seed derived from the run's seed and the shard's index, and
- * merged in shard order — so the result depends on the seed and the trial count, never on how many workers ran.
+ * Trials are cut into fixed trial blocks, each with its own seed derived from the run's seed and the block's index, and
+ * merged in block order — so the result depends on the seed and the trial count, never on how many workers ran.
  *
  * The workers are a pool kept for the life of the process and reused cell after cell, so a run of many small cells
  * (a Swap screen) pays for starting threads once. Idle threads are stopped after a short wait, so a script ends
@@ -14,9 +14,9 @@ import os from "node:os";
 import { Worker } from "node:worker_threads";
 import { mergeTrials, summarizeTrials } from "./run.mjs";
 
-export const SHARD = 250;
+export const BLOCK = 250;
 
-export function shardSeed(seed, index) {
+export function blockSeed(seed, index) {
     return (Math.imul(seed, 100003) + Math.imul(index + 1, 2654435761)) >>> 0;
 }
 
@@ -64,12 +64,12 @@ function acquire(limit) {
     return new Promise((resolve) => waiting.push(resolve));
 }
 
-async function runShard(job, shard, limit) {
+async function runBlock(job, block, limit) {
     const worker = await acquire(limit);
     const id = nextId++;
     return new Promise((resolve, reject) => {
         pending.set(id, { resolve, reject, worker });
-        worker.postMessage({ id, job, shard });
+        worker.postMessage({ id, job, block });
     });
 }
 
@@ -83,11 +83,11 @@ async function runShard(job, shard, limit) {
 export async function runCellParallel(o) {
     const trials = o.trials ?? 10000;
     const seed = o.seed ?? 1;
-    const shards = [];
-    for (let i = 0, left = trials; left > 0; i++, left -= SHARD) shards.push({ index: i, trials: Math.min(SHARD, left), seed: shardSeed(seed, i) });
+    const blocks = [];
+    for (let i = 0, left = trials; left > 0; i++, left -= BLOCK) blocks.push({ index: i, trials: Math.min(BLOCK, left), seed: blockSeed(seed, i) });
     const limit = Math.max(1, o.workers ?? os.cpus().length - 1);
     const job = { module: String(o.module), exportName: o.export ?? "default", args: o.args, key: JSON.stringify([String(o.module), o.export ?? "default", o.args]) };
-    const done = await Promise.all(shards.map((s) => runShard(job, s, limit)));
+    const done = await Promise.all(blocks.map((s) => runBlock(job, s, limit)));
     return summarizeTrials(mergeTrials(done.map((d) => d.raw)), done[0]?.name);
 }
 

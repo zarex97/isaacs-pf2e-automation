@@ -3,6 +3,11 @@
  * and a seed — is kept on disk, keyed by a hash of the engine's files, the Build's spec as built (data and the code
  * of its actions and plugins), and the run's arguments. A rerun skips what is cached; a changed engine or spec
  * changes its own keys and runs again. `SIM_CACHE` moves the folder; `SIM_NO_CACHE=1` turns it off.
+ *
+ * A Spread run (Docs/simulator.md): with `SIM_SHARD=k/n` a cell missing from the cache is run only by the Shard its
+ * key falls in, and every other Shard plays it for one trial, kept nowhere, so the command still walks every item
+ * and its own output is meaningless. The Shards' caches, merged, hold each cell once. `SIM_CACHE_ONLY=1` then refuses
+ * to run anything, so a report written from the merge is the same as one run on a single machine, or an error.
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -53,6 +58,22 @@ async function seatHash(args) {
     return h;
 }
 
+/** `SIM_SHARD` as `{ k, n }`, or null. Read at each call, so a CLI may set it after importing this module. */
+export function shardOf(env = process.env.SIM_SHARD) {
+    if (!env) return null;
+    const m = /^(\d+)\/(\d+)$/.exec(env);
+    if (!m || Number(m[2]) < 1 || Number(m[1]) >= Number(m[2])) throw new Error(`SIM_SHARD must read k/n with 0 ≤ k < n, not "${env}"`);
+    return { k: Number(m[1]), n: Number(m[2]) };
+}
+
+/** The Shard of n a cache key belongs to: every key in exactly one, whatever order the items are met in. */
+export function shardOfKey(key, n) {
+    return parseInt(key.slice(0, 8), 16) % n;
+}
+
+/** What this process did with the cells it was asked for. */
+export const cacheStats = { hits: 0, ran: 0, deferred: 0 };
+
 /** `runCellParallel`, through the cache. */
 export async function runCellCached(opts) {
     if (process.env.SIM_NO_CACHE === "1") return runCellParallel(opts);
@@ -63,11 +84,20 @@ export async function runCellCached(opts) {
     const file = path.join(CACHE_DIR, `${key}.json`);
     if (fs.existsSync(file)) {
         try {
-            return JSON.parse(fs.readFileSync(file, "utf8"));
+            const cached = JSON.parse(fs.readFileSync(file, "utf8"));
+            cacheStats.hits++;
+            return cached;
         } catch {
             // a half-written file from an interrupted run: run it again
         }
     }
+    if (process.env.SIM_CACHE_ONLY === "1") throw new Error(`SIM_CACHE_ONLY: cell ${key} is not in ${CACHE_DIR} — a Shard of the Spread run did not finish`);
+    const shard = shardOf();
+    if (shard && shardOfKey(key, shard.n) !== shard.k) {
+        cacheStats.deferred++;
+        return runCellParallel({ ...opts, trials: 1 });
+    }
+    cacheStats.ran++;
     const result = await runCellParallel(opts);
     fs.mkdirSync(CACHE_DIR, { recursive: true });
     const tmp = `${file}.${process.pid}.tmp`;
