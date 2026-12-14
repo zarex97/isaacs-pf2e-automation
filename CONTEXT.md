@@ -257,6 +257,19 @@ _Avoid_: snapshot — a Snapshot is a rider's frozen origin.
 Actions an enemy loses to a condition or forced movement, priced by its Shadow turn.
 _Avoid_: control, for the same reason as Reference party.
 
+**Condition averted**:
+A condition kept off an ally — resisted, avoided or removed — priced by its own Shadow turn: what it would have
+taken from that ally. The mirror of Action denial, credited to whoever kept it off.
+
+**Priority**:
+How much a side wants a creature gone, or kept up: the damage it is expected to deal in a round over how hard it
+is to drop. Enemies focus the highest Priority they can reach; allies protect their own.
+_Avoid_: threat — Threat per action is the policy's own measure of what one action is worth.
+
+**Roster**:
+The kind of enemies a benchmark encounter is built from: the synthetic creatures of GM Core's tables, or a fixed
+sample of real bestiary creatures. A Band names the Roster and the Reference party it was measured against.
+
 **Mispricing**:
 A feature whose credited value in the Simulator disagrees with the points price its class guide gives it.
 
