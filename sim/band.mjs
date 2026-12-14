@@ -21,7 +21,11 @@ export const BAND_CLASSES = ["fighter", "barbarian", "rogue", "ranger", "monk", 
 /** Band v2 (#135): every Paizo class spec in sim/classes — all but the shared helpers and the replacement. */
 export function bandClasses() {
     const dir = new URL("./classes/", import.meta.url);
-    return fs.readdirSync(dir).filter((f) => f.endsWith(".mjs") && !["paizo.mjs", "replacement.mjs"].includes(f)).map((f) => f.replace(/\.mjs$/, "")).sort();
+    // A class spec exports `build`; the shared helpers (paizo, casting) and the replacement are not classes.
+    return fs.readdirSync(dir)
+        .filter((f) => f.endsWith(".mjs") && !["paizo.mjs", "replacement.mjs", "casting.mjs"].includes(f))
+        .filter((f) => /export\s+function\s+build\b/.test(fs.readFileSync(new URL(f, dir), "utf8")))
+        .map((f) => f.replace(/\.mjs$/, "")).sort();
 }
 
 /** Band v2's subclass families: every class spec with two Subclasses or more. */
