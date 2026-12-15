@@ -107,42 +107,233 @@ function along(from, to, feet) {
     return walk(from, { x, y }) <= feet ? { x, y } : { x: from.x + Math.sign(to.x - from.x) * SQUARE * Math.floor(feet / SQUARE / 1.5), y: from.y + Math.sign(to.y - from.y) * SQUARE * Math.floor(feet / SQUARE / 1.5) };
 }
 
+/** Squares a creature's foes stand on (no passing) and that anyone stands on (no stopping), `c` aside. */
+function bodies(fight, c) {
+    const foes = new Map();
+    const anyone = new Set();
+    for (const o of fight?.combatants ?? []) {
+        if (o === c || o.dead || o.hp <= 0) continue;
+        const s = sideOf(o);
+        for (let i = 0; i < s; i++) {
+            for (let j = 0; j < s; j++) {
+                const k = key(o.position.x + i * SQUARE, o.position.y + j * SQUARE);
+                anyone.add(k);
+                if (o.side !== c.side) foes.set(k, o);
+            }
+        }
+    }
+    return { foes, anyone };
+}
+
+/** Whether `c`'s space at (x, y) touches no square in `set` (a Set or a Map). */
+function clearOf(set, c, x, y) {
+    const s = sideOf(c);
+    for (let i = 0; i < s; i++) for (let j = 0; j < s; j++) if (set.has(key(x + i * SQUARE, y + j * SQUARE))) return false;
+    return true;
+}
+
+/** The foe whose square a space at (x, y) would enter, if any. */
+function foeAt(foes, c, x, y) {
+    const s = sideOf(c);
+    for (let i = 0; i < s; i++) {
+        for (let j = 0; j < s; j++) {
+            const o = foes.get(key(x + i * SQUARE, y + j * SQUARE));
+            if (o) return o;
+        }
+    }
+    return null;
+}
+
+/** A binary heap of arrays ordered by their first element. */
+function heapOf() {
+    const a = [];
+    return {
+        get size() {
+            return a.length;
+        },
+        push(e) {
+            a.push(e);
+            let i = a.length - 1;
+            while (i > 0) {
+                const p = (i - 1) >> 1;
+                if (a[p][0] <= a[i][0]) break;
+                [a[p], a[i]] = [a[i], a[p]];
+                i = p;
+            }
+        },
+        pop() {
+            const top = a[0];
+            const last = a.pop();
+            if (a.length) {
+                a[0] = last;
+                let i = 0;
+                for (;;) {
+                    const l = 2 * i + 1;
+                    const r = l + 1;
+                    let m = i;
+                    if (l < a.length && a[l][0] < a[m][0]) m = l;
+                    if (r < a.length && a[r][0] < a[m][0]) m = r;
+                    if (m === i) break;
+                    [a[m], a[i]] = [a[i], a[m]];
+                    i = m;
+                }
+            }
+            return top;
+        },
+    };
+}
+
 /**
- * Stride `c` toward `target` (a creature or a point) by up to `feet`, ending within `stopAt` of it on a free square.
- * Among the squares that reach, it takes one opposite an ally already beside the target — a flank — before the
- * nearest. Returns the feet moved.
+ * Paths over squares from `start`, pf2e's way (#199): a step 5 feet, diagonals 5 then 10 then 5…; never through a
+ * foe's square (an ally's may be crossed), except `tumble`'s, crossed at double cost. An A* search aimed at `aim`
+ * (with `slack`, how near counts as there) inside `box`, out to `budget` feet; it stops once it has found a goal
+ * and no other within `feet` can remain. Returns Map of square → { cost, prev, x, y }.
+ */
+function paths(c, start, { budget, foes, box, tumble = null, aim, slack, goals, feet }) {
+    const best = new Map();
+    const h = (x, y) => Math.max(0, walk({ x, y }, aim) - slack);
+    const heap = heapOf();
+    heap.push([h(start.x, start.y), start.x, start.y, 0, null, 0]);
+    const seen = new Set();
+    let found = false;
+    let left = goals.size;
+    while (heap.size) {
+        const [f, x, y, parity, prev, cost] = heap.pop();
+        if (found && f > feet) break;
+        const k = key(x, y);
+        const sk = `${k}|${parity}`;
+        if (seen.has(sk)) continue;
+        seen.add(sk);
+        if (!best.has(k)) best.set(k, { cost, prev, x, y });
+        if (goals.has(k)) {
+            found = true;
+            if (--left <= 0) break;
+        }
+        for (let dx = -1; dx <= 1; dx++) {
+            for (let dy = -1; dy <= 1; dy++) {
+                if (!dx && !dy) continue;
+                const nx = x + dx * SQUARE;
+                const ny = y + dy * SQUARE;
+                if (nx < box.x0 || nx > box.x1 || ny < box.y0 || ny > box.y1) continue;
+                const diag = dx && dy;
+                let step = diag ? (parity ? 10 : 5) : 5;
+                const foe = foeAt(foes, c, nx, ny);
+                if (foe) {
+                    if (foe !== tumble) continue;
+                    step *= 2;
+                }
+                const nc = cost + step;
+                if (nc > budget) continue;
+                heap.push([nc + h(nx, ny), nx, ny, diag ? 1 - parity : parity, k, nc]);
+            }
+        }
+    }
+    return best;
+}
+
+/** The squares of a path from the start to square `k`, in order. */
+function route(map, k) {
+    const out = [];
+    for (let at = map.get(k); at; at = at.prev ? map.get(at.prev) : null) {
+        out.unshift(at);
+        if (!at.prev) break;
+    }
+    return out;
+}
+
+/** Foes (other than `except`) standing on the straight 5-foot line from `c` to a square. */
+function inTheWay(fight, c, to, except) {
+    const line = { type: "line", from: c, toward: { x: to.x + SQUARE / 2, y: to.y + SQUARE / 2 }, size: walk(c.position, to) + SQUARE };
+    return (fight?.combatants ?? []).filter((o) => o !== except && o.side !== c.side && !o.dead && o.hp > 0 && inArea(line, o));
+}
+
+/**
+ * Stride `c` toward `target` (a creature or a point) by up to `feet`, ending within `stopAt` of it on a free square
+ * (#199): along a real path, around its foes' bodies (an ally's it may cross). Among the squares that reach, it takes
+ * one opposite an ally already beside the target — a flank — and, for the fight's own preference (a party line,
+ * `fight.squareBonus`), one that shields a friend, before the nearest. With nobody in the way it walks straight; too
+ * long a way round, it Tumbles Through the foe in the way (`fight.tumble`); a body that stops it short of a square a
+ * straight line would have reached is credited (`fight.creditBlocked`). Returns the feet moved.
  */
 export function moveToward(fight, c, target, feet, stopAt = 5) {
     fight ??= CURRENT;
     const start = { ...c.position };
-    if (isCreature(target) ? inReach(c, target, stopAt) : distance(c, target) <= stopAt) return 0;
-    const taken = occupied(fight, c);
+    const near = (spot) => (isCreature(target) ? inReach(spot, target, stopAt) : distance(spot, target) <= stopAt);
+    if (near(c)) return 0;
+    const { foes, anyone } = bodies(fight, c);
     const t = posOf(target);
-    const span = Math.ceil((stopAt + SQUARE * sideOf(c) + (isCreature(target) ? SQUARE * sideOf(target) : SQUARE)) / SQUARE) + 1;
-    let best = null;
     const allies = isCreature(target) ? (fight?.combatants ?? []).filter((o) => o !== c && o.side === c.side && !o.dead && o.hp > 0 && inReach(o, target, 5)) : [];
+    const goals = [];
+    const span = Math.ceil((stopAt + SQUARE * sideOf(c) + (isCreature(target) ? SQUARE * sideOf(target) : SQUARE)) / SQUARE) + 1;
     for (let i = -span; i <= span; i++) {
         for (let j = -span; j <= span; j++) {
             const x = t.x + i * SQUARE;
             const y = t.y + j * SQUARE;
-            if (!fits(taken, c, x, y)) continue;
-            const spot = { spec: c.spec, position: { x, y } };
-            if (isCreature(target) ? !inReach(spot, target, stopAt) : distance(spot, target) > stopAt) continue;
-            const cost = walk(start, { x, y });
+            if (!clearOf(anyone, c, x, y)) continue;
+            const spot = { spec: c.spec, position: { x, y }, side: c.side };
+            if (!near(spot)) continue;
             const flank = allies.some((a) => flanks(spot, a, target)) ? 1 : 0;
-            const score = cost - flank * 1000;
-            if (!best || score < best.score) best = { x, y, cost, score };
+            const bonus = fight?.squareBonus?.(c, target, spot) ?? 0;
+            goals.push({ x, y, pref: flank * 1000 + bonus * 500, straight: walk(start, { x, y }) });
         }
     }
-    if (!best) {
-        // Nowhere free within reach: close as far as the line allows, onto a free square.
-        const to = along(start, t, feet);
-        if (fits(taken, c, to.x, to.y)) c.position = to;
+    if (!goals.length) return 0;
+    // The goal it would pick on an empty board: best preference, then nearest.
+    const ideal = goals.reduce((a, b) => (b.straight - b.pref < a.straight - a.pref ? b : a));
+    const moved = () => {
+        if (c.position.x !== start.x || c.position.y !== start.y) fight?.afterMove?.(c, start);
         return walk(start, c.position);
+    };
+    // Nobody in the way: straight there, or as far as `feet` goes onto a free square.
+    if (!inTheWay(fight, c, ideal, target).length) {
+        c.position = ideal.straight <= feet ? { x: ideal.x, y: ideal.y } : nearestFree(anyone, c, along(start, ideal, feet), start, feet);
+        return moved();
     }
-    c.position = best.cost <= feet ? { x: best.x, y: best.y } : nearestFree(taken, c, along(start, { x: best.x, y: best.y }, feet), start, feet);
-    fight?.afterMove?.(c, start);
-    return walk(start, c.position);
+    const box = {
+        x0: Math.min(start.x, t.x) - 60, x1: Math.max(start.x, t.x) + 60,
+        y0: Math.min(start.y, t.y) - 60, y1: Math.max(start.y, t.y) + 60,
+    };
+    const goalKeys = new Set(goals.map((g) => key(g.x, g.y)));
+    const search = (tumble) => paths(c, start, {
+        budget: Math.max(2 * feet, ideal.straight + 40), foes, box, tumble,
+        aim: t, slack: stopAt + SQUARE * (sideOf(c) - 1), goals: goalKeys, feet,
+    });
+    const pick = (map) => {
+        let reach = null;
+        let far = null;
+        for (const g of goals) {
+            const p = map.get(key(g.x, g.y));
+            if (!p) continue;
+            if (p.cost <= feet && (!reach || p.cost - g.pref < reach.score)) reach = { ...g, cost: p.cost, score: p.cost - g.pref };
+            if (!far || p.cost < far.cost) far = { ...g, cost: p.cost };
+        }
+        return { reach, far };
+    };
+    let map = search(null);
+    let { reach, far } = pick(map);
+    // The way round is too long, or there is none: Tumble Through the foe on the straight line.
+    if (!reach && fight?.tumble && isCreature(target)) {
+        const [inWay] = inTheWay(fight, c, ideal, target);
+        if (inWay && (!far || far.cost > ideal.straight + 10) && fight.tumble(c, inWay)) {
+            map = search(inWay);
+            ({ reach, far } = pick(map));
+        }
+    }
+    if (reach) {
+        c.position = { x: reach.x, y: reach.y };
+        return moved();
+    }
+    // Short of every goal. Who stood in the straight way is read before moving.
+    const blockers = ideal.straight <= feet ? inTheWay(fight, c, ideal, target) : [];
+    // As far along the shortest way as `feet` allows, onto a free square.
+    if (far) {
+        let to = null;
+        for (const step of route(map, key(far.x, far.y))) if (step.cost <= feet && clearOf(anyone, c, step.x, step.y)) to = { x: step.x, y: step.y };
+        if (to) c.position = to;
+    }
+    // A body stopped it short of a goal a straight line would have reached.
+    if (blockers.length) fight?.creditBlocked?.(c, blockers);
+    return moved();
 }
 
 /** The free square nearest `want` that `c` can reach from `start` with `feet`. */

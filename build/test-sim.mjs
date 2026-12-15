@@ -805,6 +805,59 @@ const { party, squad } = await squadSetup();
 }
 
 {
+    // Bodies block (#199): paths around foes, Tumble Through, credit for the body in the way, a party line.
+    const G = await import("../sim/engine/grid.mjs");
+    const wall = (n) => Array.from({ length: n }, (_, i) => dummy({ id: `w${i}`, hp: 100 }));
+    const scene = (n, mover = {}) => {
+        const f = fightOf([fighter({ id: "runner", speed: 25, ...mover })], [...wall(n), dummy({ id: "goal", hp: 100 })], 8);
+        f.round = 1;
+        f.memo = new Map();
+        const runner = f.byId.get("runner");
+        runner.position = { x: 0, y: 0 };
+        // The runner is the enemy side's foe here: the wall stands across its way to the goal.
+        wall(n).forEach((_, i) => { f.byId.get(`w${i}`).position = { x: (i - Math.floor(n / 2)) * 5, y: 10 }; });
+        f.byId.get("goal").position = { x: 0, y: 25 };
+        return { f, runner, goal: f.byId.get("goal") };
+    };
+    {
+        const { f, runner, goal } = scene(3);
+        const foeSquares = new Set([0, 1, 2].map((i) => `${(i - 1) * 5},10`));
+        G.moveToward(f, runner, goal, 40, 5);
+        check("bodies: a Stride goes round a line of foes rather than through it, and still arrives",
+            [foeSquares.has(`${runner.position.x},${runner.position.y}`), G.inReach(runner, goal, 5)], [false, true]);
+    }
+    {
+        const { f, runner, goal } = scene(3);
+        const before = f.telemetry.seat("enemies").mitigated;
+        G.moveToward(f, runner, goal, 20, 5);
+        check("bodies: a foe stopped short of a target it would have reached straight credits the bodies in the way",
+            [G.inReach(runner, goal, 5), f.telemetry.seat("enemies").mitigated > before], [false, true]);
+    }
+    {
+        const { f, runner, goal } = scene(11, { skills: { acrobatics: 60 } });
+        let tumbled = 0;
+        const keep = f.tumble.bind(f);
+        f.tumble = (c, foe) => (tumbled++, keep(c, foe));
+        G.moveToward(f, runner, goal, 40, 5);
+        check("bodies: too long a way round, it Tumbles Through the foe in the way", [tumbled, G.inReach(runner, goal, 5)], [1, true]);
+    }
+    {
+        // A party line: a fighter closing on an ogre that threatens the party's cleric takes the square between them.
+        const { priorityOf } = await import("../sim/policy/greedy.mjs");
+        const f = fightOf([fighter({ id: "guard" }), fighter({ id: "sage", hp: 30, ac: 14, actions: [{ ...longsword, damage: "6d8+10" }] })], [dummy({ id: "ogre", hp: 300, actions: [longsword] })], 3);
+        f.round = 1;
+        f.memo = new Map();
+        const [guard, sage, ogre] = f.combatants;
+        sage.position = { x: 0, y: 0 };
+        ogre.position = { x: 0, y: 15 };
+        guard.position = { x: 25, y: 15 };
+        G.moveToward(f, guard, ogre, 30, 5);
+        check(`bodies: a party member closing on a foe takes the square between it and its most valuable ally (${JSON.stringify(guard.position)})`,
+            guard.position.y < ogre.position.y && Math.abs(guard.position.x) <= 5, true);
+    }
+}
+
+{
     // Per-class checks: every module in build/sim-checks (each batch adds its own).
     const fsx = await import("node:fs");
     const { runBuild } = await import("../sim/matrix.mjs");
