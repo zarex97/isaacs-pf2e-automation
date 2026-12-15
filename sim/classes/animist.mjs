@@ -284,7 +284,8 @@ function embodimentOfBattle(rank, app, circle) {
         slug: "embodiment-of-battle", feature: "embodiment-of-battle",
         modifiers: [{ domains: ["attack"], value: b, type: "status" }, { domains: ["damage"], value: b, type: "status" }, { domains: ["spell-attack"], value: -2, type: "status" }, { domains: ["spell-dc"], value: -2, type: "status" }],
     };
-    const up = (fight, actor) => (foesOf(fight, actor).some((f) => isUp(f)) ? [{ targets: [actor] }] : []);
+    // Only a build with a weapon or unarmed Strike has anything to gain from it; a caster that casts alone only loses 2 from its spells.
+    const up = (fight, actor) => (actor.spec.actions.some((x) => x.kind === "strike" && !x.spell) && foesOf(fight, actor).some((f) => isUp(f)) ? [{ targets: [actor] }] : []);
     return vessel("embodiment-of-battle", "Embodiment of Battle", {
         rank, app, circle, traits: ["morph"], candidates: up,
         worth: (fight, actor, cand, state) => scoreOf(fight, actor, { action: { kind: "buff", effect: { ...effect, duration: { turns: 3 } } }, targets: [actor] }, state),
