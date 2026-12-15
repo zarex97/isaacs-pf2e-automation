@@ -25,6 +25,7 @@ import { bestSustain, choose as greedyChoose, conditionPrice, effectsWorth, plan
 import { dealDamage, execute, strike as strikeAction, sustainSpell } from "./actions.mjs";
 import { Telemetry, alliesOf, foesOf, isRanged, isUp, makeCombatant, reachOf, saveOf, skillOf } from "./state.mjs";
 import { dropAll, expire, lapse } from "./sustain.mjs";
+import { tickAfflictions } from "./affliction.mjs";
 
 export class Fight {
     /**
@@ -97,6 +98,7 @@ export class Fight {
                 if (c.dead) {
                     // A dead caster sustains nothing.
                     if (c.sustaining?.length) dropAll(this, c);
+                    tickAfflictions(this, c);
                     continue;
                 }
                 this.turn(c);
@@ -135,6 +137,7 @@ export class Fight {
         if (c.spec.companionOf && !c.spec.independent) return this.endTurn(c);
         this.memo = new Map();
         for (const o of this.combatants) tickExpiries(o, c.id, "start");
+        tickAfflictions(this, c);
         if (c.sustaining?.length) expire(this, c);
         c.reactionUsed = false;
         c.attacksMade = 0;
