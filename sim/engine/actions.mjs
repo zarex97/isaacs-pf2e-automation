@@ -88,7 +88,8 @@ export function strikeSetup(fight, actor, action, target, { attacksMade = actor.
         instances,
         traits: [...traits],
         damageDomains: ["damage", ranged ? "ranged-damage" : "melee-damage", "strike-damage"],
-        flatDC: Math.max(concealmentDC(target), senseDC(actor)),
+        // `ignoresConcealed` (Uncanny Bombs): the flat check against a concealed target succeeds by itself; a hidden one's does not.
+        flatDC: Math.max(action.ignoresConcealed && concealmentDC(target) <= 5 ? 0 : concealmentDC(target), senseDC(actor)),
     };
 }
 
@@ -280,7 +281,7 @@ export function dealDamage(fight, { actor, target, byType, crit = false, physica
     if (resisted) fight.telemetry.add(target.seat, "mitigated", resisted, "resistances");
     // A reaction that reduces damage (a champion's) lowers hit.amount here, before Shield Block and hit points.
     const hit = { amount: total };
-    if (hit.amount > 0) fight.emit("beforeDamage", { actor, target, hit, crit, physical, feature });
+    if (hit.amount > 0) fight.emit("beforeDamage", { actor, target, hit, byType, crit, physical, feature });
     let amount = Math.max(0, hit.amount);
     if (amount > 0 && physical) amount -= shieldBlock(fight, target, amount);
     if (amount <= 0) return 0;

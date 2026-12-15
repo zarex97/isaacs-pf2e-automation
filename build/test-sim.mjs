@@ -870,6 +870,164 @@ const { party, squad } = await squadSetup();
 }
 
 {
+    // Afflictions (#161): a poison's stages, its clock, virulence, its longest life, a second dose, immunity, its worth.
+    const { afflictionValue, expose, tickAfflictions } = await import("../sim/engine/affliction.mjs");
+    const venom = (over = {}) => ({
+        slug: "venom", name: "Venom", feature: "venom", save: "fortitude", dc: 20, maxRounds: 6,
+        stages: [{ damage: [{ formula: "5", type: "poison" }] }, { damage: [{ formula: "10", type: "poison" }], conditions: [{ slug: "enfeebled", value: 1 }] }], ...over,
+    });
+    /** A fight whose d20s fall as listed: the target saves at +0 against DC 20, so 20 crits, 19 fails and 5 fails critically. */
+    const bench = (dice, over = {}) => {
+        const f = fightOf([fighter()], [dummy({ hp: 1000, saves: { fortitude: 0, reflex: 0, will: 0 }, ...over })]);
+        f.round = 1;
+        f.memo = new Map();
+        const list = [...dice];
+        f.rng = { die: () => list.shift() ?? 11, next: () => 0.5 };
+        return { f, maker: f.combatants[0], target: f.combatants[1] };
+    };
+    const lost = (t) => 1000 - t.hp;
+    {
+        const { f, maker, target } = bench([15, 15]);
+        expose(f, maker, target, venom());
+        const first = [lost(target), target.afflictions[0].stage];
+        tickAfflictions(f, target);
+        const idle = lost(target);
+        tickAfflictions(f, maker);
+        check("affliction: a failed save starts it; each round on its maker's turn another failure raises the stage", [first, idle, lost(target), valueOf(target, "enfeebled")], [[5, 1], 5, 15, 1]);
+        check("affliction: its damage is credited to whoever made it", f.telemetry.seat("fighter").effectiveDamage, 15);
+    }
+    {
+        const { f, maker, target } = bench([5, 20]);
+        expose(f, maker, target, venom());
+        const worst = [target.afflictions[0].stage, valueOf(target, "enfeebled")];
+        f.rng = { die: () => 20, next: () => 0.5 };
+        target.spec = { ...target.spec, saves: { fortitude: 0, reflex: 0, will: 0 } };
+        tickAfflictions(f, maker);
+        check("affliction: a critical failure starts at stage 2; once it ends its condition goes with it", [worst, target.afflictions.length, valueOf(target, "enfeebled")], [[2, 1], 0, 0]);
+    }
+    {
+        const { f, maker, target } = bench([5, 15, 15], { saves: { fortitude: 6, reflex: 0, will: 0 } });
+        f.rng = { die: (() => { const d = [2, 15, 15]; return () => d.shift() ?? 11; })(), next: () => 0.5 };
+        expose(f, maker, target, venom({ virulent: true }));
+        tickAfflictions(f, maker);
+        const once = target.afflictions[0].stage;
+        tickAfflictions(f, maker);
+        check("affliction: a virulent one falls a stage only after two successes in a row", [once, target.afflictions[0].stage], [2, 1]);
+    }
+    {
+        const { f, maker, target } = bench(Array(9).fill(15));
+        expose(f, maker, target, venom({ maxRounds: 2 }));
+        tickAfflictions(f, maker);
+        tickAfflictions(f, maker);
+        check("affliction: it ends at its maximum duration", [target.afflictions.length, lost(target)], [0, 15]);
+    }
+    {
+        const { f, maker, target } = bench([15, 15]);
+        expose(f, maker, target, venom());
+        expose(f, maker, target, venom());
+        check("affliction: a second dose raises the stage of the first", [target.afflictions.length, target.afflictions[0].stage], [1, 2]);
+    }
+    {
+        const { f, maker, target } = bench([15], { iwr: { immunities: ["poison"] } });
+        check("affliction: a creature immune to poison is not exposed", [expose(f, maker, target, venom()), lost(target), afflictionValue(f, maker, target, venom())], [null, 0, 0]);
+        check("affliction: a toxicologist's reaches it as acid", [expose(f, maker, target, venom({ ignoresImmunity: true, typeFor: () => "acid" })), lost(target)], [1, 5]);
+    }
+    {
+        // Worth, by hand: +0 against DC 20 — 50% critical failure (stage 2), 45% failure (stage 1), one round: 0.5 × 10 + 0.45 × 5.
+        const { f, maker, target } = bench([]);
+        check("affliction: its worth over one round is the stages' damage by their odds", round(afflictionValue(f, maker, target, venom(), { rounds: 1 }), 2), 7.25);
+    }
+}
+
+{
+    // The Alchemist against its guide (#161).
+    const A = await import("../sim/classes/alchemist.mjs");
+    const B = await import("../sim/classes/alchemist/bombs.mjs");
+    const { stateOf, keepLargest } = await import("../sim/classes/alchemist/shared.mjs");
+    const { toxicType } = await import("../sim/classes/alchemist/poisons.mjs");
+    const { paizoItem } = await import("../sim/catalogue.mjs");
+
+    // Every Default line can be taken: no feat before the one it needs.
+    const broken = [];
+    for (const subclass of A.meta.subclasses) {
+        const since = new Map();
+        for (let level = 1; level <= 20; level++) for (const f of A.build(level, { subclass }).notes.feats) if (!since.has(f)) since.set(f, level);
+        if (since.size !== 11) broken.push(`${subclass}: ${since.size} feats`);
+        for (const [f, level] of since) for (const need of paizoItem(f)?.prerequisites ?? []) {
+            const slug = need.toLowerCase().replace(/\s+/g, "-").replace(/^efficient-alchemy$/, "efficient-alchemy-alchemist");
+            if (slug !== "advanced-alchemy" && !(since.get(slug) < level)) broken.push(`${subclass}: ${f} at ${level} needs ${need}`);
+        }
+    }
+    check("alchemist: every Default line takes eleven feats, each after what it needs", broken, []);
+    check("alchemist: a pick whose prerequisite is missing is dropped", [...A.build(12, { picks: { 2: "smoke-bomb" } }).notes.feats].includes("uncanny-bombs"), false);
+
+    const duel = (level, subclass, foe = {}, picks = {}) => {
+        const f = fightOf([A.build(level, { subclass, picks })], [dummy({ hp: 5000, level, ...foe })], 11, { startDistance: 15 });
+        f.round = 1;
+        f.memo = new Map();
+        const alchemist = f.combatants[0];
+        f.emit("encounterStart", {});
+        return { f, alchemist, foe: f.combatants[1] };
+    };
+    const packed = (x, group) => x.alchemist.spec.actions.filter((a) => a.group === group).map((a) => a.type);
+    check("alchemist: a bomber's vials follow the foe's defences",
+        [packed(duel(5, "bomber", { iwr: { weaknesses: { cold: 10 } } }), "vial")[0], packed(duel(5, "bomber", { iwr: { immunities: ["acid", "cold", "electricity"] } }), "vial")[0]], ["cold", "fire"]);
+    check("alchemist: a ghost charge is packed only against void healing", [
+        duel(5, "bomber").alchemist.spec.actions.some((a) => a.id === "aa-ghost-charge"),
+        duel(5, "bomber", { iwr: { immunities: ["void", "poison", "mental"], weaknesses: { vitality: 10 } } }).alchemist.spec.actions.some((a) => a.id === "aa-ghost-charge")], [false, true]);
+    {
+        const { f, alchemist, foe } = duel(8, "bomber");
+        const cfg = { level: 8, field: "bomber", feats: new Set(["debilitating-bomb", "sticky-bomb"]), int: 4 };
+        const fire = stateOf(alchemist).spec.actions.find((a) => a.id === "qa-alchemists-fire");
+        check("alchemist: against a foe that deals nothing Sticky Bomb outbids Debilitating Bomb", B.bestAdditive(f, alchemist, cfg, fire, foe).slug, "sticky-bomb");
+        stateOf(alchemist).additiveRound = f.round;
+        check("alchemist: one additive a round", B.bestAdditive(f, alchemist, cfg, fire, foe), null);
+    }
+    {
+        const target = { persistent: [{ type: "fire", formula: "2" }, { type: "acid", formula: "2d6" }, { type: "fire", formula: "4" }] };
+        keepLargest(target);
+        check("alchemist: persistent damage of one type keeps the larger", target.persistent.map((x) => x.formula), ["4", "2d6"]);
+    }
+    {
+        const foe = { spec: { iwr: { resistances: { fire: 5 }, weaknesses: { "splash-damage": 3 } } } };
+        check("alchemist: splash meets a resistance by itself, and is met with the bomb's damage on a hit; splash weakness counts", [B.splashAlone(foe, "fire", 4), B.splashAlone(foe, "acid", 4), B.splashWithHit(foe, "fire", 4)], [0, 7, 7]);
+    }
+    check("toxicologist: a vial hurts a poison-immune creature with acid, and another with poison", [toxicType({ spec: { iwr: { immunities: ["poison"] } } }, "poison"), toxicType({ spec: {} }, "poison")], ["acid", "poison"]);
+    {
+        const f = fightOf([A.build(10, { subclass: "toxicologist" }), fighter()], [dummy({ hp: 5000, level: 10 })], 5);
+        f.emit("encounterStart", {});
+        const m = stateOf(f.combatants[0]);
+        check("toxicologist: before the fight its poisons are on the fighter's blade and its own bolt", [m.coats.has("fighter"), !!m.own?.poison], [true, true]);
+        const blade = fighter().actions[0];
+        f.memo = new Map();
+        f.emit("strike", { actor: f.combatants[1], target: f.combatants[2], action: blade, degree: 1 });
+        const kept = m.coats.has("fighter");
+        f.emit("strike", { actor: f.combatants[1], target: f.combatants[2], action: blade, degree: 2 });
+        check("toxicologist: a miss keeps the poison, a hit spends it", [kept, m.coats.has("fighter")], [true, false]);
+    }
+    {
+        const { alchemist } = duel(13, "mutagenist");
+        check("mutagenist: from 13th both mutagens run from the first fight", alchemist.effects.filter((e) => e.slug.endsWith("-mutagen")).map((e) => e.slug).sort(), ["bestial-mutagen", "juggernaut-mutagen"]);
+    }
+    {
+        // Miracle Worker: an ally dead this round stands up at 1 Hit Point, wounded.
+        const f = fightOf([A.build(18, { subclass: "chirurgeon" }), fighter()], [dummy({ hp: 5000, level: 18 })], 5);
+        f.emit("encounterStart", {});
+        f.round = 1;
+        f.memo = new Map();
+        const [alchemist, ally] = f.combatants;
+        ally.position = { x: alchemist.position.x + 5, y: alchemist.position.y };
+        ally.hp = 0;
+        ally.dead = true;
+        f.emit("died", { target: ally });
+        const action = alchemist.spec.actions.find((a) => a.id === "miracle-worker");
+        const cand = action.candidates(f, alchemist)[0];
+        action.run(f, alchemist, cand);
+        check("alchemist: Miracle Worker brings back the newly dead at 1 Hit Point, wounded", [ally.dead, ally.hp, valueOf(ally, "wounded")], [false, 1, 1]);
+    }
+}
+
+{
     // Per-class checks: every module in build/sim-checks (each batch adds its own).
     const fsx = await import("node:fs");
     const { runBuild } = await import("../sim/matrix.mjs");

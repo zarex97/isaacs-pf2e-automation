@@ -137,6 +137,7 @@ gh run download <run id> -n report             # then commit the report as usual
 | `sim/engine/ev.mjs` | Exact expected values over the d20, from the same setup the real roll uses |
 | `sim/engine/fight.mjs` | Initiative, turns, action loss and Shadow turns, dying, persistent damage. **The plugin events are listed here** |
 | `sim/engine/sustain.mjs` | Sustained spells: what each keeps on the board, when it lapses, ends or expires. **The `sustain` block is documented here** |
+| `sim/engine/affliction.mjs` | Poisons and diseases with stages: exposure, saves, the worth of a dose. **The affliction format is documented here**; only the Alchemist's poisons use it so far (#205) |
 | `sim/engine/day.mjs` | Fights in a row, slot rationing, Refocus and Treat Wounds between them |
 | `sim/policy/greedy.mjs` | The default policy: score every legal action in hit-point equivalents, take the best |
 | `sim/run.mjs`, `sim/parallel.mjs`, `sim/report.mjs` | Many days summarised, the same over worker threads, Markdown |
@@ -311,7 +312,8 @@ class turns out to depend on it.
   once.
 - **Enemies play to win.** The greedy policy focus-fires whatever it is most likely to drop, so the absolute down
   rates run higher than at most tables. VORP and the Band are relative, so this weighs on every class alike.
-- **Not modelled yet:** Hero Points, Recall Knowledge, hidden or undetected creatures from Stealth, and summons.
+- **Not modelled yet:** Hero Points, Recall Knowledge, hidden or undetected creatures from Stealth, summons, and the
+  bestiary's poisons and diseases (#205).
 
 ## Performance
 

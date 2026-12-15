@@ -45,7 +45,7 @@ export function resolveRoll(fight, o) {
     const fullModifier = o.rollBase + stack(rollMods).total;
     const fullDC = o.dcBase + stack(dcMods).total;
     const degreeAt = (die) => judge(die, fullModifier, fullDC, o.adjustments ?? null);
-    fight.emit("rollRolled", { actor: o.actor, roller: o.roller, rolled, kind: o.kind, target: o.dcOwner ?? null, degreeAt });
+    fight.emit("rollRolled", { actor: o.actor, roller: o.roller, rolled, kind: o.kind, target: o.dcOwner ?? null, domains: o.rollDomains, degreeAt });
 
     const own = o.actor.id;
     const sources = new Set();
