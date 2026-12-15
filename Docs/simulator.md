@@ -99,7 +99,8 @@ gh run download <run id> -n report             # then commit the report as usual
   - The Severe swarm is eight creatures 3 levels down, not twelve 4 down: both are 120 XP, but twelve bodies'
     actions, against areas capped by `AREA_CAP`, put the whole Band below the replacement from 10th level on.
 - **The Reference party** is two of Paizo's fighters (greatsword, Power Attack) and a champion (sword and shield,
-  Glimpse of Redemption, Lay on Hands): `--party no-healer`, the default since #158. `--party classic` puts back
+  Glimpse of Redemption, Lay on Hands) who raises Medicine second and Treats Wounds between fights, as any party
+  without a healer has someone do: `--party no-healer`, the default since #158. `--party classic` puts back
   the cleric (cloistered, healing font, Bless, Divine Lance) in the second fighter's place. With a cleric already
   there, a tested healer's healing was mostly overheal: in the pilot (Band v2's classes, the no-healer party against
   the classic one) the cleric went from −8.5 VORP, last of 29, to +1.0, 24th; the druid from 25th to 20th and the bard
@@ -305,7 +306,7 @@ class turns out to depend on it.
   voracious gestalt) is read as one save a round for its occupants, as it is Sustained.
 - **Spell slots** are rationed per fight: the slots left of each rank divided by the fights left in the day's budget,
   rounded up, plus one in a Severe fight.
-- **Rests** are 10 minutes. Every wounded character gets one Treat Wounds from the best medic, and everyone Refocuses
+- **Rests** are 10 minutes. Every wounded character gets one Treat Wounds from the medic expected to heal most, and everyone Refocuses
   once.
 - **Enemies play to win.** The greedy policy focus-fires whatever it is most likely to drop, so the absolute down
   rates run higher than at most tables. VORP and the Band are relative, so this weighs on every class alike.

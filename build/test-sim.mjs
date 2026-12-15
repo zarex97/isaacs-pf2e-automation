@@ -589,6 +589,18 @@ const { party, squad } = await squadSetup();
     check("party: the classic Reference party has the cleric, the no-healer one two fighters and a champion",
         [referenceParty(5, "classic").map((c) => c.seat ?? c.id), referenceParty(5).map((c) => c.seat ?? c.id)],
         [["ref-fighter", "ref-champion", "ref-cleric"], ["ref-fighter", "ref-fighter-2", "ref-champion"]]);
+    check("party: the no-healer party's champion is its medic; the classic one leaves Treat Wounds to the cleric",
+        [referenceParty(5).map((c) => !!c.medicine), referenceParty(5, "classic").map((c) => !!c.medicine)],
+        [[false, false, true], [false, false, true]]);
+    const { treatWounds, bestTreatWounds } = await import("../sim/classes/paizo.mjs");
+    const { rest } = await import("../sim/engine/day.mjs");
+    check("rest: a medic drops to a lower DC when the higher one heals less", [bestTreatWounds(16, 3).dc, bestTreatWounds(30, 3).dc], [20, 30]);
+    const restWith = (medics) => {
+        const party = [...medics.map((medicine) => ({ spec: { medicine }, seat: "m", hp: 50, maxHp: 50, focus: 0, focusMax: 0, conditions: new Map() })), { spec: {}, seat: "hurt", hp: 10, maxHp: 100, focus: 0, focusMax: 0, conditions: new Map() }];
+        rest(party, { die: (n) => Math.ceil(n / 2) }, 10, null);
+        return party.at(-1).hp;
+    };
+    check("rest: the medic who heals most treats, not the one with the higher modifier", restWith([treatWounds(25, 1), treatWounds(24, 3)]) > 10 + 30, true);
     check("party: an unknown party is refused, and the default is no-healer", [benchOf().party, (() => { try { benchOf({ party: "x" }); return "read"; } catch { return "refused"; } })()], ["no-healer", "refused"]);
     // The bestiary Roster (#153).
     const B = await import("../sim/bestiary.mjs");
