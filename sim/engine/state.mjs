@@ -90,6 +90,21 @@ export function reachOf(c) {
     return reach;
 }
 
+/**
+ * A spell, as a spec reading a foe's action asks: a spell action of any Roster (a bestiary creature's `castSpell`), one
+ * tagged `spell`, or the synthetic spellcaster's ray and area (#195).
+ */
+export function isSpellAction(action) {
+    return !!action?.spell || (action?.traits ?? []).includes("spell") || /^spell-|^area-blast$|^ray/.test(action?.id ?? "");
+}
+
+/** Whether damage filed under `feature` came from one of `source`'s spells. */
+export function isSpellFeature(source, feature) {
+    if (!feature) return false;
+    if (/^spell-|^area-blast$|^ray/.test(feature)) return true;
+    return !!source?.spec.actions.some((a) => (a.feature ?? a.id) === feature && isSpellAction(a));
+}
+
 export function isRanged(action) {
     return (action.traits ?? []).includes("ranged") || (action.range ?? 0) > 0;
 }

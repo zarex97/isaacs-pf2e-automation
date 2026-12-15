@@ -57,7 +57,7 @@ import { addCondition, addEffect, has } from "../rules/conditions.mjs";
 import { CRITICAL_SUCCESS } from "../rules/degree.mjs";
 import { areaTargets, dealDamage, heal, saveAction } from "../engine/actions.mjs";
 import { moveToward } from "../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isSpellAction, isUp } from "../engine/state.mjs";
 import { strikeEV } from "../engine/ev.mjs";
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { cantripRank, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, skillModifier, spell } from "./paizo.mjs";
@@ -628,9 +628,9 @@ export const SPELLSHAPES = {
     },
 };
 
-/** How many benchmark spellcasters still stand against `actor` (the only fire, the only area). */
+/** How many spellcasters still stand against `actor`: foes with a spell among their actions (either Roster). */
 function casterFoes(fight, actor) {
-    return foesOf(fight, actor).filter((f) => f.spec.spellDC && f.spec.actions.some((a) => a.id === "spell-ray")).length;
+    return foesOf(fight, actor).filter((f) => isUp(f) && f.spec.actions.some(isSpellAction)).length;
 }
 
 /**
@@ -972,7 +972,7 @@ export const meta = {
         ...INERT("the three combat cantrips are already prepared; more cantrips known change no fight", ["cantrip-expansion"]),
         ...INERT("downtime or exploration: nothing in a fight", ["spellbook-prodigy", "call-wizardly-tools", "spatial-awareness", "keen-magical-detection", "magic-sense", "spell-tinker"]),
         ...INERT("its effect is hiding or softening a spell, which no benchmark creature notices", ["conceal-spell", "nonlethal-spell", "incriminating-spell"]),
-        ...INERT("the benchmark's creatures have no resistances, status bonuses against magic, teleportation or illusions to disbelieve", ["overwhelming-energy", "irresistible-magic", "redirect-teleportation", "convincing-illusion"]),
+        ...UNMODELLED("not played: «the benchmark's creatures have no resistances, status bonuses against magic, teleportation or illusions to disbelieve» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)", ["overwhelming-energy", "irresistible-magic", "redirect-teleportation", "convincing-illusion"]),
         ...INERT("a weapon proficiency or critical specialization for a caster who never Strikes", ["weapon-expertise", "wizard-weapon-expertise", "weapon-specialization", "bespell-strikes"]),
         ...INERT("a Magaambya branch that only widens Rooted Wisdom's curriculum; Rooted Wisdom here takes the Tempest-Sun Mages", ["cascade-bearers", "emerald-boughs", "rain-scribes", "uzunjati"]),
         ...UNMODELLED("a class archetype (runelord, war mage): a different chassis and Build, not a school", ["runelord", "war-magic", "school-of-thassilonian-rune-magic", "envy", "gluttony", "greed", "lust", "pride", "sloth", "wrath"]),

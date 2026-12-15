@@ -168,13 +168,13 @@ export const meta = {
             ],
             "formulas and identification: the spec names its items": ["formula-book", "alchemical-assessment", "craft-philosophers-stone", "alter-admixture"],
             "a familiar never acts in the benchmark's fights": ["alchemical-familiar"],
-            "the benchmark's creatures deal no poison, bleed or mental effect": ["poison-resistance", "field-discovery-toxicologist", "clotting-elixirs", "soothing-vials", "fortified-elixirs", "glitter-crystals"],
-            "the benchmark's creatures have no resistance to pierce or weakness to choose for": ["advanced-vials-bomber", "exploitive-bomb"],
             "an elixir's duration already outlasts the fight (or a greater mutagen's hour the day)": ["enduring-alchemy", "extend-elixir", "eternal-elixir", "persistent-mutagen"],
-            "the benchmark imposes none of the conditions it counteracts": ["invigorating-elixir", "improved-invigorating-elixir", "supreme-invigorating-elixir"],
             "a mental mutagen's skills and telepathy: nothing in a fight": ["mutant-innervation"],
         },
         unmodelled: {
+            "not played: «the benchmark's creatures deal no poison, bleed or mental effect» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["poison-resistance", "field-discovery-toxicologist", "clotting-elixirs", "soothing-vials", "fortified-elixirs", "glitter-crystals"],
+            "not played: «the benchmark's creatures have no resistance to pierce or weakness to choose for» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["advanced-vials-bomber", "exploitive-bomb"],
+            "not played: «the benchmark imposes none of the conditions it counteracts» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["invigorating-elixir", "improved-invigorating-elixir", "supreme-invigorating-elixir"],
             "injury poisons: the engine has no affliction stages": [
                 "blowgun-poisoner", "pernicious-poison", "tenacious-toxins", "sticky-poison", "pinpoint-poisoner", "double-poison",
                 "advanced-vials-toxicologist", "greater-field-discovery-toxicologist",

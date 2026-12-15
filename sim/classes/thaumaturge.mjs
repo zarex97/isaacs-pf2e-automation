@@ -56,7 +56,7 @@ import { addCondition, addEffect, has, removeCondition } from "../rules/conditio
 import { DOMAINS } from "../rules/modifiers.mjs";
 import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
-import { alliesOf, distance, foesOf, isUp, reachOf } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isUp, reachOf, isSpellAction } from "../engine/state.mjs";
 import { scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { stupefied } from "./wizard.mjs";
 import { catalogueMarks, checkOddsOf, chassisFor, classFeatureSlugs, coverageOf, rollCheck, saveAdjustmentsAt, shieldHardness } from "./paizo.mjs";
@@ -120,14 +120,14 @@ export const meta = {
     },
     marks: catalogueMarks({
         inert: {
-            [NO_WEAKNESS]: ["share-weakness", "ubiquitous-weakness"],
-            "no benchmark creature has resistances": ["breached-defenses"],
             "outside combat": ["diverse-lore", "paired-link", "haunt-ingenuity", "scroll-thaumaturgy", "ammunition-thaumaturgy", "familiar", "enhanced-familiar", "incredible-familiar", "call-implement", "talisman-esoterica", "elaborate-talisman-esoterica", "grand-talisman-esoterica", "one-more-activation", "scroll-esoterica", "elaborate-scroll-esoterica", "grand-scroll-esoterica", "know-it-all", "thaumaturges-investiture", "intensify-investiture", "thaumaturges-demesne", "unlimited-demesne", "seven-part-link", "implements-flight", "perception-mastery"],
-            "light and revelation: no benchmark creature is hidden, invisible or disguised": ["lantern", "initiate-benefit-lantern", "adept-benefit-lantern", "paragon-benefit-lantern"],
-            "no benchmark creature teleports or casts lasting spells": ["trespass-teleportation", "sever-magic"],
-            "the benchmark's creatures put no misfortune on a roll": ["turn-away-misfortune"],
         },
         unmodelled: {
+            "not played: «mortal weakness only, and no benchmark creature has a weakness» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["share-weakness", "ubiquitous-weakness"],
+            "not played: «no benchmark creature has resistances» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["breached-defenses"],
+            "not played: «light and revelation: no benchmark creature is hidden, invisible or disguised» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["lantern", "initiate-benefit-lantern", "adept-benefit-lantern", "paragon-benefit-lantern"],
+            "not played: «no benchmark creature teleports or casts lasting spells» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["trespass-teleportation", "sever-magic"],
+            "not played: «the benchmark's creatures put no misfortune on a roll» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["turn-away-misfortune"],
             "a stabilising action the party's healer covers; not played": ["root-to-life"],
             "a skill check that makes a creature off-guard to you alone; not played": ["divine-disharmony"],
             "a once-a-day spell of any tradition is not played": ["wonder-worker"],
@@ -462,7 +462,7 @@ function aura(fight, owner, value) {
 }
 
 function isSpell(action) {
-    return (action?.traits ?? []).includes("spell") || /^spell-|^area-blast$|^ray/.test(action?.id ?? "");
+    return isSpellAction(action);
 }
 
 /* ------------------------------------------------------------------------------------------------ */

@@ -144,15 +144,15 @@ export const meta = {
         inert: {
             "the animist never Strikes in the benchmark (a back-line caster)": ["apparitions-enhancement", "grudge-strike", "forests-heart"],
             "a familiar never acts in the benchmark's fights": ["spirit-familiar-animist", "enhanced-familiar", "incredible-familiar-animist", "apparition-cloud"],
-            "senses, lore and spirits the benchmark does not field": ["apparition-sense", "spirit-walk", "banish-falsehoods-of-flesh", "shadows-within-shadows"],
-            "no benchmark creature controls or disguises": ["relinquish-control", "instinctive-maneuvers"],
             "flight and terrain the line cannot use": ["fly-on-shadowed-wings", "wind-seeker", "walk-the-wilds", "jesters-gambol"],
             "its free spellshape only shapes spirit, vitality or void spells, and the line has no spellshape it plays on them": ["spiritual-spellshape-stance"],
-            "a spell's range on the one-dimensional line is never short": ["grasping-spirits-spell"],
+            "a spell's range on the grid is never short": ["grasping-spirits-spell"],
             "a spell hidden from creatures that never notice": ["conceal-spell"],
             "the afterlife: nothing in a fight": ["eternal-guide"],
         },
         unmodelled: {
+            "not played: «senses, lore and spirits the benchmark does not field» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["apparition-sense", "spirit-walk", "banish-falsehoods-of-flesh", "shadows-within-shadows"],
+            "not played: «no benchmark creature controls or disguises» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["relinquish-control", "instinctive-maneuvers"],
             "an apparition and vessel spell no Default pair attunes": ["crafter-in-the-vault", "impostor-in-hidden-places", "monarch-of-the-fey-courts", "reveler-in-lost-glee",
                 "shepherd-of-errant-winds", "speaker-in-sibilance", "stalker-in-darkened-boughs", "vanguard-of-roaring-waters"],
             "an initiative bonus: the engine rolls Perception for initiative with no hook": ["mediums-awareness"],

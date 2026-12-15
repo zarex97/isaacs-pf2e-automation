@@ -160,17 +160,17 @@ const MARKS = catalogueMarks({
     inert: {
         "the Builds here carry a halberd and no shield, so there is nothing to block or bandage with": ["shield-block", "shield-warden", "shielded-recovery"],
         "exploration or downtime only": ["armored-regiment-training", "officers-education", "adaptive-stratagem", "contact-with-the-enemy", "tactical-expansion"],
-        "a Recall Knowledge has nothing to tell the benchmark's creatures, which have no weaknesses, resistances or immunities": [
-            "rapid-assessment", "observational-analysis", "unrivaled-analysis", "perfected-evaluations"],
-        "no benchmark creature makes anyone frightened or lays a mental effect": ["banners-inspiration"],
         "needs a thrown weapon to carry the banner; the Builds here do not throw": ["claim-the-field"],
         "a ranged commander's Strike; the Builds here fight in melee": ["guiding-shot"],
     },
     unmodelled: {
+        "not played: «a Recall Knowledge has nothing to tell the benchmark's creatures, which have no weaknesses, resistances or immunities» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": [
+            "rapid-assessment", "observational-analysis", "unrivaled-analysis", "perfected-evaluations"],
+        "not played: «no benchmark creature makes anyone frightened or lays a mental effect» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["banners-inspiration"],
         "the commander's animal companion is not fielded (the packs carry no companion chassis for it)": [
             "commanders-companion", "battle-tested-companion", "battle-hardened-companion", "peerless-mascot-companion"],
         "Feint and Create a Diversion with Warfare Lore are not played": ["deceptive-tactics"],
-        "swapping places with an adjacent ally has no seat in the one-dimensional model": ["defensive-swap"],
+        "swapping places with an adjacent ally is not played on the grid": ["defensive-swap"],
         "Unsteadying Strike's penalty only helps maneuvers the Reference party does not attempt": ["unsteadying-strike"],
         "redirecting a ranged attack to the commander is not played": ["standard-bearers-sacrifice"],
         "disrupting an enemy's reaction is not played": ["reactive-interference"],

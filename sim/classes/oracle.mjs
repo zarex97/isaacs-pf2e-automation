@@ -45,7 +45,7 @@ import { rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, judge } from "../rules/degree.mjs";
 import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { saveEV, strikeEV } from "../engine/ev.mjs";
-import { alliesOf, distance, foesOf, isUp, saveOf } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isSpellFeature, isUp, saveOf } from "../engine/state.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { cantripRank, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, highestRank, primarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
 import { ONE_MINUTE, castSpell, casterPlugin, casterPolicy, cond, stupefied, withShapes } from "./wizard.mjs";
@@ -183,16 +183,16 @@ export const meta = {
             [CHASSIS]: ["weapon-expertise", "weapon-specialization"],
         },
         inert: {
-            "the curse's effects touch acid, poison, enfeeblement, forced movement or reactions — nothing the benchmark deals an oracle who never Strikes":
-                ["curse-of-inevitable-rot", "curse-of-the-skys-call", "curse-of-turbulent-moments"],
             "the combat cantrips are already in the repertoire; more cantrips known change no fight": ["cantrip-expansion"],
             "exploration, downtime or Recall Knowledge: nothing in a fight": ["glean-lore", "read-disaster", "spiritual-sense", "magic-sense", "sacral-lord", "sacral-monarch", "roll-the-bones-of-fate"],
             "a Speed or terrain benefit: the line has no terrain, and Speed only shortens the approach": ["trance-of-celerity", "water-walker", "lighter-than-air"],
-            "the benchmark's creatures have no resistances to ignore": ["surging-might"],
             "a weapon feat for a caster who never Strikes": ["bespell-strikes"],
             "Divine Access adds a deity's spells, none above the divine table's": ["divine-access"],
         },
         unmodelled: {
+            "not played: «the curse's effects touch acid, poison, enfeeblement, forced movement or reactions — nothing the benchmark deals an oracle who never Strikes» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)":
+                ["curse-of-inevitable-rot", "curse-of-the-skys-call", "curse-of-turbulent-moments"],
+            "not played: «the benchmark's creatures have no resistances to ignore» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["surging-might"],
             "domain spells are not chosen": ["domain-acumen", "domain-fluency"],
             "a spell from another tradition, or another mystery's revelation, is not chosen": ["mysterious-repertoire", "diverse-mystery"],
             "Meddling Futures' random spirit is not written": ["meddling-futures"],
@@ -302,10 +302,10 @@ function oraclePlugin({ mystery, level, feats, c }) {
                     dealDamage(fight, { actor: null, target: owner, byType: new Map([["fire", cursebound(owner)]]), feature: "oracular-curse" });
                 }
             },
-            beforeDamage: ({ target, hit, feature, owner }) => {
+            beforeDamage: ({ actor, target, hit, feature, owner }) => {
                 if (target !== owner) return;
                 const w = weakness(owner);
-                if (w && ["spell-ray", "area-blast"].includes(feature)) hit.amount += w;
+                if (w && isSpellFeature(actor, feature)) hit.amount += w;
             },
             healed: ({ target, effective, owner }) => {
                 // curse-of-outpouring-life.json: magical healing to the oracle is reduced by level × Cursebound.

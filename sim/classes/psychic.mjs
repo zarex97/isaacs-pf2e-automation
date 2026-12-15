@@ -209,13 +209,13 @@ export const meta = {
             [CHASSIS]: ["weapon-expertise", "psychic-weapon-expertise", "psychic-weapon-specialization"],
         },
         inert: {
-            "the benchmark deals no mental damage and casts no mental effects": ["mental-buffer", "psychic-rapport", "counter-thought", "mental-static", "all-in-your-head"],
             "the combat cantrips are already known; more cantrips change no fight": ["cantrip-expansion"],
             "exploration, senses or utility: nothing in a fight": ["ancestral-mind", "sixth-sense", "thoughtsense", "remove-presence", "whispering-steps", "homing-beacon", "signature-spell-expansion-psychic", "dream-guise", "constant-levitation"],
             "a weapon feat for a caster who never Strikes": ["psi-strikes"],
-            "the benchmark's creatures carry no spells to fail against": ["foreseen-failure"],
         },
         unmodelled: {
+            "not played: «the benchmark deals no mental damage and casts no mental effects» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["mental-buffer", "psychic-rapport", "counter-thought", "mental-static", "all-in-your-head"],
+            "not played: «the benchmark's creatures carry no spells to fail against» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["foreseen-failure"],
             "summons are not modelled": ["thoughtform-summoning"],
             "a substitute amp (balm, warp space, inertial barrier, deep roots, psychic ire) is not written": ["mental-balm", "warp-space", "inertial-barrier", "deep-roots", "target-of-psychic-ire"],
             "Astral Tether's shared spellcasting is not written": ["astral-tether"],

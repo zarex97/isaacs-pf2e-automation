@@ -49,7 +49,7 @@ import { DOMAINS } from "../rules/modifiers.mjs";
 import { AREA_CAP, dealDamage, saveAction, strike } from "../engine/actions.mjs";
 import { commandAction, companionOf } from "../engine/companions.mjs";
 import { saveEV } from "../engine/ev.mjs";
-import { distance, foesOf, isUp } from "../engine/state.mjs";
+import { distance, foesOf, isSpellAction, isUp } from "../engine/state.mjs";
 import { scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { constructStatistics } from "../../scripts/dependents/construct-statistics.mjs";
 import { catalogueMarks, checkOddsOf, chassisFor, classFeatureSlugs, coverageOf, rollCheck, saveAdjustmentsAt, shieldHardness } from "./paizo.mjs";
@@ -116,14 +116,14 @@ export const meta = {
         inert: {
             "outside combat": ["peerless-inventor", "reconfigure", "complete-reconfiguration", "infinite-invention", "variable-core", "reverse-engineer", "built-in-tools", "collapse-armor", "collapse-construct", "gadget-specialist", "ubiquitous-gadgets", "contingency-gadgets", "just-the-thing", "diving-armor", "visual-fidelity", "construct-shell", "soaring-armor", "subtle-dampeners", "camouflage-pigmentation", "multisensory-mask", "muscular-exoskeleton", "segmented-frame", "inconspicuous-appearance", "rope-shot", "tangle-line", "advanced-rangefinder", "omnirange-stabilizers", "blunt-shot", "modular-head", "speed-boosters", "hyper-boosters", "perception-expertise"],
             "a die step the Default line's d12 maul cannot take": ["enhanced-damage"],
-            "no benchmark creature has a weakness or resistance a material reaches": ["manifold-alloy", "impossible-alloy", "rune-capacity"],
             "a second initial modification adds traits the engine does not read": ["manifold-modifications", "boost-modulation"],
             "a ranged or light mortar innovation the default lines do not carry": ["light-mortar-innovation", "dynamic-weighting", "complex-simplicity", "advanced-design"],
-            "damage types the benchmark does not deal": ["harmonic-oscillator", "otherworldly-protection", "phlogistonic-regulator"],
         },
         unmodelled: {
+            "not played: «no benchmark creature has a weakness or resistance a material reaches» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["manifold-alloy", "impossible-alloy", "rune-capacity"],
+            "not played: «damage types the benchmark does not deal» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["harmonic-oscillator", "otherworldly-protection", "phlogistonic-regulator"],
             "a reaction not played": ["distracting-explosion", "geobukseon-retaliation", "you-failed-to-account-for-this", "no-no-i-created-you"],
-            "a maneuver or terrain the one-dimensional model does not play": ["explosive-maneuver", "gigaton-strike", "automated-impediments", "entangling-form", "hampering-spikes", "hefty-composition", "pacification-tools", "explosive-leap", "tamper"],
+            "a maneuver or terrain the grid does not play": ["explosive-maneuver", "gigaton-strike", "automated-impediments", "entangling-form", "hampering-spikes", "hefty-composition", "pacification-tools", "explosive-leap", "tamper"],
             "an unstable support action not played": ["searing-restoration", "helpful-tinkering", "clockwork-celerity", "overdrive-ally", "shared-overdrive", "ubiquitous-overdrive"],
             "an activity not played": ["dual-form-weapon", "duo-dragon-kick", "silk-bracelet", "xidao-sea-mine-drop", "wukong-extension", "oil-fire", "guardian-lion-roar", "celestial-cacophony", "deep-freeze", "haphazard-repair", "integrated-gauntlet", "prototype-companion"],
         },
@@ -312,7 +312,7 @@ function inventorPlugin(cfg) {
                 const c = constructOf(fight, owner);
                 // Antimagic: +circumstance against spells is read as the damage of a spell the save would have halved — skipped;
                 // the construct's antimagic defense is applied as a resistance of its level to spell damage.
-                if (target === c && c.spec.spellDefense && /^spell-|^area-blast$|^ray/.test(owner.memory.foeAction?.id ?? "")) {
+                if (target === c && c.spec.spellDefense && isSpellAction(owner.memory.foeAction)) {
                     const p = Math.min(hit.amount, Math.floor(hit.amount * 0.15));
                     hit.amount -= p;
                     fight.telemetry.add(owner.seat, "mitigated", p, "antimagic-construction");
