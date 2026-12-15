@@ -13,6 +13,7 @@ import CLASSES from "../data/paizo-classes.json" with { type: "json" };
 import SPELLS from "../data/paizo-spells.json" with { type: "json" };
 import { at, chassis } from "../chassis.mjs";
 import { extractClass, spellAction } from "../extract.mjs";
+import { treatWoundsValue } from "../engine/day.mjs";
 import { fileCredits, resolveRoll } from "../engine/resolve.mjs";
 import { modifiersOn } from "../rules/conditions.mjs";
 import { degreeDistribution } from "../rules/degree.mjs";
@@ -131,6 +132,11 @@ export function skillModifier(attr, rank, level) {
 export function treatWounds(modifier, rank) {
     const [dc, bonus] = [[15, 0], [15, 0], [20, 10], [30, 30], [40, 50]][rank] ?? [15, 0];
     return { modifier, dc, bonus };
+}
+
+/** Treat Wounds at whichever DC the medic's rank allows heals most: a medic may attempt a lower one. */
+export function bestTreatWounds(modifier, rank) {
+    return Array.from({ length: rank }, (_, i) => treatWounds(modifier, i + 1)).sort((a, b) => treatWoundsValue(b) - treatWoundsValue(a))[0];
 }
 
 /** A sturdy shield's Hardness by level (steel shield first): what a shield-bearer buys as they go. */

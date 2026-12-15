@@ -54,7 +54,7 @@ import { BASIC_SAVE, CRITICAL_SUCCESS, SUCCESS, judge } from "../rules/degree.mj
 import { dealDamage, heal, strike, stride, offerReactiveStrikes } from "../engine/actions.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
 import { threatPerAction, scoreOf } from "../policy/greedy.mjs";
-import { catalogueMarks, chassisFor, highestRank, saveAdjustmentsAt, shieldHardness } from "./paizo.mjs";
+import { bestTreatWounds, catalogueMarks, chassisFor, highestRank, saveAdjustmentsAt, secondarySkill, shieldHardness, skillModifier } from "./paizo.mjs";
 import { facesOf, martialAllowed, martialPlugin, mstate, strikeThen, variant } from "./fighter.mjs";
 
 const CAUSES = ["redemption", "justice", "liberation", "grandeur", "obedience", "desecration", "iniquity"];
@@ -369,7 +369,7 @@ function championPlugin(cfg) {
 /*  Build                                                                                            */
 /* ------------------------------------------------------------------------------------------------ */
 
-export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "champion" } = {}) {
+export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "champion", medic = false } = {}) {
     const cause = CAUSES.includes(subclass) ? subclass : meta.defaultSubclass;
     const reference = String(seat).startsWith("ref-");
     const line = reference ? REFERENCE_LINE : lineFor(cause);
@@ -512,6 +512,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         saveAdjustments: saveAdjustmentsAt("champion", level),
         resources: { focus: Math.min(3, focusSpells) },
         ...(resist ? { iwr: { resistances: resist } } : {}),
+        // The no-healer party's medic: Medicine, the skill it raises second.
+        ...(medic ? { medicine: bestTreatWounds(skillModifier(c.attr.wis, secondarySkill(level), level), secondarySkill(level)) } : {}),
         actions,
         plugins,
         policy: { score: (cand, { actor, state }) => (martialAllowed(actor, cand.action, cand.targets?.[0], state) ? undefined : 0) },

@@ -1,7 +1,7 @@
 /**
  * A benchmark run's setup, as a module a worker thread can import (sim/parallel.mjs): the Reference party — Paizo's
- * fighter, champion and cleric, or with `party: "no-healer"` two fighters and a champion (#158) — plus whoever sits in
- * the fourth seat, in one matrix cell at one party level.
+ * fighter, champion and cleric, or with `party: "no-healer"` two fighters and a champion
+ * who is trained in Medicine (#158) — plus whoever sits in the fourth seat, in one matrix cell at one party level.
  *
  *   args { seatModule, subclass?, picks?, level, cellId, party?, roster?, targeting?, fights?, startDistance? }
  */
@@ -12,7 +12,7 @@ import { MATRIX, cellFor } from "./enemies.mjs";
 import { buildSeat } from "./seat.mjs";
 
 export function referenceParty(level, party = "no-healer") {
-    if (party === "no-healer") return [fighter.build(level, { seat: "ref-fighter" }), fighter.build(level, { seat: "ref-fighter-2" }), champion.build(level, { seat: "ref-champion" })];
+    if (party === "no-healer") return [fighter.build(level, { seat: "ref-fighter" }), fighter.build(level, { seat: "ref-fighter-2" }), champion.build(level, { seat: "ref-champion", medic: true })];
     if (party !== "classic") throw new Error(`Unknown Reference party "${party}"`);
     return [fighter.build(level, { seat: "ref-fighter" }), champion.build(level, { seat: "ref-champion" }), cleric.build(level, { seat: "ref-cleric" })];
 }

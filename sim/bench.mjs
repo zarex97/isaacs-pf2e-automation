@@ -16,7 +16,7 @@ export const TARGETING = {
 
 export const PARTIES = {
     classic: "fighter, champion and cleric",
-    "no-healer": "two fighters and a champion",
+    "no-healer": "two fighters and a champion who Treats Wounds between fights",
 };
 
 /** The no-healer party is the default since its pilot (#158): a tested healer is no longer one cleric among two. */

@@ -8,7 +8,7 @@
  */
 import { addCondition, removeCondition, valueOf } from "../rules/conditions.mjs";
 import { rollFormula } from "../rules/dice.mjs";
-import { CRITICAL_FAILURE, CRITICAL_SUCCESS, SUCCESS, judge } from "../rules/degree.mjs";
+import { CRITICAL_FAILURE, CRITICAL_SUCCESS, SUCCESS, degreeDistribution, judge } from "../rules/degree.mjs";
 import { Fight } from "./fight.mjs";
 import { Telemetry, makeCombatant } from "./state.mjs";
 
@@ -83,17 +83,23 @@ function settle(party) {
     }
 }
 
+/** What one Treat Wounds is expected to heal: 2d8 and the bonus, 4d8 on a critical success, −1d8 on a critical failure. */
+export function treatWoundsValue({ modifier, dc = 15, bonus = 0 }) {
+    const p = degreeDistribution(modifier, dc);
+    return p[SUCCESS] * (9 + bonus) + p[CRITICAL_SUCCESS] * (18 + bonus) - p[CRITICAL_FAILURE] * 4.5;
+}
+
 /**
  * A short rest between fights (10 minutes by default): every wounded character gets one Treat Wounds from the best
- * medic, the most hurt first — the party shares the work, as a table does — and everyone Refocuses once per 10
- * minutes. A medic is a spec's `medicine: { modifier, dc, bonus }` (dc 15/20/30/40 with bonus 0/10/30/50). Treat
+ * medic (the one expected to heal most), the most hurt first — the party shares the work, as a table does — and
+ * everyone Refocuses once per 10 minutes. A medic is a spec's `medicine: { modifier, dc, bonus }` (dc 15/20/30/40 with bonus 0/10/30/50). Treat
  * Wounds' hour of immunity means a longer rest heals no more.
  */
 export function rest(party, rng, minutes, fight) {
     const blocks = Math.max(1, Math.floor(minutes / 10));
     const living = party.filter((c) => !c.dead);
     for (const c of living) c.focus = Math.min(c.focusMax, c.focus + blocks);
-    const medic = living.filter((c) => c.spec.medicine && c.hp > 0).sort((a, b) => b.spec.medicine.modifier - a.spec.medicine.modifier)[0];
+    const medic = living.filter((c) => c.spec.medicine && c.hp > 0).sort((a, b) => treatWoundsValue(b.spec.medicine) - treatWoundsValue(a.spec.medicine))[0];
     const patients = medic ? living.filter((c) => c.hp < c.maxHp).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp) : [];
     for (const patient of patients) {
         const { modifier, dc = 15, bonus = 0 } = medic.spec.medicine;
