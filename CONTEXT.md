@@ -246,8 +246,14 @@ is a Slot.
 The feats a subclass's Build takes when nothing else is being compared — what a competent player picks.
 
 **Reference party**:
-The three fixed Paizo characters who sit beside the class under test in every simulated fight.
-_Avoid_: control group — Control is the negative case of a drive in the homebrew's language.
+The three fixed Paizo characters who sit beside the class under test in every simulated fight: three different
+classes, none a healer, each a whole Build on its class's Default line, played as it would be under test.
+_Avoid_: control group — Control is the negative case of a drive in the homebrew's language; synthetic — that is the
+Replacement.
+
+**Replacement**:
+The neutral character with no class features who takes the class under test's seat for the baseline: the floor a class
+must beat. Not a class, and never in the Reference party.
 
 **Benchmark level**:
 One of the five levels a Build is measured at: 1, 5, 10, 15 and 20.
