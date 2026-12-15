@@ -66,7 +66,7 @@ export async function computeBand(o = {}) {
     let done = 0;
     const tick = (label) => o.onProgress?.(++done, total, label);
 
-    const out = { version: o.version ?? 2, generated: new Date().toISOString().slice(0, 10), trials: common.trials, seed: common.seed, bench, classes, levels, cells: {}, families: {}, tolerance: {} };
+    const out = { version: o.version ?? 3, generated: new Date().toISOString().slice(0, 10), trials: common.trials, seed: common.seed, bench, classes, levels, cells: {}, families: {}, tolerance: {} };
     for (const level of levels) {
         out.cells[level] = {};
         out.tolerance[level] = {};

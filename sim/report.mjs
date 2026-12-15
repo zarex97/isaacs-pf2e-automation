@@ -144,8 +144,8 @@ export function renderFamily({ meta, family, band = null, spreadOf, coverageShar
     const lines = [
         `# ${meta?.name ?? meta?.id ?? "Class"} — the Simulator`,
         "",
-        `${trials} trials per cell. Each Subclass sits in the fourth seat beside the Reference party (fighter,`,
-        "champion, cleric); every figure is VORP against the replacement in the same seat. A Moderate cell is a day of three",
+        `${trials} trials per cell. Each Subclass sits in the fourth seat beside the Reference party`,
+        "(named at the end of this report); every figure is VORP against the replacement in the same seat. A Moderate cell is a day of three",
         "fights with 10-minute rests, a Severe cell one fight with the day's budget.",
         ...(band ? ["", `Band: \`sim/data/band.json\` (${band.trials} trials, generated ${band.generated}). ▲ above the Band's max, ▼ below its min, unmarked inside.`] : []),
         "",

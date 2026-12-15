@@ -43,7 +43,7 @@ A long command — a homebrew class's Swaps, a new Band — runs as many Shards 
 
 ```sh
 gh workflow run spread-run.yml -f command="isaacsHBPF2e/sim/saint.mjs --swaps --out report/saint-swaps.md"
-gh workflow run spread-run.yml -f tool=band -f command="--archive v2" -f shards=20
+gh workflow run spread-run.yml -f tool=band -f command="--archive v3" -f shards=20
 gh run download <run id> -n report             # then commit the report as usual
 ```
 
@@ -108,9 +108,10 @@ gh run download <run id> -n report             # then commit the report as usual
   keeps its spread. A Band and every report name their party, and a report measured against another party than its
   Band's says so.
 - **The replacement** sits in the fourth seat for the baseline: a martial with no class features.
-- **The Band** (`sim/band.mjs`, `npm run sim:band`) is computed from eight Paizo classes, each in the fourth seat with
-  its default Build: fighter, barbarian (giant), rogue (thief), ranger (flurry archer), monk (tiger), bard (maestro),
-  wizard (battle magic) and druid (storm). For each cell and level the Band is their VORP from min to max.
+- **The Band** (`sim/band.mjs`, `npm run sim:band`) is computed from Paizo's 29 classes, each in the fourth seat with
+  its default Build. For each cell and level the Band is their VORP from min to max. Band v3 is the current one: the
+  no-healer party, the bestiary Roster and Priority targeting. `Docs/sim/band-v3-settings.md` compares it with v2 and
+  with the other three combinations of party and targeting. `band-v1` and `band-v2` are kept beside it.
 - **Sibling tolerance** is the widest spread inside one Paizo class's subclasses: the barbarian's six instincts, the
   kineticist's six gates, the rogue's four rackets and the cleric's two doctrines. A homebrew class's subclasses may
   sit no further apart than that. Both live in `sim/data/band.json`. `npm run sim -- <class>` prints each cell's Band
