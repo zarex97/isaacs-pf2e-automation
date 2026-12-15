@@ -15,15 +15,15 @@
  * start of its turn once past their maximum. A spec's `freeSustain: { feature, spellsOnly }` Sustains its best running
  * spell for nothing as each of its turns begins (Effortless Concentration), and is credited with the action it saved.
  */
-import { inReach, moveToward, retreat } from "./grid.mjs";
+import { centreOf, distance as gridDistance, inReach, moveToward, retreat } from "./grid.mjs";
 import { placeSides, setFight } from "./grid.mjs";
 import { addEffect, endOfTurnDecrements, has, tickExpiries, valueOf } from "../rules/conditions.mjs";
 import { applyIWR } from "../rules/damage.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS, judge } from "../rules/degree.mjs";
-import { bestSustain, choose as greedyChoose, conditionPrice, effectsWorth, planValue, threatPerAction } from "../policy/greedy.mjs";
+import { bestSustain, choose as greedyChoose, conditionPrice, effectsWorth, planValue, priorityOf, threatPerAction } from "../policy/greedy.mjs";
 import { dealDamage, execute, strike as strikeAction, sustainSpell } from "./actions.mjs";
-import { Telemetry, foesOf, isRanged, isUp, makeCombatant, reachOf } from "./state.mjs";
+import { Telemetry, alliesOf, foesOf, isRanged, isUp, makeCombatant, reachOf, saveOf, skillOf } from "./state.mjs";
 import { dropAll, expire, lapse } from "./sustain.mjs";
 
 export class Fight {
@@ -354,6 +354,40 @@ export class Fight {
             const r = reachOf(f);
             if (r && inReach(f, was, r) && !inReach(f, c, r)) f.kitedBy = c.id;
         }
+    }
+
+    /** Tumble Through (#199): Acrobatics against the foe's Reflex DC; a success lets the mover cross its space. */
+    tumble(c, foe) {
+        const degree = judge(this.rng.die(20), skillOf(c, "acrobatics"), 10 + saveOf(foe, "reflex"));
+        this.emit("tumble", { actor: c, foe, degree });
+        return degree >= SUCCESS;
+    }
+
+    /**
+     * Bodies in the way (#199): a creature stopped short of a target a straight line would have reached loses about an
+     * action of its offence, credited to the foes standing in the way, under Mitigated.
+     */
+    creditBlocked(mover, blockers) {
+        const worth = threatPerAction(this, mover) / blockers.length;
+        for (const b of blockers) this.telemetry.add(b.seat, "mitigated", worth, "body-block");
+    }
+
+    /**
+     * A party line (#199): a party member closing on a foe prefers a square between it and the ally it most wants kept
+     * up (its highest Priority, within 30 feet of that foe) — the body in the way. 1 for such a square, else 0.
+     */
+    squareBonus(c, target, spot) {
+        if (c.side !== "party" || this.targeting !== "priority" || !target?.spec) return 0;
+        const ward = alliesOf(this, c).filter((a) => a !== c && isUp(a)).sort((a, b) => priorityOf(this, b) - priorityOf(this, a))[0];
+        if (!ward || gridDistance(target, ward) > 30) return 0;
+        const p = centreOf(spot);
+        const a = centreOf(target);
+        const b = centreOf(ward);
+        const vx = b.x - a.x, vy = b.y - a.y;
+        const len = Math.hypot(vx, vy) || 1;
+        const along = ((p.x - a.x) * vx + (p.y - a.y) * vy) / len;
+        const across = Math.abs((p.x - a.x) * vy - (p.y - a.y) * vx) / len;
+        return along > 0 && along < len && across <= 5 ? 1 : 0;
     }
 
     /** Flat DC 10 + dying: critical success −2, success −1, failure +1, critical failure +2. */

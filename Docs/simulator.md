@@ -273,8 +273,14 @@ class turns out to depend on it.
     the chance its foes' attacks hit its AC. Among the targets of one action a creature picks by score weighed by
     Priority (×0.75 to ×1.5 against its side's average), so focus chooses whom, never which action. Enemies close on
     the Priority they can reach soonest; a party member closes on the foe nearest the ally it most wants kept up; a
-    healer mends the more valuable of two wounded allies first. Bodies do not block yet: a Stride walks through
-    squares, and no one forms a line. The per-class ordering checks keep `expected` targeting, as they test a
+    healer mends the more valuable of two wounded allies first.
+  - **Bodies block** (#199). A Stride follows a real path: never through a foe's square (an ally's may be crossed,
+    not ended on), pf2e's diagonals counted. With nobody on the straight line it walks straight; otherwise an A*
+    search goes round. Too long a way round, it Tumbles Through the foe in the way (Acrobatics against its Reflex DC;
+    the crossing costs double). A foe stopped short of a square a straight line would have reached loses about an
+    action of its offence, credited under Mitigated (`body-block`) to the bodies in its way. A party member closing
+    on a foe prefers a square between it and the ally it most wants kept up (its highest Priority within 30 feet of
+    that foe): the line. Fights run as fast as before it. The per-class ordering checks keep `expected` targeting, as they test a
     class's own mechanics. Planning every creature's turn once a round costs about twice the time per fight.
   - **Damage avoided by position** (#156). A combatant that fights from range (`formation: "back"`, or no melee
     reach), standing in a melee foe's reach, may Step 5 feet out of it — no Reactive Strike — weighed at about an
