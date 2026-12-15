@@ -197,19 +197,19 @@ const UTILITY = "utility or exploration; nothing in the benchmark's fights";
 
 const MARKS = {
     // Features with nothing to play.
-    "extract-element": inert("only against creatures of the kineticist's element; the benchmark has none"),
+    "extract-element": unmodelled("not played: «only against creatures of the kineticist's element; the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
     "reflow-elements": inert("retraining at daily preparations"),
     "double-reflow": inert("retraining at daily preparations"),
     "weapon-expertise": inert("weapon proficiency; no blast uses it"),
     "weapon-specialization": inert("adds to weapon damage domains, which no blast uses (elemental-blast.ts)"),
     // General feats.
-    "extended-kinesis": inert(UTILITY), "versatile-blasts": inert("other damage types; no benchmark creature resists the blast's own"),
+    "extended-kinesis": inert(UTILITY), "versatile-blasts": unmodelled("not played: «other damage types; no benchmark creature resists the blast's own» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
     "elemental-familiar-kineticist": inert("a familiar's utility"), "kinetic-activation": inert("activating items; none in the benchmark"),
-    "voice-of-elements": inert("speech with elementals"), "command-elemental": inert("only against elementals; the benchmark has none"),
-    "counter-element": inert("counters effects with the kineticist's element trait; no benchmark creature has one"),
+    "voice-of-elements": inert("speech with elementals"), "command-elemental": unmodelled("not played: «only against elementals; the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
+    "counter-element": unmodelled("not played: «counters effects with the kineticist's element trait; no benchmark creature has one» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
     "fearsome-familiar": unmodelled("a summoned elemental; the Simulator has no summons"),
     "purify-element": inert(UTILITY), "elemental-transformation": unmodelled("Elemental Form battle form, once a day"),
-    "nourishing-gate": inert("saves against poison and sleep; the benchmark deals neither"), "rapid-reattunement": inert("retraining"),
+    "nourishing-gate": unmodelled("not played: «saves against poison and sleep; the benchmark deals neither» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"), "rapid-reattunement": inert("retraining"),
     "elemental-apotheosis": inert("Speeds and darkvision"), "omnikinesis": inert("retraining"),
     // Air.
     "air-cushion": inert(UTILITY), "four-winds": inert("allies' half Strides; positions are not a grid"), "whisper-on-the-wind": inert(UTILITY),
@@ -217,7 +217,7 @@ const MARKS = {
     "clear-as-air": unmodelled("invisibility for a while; Hide and Seek are not modelled"), "flinging-updraft": inert("repositioning; no grid"),
     "cyclonic-ascent": inert("flight; no grid"), "wiles-on-the-wind": inert(UTILITY), "body-of-air": unmodelled("Vapor Form's resistances and mobility as a reaction"),
     // Earth.
-    "stepping-stones": inert(UTILITY), "geologic-attunement": inert("tremorsense; no hidden creatures in the benchmark"),
+    "stepping-stones": inert(UTILITY), "geologic-attunement": unmodelled("not played: «tremorsense; no hidden creatures in the benchmark» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
     "igneogenesis": inert(UTILITY), "swim-through-earth": inert("burrowing; no grid"),
     "rattle-the-earth": unmodelled("Earthquake's fissures and collapse"), "rock-rampart": unmodelled("a Wall of Stone; walls are not modelled"),
     // Fire.
@@ -225,7 +225,7 @@ const MARKS = {
     "crawling-fire": unmodelled("moves where fire impulses come from; no grid"), "architect-of-flame": unmodelled("Wall of Fire; walls are not modelled"),
     "walk-through-the-conflagration": inert("teleportation between fires"),
     // Metal.
-    "flashforge": inert(UTILITY), "magnetic-field": inert("only metal creatures and metal armor; the benchmark tracks neither"),
+    "flashforge": inert(UTILITY), "magnetic-field": unmodelled("not played: «only metal creatures and metal armor; the benchmark tracks neither» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
     "plate-in-treasure": inert(UTILITY), "scrap-barricade": unmodelled("a wall; walls are not modelled"),
     "conductive-sphere": unmodelled("allies' electricity resistance and a sphere's discharge"), "beasts-of-slumbering-steel": inert("mounts; no grid"),
     // Water.
@@ -237,7 +237,7 @@ const MARKS = {
     "turn-the-wheel-of-seasons": unmodelled("a changing season's terrain and weather over 4 rounds"),
     // Composite.
     "ambush-bladderwort": unmodelled("a hidden trap square; no grid"), "living-bonfire": unmodelled("a bonfire's fear and light; no grid"),
-    "rain-of-rust": inert("only against metal creatures; the benchmark has none"), "desert-wind": unmodelled("concealment across the aura's edge"),
+    "rain-of-rust": unmodelled("not played: «only against metal creatures; the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"), "desert-wind": unmodelled("concealment across the aura's edge"),
     "jagged-berms": unmodelled("cover mounds; no grid"), "tree-of-duality": unmodelled("a floating tree's healing and debuffs, sustained"),
     "liberating-dive": unmodelled("a flight with a wing blast and a freed ally"),
 };

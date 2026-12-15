@@ -178,15 +178,15 @@ const MARKS = catalogueMarks({
             "divine-weapon-mastery", "burnished-armor-expertise", "mortality-reforged", "deific-mastery", "perception-mastery", "burnished-armor-mastery"],
     },
     inert: {
-        "a damage type or the holy/unholy trait: the benchmark's creatures have no resistances, weaknesses or sanctification": ["energized-spark", "sanctified-soul", "vow-of-mortal-defiance"],
         "drawing and stowing weapons, leaping and thrown range have nothing to change in the benchmark's fights": ["lightning-swap", "hurl-at-the-horizon", "leap-the-falls", "only-the-worthy", "journey-of-the-sky-chariot"],
-        "no benchmark creature regains Hit Points": ["red-gold-mortality"],
         "the Builds here do not Trip a larger creature": ["topple-the-titans"],
         "a skill check on another creature's weapon, or the theft and lore epithets, change nothing in a fight here": ["extract-vow-of-nonviolence", "teacher-of-heroes", "thief-of-moonlight", "the-deft"],
         "spell effects for exploration and downtime": ["strike-rivers-seize-winds", "remake-the-world"],
         "the exemplar's Builds use no shield": ["shield-block", "shield-of-stone"],
     },
     unmodelled: {
+        "not played: «a damage type or the holy/unholy trait: the benchmark's creatures have no resistances, weaknesses or sanctification» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["energized-spark", "sanctified-soul", "vow-of-mortal-defiance"],
+        "not played: «no benchmark creature regains Hit Points» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["red-gold-mortality"],
         "a thrown or ranged ikon feat the Builds here do not carry (twin thrown ikons, binding serpents, homing missiles)": ["twin-stars", "mated-birds-in-paired-flight", "binding-serpents-celestial-arrow", "infinite-blades-celestial-arrow"],
         "a fourth ikon is not fielded": ["additional-ikon"],
         "Unravel the Future's retroactive +1 is not played": ["follow-the-threads-of-fate"],

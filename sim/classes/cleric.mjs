@@ -121,14 +121,14 @@ const MARKS = catalogueMarks({
         [CHASSIS]: ["perception-expertise", "resolute-faith", "reflex-expertise", "divine-defense", "weapon-specialization"],
     },
     inert: {
-        "no benchmark creature is undead, holy or unholy, or off its home plane": ["divine-castigation", "panic-the-dead", "cremate-undead", "sanctify-armament", "castigating-weapon", "lasting-armament", "swift-banishment", "improved-swift-banishment"],
-        "hazards and mental effects: the benchmark has none": ["premonition-of-avoidance", "shared-avoidance", "premonition-of-clarity", "shared-clarity"],
-        "the benchmark's creatures inflict no conditions or afflictions on the party to remove": ["restorative-channel", "fortunate-relief", "remediate"],
-        "an area never catches allies on the benchmark's line, so there is nothing to select out": ["selective-energy"],
         "Heal is cast at 30 feet with two actions; more range changes nothing on the line": ["reach-spell"],
         "exploration, downtime or a choice of slots made between days": ["sacred-ground", "versatile-font", "cantrip-expansion", "splinter-faith", "miraculous-possibility", "divine-apex", "avatars-audience", "anathema-cleric"],
     },
     unmodelled: {
+        "not played: «no benchmark creature is undead, holy or unholy, or off its home plane» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["divine-castigation", "panic-the-dead", "cremate-undead", "sanctify-armament", "castigating-weapon", "lasting-armament", "swift-banishment", "improved-swift-banishment"],
+        "not played: «hazards and mental effects: the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["premonition-of-avoidance", "shared-avoidance", "premonition-of-clarity", "shared-clarity"],
+        "not played: «the benchmark's creatures inflict no conditions or afflictions on the party to remove» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["restorative-channel", "fortunate-relief", "remediate"],
+        "not played: «an area never catches allies on the benchmark's line, so there is nothing to select out» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["selective-energy"],
         "domain spells are not chosen": ["domain-initiate", "expanded-domain-initiate", "advanced-domain", "domain-focus", "shield-of-faith", "deitys-protection", "surging-focus"],
         "drained is not in the engine's conditions": ["void-siphon"],
         "Steady Spellcasting's flat check against a disrupting reaction": ["steady-spellcasting"],

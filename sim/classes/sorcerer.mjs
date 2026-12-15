@@ -42,7 +42,7 @@
 import { addEffect } from "../rules/conditions.mjs";
 import { dealDamage, saveAction, strike } from "../engine/actions.mjs";
 import { strikeEV } from "../engine/ev.mjs";
-import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isSpellFeature, isUp } from "../engine/state.mjs";
 import { pressureOn, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { cantripRank, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, highestRank, primarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
@@ -315,12 +315,12 @@ export const meta = {
             "a familiar's abilities never act in the benchmark's fights": ["familiar", "enhanced-familiar"],
             "the combat cantrips are already in the repertoire; more cantrips known change no fight": ["cantrip-expansion"],
             "exploration, skills or a repertoire choice made between days: nothing in a fight": ["tap-into-blood", "arcane-evolution", "occult-evolution", "magic-sense", "signature-spell-expansion", "greater-mental-evolution", "terraforming-trickery"],
-            "the benchmark's creatures have no resistances, incorporeality or spell effects to dispel": ["overwhelming-energy", "greater-spiritual-evolution", "interweave-dispel"],
-            "areas never catch allies on the benchmark's line, the sorcerer included": ["safeguard-spell"],
             "a weapon feat for a caster who never Strikes": ["bespell-strikes"],
             "summons are not modelled, and the slot casts only a summon": ["primal-evolution"],
         },
         unmodelled: {
+            "not played: «the benchmark's creatures have no resistances, incorporeality or spell effects to dispel» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["overwhelming-energy", "greater-spiritual-evolution", "interweave-dispel"],
+            "not played: «areas never catch allies on the benchmark's line, the sorcerer included» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["safeguard-spell"],
             "the benchmark's spells carry no tradition, so Blood Rising never triggers": ["blood-rising", "blood-ascendancy"],
             "a second bloodline's spells are not chosen": ["crossblooded-evolution", "greater-crossblooded-evolution"],
             "forced movement as blood magic: the line has no squares to shove into": ["propelling-sorcery"],
@@ -436,7 +436,7 @@ function sorcererPlugin({ bloodline, tradition, feats, c }) {
                     const spite = { id: "retributive-spite", kind: "save", dc: "spell", save: "will", basic: true, damage: [{ formula: String(4 * s.rank), type: "mental" }], area: { type: "single" }, rank: s.rank };
                     saveAction(fight, owner, { action: spite, targets: [actor] });
                 }
-                if (owner.memory.reflect && ["spell-ray", "area-blast"].includes(feature)) {
+                if (owner.memory.reflect && isSpellFeature(actor, feature)) {
                     owner.memory.reflect = false;
                     strike(fight, owner, { action: { id: "reflect-harm", kind: "strike", attack: c.spellAttack, damage: String(amount), type: "fire", range: 500, traits: ["ranged"] }, targets: [actor] }, { reaction: true });
                 }

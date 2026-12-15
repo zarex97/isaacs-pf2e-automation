@@ -151,10 +151,10 @@ const MARKS = catalogueMarks({
         "crafting, downtime and exploration": ["runic-crafter", "assured-runic-crafter", "invisible-ink", "writing-on-the-wall", "runic-correspondence",
             "seek-the-hidden-glyphs", "elemental-revision", "expanded-glossary", "living-lexicon", "overloaded-ammunition"],
         "the Builds here use no shield": ["shield-block", "fortifying-knock", "runic-reprisal"],
-        "a precise sense of rune-bearers changes nothing against creatures the benchmark never hides": ["runesight"],
-        "ghost touch: the benchmark has no incorporeal creatures": ["ghostly-resonance"],
     },
     unmodelled: {
+        "not played: «a precise sense of rune-bearers changes nothing against creatures the benchmark never hides» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["runesight"],
+        "not played: «ghost touch: the benchmark has no incorporeal creatures» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["ghostly-resonance"],
         "a ranged runesmith is not fielded (ammunition carrying runes)": ["remote-detonation", "pattern-flight", "unerring-runic-attraction", "henge-gate"],
         "the glyph familiar is not fielded": ["glyph-familiar", "enhanced-glyph-familiar"],
         "the sigil cantrip and runic spells are not played": ["backup-runic-enhancement", "maze-of-runes"],

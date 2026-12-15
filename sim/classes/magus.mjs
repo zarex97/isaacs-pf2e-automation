@@ -59,7 +59,7 @@ import { instancesOf, readDamage, rollDamage } from "../rules/damage.mjs";
 import { areaTargets, dealDamage, saveAction, strike } from "../engine/actions.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
 import { moveToward } from "../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, isSpellAction } from "../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { autoHit, castSpell, casterPolicy } from "./wizard.mjs";
 import { cantripRank, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, featureLevel, saveAdjustmentsAt, shieldHardness } from "./paizo.mjs";
@@ -152,7 +152,7 @@ export const meta = {
         "spell-tempered-body", "medium-armor-mastery", "master-spellcaster", "double-spellstrike", "reflex-expertise",
     ],
     partial: {
-        "starlit-span": "ignoring an ally's lesser cover changes nothing on the one-dimensional line",
+        "starlit-span": "ignoring an ally's lesser cover changes nothing on the grid",
         "volatile-spark": "concussive's choice of resistance meets no resistant benchmark creature; Reloading Cascade is not played (the arquebus is reloaded with the Strike)",
         "twofold-tine": "the second weapon is read as the turn's second and later Strikes",
         "laughing-shadow": "the free-hand cascade bonus is not doubled on a critical hit",
@@ -168,11 +168,11 @@ export const meta = {
     marks: catalogueMarks({
         inert: {
             "outside combat": ["raise-a-tome", "spirit-sheath", "heaven-earth-encompassing-sleeves", "strikers-scroll", "fused-staff", "magic-sense-magus", "familiar", "enhanced-familiar", "cantrip-expansion", "alertness", "perception-expertise", "convergent-tides", "starlit-eyes", "shielded-tome", "knowledge-is-power"],
-            "no benchmark creature has resistances": ["overwhelming-spellstrike"],
-            "the benchmark's spellcaster rarely lands a reaction worth steadying against": ["steady-spellcasting", "steady-spellcasting-magus"],
-            "no benchmark creature grabs, restrains or teleports": ["crosscurrent-counter", "dimensional-disappearance"],
         },
         unmodelled: {
+            "not played: «no benchmark creature has resistances» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["overwhelming-spellstrike"],
+            "not played: «the benchmark's spellcaster rarely lands a reaction worth steadying against» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["steady-spellcasting", "steady-spellcasting-magus"],
+            "not played: «no benchmark creature grabs, restrains or teleports» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["crosscurrent-counter", "dimensional-disappearance"],
             "a reaction off an enemy's spell is not played": ["capture-magic", "spell-retaliation", "stolen-spell", "emergency-targe", "preternatural-parry"],
             "a staff or improvised-weapon variant the default lines do not carry": ["student-of-the-staff", "lunging-spellstrike", "maelstrom-flow", "whirlpools-pull", "surface-tension", "exploding-bullet"],
             "a Spellstrike variant not played": ["devastating-spellstrike", "distracting-spellstrike", "spell-crash", "cascading-ray", "killshots-report", "meteoric-spellstrike", "split-spellstrike", "sprinting-spellstrike", "unsheathing-the-sword-light", "dispelling-spellstrike", "standby-spell"],
@@ -431,7 +431,7 @@ function raiseShield(actor) {
 
 /** An enemy action that is a spell: the benchmark spellcaster's ray and area, or anything tagged a spell. */
 function isSpell(action) {
-    return (action?.traits ?? []).includes("spell") || /^spell-|^area-blast$|^ray/.test(action?.id ?? "");
+    return isSpellAction(action);
 }
 
 /* ------------------------------------------------------------------------------------------------ */

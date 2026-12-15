@@ -375,10 +375,10 @@ export const meta = {
             "the combat cantrips are already prepared; more cantrips known change no fight": ["cantrip-expansion"],
             "exploration, crafting or downtime: nothing in a fight": ["cauldron", "double-double", "witchs-bottle", "witchs-broom", "witchs-hut", "murksight", "witchs-charge", "witchs-communion", "rites-of-transfiguration", "lesson-of-memory", "lesson-of-renewal"],
             "hiding a spell: no benchmark creature notices": ["conceal-spell", "lesson-of-mischief"],
-            "the benchmark has no swarms": ["scatter-swarm"],
             "an unarmed attack for a caster who never Strikes": ["witchs-armaments", "wild-witchs-armaments", "sympathetic-strike"],
         },
         unmodelled: {
+            "not played: «the benchmark has no swarms» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["scatter-swarm"],
             "summons are not modelled": ["rites-of-convocation"],
             "Counterspell is not modelled": ["counterspell-prepared", "reflect-spell"],
             "a reaction on a creature dropping (Portents of the Haruspex) is not written": ["portents-of-the-haruspex"],

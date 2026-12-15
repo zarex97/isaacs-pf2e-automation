@@ -57,7 +57,7 @@ import { addCondition, addEffect, has } from "../rules/conditions.mjs";
 import { parseFormula, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, SUCCESS } from "../rules/degree.mjs";
 import { applyEffects, checkAction, dealDamage, heal, saveAction, strike, traitsOf } from "../engine/actions.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, isSpellAction } from "../engine/state.mjs";
 import { threatPerAction } from "../policy/greedy.mjs";
 import { catalogueMarks, chassisFor, featureLevel, primarySkill, saveAdjustmentsAt, secondarySkill, skillModifier } from "./paizo.mjs";
 import { diceOf, facesOf, groupStrike, martialAllowed, martialPlugin, mstate, strikeThen, suddenCharge, swipe, tripCheck, variant, whirlwind } from "./fighter.mjs";
@@ -99,7 +99,7 @@ const tier = (level) => (level >= LEVEL.greaterSpecialization ? 2 : level >= LEV
 
 /** A spell an enemy casts: the benchmark spellcaster's ray and area, or anything tagged a spell. */
 function isSpell(action) {
-    return (action?.traits ?? []).includes("spell") || /^spell-|^area-blast$/.test(action?.id ?? "");
+    return isSpellAction(action);
 }
 
 /** Each instinct's 6th-level feat (its own), or Reactive Strike where it has none worth a Slot. */
@@ -154,17 +154,17 @@ const MARKS = catalogueMarks({
         [CHASSIS]: ["weapon-specialization", "reflex-expertise", "medium-armor-expertise", "weapon-mastery", "greater-weapon-specialization-barbarian", "heightened-senses", "perception-mastery", "armor-of-fury"],
     },
     inert: {
-        "senses: no benchmark creature is concealed, hidden or invisible": ["acute-vision", "acute-scent", "nocturnal-senses", "supernatural-senses", "instinctive-strike"],
         "a skill or exploration benefit": ["adrenaline-rush", "raging-athlete", "spiritual-guides", "bashing-charge", "furious-sprint", "impressive-landing"],
-        "the benchmark's creatures impose no fear, emotion, sickened or enfeebled on the party": ["draconic-arrogance", "shake-it-off", "inner-strength", "creature-comforts"],
         "Quick-Tempered already opens every fight raging": ["wounded-rage", "moment-of-clarity"],
-        "a damage type choice: no benchmark creature has resistances or weaknesses": ["elemental-evolution", "annihilating-swing"],
-        "Devastator ignores resistance: no benchmark creature has any": ["devastator"],
-        "objects and spell manifestations: the benchmark has none": ["shattering-blows", "sunder-spell", "sunder-enchantment"],
-        "flight changes nothing on the benchmark's one-dimensional line": ["dragons-rage-wings"],
+        "flight changes nothing: the grid has no height": ["dragons-rage-wings"],
         "a second Rage's temporary Hit Points: a barbarian rarely Rages twice in one fight here": ["second-wind"],
     },
     unmodelled: {
+        "not played: «senses: no benchmark creature is concealed, hidden or invisible» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["acute-vision", "acute-scent", "nocturnal-senses", "supernatural-senses", "instinctive-strike"],
+        "not played: «the benchmark's creatures impose no fear, emotion, sickened or enfeebled on the party» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["draconic-arrogance", "shake-it-off", "inner-strength", "creature-comforts"],
+        "not played: «a damage type choice: no benchmark creature has resistances or weaknesses» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["elemental-evolution", "annihilating-swing"],
+        "not played: «Devastator ignores resistance: no benchmark creature has any» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["devastator"],
+        "not played: «objects and spell manifestations: the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["shattering-blows", "sunder-spell", "sunder-enchantment"],
         "no thrown-weapon or ranged Build": ["raging-thrower", "oversized-throw", "penetrating-projectile"],
         "Grapple, Disarm and the maneuvers built on them are not on the barbarian's lines": ["brutal-bully", "furious-bully", "thrash", "collateral-thrash", "whirlwind-toss", "disarming-assault", "embrace-the-pain", "furious-grab", "tangle-of-battle", "awesome-blow"],
         "stupefied, drained and deafened are not in the engine's conditions": ["mage-hunter", "vicious-evisceration", "resounding-blow"],

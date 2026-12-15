@@ -58,7 +58,7 @@ import { CRITICAL_SUCCESS, FAILURE, SUCCESS } from "../rules/degree.mjs";
 import { checkAction, heal, saveAction } from "../engine/actions.mjs";
 import { commandAction, companionOf } from "../engine/companions.mjs";
 import { strikeEV } from "../engine/ev.mjs";
-import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isSpellAction, isUp } from "../engine/state.mjs";
 import { pressureOn, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { cantripRank, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, shieldHardness, skillModifier } from "./paizo.mjs";
@@ -162,17 +162,17 @@ export const meta = {
         ...INERT("a language, an anathema or an empathy: nothing in a fight", ["anathema-druid", "wildsong", "voice-of-nature", "animal-empathy", "plant-empathy"]),
         ...INERT("a familiar's abilities never act in the benchmark's fights", ["leshy-familiar", "enhanced-familiar", "leshy-familiar-secrets"]),
         ...INERT("exploration, downtime or terrain the benchmark has none of", ["forest-passage", "eerie-traces", "eerie-environs", "cant-you-see", "forgotten-presence", "fey-caller", "wandering-oasis", "verdant-metamorphosis", "anthropomorphic-shape", "verdant-weapon", "pristine-weapon", "eerie-proclamation"]),
-        ...INERT("the benchmark's creatures deal no poison or disease, frighten nobody and grab nobody", ["poison-resistance", "timeless-nature", "creature-comforts", "too-much-to-swallow", "cleansing-transformation"]),
-        ...INERT("the benchmark's creatures have no resistances or weaknesses to pierce or exploit", ["overwhelming-energy", "bizarre-transformation"]),
+        ...UNMODELLED("not played: «the benchmark's creatures deal no poison or disease, frighten nobody and grab nobody» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)", ["poison-resistance", "timeless-nature", "creature-comforts", "too-much-to-swallow", "cleansing-transformation"]),
+        ...UNMODELLED("not played: «the benchmark's creatures have no resistances or weaknesses to pierce or exploit» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)", ["overwhelming-energy", "bizarre-transformation"]),
         ...INERT("its effect hides a spell, which no benchmark creature notices", ["cryptic-spell"]),
-        ...INERT("flight, which the one-dimensional line cannot use", ["uplifting-winds"]),
+        ...INERT("flight, which the grid has no height for", ["uplifting-winds"]),
         ...INERT("the druid stands at the back, so it is never adjacent to its companion's foe", ["side-by-side-druid"]),
         ...INERT("a day of three fights fits inside Form Control's hour already", ["perfect-form-control"]),
         ...INERT("a weapon proficiency or specialization for a caster who never Strikes outside a battle form", ["weapon-expertise", "druid-weapon-expertise", "weapon-specialization"]),
         ...INERT("weather penalties and concealment the benchmark has none of", ["storm-born"]),
         ...UNMODELLED("legacy order (Secrets of Magic), not remastered", ["flame-order", "stone-order", "wave-order"]),
         ...UNMODELLED("summons are not modelled", ["call-of-the-wild", "elemental-summons", "primal-summons"]),
-        ...UNMODELLED("difficult or hazardous terrain is not modelled on the one-dimensional line", ["snowdrift-spell", "garland-spell"]),
+        ...UNMODELLED("difficult or hazardous terrain is not modelled on the grid", ["snowdrift-spell", "garland-spell"]),
         ...UNMODELLED("the advanced maneuver's text lives in the animal companion module, not the packs", ["primal-howl"]),
         ...UNMODELLED("a delayed, triggered spell has no seat in the engine", ["sow-spell"]),
         ...UNMODELLED("a reaction that changes a roll's degree or casts a form mid-attack needs a hook the engine lacks", ["defensive-dismissal", "reactive-transformation"]),
@@ -655,7 +655,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     // for a round, Sustained to a minute (not a spell: no free Sustain) — read as the front allies' saves.
     if (has("raise-menhir")) {
         actions.push({ id: "raise-menhir", name: "Raise Menhir", kind: "custom", cost: 2, frequency: { per: "encounter", max: 1 }, traits: [],
-            candidates: (fight, actor) => (foesOf(fight, actor).some((f) => f.spec.spellDC && f.spec.actions.some((a) => a.id === "area-blast")) ? [{ targets: alliesOf(fight, actor).filter((a) => isUp(a)).sort((a, b) => b.position.y - a.position.y).slice(0, 3) }] : []),
+            candidates: (fight, actor) => (foesOf(fight, actor).some((f) => f.spec.actions.some((a) => isSpellAction(a) && a.area && a.area.type !== "single")) ? [{ targets: alliesOf(fight, actor).filter((a) => isUp(a)).sort((a, b) => b.position.y - a.position.y).slice(0, 3) }] : []),
             score: (fight, actor, cand) => cand.targets.length * 2 * (2 / 3),
             run: (fight, actor, choice) => {
                 for (const t of choice.targets) addEffect(t, { slug: "raise-menhir", feature: "raise-menhir", modifiers: [{ domains: ["saving-throw"], value: 2, type: "status" }], expiry: { of: actor.id, phase: "start", turns: 1 + ONE_MINUTE } }, actor.id);
