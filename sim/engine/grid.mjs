@@ -313,7 +313,7 @@ export function moveToward(fight, c, target, feet, stopAt = 5) {
     const goalKeys = new Set(goals.map((g) => key(g.x, g.y)));
     const search = (tumble) => paths(c, start, {
         budget: Math.max(2 * feet, ideal.straight + 40), foes, box, tumble,
-        aim: t, slack: stopAt + SQUARE * (sideOf(c) - 1), goals: goalKeys, feet, difficult: difficultKeys(fight),
+        aim: t, slack: stopAt + SQUARE * (sideOf(c) - 1), goals: goalKeys, feet, difficult: difficultKeys(fight, c),
     });
     const pick = (map) => {
         let reach = null;
@@ -378,7 +378,8 @@ const keysOf = (fight, wanted) => {
     return out;
 };
 export const wallKeys = (fight) => keysOf(fight, (o) => o.kind === "wall");
-export const difficultKeys = (fight) => keysOf(fight, (o) => o.kind === "difficult" || o.kind === "fog" || o.difficult);
+/** The squares that cost `c` more: an obstacle's `spares` names a side it does not slow (Automated Impediments). */
+export const difficultKeys = (fight, c = null) => keysOf(fight, (o) => (o.kind === "difficult" || o.kind === "fog" || o.difficult) && !(o.spares && o.spares === c?.side));
 export const fogKeys = (fight) => keysOf(fight, (o) => o.kind === "fog" || o.kind === "smoke");
 
 export function addObstacle(fight, o) {
@@ -450,7 +451,7 @@ export function pathFeet(fight, c, target, { extra = [] } = {}) {
     }
     if (!goals.size) return Infinity;
     const box = { x0: Math.min(start.x, t.x) - 100, x1: Math.max(start.x, t.x) + 100, y0: Math.min(start.y, t.y) - 100, y1: Math.max(start.y, t.y) + 100 };
-    const map = paths(c, start, { budget: 300, foes, box, aim: t, slack: 5, goals, feet: 300, difficult: difficultKeys(fight) });
+    const map = paths(c, start, { budget: 300, foes, box, aim: t, slack: 5, goals, feet: 300, difficult: difficultKeys(fight, c) });
     let best = Infinity;
     for (const g of goals) {
         const p = map.get(g);

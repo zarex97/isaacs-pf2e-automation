@@ -42,17 +42,23 @@
  *           You Failed to Account For This the armor capstones.
  *   [AoN]   https://2e.aonprd.com/Classes.aspx?ID=58 (remastered inventor), its innovations page
  */
-import { at, weaponStrike } from "../chassis.mjs";
+import { at, runes, weaponStrike } from "../chassis.mjs";
 import { addEffect } from "../rules/conditions.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { DOMAINS } from "../rules/modifiers.mjs";
 import { AREA_CAP, areaTargets, dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
-import { commandAction, companionOf } from "../engine/companions.mjs";
+import { commandAction } from "../engine/companions.mjs";
 import { saveEV } from "../engine/ev.mjs";
+import { addObstacle } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isSpellAction, isUp } from "../engine/state.mjs";
 import { scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { constructStatistics } from "../../scripts/dependents/construct-statistics.mjs";
-import { catalogueMarks, checkOddsOf, chassisFor, classFeatureSlugs, coverageOf, rollCheck, saveAdjustmentsAt, shieldHardness } from "./paizo.mjs";
+import { catalogueMarks, checkOddsOf, chassisFor, classFeatureSlugs, coverageOf, primarySkill, rollCheck, saveAdjustmentsAt, secondarySkill, shieldHardness, skillModifier } from "./paizo.mjs";
+import { hideAnywhere } from "./hide.mjs";
+import { constructOf, instability, levelDC, stableAfter, stateOf, unstableCheck } from "./inventor/core.mjs";
+import { featActions, featPlugin, maskParts, shareOverdrive, unstableMegaton } from "./inventor/feats.mjs";
+import { BASES, baseFor, fits, weaponWith } from "./inventor/mods.mjs";
+import { maneuversOf, weaponTraits } from "./weapon-traits.mjs";
 
 const CLS = "inventor";
 const INNOVATIONS = ["weapon", "armor", "construct"];
@@ -60,10 +66,22 @@ const FEATURE = { weapon: "weapon-innovation", armor: "armor-innovation", constr
 
 /** Modifications per innovation: initial (1st), breakthrough (7th), revolutionary (15th) — the default first. */
 const MODS = {
-    weapon: { 1: ["razor-prongs"], 7: ["aerodynamic-construction", "integrated-gauntlet", "manifold-alloy"], 15: ["deadly-strike", "attack-refiner", "extensible-weapon", "momentum-enhancer"] },
-    armor: { 1: ["metallic-reactance"], 7: ["dense-plating", "layered-mesh", "tensile-absorption", "heavy-construction", "enhanced-resistance", "antimagic-plating"], 15: ["physical-protections", "incredible-resistance", "energy-barrier", "perfect-fortification"] },
+    weapon: {
+        1: ["razor-prongs", "entangling-form", "hampering-spikes", "hefty-composition", "pacification-tools", "modular-head", "segmented-frame", "complex-simplicity", "dynamic-weighting", "advanced-design", "blunt-shot"],
+        7: ["aerodynamic-construction", "integrated-gauntlet", "manifold-alloy", "inconspicuous-appearance", "advanced-rangefinder", "rope-shot"],
+        15: ["deadly-strike", "attack-refiner", "extensible-weapon", "momentum-enhancer", "enhanced-damage", "impossible-alloy", "omnirange-stabilizers"],
+    },
+    armor: {
+        1: ["metallic-reactance", "harmonic-oscillator", "otherworldly-protection", "phlogistonic-regulator", "speed-boosters", "muscular-exoskeleton", "subtle-dampeners"],
+        7: ["dense-plating", "layered-mesh", "tensile-absorption", "heavy-construction", "enhanced-resistance", "antimagic-plating", "camouflage-pigmentation", "hyper-boosters"],
+        15: ["physical-protections", "incredible-resistance", "energy-barrier", "perfect-fortification", "automated-impediments", "multisensory-mask"],
+    },
     construct: { 1: ["accelerated-mobility"], 7: ["antimagic-construction", "durable-construction"], 15: ["resistant-coating"] },
 };
+/** Manifold Modifications' second initial modification: the first of these the innovation can take and has not. */
+const SECOND = { weapon: ["entangling-form", "razor-prongs", "blunt-shot"], armor: ["phlogistonic-regulator", "metallic-reactance"], construct: [] };
+/** The initial armor modifications that resist: [damage types, flat part]; half the level more, 2 more in Overdrive (not Otherworldly Protection). */
+const RESISTS = { "metallic-reactance": [["acid", "electricity"], 3, 2], "harmonic-oscillator": [["force", "sonic"], 3, 2], "otherworldly-protection": [["void", "spirit"], 3, 0], "phlogistonic-regulator": [["cold", "fire"], 0, 2] };
 
 const COMMON = { 1: "variable-core", 2: "reverse-engineer", 4: "megaton-strike", 6: "megavolt", 8: "manifold-modifications", 10: "distracting-explosion", 12: "gigavolt", 14: "unstable-redundancies", 16: "persistent-boost", 18: "devastating-weaponry", 20: "full-automation" };
 const DEVIATE = {
@@ -72,18 +90,23 @@ const DEVIATE = {
 };
 const line = (inn) => ({ ...COMMON, ...(DEVIATE[inn] ?? {}) });
 const PLAYS = {
-    1: ["variable-core", "searing-restoration", "tamper"], 2: ["reverse-engineer", "searing-restoration", "wukong-extension"], 4: ["megaton-strike", "advanced-construct-companion"],
-    6: ["megavolt", "clockwork-celerity", "silk-bracelet"], 8: ["manifold-modifications", "incredible-construct-companion", "overdrive-ally", "guardian-lion-roar", "shared-overdrive"], 10: ["distracting-explosion", "electrify-armor", "lock-on"],
-    12: ["gigavolt", "deep-freeze", "celestial-cacophony"], 14: ["unstable-redundancies", "paragon-companion", "soaring-armor"], 16: ["persistent-boost", "you-failed-to-account-for-this"],
-    18: ["devastating-weaponry", "negate-damage", "engine-of-destruction"], 20: ["full-automation"],
+    1: ["variable-core", "tamper", "explosive-leap", "haphazard-repair", "no-no-i-created-you", "prototype-companion"], 2: ["reverse-engineer", "searing-restoration", "wukong-extension", "oil-fire"],
+    4: ["megaton-strike", "advanced-construct-companion", "dual-form-weapon", "duo-dragon-kick"],
+    6: ["megavolt", "clockwork-celerity", "silk-bracelet", "visual-fidelity"], 8: ["manifold-modifications", "incredible-construct-companion", "overdrive-ally", "guardian-lion-roar", "gigaton-strike"],
+    10: ["distracting-explosion", "electrify-armor", "lock-on", "geobukseon-retaliation", "helpful-tinkering"],
+    12: ["gigavolt", "deep-freeze", "celestial-cacophony", "shared-overdrive", "boost-modulation"], 14: ["unstable-redundancies", "paragon-companion", "soaring-armor", "explosive-maneuver"], 16: ["persistent-boost", "you-failed-to-account-for-this"],
+    18: ["devastating-weaponry", "negate-damage", "engine-of-destruction"], 20: ["full-automation", "ubiquitous-overdrive"],
 };
 const slots = {};
 for (const [lvl, list] of Object.entries(PLAYS)) slots[lvl] = [COMMON[lvl], ...new Set(list.filter((s) => s !== COMMON[lvl]).concat(Object.values(DEVIATE).map((d) => d[lvl]).filter(Boolean)))];
 // The breakthrough and revolutionary modifications: Slots of their own; "default" is the innovation's own default.
+// The weapon the weapon innovation starts from (0), and the initial modification (-1).
+slots[0] = BASES;
+slots[-1] = ["default", ...new Set([...MODS.weapon[1], ...MODS.armor[1]])];
 slots[7] = ["default", ...new Set([...MODS.weapon[7], ...MODS.armor[7], ...MODS.construct[7]])];
 slots[15] = ["default", ...new Set([...MODS.weapon[15], ...MODS.armor[15], ...MODS.construct[15]])];
 
-const PLAYED_MODS = ["razor-prongs", "aerodynamic-construction", "deadly-strike", "attack-refiner", "extensible-weapon", "momentum-enhancer", "metallic-reactance", "dense-plating", "layered-mesh", "tensile-absorption", "heavy-construction", "enhanced-resistance", "physical-protections", "incredible-resistance", "energy-barrier", "perfect-fortification", "antimagic-plating"];
+const PLAYED_MODS = [...new Set(Object.values(MODS).flatMap((m) => Object.values(m).flat()))].filter((m) => m !== "subtle-dampeners");
 
 export const meta = {
     id: CLS,
@@ -93,7 +116,7 @@ export const meta = {
     defaultSubclass: "weapon",
     slots,
     handles: [
-        ...new Set(Object.values(PLAYS).flat().filter((s) => !["variable-core", "reverse-engineer", "manifold-modifications", "distracting-explosion", "soaring-armor", "you-failed-to-account-for-this"].includes(s))),
+        ...new Set(Object.values(PLAYS).flat().filter((s) => !["reverse-engineer", "soaring-armor"].includes(s))),
         ...Object.values(FEATURE), ...PLAYED_MODS,
         "innovation", "explode", "overdrive", "shield-block", "expert-overdrive", "inventor-weapon-expertise", "master-overdrive", "reflex-expertise",
         "weapon-specialization", "breakthrough-innovation", "offensive-boost", "inventive-expertise", "medium-armor-expertise-inventor", "churning-mind",
@@ -101,31 +124,45 @@ export const meta = {
         "medium-armor-mastery",
     ],
     partial: {
-        "razor-prongs": "trip and tearing are not played; the versatile damage type changes nothing",
-        "aerodynamic-construction": "sweep's +1 against a second creature is read as +1 on the turn's second and later Strikes",
-        "megaton-strike": "the unstable function is not played",
-        "megavolt": "the unstable function is not played",
+        "variable-core": "always electricity",
+        "aerodynamic-construction": "sweep is read on plain Strikes, not on those inside an activity",
+        "hampering-spikes": "the hampering trait's Speed penalty is not played; trip and versatile P are",
+        "pacification-tools": "disarm is played; hampering and nonlethal are not",
+        "hefty-composition": "razing needs objects to break; shove and versatile B are played",
+        "modular-head": "the type best against the target is always the one set, with no Interact spent",
+        "segmented-frame": "its modular trait, always set to the best type; folding it away is not played",
+        "rope-shot": "its ranged trip only",
+        "advanced-design": "a broadspear",
+        "complex-simplicity": "on a longspear",
+        "dynamic-weighting": "on a longsword held in two hands",
+        "dual-form-weapon": "a guisarme, with what of the first form's modifications it can take; the form is chosen as the fight starts",
+        "boost-modulation": "among fire, cold and electricity",
+        "manifold-modifications": "entangling form for a weapon, phlogistonic regulator for armor",
+        "perfect-fortification": "the flat check; its resistance to precision damage is not played",
+        "muscular-exoskeleton": "its inventor keeps a hand free to Trip and Shove in place of the shield",
+        "automated-impediments": "read by the creatures that path around it",
+        "duo-dragon-kick": "the two blows are not added together against resistances",
+        "geobukseon-retaliation": "used on a blow of at least half the level from a creature beside its wearer",
+        "distracting-explosion": "always with the unstable function while the innovation is stable",
+        "visual-fidelity": "what would blind; no creature turns invisible yet (#209)",
         "gigavolt": "the bounce is read as one more creature in the line",
         "full-automation": "the extra action is read as a free Strike or Command",
-        "construct-innovation": "only Accelerated Mobility, Antimagic Construction and Resistant Coating among the construct modifications",
-        "electrify-armor": "read as 1d4 (2d4 from 15th) to each creature that hits you in melee for a round",
-        "negate-damage": "the unstable function is not played",
+        "construct-innovation": "only Accelerated Mobility, Antimagic Construction, Durable Construction and Resistant Coating among the construct modifications",
+        "prototype-companion": "Commanded for an action; an advanced one's action without a Command is not played",
         "antimagic-plating": "read as +1 circumstance to saves against the benchmark caster's spells only",
     },
     marks: catalogueMarks({
         inert: {
-            "outside combat": ["peerless-inventor", "reconfigure", "complete-reconfiguration", "infinite-invention", "variable-core", "reverse-engineer", "built-in-tools", "collapse-armor", "collapse-construct", "gadget-specialist", "ubiquitous-gadgets", "contingency-gadgets", "just-the-thing", "diving-armor", "visual-fidelity", "construct-shell", "soaring-armor", "subtle-dampeners", "camouflage-pigmentation", "multisensory-mask", "muscular-exoskeleton", "segmented-frame", "inconspicuous-appearance", "rope-shot", "tangle-line", "advanced-rangefinder", "omnirange-stabilizers", "blunt-shot", "modular-head", "speed-boosters", "hyper-boosters", "perception-expertise"],
-            "a die step the Default line's d12 maul cannot take": ["enhanced-damage"],
-            "a second initial modification adds traits the engine does not read": ["manifold-modifications", "boost-modulation"],
-            "a ranged or light mortar innovation the default lines do not carry": ["light-mortar-innovation", "dynamic-weighting", "complex-simplicity", "advanced-design"],
+            "outside combat": ["peerless-inventor", "reconfigure", "complete-reconfiguration", "infinite-invention", "reverse-engineer", "built-in-tools", "collapse-armor", "collapse-construct", "gadget-specialist", "ubiquitous-gadgets", "contingency-gadgets", "just-the-thing", "diving-armor", "perception-expertise"],
+            "flight adds nothing on the grid": ["soaring-armor"],
+            "needs deep water": ["xidao-sea-mine-drop"],
+            "a bonus to Stealth nothing here rolls, without Camouflage Pigmentation": ["subtle-dampeners"],
         },
         unmodelled: {
-            "not played: «no benchmark creature has a weakness or resistance a material reaches» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["manifold-alloy", "impossible-alloy", "rune-capacity"],
-            "not played: «damage types the benchmark does not deal» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["harmonic-oscillator", "otherworldly-protection", "phlogistonic-regulator"],
-            "a reaction not played": ["distracting-explosion", "geobukseon-retaliation", "you-failed-to-account-for-this", "no-no-i-created-you"],
-            "a maneuver or terrain the grid does not play": ["explosive-maneuver", "gigaton-strike", "automated-impediments", "entangling-form", "hampering-spikes", "hefty-composition", "pacification-tools", "explosive-leap"],
-            "an unstable support action not played": ["helpful-tinkering", "ubiquitous-overdrive"],
-            "an activity not played": ["dual-form-weapon", "duo-dragon-kick", "xidao-sea-mine-drop", "oil-fire", "haphazard-repair", "integrated-gauntlet", "prototype-companion"],
+            "no property runes in the benchmark's gear yet (#210)": ["rune-capacity"],
+            "a class archetype of its own, with a siege weapon": ["light-mortar-innovation"],
+            "riding is not played": ["construct-shell"],
+            "no thrown weapon innovation": ["tangle-line"],
         },
     }),
 };
@@ -133,14 +170,6 @@ export const meta = {
 /* ------------------------------------------------------------------------------------------------ */
 /*  State, Overdrive, unstable                                                                       */
 /* ------------------------------------------------------------------------------------------------ */
-
-const DC_BY_LEVEL = [13, 14, 15, 16, 18, 19, 20, 22, 23, 24, 26, 27, 28, 30, 31, 32, 34, 35, 36, 38, 39, 40, 42, 44, 46, 48, 50];
-const levelDC = (level) => DC_BY_LEVEL[Math.max(-1, Math.min(25, level)) + 1];
-
-function stateOf(owner) {
-    return (owner.memory.inventor ??= { overdrive: null, lockedUntil: -1, stable: true, redundancy: true, overdriveRound: -1, lockOn: null });
-}
-const constructOf = (fight, owner) => companionOf(fight, owner, `${owner.id}:construct`);
 
 function overdriveAction(cfg) {
     const bonus = (degree) => (degree === 3 ? cfg.int : degree === 2 ? Math.floor(cfg.int / 2) + cfg.overdriveStep : degree === 1 ? 1 : 0);
@@ -166,39 +195,33 @@ function overdriveAction(cfg) {
             if (r.degree === 0) {
                 dealDamage(fight, { actor: null, target: actor, byType: new Map([["fire", Math.ceil(cfg.level / 2)]]) });
                 m.lockedUntil = fight.round + 1 + fight.rng.die(4);
-                if (m.overdrive != null) { m.overdrive = null; setOverdrive(fight, actor, cfg, 0); }
+                if (m.overdrive != null) { m.overdrive = null; setOverdrive(fight, actor, cfg, 0); shareOverdrive(fight, actor, cfg, 0); }
                 return;
             }
             if (r.degree === 1 && m.overdrive != null) return;
             if (m.overdrive == null || r.degree > m.overdrive) {
                 m.overdrive = r.degree;
                 setOverdrive(fight, actor, cfg, bonus(r.degree));
+                shareOverdrive(fight, actor, cfg, r.degree);
             }
         },
     };
 }
 
 function setOverdrive(fight, actor, cfg, value) {
-    const who = [actor, constructOf(fight, actor)].filter(Boolean);
+    const who = [actor, cfg.innovation === "construct" ? constructOf(fight, actor) : null].filter(Boolean);
     for (const c of who) {
         c.effects = c.effects.filter((e) => e.slug !== "overdrive");
         if (value) addEffect(c, { slug: "overdrive", feature: "overdrive", modifiers: [{ domains: ["strike-damage"], value, type: "untyped" }] }, actor.id);
     }
+    // What the armor does more of in Overdrive: 2 more resistance, the boosters' Speed, the exoskeleton's Athletics.
+    actor.effects = actor.effects.filter((e) => e.slug !== "overdriven-armor");
+    actor.spec.speed = cfg.speed[value ? 1 : 0];
+    const athletics = cfg.exoskeleton && value ? (cfg.craftRank >= 3 ? 2 : 1) : 0;
+    if (value && (Object.keys(cfg.overdriveResists).length || athletics)) {
+        addEffect(actor, { slug: "overdriven-armor", feature: "armor-innovation", resistances: cfg.overdriveResists, modifiers: athletics ? [{ domains: ["skill:athletics"], value: athletics, type: "circumstance" }] : [] }, actor.id);
+    }
 }
-
-/** An unstable action's flat check: DC 15 (13 at legendary Crafting); a failure locks unstable actions for the fight. */
-function unstableCheck(fight, actor, cfg) {
-    const m = stateOf(actor);
-    if (cfg.feats.has("unstable-redundancies") && m.redundancy) { m.redundancy = false; return; }
-    const die = fight.rng.die(20);
-    const dc = cfg.level >= 15 ? 13 : 15;
-    if (die >= dc) return;
-    m.stable = false;
-    if (die <= dc - 10) dealDamage(fight, { actor: null, target: actor, byType: new Map([["fire", Math.ceil(cfg.level / 2)]]) });
-}
-
-/** The chance an unstable action leaves the innovation usable for the next one, for the policy. */
-const stableAfter = (cfg) => (cfg.level >= 15 ? 8 : 6) / 20;
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  Actions                                                                                          */
@@ -207,7 +230,7 @@ const stableAfter = (cfg) => (cfg.level >= 15 ? 8 : 6) / 20;
 /** Explode: around the inventor, or the construct when the innovation is one. */
 function explodeAction(cfg) {
     const size = cfg.level >= 15 ? 15 : cfg.level >= 7 ? 10 : 5;
-    const base = { id: "explode", kind: "save", dc: "class", save: "reflex", basic: true, damage: `${Math.max(2, cfg.level)}d6`, type: "fire", area: { type: "emanation", size }, feature: "explode" };
+    const base = { id: "explode", kind: "save", dc: "class", save: "reflex", basic: true, damage: `${Math.max(2, cfg.level)}d6`, type: cfg.core, area: { type: "emanation", size }, feature: "explode" };
     const caught = (fight, actor) => {
         const origin = cfg.innovation === "construct" ? constructOf(fight, actor) : actor;
         if (!origin || !isUp(origin)) return [];
@@ -237,6 +260,25 @@ function megavoltAction(cfg) {
     return { id: "megavolt", kind: "save", cost: 2, dc: "class", save: "reflex", basic: true, damage: `${dice}d4`, type: "electricity", area: { type: "line", size: 20, maxTargets: cfg.feats.has("gigavolt") ? 3 : 2 }, traits: ["electricity", "inventor", "manipulate"], feature: "megavolt" };
 }
 
+/** Megavolt's unstable function: a 60-foot line (90 at 7th, 120 at 15th: the longest is taken) and d12s; a friend in its path is caught too. */
+function unstableMegavolt(cfg) {
+    const plain = megavoltAction(cfg);
+    const bolt = { ...plain, id: "megavolt-unstable", damage: plain.damage.replace("d4", "d12"), affects: "all", area: { type: "line", size: cfg.level >= 15 ? 120 : cfg.level >= 7 ? 90 : 60 } };
+    return {
+        id: "megavolt-unstable", name: "Megavolt (unstable)", kind: "custom", cost: 2, traits: [...plain.traits, "unstable"], feature: "megavolt",
+        candidates: (fight, actor) => {
+            if (!stateOf(actor).stable) return [];
+            // Aimed at each foe in turn, so the line can be drawn through the most of them.
+            return foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= bolt.area.size).map((f) => ({ targets: areaTargets(fight, actor, bolt, f).filter((x) => x !== actor) })).filter((c) => c.targets.length);
+        },
+        score: (fight, actor, cand) => cand.targets.reduce((s, t) => s + (t.side === actor.side ? -1.5 : 1) * saveEV(fight, actor, bolt, t).ev, 0) - instability(cfg),
+        run: (fight, actor, choice) => {
+            saveAction(fight, actor, { action: bolt, targets: choice.targets.filter(isUp) });
+            unstableCheck(fight, actor, cfg);
+        },
+    };
+}
+
 /** Devastating Weaponry (18th): a Strike at each foe within 30 ft, the penalty after. */
 function devastatingAction(weapon) {
     return {
@@ -257,7 +299,7 @@ function devastatingAction(weapon) {
 
 function constructSpec(level, cfg, owner) {
     const tier = cfg.feats.has("paragon-companion") ? "paragon" : cfg.feats.has("incredible-construct-companion") ? "incredible" : cfg.feats.has("advanced-construct-companion") ? "advanced" : "prototype";
-    const s = constructStatistics({ level, tier, modifications: cfg.constructMods, offensiveBoost: level >= 9 ? "fire" : null, persistentBoost: cfg.feats.has("persistent-boost") });
+    const s = constructStatistics({ level, tier, modifications: cfg.constructMods, offensiveBoost: level >= 9 && cfg.innovation === "construct" ? "fire" : null, persistentBoost: cfg.innovation === "construct" && cfg.feats.has("persistent-boost") });
     const strikes = s.strikes.map((x) => ({
         id: `construct-${x.slug}`, kind: "strike", name: `Construct ${x.slug}`, attack: x.bonus,
         damage: `${x.damage}${x.damageBonus ? (x.damageBonus > 0 ? `+${x.damageBonus}` : x.damageBonus) : ""}`, type: x.type, traits: x.traits, reach: 5,
@@ -283,9 +325,18 @@ function inventorPlugin(cfg) {
     return {
         id: "inventor",
         on: {
-            encounterStart: ({ owner }) => {
+            encounterStart: ({ fight, owner }) => {
                 owner.memory.inventor = undefined;
                 stateOf(owner);
+                owner.spec.speed = cfg.speed[0];
+                owner.memory.electrified = owner.memory.electrifiedAll = null;
+                // automated-impediments.json (15th, armor): the squares beside its wearer are difficult ground for its enemies, wherever it goes.
+                if (cfg.impediments) addObstacle(fight, { id: "automated-impediments", owner: owner.id, kind: "difficult", spares: owner.side, get squares() {
+                    if (!isUp(owner)) return [];
+                    const ring = [];
+                    for (const x of [-5, 0, 5]) for (const y of [-5, 0, 5]) if (x || y) ring.push({ x: owner.position.x + x, y: owner.position.y + y });
+                    return ring;
+                } });
             },
             turnStart: ({ fight, owner, actor }) => {
                 if (actor !== owner) return;
@@ -304,12 +355,17 @@ function inventorPlugin(cfg) {
             actionEnd: ({ owner, actor }) => {
                 if (actor.side !== owner.side) owner.memory.foeAction = null;
             },
+            // perfect-fortification.json (15th, power suit): a critical hit on its wearer is a hit on a DC 13 flat check.
+            rollRolled: ({ fight, owner, actor, target, kind, rolled, degreeAt }) => {
+                if (!cfg.fortified || target !== owner || kind !== "strike" || actor.side === owner.side || degreeAt(rolled.die) !== 3 || fight.rng.die(20) < 13) return;
+                for (let die = rolled.die; die > 0; die--) if (degreeAt(die) === 2) { rolled.die = die; return; }
+            },
             strike: ({ fight, owner, actor, target, degree }) => {
                 if (degree < 2 || !isUp(target)) return;
                 const c = constructOf(fight, owner);
                 // Persistent Boost (16th): 1d8 persistent of the boost's type from the inventor's or construct's boosted Strikes.
-                if (cfg.feats.has("persistent-boost") && cfg.level >= 9 && (actor === owner && cfg.innovation !== "construct" || actor === c)) {
-                    if (!target.persistent.some((p) => p.feature === "persistent-boost")) target.persistent.push({ formula: "1d8", type: "fire", source: owner.id, feature: "persistent-boost" });
+                if (cfg.feats.has("persistent-boost") && cfg.level >= 9 && (cfg.innovation === "construct" ? actor === c : actor === owner)) {
+                    if (!target.persistent.some((p) => p.feature === "persistent-boost")) target.persistent.push({ formula: "1d8", type: cfg.boost?.type ?? "fire", source: owner.id, feature: "persistent-boost" });
                 }
             },
             beforeDamage: ({ fight, owner, actor, target, hit }) => {
@@ -323,10 +379,12 @@ function inventorPlugin(cfg) {
                     fight.telemetry.add(owner.seat, "mitigated", p, "antimagic-construction");
                 }
                 if (target !== owner) return;
-                // Negate Damage (18th): a reaction, the damage 15 lower.
+                // Negate Damage (18th): a reaction, the damage 15 lower, or 50 with the unstable function.
                 if (cfg.feats.has("negate-damage") && !owner.reactionUsed && hit.amount >= 15) {
                     owner.reactionUsed = true;
-                    const p = Math.min(hit.amount, 15);
+                    const all = stateOf(owner).stable && hit.amount >= 35;
+                    const p = Math.min(hit.amount, all ? 50 : 15);
+                    if (all) unstableCheck(fight, owner, cfg);
                     hit.amount -= p;
                     fight.telemetry.add(owner.seat, "mitigated", p, "negate-damage");
                 }
@@ -334,8 +392,9 @@ function inventorPlugin(cfg) {
             damage: ({ fight, owner, actor, target }) => {
                 // Electrify Armor: a melee hit on the inventor while it holds takes 1d4 electricity (2d4 from 15th).
                 if (target !== owner || !actor || actor.side === owner.side || distance(actor, owner) > 10) return;
-                if (owner.memory.electrified !== fight.round && owner.memory.electrified !== fight.round - 1) return;
-                dealDamage(fight, { actor: owner, target: actor, byType: new Map([["electricity", rollFormula(cfg.level >= 15 ? "2d4" : "1d4", fight.rng)]]), feature: "electrify-armor" });
+                const all = owner.memory.electrifiedAll;
+                if (!all && owner.memory.electrified !== fight.round && owner.memory.electrified !== fight.round - 1) return;
+                dealDamage(fight, { actor: owner, target: actor, byType: new Map([["electricity", rollFormula(`${cfg.level >= 15 ? 2 : 1}${all ? "d12" : "d4"}`, fight.rng)]]), feature: "electrify-armor" });
             },
             rest: ({ owner }) => {
                 const m = stateOf(owner);
@@ -361,37 +420,81 @@ export function featsOf(inn, level, picks = {}) {
     return out;
 }
 
+/** A Strike with the innovation: its modifications' die, traits, types and metals, and the offensive boost. */
+function innovationStrike(c, base, mods, level, boost) {
+    const w = weaponWith(base, mods, level);
+    const backstab = w.backstab ? [{ formula: String(w.backstab), type: w.type, precision: true, when: "off-guard" }] : [];
+    return {
+        ...weaponStrike(c, { id: w.id, die: w.die, type: w.type, traits: w.traits, reach: w.reach, range: w.range, ...(w.ranged ? { attribute: "dex" } : {}), extra: [...boost, ...backstab] }),
+        group: w.group, ...(w.alt.length ? { alt: w.alt } : {}), ...(w.damageTags.length ? { damageTags: w.damageTags } : {}),
+    };
+}
+
 export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = CLS } = {}) {
     const innovation = INNOVATIONS.includes(subclass) ? subclass : meta.defaultSubclass;
     const feats = featsOf(innovation, level, picks);
     const mods = MODS[innovation];
-    const pickMod = (lvl) => (picks[lvl] && mods[lvl].includes(picks[lvl]) ? picks[lvl] : mods[lvl][0]);
-    const chosen = [mods[1][0], ...(level >= 7 ? [pickMod(7)] : []), ...(level >= 15 ? [pickMod(15)] : [])];
+    // The weapon's base: the Slot's, or the one a picked modification asks for; a pick that does not fit it falls back to the first that does.
+    const wanted = [-1, 7, 15].map((s) => picks[s]).filter(Boolean);
+    const base = innovation === "weapon" ? baseFor(picks[0], wanted) : null;
+    const allowed = (m) => innovation !== "weapon" || fits(base, m);
+    const pickMod = (slot, lvl) => {
+        if (innovation === "armor" && lvl === 1 && level >= 7 && picks[7] === "hyper-boosters") return "speed-boosters";
+        return picks[slot] && mods[lvl].includes(picks[slot]) && allowed(picks[slot]) ? picks[slot] : mods[lvl].find(allowed);
+    };
+    const chosen = [pickMod(-1, 1), ...(level >= 7 ? [pickMod(7, 7)] : []), ...(level >= 15 ? [pickMod(15, 15)] : [])];
+    const second = feats.has("manifold-modifications") ? SECOND[innovation].find((m) => allowed(m) && !chosen.includes(m)) : null;
+    if (second) chosen.push(second);
     const has = (m) => chosen.includes(m);
     const heavy = has("heavy-construction");
     const armor = innovation === "armor" ? (heavy ? { category: "medium", item: 5, dexCap: 1 } : { category: "medium", item: 4, dexCap: 1 }) : { category: "medium", item: 4, dexCap: 1 };
-    const c = chassisFor(CLS, { level, key: "int", attributes: { int: "key", str: "high", con: "mid", dex: "low", wis: "low", cha: "dump" }, armor, weapon: { category: "martial" } });
+    const c = chassisFor(CLS, { level, key: "int", attributes: base === "longbow" ? { int: "key", dex: "high", con: "mid", str: "low", wis: "low", cha: "dump" } : { int: "key", str: "high", con: "mid", dex: "low", wis: "low", cha: "dump" }, armor, weapon: { category: "martial" } });
     const craftRank = at({ 1: 1, 3: 2, 7: 3, 15: 4 }, level);
     const cfg = {
         level, innovation, feats, int: c.attr.int,
         crafting: c.attr.int + level + 2 * craftRank,
         overdriveStep: level >= 15 ? 3 : level >= 7 ? 2 : level >= 3 ? 1 : 0,
         constructMods: innovation === "construct" ? chosen : [],
+        craftRank, classDC: c.classDC, itemBonus: runes.potency(level),
+        core: feats.has("variable-core") ? "electricity" : "fire",
+        construct: innovation === "construct" || feats.has("prototype-companion"),
+        fortified: has("perfect-fortification"), impediments: has("automated-impediments"), exoskeleton: has("muscular-exoskeleton"),
+        // Speed at rest and in Overdrive: Speed Boosters, then Hyper Boosters.
+        speed: has("hyper-boosters") ? [35, craftRank >= 4 ? 55 : 45] : has("speed-boosters") ? [30, 35] : [25, 25],
+        overdriveResists: {}, forms: feats.has("dual-form-weapon") && innovation === "weapon" ? 2 : 1,
     };
-    const boost = level >= 9 && innovation !== "construct" ? [{ formula: "1d6", type: "fire" }] : [];
+    cfg.boost = level >= 9 && innovation !== "construct" ? { formula: "1d6", type: "fire" } : null;
+    // One object, shared by every Strike made from the innovation: Boost Modulation changes its type.
+    const boost = cfg.boost ? [cfg.boost] : [];
     let weapon;
+    let form2 = null;
     if (innovation === "weapon") {
-        // equipment/maul.json: 1d12 bludgeoning, shove, two-hand; Razor Prongs: trip, versatile S, tearing. Deadly Strike: deadly d8.
-        const traits = ["shove", "trip", "versatile-s", ...(has("deadly-strike") ? ["deadly-d8"] : []), ...(has("attack-refiner") ? ["backswing", "forceful"] : [])];
-        weapon = weaponStrike(c, { id: "maul", die: "d12", type: "bludgeoning", traits, reach: has("extensible-weapon") ? 10 : 5, extra: boost });
-        if (has("momentum-enhancer")) weapon.traits = [...weapon.traits, "agile"];
+        weapon = innovationStrike(c, base, chosen, level, boost);
+        if (cfg.forms > 1) form2 = innovationStrike(c, "guisarme", chosen.filter((m) => fits("guisarme", m)), level, boost);
     } else {
         // equipment/longsword.json: 1d8 slashing, versatile P — the armor inventor's prepared weapon carries the boost.
         weapon = weaponStrike(c, { id: "longsword", die: "d8", type: "slashing", traits: ["versatile-p"], extra: innovation === "armor" ? boost : [] });
     }
+    const W = (actor) => (form2 && stateOf(actor).form ? form2 : weapon);
+    cfg.fist = { ...weaponStrike(c, { id: "fist", die: "d4", type: "bludgeoning", traits: ["agile", "nonlethal", "unarmed"] }) };
+    // What only one of the innovation's forms can do carries that form's number.
+    const inForm = (n, list) => list.map((a) => ({ ...a, form: n }));
+    const skills = { crafting: cfg.crafting, athletics: skillModifier(c.attr.str, primarySkill(level), level), stealth: skillModifier(c.attr.dex, secondarySkill(level), level) };
     const actions = [weapon, overdriveAction(cfg), explodeAction(cfg)];
-    if (feats.has("megaton-strike") && innovation !== "construct") actions.push(megatonAction(cfg, weapon));
-    if (feats.has("megavolt")) actions.push(megavoltAction(cfg));
+    if (form2) {
+        weapon.form = 0;
+        actions.push({ ...form2, form: 1 }, ...inForm(1, maneuversOf(form2, cfg.itemBonus)));
+    }
+    if (innovation === "weapon") actions.push(...inForm(form2 ? 0 : undefined, maneuversOf(has("integrated-gauntlet") ? { ...weapon, traits: [...weapon.traits, "grapple", "shove", "trip"] } : weapon, cfg.itemBonus)));
+    if (cfg.exoskeleton) actions.push(...maneuversOf({ traits: ["trip", "shove"] }));
+    if (has("camouflage-pigmentation")) actions.push(hideAnywhere({ id: "camouflage-pigmentation", stealth: skills.stealth }));
+    if (feats.has("megaton-strike") && innovation !== "construct") {
+        actions.push(...inForm(form2 ? 0 : undefined, [megatonAction(cfg, weapon)]), ...(form2 ? inForm(1, [megatonAction(cfg, form2)]) : []), unstableMegaton(cfg, W));
+    }
+    if (feats.has("megavolt")) actions.push(megavoltAction(cfg), unstableMegavolt(cfg));
+    actions.push(...featActions(cfg, W));
+    const mask = has("multisensory-mask") ? maskParts() : null;
+    if (mask) actions.push(mask.action);
     // searing-restoration.json (2nd, 1 action, unstable): the inventor or an adjacent ally regains ceil(level/2) d10, one more die each 2 levels.
     if (feats.has("searing-restoration")) {
         const dice = Math.max(1, Math.ceil(level / 2));
@@ -504,15 +607,24 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             score: (fight, actor) => foesOf(fight, actor).filter((f) => distance(f, actor) <= 10).length * 1.2 * (level >= 15 ? 5 : 2.5) * 0.5,
             run: (fight, actor) => { actor.memory.electrified = fight.round; },
         });
+        // The unstable function: the rest of the fight, and d12s.
+        actions.push({
+            id: "electrify-armor-unstable", kind: "custom", cost: 1, traits: ["electricity", "inventor", "manipulate", "unstable"], feature: "electrify-armor",
+            candidates: (fight, actor) => (actor.memory.electrifiedAll || !stateOf(actor).stable || !foesOf(fight, actor).some((f) => distance(f, actor) <= 10) ? [] : [{ targets: [] }]),
+            score: (fight, actor) => Math.min(3, foesOf(fight, actor).filter((f) => distance(f, actor) <= 30).length) * 3 * (level >= 15 ? 13 : 6.5) * 0.5 - instability(cfg),
+            run: (fight, actor) => { actor.memory.electrifiedAll = true; unstableCheck(fight, actor, cfg); },
+        });
     }
     const companions = [];
-    if (innovation === "construct") {
+    if (cfg.construct) {
         const spec = constructSpec(level, cfg, seat);
         companions.push(spec);
         const id = spec.id;
         actions.push(commandAction({ id: "command-construct", companion: id, cost: 1, actions: 2 }));
-        actions.push(commandAction({ id: "command-construct-2", companion: id, cost: 2, actions: 3 }));
-        if (feats.has("megaton-strike")) spec.actions.push(megatonAction(cfg, spec.actions[0]));
+        if (innovation === "construct") actions.push(commandAction({ id: "command-construct-2", companion: id, cost: 2, actions: 3 }));
+        if (feats.has("megaton-strike") && innovation === "construct") {
+            spec.actions.push(megatonAction(cfg, spec.actions[0]), unstableMegaton(cfg, () => spec.actions[0], (fight, k) => fight.combatants.find((x) => x.id === k.spec.companionOf) ?? k));
+        }
         if (feats.has("lock-on")) {
             actions.push({
                 id: "lock-on", kind: "custom", cost: 1, traits: ["inventor"], feature: "lock-on",
@@ -543,9 +655,15 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const resist = {};
     const half = Math.floor(level / 2);
     if (innovation === "armor") {
-        const reactance = (has("enhanced-resistance") ? level : 3 + half);
-        resist.acid = reactance;
-        resist.electricity = reactance;
+        // Enhanced Resistance: the whole level in place of half of it, for the first that resists.
+        let enhanced = has("enhanced-resistance");
+        for (const m of chosen) {
+            if (!RESISTS[m]) continue;
+            const [types, flat, more] = RESISTS[m];
+            const value = flat + (enhanced ? level : half);
+            enhanced = false;
+            for (const t of types) { resist[t] = value; if (more) cfg.overdriveResists[t] = value + more; }
+        }
         const physical = { "dense-plating": "slashing", "layered-mesh": "piercing", "tensile-absorption": "bludgeoning" };
         for (const [m, t] of Object.entries(physical)) if (has(m)) resist[t] = has("incredible-resistance") ? level : half;
         if (has("physical-protections")) for (const t of ["bludgeoning", "piercing", "slashing"]) resist[t] = Math.max(resist[t] ?? 0, half);
@@ -556,21 +674,18 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     return {
         id: seat, name: "Inventor", side: "party", level,
         hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, classDC: c.classDC,
-        attributes: c.attr, skills: { crafting: cfg.crafting },
+        attributes: c.attr, skills,
         saveAdjustments: saveAdjustmentsAt(CLS, level),
-        ...(innovation !== "weapon" ? { shield: { ac: 2, hardness: shieldHardness(level) }, reactions: ["shield-block"] } : {}),
+        ...((innovation !== "weapon" ? !cfg.exoskeleton && !feats.has("oil-fire") : base === "longsword" && !has("dynamic-weighting")) ? { shield: { ac: 2, hardness: shieldHardness(level) }, reactions: ["shield-block"] } : {}),
         ...(Object.keys(resist).length ? { iwr: { resistances: resist } } : {}),
         ...(standing.length ? { standing } : {}),
         ...(innovation === "construct" ? { formation: "back", backDistance: 10 } : {}),
         actions,
         companions,
-        plugins: [inventorPlugin(cfg)],
+        plugins: [inventorPlugin(cfg), featPlugin(cfg, W), ...(innovation === "weapon" ? [weaponTraits()] : []), ...(mask ? [mask.plugin] : [])],
         policy: {
-            score: (cand, { state, base }) => {
-                // Aerodynamic Construction's sweep: +1 to the turn's later Strikes at another creature, read as a little more worth.
-                if (cand.action === weapon && has("aerodynamic-construction") && state.attacksMade > 0) return base * 1.05;
-                return undefined;
-            },
+            // Only what the innovation's present form can do.
+            score: (cand, { actor }) => (cand.action.form !== undefined && cand.action.form !== stateOf(actor).form ? 0 : undefined),
         },
         coverage: coverageOf(meta, [...classFeatureSlugs(CLS, level), FEATURE[innovation], ...chosen.filter((m) => meta.handles.includes(m) || meta.marks[m]), ...feats]),
         notes: { innovation, modifications: chosen, feats: [...feats], ...(companions.length ? { construct: companions[0].tier } : {}) },
