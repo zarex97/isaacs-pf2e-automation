@@ -98,18 +98,19 @@ const MUSES = {
  *   8  fortissimo composition — warrior: reflexive courage (melee); zoophonia: songbird's call; call and response 1★.
  *  10  quickened casting — warrior: courageous assault; Tarondor's maestro takes Ode to Ouroboros.
  *  12  inspirational focus — warrior: shared assault; Tarondor's maestro takes Harmonize here.
- *  14  allegro — soothing ballad, earworm (3★); vigorous anthem 2★.
+ *  14  earworm (RPGBOT blue; 3★ elsewhere) — allegro, soothing ballad; vigorous anthem 2★. Reviewed against RPGBOT (#164): every blue and green option is played or marked; Earworm joins the line, and the zoophonia line drops Eternal Composition (it needs the maestro muse).
  *  16  effortless concentration — courageous onslaught (warrior); enigma: studious capacity.
  *  18  eternal composition (4★, all builds) — discordant voice.
  *  20  perfect encore — symphony of the muse (Tarondor's maestro), fatal aria.
  */
-const COMMON = { 1: "hymn-of-healing", 2: "multifarious-muse", 4: "rallying-anthem", 6: "dirge-of-doom", 8: "fortissimo-composition", 10: "quickened-casting", 12: "inspirational-focus", 14: "allegro", 16: "effortless-concentration", 18: "eternal-composition", 20: "perfect-encore" };
+const COMMON = { 1: "hymn-of-healing", 2: "multifarious-muse", 4: "rallying-anthem", 6: "dirge-of-doom", 8: "fortissimo-composition", 10: "quickened-casting", 12: "inspirational-focus", 14: "earworm", 16: "effortless-concentration", 18: "eternal-composition", 20: "perfect-encore" };
 const LINES = {
     maestro: { ...COMMON, 2: "uplifting-overture" },
     warrior: { ...COMMON, 4: "courageous-advance", 8: "reflexive-courage", 10: "courageous-assault", 12: "shared-assault", 16: "courageous-onslaught" },
     enigma: { ...COMMON, 16: "studious-capacity" },
     polymath: { ...COMMON },
-    zoophonia: { ...COMMON, 2: "bestial-snarling", 8: "songbirds-call" },
+    // Eternal Composition needs the maestro muse, which a zoophonia bard has not taken (no Multifarious Muse): discordant voice instead.
+    zoophonia: { ...COMMON, 2: "bestial-snarling", 8: "songbirds-call", 18: "discordant-voice" },
 };
 
 /** Everything this spec's code plays. */
@@ -122,7 +123,7 @@ const PLAYED = [
     "rallying-anthem", "courageous-advance", "defensive-coordination", "dirge-of-doom", "harmonize", "steady-spellcasting",
     "fortissimo-composition", "call-and-response", "songbirds-call", "courageous-assault", "quickened-casting",
     "inspirational-focus", "shared-assault", "allegro", "soothing-ballad", "vigorous-anthem", "courageous-onslaught",
-    "studious-capacity", "deep-lore", "discordant-voice", "eternal-composition", "fatal-aria", "perfect-encore",
+    "studious-capacity", "earworm", "deep-lore", "discordant-voice", "eternal-composition", "fatal-aria", "perfect-encore",
     "symphony-of-the-muse", "effortless-concentration",
 ];
 
@@ -141,7 +142,7 @@ export const meta = {
         8: ["fortissimo-composition", "reflexive-courage", "songbirds-call", "call-and-response"],
         10: ["quickened-casting", "courageous-assault"],
         12: ["inspirational-focus", "shared-assault"],
-        14: ["allegro", "soothing-ballad", "vigorous-anthem"],
+        14: ["earworm", "allegro", "soothing-ballad", "vigorous-anthem"],
         16: ["effortless-concentration", "courageous-onslaught", "studious-capacity"],
         18: ["eternal-composition", "discordant-voice", "deep-lore"],
         20: ["perfect-encore", "symphony-of-the-muse", "fatal-aria"],
@@ -243,6 +244,11 @@ function compositions({ level, performance, feats, cha }) {
             encounterStart: ({ fight, owner }) => {
                 Object.assign(owner.memory, { dirge: false, compositions: 0, harmonized: false, call: null, extended: false, castRound: 0 });
                 // feats/class/bard/level-18/eternal-composition.json: the anthem is up before the bard's first turn.
+                // feats/class/bard/level-14/earworm.json: a composition cantrip made ready between fights and activated free (Performance against the highest Will DC): the anthem is up for the first round.
+                const earworm = feats.has("earworm") && !feats.has("eternal-composition") && fight.rng.die(20) + performance >= 10 + Math.max(...alliesOf(fight, owner).map((a) => a.spec.saves?.will ?? 0));
+                if (earworm) {
+                    for (const a of alliesOf(fight, owner)) addEffect(a, { feature: "earworm", ...COURAGEOUS(1, 1), expiry: { of: owner.id, phase: "start", turns: 1 } }, owner.id);
+                }
                 if (feats.has("eternal-composition")) {
                     for (const a of alliesOf(fight, owner)) addEffect(a, { feature: "eternal-composition", ...COURAGEOUS(1, 1), expiry: { of: owner.id, phase: "start", turns: 1 } }, owner.id);
                 }
