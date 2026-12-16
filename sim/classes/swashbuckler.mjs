@@ -113,7 +113,7 @@ export const meta = {
     name: "Swashbuckler",
     catalogue: { class: CLS },
     subclasses: STYLES,
-    defaultSubclass: "braggart",
+    defaultSubclass: "wit",
     slots,
     handles: [
         ...Object.values(FEATS).flat(), ...STYLES,

@@ -94,7 +94,7 @@ export const meta = {
     name: "Thaumaturge",
     catalogue: { class: CLS },
     subclasses: IMPLEMENTS,
-    defaultSubclass: "weapon",
+    defaultSubclass: "chalice",
     slots,
     handles: [
         ...new Set(Object.values(PLAYS).flat().filter((s) => !["diverse-lore", "paired-link", "elaborate-talisman-esoterica", "implements-flight", "ubiquitous-weakness", "share-weakness", "breached-defenses"].includes(s))),
