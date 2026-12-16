@@ -55,6 +55,7 @@
  * level + 3 temporary Hit Points; Bloodrager Dedication fills the 2nd-level Slot and its spells are not modelled.
  */
 import { weaponStrike } from "../chassis.mjs";
+import { counteractBest, counteractValue } from "../bestiary.mjs";
 import { addCondition, addEffect, has } from "../rules/conditions.mjs";
 import { parseFormula, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS } from "../rules/degree.mjs";
@@ -147,7 +148,7 @@ const PLAYED = {
     6: ["brutal-bully", "mage-hunter", "inner-strength", "reactive-strike", "giants-stature", "dragons-rage-breath", "animal-skin", "elemental-explosion", "spirits-interference", "scouring-rage", "cleave"],
     8: ["renewed-vigor", "invulnerable-rager", "share-rage", "follow-up-assault", "thrash", "furious-bully"],
     10: ["silencing-strike", "terrifying-howl", "knockback", "great-cleave", "tangle-of-battle", "come-and-get-me"],
-    12: ["titans-stature", "predators-pounce", "spirits-wrath", "unbalancing-sweep", "furious-grab", "embrace-the-pain"],
+    12: ["titans-stature", "predators-pounce", "spirits-wrath", "unbalancing-sweep", "furious-grab", "embrace-the-pain", "sunder-spell"],
     14: ["whirlwind-strike", "giants-lunge", "awesome-blow", "vengeful-strike"],
     16: ["desperate-wrath", "furious-vengeance", "collateral-thrash"],
     18: ["brutal-critical", "perfect-clarity", "whirlwind-toss", "vicious-evisceration"],
@@ -176,6 +177,7 @@ const MARKS = catalogueMarks({
         [CHASSIS]: ["weapon-specialization", "reflex-expertise", "medium-armor-expertise", "weapon-mastery", "greater-weapon-specialization-barbarian", "heightened-senses", "perception-mastery", "armor-of-fury"],
     },
     inert: {
+        "an object or a magic item to break: the Roster's creatures have no Hardness and carry no magic items": ["sunder-enchantment", "shattering-blows"],
         "a skill or exploration benefit": ["adrenaline-rush", "raging-athlete", "spiritual-guides", "bashing-charge", "furious-sprint", "impressive-landing"],
         "Quick-Tempered already opens every fight raging": ["wounded-rage", "moment-of-clarity"],
         "flight changes nothing: the grid has no height": ["dragons-rage-wings"],
@@ -185,7 +187,6 @@ const MARKS = catalogueMarks({
         "not played: «senses: no benchmark creature is concealed, hidden or invisible» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["acute-vision", "acute-scent", "nocturnal-senses", "supernatural-senses", "instinctive-strike"],
         "not played: «the benchmark's creatures impose no fear, emotion, sickened or enfeebled on the party» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["creature-comforts"],
         "not played: «a damage type choice: no benchmark creature has resistances or weaknesses» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["elemental-evolution"],
-        "not played: «objects and spell manifestations: the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["shattering-blows", "sunder-spell", "sunder-enchantment"],
         "no thrown-weapon or ranged Build": ["raging-thrower", "oversized-throw", "penetrating-projectile"],
         "Disarm is not modelled: the Roster's creatures fight with natural attacks, and a weapon is not held to be knocked away": ["disarming-assault"],
         "needs a bludgeoning weapon, which no line wields": ["resounding-blow"],
@@ -648,6 +649,14 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             score: (fight, actor) => 0.2,
             run: (fight, actor) => addEffect(actor, { slug: "come-and-get-me", feature: "come-and-get-me", modifiers: [{ domains: ["ac"], value: -2, type: "circumstance" }], takesMore: 2, requiresEffect: "rage" }, actor.id),
         });
+    }
+    // sunder-spell.json (12th, 2 actions): a melee Strike; a hit counteracts a spell on the target, at half the level, the attack roll as the check (read as the Strike's bonus + 10).
+    // sunder-enchantment.json (14th) adds a magic item to break: the Roster's creatures carry none.
+    if (has("sunder-spell")) {
+        const rank = Math.ceil(level / 2);
+        actions.push(...forEach((s) => strikeThen(s, { id: `sunder-spell:${s.id}`, feature: "sunder-spell", cost: 2 }, (fight, actor, target, result) => {
+            if (result?.degree >= SUCCESS && isUp(target)) counteractBest(fight, actor, { modifier: s.attack + 10, rank, on: target });
+        }, (fight, actor, target) => counteractValue(fight, actor, { modifier: s.attack + 10, rank, on: target }) - 0.6 * scoreOf(fight, actor, { action: s, targets: [target] }, { actionsLeft: 2, attacksMade: 0 }))));
     }
     if (has("follow-up-assault")) {
         // Follow-up Assault: after a missed melee Strike, again with backswing (+1) and forceful (+1 per die).
