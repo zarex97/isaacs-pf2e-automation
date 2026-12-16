@@ -149,7 +149,7 @@ export const meta = {
         "fake-out": "the Aid does not spend the shot",
         "penetrating-fire": "its two targets are rolled apart",
         stubborn: "no benchmark creature controls",
-        "gunslinger-weapon-mastery": "crossbow and firearm critical specialization is not played",
+        "gunslinger-weapon-mastery": "the crossbow's critical specialization (pinned to a surface beside the foe) is not played",
     },
     marks: {
         "way-of-the-triggerbrand": inert("a legacy way (Lost Omens Impossible Lands), outside the remaster Subclasses"),
@@ -289,6 +289,8 @@ function fire(fight, actor, cfg, target, { variant = cfg.gun, feature, quiet = f
     m.quietShot = false;
     m.firing = false;
     const degree = r?.degree ?? -1;
+    // Gunslinger Weapon Mastery (5th), the firearm group's critical specialization: a Fortitude save against the class DC or stunned 1.
+    if (degree === CRITICAL_SUCCESS && cfg.gun.firearm && cfg.level >= LEVEL.mastery && isUp(target)) saveAction(fight, actor, { action: FIREARM_CRIT, targets: [target] });
     // Scatter: a hit also splashes 1 a weapon die on the target and on every creature within the trait's radius of it, friends included.
     const spread = variant.scatter ?? cfg.scatter;
     if (degree >= SUCCESS && spread) {
@@ -322,13 +324,24 @@ const bump = (formula, n) => {
     return `${m[1]}${flat >= 0 ? "+" : ""}${flat}`;
 };
 
+const FIREARM_CRIT = { id: "firearm-critical", feature: "gunslinger-weapon-mastery", kind: "save", dc: "class", save: "fortitude", effects: { failure: [{ type: "condition", slug: "stunned", value: 1 }], criticalFailure: [{ type: "condition", slug: "stunned", value: 1 }] } };
+
 /** What a shot at `target` is worth now, with the marks and deeds it would carry. */
 function shotWorth(fight, actor, cfg, target, state, variant = cfg.gun) {
     const m = stateOf(actor);
     const extra = [];
     if (cfg.way === "sniper" && m.oneShot) extra.push({ formula: `${cfg.oneShotDice}d6`, type: cfg.gun.type, precision: true });
     const shot = { ...variant, extra: [...(variant.extra ?? []), ...extra] };
-    return withMark(actor, target, true, () => scoreOf(fight, actor, { action: shot, targets: [target] }, state) + splashWorth(fight, actor, cfg, target, state, shot));
+    return withMark(actor, target, true, () => scoreOf(fight, actor, { action: shot, targets: [target] }, state) + splashWorth(fight, actor, cfg, target, state, shot) + stunWorth(fight, actor, cfg, target, state, shot));
+}
+
+/** What the firearm's critical specialization adds: the chance to crit and the save failed, an action of the foe's each time. */
+function stunWorth(fight, actor, cfg, target, state, shot) {
+    if (!cfg.gun.firearm || cfg.level < LEVEL.mastery) return 0;
+    const crit = strikeOutlook(fight, actor, shot, target, { attacksMade: state.attacksMade }).p[3];
+    if (crit <= 0.05) return 0;
+    const { p } = saveEV(fight, actor, FIREARM_CRIT, target);
+    return crit * (p[0] + p[1]) * effectValue(fight, actor, target, { type: "condition", slug: "stunned", value: 1 });
 }
 
 /** The splash of a scatter gun's hit: 1 a weapon die to each creature in the trait's radius, a friend's counted against it. */
