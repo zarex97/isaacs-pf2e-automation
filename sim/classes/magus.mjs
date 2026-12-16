@@ -61,7 +61,7 @@ import { strikeOutlook } from "../engine/ev.mjs";
 import { moveToward } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, isSpellAction } from "../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
-import { autoHit, castSpell, casterPolicy } from "./wizard.mjs";
+import { autoHit, castSpell, casterPolicy, steadyPlugin } from "./wizard.mjs";
 import { cantripRank, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, featureLevel, saveAdjustmentsAt, shieldHardness } from "./paizo.mjs";
 
 const CLS = "magus";
@@ -146,6 +146,7 @@ export const meta = {
     defaultSubclass: "volatile-spark",
     slots,
     handles: [
+        "steady-spellcasting", "steady-spellcasting-magus", "spell-retaliation", "overwhelming-spellstrike", "devastating-spellstrike",
         ...new Set(Object.values(PLAYS).flat()), ...STUDIES,
         "arcane-cascade", "spellstrike", "magus-spellcasting", "hybrid-study", "conflux-spells", "weapon-expertise", "studious-spells",
         "weapon-specialization", "twofold-will", "expert-spellcaster", "medium-armor-expertise", "weapon-mastery", "greater-weapon-specialization",
@@ -170,12 +171,10 @@ export const meta = {
             "outside combat": ["raise-a-tome", "spirit-sheath", "heaven-earth-encompassing-sleeves", "strikers-scroll", "fused-staff", "magic-sense-magus", "familiar", "enhanced-familiar", "cantrip-expansion", "alertness", "perception-expertise", "convergent-tides", "starlit-eyes", "shielded-tome", "knowledge-is-power"],
         },
         unmodelled: {
-            "not played: «no benchmark creature has resistances» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["overwhelming-spellstrike"],
-            "not played: «the benchmark's spellcaster rarely lands a reaction worth steadying against» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["steady-spellcasting", "steady-spellcasting-magus"],
             "not played: «no benchmark creature grabs, restrains or teleports» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["crosscurrent-counter", "dimensional-disappearance"],
-            "a reaction off an enemy's spell is not played": ["capture-magic", "spell-retaliation", "stolen-spell", "emergency-targe", "preternatural-parry"],
+            "a reaction off an enemy's spell is not played": ["capture-magic", "stolen-spell", "emergency-targe", "preternatural-parry"],
             "a staff or improvised-weapon variant the default lines do not carry": ["student-of-the-staff", "lunging-spellstrike", "maelstrom-flow", "whirlpools-pull", "surface-tension", "exploding-bullet"],
-            "a Spellstrike variant not played": ["devastating-spellstrike", "distracting-spellstrike", "spell-crash", "cascading-ray", "killshots-report", "meteoric-spellstrike", "split-spellstrike", "sprinting-spellstrike", "unsheathing-the-sword-light", "dispelling-spellstrike", "standby-spell"],
+            "a Spellstrike variant not played": ["distracting-spellstrike", "spell-crash", "cascading-ray", "killshots-report", "meteoric-spellstrike", "split-spellstrike", "sprinting-spellstrike", "unsheathing-the-sword-light", "dispelling-spellstrike", "standby-spell"],
             "a reaction or free action not played": ["distant-waterbirds-poise", "dazzling-block", "vermillion-threads", "sustaining-steel"],
             "a lasting buff spell chosen each day is not played": ["arcane-shroud"],
         },
@@ -462,6 +461,18 @@ function magusPlugin(cfg) {
     return {
         id: "magus",
         on: {
+            // spell-retaliation.json (6th, free): a save passed against an enemy's spell, or an enemy's spell attack that fails, recharges Spellstrike.
+            actionStart: ({ actor, action, choice, owner }) => {
+                if (actor.side !== owner.side && action.spell) owner.memory.enemySpellTargets = (choice?.targets ?? []).slice();
+            },
+            save: ({ actor, action, results, owner }) => {
+                if (!cfg.feats.has("spell-retaliation") || actor.side === owner.side || !action.spell || stateOf(owner).charged) return;
+                const targets = owner.memory.enemySpellTargets ?? [];
+                (results ?? []).forEach((r, i) => { if (targets[i] === owner && r.degree >= 2) recharge(owner); });
+            },
+            strike: ({ actor, target, action, degree, owner }) => {
+                if (cfg.feats.has("spell-retaliation") && actor.side !== owner.side && action.spell && target === owner && degree <= 1 && !stateOf(owner).charged) recharge(owner);
+            },
             encounterStart: ({ owner }) => {
                 owner.memory.magus = { charged: true, stance: false, struck: 0, aloof: false, round: -1 };
                 owner.memory.runic = false;
@@ -608,6 +619,29 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     for (const s of carried) actions.push(spellstrikeAction(cfg, s));
     if (feats.has("spell-swipe")) for (const s of carried) actions.push(spellstrikeAction(cfg, s, { swipe: true }));
     if (feats.has("shattering-spellstrike")) for (const s of carried) actions.push(spellstrikeAction(cfg, s, { extraForce: true }));
+    // overwhelming-spellstrike.json (12th): the spell ignores the level in resistance to acid, cold, electricity, fire and sonic damage.
+    if (feats.has("overwhelming-spellstrike")) {
+        for (const s of carried.filter((x) => (x.damage ?? x.type))) {
+            const a = spellstrikeAction(cfg, { ...s, id: `${s.id}-overwhelming`, ignoresResistance: [{ amount: level, types: "energy" }] });
+            actions.push({ ...a, feature: "overwhelming-spellstrike" });
+        }
+    }
+    // devastating-spellstrike.json (4th, inexorable iron): foes within 5 feet of the target take 2 (3 at 9th, 4 at 14th, 5 at 19th) of the spell's damage type.
+    if (feats.has("devastating-spellstrike")) {
+        const n = level >= 19 ? 5 : level >= 14 ? 4 : level >= 9 ? 3 : 2;
+        for (const s of carried.filter((x) => (x.damage ?? x.type))) {
+            const base = spellstrikeAction(cfg, s);
+            const type = Array.isArray(s.damage) ? s.damage[0].type : s.type;
+            actions.push({
+                ...base, id: `devastating-${base.id}`, feature: "devastating-spellstrike",
+                run: (fight, actor, choice) => {
+                    base.run(fight, actor, choice);
+                    const centre = choice.targets[0];
+                    for (const f of foesOf(fight, actor)) if (f !== centre && isUp(f) && distance(f, centre) <= 5) dealDamage(fight, { actor, target: f, byType: new Map([[type, n + (stateOf(actor).stance ? [1, 2, 3][tierOf(cfg.level)] : 0)]]), feature: "devastating-spellstrike" });
+                },
+            });
+        }
+    }
     if (feats.has("maguss-analysis")) actions.push(rechargeAction("maguss-analysis"));
     if (feats.has("running-recharge")) actions.push(rechargeAction("running-recharge", { stride: true }));
     if (feats.has("rapid-recharge")) actions.push({ ...rechargeAction("rapid-recharge"), cost: 0, traits: ["magus"], frequency: { per: "day", max: 1 }, score: (fight, actor) => 1.5 * threatPerAction(fight, actor) });
@@ -663,7 +697,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         ...(reactions.length ? { reactions } : {}),
         resources: { slots, focus },
         actions,
-        plugins: [magusPlugin(cfg)],
+        plugins: [magusPlugin(cfg), ...(feats.has("steady-spellcasting") || feats.has("steady-spellcasting-magus") ? [steadyPlugin()] : [])],
         policy: casterPolicy((cand) => {
             // A spell a magus prepared is cast through Spellstrike, never on its own.
             if (cand.action.spell && cand.action.kind !== "custom") return 0;
