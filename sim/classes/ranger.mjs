@@ -75,7 +75,7 @@ import { AREA_CAP, dealDamage, strike as strikeAction } from "../engine/actions.
 import { strikeOutlook } from "../engine/ev.mjs";
 import { commandAction, companionOf } from "../engine/companions.mjs";
 import { fileCredits, resolveRoll } from "../engine/resolve.mjs";
-import { distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
+import { distance, foesOf, hasTrait, isRanged, isUp } from "../engine/state.mjs";
 import { moveToward as gridMove } from "../engine/grid.mjs";
 import { planValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
@@ -98,7 +98,7 @@ const LINES = {
 const PLAYED = {
     1: ["hunted-shot", "twin-takedown", "animal-companion-ranger", "monster-hunter", "initiate-warden"],
     2: ["hunters-aim"],
-    4: ["companions-cry", "disrupt-prey", "twin-parry"],
+    4: ["companions-cry", "disrupt-prey", "twin-parry", "favored-prey"],
     6: ["mature-animal-companion-ranger"],
     8: ["deadly-aim"],
     10: ["incredible-companion-ranger", "penetrating-shot", "twin-riposte", "master-monster-hunter"],
@@ -127,7 +127,6 @@ const MARKS = {
     "quick-draw": inert("drawing a weapon; every line starts armed"),
     "advanced-warden": unmodelled("the advanced warden spells (Animal Feature, Enlarge Companion, Hunter's Luck, Soothing Mist); not written"),
     "far-shot": inert("range increments; the benchmark's distances sit in the first increment"),
-    "favored-prey": unmodelled("not played: «animals, beasts, dragons or plants; the benchmark's creatures carry no type» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
     "natural-conduit": unmodelled("a spell's origin moved to an animal; positioning, not written"),
     "wolf-in-sheeps-clothing": inert("a disguise; nothing in a fight"),
     "haft-striker-stance": unmodelled("a two-handed hammer, spear or polearm's haft; no ranger line wields one"),
@@ -344,8 +343,13 @@ function makeHunter({ level, edge, weaponRank, armorRank, feats, markBonus }) {
     const plugin = {
         id: `hunters-edge-${edge}`,
         on: {
-            encounterStart: ({ owner }) => {
+            encounterStart: ({ fight, owner }) => {
                 owner.memory.hunt = freshHunt();
+                // favored-prey.json (4th): rolling initiative with an animal, beast, dragon, plant or fungus in sight, the ranger Hunts Prey on it for free: its strongest.
+                if (has("favored-prey") && isUp(owner)) {
+                    const prey = foesOf(fight, owner).filter((f) => isUp(f) && hasTrait(f, "animal", "beast", "dragon", "plant", "fungus")).sort((a, b) => b.level - a.level || b.hp - a.hp)[0];
+                    if (prey) Object.assign(owner.memory.hunt, { prey: [prey], hits: 0 });
+                }
             },
             turnStart: ({ fight, owner, actor }) => {
                 const h = huntOf(owner);
