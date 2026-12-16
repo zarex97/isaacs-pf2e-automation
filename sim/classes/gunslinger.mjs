@@ -67,6 +67,7 @@ import { applyEffects, areaTargets, checkAction, dealDamage, offerReactiveStrike
 import { checkOdds, saveEV, strikeOutlook } from "../engine/ev.mjs";
 import { addObstacle, inFog, moveToward, removeObstacles, retreat } from "../engine/grid.mjs";
 import { fightOrFlight } from "./fear-reactions.mjs";
+import { hideAnywhere } from "./hide.mjs";
 import { martialPlugin } from "./fighter.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
@@ -993,21 +994,7 @@ function featActions(cfg) {
     }
     if (took("shooters-camouflage")) {
         // shooters-camouflage.json (12th): in its chosen terrain (read as the battlefield's) the gunslinger Hides with no cover: Stealth against each foe's Perception DC.
-        const unseen = (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && !actor.effects.some((e) => e.hidden && e.from?.has(f.id)));
-        out.push({
-            id: "shooters-camouflage", name: "Hide", kind: "custom", cost: 1, traits: ["secret"], feature: "shooters-camouflage",
-            candidates: (fight, actor) => (unseen(fight, actor).length ? [{ targets: unseen(fight, actor) }] : []),
-            score: (fight, actor, cand) => {
-                const odds = (f) => { const p = checkOddsOf(actor, { base: cfg.skills.stealth, domains: DOMAINS.skill("stealth"), dcBase: 10 + (f.spec.perception ?? 0) }); return p[2] + p[3]; };
-                return cand.targets.reduce((s, f) => s + odds(f) * 0.2 * threatPerAction(fight, f) * (distance(actor, f) <= 60 ? 1 : 0.5), 0) + 0.1 * threatPerAction(fight, actor);
-            },
-            run: (fight, actor, choice) => {
-                const from = new Set(actor.effects.find((e) => e.hidden && e.from)?.from ?? []);
-                for (const f of choice.targets) if (rollCheck(fight, actor, { base: cfg.skills.stealth, domains: DOMAINS.skill("stealth"), dcBase: 10 + (f.spec.perception ?? 0) }).degree >= SUCCESS) from.add(f.id);
-                actor.effects = actor.effects.filter((e) => !e.hidden);
-                if (from.size) addEffect(actor, { slug: "hidden", hidden: true, from, feature: "shooters-camouflage" }, actor.id);
-            },
-        });
+        out.push(hideAnywhere({ id: "shooters-camouflage", stealth: cfg.skills.stealth }));
     }
     if (took("seize-an-advantage")) {
         // seize-an-advantage.json (6th, 1 action, press) with the skill feat it needs, Dirty Trick (dirty-trick.json): Thievery against Reflex, clumsy 1 for a round; then a shot or
