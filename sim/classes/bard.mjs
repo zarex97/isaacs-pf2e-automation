@@ -133,7 +133,7 @@ const UNMODELLED = (reason, slugs) => markAll("unmodelled", reason, slugs);
 export const meta = {
     id: "bard",
     catalogue: { class: "bard" }, name: "Bard",
-    subclasses: Object.keys(MUSES), defaultSubclass: "maestro",
+    subclasses: Object.keys(MUSES), defaultSubclass: "enigma",
     slots: {
         1: ["hymn-of-healing", "reach-spell"],
         2: ["uplifting-overture", "multifarious-muse", "bestial-snarling", "cantrip-expansion"],
