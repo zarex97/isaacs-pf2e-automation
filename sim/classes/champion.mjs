@@ -59,6 +59,8 @@ import { dealDamage, heal, strike, stride, offerReactiveStrikes } from "../engin
 import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
 import { threatPerAction, scoreOf } from "../policy/greedy.mjs";
 import { bestTreatWounds, catalogueMarks, chassisFor, highestRank, saveAdjustmentsAt, secondarySkill, shieldHardness, skillModifier } from "./paizo.mjs";
+import { commandAction, companionOf } from "../engine/companions.mjs";
+import { animalCompanion } from "./companion.mjs";
 import { facesOf, martialAllowed, martialPlugin, mstate, strikeThen, variant } from "./fighter.mjs";
 
 const CAUSES = ["redemption", "justice", "liberation", "grandeur", "obedience", "desecration", "iniquity"];
@@ -82,15 +84,15 @@ function lineFor(cause) {
 const REFERENCE_LINE = { 3: "blessed-shield" };
 
 const PLAYED = {
-    1: ["defensive-advance", "brilliant-flash", "iron-repercussions", "ongoing-selfishness", "vicious-vengeance", "desperate-prayer"],
+    1: ["defensive-advance", "brilliant-flash", "iron-repercussions", "ongoing-selfishness", "vicious-vengeance", "desperate-prayer", "faithful-steed"],
     2: ["divine-grace"],
-    4: ["cruelty"],
-    6: ["smite", "shield-warden", "reactive-strike", "expand-aura"],
-    8: ["quick-shield-block", "second-blessing", "greater-cruelty"],
-    10: ["shield-of-reckoning"],
-    12: ["blessed-counterstrike", "gruesome-strike", "lasting-doubt", "amplifying-touch"],
-    14: ["divine-reflexes"],
-    16: ["instrument-of-zeal", "instrument-of-slaughter"],
+    4: ["cruelty", "aura-of-courage"],
+    6: ["smite", "shield-warden", "reactive-strike", "expand-aura", "loyal-warhorse"],
+    8: ["quick-shield-block", "second-blessing", "greater-cruelty", "heal-mount"],
+    10: ["shield-of-reckoning", "imposing-destrier"],
+    12: ["blessed-counterstrike", "gruesome-strike", "lasting-doubt", "amplifying-touch", "steeds-toppling-strike"],
+    14: ["divine-reflexes", "aura-of-life"],
+    16: ["instrument-of-zeal", "instrument-of-slaughter", "auspicious-mount"],
     18: ["swift-retribution", "rejuvenating-touch", "retributive-focus"],
     20: ["shield-paragon", "sacred-defender"],
 };
@@ -123,11 +125,12 @@ const MARKS = catalogueMarks({
         "a fly Speed and darkvision change nothing: the grid has no height or darkness": ["celestial-form", "fiendish-form"],
     },
     unmodelled: {
-        "not played: «the benchmark's creatures impose no fear, mental, morph, disease or poison effects» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["aura-of-courage", "aura-of-despair", "aura-of-determination", "divine-health"],
-        "not played: «no benchmark creature is holy, unholy, undead, fiendish or draconic» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["aura-of-faith", "aura-of-life", "aura-of-righteousness", "sense-holiness", "sense-unholiness", "oath-of-the-avenger", "oath-of-the-defender", "oath-of-the-slayer", "enforce-oath"],
+        "not played: «the benchmark's creatures impose no fear, mental, morph, disease or poison effects» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["aura-of-despair", "aura-of-determination", "divine-health"],
+        "not played: «no benchmark creature is holy, unholy, undead, fiendish or draconic» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["aura-of-faith", "aura-of-righteousness", "sense-holiness", "sense-unholiness", "oath-of-the-avenger", "oath-of-the-defender", "oath-of-the-slayer", "enforce-oath"],
         "not played: «the benchmark's creatures inflict no conditions or afflictions on the party to counteract» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["mercy", "greater-mercy", "affliction-mercy"],
         "not played: «the benchmark never grabs, restrains or slows the party's movement» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["unimpeded-step"],
-        "the mount (an animal companion the champion rides) is not modelled": ["faithful-steed", "loyal-warhorse", "imposing-destrier", "auspicious-mount", "acclimated-mount", "faithful-stride", "heal-mount", "pale-horse", "steeds-toppling-strike"],
+        "Faithful Stride moves the mount over terrain a grid without terrain does not distinguish": ["faithful-stride"],
+        "the mount's terrain training and the pale horse's aura are not played": ["acclimated-mount", "pale-horse"],
         "stupefied is not in the engine's conditions": ["weight-of-guilt"],
         "domain spells are not chosen": ["deitys-domain", "advanced-deitys-domain"],
         "Shields of the Spirit is not the Builds' devotion spell": ["security", "greater-security"],
@@ -496,6 +499,38 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             if (result?.degree >= SUCCESS && isUp(target)) addEffect(target, { slug: "blessed-counterstrike", feature: "blessed-counterstrike", modifiers: [], expiry: { of: actor.id, phase: "start", turns: 1 } }, actor.id);
         }));
     }
+    // faithful-steed.json (1st): a young animal companion as a mount, Commanded for 1 action to take 2 of its own; Loyal Warhorse makes it mature,
+    // Imposing Destrier nimble, Auspicious Mount specialized. Heal Mount (8th): Lay on Hands restores 10 Hit Points, 10 more a rank above 1st.
+    // Steed's Toppling Strike (12th, flourish): the mount Strikes the enemy that triggered the reaction, one die more, and a hit topples it.
+    const companions = [];
+    if (has("faithful-steed")) {
+        const horse = animalCompanion(level, { id: "horse", name: "Mount", mount: true, mature: has("loyal-warhorse"), nimble: has("imposing-destrier"), specialized: has("auspicious-mount") });
+        companions.push(horse);
+        actions.push(commandAction({ id: "command-an-animal", companion: "horse", feature: "Command an Animal" }));
+        if (has("heal-mount") && !unholy) {
+            const amount = 10 * rank;
+            actions.push({
+                id: "heal-mount", kind: "custom", cost: 1, traits: ["healing", "manipulate", "vitality"], resource: { focus: 1 }, feature: "heal-mount",
+                candidates: (fight, actor) => { const m = companionOf(fight, actor, "horse"); return m && !m.dead && m.hp < m.maxHp ? [{ targets: [m] }] : []; },
+                score: (fight, actor, cand) => 0.6 * Math.min(cand.targets[0].maxHp - cand.targets[0].hp, amount),
+                run: (fight, actor, choice) => heal(fight, actor, choice.targets[0], amount, "heal-mount"),
+            });
+        }
+        if (has("steeds-toppling-strike")) {
+            const hoof = { ...horse.actions[0], id: "steeds-toppling-strike", feature: "steeds-toppling-strike", damage: horse.actions[0].damage.replace(/^(\d+)/, (m) => String(Number(m) + 1)) };
+            actions.push({
+                id: "steeds-toppling-strike", kind: "custom", cost: 1, traits: ["flourish"], feature: "steeds-toppling-strike",
+                candidates: (fight, actor) => { const m = companionOf(fight, actor, "horse"); const t = cstate(actor).triggered; return m && isUp(m) && t && isUp(t) && actor.memory.commandedRound !== fight.round ? [{ targets: [t] }] : []; },
+                score: (fight, actor, cand) => 0.6 * cand.targets[0].spec.actions.length + 4,
+                run: (fight, actor, choice) => {
+                    actor.memory.commandedRound = fight.round;
+                    const m = companionOf(fight, actor, "horse");
+                    const r = strike(fight, m, { action: hoof, targets: choice.targets }, { attacksMade: 0 });
+                    if (r?.degree >= SUCCESS && isUp(choice.targets[0])) addCondition(choice.targets[0], { slug: "prone", source: actor.id, feature: "steeds-toppling-strike" });
+                },
+            });
+        }
+    }
     if (has("gruesome-strike")) {
         // Gruesome Strike (12th): at the enemy carrying the reaction's extra damage, which is doubled on this Strike.
         const g = strikeThen(longsword, { id: "gruesome-strike", needs: (actor, t) => cstate(actor).extra.has(t.id) && !t.immuneTo.has(`gruesome:${actor.id}`) }, (fight, actor, target) => target.immuneTo.add(`gruesome:${actor.id}`));
@@ -513,6 +548,29 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         }),
     ];
     const resist = has("sacred-defender") ? { bludgeoning: 5, piercing: 5, slashing: 5 } : null;
+    // aura-of-life.json (14th): the champion and allies in its aura resist 5 void damage; aura-of-courage.json (4th, holy): at the end of its turn each ally in the aura lowers its frightened by 1.
+    if (has("aura-of-life") || has("aura-of-courage")) {
+        plugins.push({
+            id: "champion-auras",
+            on: {
+                beforeDamage: ({ fight, target, hit, byType, owner }) => {
+                    if (!has("aura-of-life") || !byType?.has("void") || target.side !== owner.side || distance(owner, target) > cstate(owner).aura) return;
+                    const prevented = Math.min(hit.amount, 5, byType.get("void"));
+                    hit.amount -= prevented;
+                    fight.telemetry.add(owner.seat, "mitigated", prevented, "aura-of-life");
+                },
+                turnEnd: ({ fight, actor, owner }) => {
+                    if (actor !== owner || !has("aura-of-courage") || !isUp(owner)) return;
+                    for (const a of alliesOf(fight, owner)) {
+                        const f = a.conditions.get("frightened");
+                        if (!f || !isUp(a) || distance(owner, a) > cstate(owner).aura) continue;
+                        f.value -= 1;
+                        if (f.value <= 0) a.conditions.delete("frightened");
+                    }
+                },
+            },
+        });
+    }
     return {
         id: seat, name: "Champion", side: "party", level, subclass: cause,
         hp: c.hp, ac: c.ac,
@@ -526,7 +584,15 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         // The no-healer party's medic: Medicine, the skill it raises second.
         ...(medic ? { medicine: bestTreatWounds(skillModifier(c.attr.wis, secondarySkill(level), level), secondarySkill(level)) } : {}),
         actions,
-        plugins,
+        ...(companions.length ? { companions } : {}),
+        plugins: companions.length ? [...plugins, { id: "champion-mount", on: {
+            encounterStart: ({ owner }) => { owner.memory.commandedRound = null; },
+            turnEnd: ({ fight, actor, owner }) => {
+                if (actor !== owner || !has("loyal-warhorse") || owner.memory.commandedRound === fight.round || !isUp(owner)) return;
+                const m = companionOf(fight, owner, "horse");
+                if (m && isUp(m)) fight.subTurn(m, 1);
+            },
+        } }] : plugins,
         policy: { score: (cand, { actor, state }) => (martialAllowed(actor, cand.action, cand.targets?.[0], state) ? undefined : 0) },
         coverage: { modelled: [`${cause} cause`, ...[...chosen].filter((s) => ALL_PLAYED.includes(s))], unmodelled: [] },
     };

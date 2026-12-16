@@ -74,6 +74,7 @@ import { CRITICAL_SUCCESS, SUCCESS } from "../rules/degree.mjs";
 import { DOMAINS } from "../rules/modifiers.mjs";
 import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { commandAction, companionOf } from "../engine/companions.mjs";
+import { animalCompanion } from "./companion.mjs";
 import { saveEV, strikeEV } from "../engine/ev.mjs";
 import { moveToward as gridMove } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
@@ -783,28 +784,7 @@ function pennantOfVictory(cfg) {
 /*  The plugin                                                                                       */
 /* ------------------------------------------------------------------------------------------------ */
 
-/** The cat companion (the druid's chassis, iconics/lini/droogami-level-*.json): young, mature (Battle-Tested), nimble (Battle-Hardened), specialized (Peerless Mascot). */
-function catCompanion(level, { mature, nimble, specialized }) {
-    const str = 2 + (mature ? 1 : 0) + (nimble ? 1 : 0);
-    const dex = 3 + (mature ? 1 : 0) + (nimble ? 2 : 0) + (specialized ? 1 : 0);
-    const con = 1 + (mature ? 1 : 0) + (nimble ? 1 : 0);
-    const wis = 2 + (mature ? 1 : 0) + (nimble ? 1 : 0);
-    const prof = (rank) => level + 2 * rank;
-    const attackRank = nimble || specialized ? 2 : 1;
-    const saveRank = mature ? 2 : 1;
-    const dice = nimble ? 3 : mature ? 2 : 1;
-    const precision = [{ formula: "1d4", type: "piercing", when: "off-guard", precision: true }];
-    return {
-        id: "cat", name: "Cat companion", level, formation: "front",
-        hp: 4 + level * (6 + con), ac: 10 + dex + prof(nimble ? 2 : 1), speed: 35,
-        perception: wis + prof(saveRank),
-        saves: { fortitude: con + prof(saveRank), reflex: dex + prof(saveRank), will: wis + prof(saveRank) },
-        actions: [
-            { id: "cat-jaws", name: "Cat jaws", kind: "strike", attack: dex + prof(attackRank), damage: `${dice}d6+${str}`, type: "piercing", traits: ["unarmed", "finesse"], reach: 5, extra: precision },
-            { id: "cat-claw", name: "Cat claw", kind: "strike", attack: dex + prof(attackRank), damage: `${dice}d4+${str}`, type: "slashing", traits: ["unarmed", "agile", "finesse"], reach: 5, extra: precision },
-        ],
-    };
-}
+const catCompanion = (level, o) => animalCompanion(level, o);
 
 /** The companion's plugin: a mature one takes 1 action uncommanded at the end of its commander's turn; deaths are dated for Desperate Resuscitation. */
 function companionPlugin(feats) {
