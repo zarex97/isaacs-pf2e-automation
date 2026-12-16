@@ -78,7 +78,7 @@ export function strikeSetup(fight, actor, action, target, { attacksMade = actor.
     }
     // Dice that ride a Strike only against some creatures (Sanctify Armament's spirit against the opposed trait, a Bane's):
     // `extraDamage: [{ traits?, damage, type }]` on the action or on an effect its actor carries; no `traits` means any target.
-    const rides = [...(action.extraDamage ?? []), ...actor.effects.flatMap((e) => e.extraDamage ?? [])].filter((e) => !e.traits || hasTrait(target, e.traits));
+    const rides = [...(action.extraDamage ?? []), ...actor.effects.flatMap((e) => e.extraDamage ?? [])].filter((e) => (!e.traits || hasTrait(target, e.traits)) && (!e.only || e.only === target.id));
     // What stands between: a ranged Strike or a spell attack across cover is harder to land (+2 to AC).
     if (ranged || action.spell) {
         const cover = coverBetween(actor, target);
@@ -90,7 +90,18 @@ export function strikeSetup(fight, actor, action, target, { attacksMade = actor.
         const worth = (ty) => applyIWR(new Map([[ty, 10]]), iwrAgainst(actor, target, { ...action, type: ty })).total;
         for (const ty of action.alt) if (worth(ty) > worth(type)) type = ty;
     }
-    const instances = [...instancesOf(action.damage, type), ...(action.extra ?? []), ...rides.flatMap((e) => instancesOf(e.damage, e.type))];
+    let instances = [...instancesOf(action.damage, type), ...(action.extra ?? []), ...rides.flatMap((e) => instancesOf(e.damage, e.type))];
+    // A type a spec may swap for another (Energized Spark's spirit damage as fire or cold): `typeSwap: { spirit: ["fire"] }`, whichever does most to this target.
+    if (actor.spec.typeSwap && instances.some((i) => actor.spec.typeSwap[i.type])) {
+        const worth = (ty) => applyIWR(new Map([[ty, 10]]), iwrAgainst(actor, target, { ...action, type: ty })).total;
+        instances = instances.map((i) => {
+            const alt = actor.spec.typeSwap[i.type];
+            if (!alt) return i;
+            let best = i.type;
+            for (const ty of alt) if (worth(ty) > worth(best)) best = ty;
+            return best === i.type ? i : { ...i, type: best };
+        });
+    }
     return {
         roller: actor,
         rollBase: action.attack,
