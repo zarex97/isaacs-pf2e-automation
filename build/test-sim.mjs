@@ -536,10 +536,10 @@ const { party, squad } = await squadSetup();
     // Ordering checks against Paizo's own classes: if these fail, the engine has stopped measuring what pf2e does.
     const { runBuild } = await import("../sim/matrix.mjs");
     const seat = (id) => String(new URL(`../sim/classes/${id}.mjs`, import.meta.url));
-    const dpr = async (id, cell) => (await runBuild({ seatModule: seat(id), levels: [5], cells: [cell], trials: 200, workers: 4 }))[0].test.seats.seat4.effectiveDamage.mean;
+    const dpr = async (id, cell, subclass) => (await runBuild({ seatModule: seat(id), ...(subclass ? { subclass } : {}), levels: [5], cells: [cell], trials: 200, workers: 4 }))[0].test.seats.seat4.effectiveDamage.mean;
     const [fighterBoss, bardBoss] = [await dpr("fighter", "boss-moderate"), await dpr("bard", "boss-moderate")];
     check(`ordering: single-target, a fighter out-damages a bard (${fighterBoss.toFixed(1)} vs ${bardBoss.toFixed(1)})`, fighterBoss > bardBoss, true);
-    const [wizardSwarm, fighterSwarm] = [await dpr("wizard", "swarm-moderate"), await dpr("fighter", "swarm-moderate")];
+    const [wizardSwarm, fighterSwarm] = [await dpr("wizard", "swarm-moderate", "battle-magic"), await dpr("fighter", "swarm-moderate")];
     check(`ordering: against a swarm, a blaster wizard out-clears a fighter (${wizardSwarm.toFixed(1)} vs ${fighterSwarm.toFixed(1)})`, wizardSwarm > fighterSwarm, true);
 }
 
