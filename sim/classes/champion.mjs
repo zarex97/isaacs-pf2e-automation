@@ -43,7 +43,7 @@
  *   - Paizo forums, two-handed champions, https://paizo.com/threads/rzs6boyx — sword and board over a two-hander
  *     (Shield of Reckoning's free blocks), the style every cause's line takes.
  *
- * Reviewed against RPGBOT's Champion handbook (#165): the redemption line takes Lasting Doubt (blue, 12th), and Amplifying
+ * Reviewed against RPGBOT's Champion handbook (#165): Lasting Doubt (12th) and Amplifying
  * Touch (green) is a Slot. Not played, with reasons in the marks: Champion's Sacrifice, Divine Wall (blue), the mounts, Aura of
  * Despair and Weight of Guilt (blue; fear and stupefied).
  *
@@ -73,7 +73,7 @@ function lineFor(cause) {
     return {
         1: CAUSE_FEAT[cause] ?? "defensive-advance", 2: "divine-grace", 3: "blessed-shield", 4: UNHOLY.has(cause) ? "cruelty" : "aura-of-courage",
         6: ally ? "shield-warden" : "smite", 8: "quick-shield-block", 10: ally ? "shield-of-reckoning" : "reactive-strike",
-        12: cause === "redemption" ? "lasting-doubt" : ally ? "blessed-counterstrike" : "gruesome-strike", 14: "divine-reflexes", 16: cause === "justice" ? "instrument-of-zeal" : ally ? "smite" : "instrument-of-slaughter",
+        12: ally ? "blessed-counterstrike" : "gruesome-strike", 14: "divine-reflexes", 16: cause === "justice" ? "instrument-of-zeal" : ally ? "smite" : "instrument-of-slaughter",
         18: "swift-retribution", 20: "shield-paragon",
     };
 }
