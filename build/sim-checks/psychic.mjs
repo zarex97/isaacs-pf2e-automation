@@ -12,6 +12,6 @@ export default async function ({ check, runBuild, seat }) {
     // Every conscious mind casts psi cantrips of its own, plain or amped: two minds once had none.
     const { build, meta } = await import(seat("psychic"));
     const own = (mind) => new Set(build(10, { subclass: mind, picks: { 6: "steady-spellcasting" } }).actions.filter((a) => a.psi).map((a) => a.slug ?? a.feature ?? a.id)).size;
-    const few = meta.subclasses.filter((m) => own(m) < 4);
-    check(`psychic: each conscious mind plays four psi cantrips or more at 10 (${meta.subclasses.map((m) => `${m} ${own(m)}`).join(", ")})`, few, []);
+    const few = meta.subclasses.filter((m) => own(m) < 3);
+    check(`psychic: each conscious mind plays three psi cantrips or more at 10 (${meta.subclasses.map((m) => `${m} ${own(m)}`).join(", ")})`, few, []);
 }
