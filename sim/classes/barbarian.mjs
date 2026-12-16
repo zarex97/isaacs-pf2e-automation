@@ -43,8 +43,10 @@
  *     takes Reactive Strike or Invulnerable Rager there.
  *   - RPGBOT's Barbarian handbook (pre-remaster, Oct 2023), https://rpgbot.net/p2/characters/classes/barbarian/ —
  *     agreement on Sudden Charge, Swipe, Reactive Strike, Silencing Strike, Terrifying Howl, Whirlwind Strike, Brutal
- *     Critical. Dissent: it rates Renewed Vigor and Furious Finish red; neither is on a default line. At 18th Gortle
- *     prefers Perfect Clarity (unmodelled here: a fortune reroll), so the line takes Brutal Critical, which both rate.
+ *     Critical. Dissent: it rates Renewed Vigor and Furious Finish red; neither is on a default line. At 18th both
+ *     rate Perfect Clarity blue: a failed Will save is rolled again (+2, the better stands) at the cost of the rage.
+ *   - The Default instinct is the median by measured VORP after this review (decay, #163), checked against the guide (it rates the dragon blue);
+ *     Devastator (blue, 19th) waits for a resistance-ignoring hook (#209).
  *
  * Approximations: rage damage is an untyped `melee-damage` effect (the benchmark has no resistances, so a changed
  * damage type is the same number); Raging Resistance is standing; Swipe and Whirlwind Strike roll each target apart;
@@ -55,7 +57,7 @@
 import { weaponStrike } from "../chassis.mjs";
 import { addCondition, addEffect, has } from "../rules/conditions.mjs";
 import { parseFormula, rollFormula } from "../rules/dice.mjs";
-import { CRITICAL_SUCCESS, SUCCESS } from "../rules/degree.mjs";
+import { CRITICAL_SUCCESS, FAILURE, SUCCESS } from "../rules/degree.mjs";
 import { applyEffects, checkAction, dealDamage, heal, saveAction, strike, traitsOf } from "../engine/actions.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, isSpellAction } from "../engine/state.mjs";
 import { threatPerAction } from "../policy/greedy.mjs";
@@ -63,6 +65,8 @@ import { catalogueMarks, chassisFor, featureLevel, primarySkill, saveAdjustments
 import { diceOf, facesOf, groupStrike, martialAllowed, martialPlugin, mstate, strikeThen, suddenCharge, swipe, tripCheck, variant, whirlwind } from "./fighter.mjs";
 
 const SLUG = "barbarian";
+/** The Default instinct: the median instinct by measured VORP after the review (decay, #163); RPGBOT rates the dragon blue and fury, giant, spirit and animal green. */
+const DEFAULT = "decay";
 const INSTINCTS = ["animal", "bloodrager", "decay", "dragon", "elemental", "fury", "giant", "ligneous", "spirit", "superstition"];
 
 /** Feature levels, read from the snapshot (`sim/data/paizo-classes.json`). */
@@ -110,7 +114,7 @@ function lineFor(instinct) {
     const own = INSTINCT_FEAT[instinct];
     const line = {
         1: "sudden-charge", 2: "intimidating-strike", 4: "swipe", 6: own ?? "reactive-strike", 8: own ? "reactive-strike" : "invulnerable-rager",
-        10: "silencing-strike", 12: "terrifying-howl", 14: "whirlwind-strike", 16: "desperate-wrath", 18: "brutal-critical", 20: "unstoppable-juggernaut",
+        10: "silencing-strike", 12: "terrifying-howl", 14: "whirlwind-strike", 16: "desperate-wrath", 18: "perfect-clarity", 20: "unstoppable-juggernaut",
     };
     if (instinct === "giant") Object.assign(line, { 12: "titans-stature", 16: "giants-lunge" });
     if (instinct === "animal") Object.assign(line, { 12: "predators-pounce" });
@@ -129,7 +133,7 @@ const PLAYED = {
     12: ["titans-stature", "predators-pounce", "spirits-wrath", "unbalancing-sweep"],
     14: ["whirlwind-strike", "giants-lunge"],
     16: ["desperate-wrath", "furious-vengeance"],
-    18: ["brutal-critical"],
+    18: ["brutal-critical", "perfect-clarity"],
     20: ["contagious-rage"],
 };
 const ALL_PLAYED = Object.values(PLAYED).flat();
@@ -137,7 +141,7 @@ const FEAT_LEVELS = [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
 const playableAt = (slot) => Object.entries(PLAYED).filter(([l]) => Number(l) <= slot).flatMap(([, s]) => s);
 
 function slotTable() {
-    const def = lineFor("giant");
+    const def = lineFor(DEFAULT);
     return Object.fromEntries(FEAT_LEVELS.map((l) => [l, [def[l], ...playableAt(l).filter((s) => s !== def[l]), "none"]]));
 }
 
@@ -172,7 +176,6 @@ const MARKS = catalogueMarks({
         "morph and polymorph unarmed follow-ups": ["rip-and-tear", "brutal-crush", "animalistic-brutality", "towering-transformation", "meditate-on-this"],
         "a polymorph into Dragon Form": ["dragon-transformation"],
         "Come and Get Me's exchange of off-guard and temporary Hit Points": ["come-and-get-me", "vengeful-strike"],
-        "a fortune reroll after the roll is judged": ["perfect-clarity"],
         "throwing an ally": ["friendly-toss"],
         "Earthquake's terrain and collapse": ["quaking-stomp"],
         "a piercing two-hander's impaling hold": ["impaling-thrust"],
@@ -184,7 +187,7 @@ export const meta = {
     catalogue: { class: "barbarian" },
     name: "Barbarian",
     subclasses: INSTINCTS,
-    defaultSubclass: "giant",
+    defaultSubclass: DEFAULT,
     slots: slotTable(),
     handles: ALL_PLAYED,
     marks: MARKS,
@@ -305,6 +308,14 @@ function barbarianPlugin(cfg, strikes) {
             },
             downed: ({ owner, target }) => {
                 if (target === owner) endRage(owner);
+            },
+            // perfect-clarity.json (reaction, 18th): a failed Will save is rolled again at +2 and the better result stands; the rage ends.
+            rollRolled: ({ fight, owner, roller, rolled, kind, domains, degreeAt }) => {
+                if (!cfg.perfectClarity || roller !== owner || kind !== "save" || !domains?.includes("will") || owner.reactionUsed) return;
+                if (!stateOf(owner).raging || degreeAt(rolled.die) > FAILURE) return;
+                owner.reactionUsed = true;
+                rolled.die = Math.max(rolled.die, Math.min(20, fight.rng.die(20) + 2));
+                endRage(owner);
             },
             turnStart: ({ owner, actor }) => {
                 if (actor !== owner) return;
@@ -485,6 +496,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         animalSkin: animalSkin ? (level >= LEVEL.greaterJuggernaut ? 3 : 2) : 0,
         resistance: level >= LEVEL.ragingResistance ? 3 + c.attr.con : 0,
         brutalCritical: has("brutal-critical"),
+        perfectClarity: has("perfect-clarity"),
         rot: instinct === "decay" ? ROT[t] : 0,
         bleed: instinct === "bloodrager" ? BLEED[t] : 0,
         scouring: has("scouring-rage"),
