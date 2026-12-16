@@ -91,6 +91,8 @@ export function strikeSetup(fight, actor, action, target, { attacksMade = actor.
         for (const ty of action.alt) if (worth(ty) > worth(type)) type = ty;
     }
     let instances = [...instancesOf(action.damage, type), ...(action.extra ?? []), ...rides.flatMap((e) => instancesOf(e.damage, e.type))];
+    // A creature immune to precision damage takes none of a sneak attack's or a hunter's extra dice (Powerful Sneak ignores the immunity).
+    if (target.spec.iwr?.immunities?.includes("precision") && !actor.spec.ignoresPrecisionImmunity) instances = instances.filter((i) => !i.precision);
     // A type a spec may swap for another (Energized Spark's spirit damage as fire or cold): `typeSwap: { spirit: ["fire"] }`, whichever does most to this target.
     if (actor.spec.typeSwap && instances.some((i) => actor.spec.typeSwap[i.type])) {
         const worth = (ty) => applyIWR(new Map([[ty, 10]]), iwrAgainst(actor, target, { ...action, type: ty })).total;
