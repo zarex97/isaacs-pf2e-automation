@@ -105,7 +105,7 @@ export const meta = {
     name: "Investigator",
     catalogue: { class: CLS },
     subclasses: METHODS,
-    defaultSubclass: "alchemical-sciences",
+    defaultSubclass: "interrogation",
     slots,
     handles: [
         ...Object.values(FEATS).flat(), ...Object.values(FEATURE),
