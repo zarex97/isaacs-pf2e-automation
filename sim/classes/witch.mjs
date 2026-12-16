@@ -357,7 +357,7 @@ function slotTable() {
 export const meta = {
     id: "witch",
     catalogue: { class: "witch" }, name: "Witch",
-    subclasses: Object.keys(PATRONS), defaultSubclass: "the-resentment",
+    subclasses: Object.keys(PATRONS), defaultSubclass: "the-unseen-broker",
     slots: slotTable(),
     handles: PLAYED,
     partial: {
