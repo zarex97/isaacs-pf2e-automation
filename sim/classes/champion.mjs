@@ -43,6 +43,10 @@
  *   - Paizo forums, two-handed champions, https://paizo.com/threads/rzs6boyx — sword and board over a two-hander
  *     (Shield of Reckoning's free blocks), the style every cause's line takes.
  *
+ * Reviewed against RPGBOT's Champion handbook (#165): the redemption line takes Lasting Doubt (blue, 12th), and Amplifying
+ * Touch (green) is a Slot. Not played, with reasons in the marks: Champion's Sacrifice, Divine Wall (blue), the mounts, Aura of
+ * Despair and Weight of Guilt (blue; fear and stupefied).
+ *
  * Approximations: Glimpse's enemy always refuses; Smite's +3/+4 lasts until the start of the next turn; Rejuvenating
  * Touch's temporary Hit Points are renewed at each of the ally's turns; Share of reactions follows the kit's plugin
  * (sim/classes/fighter.mjs). Divine Grace's +2 re-judges the save it was spent on (the same die).
@@ -69,7 +73,7 @@ function lineFor(cause) {
     return {
         1: CAUSE_FEAT[cause] ?? "defensive-advance", 2: "divine-grace", 3: "blessed-shield", 4: UNHOLY.has(cause) ? "cruelty" : "aura-of-courage",
         6: ally ? "shield-warden" : "smite", 8: "quick-shield-block", 10: ally ? "shield-of-reckoning" : "reactive-strike",
-        12: ally ? "blessed-counterstrike" : "gruesome-strike", 14: "divine-reflexes", 16: cause === "justice" ? "instrument-of-zeal" : ally ? "smite" : "instrument-of-slaughter",
+        12: cause === "redemption" ? "lasting-doubt" : ally ? "blessed-counterstrike" : "gruesome-strike", 14: "divine-reflexes", 16: cause === "justice" ? "instrument-of-zeal" : ally ? "smite" : "instrument-of-slaughter",
         18: "swift-retribution", 20: "shield-paragon",
     };
 }
@@ -84,7 +88,7 @@ const PLAYED = {
     6: ["smite", "shield-warden", "reactive-strike", "expand-aura"],
     8: ["quick-shield-block", "second-blessing", "greater-cruelty"],
     10: ["shield-of-reckoning"],
-    12: ["blessed-counterstrike", "gruesome-strike"],
+    12: ["blessed-counterstrike", "gruesome-strike", "lasting-doubt", "amplifying-touch"],
     14: ["divine-reflexes"],
     16: ["instrument-of-zeal", "instrument-of-slaughter"],
     18: ["swift-retribution", "rejuvenating-touch", "retributive-focus"],
@@ -228,6 +232,10 @@ function championPlugin(cfg) {
             turnEnd: ({ owner, actor }) => {
                 // Blessed Counterstrike asks for a trigger since the end of the last turn.
                 if (actor === owner) cstate(owner).triggered = null;
+                // lasting-doubt.json: after Glimpse of Redemption's enfeebled 2 ends, the foe is enfeebled 1 for a minute.
+                if (owner.memory.doubted?.delete(actor.id) && isUp(actor)) {
+                    addCondition(actor, { slug: "enfeebled", value: 1, source: owner.id, expiry: { of: owner.id, phase: "start", turns: 9 }, feature: "lasting-doubt" });
+                }
             },
             actionStart: ({ owner, actor, action, choice }) => {
                 if (actor !== owner) return;
@@ -299,6 +307,7 @@ function championPlugin(cfg) {
                     afterTrigger(fight, owner, actor);
                     if (cause === "redemption") {
                         addCondition(actor, { slug: "enfeebled", value: 2, source: owner.id, expiry: { of: actor.id, phase: "end", turns: 1 }, feature: "glimpse-of-redemption" });
+                        if (cfg.lastingDoubt) (owner.memory.doubted ??= new Set()).add(actor.id);
                         if (level >= 9) persistent(fight, owner, actor);
                     } else if (cause === "grandeur") {
                         const dazzle = (e, turns) => addCondition(e, { slug: "dazzled", source: owner.id, expiry: { of: owner.id, phase: "end", turns }, feature: "flash-of-grandeur" });
@@ -400,7 +409,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const zealCrit = [{ type: "damage", formula: `1d${facesOf(base)}`, damageType: "slashing" }, { type: "condition", slug: "slowed", value: 1, duration: { turns: 1, phase: "end", of: "target" } }];
     const cfg = {
         level, cause, cha: c.attr.cha, strike: longsword, hardness,
-        reckoning: has("shield-of-reckoning"), brilliantFlash: has("brilliant-flash"), ironRepercussions: has("iron-repercussions"),
+        reckoning: has("shield-of-reckoning"), brilliantFlash: has("brilliant-flash"), lastingDoubt: has("lasting-doubt"), amplifying: has("amplifying-touch"), ironRepercussions: has("iron-repercussions"),
         ongoing: has("ongoing-selfishness"), viciousVengeance: has("vicious-vengeance"), divineGrace: has("divine-grace"),
         swiftRetribution: has("swift-retribution"), retributiveFocus: has("retributive-focus"), slaughter: has("instrument-of-slaughter"),
         zeal: has("instrument-of-zeal"), zealCrit, desperatePrayer: has("desperate-prayer"), defiance: level >= 19,
@@ -421,6 +430,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             run: (fight, actor, choice) => {
                 const t = choice.targets[0];
                 heal(fight, actor, t, 6 * rank, "lay-on-hands");
+                // amplifying-touch.json (12th): the ally healed Strikes at +1 status and +1 damage until the end of its next turn.
+                if (cfg.amplifying) addEffect(t, { slug: "amplifying-touch", feature: "amplifying-touch", modifiers: [{ domains: ["attack"], value: 1, type: "status" }, { domains: ["damage"], value: 1, type: "untyped" }], expiry: { of: t.id, phase: "end", turns: 2 } }, actor.id);
                 if (t !== actor) addEffect(t, { slug: "lay-on-hands", feature: "lay-on-hands", modifiers: [{ domains: ["ac"], value: 2, type: "status" }], expiry: { of: t.id, phase: "end", turns: 1 } }, actor.id);
                 if (rejuvenating) {
                     t.temp = Math.max(t.temp, 10);
