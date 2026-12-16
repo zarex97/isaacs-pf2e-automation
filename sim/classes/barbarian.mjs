@@ -134,7 +134,7 @@ const PLAYED = {
     14: ["whirlwind-strike", "giants-lunge"],
     16: ["desperate-wrath", "furious-vengeance"],
     18: ["brutal-critical", "perfect-clarity"],
-    20: ["contagious-rage"],
+    20: ["contagious-rage", "annihilating-swing"],
 };
 const ALL_PLAYED = Object.values(PLAYED).flat();
 const FEAT_LEVELS = [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
@@ -154,6 +154,7 @@ const MARKS = catalogueMarks({
         "expert weapons from the snapshot; critical specialization while raging": ["brutality"],
         "resistance per instinct while raging": ["raging-resistance"],
         "the first Strike after Quick-Tempered adds the Rage damage again": ["mighty-rage"],
+        "melee Strikes ignore 10 resistance to physical damage (the spec's ignoresResistance, engine/iwr.mjs)": ["devastator"],
         "temporary Hit Points again after a full turn out of rage": ["revitalizing-rage"],
         [CHASSIS]: ["weapon-specialization", "reflex-expertise", "medium-armor-expertise", "weapon-mastery", "greater-weapon-specialization-barbarian", "heightened-senses", "perception-mastery", "armor-of-fury"],
     },
@@ -166,8 +167,7 @@ const MARKS = catalogueMarks({
     unmodelled: {
         "not played: «senses: no benchmark creature is concealed, hidden or invisible» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["acute-vision", "acute-scent", "nocturnal-senses", "supernatural-senses", "instinctive-strike"],
         "not played: «the benchmark's creatures impose no fear, emotion, sickened or enfeebled on the party» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["draconic-arrogance", "shake-it-off", "inner-strength", "creature-comforts"],
-        "not played: «a damage type choice: no benchmark creature has resistances or weaknesses» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["elemental-evolution", "annihilating-swing"],
-        "not played: «Devastator ignores resistance: no benchmark creature has any» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["devastator"],
+        "not played: «a damage type choice: no benchmark creature has resistances or weaknesses» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["elemental-evolution"],
         "not played: «objects and spell manifestations: the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["shattering-blows", "sunder-spell", "sunder-enchantment"],
         "no thrown-weapon or ranged Build": ["raging-thrower", "oversized-throw", "penetrating-projectile"],
         "Grapple, Disarm and the maneuvers built on them are not on the barbarian's lines": ["brutal-bully", "furious-bully", "thrash", "collateral-thrash", "whirlwind-toss", "disarming-assault", "embrace-the-pain", "furious-grab", "tangle-of-battle", "awesome-blow"],
@@ -534,6 +534,11 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     // The bare Strike first: Reactive Strike swings the first melee Strike the policy allows.
     const pick = (actor) => primaryStrike(actor, strikes);
     const actions = [...strikes, rageAction(cfg)];
+    // annihilating-swing.json (20th, 2 actions): a melee Strike that ignores every resistance (a Slot option; the object rule is not played).
+    if (has("annihilating-swing")) {
+        const base = strikes.find((s) => s.id.startsWith("greatsword") || s.id.startsWith("jaws"));
+        if (base) actions.push({ ...base, id: "annihilating-swing", name: "Annihilating Swing", feature: "annihilating-swing", cost: 2, ignoresResistance: [{ amount: Infinity, types: "all", immunity: 0 }] });
+    }
 
     if (stature) {
         actions.push({
@@ -711,6 +716,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         perception: c.perception, saves: c.saves, classDC: c.classDC,
         skills: { athletics: skillModifier(c.attr.str, primarySkill(level), level), intimidation },
         saveAdjustments: saveAdjustmentsAt(SLUG, level),
+        // devastator.json (19th): melee Strikes ignore up to 10 resistance to the physical damage they deal.
+        ...(level >= 19 ? { ignoresResistance: [{ amount: 10, types: "physical", when: "melee-strike" }] } : {}),
         ...(Object.keys(resists).length || Object.keys(weaknesses).length ? { iwr: { resistances: resists, weaknesses } } : {}),
         reactions: reactive ? ["reactive-strike"] : [],
         actions,

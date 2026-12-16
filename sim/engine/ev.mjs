@@ -9,6 +9,7 @@ import { BASIC_SAVE, CRITICAL_SUCCESS, STRIKE, degreeDistribution } from "../rul
 import { stack, touching } from "../rules/modifiers.mjs";
 import { modifiersOn } from "../rules/conditions.mjs";
 import { applyIWR, averageDamage, instancesOf, readDamage } from "../rules/damage.mjs";
+import { iwrAgainst } from "./iwr.mjs";
 import { averageOf } from "../rules/dice.mjs";
 import { checkSetup, saveSetup, strikeSetup } from "./actions.mjs";
 
@@ -41,7 +42,7 @@ export function strikeOutlook(fight, actor, action, target, { attacksMade = acto
     const bonus = stack(touching(modifiersOn(actor), setup.damageDomains)).total + extraDamage;
     const damage = [0, 1, 2, 3].map((deg) => {
         const { now } = readDamage(avg, { multiplier: STRIKE[deg], bonus, strikeCrit: deg === CRITICAL_SUCCESS });
-        return applyIWR(now, target.spec.iwr).total;
+        return applyIWR(now, iwrAgainst(actor, target, action)).total;
     });
     const pass = flatPass(setup.flatDC);
     return { p: p.map((x) => x * pass), damage, modifier, dc };
@@ -65,7 +66,7 @@ export function saveEV(fight, actor, action, target, { uncapped = false } = {}) 
     const cap = uncapped ? Infinity : target.hp + target.temp;
     const ev = p.reduce((sum, pd, deg) => {
         const mult = action.basic === false ? (deg <= 1 ? (deg === 0 ? 2 : 1) : 0) : BASIC_SAVE[deg];
-        return sum + pd * Math.min(cap, applyIWR(readDamage(avg, { multiplier: mult }).now, target.spec.iwr).total);
+        return sum + pd * Math.min(cap, applyIWR(readDamage(avg, { multiplier: mult }).now, iwrAgainst(actor, target, action)).total);
     }, 0);
     return { ev, p };
 }

@@ -264,6 +264,7 @@ const LINE = {
 
 /** Slugs this spec's code plays. */
 const PLAYED = [
+    "overwhelming-energy",
     "sorcerer-spellcasting", "spell-repertoire-sorcerer", "spell-repertoire", "signature-spells", "sorcerous-potency", "bloodline", "bloodline-spells",
     "bloodline-paragon", "magical-fortitude", "expert-spellcaster", "reflex-expertise", "perception-expertise", "defensive-robes",
     "master-spellcaster", "majestic-will", "legendary-spellcaster", ...REMASTER.map((b) => `bloodline-${b}`),
@@ -319,7 +320,7 @@ export const meta = {
             "summons are not modelled, and the slot casts only a summon": ["primal-evolution"],
         },
         unmodelled: {
-            "not played: «the benchmark's creatures have no resistances, incorporeality or spell effects to dispel» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["overwhelming-energy", "greater-spiritual-evolution", "interweave-dispel"],
+            "not played: «the benchmark's creatures have no resistances, incorporeality or spell effects to dispel» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["greater-spiritual-evolution", "interweave-dispel"],
             "not played: «areas never catch allies on the benchmark's line, the sorcerer included» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["safeguard-spell"],
             "the benchmark's spells carry no tradition, so Blood Rising never triggers": ["blood-rising", "blood-ascendancy"],
             "a second bloodline's spells are not chosen": ["crossblooded-evolution", "greater-crossblooded-evolution"],
