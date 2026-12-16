@@ -7,7 +7,7 @@
  *
  * Events a plugin may hang off (`plugin.on[name](payload)`): encounterStart, turnStart, rollRolled, rollJudged,
  * beforeDamage (lower `hit.amount` to reduce the damage — a champion's reaction),
- * actionStart, actionEnd, moved, shieldBlocked, disrupting (clear `disruption.disrupted` to keep the action), actionDisrupted, strike, save, check, damage, healed, downed, died, effectApplied,
+ * actionStart, actionEnd, moved, shieldBlocked, reacting (set `reaction.cancelled` to stop a Reactive Strike), disrupting (clear `disruption.disrupted` to keep the action), actionDisrupted, strike, save, check, damage, healed, downed, died, effectApplied,
  * actionsLost, sustainStarted, sustained, sustainEnded, turnEnd, encounterEnd. Payloads carry the fight and the
  * combatants involved.
  *
@@ -126,7 +126,9 @@ export class Fight {
 
     /** Perception for everyone; ties go to the enemies, as pf2e breaks them for the GM's creatures. */
     initiative() {
-        const rolls = this.combatants.map((c) => ({ c, v: this.rng.die(20) + (c.spec.perception ?? 0) + (c.side === "enemy" ? 0.5 : 0) }));
+        // `warnsAllies` (Scout's Warning): the best such bonus of a side goes to its others.
+        const warned = (c) => Math.max(0, ...this.combatants.filter((o) => o !== c && o.side === c.side).map((o) => o.spec.warnsAllies ?? 0));
+        const rolls = this.combatants.map((c) => ({ c, v: this.rng.die(20) + (c.spec.perception ?? 0) + warned(c) + (c.side === "enemy" ? 0.5 : 0) }));
         rolls.sort((a, b) => b.v - a.v);
         return rolls.map((r) => r.c);
     }

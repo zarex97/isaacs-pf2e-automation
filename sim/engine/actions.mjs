@@ -51,15 +51,17 @@ export function traitsOf(action) {
  * between their centres crosses opposite sides or corners of its space (engine/grid.mjs flanks).
  */
 export function flankers(fight, actor, target) {
-    if (reachOf(actor) === 0 || !inReach(actor, target, reachOf(actor))) return [];
-    return fight.combatants.filter((o) => o !== actor && o.side === actor.side && isUp(o) && reachOf(o) > 0 && inReach(o, target, reachOf(o))
+    // `cannotFlank` (Methodical Debilitations): neither flanks nor helps an ally to.
+    const barred = (c) => c.effects?.some((e) => e.cannotFlank);
+    if (reachOf(actor) === 0 || barred(actor) || !inReach(actor, target, reachOf(actor))) return [];
+    return fight.combatants.filter((o) => o !== actor && o.side === actor.side && isUp(o) && !barred(o) && reachOf(o) > 0 && inReach(o, target, reachOf(o))
         && flanks(actor, o, target));
 }
 
 /** Range increments past the first cost −2 each; inside its `volley` distance, a Roster creature's longbow −2. */
 function rangePenalty(action, dist) {
     if (!isRanged(action) || !action.range) return 0;
-    return -2 * Math.max(0, Math.ceil(dist / action.range) - 1) - (action.volley && dist <= action.volley ? 2 : 0);
+    return -(action.incrementPenalty ?? 2) * Math.max(0, Math.ceil(dist / action.range) - 1) - (action.volley && dist <= action.volley ? 2 : 0);
 }
 
 /** The flat check a Strike faces: 5 against the concealed (in fog or smoke too), 11 against the hidden; `sharpEyed` (Blood in the Air) and Blind-Fight make it 5. */
@@ -439,6 +441,10 @@ export function offerReactiveStrikes(fight, mover, trigger, { reachFrom = mover.
         const best = melee.find((a) => inReach(foe, from, a.reach ?? 5));
         if (!best || !isUp(mover)) continue;
         foe.reactionUsed = true;
+        // Another reaction may stop this one (Reactive Interference) by setting `reaction.cancelled`.
+        const reaction = { slug: "reactive-strike", trigger, cancelled: false };
+        fight.emit("reacting", { actor: foe, target: mover, reaction });
+        if (reaction.cancelled || !isUp(foe) || !isUp(mover)) continue;
         const result = strike(fight, foe, { action: best, targets: [mover] }, { attacksMade: 0, reaction: true });
         if (result?.degree === CRITICAL_SUCCESS && trigger === "manipulate") disrupted = true;
     }

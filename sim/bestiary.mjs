@@ -454,6 +454,7 @@ export function creatureSpec(c) {
         level: c.level,
         hp: c.hp,
         ac: c.ac,
+        ...(c.otherSpeeds.fly ? { flies: true } : {}),
         speed: c.speed || c.otherSpeeds.fly || c.otherSpeeds.swim || c.otherSpeeds.burrow || 0,
         perception: c.perception,
         saves: { ...c.saves },
