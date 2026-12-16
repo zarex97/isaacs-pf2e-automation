@@ -157,7 +157,7 @@ export const meta = {
     catalogue: { class: CLS },
     name: "Alchemist",
     subclasses: Object.keys(LINES),
-    defaultSubclass: "bomber",
+    defaultSubclass: "chirurgeon",
     // The bomber's line first; every other feat the code plays is offered to the Swaps through `handles`.
     slots: Object.fromEntries(Object.entries(LINES.bomber).map(([slot, feat]) => [slot, [feat]])),
     handles: [...PLAYED, ...FEATURES_PLAYED],

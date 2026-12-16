@@ -393,7 +393,7 @@ const { party, squad } = await squadSetup();
 
 {
     const champion = await import("../sim/classes/champion.mjs");
-    const fight = fightOf([champion.build(5), fighter({ id: "ally" })], [dummy({ actions: [longsword] })], 61);
+    const fight = fightOf([champion.build(5, { subclass: "redemption" }), fighter({ id: "ally" })], [dummy({ actions: [longsword] })], 61);
     const [c, ally, d] = fight.combatants;
     dealDamage(fight, { actor: d, target: ally, byType: new Map([["slashing", 30]]) });
     check("Glimpse of Redemption: an ally's damage less 2 + level, the attacker enfeebled 2", [ally.maxHp - ally.hp, valueOf(d, "enfeebled"), fight.telemetry.seat("champion").mitigated], [23, 2, 7]);
