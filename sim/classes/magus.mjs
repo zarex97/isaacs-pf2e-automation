@@ -143,7 +143,7 @@ export const meta = {
     name: "Magus",
     catalogue: { class: CLS },
     subclasses: STUDIES,
-    defaultSubclass: "inexorable-iron",
+    defaultSubclass: "volatile-spark",
     slots,
     handles: [
         ...new Set(Object.values(PLAYS).flat()), ...STUDIES,
