@@ -104,9 +104,9 @@ const LINE = { 1: "extend-boost", 2: "reinforce-eidolon", 4: "lifelink-surge", 6
 const PLAYS = {
     1: ["extend-boost", "advanced-weaponry", "energy-heart"],
     2: ["reinforce-eidolon", "ranged-combatant"],
-    4: ["lifelink-surge", "bloodletting-claws", "defend-summoner"],
+    4: ["lifelink-surge", "bloodletting-claws", "defend-summoner", "dual-energy-heart"],
     6: ["eidolons-wrath", "tandem-strike", "eidolons-retort"],
-    8: ["hulking-size"],
+    8: ["hulking-size", "energy-resistance"],
     10: ["magical-onslaught", "nimble-form"],
     12: ["link-focus", "towering-size"],
     14: ["resilient-shell", "spell-repelling-form"],
@@ -161,7 +161,7 @@ export const meta = {
         unmodelled: {
             "a reaction not played": ["reactive-dismissal", "protective-bond", "summoners-call"],
             "grabbing and constricting are not modelled": ["constricting-hold", "grasping-limbs", "piercing-jab", "weighty-impact"],
-            "an evolution the default lines do not combine with": ["blood-frenzy", "merciless-rend", "dual-energy-heart", "energy-resistance", "guiding-retort", "surprising-leap", "phase-out", "ostentatious-arrival", "meld-into-eidolon", "protective-pose"],
+            "an evolution the default lines do not combine with": ["blood-frenzy", "merciless-rend", "guiding-retort", "surprising-leap", "phase-out", "ostentatious-arrival", "meld-into-eidolon", "protective-pose"],
         },
     }),
 };
@@ -208,6 +208,13 @@ function eidolonSpec(level, type, cfg, summoner) {
     if (level >= 15) saveAdjustments.will = { success: "to-critical-success" };
     const resist = {};
     if (type === "elemental") resist.fire = Math.max(1, Math.floor(level / 2));
+    // energy-heart.json (1st), dual-energy-heart.json (4th), energy-resistance.json (8th): resistance to the energy types it is tuned to, half the level, the level with Energy Resistance
+    // (fire, and cold with the second heart: the energies the Roster deals most).
+    {
+        const per = cfg.feats.has("energy-resistance") ? level : Math.max(1, Math.floor(level / 2));
+        if (cfg.feats.has("energy-heart")) resist.fire = Math.max(resist.fire ?? 0, per);
+        if (cfg.feats.has("dual-energy-heart")) resist.cold = Math.max(resist.cold ?? 0, per);
+    }
     if (cfg.feats.has("resilient-shell")) for (const t of ["bludgeoning", "piercing", "slashing"]) resist[t] = level >= 17 ? 6 : 5;
     return {
         id: `${summoner}:eidolon`, name: `Eidolon (${type})`, level,
