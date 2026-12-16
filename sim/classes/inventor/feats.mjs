@@ -17,7 +17,7 @@ import { alliesOf, distance, foesOf, isUp } from "../../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../../policy/greedy.mjs";
 import { checkOddsOf, rollCheck } from "../paizo.mjs";
 import { maneuversOf } from "../weapon-traits.mjs";
-import { constructOf, instability, levelDC, stableAfter, stateOf, unstableCheck } from "./core.mjs";
+import { constructOf, instability, levelDC, stateOf, unstableCheck } from "./core.mjs";
 
 const moreDice = (action, n) => ({ ...action, damage: action.damage.replace(/^(\d+)d(\d+)/, (all, d, f) => `${Number(d) + n}d${f}`) });
 const single = (list) => list.map((f) => ({ targets: [f] }));
@@ -333,4 +333,3 @@ export function maskParts() {
         },
     };
 }
-export { moreDice, stableAfter };
