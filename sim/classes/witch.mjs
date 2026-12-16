@@ -46,6 +46,7 @@
  */
 import { addCondition, addEffect } from "../rules/conditions.mjs";
 import { counterspellPlugin } from "./counterspell.mjs";
+import { extraActions, extraHex, extraPlugin } from "./witch/extras.mjs";
 import { DEGREES } from "../rules/degree.mjs";
 import { heal, saveAction, sustainSpell } from "../engine/actions.mjs";
 import { saveEV, strikeEV } from "../engine/ev.mjs";
@@ -267,7 +268,7 @@ function lessonHex(slug, c, rank) {
         case "personal-blizzard":
             return saveHex("personal-blizzard", "Personal Blizzard", rank, "fortitude", {}, { ...focus, basic: true, damage: [{ formula: "1d6", type: "cold" }, { formula: `${Math.max(1, Math.floor(rank / 2))}d6`, type: "cold", persistent: true }],
                 sustain: { ...HEX_SUSTAIN, endsPersistent: true } });
-        default: return null;
+        default: return extraHex(slug, c, rank);
     }
 }
 
@@ -333,6 +334,8 @@ const PLAYED = [
     "basic-lesson", "greater-lesson", "major-lesson",
     "reach-spell", "widen-spell", "cackle", "steady-spellcasting", "ceremonial-knife", "spirit-familiar-witch", "quickened-casting",
     "hex-focus", "siphon-power", "patrons-claim", "split-hex", "hex-master", "patrons-truth", "effortless-concentration", "counterspell-prepared", "reflect-spell",
+    "coven-spell", "patrons-presence", "scatter-swarm", "portents-of-the-haruspex", "rites-of-convocation",
+    "lesson-of-bargains", "lesson-of-death", "lesson-of-decay", "lesson-of-favors", "lesson-of-the-flock", "lesson-of-the-shark", "lesson-of-vows",
 ];
 
 const CHASSIS = "a proficiency step, from the snapshot's chassis";
@@ -342,8 +345,8 @@ function slotTable() {
     const lessonsAt = (lvl) => Object.entries(LESSONS).filter(([, l]) => TIERS[lvl].includes(l.tier)).map(([s]) => s);
     return {
         1: ["cackle", "reach-spell", "widen-spell", "counterspell-prepared"],
-        2: ["lesson-of-dreams", ...lessonsAt(2).filter((s) => s !== "lesson-of-dreams")],
-        4: ["portents-of-the-haruspex"],
+        2: ["lesson-of-dreams", ...lessonsAt(2).filter((s) => s !== "lesson-of-dreams"), "scatter-swarm"],
+        4: ["portents-of-the-haruspex", "rites-of-convocation"],
         6: ["ceremonial-knife", "steady-spellcasting", ...lessonsAt(6)],
         8: ["spirit-familiar-witch"],
         10: ["lesson-of-death", "quickened-casting", ...lessonsAt(10).filter((s) => s !== "lesson-of-death")],
@@ -365,6 +368,17 @@ export const meta = {
         "familiar-witch": "a familiar's abilities act only through Spirit Familiar and Patron's Claim",
         "choir-politic": "share vision (Perception)", "the-inscribed-one": "discern secrets (Recall Knowledge)", "wilding-steward": "wilding word (attacks on a witch at the back)",
         "ripple-in-the-deep": "its familiar's push", "spinner-of-threads": "nudge fate read as +1 to an ally's next round of attacks",
+        "coven-spell": "the bonus to damage, not the spellshape; the no-healer reference party has no other caster",
+        "lesson-of-the-shark": "needs a bleeding target or the witch's own slashing damage: in practice Telekinetic Projectile's",
+        "scatter-swarm": "the familiar is read as able to reach the swarm",
+        "patrons-presence": "the aura stays where it is raised, Sustained by the familiar at no cost",
+        "rites-of-convocation": "one summon a day, a rank under the highest",
+        "portents-of-the-haruspex": "taken at the first creature that drops, whatever the die says",
+        "lesson-of-favors": "an ally's reaction is one it spends while a foe acts on the witch",
+        "lesson-of-the-flock": "the cover is +2 to AC and Reflex",
+        "lesson-of-vows": "the creature is read as having lied to the party; what it chokes on is not played",
+        "lesson-of-bargains": "a foe in a fight never pays",
+        "lesson-of-decay": "a touch, so it is seldom used from the back without Reach Spell",
         "lesson-of-protection": "blood ward's creature trait read as every benchmark creature's",
     },
     marks: catalogueMarks({
@@ -379,13 +393,6 @@ export const meta = {
             "an unarmed attack for a caster who never Strikes": ["witchs-armaments", "wild-witchs-armaments", "sympathetic-strike"],
         },
         unmodelled: {
-            "not played: «the benchmark has no swarms» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["scatter-swarm"],
-            "summons are not modelled": ["rites-of-convocation"],
-            "a reaction on a creature dropping (Portents of the Haruspex) is not written": ["portents-of-the-haruspex"],
-            "a reaction lending an ally's spell a bonus or a spellshape is not written": ["coven-spell"],
-            "Patron's Presence's aura against foes' magic is not written": ["patrons-presence"],
-            "the lesson's hex is not written": ["lesson-of-decay", "lesson-of-favors", "lesson-of-the-flock", "lesson-of-the-shark", "lesson-of-vows", "lesson-of-bargains"],
-            "the curse of death's stages are not written": ["lesson-of-death"],
             "out of scope: a legacy (pre-remaster) lesson": ["lesson-of-calamity", "lesson-of-the-frozen-queen"],
             "a class archetype (the seneschal witch): a different Build, not a patron": ["seneschal"],
         },
@@ -540,6 +547,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     // spells/focus/cackle.json (Cackle, 1st): a free action, a hex and a Focus Point — Sustain a spell. With Hex Master
     // (20th) it Sustains every running hex with a sustained duration.
     if (has("cackle")) actions.push(cackle({ all: has("hex-master") }));
+    actions.push(...extraActions({ feats, c, top, slots, tradition: patron.tradition }));
     // Split Hex (18th): a harmful single-target hex takes a second target, at 2 ranks lower (read as the same rank).
     let all = actions;
     if (has("split-hex")) {
@@ -569,7 +577,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         actions: all,
         ...(has("effortless-concentration") ? { freeSustain: EFFORTLESS } : {}),
         policy: casterPolicy(gate),
-        plugins: [casterPlugin({ feats, refill: has("hex-focus"), label: "witch" }), witchPlugin({ feats }), ...(has("counterspell-prepared") ? [counterspellPlugin({ modifier: c.spellAttack, reflect: has("reflect-spell") })] : [])],
+        plugins: [casterPlugin({ feats, refill: has("hex-focus"), label: "witch" }), witchPlugin({ feats }), ...extraPlugin({ feats, hexes: new Set(lessons.map((l) => LESSONS[l].hex)), level, rank: cr }), ...(has("counterspell-prepared") ? [counterspellPlugin({ modifier: c.spellAttack, reflect: has("reflect-spell") })] : [])],
         coverage,
         notes: { patron: subclass, tradition: patron.tradition, lessons, feats: [...feats] },
     };
