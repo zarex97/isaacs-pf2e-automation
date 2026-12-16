@@ -45,7 +45,7 @@
  *     agreement on Sudden Charge, Swipe, Reactive Strike, Silencing Strike, Terrifying Howl, Whirlwind Strike, Brutal
  *     Critical. Dissent: it rates Renewed Vigor and Furious Finish red; neither is on a default line. At 18th both
  *     rate Perfect Clarity blue: a failed Will save is rolled again (+2, the better stands) at the cost of the rage.
- *   - RPGBOT rates the dragon instinct blue and the others green but superstition (red), so the Default instinct is the dragon (#163);
+ *   - The Default instinct is the median by measured VORP after this review (decay, #163), checked against the guide (it rates the dragon blue);
  *     Devastator (blue, 19th) waits for a resistance-ignoring hook (#209).
  *
  * Approximations: rage damage is an untyped `melee-damage` effect (the benchmark has no resistances, so a changed
@@ -65,8 +65,8 @@ import { catalogueMarks, chassisFor, featureLevel, primarySkill, saveAdjustments
 import { diceOf, facesOf, groupStrike, martialAllowed, martialPlugin, mstate, strikeThen, suddenCharge, swipe, tripCheck, variant, whirlwind } from "./fighter.mjs";
 
 const SLUG = "barbarian";
-/** The Default instinct: RPGBOT rates the dragon instinct blue and every other but superstition green (#163). */
-const DEFAULT = "dragon";
+/** The Default instinct: the median instinct by measured VORP after the review (decay, #163); RPGBOT rates the dragon blue and fury, giant, spirit and animal green. */
+const DEFAULT = "decay";
 const INSTINCTS = ["animal", "bloodrager", "decay", "dragon", "elemental", "fury", "giant", "ligneous", "spirit", "superstition"];
 
 /** Feature levels, read from the snapshot (`sim/data/paizo-classes.json`). */
