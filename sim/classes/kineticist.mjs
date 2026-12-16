@@ -97,6 +97,8 @@ import { planValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { chassisFor, featureLevel, saveAdjustmentsAt } from "./paizo.mjs";
 
+import { extraImpulses, extraPlugin, extraStances, fromBeast, transformation } from "./kineticist/extras.mjs";
+
 const SLUG = "kineticist";
 const ELEMENTS = ["air", "earth", "fire", "metal", "water", "wood"];
 /** versatile-blasts.json: the second damage types each element's blast may take. */
@@ -187,6 +189,10 @@ const PLAYED = [
     "weapon-infusion", "two-element-infusion", "chain-infusion", "aura-shaping", "effortless-impulse", "imperious-aura", "kinetic-pinnacle", "elemental-overlap", "safe-elements",
     // walls, mounds and fog (classes/walls.mjs) and the blast's second damage type
     "rock-rampart", "wooden-palisade", "scrap-barricade", "barrier-of-boreal-frost", "architect-of-flame", "hedge-maze", "jagged-berms", "impenetrable-fog", "versatile-blasts",
+    // kineticist/extras.mjs
+    "fresh-produce", "geologic-attunement", "elemental-transformation", "rattle-the-earth", "body-of-air", "liberating-dive", "nourishing-gate", "turn-the-wheel-of-seasons",
+    "usurp-the-lunar-reins", "air-shroud", "ambush-bladderwort", "command-elemental", "living-bonfire", "magnetic-field", "rain-of-rust", "clear-as-air", "counter-element",
+    "crawling-fire", "desert-wind", "fearsome-familiar", "tree-of-duality", "conductive-sphere",
 ];
 
 /** Class features the spec plays (chassis ranks and the gate's machinery). */
@@ -197,7 +203,6 @@ const FEATURES_PLAYED = [
 ];
 
 const inert = (reason) => ({ status: "inert", reason });
-const unmodelled = (reason) => ({ status: "unmodelled", reason });
 const UTILITY = "utility or exploration; nothing in the benchmark's fights";
 
 const MARKS = {
@@ -209,41 +214,41 @@ const MARKS = {
     // General feats.
     "extended-kinesis": inert(UTILITY),
     "elemental-familiar-kineticist": inert("a familiar's utility"), "kinetic-activation": inert("activating items; none in the benchmark"),
-    "voice-of-elements": inert("speech with elementals"), "command-elemental": unmodelled("not played: «only against elementals; the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
-    "counter-element": unmodelled("not played: «counters effects with the kineticist's element trait; no benchmark creature has one» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
-    "fearsome-familiar": unmodelled("a summoned elemental; the Simulator has no summons"),
-    "purify-element": inert(UTILITY), "elemental-transformation": unmodelled("Elemental Form battle form, once a day"),
-    "nourishing-gate": unmodelled("not played: «saves against poison and sleep; the benchmark deals neither» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"), "rapid-reattunement": inert("retraining"),
+    "voice-of-elements": inert("speech with elementals"), 
+    
+    
+    "purify-element": inert(UTILITY), 
+    "rapid-reattunement": inert("retraining"),
     "elemental-apotheosis": inert("Speeds and darkvision"), "omnikinesis": inert("retraining"),
     // Air.
     "air-cushion": inert(UTILITY), "four-winds": inert("allies' half Strides; positions are not a grid"), "whisper-on-the-wind": inert(UTILITY),
-    "air-shroud": unmodelled("−1 to ranged attacks through the aura: the engine has no path for an attack"),
-    "clear-as-air": unmodelled("invisibility for a while; Hide and Seek are not modelled"), "flinging-updraft": inert("repositioning; no grid"),
-    "cyclonic-ascent": inert("flight; no grid"), "wiles-on-the-wind": inert(UTILITY), "body-of-air": unmodelled("Vapor Form's resistances and mobility as a reaction"),
+    
+    "flinging-updraft": inert("repositioning; no grid"),
+    "cyclonic-ascent": inert("flight; no grid"), "wiles-on-the-wind": inert(UTILITY), 
     // Earth.
-    "stepping-stones": inert(UTILITY), "geologic-attunement": unmodelled("not played: «tremorsense; no hidden creatures in the benchmark» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
+    "stepping-stones": inert(UTILITY), 
     "igneogenesis": inert(UTILITY), "swim-through-earth": inert("burrowing; no grid"),
-    "rattle-the-earth": unmodelled("Earthquake's fissures and collapse"), 
+    
     // Fire.
     "burning-jet": inert("a Stride; positions are not a grid"), "eternal-torch": inert(UTILITY),
-    "crawling-fire": unmodelled("moves where fire impulses come from; no grid"), 
+    
     "walk-through-the-conflagration": inert("teleportation between fires"),
     // Metal.
-    "flashforge": inert(UTILITY), "magnetic-field": unmodelled("not played: «only metal creatures and metal armor; the benchmark tracks neither» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
+    "flashforge": inert(UTILITY), 
     "plate-in-treasure": inert(UTILITY), 
-    "conductive-sphere": unmodelled("allies' electricity resistance and a sphere's discharge"), "beasts-of-slumbering-steel": inert("mounts; no grid"),
+    "beasts-of-slumbering-steel": inert("mounts; no grid"),
     // Water.
     "return-to-the-sea": inert(UTILITY), 
-    "usurp-the-lunar-reins": unmodelled("tides and flooding over 1 minute"),
-    // Wood.
-    "fresh-produce": unmodelled("healing an ally spends its own Interact to eat"), "born-to-the-trees": inert(UTILITY),
     
-    "turn-the-wheel-of-seasons": unmodelled("a changing season's terrain and weather over 4 rounds"),
+    // Wood.
+    "born-to-the-trees": inert(UTILITY),
+    
+    
     // Composite.
-    "ambush-bladderwort": unmodelled("a hidden trap square; no grid"), "living-bonfire": unmodelled("a bonfire's fear and light; no grid"),
-    "rain-of-rust": unmodelled("not played: «only against metal creatures; the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"), "desert-wind": unmodelled("concealment across the aura's edge"),
-    "tree-of-duality": unmodelled("a floating tree's healing and debuffs, sustained"),
-    "liberating-dive": unmodelled("a flight with a wing blast and a freed ally"),
+    
+    
+    
+    
 };
 
 export const meta = {
@@ -263,6 +268,25 @@ export const meta = {
         return out;
     })(),
     handles: [...PLAYED, ...FEATURES_PLAYED],
+    partial: {
+        "geologic-attunement": "from 13th, when its tremorsense is precise; before that it finds nobody the engine hides from the kineticist",
+        "elemental-transformation": "taken when an overflow has closed the gate, as the Druid's elemental form",
+        "rattle-the-earth": "the shaking alone, without the fissures or the collapse",
+        "body-of-air": "the reaction alone, taken at a blow of twice its resistance; Sustaining the form is not played",
+        "usurp-the-lunar-reins": "flood and modulate, as difficult ground for the foes",
+        "ambush-bladderwort": "the seed goes before the ally the foe is nearest to; its fruit is not played",
+        "command-elemental": "a commanded elemental loses its turns, and does nothing for the kineticist",
+        "living-bonfire": "the blast gains the fire; its range is still measured from the kineticist",
+        "magnetic-field": "difficult ground whichever way the creature moves; metal armor is not known",
+        "rain-of-rust": "on creatures of metal; metal armor is not known",
+        "clear-as-air": "used again within 10 minutes, it is as strong as the first time",
+        "counter-element": "the effect is not turned on another (12th)",
+        "crawling-fire": "the beast is not attacked",
+        "desert-wind": "foes in the aura are concealed from nobody",
+        "fearsome-familiar": "the familiar it needs is taken as had",
+        "conductive-sphere": "it either moves or strikes as it is Sustained",
+        "fresh-produce": "eaten as the ally's turn begins, for one of its actions",
+    },
     marks: MARKS,
 };
 
@@ -626,9 +650,15 @@ function impulseActions(slug, k) {
         case "hedge-maze": return [wallImpulse(k, { id: slug, name: "Hedge Maze", length: 40, cover: true })];
         case "jagged-berms": return [wallImpulse(k, { id: slug, name: "Jagged Berms", mounds: 6, cover: true })];
         case "impenetrable-fog": return [wallImpulse(k, { id: slug, name: "Impenetrable Fog", fog: 10 + 5 * Math.floor(Math.max(0, L - 8) / 3) })];
-        default: return [];
+        default: return extraImpulses(KIT, slug, k);
     }
 }
+
+/** What kineticist/extras.mjs takes from here. */
+const KIT = {
+    stateOf, inAura, customImpulse, saveImpulse, area, elementsOf,
+    dropAura: (fight, owner) => { stateOf(owner).aura = false; leaveStance(owner); for (const a of alliesOf(fight, owner)) a.effects = a.effects.filter((e) => !(e.source === owner.id && e.auraStance)); },
+};
 
 /** A healing impulse, once per creature a fight (temporarily immune for 10 minutes). */
 function healImpulse(k, { id, name, cost, reach, formula, area: isArea = false, overflow = false }) {
@@ -851,6 +881,7 @@ const STANCES = {
     shattershields: { cost: 1, worth: (cfg, fight, o) => alliesIn(cfg, fight, o) * 4 },
     "steam-knight": { cost: 1, worth: (cfg, fight, o) => foesIn(cfg, fight, o) * 3.5 * (Math.floor((cfg.level - 6) / 5) + 2) * 0.6 },
     "assume-earths-mantle": { cost: 1, worth: () => 1 },
+    ...extraStances(),
 };
 
 const foesIn = (cfg, fight, o) => foesOf(fight, o).filter((f) => distance(o, f) <= cfg.auraSize).length;
@@ -1573,6 +1604,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         level, primary, second, elements, feats: new Set([...feats].filter(has)), attack, blastDice, auraSize, classDC: c.classDC, fd: (n, die) => fd(n, die),
         impulseJunction, critJunction, resistJunction, auraJunction, blasts: {}, blastIds: {}, stances: [],
         shatters: !!worn0?.shatters, carapaceAC: c.ac - lightAC,
+        // desert-wind.json (6th): 1 slashing more, and 1 for each two levels past.
+        desert: 1 + Math.floor(Math.max(0, level - 6) / 2),
     };
 
     // Critical blasts (from the first threshold, per element with the junction).
@@ -1602,6 +1635,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         const melee1 = { ...base, id: `blast-${el}-melee`, name: `Elemental Blast (${B.name}, melee)`, damage: `${blastDice}d${B.die}${str ? `+${str}` : ""}`, reach: 5, maxRange: 5 };
         const melee2 = { ...base, id: `blast-${el}-melee-2`, name: `Elemental Blast (${B.name}, melee), 2 actions`, cost: 2, damage: `${blastDice}d${die2}+${str + c.attr.con}`, reach: 5, maxRange: 5, junction: true, elements: [el] };
         cfg.blasts[el] = { one, two };
+        if (el === "metal") cfg.metalWing = melee1;
         for (const b of [one, two, melee1, melee2]) cfg.blastIds[b.id] = el;
         blastActions.push(one, two, melee1, melee2);
         // Weapon Infusion: range increment 100 with volley 30, offered past the element's own range (so volley never bites).
@@ -1686,6 +1720,10 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     for (const s of ["weapon-infusion", "two-element-infusion", "aura-shaping", "effortless-impulse", "imperious-aura", "elemental-overlap", "safe-elements"]) if (feats.has(s)) played.add(s);
     if (cfg.stances.includes("shattershields")) extra.push(replenishAction());
     if (impulseList.some((a) => a.sustained) || forms.length) extra.push(sustainAction());
+    if (impulseList.some((a) => a.id === "crawling-fire")) extra.push(...fromBeast(KIT, [...blastActions, ...impulseList]));
+    const form = cfg.feats.has("elemental-transformation") && level >= 10 && !second ? transformation(KIT, cfg, c) : null;
+    if (form) extra.push(...form.actions);
+    for (const s of ["nourishing-gate", "counter-element", "body-of-air", "elemental-transformation"]) if (cfg.feats.has(s)) played.add(s);
     const boomerang = impulseList.find((a) => a.id === "aerial-boomerang");
     if (boomerang) extra.push(boomerangReturn(boomerang));
     if (cfg.shatters) extra.push(carapaceAction());
@@ -1706,7 +1744,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         }
     }
 
-    const unmodelledHere = [...feats].filter((s) => MARKS[s]?.status === "unmodelled").map((s) => ({ item: paizoItem(s)?.name ?? s, what: MARKS[s].reason }));
+    const unmodelledHere = [];
     const names = [...played].map((s) => paizoItem(s)?.name ?? s);
     return {
         id: seat, name: `Kineticist (${BLAST[primary].name}${second ? `/${BLAST[second].name}` : ""} Gate)`, side: "party", level, formation: "back",
@@ -1715,10 +1753,16 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         saveAdjustments: saveAdjustmentsAt(SLUG, level),
         ...(worn0?.shield ? { shield: worn0.shield, reactions: ["shield-block"] } : {}),
         ...(Object.keys(iwr.resistances).length || iwr.immunities.length ? { iwr } : {}),
+        // nourishing-gate.json (14th).
+        ...(cfg.feats.has("nourishing-gate") ? { saveBonuses: ["poison", "sleep"].map((vs) => ({ value: 2, type: "status", vs })) } : {}),
         actions,
-        plugins: [kineticistPlugin(cfg)],
+        plugins: [kineticistPlugin(cfg), ...extraPlugin(KIT, cfg), ...(form?.plugins ?? [])],
         policy: {
             score: (cand, { fight, actor, state, base }) => {
+                // In the elemental form only its Strikes; out of it, never them.
+                const shaped = form?.gate?.(cand, { fight, actor, state, base });
+                if (shaped !== undefined && shaped !== null) return shaped;
+                if (form && actor.effects.some((e) => e.slug === "untamed-form")) return cand.action.formOnly || cand.approach || cand.action.kind === "stride" || cand.action.kind === "stand" ? undefined : 0;
                 // The engine's own approach (closing to melee) is the kineticist's to decide (`advance`).
                 if (cand.approach) return 0;
                 if (!allowedNow(actor, cand.action, cand.targets?.[0], cfg)) return 0;

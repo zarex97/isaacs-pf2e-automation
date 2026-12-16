@@ -6,7 +6,7 @@
  * or higher. It ends when the caster stops Sustaining at the end of a turn, falls, or a minute has
  * passed. The creature chosen is the strongest of the traits the spell names that the Roster has (`pool()` in bestiary.mjs).
  *
- *   summonSpell({ id, name, rank, traits })     the casting action: 3 actions, a slot of `rank`
+ *   summonSpell({ id, name, rank, traits, cap })  the casting action: 3 actions, a slot of `rank`; `cap`, a highest level of its own (Fearsome Familiar)
  *   sustainSummon(id)                            the Sustain: 1 action, the summon's two actions
  *   summonPlugin()                               the lapse at a turn's end
  */
@@ -53,8 +53,8 @@ function turnWorth(fight, minion) {
 
 const live = (fight, owner) => fight.combatants.filter((c) => c.spec.companionOf === owner.id && c.summonLife != null && isUp(c));
 
-export function summonSpell({ id, name, rank, traits, feature = id }) {
-    const creature = chooseCreature(summonLevel(rank), traits);
+export function summonSpell({ id, name, rank, traits, feature = id, cap = summonLevel(rank) }) {
+    const creature = chooseCreature(cap, traits);
     return {
         id, name, kind: "custom", cost: 3, traits: ["concentrate", "manipulate", "summon"], resource: { slot: rank }, rank, spell: true, slug: id.replace(/-\d+$/, ""), feature,
         candidates: (fight, owner) => (creature && !live(fight, owner).length && foesOf(fight, owner).some(isUp) ? [{ targets: [] }] : []),
