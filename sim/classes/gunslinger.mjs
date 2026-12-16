@@ -88,7 +88,7 @@ const DEFAULTS = {
 const FEATS = {
     1: ["cover-fire", "sword-and-pistol", "hit-the-dirt"],
     2: ["fake-out", "pistol-twirl", "risky-reload", "warning-shot", "defensive-armaments"],
-    4: ["running-reload"],
+    4: ["running-reload", "paired-shots"],
     6: ["snipers-aim", "phalanx-breaker", "pistoleros-challenge", "drifters-juke"],
     8: ["grit-and-tenacity"],
     10: ["called-shot", "penetrating-fire", "precious-munitions"],
@@ -99,7 +99,7 @@ const FEATS = {
     20: ["perfect-readiness"],
 };
 
-const slots = {};
+const slots = { 0: ["one-gun", "two-guns"] };
 for (const [level, list] of Object.entries(FEATS)) {
     const def = DEFAULTS.sniper[level];
     slots[level] = [def, ...list.filter((s) => s !== def)];
@@ -147,8 +147,6 @@ export const meta = {
         "quick-draw": inert("the weapon is drawn before every benchmark fight"),
         "alchemical-shot": unmodelled("bombs are not modelled"),
         "black-powder-boost": inert("leaping adds nothing on the grid"),
-        "instant-backup": unmodelled("a second gun is not modelled"),
-        "paired-shots": unmodelled("the two-pistol line is not modelled"),
         "advanced-shooter": inert("no way's gun here is an advanced weapon"),
         cauterize: unmodelled("not played: «no benchmark creature inflicts bleed» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
         "munitions-crafter": inert("crafting: the alchemical ammunition and bombs it makes are made between fights"),
@@ -780,6 +778,7 @@ function gunPlugin(cfg) {
         on: {
             encounterStart: ({ fight, owner }) => {
                 owner.memory.gun = fresh();
+                owner.memory.gun.second = cfg.twoGuns;
                 const m = stateOf(owner);
                 // precious-munitions.json (10th): a round of silver, cold iron or adamantine (a piece a day for each of 4 + half the level), the one the foe is weak to or can't resist.
                 if (took("precious-munitions")) {
@@ -974,6 +973,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const masterSkill = rank >= 3 ? (rank >= 4 ? 4 : 3) : 2;
     const spec = { spec: [0, 0, 2, 3, 4][c.weaponRank], greater: [0, 0, 4, 6, 8][c.weaponRank] }[c.specialization] ?? 0;
     const cfg = {
+        twoGuns: picks[0] === "two-guns" && !GUNS[w.gun]?.kickback && !GUNS[w.gun]?.crossbow,
         level, way, feats, gun, melee, skills, back: w.back,
         str: c.attr.str, strikingDice, weaponDice: strikingDice, gunDie: gunDef.die, dieAverage: (Number(gunDef.die.slice(1)) + 1) / 2, specialization: spec,
         oneShotDice: level >= 15 ? 3 : level >= 9 ? 2 : 1,
@@ -985,6 +985,37 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     };
     const fireAction = shotAction(cfg, { id: gunDef.id, feature: gunDef.id });
     const actions = [fireAction, ...(melee ? [melee] : []), ...reloadActions(cfg), ...deedActions(cfg), ...featActions(cfg)];
+    // A second pistol in the off hand (the weapon Slot's two-guns): reloaded for an action of its own; Paired Shots (4th, 2 actions) fires both at the same MAP, as two attacks;
+    // Instant Backup (4th, reaction) draws it as the first misfires.
+    if (cfg.twoGuns) {
+        actions.push({
+            id: "reload-second", kind: "custom", cost: 1, traits: ["manipulate"], feature: "Reload", reloads: true,
+            candidates: (fight, actor) => (!stateOf(actor).second ? [{ targets: [] }] : []),
+            score: (fight, actor, cand, state) => 0.5 * reloadWorth(fight, actor, cfg, state),
+            run: (fight, actor) => { stateOf(actor).second = true; },
+        });
+        if (feats.has("paired-shots")) {
+            actions.push({
+                id: "paired-shots", kind: "custom", cost: 2, traits: ["attack", "flourish"], feature: "paired-shots", attacksCounted: 2,
+                candidates: (fight, actor) => {
+                    const m = stateOf(actor);
+                    if (!m.loaded || !m.second || m.jammed) return [];
+                    return foesOf(fight, actor).filter((f) => isUp(f) && inRange(actor, cfg.gun, f)).map((f) => ({ targets: [f] }));
+                },
+                score: (fight, actor, cand, state) => 2 * scoreOf(fight, actor, { action: cfg.gun, targets: cand.targets }, state) + 0.2,
+                run: (fight, actor, choice) => {
+                    const m = stateOf(actor);
+                    const made = actor.attacksMade;
+                    fire(fight, actor, cfg, choice.targets[0], { feature: "paired-shots", attacksMade: made });
+                    m.loaded = true;
+                    if (isUp(choice.targets[0])) fire(fight, actor, cfg, choice.targets[0], { feature: "paired-shots", attacksMade: made });
+                    m.loaded = false;
+                    m.second = false;
+                    actor.attacksMade = made + 2;
+                },
+            });
+        }
+    }
     const plugins = [gunPlugin(cfg)];
     if (feats.has("hit-the-dirt")) plugins.push(hitTheDirtPlugin(cfg));
     const wayFeature = `way-of-the-${way}`;
