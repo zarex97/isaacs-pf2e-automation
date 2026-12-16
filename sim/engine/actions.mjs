@@ -66,8 +66,9 @@ function rangePenalty(action, dist) {
 function flatAgainst(fight, actor, action, target) {
     const own = concealmentDC(target, actor);
     const dc = Math.max(own, inFog(fight, target) || inFog(fight, actor) ? 5 : 0);
-    if (dc > 5) return action.sharpEyed ? 5 : dc;
-    return action.ignoresConcealed || (actor.spec.blindFight && own <= 5 && !actor.effects.some((e) => e.hidden && e.from?.has(target.id)) && !target.effects.some((e) => e.hidden)) ? 0 : dc;
+    // `flatEase` (Starlit Eyes): the flat check is that much easier.
+    if (dc > 5) return (action.sharpEyed ? 5 : dc) - (action.flatEase ?? 0);
+    return action.ignoresConcealed || (actor.spec.blindFight && own <= 5 && !actor.effects.some((e) => e.hidden && e.from?.has(target.id)) && !target.effects.some((e) => e.hidden)) ? 0 : Math.max(0, dc - (action.flatEase ?? 0));
 }
 
 export function strikeSetup(fight, actor, action, target, { attacksMade = actor.attacksMade } = {}) {
@@ -325,7 +326,7 @@ export function dealDamage(fight, { actor, target, byType, crit = false, physica
     const hit = { amount: total };
     if (hit.amount > 0) fight.emit("beforeDamage", { actor, target, hit, byType, crit, physical, feature });
     let amount = Math.max(0, hit.amount);
-    if (amount > 0 && physical) amount -= shieldBlock(fight, target, amount);
+    if (amount > 0 && physical) amount -= shieldBlock(fight, target, amount, actor);
     if (amount <= 0) return 0;
     const before = target.hp + target.temp;
     const fromTemp = Math.min(target.temp, amount);
@@ -345,13 +346,14 @@ export function dealDamage(fight, { actor, target, byType, crit = false, physica
 }
 
 /** A raised shield blocks physical damage up to its Hardness, once per round, as a reaction. */
-function shieldBlock(fight, target, amount) {
+function shieldBlock(fight, target, amount, actor = null) {
     const shield = target.spec.shield;
     if (!shield || target.reactionUsed || !(target.spec.reactions ?? []).includes("shield-block")) return 0;
     if (!target.effects.some((e) => e.shieldRaised)) return 0;
     target.reactionUsed = true;
     const blocked = Math.min(shield.hardness ?? 0, amount);
     fight.telemetry.add(target.seat, "mitigated", blocked, "shield-block");
+    fight.emit("shieldBlocked", { actor, target, blocked });
     return blocked;
 }
 

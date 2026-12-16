@@ -7,7 +7,7 @@
  *
  * Events a plugin may hang off (`plugin.on[name](payload)`): encounterStart, turnStart, rollRolled, rollJudged,
  * beforeDamage (lower `hit.amount` to reduce the damage — a champion's reaction),
- * actionStart, actionEnd, disrupting (clear `disruption.disrupted` to keep the action), actionDisrupted, strike, save, check, damage, healed, downed, died, effectApplied,
+ * actionStart, actionEnd, moved, shieldBlocked, disrupting (clear `disruption.disrupted` to keep the action), actionDisrupted, strike, save, check, damage, healed, downed, died, effectApplied,
  * actionsLost, sustainStarted, sustained, sustainEnded, turnEnd, encounterEnd. Payloads carry the fight and the
  * combatants involved.
  *
@@ -367,6 +367,7 @@ export class Fight {
      */
     afterMove(c, from) {
         if (!isUp(c)) return;
+        this.emit("moved", { actor: c, from });
         const was = { spec: c.spec, position: from };
         for (const f of foesOf(this, c)) {
             if (!isUp(f)) continue;
