@@ -51,6 +51,7 @@
  */
 import SPELLS from "../data/paizo-spells.json" with { type: "json" };
 import { counterspellPlugin } from "./counterspell.mjs";
+import { SINS, extraActions, extraPlugins, sinSpell } from "./wizard/extras.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { applyIWR } from "../rules/damage.mjs";
 import { averageOf, rollFormula } from "../rules/dice.mjs";
@@ -61,7 +62,7 @@ import { moveToward } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isSpellAction, isUp } from "../engine/state.mjs";
 import { strikeEV } from "../engine/ev.mjs";
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
-import { cantripRank, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, skillModifier, spell } from "./paizo.mjs";
+import { cantripRank, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, shieldHardness, skillModifier, spell } from "./paizo.mjs";
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  Shared caster helpers (bard.mjs and druid.mjs import these)                                      */
@@ -964,7 +965,11 @@ const PLAYED = [
     "scroll-adept", "forcible-energy", "bonded-focus", "dizzying-spell", "secondary-detonation-array", "superior-bond",
     "scintillating-spell", "reprepare-spell", "second-thoughts", "archwizards-might", "spell-mastery", "spellshape-mastery",
     "effortless-concentration", "counterspell-prepared", "shrink-spell", "clever-counterspell", "reflect-spell",
+    "explosive-arrival", "irresistible-magic", "knowledge-is-power-wizard", "spellbinding-speech", "shared-focus", "spell-combination",
+    "runelord", "school-of-thassilonian-rune-magic", "envy", "gluttony", "greed", "lust", "pride", "sloth", "wrath", "war-magic",
 ];
+/** The class archetypes (Slot −1): the runelord's seven sins, and the war mage. */
+const ARCHETYPES = ["envy", "gluttony", "greed", "lust", "pride", "sloth", "wrath", "war-magic"];
 
 const INERT = (reason, slugs) => markAll("inert", reason, slugs);
 const UNMODELLED = (reason, slugs) => markAll("unmodelled", reason, slugs);
@@ -974,35 +979,43 @@ export const meta = {
     catalogue: { class: "wizard" }, name: "Wizard",
     subclasses: Object.keys(SCHOOLS), defaultSubclass: "kalistrade",
     // Slot 0 is the arcane thesis; the rest are class feat levels. The first of each is the Default line's pick.
+    // Slot −1 is a class archetype: a sin's runelord or the war mage, which take the school's and the thesis's place.
     slots: {
+        [-1]: ["none", ...ARCHETYPES],
         0: ["spell-blending", "experimental-spellshaping", "staff-nexus", "spell-substitution", "improved-familiar-attunement"],
         1: ["reach-spell", "widen-spell", "counterspell-prepared"],
         2: ["cantrip-expansion", "energy-ablation", "elemental-defense"],
         4: ["linked-focus", "spell-protection-array"],
-        6: ["explosive-arrival", "steady-spellcasting", "shrink-spell"],
-        8: ["advanced-school-spell", "bond-conservation", "knockback-spell"],
-        10: ["scroll-adept", "quickened-casting"],
+        6: ["explosive-arrival", "steady-spellcasting", "shrink-spell", "irresistible-magic"],
+        8: ["advanced-school-spell", "bond-conservation", "knockback-spell", "knowledge-is-power-wizard", "spellbinding-speech"],
+        10: ["scroll-adept", "quickened-casting", "shared-focus"],
         12: ["forcible-energy", "clever-counterspell"],
         14: ["secondary-detonation-array", "superior-bond", "dizzying-spell", "bonded-focus", "reflect-spell"],
         16: ["effortless-concentration", "scintillating-spell"],
         18: ["second-thoughts", "reprepare-spell"],
-        20: ["archwizards-might", "spell-mastery", "spellshape-mastery"],
+        20: ["archwizards-might", "spell-mastery", "spellshape-mastery", "spell-combination"],
     },
     handles: PLAYED,
+    partial: {
+        "explosive-arrival": "one summon is prepared, a rank under the highest: the strongest construct or animal of the Roster at its level",
+        "knowledge-is-power-wizard": "Arcana stands for every skill of Recall Knowledge, 5 harder where it is the wrong one; the penalty is spent at the first attack or save",
+        "spell-combination": "Thunderstrike and Acid Grip, both Reflex, in a slot of each rank from 3rd",
+        "shared-focus": "given to an ally whose pool is empty and who is hurt",
+        runelord: "the personal rune is one more casting of the sin spell at the highest rank; the anathema keeps its forbidden spells out of the line",
+        "school-of-thassilonian-rune-magic": "its own curriculum is divination and weapon magic, not played; Personal Runewell, its advanced spell, is",
+        envy: "of its sin spells, Grisly Growths and Detonate Magic", greed: "of its sin spells, Impaling Spike", lust: "none of its sin spells, only Heart's Hook",
+        sloth: "Slow and Indolent Haze; Reclined Apport fetches an object, which no fight asks",
+        "war-magic": "the Sure Strike swap is not played: the war mage does not Strike",
+    },
     marks: {
         ...INERT("a familiar's abilities never act in the benchmark's fights", ["familiar", "enhanced-familiar", "improved-familiar-attunement"]),
         ...INERT("every fight of a day is the same cell, so re-preparing between fights changes no plan", ["spell-substitution", "split-slot", "infinite-possibilities"]),
         ...INERT("the three combat cantrips are already prepared; more cantrips known change no fight", ["cantrip-expansion"]),
         ...INERT("downtime or exploration: nothing in a fight", ["spellbook-prodigy", "call-wizardly-tools", "spatial-awareness", "keen-magical-detection", "magic-sense", "spell-tinker"]),
         ...INERT("its effect is hiding or softening a spell, which no benchmark creature notices", ["conceal-spell", "nonlethal-spell", "incriminating-spell"]),
-        ...UNMODELLED("not played: «the benchmark's creatures have no resistances, status bonuses against magic, teleportation or illusions to disbelieve» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)", ["irresistible-magic", "redirect-teleportation", "convincing-illusion"]),
+        ...UNMODELLED("no creature here teleports in, and no illusion is disbelieved", ["redirect-teleportation", "convincing-illusion"]),
         ...INERT("a weapon proficiency or critical specialization for a caster who never Strikes", ["weapon-expertise", "wizard-weapon-expertise", "weapon-specialization", "bespell-strikes"]),
         ...INERT("a Magaambya branch that only widens Rooted Wisdom's curriculum; Rooted Wisdom here takes the Tempest-Sun Mages", ["cascade-bearers", "emerald-boughs", "rain-scribes", "uzunjati"]),
-        ...UNMODELLED("a class archetype (runelord, war mage): a different chassis and Build, not a school", ["runelord", "war-magic", "school-of-thassilonian-rune-magic", "envy", "gluttony", "greed", "lust", "pride", "sloth", "wrath"]),
-        ...UNMODELLED("summons are not modelled", ["explosive-arrival"]),
-        ...UNMODELLED("Recall Knowledge is not modelled", ["knowledge-is-power-wizard"]),
-        ...UNMODELLED("its fascination and an ally's temporary Focus Point have no seat in the engine", ["spellbinding-speech", "shared-focus"]),
-        ...UNMODELLED("merging two spells into one slot is not written yet", ["spell-combination"]),
         "form-retention": { status: "inert", reason: "no wizard Build here casts a battle form" },
     },
 };
@@ -1017,7 +1030,15 @@ function featsFor(level, subclass, picks) {
         if (n === 8 && picks[slot] === undefined && subclass === "unified-magical-theory") pick = "bond-conservation";
         if (pick && pick !== "none") feats.add(pick);
     }
-    if (subclass === "unified-magical-theory") feats.add(feats.has("widen-spell") ? "reach-spell" : "widen-spell");
+    // runelord.json and war-magic.json: no arcane thesis, their dedication at 2nd; the runelord's 8th-level feat is Advanced School Spell.
+    const archetype = picks[-1];
+    if (ARCHETYPES.includes(archetype)) {
+        for (const t of meta.slots[0]) feats.delete(t);
+        feats.delete(picks[2] ?? LINE[2]);
+        if (archetype !== "war-magic") { feats.add("runelord"); feats.add("school-of-thassilonian-rune-magic"); if (level >= 8) feats.add("advanced-school-spell"); }
+        feats.add(archetype);
+    }
+    if (subclass === "unified-magical-theory" && !ARCHETYPES.includes(archetype)) feats.add(feats.has("widen-spell") ? "reach-spell" : "widen-spell");
     // Experimental Spellshaping: a free 1st-level spellshape feat, and from 4th a daily one of up to half the level.
     if (feats.has("experimental-spellshaping")) {
         feats.add(feats.has("widen-spell") ? "reach-spell" : "widen-spell");
@@ -1104,7 +1125,7 @@ function schoolSpell(slug, c, rank) {
             };
         }
         default:
-            return null;
+            return sinSpell(slug, c, rank);
     }
 }
 
@@ -1179,15 +1200,19 @@ function wizardPlugin({ advanced, rank, level, feats }) {
 }
 
 export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "wizard" } = {}) {
-    const school = SCHOOLS[subclass];
+    const sin = SINS[picks[-1]] ?? null;
+    const warMage = picks[-1] === "war-magic";
+    const school = sin ? { ...sin, advanced: "personal-runewell" } : warMage ? SCHOOLS["battle-magic"] : SCHOOLS[subclass];
     if (!school) throw new Error(`Unknown arcane school "${subclass}"; one of ${meta.subclasses.join(", ")}`);
     const feats = featsFor(level, subclass, picks);
     const c = chassisFor("wizard", {
         level, key: "int",
         attributes: { int: "key", dex: "mid", con: "mid", wis: "low", str: "dump", cha: "dump" },
-        armor: { category: "unarmored", item: 0, dexCap: 99 },
+        // The war mage wears a breastplate, trained, expert from 11th.
+        armor: warMage ? { category: "medium", item: 4, dexCap: 1 } : { category: "unarmored", item: 0, dexCap: 99 },
         weapon: { category: "simple" },
         spellAttribute: "int",
+        ...(warMage ? { overrides: { armor: { 1: 1, 11: 2 } } } : {}),
     });
     c.strikingDice = level >= 19 ? 4 : level >= 12 ? 3 : level >= 4 ? 2 : 1;
     const top = Math.min(9, highestRank(level));
@@ -1221,13 +1246,20 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     if (feats.has("superior-bond")) add(top - 2);                             // another drain, 2 ranks lower
     if (feats.has("spell-mastery")) for (const r of [9, 8, 7, 6]) add(r);     // four mastered spells, a slot each
     // Arcane Bond: one spell recast a day, read as one more of the top rank's first choice (unified magical theory: every rank).
-    for (let r = 1; r <= top; r++) if (subclass === "unified-magical-theory" || r === top) add(r);
+    if (!warMage) for (let r = 1; r <= top; r++) if ((!sin && subclass === "unified-magical-theory") || r === top) add(r);
+    // The summon Explosive Arrival wants: one prepared spell a rank under the highest, where the Build picked the feat for it.
+    const summonRank = feats.has("explosive-arrival") && top >= 3 ? top - 1 : null;
 
     const plan = [];
     const slots = {};
     for (let r = 1; r <= top; r++) {
-        const line = lineFor(ARCANE, school.prefer, r);
+        const line = lineFor(ARCANE, school.prefer, r).filter((s) => !school.avoid?.includes(s));
+        if (!line.length) line.push("force-barrage");
         const spells = [...fill(line, count[r]), ...fill(line, extra[r] ?? 0)];
+        // The summon takes the place of the rank's last spell.
+        if (r === summonRank) spells.pop();
+        // The runelord's weapon is a staff of its sin's spells: its charges, the highest rank, are one casting of the best.
+        if (sin && r === top && school.curriculum?.[r]) { spells.push(school.curriculum[r]); extra[r] = (extra[r] ?? 0) + 1; }
         const curriculum = school.curriculum?.[r] ?? null;
         slots[r] = count[r] + (extra[r] ?? 0);
         if (school.curriculum) {
@@ -1249,7 +1281,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const pool = Math.min(3, 1 + (feats.has("advanced-school-spell") ? 1 : 0));
 
     let actions = [
-        ...CANTRIPS.map((s) => castSpell(s, c, { rank: cr })),
+        ...CANTRIPS.filter((s) => !school.avoid?.includes(s)).map((s) => castSpell(s, c, { rank: cr })),
         ...(focusAction ? [focusAction] : []),
         ...(advancedAction ? [advancedAction] : []),
         ...preparedSlots(c, plan),
@@ -1274,6 +1306,13 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             sustain: { max: ONE_MINUTE, value: (fight, actor, entry) => entry.targets.filter(isUp).length * 0.25 * casterFoes(fight, actor) },
         });
     }
+    const cfg = { feats, c, top, slots, summonRank, arcana: skillModifier(c.attr.int, primarySkill(level), level), focus: school.focus, rank: cr };
+    actions.push(...extraActions(cfg));
+    // war-mage-dedication.json (2nd): a slot spell's area moves those who fail its save 10 feet.
+    if (warMage && level >= 2) {
+        const shove = (e, k) => [...(e?.[k] ?? []), { type: "push", feet: 10 }];
+        actions = actions.map((a) => (a.kind === "save" && a.resource?.slot && a.damage && a.area && a.area.type !== "single" ? { ...a, effects: { ...(a.effects ?? {}), failure: shove(a.effects, "failure"), criticalFailure: shove(a.effects, "criticalFailure") } } : a));
+    }
     actions = withShapes(actions, feats, { top, mastery: feats.has("spellshape-mastery") });
 
     const coverage = coverageOf(feats, { handles: new Set(PLAYED), marks: meta.marks, extraModelled: [paizoItem(school.feature)?.name ?? subclass] });
@@ -1285,12 +1324,16 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         skills: { arcana: skillModifier(c.attr.int, primarySkill(level), level) },
         saveAdjustments: saveAdjustmentsAt("wizard", level),
         resources: { slots, focus: pool },
+        ...(feats.has("irresistible-magic") ? { piercesMagicBonus: 1 } : {}),
+        // war-magic.json: Shield Block, with the steel shield a free hand holds.
+        ...(warMage ? { shield: { ac: 2, hardness: shieldHardness(level) }, reactions: ["shield-block"] } : {}),
         actions,
         ...(feats.has("effortless-concentration") ? { freeSustain: EFFORTLESS } : {}),
         policy: casterPolicy(),
         plugins: [
             casterPlugin({ feats, refill: feats.has("bonded-focus"), label: "wizard" }),
             wizardPlugin({ advanced, rank: cr, level, feats }),
+            ...extraPlugins(cfg),
             ...(feats.has("counterspell-prepared") ? [counterspellPlugin({ modifier: c.spellAttack, clever: feats.has("clever-counterspell"), shrink: feats.has("shrink-spell"), reflect: feats.has("reflect-spell") })] : []),
         ],
         coverage,

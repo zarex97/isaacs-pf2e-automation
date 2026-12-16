@@ -158,12 +158,14 @@ const MAGIC = new Set(["magical", "arcane", "divine", "occult", "primal", "impul
  * A creature's own bonus to saves against some things (`saveBonuses: [{ value, type, vs }]`): `vs: "magic"` against a
  * spell or anything magical, else against an action with that trait (+2 status vs. mental).
  */
-function saveBonusesAgainst(target, action) {
+function saveBonusesAgainst(target, action, actor = null) {
     const list = [...(target.spec.saveBonuses ?? []), ...(target.effects ?? []).flatMap((e) => e.saveBonuses ?? [])];
     if (!list.length) return [];
     const traits = new Set(action.traits ?? []);
     const magic = !!action.spell || [...traits].some((t) => MAGIC.has(t));
     return list.filter((b) => (b.vs === "magic" ? magic : traits.has(b.vs)))
+        // `piercesMagicBonus` (Irresistible Magic): a status bonus to saves against magic, that much lower against its spells.
+        .map((b) => (b.vs === "magic" && b.type === "status" && b.value > 0 && action.spell && actor?.spec.piercesMagicBonus ? { ...b, value: Math.max(0, b.value - actor.spec.piercesMagicBonus) } : b))
         .map((b) => ({ slug: `saves-vs-${b.vs}`, value: b.value, type: b.type, source: null, domains: [] }));
 }
 
@@ -173,7 +175,7 @@ export function saveSetup(fight, actor, action, target) {
         roller: target,
         rollBase: saveOf(target, action.save),
         rollDomains: DOMAINS.save(action.save),
-        rollExtra: saveBonusesAgainst(target, action),
+        rollExtra: saveBonusesAgainst(target, action, actor),
         dcOwner: actor,
         dcBase: saveDCOf(actor, action),
         dcDomains: DOMAINS[dcKind],
