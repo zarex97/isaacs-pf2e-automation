@@ -66,7 +66,7 @@ import { CRITICAL_SUCCESS, FAILURE, SUCCESS } from "../rules/degree.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { applyEffects, areaTargets, dealDamage, offerReactiveStrikes, saveAction, strike, stride, traitsOf } from "../engine/actions.mjs";
 import { saveEV, strikeOutlook } from "../engine/ev.mjs";
-import { moveToward } from "../engine/grid.mjs";
+import { addObstacle, moveToward, removeObstacles } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { checkOddsOf, chassisFor, classData, classFeatureSlugs, coverageOf, featureLevel, primarySkill, rollCheck, saveAdjustmentsAt, shieldHardness, skillModifier } from "./paizo.mjs";
@@ -98,12 +98,12 @@ const TWO_HANDER = { ...DEFAULT, 0: "two-hander", 1: "punishing-shove", 2: "taun
 /** Every class feat the code plays, by the level it can first be taken. */
 const FEATS = {
     1: ["long-distance-taunt", "bodyguard", "defensive-advance", "shoulder-check", "punishing-shove"],
-    2: ["taunting-strike", "shielding-taunt", "covering-stance", "raise-haft", "aggressive-block"],
+    2: ["taunting-strike", "shielding-taunt", "covering-stance", "hampering-stance", "raise-haft", "aggressive-block"],
     4: ["proud-nail", "armored-courage", "energy-interceptor", "area-armor", "flying-tackle"],
     6: ["reactive-strike", "ring-their-bell", "stomp-ground", "retaliating-rescue", "reflexive-shield", "guarded-advance"],
-    8: ["group-taunt", "juggernaut-charge", "mighty-bulwark", "shield-from-arrows"],
+    8: ["group-taunt", "juggernaut-charge", "mighty-bulwark", "shield-from-arrows", "shield-wallop"],
     10: ["tough-cookie", "momentum-strike"],
-    12: ["armored-counterattack", "armor-break", "weakening-assault", "paragons-guard"],
+    12: ["armored-counterattack", "armor-break", "weakening-assault", "paragons-guard", "devastating-shield-wallop"],
     14: ["keep-up-the-good-fight", "bloody-denial", "opening-stance"],
     16: ["clang", "clobber"],
     18: ["demolish-defenses", "quick-vengeance", "shield-from-spells"],
@@ -145,7 +145,6 @@ export const meta = {
         "larger-than-life-guardian": unmodelled("not played: «only the size of maneuvers; no benchmark creature is a different size» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
         "shield-warfare": inert("the Default line never bashes with its shield"),
         "reactive-shield": unmodelled("needs the shield raised after a hit is known; the engine cannot re-judge a Strike"),
-        "hampering-stance": unmodelled("difficult terrain is not played on the grid"),
         "phalanx-formation": inert("cover from allies is not modelled, so there is none to remove"),
         "shield-your-eyes": unmodelled("not played: «no benchmark creature uses light or visual effects» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
         "not-so-fast": unmodelled("needs Hampering Stance and a speed penalty mid-move"),
@@ -153,12 +152,10 @@ export const meta = {
         "disarming-intercept": unmodelled("Disarm is not modelled"),
         "lock-down": unmodelled("needs Hampering Stance; a creature's moves beyond reach are not tracked"),
         "repositioning-block": unmodelled("Reposition is not modelled"),
-        "shield-wallop": unmodelled("stupefied has no effect on the benchmark's creatures in the engine"),
         "belly-flop": unmodelled("dropping prone and immobilizing an already prone foe is not played"),
         "get-behind-me": unmodelled("moving an ally after an Intercept is not played on the grid"),
         "shield-salvation": inert("shields never break in the engine"),
         "sure-footed": unmodelled("not played: «no benchmark creature makes the guardian clumsy» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
-        "devastating-shield-wallop": unmodelled("builds on Shield Wallop, which is not modelled"),
         "right-where-you-want-them": unmodelled("Shove distances beyond 5 feet change nothing the model sees"),
         "scattering-charge": unmodelled("three Shoves after a Stride are not played"),
         "blanket-defense": unmodelled("Shield Block for adjacent allies is not played"),
@@ -332,6 +329,32 @@ function buildActions(cfg, main) {
     if (took("retaliating-rescue")) out.push(advanceAction({ id: "retaliating-rescue", feature: "Retaliating Rescue", cost: 2, traits: ["guardian"], main, cfg, rescue: true }));
     if (took("punishing-shove") || took("flying-tackle")) out.push(...maneuvers(cfg));
     if (took("covering-stance")) out.push(stanceAction("covering-stance", "Covering Stance", cfg));
+    // hampering-stance.json (2nd, stance): the squares around the guardian are difficult terrain for the foes (the obstacle is set down as the stance is taken and at each turn).
+    if (took("hampering-stance")) out.push({ ...stanceAction("hampering-stance", "Hampering Stance", cfg), run: (fight, actor) => { enterStance(actor, "hampering-stance", cfg); hamper(fight, actor); } });
+    // shield-wallop.json (8th, 1 action): a shield bash; a hit that deals damage leaves the target stupefied 1 (2 on a critical hit) until the start of the guardian's next turn;
+    // devastating-shield-wallop.json (12th): then a Fortitude save: off-guard on a success, prone on a failure, prone and stunned 1 on a critical failure.
+    if (took("shield-wallop") && cfg.shield) {
+        const bash = { ...main, id: "shield-wallop", feature: "shield-wallop", damage: main.damage.replace(/d\d+/, "d4"), type: "bludgeoning", traits: [] };
+        const devastating = { id: "devastating-shield-wallop", kind: "save", dc: "class", save: "fortitude", feature: "devastating-shield-wallop", effects: {
+            success: [{ type: "condition", slug: "off-guard", duration: { turns: 1, phase: "end", of: "actor" } }],
+            failure: [{ type: "condition", slug: "prone" }],
+            criticalFailure: [{ type: "condition", slug: "prone" }, { type: "condition", slug: "stunned", value: 1 }],
+        } };
+        out.push({
+            id: "shield-wallop", kind: "custom", cost: 1, traits: ["attack", "guardian"], feature: "shield-wallop",
+            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= 5).map((f) => ({ targets: [f] })),
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: bash, targets: cand.targets }, state) + 0.5 * effectValue(fight, actor, cand.targets[0], { type: "condition", slug: "stupefied", value: 1, duration: { turns: 1 } })
+                + (took("devastating-shield-wallop") ? 0.5 * saveEV(fight, actor, devastating, cand.targets[0]).ev + 0.6 * effectValue(fight, actor, cand.targets[0], { type: "condition", slug: "prone" }) : 0),
+            run: (fight, actor, choice) => {
+                const target = choice.targets[0];
+                const r = strike(fight, actor, { action: bash, targets: [target] });
+                if (r?.degree >= SUCCESS && isUp(target)) {
+                    addCondition(target, { slug: "stupefied", value: r.degree === CRITICAL_SUCCESS ? 2 : 1, source: actor.id, feature: "shield-wallop", expiry: { of: actor.id, phase: "start", turns: 1 } });
+                    if (took("devastating-shield-wallop")) saveAction(fight, actor, { action: devastating, targets: [target] });
+                }
+            },
+        });
+    }
     if (took("paragons-guard") && cfg.shield) out.push(stanceAction("paragons-guard", "Paragon's Guard", cfg));
     if (took("raise-haft") && !cfg.shield) {
         // Raise Haft: a two-handed weapon gains parry — one action, +1 circumstance AC until the start of the next turn.
@@ -564,6 +587,16 @@ function stanceAction(id, feature, cfg) {
     };
 }
 
+/** Hampering Stance's difficult ground: the ring of squares round the guardian, set down again where it stands now. */
+function hamper(fight, actor) {
+    removeObstacles(fight, actor.id, "hampering-stance");
+    const squares = [];
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (i || j) squares.push({ x: actor.position.x + i * 5, y: actor.position.y + j * 5 });
+    addObstacle(fight, { id: "hampering-stance", owner: actor.id, kind: "difficult", squares });
+}
+
+const m_isHampering = (owner) => stateOf(owner).stance === "hampering-stance";
+
 function enterStance(actor, id, cfg) {
     stateOf(actor).stance = id;
     if (id === "paragons-guard") raiseShield(actor, cfg, { lasting: true });
@@ -640,6 +673,7 @@ function guardianPlugin(cfg, main) {
                 m.keepUpReady = took("keep-up-the-good-fight") && !owner.dayUsed.get("keep-up-the-good-fight");
             },
             turnStart: ({ fight, owner, actor }) => {
+                if (actor === owner && m_isHampering(owner) && isUp(owner)) hamper(fight, owner);
                 const m = stateOf(owner);
                 if (actor === owner) {
                     m.taunted.clear(); // a taunt lasts until the start of the guardian's next turn
