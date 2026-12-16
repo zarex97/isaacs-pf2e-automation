@@ -90,7 +90,8 @@ import { addCondition, addEffect, has, removeCondition } from "../rules/conditio
 import { rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, SUCCESS } from "../rules/degree.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
-import { moveToward, pointToward, retreat } from "../engine/grid.mjs";
+import { addObstacle, moveToward, pointToward, removeObstacles, retreat } from "../engine/grid.mjs";
+import { bestFog, bestMounds, bestWall, worthOf } from "./walls.mjs";
 import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
 import { planValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
@@ -219,26 +220,26 @@ const MARKS = {
     // Earth.
     "stepping-stones": inert(UTILITY), "geologic-attunement": unmodelled("not played: «tremorsense; no hidden creatures in the benchmark» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
     "igneogenesis": inert(UTILITY), "swim-through-earth": inert("burrowing; no grid"),
-    "rattle-the-earth": unmodelled("Earthquake's fissures and collapse"), "rock-rampart": unmodelled("a Wall of Stone; walls are not modelled"),
+    "rattle-the-earth": unmodelled("Earthquake's fissures and collapse"), 
     // Fire.
     "burning-jet": inert("a Stride; positions are not a grid"), "eternal-torch": inert(UTILITY),
-    "crawling-fire": unmodelled("moves where fire impulses come from; no grid"), "architect-of-flame": unmodelled("Wall of Fire; walls are not modelled"),
+    "crawling-fire": unmodelled("moves where fire impulses come from; no grid"), 
     "walk-through-the-conflagration": inert("teleportation between fires"),
     // Metal.
     "flashforge": inert(UTILITY), "magnetic-field": unmodelled("not played: «only metal creatures and metal armor; the benchmark tracks neither» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
-    "plate-in-treasure": inert(UTILITY), "scrap-barricade": unmodelled("a wall; walls are not modelled"),
+    "plate-in-treasure": inert(UTILITY), 
     "conductive-sphere": unmodelled("allies' electricity resistance and a sphere's discharge"), "beasts-of-slumbering-steel": inert("mounts; no grid"),
     // Water.
-    "return-to-the-sea": inert(UTILITY), "impenetrable-fog": unmodelled("concealing fog bank"),
-    "barrier-of-boreal-frost": unmodelled("a wall of ice; walls are not modelled"), "usurp-the-lunar-reins": unmodelled("tides and flooding over 1 minute"),
+    "return-to-the-sea": inert(UTILITY), 
+    "usurp-the-lunar-reins": unmodelled("tides and flooding over 1 minute"),
     // Wood.
     "fresh-produce": unmodelled("healing an ally spends its own Interact to eat"), "born-to-the-trees": inert(UTILITY),
-    "wooden-palisade": unmodelled("a wall; walls are not modelled"), "hedge-maze": unmodelled("hedge walls; no grid"),
+    
     "turn-the-wheel-of-seasons": unmodelled("a changing season's terrain and weather over 4 rounds"),
     // Composite.
     "ambush-bladderwort": unmodelled("a hidden trap square; no grid"), "living-bonfire": unmodelled("a bonfire's fear and light; no grid"),
     "rain-of-rust": unmodelled("not played: «only against metal creatures; the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"), "desert-wind": unmodelled("concealment across the aura's edge"),
-    "jagged-berms": unmodelled("cover mounds; no grid"), "tree-of-duality": unmodelled("a floating tree's healing and debuffs, sustained"),
+    "tree-of-duality": unmodelled("a floating tree's healing and debuffs, sustained"),
     "liberating-dive": unmodelled("a flight with a wing blast and a freed ally"),
 };
 
@@ -614,6 +615,14 @@ function impulseActions(slug, k) {
                 } };
             return [sustainedImpulse(k, { id: slug, name: "Sand Snatcher", cost: 2, range: 35, check: grab })];
         }
+        case "rock-rampart": return [wallImpulse(k, { id: slug, name: "Rock Rampart", length: 40 + 10 * Math.floor(Math.max(0, L - 12) / 4) })];
+        case "wooden-palisade": return [wallImpulse(k, { id: slug, name: "Wooden Palisade", length: 30 + 10 * Math.floor(Math.max(0, L - 6) / 2) })];
+        case "scrap-barricade": return [wallImpulse(k, { id: slug, name: "Scrap Barricade", length: 30, collapse: { damage: `${Math.floor((L - 6) / 2) + 2}d8`, type: "slashing" } })];
+        case "barrier-of-boreal-frost": return [wallImpulse(k, { id: slug, name: "Barrier of Boreal Frost", length: Math.min(60, 10 * Math.ceil(L / 2)) })];
+        case "architect-of-flame": return [wallImpulse(k, { id: slug, name: "Architect of Flame", length: 40, burn: { damage: `${Math.ceil(L / 2)}d6`, type: "fire" } })];
+        case "hedge-maze": return [wallImpulse(k, { id: slug, name: "Hedge Maze", length: 40, cover: true })];
+        case "jagged-berms": return [wallImpulse(k, { id: slug, name: "Jagged Berms", mounds: 6, cover: true })];
+        case "impenetrable-fog": return [wallImpulse(k, { id: slug, name: "Impenetrable Fog", fog: 10 + 5 * Math.floor(Math.max(0, L - 8) / 3) })];
         default: return [];
     }
 }
@@ -658,6 +667,41 @@ function rollAvg(formula) {
  * Sustain (a tree, a grindstone, a ballista that must be reloaded); `check` a Grapple it makes; `heals` a radius in
  * which allies regain half the most damage one creature took.
  */
+/**
+ * A wall, a field of mounds or a bank of fog (3 actions, overflow, until the end of the next turn and Sustained up to a minute):
+ * where it goes is the placement worth most (classes/walls.mjs), and a Sustain is worth what it still holds back.
+ * `burn` is Architect of Flame's fire on whoever starts a turn beside the wall; `collapse` Scrap Barricade's slashing when it falls.
+ */
+function wallImpulse(k, o) {
+    const els = elementsOf(o.id);
+    const place = (fight, actor) => (o.fog ? bestFog(fight, actor, { radius: o.fog }) : o.mounds ? bestMounds(fight, actor, { count: o.mounds }) : bestWall(fight, actor, { length: o.length, cover: !!o.cover }));
+    return customImpulse({
+        id: o.id, name: o.name, elements: els, cost: 3, overflow: true, sustained: true,
+        candidates: (fight, actor) => {
+            if (stateOf(actor).sustained.has(o.id)) return [];
+            const placement = place(fight, actor);
+            return placement ? [{ targets: [], placement }] : [];
+        },
+        score: (fight, actor, cand) => cand.placement?.worth ?? 0,
+        run: (fight, actor, choice) => {
+            const m = stateOf(actor);
+            const obstacle = addObstacle(fight, { id: o.id, owner: actor.id, kind: o.fog ? "fog" : o.mounds ? "cover" : "wall", cover: !!o.cover, squares: choice.placement.squares, burn: o.burn ?? null });
+            m.sustained.set(o.id, {
+                id: o.id, until: fight.round + 1, sustainedRound: fight.round, obstacle,
+                onEnd: (f, a) => {
+                    removeObstacles(f, a.id, o.id);
+                    if (o.collapse) for (const t of foesOf(f, a).filter((x) => isUp(x) && obstacle.squares.some((s) => distance(x, s) <= 5))) saveAction(f, a, { action: { id: o.id + "-collapse", kind: "save", dc: "class", save: "reflex", basic: true, damage: o.collapse.damage, type: o.collapse.type, feature: o.id }, targets: [t] });
+                },
+                value: (f, a) => worthOf(f, a, obstacle),
+                sustain: (f) => {
+                    const e = m.sustained.get(o.id);
+                    if (e) { e.until = f.round + 1; e.sustainedRound = f.round; }
+                },
+            });
+        },
+    });
+}
+
 function sustainedImpulse(k, o) {
     const { L } = k;
     const els = elementsOf(o.id);
@@ -1136,6 +1180,13 @@ function kineticistPlugin(cfg) {
                 if (target === owner) dropAura(fight, owner);
             },
             turnStart: ({ fight, owner, actor }) => {
+                // architect-of-flame.json: a creature that starts its turn within 5 feet of the wall of fire takes its fire, basic Reflex against the class DC.
+                if (actor.side !== owner.side && isUp(actor)) {
+                    for (const o of fight.obstacles ?? []) {
+                        if (o.owner !== owner.id || !o.burn || !o.squares.some((s) => distance(actor, s) <= 5)) continue;
+                        saveAction(fight, owner, { action: { id: "architect-of-flame-burn", kind: "save", dc: "class", save: "reflex", basic: true, damage: o.burn.damage, type: o.burn.type, feature: "architect-of-flame" }, targets: [actor] });
+                    }
+                }
                 const m = stateOf(owner);
                 m.turnActor = actor;
                 refreshAuraEffects(cfg, fight, owner);
@@ -1201,7 +1252,7 @@ function kineticistPlugin(cfg) {
             turnEnd: ({ fight, owner, actor }) => {
                 const m = stateOf(owner);
                 if (actor === owner) {
-                    for (const [id, e] of m.sustained) if (fight.round >= e.until) m.sustained.delete(id);
+                    for (const [id, e] of m.sustained) if (fight.round >= e.until) { e.onEnd?.(fight, owner); m.sustained.delete(id); }
                     return;
                 }
                 if (actor.side === owner.side || !isUp(actor)) return;

@@ -12,9 +12,21 @@
  *   pushAway(fight, c, from, feet)                 forced movement straight away
  *   flanks(a, b, target)  the line between a's and b's centres crosses opposite sides or corners of target's space
  *   inArea(area, c)       a creature with any square in a burst, emanation, cone or line
+ *
+ * Obstacles (#235): `fight.obstacles` holds what a spell or an impulse put on the board, each `{ id, owner, kind, squares, cover? }`:
+ * a `wall` is solid (nobody walks or shoots through it), `difficult` ground and `fog` cost extra to cross, and `cover` gives the
+ * creatures behind it +2 to AC against what is shot or cast across it.
+ *
+ *   addObstacle(fight, o) · removeObstacles(fight, owner, id)    put one down, take a caster's away
+ *   lineOfEffect(a, b)     no wall between two spaces (a shot, a spell, an area needs it)
+ *   coverBetween(a, b)     2 when a cover obstacle or a wall lies between them, else 0
+ *   pathFeet(fight, c, target, { extra })   the way round to a target, with squares more walled off: Infinity if none
  */
 
 export const SQUARE = 5;
+
+/** What stands in a wall's squares for a pathfinder: never crossed. */
+const WALL = { wall: true };
 
 /** The fight being played (a worker plays one at a time): a helper handed no fight moves its creature on this one. */
 let CURRENT = null;
@@ -76,7 +88,7 @@ const key = (x, y) => `${x},${y}`;
 
 /** Every square some standing creature other than `except` fills. */
 function occupied(fight, except) {
-    const out = new Set();
+    const out = wallKeys(fight);
     for (const o of fight?.combatants ?? []) {
         if (o === except || o.dead || o.hp <= 0) continue;
         const s = sideOf(o);
@@ -111,6 +123,10 @@ function along(from, to, feet) {
 function bodies(fight, c) {
     const foes = new Map();
     const anyone = new Set();
+    for (const k of wallKeys(fight)) {
+        anyone.add(k);
+        foes.set(k, WALL);
+    }
     for (const o of fight?.combatants ?? []) {
         if (o === c || o.dead || o.hp <= 0) continue;
         const s = sideOf(o);
@@ -189,7 +205,7 @@ function heapOf() {
  * (with `slack`, how near counts as there) inside `box`, out to `budget` feet; it stops once it has found a goal
  * and no other within `feet` can remain. Returns Map of square → { cost, prev, x, y }.
  */
-function paths(c, start, { budget, foes, box, tumble = null, aim, slack, goals, feet }) {
+function paths(c, start, { budget, foes, box, tumble = null, aim, slack, goals, feet, difficult = null }) {
     const best = new Map();
     const h = (x, y) => Math.max(0, walk({ x, y }, aim) - slack);
     const heap = heapOf();
@@ -222,6 +238,7 @@ function paths(c, start, { budget, foes, box, tumble = null, aim, slack, goals, 
                     if (foe !== tumble) continue;
                     step *= 2;
                 }
+                if (difficult?.has(key(nx, ny))) step += SQUARE;
                 const nc = cost + step;
                 if (nc > budget) continue;
                 heap.push([nc + h(nx, ny), nx, ny, diag ? 1 - parity : parity, k, nc]);
@@ -285,7 +302,7 @@ export function moveToward(fight, c, target, feet, stopAt = 5) {
         return walk(start, c.position);
     };
     // Nobody in the way: straight there, or as far as `feet` goes onto a free square.
-    if (!inTheWay(fight, c, ideal, target).length) {
+    if (!inTheWay(fight, c, ideal, target).length && !crossesWall(fight, start, ideal)) {
         c.position = ideal.straight <= feet ? { x: ideal.x, y: ideal.y } : nearestFree(anyone, c, along(start, ideal, feet), start, feet);
         return moved();
     }
@@ -296,7 +313,7 @@ export function moveToward(fight, c, target, feet, stopAt = 5) {
     const goalKeys = new Set(goals.map((g) => key(g.x, g.y)));
     const search = (tumble) => paths(c, start, {
         budget: Math.max(2 * feet, ideal.straight + 40), foes, box, tumble,
-        aim: t, slack: stopAt + SQUARE * (sideOf(c) - 1), goals: goalKeys, feet,
+        aim: t, slack: stopAt + SQUARE * (sideOf(c) - 1), goals: goalKeys, feet, difficult: difficultKeys(fight),
     });
     const pick = (map) => {
         let reach = null;
@@ -349,6 +366,97 @@ function nearestFree(taken, c, want, start, feet) {
         }
     }
     return start;
+}
+
+/* ------------------------------------------------------------------------------------------------ */
+/*  Obstacles                                                                                        */
+/* ------------------------------------------------------------------------------------------------ */
+
+const keysOf = (fight, wanted) => {
+    const out = new Set();
+    for (const o of fight?.obstacles ?? []) if (wanted(o)) for (const s of o.squares) out.add(key(s.x, s.y));
+    return out;
+};
+export const wallKeys = (fight) => keysOf(fight, (o) => o.kind === "wall");
+export const difficultKeys = (fight) => keysOf(fight, (o) => o.kind === "difficult" || o.kind === "fog" || o.difficult);
+export const fogKeys = (fight) => keysOf(fight, (o) => o.kind === "fog");
+
+export function addObstacle(fight, o) {
+    (fight.obstacles ??= []).push(o);
+    return o;
+}
+
+export function removeObstacles(fight, owner, id) {
+    fight.obstacles = (fight.obstacles ?? []).filter((o) => !(o.owner === owner && o.id === id));
+}
+
+/** The squares a straight line between two points crosses, ends and the spaces of `skip` left out. */
+function squaresBetween(p, q, skip = []) {
+    const out = [];
+    const seen = new Set(skip.map((s) => key(s.x, s.y)));
+    const n = Math.max(1, Math.ceil(Math.hypot(q.x - p.x, q.y - p.y) / (SQUARE / 2)));
+    for (let i = 0; i <= n; i++) {
+        const x = Math.floor((p.x + ((q.x - p.x) * i) / n) / SQUARE) * SQUARE;
+        const y = Math.floor((p.y + ((q.y - p.y) * i) / n) / SQUARE) * SQUARE;
+        const k = key(x, y);
+        if (seen.has(k)) continue;
+        seen.add(k);
+        out.push({ x, y });
+    }
+    return out;
+}
+
+/** Whether a straight line from one square to another crosses a wall (a Stride cannot go straight). */
+function crossesWall(fight, from, to) {
+    const walls = wallKeys(fight);
+    if (!walls.size) return false;
+    return squaresBetween({ x: from.x + SQUARE / 2, y: from.y + SQUARE / 2 }, { x: to.x + SQUARE / 2, y: to.y + SQUARE / 2 }).some((s) => walls.has(key(s.x, s.y)));
+}
+
+/** Whether nothing solid stands between two spaces: a shot, a spell and an area need it (Player Core, Line of Effect). */
+export function lineOfEffect(a, b, fight = CURRENT) {
+    const walls = wallKeys(fight);
+    if (!walls.size) return true;
+    return !squaresBetween(centreOf(a), centreOf(b), [...squaresOf(a), ...squaresOf(b)]).some((s) => walls.has(key(s.x, s.y)));
+}
+
+/** Cover: 2 when a cover obstacle or a wall stands between two spaces (the target's own square and the shooter's do not count). */
+export function coverBetween(a, b, fight = CURRENT) {
+    const cover = keysOf(fight, (o) => o.kind === "wall" || o.cover);
+    if (!cover.size) return 0;
+    return squaresBetween(centreOf(a), centreOf(b), [...squaresOf(a), ...squaresOf(b)]).some((s) => cover.has(key(s.x, s.y))) ? 2 : 0;
+}
+
+/** Whether a creature stands in fog (what it fights from or in is concealed). */
+export function inFog(fight, c) {
+    const fog = fogKeys(fight);
+    return fog.size > 0 && squaresOf(c).some((s) => fog.has(key(s.x, s.y)));
+}
+
+/** The feet `c` walks to stand beside `target`, round the walls and the foes in the way, with `extra` squares walled off too: Infinity if there is no way. */
+export function pathFeet(fight, c, target, { extra = [] } = {}) {
+    const start = { ...c.position };
+    const { foes } = bodies(fight, c);
+    for (const sq of extra) foes.set(key(sq.x, sq.y), WALL);
+    const t = posOf(target);
+    const goals = new Set();
+    for (let i = -2; i <= 2; i++) {
+        for (let j = -2; j <= 2; j++) {
+            const x = t.x + i * SQUARE;
+            const y = t.y + j * SQUARE;
+            if (foes.has(key(x, y)) || !inReach({ spec: c.spec, position: { x, y } }, target, 5)) continue;
+            goals.add(key(x, y));
+        }
+    }
+    if (!goals.size) return Infinity;
+    const box = { x0: Math.min(start.x, t.x) - 100, x1: Math.max(start.x, t.x) + 100, y0: Math.min(start.y, t.y) - 100, y1: Math.max(start.y, t.y) + 100 };
+    const map = paths(c, start, { budget: 300, foes, box, aim: t, slack: 5, goals, feet: 300, difficult: difficultKeys(fight) });
+    let best = Infinity;
+    for (const g of goals) {
+        const p = map.get(g);
+        if (p && p.cost < best) best = p.cost;
+    }
+    return best;
 }
 
 /** Move `c` straight away from `from` by `feet` (a Shove, a push): stops at the first square it cannot stand on. */

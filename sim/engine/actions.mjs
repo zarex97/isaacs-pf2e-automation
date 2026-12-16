@@ -28,7 +28,7 @@ import { applyIWR, instancesOf, readDamage, rollDamage } from "../rules/damage.m
 import { iwrAgainst } from "./iwr.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { alliesOf, distance, featureOf, foesOf, hasTrait, isRanged, isUp, reachOf, saveOf, skillOf } from "./state.mjs";
-import { cornerAt, centreOf, flanks, inArea, inReach, moveToward, pushAway, retreat } from "./grid.mjs";
+import { cornerAt, centreOf, coverBetween, flanks, inArea, inFog, inReach, lineOfEffect, moveToward, pushAway, retreat } from "./grid.mjs";
 import { fileCredits, resolveRoll } from "./resolve.mjs";
 import { begin as beginSustained, markSustained, restamp, snapshot, watch as watchSustained } from "./sustain.mjs";
 
@@ -79,6 +79,11 @@ export function strikeSetup(fight, actor, action, target, { attacksMade = actor.
     // Dice that ride a Strike only against some creatures (Sanctify Armament's spirit against the opposed trait, a Bane's):
     // `extraDamage: [{ traits?, damage, type }]` on the action or on an effect its actor carries; no `traits` means any target.
     const rides = [...(action.extraDamage ?? []), ...actor.effects.flatMap((e) => e.extraDamage ?? [])].filter((e) => !e.traits || hasTrait(target, e.traits));
+    // What stands between: a ranged Strike or a spell attack across cover is harder to land (+2 to AC).
+    if (ranged || action.spell) {
+        const cover = coverBetween(actor, target);
+        if (cover) dcExtra.push({ slug: "cover", value: cover, type: "circumstance", source: null, domains: ["ac"] });
+    }
     const instances = [...instancesOf(action.damage, action.type ?? "untyped"), ...(action.extra ?? []), ...rides.flatMap((e) => instancesOf(e.damage, e.type))];
     return {
         roller: actor,
@@ -93,7 +98,7 @@ export function strikeSetup(fight, actor, action, target, { attacksMade = actor.
         traits: [...traits],
         damageDomains: ["damage", ranged ? "ranged-damage" : "melee-damage", "strike-damage"],
         // `ignoresConcealed` (Uncanny Bombs): the flat check against a concealed target succeeds by itself; a hidden one's does not.
-        flatDC: Math.max(action.ignoresConcealed && concealmentDC(target) <= 5 ? 0 : concealmentDC(target), senseDC(actor)),
+        flatDC: Math.max(action.ignoresConcealed && concealmentDC(target) <= 5 ? 0 : concealmentDC(target), senseDC(actor), inFog(fight, target) || inFog(fight, actor) ? 5 : 0),
     };
 }
 
@@ -218,7 +223,7 @@ export function areaTargets(fight, actor, action, centre) {
     }
     const affects = action.affects ?? area.affects ?? "enemies";
     const pool = affects === "all" ? fight.combatants : affects === "allies" ? alliesOf(fight, actor) : foes;
-    const caught = pool.filter((c) => isUp(c) && (shape.type !== "emanation" || c !== actor) && inArea(shape, c));
+    const caught = pool.filter((c) => isUp(c) && (shape.type !== "emanation" || c !== actor) && inArea(shape, c) && lineOfEffect(actor, c));
     const origin = shape.point ?? actor;
     caught.sort((a, b) => distance(origin, a) - distance(origin, b));
     return area.maxTargets ? caught.slice(0, area.maxTargets) : caught;

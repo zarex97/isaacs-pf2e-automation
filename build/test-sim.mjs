@@ -857,6 +857,23 @@ const { party, squad } = await squadSetup();
             [G.inReach(runner, goal, 5), f.telemetry.seat("enemies").mitigated > before], [false, true]);
     }
     {
+        // Obstacles (#235): a wall is walked round, shot not through, and gives what stands behind it cover; difficult ground costs more.
+        const { f, runner, goal } = scene(0);
+        const wall = Array.from({ length: 7 }, (_, i) => ({ x: (i - 3) * 5, y: 10 }));
+        const direct = G.pathFeet(f, runner, goal);
+        const before = [G.lineOfEffect(runner, goal), G.coverBetween(runner, goal)];
+        G.addObstacle(f, { id: "wall", owner: "x", kind: "wall", squares: wall });
+        const round = G.pathFeet(f, runner, goal);
+        check("obstacles: a wall cuts the line of effect, gives cover and lengthens the way round",
+            [before, [G.lineOfEffect(runner, goal), G.coverBetween(runner, goal)], round > direct], [[true, 0], [false, 2], true]);
+        G.moveToward(f, runner, goal, 60, 5);
+        check("obstacles: a Stride goes round a wall and still arrives", [wall.some((s) => s.x === runner.position.x && s.y === runner.position.y), G.inReach(runner, goal, 5)], [false, true]);
+        G.removeObstacles(f, "x", "wall");
+        G.addObstacle(f, { id: "mud", owner: "x", kind: "difficult", squares: Array.from({ length: 25 }, (_, i) => ({ x: (i % 5) * 5 - 10, y: 5 + Math.floor(i / 5) * 5 })) });
+        runner.position = { x: 0, y: 0 };
+        check("obstacles: difficult ground costs 5 feet more a square", G.pathFeet(f, runner, goal) > direct, true);
+    }
+    {
         const { f, runner, goal } = scene(11, { skills: { acrobatics: 60 } });
         let tumbled = 0;
         const keep = f.tumble.bind(f);
