@@ -52,6 +52,8 @@ import { SUCCESS } from "../rules/degree.mjs";
 import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { moveToward, pushAway } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, hasTrait, isUp } from "../engine/state.mjs";
+import { counteractAilment, liftChance, patientsOf } from "./removal.mjs";
+import { FAILURE } from "../rules/degree.mjs";
 import { scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { cantripRank, catalogueMarks, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, shieldHardness, skillModifier, spell, treatWounds } from "./paizo.mjs";
 import { martialAllowed, martialPlugin, variant } from "./fighter.mjs";
@@ -92,12 +94,12 @@ const PLAYED = {
     2: ["communal-healing", "emblazon-armament", "rapid-response", "sap-life", "warpriests-armor", "panic-the-dead"],
     4: ["channel-smite", "divine-infusion", "raise-symbol", "restorative-strike", "directed-channel"],
     6: ["cast-down", "divine-weapon", "magic-hands", "steady-spellcasting"],
-    8: ["martyr", "surging-focus", "cremate-undead", "sanctify-armament"],
+    8: ["martyr", "surging-focus", "cremate-undead", "sanctify-armament", "restorative-channel"],
     10: ["heroic-recovery", "replenishment-of-war", "shield-of-faith", "castigating-weapon"],
-    12: ["defensive-recovery", "shared-replenishment"],
-    14: ["fast-channel", "channeling-block", "lasting-armament"],
+    12: ["defensive-recovery", "shared-replenishment", "fortunate-relief"],
+    14: ["fast-channel", "channeling-block", "lasting-armament", "premonition-of-clarity"],
     16: ["eternal-blessing", "eternal-bane"],
-    18: ["inviolable"],
+    18: ["inviolable", "shared-clarity"],
     20: ["maker-of-miracles"],
 };
 const ALL_PLAYED = Object.values(PLAYED).flat();
@@ -132,8 +134,8 @@ const MARKS = catalogueMarks({
     },
     unmodelled: {
         "needs the Banishment spell, which no Build prepares, and a creature the Roster does not say is off its home plane": ["swift-banishment", "improved-swift-banishment"],
-        "not played: «hazards and mental effects: the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["premonition-of-avoidance", "shared-avoidance", "premonition-of-clarity", "shared-clarity"],
-        "not played: «the benchmark's creatures inflict no conditions or afflictions on the party to remove» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["restorative-channel", "fortunate-relief", "remediate"],
+        "the Roster has no hazards to roll a save against": ["premonition-of-avoidance", "shared-avoidance"],
+        "counteracts one divine effect in the area of a 3-action Heal: the Roster's effects are not marked divine": ["remediate"],
         "not played: «an area never catches allies on the benchmark's line, so there is nothing to select out» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["selective-energy"],
         "domain spells are not chosen": ["expanded-domain-initiate", "advanced-domain", "deitys-protection"],
         "a Stride after a self-only spell (the Builds' self spells are few)": ["zealous-rush"],
@@ -387,6 +389,9 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         // is holy and a harmful-font one unholy (Docs/glossary: the cleric's sanctification follows its font).
         if (font === "healing" && heals.length) actions.push(...healSmites({ heals, die, opposed, has, fast: has("fast-channel"), level }));
         if (has("sanctify-armament") && martial) actions.push(sanctifyArmament({ opposed, lasting: has("lasting-armament") }));
+        // Restorative Channel (8th): a Heal from the healing font's extra slots cast instead as Clear Mind, Sound Body or Sure Footing at its rank,
+        // each counteracting a condition (Fortunate Relief rolls the check twice and keeps the higher).
+        if (font === "healing" && has("restorative-channel")) actions.push(...restoratives({ top, mod: c.spellAttack, fortune: has("fortunate-relief") }));
         // Divine Wrath from 4th rank: one slot of each rank 4 and up (a d10 a rank, a 20-foot burst, Fortitude).
         for (let r = 4; r <= Math.min(top, 9) && !creed; r++) {
             if (font === "healing" && r === top) continue;
@@ -457,7 +462,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         resources: { slots, ...(has("domain-initiate") ? { focus: 1 } : {}) },
         actions,
         ...(reference ? {} : {
-            plugins: [clericPlugin(cfg), martialPlugin({}), ...(has("steady-spellcasting") ? [steadyPlugin()] : [])],
+            plugins: [clericPlugin(cfg), martialPlugin({}), ...(has("premonition-of-clarity") ? [clarityPlugin({ shared: has("shared-clarity") })] : []), ...(has("steady-spellcasting") ? [steadyPlugin()] : [])],
             policy: { score: (cand, { actor, state }) => (martialAllowed(actor, cand.action, cand.targets?.[0], state) ? undefined : 0) },
         }),
         coverage: { modelled: [`${doctrine} doctrine`, ...[...chosen].filter((s) => ALL_PLAYED.includes(s))], unmodelled: [] },
@@ -551,5 +556,44 @@ function sanctifyArmament({ opposed, lasting }) {
             slug: "sanctify-armament", feature: "sanctify-armament", extraDamage: [{ traits: [opposed], damage: "2d6", type: "spirit" }],
             expiry: { of: actor.id, phase: "start", turns: lasting ? 10 : 1 },
         }, actor.id),
+    };
+}
+
+/** Clear Mind, Sound Body and Sure Footing (spells/rank-*): what each may counteract on an ally within 30 feet. */
+const RESTORATIVES = {
+    "clear-mind": ["confused", "fascinated", "fleeing", "frightened", "stupefied"],
+    "sound-body": ["blinded", "clumsy", "deafened", "drained", "enfeebled", "sickened"],
+    "sure-footing": ["grabbed", "immobilized", "restrained", "slowed"],
+};
+
+function restoratives({ top, mod, fortune }) {
+    return Object.entries(RESTORATIVES).map(([id, slugs]) => ({
+        id, kind: "custom", cost: 2, traits: ["concentrate", "manipulate"], resource: { slot: top }, feature: "restorative-channel",
+        candidates: (fight, actor) => patientsOf(fight, actor, slugs, 30).map((p) => ({ targets: [p.ally], ailment: p.ailment })),
+        score: (fight, actor, cand) => cand.ailment.worth * liftChance(cand.ailment, { modifier: mod, rank: top, fortune }),
+        run: (fight, actor, choice) => counteractAilment(fight, actor, choice.targets[0], choice.ailment, { modifier: mod, rank: top, fortune, feature: "restorative-channel" }),
+    }));
+}
+
+/**
+ * premonition-of-clarity.json (14th, reaction, once an hour): a failed save against a mental effect is rolled again at +2 and the second result
+ * stands. shared-clarity.json (18th): after that, an ally within 15 feet who fails a mental save the same round rolls again at +2 as well.
+ */
+function clarityPlugin({ shared }) {
+    return {
+        id: "premonition-of-clarity",
+        on: {
+            encounterStart: ({ owner }) => { owner.memory.clarity = { used: false, round: -1 }; },
+            rollRolled: ({ fight, owner, roller, rolled, kind, traits, degreeAt }) => {
+                if (kind !== "save" || !traits?.includes("mental") || degreeAt(rolled.die) > FAILURE || roller.reactionUsed) return;
+                const m = (owner.memory.clarity ??= { used: false, round: -1 });
+                const own = roller === owner && !m.used;
+                const borrowed = shared && roller !== owner && roller.side === owner.side && m.round === fight.round && distance(owner, roller) <= 15;
+                if (!own && !borrowed) return;
+                if (own) { m.used = true; m.round = fight.round; }
+                roller.reactionUsed = true;
+                rolled.die = Math.min(20, fight.rng.die(20) + 2);
+            },
+        },
     };
 }
