@@ -12,9 +12,9 @@ export default async function ({ check, runBuild, seat }) {
     // #162: Cardinal Guardians is a 14th-level feat; the Default lines take it then, not at 12th.
     const { build } = await import(seat("animist"));
     check("animist: the Default line takes Cardinal Guardians at 14th, not 12th", [build(13).notes.feats.includes("cardinal-guardians"), build(14).notes.feats.includes("cardinal-guardians")].join(), "false,true");
-    // The medium is a martial build on the Witness to Ancient Battles; the others cast.
-    const melee = build(10, { subclass: "medium" });
-    check("animist: the medium Strikes with a club and plays Embodiment of Battle", [melee.actions.some((a) => a.id === "greatclub"), melee.actions.some((a) => a.feature === "embodiment-of-battle")].join(), "true,true");
+    // A medium that attunes the Witness to Ancient Battles first is a martial build; the others cast.
+    const melee = build(10, { subclass: "medium", picks: { 1: "witness-to-ancient-battles+custodian-of-groves-and-gardens" } });
+    check("animist: a medium on the Witness Strikes with a club and plays Embodiment of Battle", [melee.actions.some((a) => a.id === "greatclub"), melee.actions.some((a) => a.feature === "embodiment-of-battle")].join(), "true,true");
     check("animist: the liturgist carries no weapon", build(10).actions.some((a) => a.id === "greatclub"), false);
     // A liturgist reaches another apparition's vessel spell only by Circle of Spirits, for one action more.
     const circle = build(10).actions.filter((a) => a.vessel && a.id.endsWith("-circle"));

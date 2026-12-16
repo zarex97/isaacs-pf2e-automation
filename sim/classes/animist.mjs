@@ -76,18 +76,14 @@ const DIVINE = {
 };
 
 /**
- * Each practice's Default line: its apparitions, then a feat at every even level, from RPGBOT's Animist Feats Guide (blue
- * over green over orange, and only a feat whose prerequisites the line meets).
- *   - The blaster (liturgist, seer, shaman): Channeler's Stance, Spiritual Expansion Spell, Medium's Awareness, Channeled
- *     Protection, Embodiment of the Balance, Whispers of Warning, Cardinal Guardians (14th), Spirit's Sacrifice, True Channel.
- *   - The medium, a melee build on the Witness to Ancient Battles (the guide's "necessity" for a martial animist) and the
- *     Custodian, whose Garden of Healing mends the party between fights: Grudge Strike for its blows.
+ * Each practice's Default line: its apparitions, then a feat at every even level (the earlier guide-consensus lines; the only
+ * change is Cardinal Guardians, a 14th-level feat, moved from 12th). The guides are advisors here (#162): Whispers of Warning,
+ * Medium's Awareness, Spirit's Sacrifice, Grudge Strike and the martial build on the Witness are Slot options, played.
  */
-const BLASTER = { 2: "channelers-stance", 4: "spiritual-expansion-spell", 6: "mediums-awareness", 8: "channeled-protection", 10: "embodiment-of-the-balance", 12: "whispers-of-warning", 14: "cardinal-guardians", 16: "apparition-stabilization", 18: "spirits-sacrifice", 20: "true-channel-spell" };
-const MARTIAL = { 2: "embodiment-of-the-balance", 4: "spiritual-expansion-spell", 6: "grudge-strike", 8: "apparitions-reflection", 10: "fly-on-shadowed-wings", 12: "whispers-of-warning", 14: "cardinal-guardians", 16: "apparition-stabilization", 18: "spirits-sacrifice", 20: "true-channel-spell" };
+const BLASTER = { 2: "channelers-stance", 4: "spiritual-expansion-spell", 6: "blazing-spirit", 8: "channeled-protection", 10: "embodiment-of-the-balance", 12: "apparition-stabilization", 14: "cardinal-guardians", 16: "spiritual-spellshape-stance", 18: "echoing-channel", 20: "true-channel-spell" };
 const LINES = {
     liturgist: { 1: "steward-of-stone-and-fire+lurker-in-devouring-dark", 7: "echo-of-lost-moments", 15: WITNESS, ...BLASTER },
-    medium: { 1: `${WITNESS}+custodian-of-groves-and-gardens`, 7: "steward-of-stone-and-fire", 15: "lurker-in-devouring-dark", ...MARTIAL },
+    medium: { 1: "steward-of-stone-and-fire+custodian-of-groves-and-gardens", 7: "lurker-in-devouring-dark", 15: "echo-of-lost-moments", ...BLASTER },
     seer: { 1: "steward-of-stone-and-fire+lurker-in-devouring-dark", 7: "echo-of-lost-moments", 15: WITNESS, ...BLASTER },
     shaman: { 1: "steward-of-stone-and-fire+lurker-in-devouring-dark", 7: "echo-of-lost-moments", 15: WITNESS, ...BLASTER },
 };
@@ -108,7 +104,7 @@ export const meta = {
     defaultSubclass: "liturgist",
     featLevels: [2, 4, 6, 8, 10, 12, 14, 16, 18, 20],
     slots: {
-        1: [`${WITNESS}+custodian-of-groves-and-gardens`, "steward-of-stone-and-fire+lurker-in-devouring-dark", "steward-of-stone-and-fire+custodian-of-groves-and-gardens", "lurker-in-devouring-dark+steward-of-stone-and-fire",
+        1: ["steward-of-stone-and-fire+lurker-in-devouring-dark", `${WITNESS}+custodian-of-groves-and-gardens`, "steward-of-stone-and-fire+custodian-of-groves-and-gardens", "lurker-in-devouring-dark+steward-of-stone-and-fire",
             "custodian-of-groves-and-gardens+steward-of-stone-and-fire", "steward-of-stone-and-fire+echo-of-lost-moments", `steward-of-stone-and-fire+${WITNESS}`,
             "steward-of-stone-and-fire+stalker-in-darkened-boughs", "steward-of-stone-and-fire+speaker-in-sibilance"],
         2: ["channelers-stance", "spiritual-expansion-spell", "embodiment-of-the-balance"],
@@ -117,10 +113,10 @@ export const meta = {
         7: ["echo-of-lost-moments", "lurker-in-devouring-dark", "custodian-of-groves-and-gardens", WITNESS, "steward-of-stone-and-fire", "stalker-in-darkened-boughs", "speaker-in-sibilance"],
         8: ["channeled-protection", "apparitions-reflection"],
         10: ["embodiment-of-the-balance"],
-        12: ["whispers-of-warning"],
+        12: ["apparition-stabilization", "whispers-of-warning"],
         14: ["cardinal-guardians"],
         15: [WITNESS, "echo-of-lost-moments", "custodian-of-groves-and-gardens", "lurker-in-devouring-dark", "stalker-in-darkened-boughs", "speaker-in-sibilance"],
-        16: ["apparition-stabilization"],
+        16: ["spiritual-spellshape-stance", "apparition-stabilization"],
         18: ["spirits-sacrifice", "echoing-channel", "cycle-of-souls"],
         20: ["true-channel-spell"],
     },
