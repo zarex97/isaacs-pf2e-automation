@@ -76,10 +76,11 @@ import { strikeOutlook } from "../engine/ev.mjs";
 import { commandAction, companionOf } from "../engine/companions.mjs";
 import { fileCredits, resolveRoll } from "../engine/resolve.mjs";
 import { distance, foesOf, hasTrait, isRanged, isUp } from "../engine/state.mjs";
-import { moveToward as gridMove } from "../engine/grid.mjs";
+import { moveToward as gridMove, retreat } from "../engine/grid.mjs";
 import { planValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { chassisFor, classData, featureLevel, primarySkill, saveAdjustmentsAt, secondarySkill, skillModifier } from "./paizo.mjs";
+import { bestPartner, extraActions, extraPlugin } from "./ranger/extras.mjs";
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  The Default lines, the Slots, the Catalogue                                                     */
@@ -96,17 +97,17 @@ const LINES = {
 
 /** Class feats this spec plays, by the Slot they first fit. */
 const PLAYED = {
-    1: ["hunted-shot", "twin-takedown", "animal-companion-ranger", "monster-hunter", "initiate-warden"],
-    2: ["hunters-aim"],
-    4: ["companions-cry", "disrupt-prey", "twin-parry", "favored-prey"],
-    6: ["mature-animal-companion-ranger"],
-    8: ["deadly-aim"],
-    10: ["incredible-companion-ranger", "penetrating-shot", "twin-riposte", "master-monster-hunter"],
-    12: ["distracting-shot", "double-prey", "second-sting", "side-by-side-ranger"],
-    14: [],
-    16: ["greater-distracting-shot", "improved-twin-riposte-ranger", "specialized-companion-ranger", "legendary-monster-hunter"],
-    18: ["impossible-flurry", "impossible-volley", "masterful-companion"],
-    20: ["triple-threat"],
+    1: ["hunted-shot", "twin-takedown", "animal-companion-ranger", "monster-hunter", "initiate-warden", "crossbow-ace"],
+    2: ["hunters-aim", "monster-warden"],
+    4: ["companions-cry", "disrupt-prey", "twin-parry", "favored-prey", "far-shot", "advanced-warden", "natural-conduit", "haft-striker-stance", "running-reload", "scouts-warning"],
+    6: ["mature-animal-companion-ranger", "skirmish-strike", "animal-strength", "masterful-warden", "nature-prowler", "snap-shot"],
+    8: ["deadly-aim", "wardens-boon", "blind-fight"],
+    10: ["incredible-companion-ranger", "penetrating-shot", "twin-riposte", "master-monster-hunter", "camouflage", "peerless-warden", "eerie-proclamation", "haft-beatdown"],
+    12: ["distracting-shot", "double-prey", "second-sting", "side-by-side-ranger", "obscured-emergence", "wardens-focus"],
+    14: ["shared-prey"],
+    16: ["greater-distracting-shot", "improved-twin-riposte-ranger", "specialized-companion-ranger", "legendary-monster-hunter", "wardens-reload"],
+    18: ["impossible-flurry", "impossible-volley", "masterful-companion", "manifold-edge", "perfect-shot", "shadow-hunter"],
+    20: ["triple-threat", "legendary-shot"],
 };
 
 const FEATURES = [
@@ -116,52 +117,28 @@ const FEATURES = [
     "perception-legend", "ranger-expertise", "medium-armor-expertise", "martial-weapon-mastery", "medium-armor-mastery",
 ];
 
+const WEAPON_SLOT = ["line-weapon", "crossbow", "polearm"];
+
 const inert = (reason) => ({ status: "inert", reason });
 const unmodelled = (reason) => ({ status: "unmodelled", reason });
 
 const MARKS = {
-    "crossbow-ace": inert("crossbows; no ranger line carries one"),
     "animal-empathy-ranger": inert("talking to animals; nothing in a fight"),
     "favored-terrain": inert("difficult terrain; no benchmark battlefield has it"),
-    "monster-warden": unmodelled("+2 AC or save after Monster Hunter's bonus; not written"),
     "quick-draw": inert("drawing a weapon; every line starts armed"),
-    "advanced-warden": unmodelled("the advanced warden spells (Animal Feature, Enlarge Companion, Hunter's Luck, Soothing Mist); not written"),
-    "far-shot": inert("range increments; the benchmark's distances sit in the first increment"),
-    "natural-conduit": unmodelled("a spell's origin moved to an animal; positioning, not written"),
     "wolf-in-sheeps-clothing": inert("a disguise; nothing in a fight"),
-    "haft-striker-stance": unmodelled("a two-handed hammer, spear or polearm's haft; no ranger line wields one"),
-    "running-reload": inert("reloading; no ranger line carries a reload weapon"),
-    "scouts-warning": unmodelled("+1 to allies' initiative; initiative bonuses are not modelled"),
     "additional-recollection": inert("information only: a second Recall Knowledge tells the party what the policy already reads from the creature"),
-    "animal-strength": unmodelled("needs the Animal Feature warden spell"),
-    "masterful-warden": unmodelled("the master warden spells; not written"),
-    "nature-prowler": unmodelled("needs to start hidden; stealth in combat is not modelled"),
-    "snap-shot": inert("a Strike reaction with a bow; no archer line takes a Strike reaction"),
     "swift-tracker": inert("tracking; an exploration activity"),
-    "intensified-element-stance": unmodelled("elemental medicine against certain creatures; not written"),
+    "intensified-element-stance": unmodelled("needs elemental medicine, which nobody in the party prepares"),
     "hazard-finder": inert("hazards; no benchmark encounter has one"),
     "terrain-master": inert("favored terrain; no benchmark battlefield has difficult terrain"),
-    "wardens-boon": unmodelled("lends Hunt Prey and the edge to an ally for a turn; not written"),
-    "blind-fight": unmodelled("not played: «concealed and hidden attackers; no benchmark creature conceals itself» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
-    "cant-you-see": inert("Point Out and Seek; stealth in combat is not modelled"),
-    "eerie-environs": unmodelled("Demoralize while hidden; stealth in combat is not modelled"),
+    "cant-you-see": unmodelled("no creature Seeks or Points Out yet (#209)"),
+    "eerie-environs": unmodelled("no ranger line Demoralizes"),
     "eerie-traces": inert("an exploration activity"),
-    camouflage: inert("Hide without cover; stealth in combat is not modelled"),
-    "peerless-warden": unmodelled("the peerless warden spells; not written"),
     "wardens-step": inert("an exploration activity"),
-    "eerie-proclamation": unmodelled("a cursed square; terrain is not modelled"),
-    "haft-beatdown": unmodelled("needs Haft Striker Stance"),
-    "obscured-emergence": unmodelled("concealment after leaving hiding; stealth in combat is not modelled"),
-    "wardens-focus": unmodelled("Refocus restores every point; the rest model restores one"),
-    "shared-prey": unmodelled("lends Hunt Prey and the edge to an ally; not written"),
-    "stealthy-companion": inert("the companion Hides without cover; stealth in combat is not modelled"),
-    "wardens-guidance": unmodelled("not played: «allies' Seek; no benchmark creature hides» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
-    "sense-the-unseen": unmodelled("not played: «undetected creatures; none in the benchmark» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
-    "wardens-reload": inert("reloading; no ranger line carries a reload weapon"),
-    "manifold-edge": unmodelled("a second edge chosen per Hunt Prey; not written"),
-    "perfect-shot": inert("needs a reload weapon; no ranger line carries one"),
-    "shadow-hunter": unmodelled("concealed in natural terrain; terrain is not modelled"),
-    "legendary-shot": inert("range increments; the benchmark's distances sit in the first increment"),
+    "stealthy-companion": unmodelled("the companion never Hides: it Strikes with every action"),
+    "wardens-guidance": unmodelled("no creature hides until the Roster uses Stealth (#209)"),
+    "sense-the-unseen": unmodelled("no creature hides until the Roster uses Stealth (#209)"),
     "to-the-ends-of-the-earth": inert("tracking; nothing in a fight"),
     "ultimate-skirmisher": inert("difficult and hazardous terrain; no benchmark battlefield has it"),
     "trackless-journey": inert("covering tracks; an exploration benefit"),
@@ -176,12 +153,28 @@ export const meta = {
     name: "Ranger",
     subclasses: ["flurry", "precision", "outwit", "vindicator"],
     defaultSubclass: "flurry",
-    slots: Object.fromEntries(Object.entries(PLAYED).map(([l, list]) => {
+    // Slot 0 is the weapon: the line's own (a longbow, or two shortswords with a feat for them), an arbalest, or a halberd.
+    slots: { 0: WEAPON_SLOT, ...Object.fromEntries(Object.entries(PLAYED).map(([l, list]) => {
         const def = LINES.flurry[l];
         return [l, [def, ...list.filter((s) => s !== def)]];
-    })),
+    })) },
     handles: [...FEATURES, ...Object.values(PLAYED).flat()],
     marks: MARKS,
+    partial: {
+        "initiate-warden": "Gravity Weapon, of its three spells",
+        "advanced-warden": "Soothing Mist, or Animal Feature's claws with Animal Strength",
+        "masterful-warden": "Ranger's Bramble; its slower footing on a failure is not played",
+        "peerless-warden": "Hunter's Vision",
+        "crossbow-ace": "Create a Diversion, once a foe; never Take Cover",
+        "natural-conduit": "for Soothing Mist, through the animal companion",
+        "shadow-hunter": "every battlefield is read as natural terrain",
+        camouflage: "Hide only; every battlefield is read as natural terrain",
+        "eerie-proclamation": "on a foe that already stands in the square; the GM's accident is left out",
+        "manifold-edge": "changed only for an edge that plans better on the prey at hand",
+        "shared-prey": "with the ally its edge does most for",
+        "scouts-warning": "+1, without the Scout exploration activity",
+        "haft-striker-stance": "with a halberd; Twin Takedown can use the haft as its second weapon",
+    },
 };
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -217,6 +210,19 @@ const WEAPON_LINES = {
         formation: {},
     },
 };
+
+Object.assign(WEAPON_LINES, {
+    crossbow: {
+        ...WEAPON_LINES.bow,
+        // equipment/arbalest.json: martial, 1d10 piercing, backstabber, range 110, reload 1; crossbow group.
+        weapon: { id: "arbalest", die: "d10", type: "piercing", traits: ["backstabber"], range: 110, attribute: "dex", group: "crossbow", reload: 1 },
+    },
+    polearm: {
+        ...WEAPON_LINES.twin,
+        // equipment/halberd.json: martial, 1d10 piercing, reach, versatile S; polearm group.
+        weapon: { id: "halberd", die: "d10", type: "piercing", traits: ["reach", "versatile-s"], reach: 10, attribute: "str", group: "polearm" },
+    },
+});
 
 function featsAt(edge, level, picks) {
     const out = new Set();
@@ -273,7 +279,8 @@ function huntOf(actor) {
 }
 
 function freshHunt() {
-    return { prey: [], hits: 0, flourished: false, acted: 0, planning: false, fresh: false, rangedHits: 0, monster: new Map(), mark: null, gravity: false, gravityUsed: false, parry: false, ripostes: 0, compHits: 0 };
+    return { prey: [], hits: 0, flourished: false, acted: 0, planning: false, fresh: false, rangedHits: 0, monster: new Map(), mark: null, gravity: false, gravityUsed: false, parry: false, ripostes: 0, compHits: 0,
+        loaded: true, reloadRound: -1, wardenReload: -1, lent: new Map(), warded: new Set(), seen: new Set(), haft: false, claws: false, wasHidden: false, edge: null };
 }
 
 const isPrey = (owner, t) => !!t && huntOf(owner).prey.includes(t);
@@ -300,10 +307,10 @@ function flurryOffset(level, weaponRank, traits, attacksMade) {
 
 function makeHunter({ level, edge, weaponRank, armorRank, feats, markBonus }) {
     const has = (s) => feats.has(s);
+    // manifold-edge.json (18th): another edge for this prey, without Masterful Hunter's part of it.
+    const edgeOf = (owner) => huntOf(owner).edge ?? edge;
     const outwitAC = level >= 17 && armorRank >= 3 ? 2 : 1;
-    const flurry = edge === "flurry";
     const precision = edge === "precision";
-    const outwit = edge === "outwit";
     const companionFeat = has("animal-companion-ranger");
 
     /** The Strike as it is rolled against `target`: volley, the edge against the prey, the mark, Gravity Weapon. */
@@ -313,15 +320,30 @@ function makeHunter({ level, edge, weaponRank, armorRank, feats, markBonus }) {
         let attack = action.attack;
         let extra = action.extra;
         if (traits.includes("volley-30") && distance(actor, target) <= 30) attack -= 2;
+        const now = edgeOf(actor);
+        let more = null;
         if (isPrey(actor, target)) {
-            if (flurry) attack += flurryOffset(level, weaponRank, traits, attacksMade);
-            if (precision) {
-                const n = precisionDice(level, hits);
+            if (now === "flurry") attack += flurryOffset(level, now === edge ? weaponRank : 0, traits, attacksMade);
+            // legendary-shot.json (20th): no range penalty on the prey within five increments; hunters-vision.json: no concealment.
+            if (isRanged(action) && has("legendary-shot") && weaponRank >= 3) more = { incrementPenalty: 0 };
+            if (h.seen.has(target.id)) more = { ...more, ignoresConcealed: true };
+            if (now === "precision") {
+                const n = precisionDice(level, hits, now === edge);
                 if (n) extra = [...(extra ?? []), { formula: `${n}d8`, type: action.type, precision: true }];
             }
         }
         if (h.mark?.target === target) extra = [...(extra ?? []), { formula: String(markBonus), type: action.type }];
-        return attack === action.attack && extra === action.extra ? action : { ...action, attack, extra };
+        return attack === action.attack && extra === action.extra && !more ? action : { ...action, attack, extra, ...more };
+    };
+
+    /** An ally's Strike at the prey with the hunt lent to it (Warden's Boon, Shared Prey): the edge as it is at 1st level. */
+    const lentAdjusted = (owner, ally, action, target) => {
+        const l = huntOf(owner).lent.get(ally.id);
+        if (!l || !isPrey(owner, target) || action.spell) return action;
+        const now = edgeOf(owner);
+        if (now === "flurry") { const n = flurryOffset(level, 0, action.traits ?? [], ally.attacksMade); return n ? { ...action, attack: action.attack + n } : action; }
+        if (now === "precision" && l.hits === 0) return { ...action, extra: [...(action.extra ?? []), { formula: `${precisionDice(level, 0, false)}d8`, type: Array.isArray(action.damage) ? action.damage[0].type : action.type, precision: true }] };
+        return action;
     };
 
     /** The companion's Strike against the prey: the ranger's edge, shared (Masterful Companion adds the 17th-level part). */
@@ -330,8 +352,8 @@ function makeHunter({ level, edge, weaponRank, armorRank, feats, markBonus }) {
         const h = huntOf(owner);
         let attack = action.attack;
         let extra = action.extra;
-        if (flurry) attack += flurryOffset(level, has("masterful-companion") ? 3 : 0, action.traits ?? [], comp.attacksMade);
-        if (precision) {
+        if (edgeOf(owner) === "flurry") attack += flurryOffset(level, has("masterful-companion") ? 3 : 0, action.traits ?? [], comp.attacksMade);
+        if (edgeOf(owner) === "precision") {
             const n = precisionDice(level, h.compHits, has("masterful-companion"));
             if (n) extra = [...(extra ?? []), { formula: `${n}d8`, type: action.type, precision: true }];
         }
@@ -358,14 +380,15 @@ function makeHunter({ level, edge, weaponRank, armorRank, feats, markBonus }) {
                     h.ripostes = has("improved-twin-riposte-ranger") ? 1 : 0;
                     owner.effects = owner.effects.filter((e) => e.slug !== "twin-parry");
                 }
-                if (outwit && isPrey(owner, actor)) {
+                if (edgeOf(owner) === "outwit" && isPrey(owner, actor)) {
+                    for (const id of h.lent.keys()) { const a = fight.byId.get(id); if (a && isUp(a)) outwitOn(a, owner); }
                     outwitOn(owner, owner);
                     const comp = companionFeat && companionOf(fight, owner);
                     if (comp) outwitOn(comp, owner);
                 }
             },
             turnEnd: ({ fight, owner, actor }) => {
-                if (outwit && isPrey(owner, actor)) {
+                if (edgeOf(owner) === "outwit" && isPrey(owner, actor)) {
                     for (const c of fight.combatants) c.effects = c.effects.filter((e) => !(e.slug === "outwit" && e.source === owner.id));
                 }
                 // Mature companion: one Strike or Stride on the ranger's turn when it was not Commanded.
@@ -396,8 +419,8 @@ function makeHunter({ level, edge, weaponRank, armorRank, feats, markBonus }) {
                 // Disrupt Prey: a Strike when the prey moves or manipulates within reach.
                 if (has("disrupt-prey") && isPrey(owner, actor) && !owner.reactionUsed && isUp(owner)) {
                     const traits = action.traits ?? [];
-                    const melee = owner.spec.actions.find((a) => a.kind === "strike" && !isRanged(a));
-                    if (melee && (traits.includes("move") || traits.includes("manipulate")) && distance(owner, actor) <= (melee.reach ?? 5)) {
+                    const melee = closeStrike(owner, actor);
+                    if (melee && (traits.includes("move") || traits.includes("manipulate")) && distance(owner, actor) <= (isRanged(melee) ? 5 : melee.reach ?? 5)) {
                         owner.reactionUsed = true;
                         strikeAction(fight, owner, { action: adjusted(owner, melee, actor, 0), targets: [actor] }, { attacksMade: 0, reaction: true });
                     }
@@ -422,9 +445,9 @@ function makeHunter({ level, edge, weaponRank, armorRank, feats, markBonus }) {
                 if (actor !== owner) {
                     // Twin Riposte: a critical miss against the parrying ranger.
                     if (has("twin-riposte") && target === owner && actor.side !== owner.side && degree === 0 && isUp(owner) && isUp(actor)) {
-                        const melee = owner.spec.actions.find((a) => a.kind === "strike" && !isRanged(a));
+                        const melee = closeStrike(owner, actor);
                         const ok = h.parry || has("improved-twin-riposte-ranger");
-                        if (melee && ok && distance(owner, actor) <= (melee.reach ?? 5) && (h.ripostes > 0 || !owner.reactionUsed)) {
+                        if (melee && ok && distance(owner, actor) <= (isRanged(melee) ? 5 : melee.reach ?? 5) && (h.ripostes > 0 || !owner.reactionUsed)) {
                             if (h.ripostes > 0) h.ripostes -= 1;
                             else owner.reactionUsed = true;
                             strikeAction(fight, owner, { action: adjusted(owner, melee, actor, 0), targets: [actor] }, { attacksMade: 0, reaction: true });
@@ -452,6 +475,12 @@ function makeHunter({ level, edge, weaponRank, armorRank, feats, markBonus }) {
         },
     };
 
+    /** The Strike a reaction makes: a melee one; with Snap Shot (6th) the ranged weapon, at an adjacent creature. */
+    function closeStrike(owner, t) {
+        const strikes = owner.spec.actions.filter((a) => a.kind === "strike" && !a.haft);
+        return strikes.find((a) => !isRanged(a)) ?? (has("snap-shot") && distance(owner, t) <= 5 && huntOf(owner).loaded ? strikes[0] : undefined);
+    }
+
     /** Side by Side: the ranger and its companion, both beside one foe, flank it. */
     function sideBySide(fight, owner, striker, action, t) {
         if (!has("side-by-side-ranger") || !t || action.kind !== "strike" || isRanged(action)) return;
@@ -468,14 +497,16 @@ function makeHunter({ level, edge, weaponRank, armorRank, feats, markBonus }) {
         const told = h.monster.get(t);
         if (!told || told.used.has(actor.id)) return;
         told.used.add(actor.id);
+        if (has("monster-warden")) h.warded.add(`${actor.id}:${t.id}`);
         addEffect(actor, { slug: "monster-hunter", feature: "monster-hunter", modifiers: [{ domains: ["attack"], value: told.bonus, type: "circumstance" }] }, owner.id);
     }
 
-    return { adjusted, companionAdjusted, plugin, monsterBonus };
+    return { adjusted, lentAdjusted, companionAdjusted, plugin, monsterBonus, huntOf, isPrey, edge, edges: has("manifold-edge") ? ["flurry", "precision", "outwit"] : null };
 }
 
 /** Whether a Strike with `action` can reach `target` now (the policy's own test). */
 function inReach(actor, action, target) {
+    if ((action.reload && !huntOf(actor).loaded) || (action.haft && !huntOf(actor).haft)) return false;
     const d = distance(actor, target);
     return isRanged(action) ? d <= (action.range ?? 30) * 6 : d <= (action.reach ?? 5);
 }
@@ -496,11 +527,11 @@ function flourishGate() {
 }
 
 /** Hunted Shot or Twin Takedown: two Strikes at the prey for one action, once a turn (flourish). */
-function flourishAction(id, weapon, hunter) {
+function flourishAction(id, weapon, hunter, second = weapon) {
     const allowed = flourishGate();
     return {
         id, kind: "custom", cost: 1, traits: ["flourish", "attack"], attacksCounted: 2,
-        candidates: (fight, actor, state) => huntOf(actor).prey.filter((p) => isUp(p) && allowed(actor, state) && inReach(actor, weapon, p)).map((p) => ({ targets: [p] })),
+        candidates: (fight, actor, state) => huntOf(actor).prey.filter((p) => isUp(p) && allowed(actor, state) && inReach(actor, weapon, p) && inReach(actor, second, p)).map((p) => ({ targets: [p] })),
         score: (fight, actor, cand, state) => {
             const prey = cand.targets[0];
             const h = huntOf(actor);
@@ -510,8 +541,8 @@ function flourishAction(id, weapon, hunter) {
             const hit = look.p[2] + look.p[3];
             const s = (action, am) => scoreOf(fight, actor, { action, targets: [prey] }, { attacksMade: am, actionsLeft: state.actionsLeft });
             return s(first, m)
-                + hit * s(hunter.adjusted(actor, weapon, prey, m + 1, h.hits + 1), m + 1)
-                + (1 - hit) * s(hunter.adjusted(actor, weapon, prey, m + 1, h.hits), m + 1);
+                + hit * s(hunter.adjusted(actor, second, prey, m + 1, h.hits + 1), m + 1)
+                + (1 - hit) * s(hunter.adjusted(actor, second, prey, m + 1, h.hits), m + 1);
         },
         run: (fight, actor, choice) => {
             const h = huntOf(actor);
@@ -519,18 +550,18 @@ function flourishAction(id, weapon, hunter) {
             const prey = choice.targets[0];
             for (let i = 0; i < 2; i++) {
                 if (!isUp(actor) || !isUp(prey)) break;
-                strikeAction(fight, actor, { action: hunter.adjusted(actor, weapon, prey, actor.attacksMade), targets: [prey] });
+                strikeAction(fight, actor, { action: hunter.adjusted(actor, i ? second : weapon, prey, actor.attacksMade), targets: [prey] });
             }
         },
     };
 }
 
 /** A single Strike at the prey with its own rider: Hunter's Aim (+2), Deadly Aim (−2, + damage, flourish), Second Sting. */
-function preyStrikeAction({ id, cost, traits, weapon, hunter, attack = 0, damage = 0, flourish = false, press = false, onFailure = null }) {
+function preyStrikeAction({ id, cost, traits, weapon, hunter, attack = 0, damage = 0, flourish = false, press = false, onFailure = null, keen = null }) {
     const allowed = flourish ? flourishGate() : () => true;
     const shape = (actor, prey, am) => {
         const a = hunter.adjusted(actor, weapon, prey, am);
-        return { ...a, attack: a.attack + attack, damage: damage ? `${a.damage}+${damage}` : a.damage };
+        return { ...a, ...keen, attack: a.attack + attack, damage: damage ? `${a.damage}+${damage}` : a.damage };
     };
     return {
         id, kind: "custom", cost, traits: [...traits, "attack"],
@@ -586,7 +617,18 @@ function multiStrikeAction({ id, cost, traits, weapon, hunter, plan, flourish = 
  * the plan without it, so it is taken exactly when naming the prey pays for its action. Monster Hunter's Recall
  * Knowledge rides along.
  */
-function huntPreyAction(weapon, { swift, hasSwift, count, monster, nature }) {
+function huntPreyAction(weapon, { swift, hasSwift, count, monster, nature, hunter, share }) {
+    /** Manifold Edge: the edge that plans best on the prey just named. */
+    const pickEdge = (fight, actor) => {
+        const h = huntOf(actor);
+        if (!hunter.edges) return;
+        const left = actor.actionsLeft;
+        h.planning = h.fresh = true;
+        const worth = (e) => { h.edge = e === hunter.edge ? null : e; return planValue(fight, actor, 3, 0); };
+        const best = hunter.edges.map((e) => [e, worth(e) * (e === hunter.edge ? 1.02 : 1)]).sort((a, b) => b[1] - a[1])[0][0];
+        Object.assign(h, { edge: best === hunter.edge ? null : best, planning: false, fresh: false });
+        actor.actionsLeft = left;
+    };
     const pickFor = (fight, actor) => {
         const h = huntOf(actor);
         const keep = h.prey.filter(isUp);
@@ -631,6 +673,13 @@ function huntPreyAction(weapon, { swift, hasSwift, count, monster, nature }) {
         run: (fight, actor, choice) => {
             const h = huntOf(actor);
             Object.assign(h, { prey: choice.targets, hits: 0 });
+            pickEdge(fight, actor);
+            // shared-prey.json (14th): one prey named, and an ally hunts it too, with the edge, until the next.
+            if (share) {
+                h.lent.clear();
+                const a = choice.targets.length === 1 && share(fight, actor);
+                if (a) h.lent.set(a.id, { turns: null, hits: 0 });
+            }
             // Monster Hunter: Recall Knowledge on the prey as part of the action; a critical success (a success too
             // with Master Monster Hunter) gives the ranger and its allies +1 (+2 legendary) to their next attack on it.
             if (!monster) return;
@@ -734,19 +783,24 @@ const rollDice = (formula, rng) => {
 export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "ranger" } = {}) {
     const edge = meta.subclasses.includes(subclass) ? subclass : meta.defaultSubclass;
     const feats = featsAt(edge, level, picks);
-    const lineId = feats.has("twin-takedown") || feats.has("twin-parry") && !feats.has("hunted-shot") && !feats.has("animal-companion-ranger") ? "twin" : "bow";
+    const lineId = ["crossbow", "polearm"].includes(picks[0]) ? picks[0] : feats.has("twin-takedown") || feats.has("twin-parry") && !feats.has("hunted-shot") && !feats.has("animal-companion-ranger") ? "twin" : "bow";
     const line = WEAPON_LINES[lineId];
     const attributes = edge === "vindicator" ? { ...line.attributes, wis: "mid" } : line.attributes;
     const ranks = classData("ranger").ranks;
     const armor = bestArmor(attribute(attributes.dex, level));
-    const wardens = (edge === "vindicator" ? 1 : 0) + (feats.has("initiate-warden") ? 1 : 0);
+    const wardens = (edge === "vindicator" ? 1 : 0) + ["initiate-warden", "advanced-warden", "masterful-warden", "peerless-warden"].filter((f) => feats.has(f)).length;
     const c = chassisFor("ranger", {
         level, key: line.key, attributes, spellAttribute: "wis",
         armor: { category: armor.category, item: armor.item, dexCap: armor.dexCap },
         weapon: { category: "martial" },
         overrides: wardens ? { spell: { ...ranks.spellcasting, 1: 1 } } : {},
     });
-    const weapon = { ...weaponStrike(c, line.weapon), group: line.weapon.group };
+    const backstab = line.weapon.traits.includes("backstabber") ? [{ formula: level >= 16 ? "2" : "1", type: line.weapon.type, precision: true, when: "off-guard" }] : null;
+    const weapon = { ...weaponStrike(c, { ...line.weapon, ...(backstab ? { extra: backstab } : {}) }), group: line.weapon.group, ...(line.weapon.reload ? { reload: line.weapon.reload } : {}) };
+    // far-shot.json (4th): twice the range increment.
+    if (weapon.range && feats.has("far-shot")) weapon.range *= 2;
+    const haft = lineId === "polearm" && feats.has("haft-striker-stance")
+        ? { ...weaponStrike(c, { id: "haft", die: "d4", type: "bludgeoning", traits: ["agile", "finesse"], attribute: "str" }), group: "club", haft: true } : null;
     const markBonus = 2 + Math.floor((Math.ceil(level / 2) - 1) / 2);
     const hunter = makeHunter({ level, edge, weaponRank: c.weaponRank, armorRank: at(ranks[armor.category], level), feats, markBonus });
     const swift = level >= (featureLevel("ranger", /^Swift Prey/) ?? 19);
@@ -755,37 +809,60 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const monster = feats.has("monster-hunter") ? { master: feats.has("master-monster-hunter"), bonus: feats.has("legendary-monster-hunter") ? 2 : 1 } : null;
     const dice = runes.strikingDice(level);
 
-    const actions = [weapon, huntPreyAction(weapon, { swift: false, hasSwift: swift, count: preyCount, monster, nature })];
-    if (swift) actions.push(huntPreyAction(weapon, { swift: true, hasSwift: true, count: preyCount, monster, nature }));
+    const skills = {
+        survival: skillModifier(c.attr.wis, primarySkill(level), level),
+        nature,
+        stealth: skillModifier(c.attr.dex, feats.has("camouflage") ? primarySkill(level) : secondarySkill(level), level),
+        athletics: skillModifier(c.attr.str, 1, level),
+        deception: skillModifier(c.attr.cha, feats.has("crossbow-ace") ? secondarySkill(level) : 0, level),
+    };
+    const rank = Math.ceil(level / 2);
+    const claw = weaponStrike(c, { id: "animal-claws", die: "d6", type: "slashing", traits: ["agile", "finesse", "unarmed"], attribute: line.key === "dex" ? "dex" : "str", damageAttribute: "str" });
+    const cfg = { feats, weapon, rank, edge, level, skills, haft, precisionDice: precisionDice(level, 0, false), claws: { ...claw, group: "brawling" } };
+    const share = feats.has("shared-prey") ? (fight, actor) => bestPartner(fight, actor, cfg) : null;
+    const hunt = { count: preyCount, monster, nature, hunter, share };
+    const actions = [weapon, ...(haft ? [haft] : []), huntPreyAction(weapon, { swift: false, hasSwift: swift, ...hunt }), ...extraActions(hunter, cfg)];
+    if (swift) actions.push(huntPreyAction(weapon, { swift: true, hasSwift: true, ...hunt }));
     // skirmish-strike.json (6th): Step and Strike, or Strike and Step, for one action; the Step closes a 5-foot gap for a melee weapon and is a free kite for a ranged one.
     if (feats.has("skirmish-strike")) {
+        const allowed = flourishGate();
         actions.push({
             id: "skirmish-strike", name: "Skirmish Strike", feature: "skirmish-strike", kind: "custom", cost: 1, traits: ["attack", "flourish"],
-            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= (isRanged(weapon) ? (weapon.range ?? 30) : (weapon.reach ?? 5) + 5)).map((f) => ({ targets: [f] })),
-            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: weapon, targets: cand.targets }, state) + 0.3 * threatPerAction(fight, actor),
+            candidates: (fight, actor, state) => (!allowed(actor, state) || (weapon.reload && !huntOf(actor).loaded) ? [] : foesOf(fight, actor).filter((f) => distance(actor, f) <= (isRanged(weapon) ? (weapon.range ?? 30) : (weapon.reach ?? 5) + 5)).map((f) => ({ targets: [f] }))),
+            // The Step is worth something when it closes a melee weapon's gap, or opens one from a foe beside an archer.
+            score: (fight, actor, cand, state) => {
+                const t = cand.targets[0];
+                const beside = isRanged(weapon) ? foesOf(fight, actor).some((f) => isUp(f) && distance(actor, f) <= 5) : distance(actor, t) > (weapon.reach ?? 5);
+                return scoreOf(fight, actor, { action: hunter.adjusted(actor, weapon, t, state.attacksMade), targets: [t] }, state) + (beside ? 0.3 * threatPerAction(fight, actor) : 0.01);
+            },
             run: (fight, actor, choice) => {
-                if (!isRanged(weapon) && distance(actor, choice.targets[0]) > (weapon.reach ?? 5)) gridMove(fight, actor, choice.targets[0], 5, 5);
-                strikeAction(fight, actor, { action: weapon, targets: choice.targets });
+                huntOf(actor).flourished = true;
+                const t = choice.targets[0];
+                if (!isRanged(weapon) && distance(actor, t) > (weapon.reach ?? 5)) gridMove(fight, actor, t, 5, 5);
+                strikeAction(fight, actor, { action: hunter.adjusted(actor, weapon, t, actor.attacksMade), targets: choice.targets });
+                const near = isRanged(weapon) && foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= 5)[0];
+                if (near && isUp(actor)) retreat(null, actor, near, 5);
             },
         });
     }
     if (feats.has("hunted-shot") && lineId === "bow") actions.push(flourishAction("hunted-shot", weapon, hunter));
-    if (feats.has("twin-takedown") && lineId === "twin") actions.push(flourishAction("twin-takedown", weapon, hunter));
-    const ranged = lineId === "bow";
-    if (ranged && feats.has("hunters-aim")) actions.push(preyStrikeAction({ id: "hunters-aim", cost: 2, traits: ["concentrate"], weapon, hunter, attack: 2 }));
+    if (feats.has("twin-takedown") && (lineId === "twin" || haft)) actions.push(flourishAction("twin-takedown", weapon, hunter, haft ?? weapon));
+    const ranged = isRanged(weapon);
+    const volleys = lineId === "bow";
+    if (ranged && feats.has("hunters-aim")) actions.push(preyStrikeAction({ id: "hunters-aim", cost: 2, traits: ["concentrate"], weapon, hunter, attack: 2, keen: { ignoresConcealed: true, ignoresCover: true } }));
     if (ranged && feats.has("deadly-aim")) actions.push(preyStrikeAction({ id: "deadly-aim", cost: 1, traits: ["flourish"], weapon, hunter, attack: -2, damage: at({ 8: 4, 11: 6, 15: 8 }, level), flourish: true }));
     if (!ranged && feats.has("second-sting")) {
         const flat = Number(weapon.damage.match(/[+-]\d+$/)?.[0] ?? 0);
         if (flat > 0) actions.push(preyStrikeAction({ id: "second-sting", cost: 1, traits: ["press"], weapon, hunter, press: true, onFailure: flat }));
     }
-    if (!ranged && feats.has("twin-parry")) actions.push(twinParryAction());
-    if (!ranged && feats.has("impossible-flurry")) {
+    if (lineId === "twin" && feats.has("twin-parry")) actions.push(twinParryAction());
+    if (lineId === "twin" && feats.has("impossible-flurry")) {
         actions.push(multiStrikeAction({
             id: "impossible-flurry", cost: 3, traits: ["flourish"], weapon, hunter, flourish: true,
             plan: (fight, actor, t) => [[t, 1, 0], [t, 1, 0], [t, 2, 0], [t, 2, 0], [t, 2, 0], [t, 2, 0]],
         }));
     }
-    if (ranged && feats.has("impossible-volley")) {
+    if (volleys && feats.has("impossible-volley")) {
         actions.push(multiStrikeAction({
             id: "impossible-volley", cost: 3, traits: ["flourish"], weapon, hunter, flourish: true,
             plan: (fight, actor, t, am) => {
@@ -827,20 +904,19 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         id: seat, name: "Ranger", side: "party", level, ...line.formation,
         hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, classDC: c.classDC,
         ...(wardens ? { spellDC: c.spellDC, resources: { focus: Math.min(3, wardens) } } : {}),
-        skills: {
-            survival: skillModifier(c.attr.wis, primarySkill(level), level),
-            nature,
-            stealth: skillModifier(c.attr.dex, secondarySkill(level), level),
-            athletics: skillModifier(c.attr.str, 1, level),
-        },
+        skills,
+        ...(feats.has("blind-fight") ? { blindFight: true } : {}),
+        ...(feats.has("scouts-warning") ? { warnsAllies: 1 } : {}),
         saveAdjustments: saveAdjustmentsAt("ranger", level),
         actions,
         companions,
-        plugins: [hunter.plugin],
+        plugins: [hunter.plugin, extraPlugin(hunter, cfg)],
         policy: {
             // A Strike is scored as it will be rolled: volley, and the edge against the prey.
             score: (cand, { fight, actor, state, helpers }) => {
                 if (cand.action.kind !== "strike") return undefined;
+                // An empty crossbow, or a haft out of its stance.
+                if (!inReach(actor, cand.action, cand.targets[0]) && (cand.action.reload || cand.action.haft)) return 0;
                 const action = hunter.adjusted(actor, cand.action, cand.targets[0], state.attacksMade);
                 if (action === cand.action) return undefined;
                 return helpers.scoreOf(fight, actor, { ...cand, action }, state);
