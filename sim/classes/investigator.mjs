@@ -108,6 +108,7 @@ export const meta = {
     defaultSubclass: "interrogation",
     slots,
     handles: [
+        "strategic-bypass",
         ...Object.values(FEATS).flat(), ...Object.values(FEATURE),
         "methodology", "devise-a-stratagem", "strategic-strike", "weapon-expertise", "perception-mastery", "weapon-specialization",
         "fortitude-expertise", "investigator-expertise", "perception-legend", "martial-weapon-mastery", "light-armor-expertise",
@@ -150,7 +151,6 @@ export const meta = {
         "reason-rapidly": inert("Recall Knowledge information"),
         "forensic-countermeasures": inert("downtime"),
         "plot-the-future": inert("downtime"),
-        "strategic-bypass": unmodelled("not played: «no benchmark creature has resistances» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
         "sense-the-unseen": unmodelled("not played: «no benchmark creature is undetected» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
         "implausible-purchase-investigator": inert("buying an item later changes nothing in a benchmark fight"),
         "reconstruct-the-scene": inert(INVESTIGATION),
@@ -282,7 +282,8 @@ function stratagemStrike(cfg) {
             const m = stateOf(actor);
             const t = choice.targets[0];
             m.substituted = true;
-            const r = strike(fight, actor, { action: { ...cfg.strat, feature: "Strategic Strike" }, targets: [t] });
+            // strategic-bypass.json (14th): a Strike with the stratagem's substituted roll ignores Intelligence-modifier resistance against each resistance.
+            const r = strike(fight, actor, { action: { ...cfg.strat, feature: "Strategic Strike", ...(cfg.feats.has("strategic-bypass") ? { ignoresResistance: [{ amount: cfg.int, types: "all" }] } : {}) }, targets: [t] });
             m.substituted = false;
             m.stored = null;
             const degree = r?.degree ?? -1;
@@ -535,6 +536,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         recall: skills.society,
         leadBonus: level >= LEVEL.expertise ? 2 : 1,
         // Versatile vials: Intelligence a day; Alchemical Discoveries one more at expert Crafting, two at master, three at legendary.
+        int: c.attr.int,
         vials: c.attr.int + (feats.has("alchemical-discoveries") ? Math.max(0, rank - 1) : 0),
     };
     if (method === "palatine-detective") {
