@@ -474,7 +474,8 @@ export function creatureSpec(c) {
         resources: Object.keys(spells.slots).length ? { slots: spells.slots } : undefined,
         formation: !melee ? "back" : casts && actions.filter((a) => a.kind === "strike" && !a.range).every((a) => a.attack < (c.casting[0]?.attack ?? 0)) ? "back" : "front",
         traits: c.traits ?? [],
-        bestiary: { id: c.id, elite: !!c.elite },
+        // Its size, for what asks (The Bigger They Are). `spec.size`, which the grid reads for the space a creature fills, waits for Band v4 (#207).
+        bestiary: { id: c.id, elite: !!c.elite, size: c.size },
     };
     const out = { spec, modelled, unmodelled, inert, fights: actions.some((a) => a.kind === "strike" || a.damage || a.effects) };
     SPECS.set(c.id, out);

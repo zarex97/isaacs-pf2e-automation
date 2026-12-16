@@ -129,6 +129,8 @@ export class Fight {
         // `warnsAllies` (Scout's Warning): the best such bonus of a side goes to its others.
         const warned = (c) => Math.max(0, ...this.combatants.filter((o) => o !== c && o.side === c.side).map((o) => o.spec.warnsAllies ?? 0));
         const rolls = this.combatants.map((c) => ({ c, v: this.rng.die(20) + (c.spec.perception ?? 0) + warned(c) + (c.side === "enemy" ? 0.5 : 0) }));
+        // `goesLast` (After You): it rolls nothing that counts, and acts after everyone.
+        for (const r of rolls) if (r.c.spec.goesLast) r.v = -Infinity;
         rolls.sort((a, b) => b.v - a.v);
         return rolls.map((r) => r.c);
     }
