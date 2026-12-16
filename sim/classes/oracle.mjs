@@ -155,7 +155,7 @@ const CHASSIS = "a proficiency step, from the snapshot's chassis";
 export const meta = {
     id: "oracle",
     catalogue: { class: "oracle" }, name: "Oracle",
-    subclasses: Object.keys(MYSTERIES), defaultSubclass: "cosmos",
+    subclasses: Object.keys(MYSTERIES), defaultSubclass: "ancestors",
     slots: {
         1: ["reach-spell", "widen-spell"],
         2: ["domain-acumen"],
