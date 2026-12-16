@@ -116,11 +116,11 @@ const DEFAULT = {
 };
 
 const FEATS = {
-    1: ["engraving-strike", "smithing-weapons"],
+    1: ["engraving-strike", "smithing-weapons", "rune-ward"],
     2: ["runic-tattoo"],
-    4: ["terrifying-invocation", "artists-attendance"],
+    4: ["terrifying-invocation", "artists-attendance", "ghostly-resonance"],
     6: ["words-fly-free", "tracing-trance"],
-    8: ["swiping-trace"],
+    8: ["swiping-trace", "edifying-trace"],
     10: ["chain-of-words"],
     12: ["distant-invocation"],
     14: ["dance-of-bloody-ink"],
@@ -157,15 +157,13 @@ const MARKS = catalogueMarks({
         "a precise sense of rune-bearers adds nothing while the policy already sees every creature (no hidden or undetected state exists)": ["runesight"],
     },
     unmodelled: {
-        "not played: «ghost touch: the benchmark has no incorporeal creatures» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["ghostly-resonance"],
         "a ranged runesmith is not fielded (ammunition carrying runes)": ["remote-detonation", "pattern-flight", "unerring-runic-attraction", "henge-gate"],
         "Rune-Singer's sung Trace is not played": ["rune-singer", "song-of-glorious-invocation", "prodigal-rune-singer", "generational-rune-singer"],
-        "the rune ward reaction against spells is not played": ["rune-ward", "return-unto-runes"],
+        "Return Unto Runes seals the spell in a rune to be traced: a spell stored as a rune is not played": ["return-unto-runes"],
         "diacritic runes are not played": ["diacritic-fluency", "shades-of-meaning"],
         "moving an etched or traced rune is not played": ["transpose-etching"],
         "Shove, Trip or Disarm carrying a rune is not played": ["engraving-maneuver"],
         "tracing from 60 feet off a blooded creature is not played": ["drawn-in-vital-ink"],
-        "Recall Knowledge's −1 to saves is not played": ["edifying-trace"],
         "compound invocations need runes of two or four traditions the Builds here do not hold together": [
             "vital-compound-invocation", "clashing-compound-invocation", "astral-compound-invocation", "annihilating-compound-invocation"],
         "the runestone, the canvas and the forge are not played": ["orbiting-runestone", "define-the-canvas", "stone-forge-of-the-first"],
@@ -242,7 +240,7 @@ function invokeWorth(fight, owner, cfg, r) {
 function invokeAction(fight, owner, cfg, r) {
     const def = RUNES[r.slug];
     const inv = def.invoke(cfg.level);
-    const action = { id: `invoke-${r.slug}`, feature: def.name, kind: "save", dc: "class", ...inv };
+    const action = { id: `invoke-${r.slug}`, feature: def.name, kind: "save", dc: "class", traits: ["runesmith", "invocation"], ...inv };
     let targets = [];
     if (def.on === "creature") {
         if (inv.area) targets = foesOf(fight, owner).filter((f) => distance(f, r.bearer) <= inv.area && !rs(owner).immune.has(`${r.slug}:${f.id}`));
@@ -534,7 +532,12 @@ function runesmithPlugin(cfg) {
                     owner.actionsLeft += 1;
                 }
             },
-            actionStart: ({ owner, actor, action }) => {
+            actionStart: ({ owner, actor, action, choice }) => {
+                // rune-ward.json (1st, reaction): an enemy spell aimed at the runesmith meets a +1 circumstance bonus to its save and AC.
+                if (cfg.b.feats.has("rune-ward") && actor.side !== owner.side && action.spell && choice?.targets?.includes(owner) && !owner.reactionUsed && isUp(owner)) {
+                    owner.reactionUsed = true;
+                    addEffect(owner, { slug: "rune-ward", feature: "rune-ward", modifiers: [{ domains: ["ac", "saving-throw"], value: 1, type: "circumstance" }], expiry: { of: owner.id, phase: "start", turns: 1 } }, owner.id);
+                }
                 if ((action.traits ?? []).includes("move") || action.kind === "stride" || action.kind === "step") rs(owner).moved.add(actor.id);
             },
             turnEnd: ({ fight, owner, actor }) => {
@@ -603,7 +606,8 @@ export function build(level, { subclass = "default", picks = {}, seat = CLS } = 
     const dice = RUNES_OF_GEAR.strikingDice(level);
     // Runic Optimization (7th): +2 striking, +3 greater, +4 major; Greater Runic Optimization (15th) doubles it.
     const optimization = level >= 7 ? (dice >= 4 ? 4 : dice >= 3 ? 3 : 2) * (level >= 15 ? 2 : 1) : 0;
-    const main = { ...weaponStrike(c, { ...MAUL, bonusDamage: optimization }), id: "maul", group: "hammer", feature: "Maul" };
+    // ghostly-resonance.json (4th): the weapon carries the ghost touch property while a divine or occult rune is on it: read as always, as the Builds etch what they like.
+    const main = { ...weaponStrike(c, { ...MAUL, bonusDamage: optimization }), id: "maul", group: "hammer", feature: "Maul", ...(b.feats.has("ghostly-resonance") ? { damageTags: ["ghost-touch"] } : {}) };
     const cfg = {
         level, b, main, dice,
         maxEtched: at({ 1: 2, 5: 3, 9: 4, 13: 5, 17: 6 }, level),
@@ -613,6 +617,21 @@ export function build(level, { subclass = "default", picks = {}, seat = CLS } = 
         intimidation: skillModifier(c.attr.cha, b.feats.has("terrifying-invocation") ? primarySkill(level) : 1, level),
     };
     const actions = [main, traceAction(cfg, 1), traceAction(cfg, 2), invokeAction2(cfg), ...featActions(cfg)];
+    cfg.crafting = skillModifier(c.attr.int, primarySkill(level), level);
+    // edifying-trace.json (8th, 1 action, flourish): Trace a Rune on an adjacent enemy, then Recall Knowledge about it; a success puts a -1 status penalty on its saves against the invocations for a minute (one enemy at a time).
+    if (b.feats.has("edifying-trace")) {
+        actions.push({
+            ...traceAction(cfg, 1), id: "edifying-trace", name: "Edifying Trace", feature: "edifying-trace", traits: ["flourish", "runesmith", "manipulate"],
+            run: (fight, owner, choice) => {
+                const t = choice.targets[0];
+                place(owner, choice.rune, t, "traced");
+                const r = rollCheck(fight, owner, { base: cfg.crafting, domains: DOMAINS.skill("crafting"), dcBase: 14 + t.level + Math.floor(t.level / 3) });
+                if (r.degree < SUCCESS) return;
+                for (const f of foesOf(fight, owner)) f.effects = f.effects.filter((e) => e.slug !== "edifying-trace");
+                addEffect(t, { slug: "edifying-trace", feature: "edifying-trace", saveBonuses: [{ value: -1, type: "status", vs: "runesmith" }], expiry: { of: owner.id, phase: "end", turns: 10 } }, owner.id);
+            },
+        });
+    }
     // maze-of-runes.json (16th): quandary once a day as an innate spell of half the level, rank-capped at its own 8th.
     if (b.feats.has("maze-of-runes")) {
         const q = EXTRA_SPELLS.quandary(c, Math.min(8, Math.ceil(level / 2)), null);
