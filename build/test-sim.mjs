@@ -659,6 +659,13 @@ const { party, squad } = await squadSetup();
         const frightened = [...used].includes("frightful-presence");
         check("roster: a young horned dragon uses Frightful Presence and its spells in a fight", [frightened, [...used].some((id) => id !== "frightful-presence")], [true, true]);
     }
+    {
+        // A spell cast as a reaction is nobody's turn: its cost is the word "reaction", which once compared as affordable and left the caster NaN actions.
+        const data = (await import("../sim/data/bestiary.json", { with: { type: "json" } })).default;
+        const costs = data.creatures.flatMap((c) => B.creatureSpec(c).spec.actions.map((x) => typeof (x.cost ?? 1)));
+        const { affordable } = await import("../sim/engine/actions.mjs");
+        check("roster: no creature holds an action whose cost is not a number, and a reaction is never affordable", [costs.filter((x) => x !== "number").length, affordable({ actionsLeft: 3 }, { cost: "reaction" })], [0, false]);
+    }
     const { counteracts } = await import("../sim/rules/counteract.mjs");
     check("counteract: a critical success ends up to 3 ranks higher, a success 1, a failure only lower, a critical failure nothing",
         [counteracts(3, 3, 6), counteracts(3, 3, 7), counteracts(2, 3, 4), counteracts(2, 3, 5), counteracts(1, 3, 2), counteracts(1, 3, 3), counteracts(0, 3, 1)],

@@ -385,6 +385,11 @@ function spellActions(c, unmodelled, inert) {
                 unmodelled.push(`spell: ${s.name}`);
                 continue;
             }
+            // Cast in answer to a trigger (Blood Vendetta): no creature plays those yet (#209).
+            if (typeof (action.cost ?? 1) !== "number") {
+                unmodelled.push(`reaction spell: ${s.name}`);
+                continue;
+            }
             if (!(action.damage || action.effects || action.run || action.kind === "heal")) {
                 inert.push(`spell: ${s.name}`);
                 continue;

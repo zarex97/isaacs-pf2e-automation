@@ -73,6 +73,7 @@ function threatOf(fight, c) {
     if (!foes.length) return 0;
     let best = 0;
     for (const a of c.spec.actions) {
+        if (typeof costOf(a) !== "number") continue;
         let v = 0;
         if (a.kind === "strike") v = foes.reduce((s, f) => s + strikeEV(fight, c, a, f, { attacksMade: 0, uncapped: true }), 0) / foes.length;
         else if (a.kind === "save" && a.damage) {
