@@ -122,8 +122,8 @@ const LINES = {
 const PLAYED = {
     1: ["nimble-dodge", "youre-next", "twin-feint", "tumble-behind-rogue"],
     2: ["unbalancing-blow", "brutal-beating", "distracting-feint", "underhanded-assault"],
-    4: ["poison-weapon", "dread-striker", "the-harder-they-fall"],
-    6: ["gang-up", "analyze-weakness", "sly-disarm", "twist-the-knife"],
+    4: ["poison-weapon", "dread-striker", "the-harder-they-fall", "head-stomp"],
+    6: ["gang-up", "analyze-weakness", "sly-disarm", "twist-the-knife", "skirmish-strike"],
     8: ["opportune-backstab", "improved-poison-weapon", "nimble-roll", "sidestep", "sly-striker"],
     10: ["precise-debilitations", "heartless-debilitations", "nimble-strike", "tactical-debilitations", "vicious-debilitations"],
     12: ["bloody-debilitation", "critical-debilitation", "preparation"],
@@ -153,8 +153,7 @@ const MARKS = {
     mobility: unmodelled("Stride without reactions; the engine's Reactive Strike on movement is not lifted"),
     "strong-arm": inert("thrown weapons; no rogue line throws"),
     "quick-draw": inert("drawing a weapon; every line starts armed"),
-    "head-stomp": unmodelled("an unarmed Strike on a prone foe; stupefied has no effect in the engine"),
-    mug: inert("the Steal changes nothing in a fight; the Strike is an ordinary one"),
+        mug: inert("the Steal changes nothing in a fight; the Strike is an ordinary one"),
     predictable: unmodelled("a Sense Motive for AC against one foe; not written"),
     "reactive-pursuit": unmodelled("following a retreating foe; the policy's foes rarely step away"),
     sabotage: inert("damages an item with moving parts; no benchmark creature carries one"),
@@ -168,8 +167,7 @@ const MARKS = {
     "light-step": inert("difficult terrain; no benchmark battlefield has it"),
     "shove-down": unmodelled("a Trip after a Shove; Shove is not written"),
     "watch-your-back": unmodelled("−2 to Will against fear for one foe; not written"),
-    "skirmish-strike": unmodelled("a Step bundled with a Strike; the policy takes no position worth a Step"),
-    bullseye: inert("thrown weapons; no rogue line throws"),
+        bullseye: inert("thrown weapons; no rogue line throws"),
     "delay-trap": inert("traps; no benchmark encounter has one"),
     "inspired-stratagem": unmodelled("an ally's check rolled twice once a day; not written"),
     "predictive-purchase-rogue": inert("buying items; nothing in a fight"),
@@ -1149,6 +1147,32 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     if (feats.has("underhanded-assault")) actions.push(underhandedAction(R, strikes));
     if (feats.has("analyze-weakness") && racket === "mastermind") actions.push(analyzeWeaknessAction(R, strikes));
     if (feats.has("twist-the-knife")) actions.push(twistAction(R));
+    // skirmish-strike.json (6th): Step and Strike, or Strike and Step, for one action; read as a Strike at a foe up to 5 feet beyond reach, the Step closing the gap.
+    if (feats.has("skirmish-strike")) {
+        const base = strikes[0];
+        actions.push({
+            id: "skirmish-strike", name: "Skirmish Strike", feature: "skirmish-strike", kind: "custom", cost: 1, traits: ["attack", "flourish"],
+            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= (base.reach ?? 5) + 5).map((f) => ({ targets: [f] })),
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: base, targets: cand.targets }, state) + 0.3 * threatPerAction(fight, actor),
+            run: (fight, actor, choice) => {
+                if (distance(actor, choice.targets[0]) > (base.reach ?? 5)) moveToward(fight, actor, choice.targets[0], 5, 5);
+                strikeAction(fight, actor, { action: base, targets: choice.targets });
+            },
+        });
+    }
+    // head-stomp.json (4th): an unarmed Strike at a prone foe; a hit leaves it Stupefied 1 until the end of its next turn.
+    if (feats.has("head-stomp")) {
+        const stomp = { ...strikes[0], id: "head-stomp", name: "Head Stomp", feature: "head-stomp", damage: "1d4", type: "bludgeoning", traits: ["unarmed"], reach: 5 };
+        actions.push({
+            id: "head-stomp", name: "Head Stomp", feature: "head-stomp", kind: "custom", cost: 1, traits: ["attack"],
+            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => f.conditions.has("prone") && distance(actor, f) <= 5).map((f) => ({ targets: [f] })),
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: stomp, targets: cand.targets }, state) + 0.4 * threatPerAction(fight, cand.targets[0]),
+            run: (fight, actor, choice) => {
+                const r = strikeAction(fight, actor, { action: stomp, targets: choice.targets });
+                if (r?.degree >= 2 && isUp(choice.targets[0])) addEffect(choice.targets[0], { slug: "stupefied", feature: "head-stomp", modifiers: [{ domains: ["spell-dc", "spell-attack"], value: -1, type: "status" }], expiry: { of: choice.targets[0].id, phase: "end", turns: 1 } }, actor.id);
+            },
+        });
+    }
     if (feats.has("instant-opening")) actions.push(instantOpeningAction(R, strikes));
     if (feats.has("poison-weapon")) actions.push(poisonAction(R, strikes));
     if (feats.has("preparation")) actions.push(preparationAction(R, strikes));
