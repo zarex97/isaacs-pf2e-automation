@@ -48,8 +48,7 @@
  *   foe is in reach; a Command's Stride is folded into thrall charge.
  * - Zombie horde and bloody tendrils hold where they were made; the horde does not grow. Instant Army raises ten, not
  *   twenty (twenty bodies on one line add nothing a fight can feel, and cost time).
- * - Body Shield's +2 AC, Desperate Revival, Temporary Possession, March of the Dead, Infuse Void, Vampiric Spell and the
- *   summons are not played (see the marks).
+ * - Body Shield's +2 AC is not played (see `partial`). The later feats are in necromancer/extras.mjs.
  *
  * Sources for the Default lines (summarised, never quoted):
  *   [KD1] Know Direction, "Investing In: the Necromancer, Part 1" (June 2026), levels 1–4:
@@ -68,6 +67,7 @@
  */
 import { AREA_CAP, dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { summonPlugin, summonSpell, sustainSummon } from "./summons.mjs";
+import { extraActions, extraPlugin, infused, vampiric } from "./necromancer/extras.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
 import { moveToward } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, hasTrait, isUp, makeCombatant } from "../engine/state.mjs";
@@ -98,6 +98,8 @@ const PLAYED = [
     "grave-focus", "reinforced-skeleton", "sanguine-mastery", "thick-skin", "amalgamate", "instinctual-creation", "recurring-nightmare",
     "skeletal-lancers", "anatomical-quartering", "beckoning-dirge", "flesh-tsunami", "calcification", "ectoplasmic-aura", "power-hungry",
     "final-union", "instant-army", "living-graveyard", "mortem-ultimatum", "perfected-thrall",
+    "vampiric-spell", "ghostly-stride", "collateral-reinforcement", "infuse-void", "march-of-the-dead", "poison-drinker", "sanguine-transference", "blossoming-gore", "desperate-surge",
+    "blood-pool", "desperate-revival", "temporary-possession", "dread-mosquito-storm", "reanimate-foe",
 ];
 const FEATURES_PLAYED = [
     "fatal-method", "necromancer-spellcasting", "grave-spells", "mastery-of-life-and-death", "grim-fascination", "blood", "bone", "flesh", "spirit",
@@ -106,7 +108,7 @@ const FEATURES_PLAYED = [
 
 /** Feats that teach a grave spell (each one more Focus Point, to 3). */
 const GRAVE_FEATS = ["deathly-scream", "muscle-barrier", "song-of-the-soul", "bony-barrage", "bind-heroic-spirit", "bloody-tendrils", "zombie-horde-necromancer",
-    "conglomerate-of-limbs", "recurring-nightmare", "skeletal-lancers", "flesh-tsunami", "calcification", "perfected-thrall", "living-graveyard", "widespread-fascination"];
+    "conglomerate-of-limbs", "recurring-nightmare", "skeletal-lancers", "flesh-tsunami", "calcification", "perfected-thrall", "living-graveyard", "widespread-fascination", "sanguine-transference", "blossoming-gore", "temporary-possession", "dread-mosquito-storm", "reanimate-foe"];
 
 export const meta = {
     id: CLS,
@@ -118,18 +120,26 @@ export const meta = {
     slots: {
         1: ["blood", "bone", "flesh", "spirit"],
         2: ["deathly-scream", "draining-strike", "muscle-barrier", "song-of-the-soul", "widespread-fascination", "the-hallowed-dead"],
-        4: ["bony-barrage", "body-shield", "void-siphon-necromancer"],
-        6: ["conjurer-of-corpses", "hallowed-earth", "corrupted-ground", "zombie-horde-necromancer", "bind-heroic-spirit", "bloody-tendrils", "bone-burst", "reclaim-power", "steady-spellcasting"],
-        8: ["conglomerate-of-limbs", "final-spite"],
-        10: ["expanded-necromancy", "quickened-casting"],
+        4: ["bony-barrage", "body-shield", "void-siphon-necromancer", "vampiric-spell", "ghostly-stride"],
+        6: ["conjurer-of-corpses", "hallowed-earth", "corrupted-ground", "zombie-horde-necromancer", "bind-heroic-spirit", "bloody-tendrils", "bone-burst", "reclaim-power", "steady-spellcasting", "collateral-reinforcement"],
+        8: ["conglomerate-of-limbs", "final-spite", "infuse-void", "march-of-the-dead", "poison-drinker", "sanguine-transference"],
+        10: ["expanded-necromancy", "quickened-casting", "blossoming-gore", "desperate-surge"],
         12: ["endless-return", "reinforced-skeleton", "grave-focus", "thick-skin", "sanguine-mastery", "become-as-spirit"],
-        14: ["amalgamate", "instinctual-creation", "recurring-nightmare", "skeletal-lancers"],
-        16: ["beckoning-dirge", "anatomical-quartering", "flesh-tsunami"],
-        18: ["ectoplasmic-aura", "calcification", "power-hungry"],
+        14: ["amalgamate", "instinctual-creation", "recurring-nightmare", "skeletal-lancers", "blood-pool"],
+        16: ["beckoning-dirge", "anatomical-quartering", "flesh-tsunami", "desperate-revival", "temporary-possession"],
+        18: ["ectoplasmic-aura", "calcification", "power-hungry", "dread-mosquito-storm", "reanimate-foe"],
         20: ["instant-army", "final-union", "living-graveyard", "mortem-ultimatum", "perfected-thrall"],
     },
     handles: [...PLAYED, ...FEATURES_PLAYED],
     partial: {
+        "vampiric-spell": "for spells, not for the grave spells aimed through a thrall",
+        "desperate-surge": "Grapple and Trip, once a fight: not recharged by striking a thrall down",
+        "blood-pool": "an ally within 10 feet of it as its turn starts steps in",
+        "march-of-the-dead": "encumbered is read as clumsy 1",
+        "temporary-possession": "its actions are Strikes at its neighbours; with nobody in reach it drops prone",
+        "dread-mosquito-storm": "the weakness to bleed is not played",
+        "reanimate-foe": "Undead Lore is read as the spellcasting skill",
+        "ghostly-stride": "the reaper's way to a foe; a puppeteer keeps its distance",
         "body-shield": "its +2 AC against the attack is not played, only the resistance",
         "zombie-horde-necromancer": "the horde holds where it was made and does not grow",
         "instant-army": "ten thralls, not twenty",
@@ -149,24 +159,12 @@ export const meta = {
             "downtime rituals and raising the dead outside a fight": ["undead-creator", "unholy-resurrection"],
             "harm heals undead only, and the party has none": ["invert-harm"],
             "the grid's distances already let the spell reach from where the necromancer stands": ["reach-of-the-dead", "skeletal-extension"],
-            "movement modes and terrain the line cannot use": ["ghostly-stride", "mobile-thralls", "wings-of-bone-and-sinew", "bridge-of-graves", "sanguine-transference"],
+            "movement modes and terrain the line cannot use": ["mobile-thralls", "wings-of-bone-and-sinew", "bridge-of-graves"],
             "a weapon the wealth curve's runes already match": ["osteo-armaments"],
             "a Speed penalty, which the line does not price": ["overburdening-spell"],
             "a 60-ft emanation catches no more than the 30-ft one already does (AREA_CAP)": ["overwhelming-harm"],
             "scouting eyes: nothing in a fight": ["ocular-flesh"],
-        },
-        unmodelled: {
-            "a Fortitude save against a poison the Roster does not yet deal (#205)": ["poison-drinker"],
-            "a spellshape the engine's spellshapes do not include": ["conceal-spell", "vampiric-spell", "infuse-void"],
-            "summons are not modelled": ["reanimate-foe"],
-            "a mass Stride and an encumbrance check on the line": ["march-of-the-dead"],
-            "a maneuver by spell attack once per 10 minutes": ["desperate-surge"],
-            "a field of roses that makes thralls of the bleeding: lingering areas beyond the horde are not played": ["blossoming-gore"],
-            "a pool of blood allies walk into": ["blood-pool"],
-            "a reaction that keeps the necromancer standing and drains everyone near": ["desperate-revival"],
-            "possessing a foe's actions": ["temporary-possession"],
-            "a disease with stages: no affliction stages": ["dread-mosquito-storm"],
-            "a thrall's protection from areas the enemies rarely aim at thralls": ["collateral-reinforcement"],
+            "hiding a spell: no benchmark creature notices": ["conceal-spell"],
         },
     }),
 };
@@ -918,12 +916,17 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     ];
 
     const focus = Math.min(3, 2 + GRAVE_FEATS.filter((f) => feats.has(f)).length);
+    const K = { stateOf, thrallsOf, raiseThrall, destroyThrall, saveSpec };
+    const grave = graveSpells(cfg);
     const actions = [
         ...(weapon ? [weapon] : []),
         createThrall(cfg), commandThrall(), thrallCharge(cfg),
-        ...graveSpells(cfg), ...featActions(cfg),
-        ...withShapes(spells, feats, { top }),
+        ...grave, ...(feats.has("infuse-void") ? infused(grave, cr, new Set(["necrotic-bomb", "bone-spear", "deathly-scream", "bony-barrage"])) : []),
+        ...featActions(cfg), ...extraActions(K, cfg),
+        ...withShapes(spells, feats, { top }), ...(feats.has("vampiric-spell") ? vampiric(spells) : []),
     ];
+    // The feats of extras.mjs that answer something, or leave something behind.
+    const WATCHES = ["vampiric-spell", "collateral-reinforcement", "infuse-void", "poison-drinker", "blossoming-gore", "blood-pool", "desperate-revival", "temporary-possession", "dread-mosquito-storm", "reanimate-foe", "desperate-surge"];
     const saveAdjustments = {
         ...(level >= 11 ? { fortitude: { success: "to-critical-success", ...(level >= 17 ? { criticalFailure: "to-failure" } : {}) } } : {}),
     };
@@ -953,7 +956,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         ...(method === "puppeteer" ? { formation: "back" } : {}),
         hp, ac: c.ac, speed: 25 + (feats.has("reinforced-skeleton") ? 5 : 0), perception: c.perception, saves: c.saves,
         spellDC: c.spellDC, classDC: c.classDC,
-        skills: { occultism: skillModifier(c.attr.int, primarySkill(level), level) },
+        skills: { occultism: skillModifier(c.attr.int, primarySkill(level), level), ...(feats.has("desperate-surge") ? { "desperate-surge": c.spellAttack } : {}) },
         saveAdjustments,
         ...(standing.length ? { standing } : {}),
         reaperWeapon: weapon,
@@ -961,7 +964,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         actions: [...actions, ...summons, ...auras],
         ...(feats.has("effortless-concentration") ? { freeSustain: EFFORTLESS } : {}),
         policy: casterPolicy(method === "reaper" ? reaperGate(weapon) : undefined),
-        plugins: [necromancerPlugin(cfg), casterPlugin({ feats, label: "necromancer" }), ...(summons.length ? [summonPlugin()] : [])],
+        plugins: [necromancerPlugin(cfg), ...(WATCHES.some((f) => feats.has(f)) ? [extraPlugin(K, cfg)] : []), casterPlugin({ feats, label: "necromancer" }), ...(summons.length ? [summonPlugin()] : [])],
         coverage,
         notes: { method, fascination, armor: armor.name, feats: [...feats] },
     };
