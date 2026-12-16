@@ -60,7 +60,7 @@ import { parseFormula, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS } from "../rules/degree.mjs";
 import { applyEffects, checkAction, dealDamage, heal, saveAction, strike, traitsOf } from "../engine/actions.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, isSpellAction } from "../engine/state.mjs";
-import { threatPerAction } from "../policy/greedy.mjs";
+import { effectValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { catalogueMarks, chassisFor, featureLevel, primarySkill, saveAdjustmentsAt, secondarySkill, skillModifier } from "./paizo.mjs";
 import { diceOf, facesOf, groupStrike, martialAllowed, martialPlugin, mstate, strikeThen, suddenCharge, swipe, tripCheck, variant, whirlwind } from "./fighter.mjs";
 
@@ -123,17 +123,34 @@ function lineFor(instinct) {
     return line;
 }
 
+const UNTIL_NEXT = { turns: 2, phase: "end", of: "actor" };
+/** The flat damage a Strike's formula carries ("2d12+8" → 8). */
+const flatOf = (s) => Number(/([+-]\d+)$/.exec(s?.damage ?? "")?.[1] ?? 0);
+/** awesome-blow.json: Athletics against Fortitude; a success is a Shove's push and a Trip's prone, a critical success the pair at their critical strength. */
+const AWESOME_BLOW = {
+    id: "awesome-blow", kind: "check", skill: "athletics", against: "fortitude", feature: "awesome-blow",
+    effects: {
+        criticalSuccess: [{ type: "push", feet: 10 }, { type: "condition", slug: "prone" }, { type: "damage", formula: "1d6", damageType: "bludgeoning" }],
+        success: [{ type: "push", feet: 5 }, { type: "condition", slug: "prone" }],
+    },
+};
+const GRAPPLE = {
+    id: "grapple", kind: "check", skill: "athletics", against: "fortitude", reach: 5, traits: ["attack"], feature: "grapple",
+    effects: { criticalSuccess: [{ type: "condition", slug: "restrained", duration: UNTIL_NEXT }], success: [{ type: "condition", slug: "grabbed", duration: UNTIL_NEXT }] },
+};
+const MANEUVER_FEATS = ["thrash", "brutal-bully", "furious-bully", "collateral-thrash", "furious-grab", "tangle-of-battle", "whirlwind-toss", "awesome-blow", "embrace-the-pain"];
+
 const PLAYED = {
     1: ["sudden-charge", "raging-intimidation"],
     2: ["intimidating-strike", "furious-finish", "draconic-arrogance", "shake-it-off"],
     4: ["swipe", "scars-of-steel"],
-    6: ["mage-hunter", "inner-strength", "reactive-strike", "giants-stature", "dragons-rage-breath", "animal-skin", "elemental-explosion", "spirits-interference", "scouring-rage", "cleave"],
-    8: ["renewed-vigor", "invulnerable-rager", "share-rage", "follow-up-assault"],
-    10: ["silencing-strike", "terrifying-howl", "knockback", "great-cleave"],
-    12: ["titans-stature", "predators-pounce", "spirits-wrath", "unbalancing-sweep"],
-    14: ["whirlwind-strike", "giants-lunge"],
-    16: ["desperate-wrath", "furious-vengeance"],
-    18: ["brutal-critical", "perfect-clarity"],
+    6: ["brutal-bully", "mage-hunter", "inner-strength", "reactive-strike", "giants-stature", "dragons-rage-breath", "animal-skin", "elemental-explosion", "spirits-interference", "scouring-rage", "cleave"],
+    8: ["renewed-vigor", "invulnerable-rager", "share-rage", "follow-up-assault", "thrash", "furious-bully"],
+    10: ["silencing-strike", "terrifying-howl", "knockback", "great-cleave", "tangle-of-battle"],
+    12: ["titans-stature", "predators-pounce", "spirits-wrath", "unbalancing-sweep", "furious-grab", "embrace-the-pain"],
+    14: ["whirlwind-strike", "giants-lunge", "awesome-blow"],
+    16: ["desperate-wrath", "furious-vengeance", "collateral-thrash"],
+    18: ["brutal-critical", "perfect-clarity", "whirlwind-toss"],
     20: ["contagious-rage", "annihilating-swing"],
 };
 const ALL_PLAYED = Object.values(PLAYED).flat();
@@ -170,7 +187,7 @@ const MARKS = catalogueMarks({
         "not played: «a damage type choice: no benchmark creature has resistances or weaknesses» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["elemental-evolution"],
         "not played: «objects and spell manifestations: the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["shattering-blows", "sunder-spell", "sunder-enchantment"],
         "no thrown-weapon or ranged Build": ["raging-thrower", "oversized-throw", "penetrating-projectile"],
-        "Grapple, Disarm and the maneuvers built on them are not on the barbarian's lines": ["brutal-bully", "furious-bully", "thrash", "collateral-thrash", "whirlwind-toss", "disarming-assault", "embrace-the-pain", "furious-grab", "tangle-of-battle", "awesome-blow"],
+        "Disarm is not modelled: the Roster's creatures fight with natural attacks, and a weapon is not held to be knocked away": ["disarming-assault"],
         "stupefied, drained and deafened are not in the engine's conditions": ["vicious-evisceration", "resounding-blow"],
         "moving through enemies, and following a retreating foe, are not modelled on the line": ["barreling-charge", "overpowering-charge", "no-escape", "sudden-leap"],
         "morph and polymorph unarmed follow-ups": ["rip-and-tear", "brutal-crush", "animalistic-brutality", "towering-transformation", "meditate-on-this"],
@@ -304,7 +321,21 @@ function barbarianPlugin(cfg, strikes) {
                 owner.memory.barbarian = freshState();
                 if (!isUp(owner)) return;
                 if (cfg.instinct === "giant") addCondition(owner, { slug: "clumsy", value: 1, source: null });
+                if (cfg.furiousBully) addEffect(owner, { slug: "furious-bully", feature: "furious-bully", requiresEffect: "rage", modifiers: [{ domains: ["skill:athletics"], value: 2, type: "circumstance" }] }, null);
                 startRage(fight, owner, cfg, { quick: true });
+            },
+            // brutal-bully.json (6th): while raging, a successful Disarm, Grapple, Reposition, Shove or Trip deals the Strength modifier in bludgeoning damage.
+            check: ({ fight, owner, actor, target, action, degree }) => {
+                if (actor !== owner || !cfg.brutalBully || !["grapple", "trip", "shove", "awesome-blow"].includes(action.id) || degree < SUCCESS || !stateOf(owner).raging || !isUp(target)) return;
+                dealDamage(fight, { actor: owner, target, byType: new Map([["bludgeoning", Math.max(0, cfg.str)]]), physical: true, feature: "brutal-bully" });
+            },
+            // embrace-the-pain.json (12th, reaction): a creature in reach that damages the barbarian in melee is Grappled.
+            damage: ({ fight, owner, actor, target }) => {
+                if (!cfg.embrace || target !== owner || !actor || actor.side === owner.side || owner.reactionUsed || !isUp(owner) || !isUp(actor)) return;
+                const used = actor.acting;
+                if (used?.kind !== "strike" || isRanged(used) || distance(owner, actor) > 5) return;
+                owner.reactionUsed = true;
+                checkAction(fight, owner, { action: GRAPPLE, targets: [actor] });
             },
             downed: ({ owner, target }) => {
                 if (target === owner) endRage(owner);
@@ -379,6 +410,11 @@ function barbarianPlugin(cfg, strikes) {
                     }
                 }
                 if (actor !== owner) return;
+                // tangle-of-battle.json (10th, reaction): a critical hit on an adjacent enemy lets the barbarian Grapple it.
+                if (cfg.tangle && degree === CRITICAL_SUCCESS && !isRanged(action) && !owner.reactionUsed && isUp(target) && distance(owner, target) <= 5) {
+                    owner.reactionUsed = true;
+                    checkAction(fight, owner, { action: GRAPPLE, targets: [target] });
+                }
                 owner.effects = owner.effects.filter((e) => e.slug !== "mighty-rage");
                 if (!isRanged(action)) {
                     if (degree >= SUCCESS) m.thisHit = target;
@@ -512,8 +548,17 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         greatCleave: has("great-cleave"),
         desperateWrath: has("desperate-wrath"),
         furiousVengeance: has("furious-vengeance"),
+        brutalBully: has("brutal-bully"),
+        awesomeBlow: has("awesome-blow"),
+        str: c.attr.str,
+        tangle: has("tangle-of-battle"),
+        embrace: has("embrace-the-pain"),
+        furiousBully: has("furious-bully"),
     };
 
+    // A barbarian who takes a maneuver feat fights with a one-handed weapon and a hand free to grab with (animal instinct always has one).
+    const grappling = MANEUVER_FEATS.some((s) => has(s));
+    const grappler = grappling && instinct !== "animal";
     // Strikes. Rage's damage is an effect while raging; the agile claw carries the other half off its own formula.
     const strikes = [];
     const stature = ownFeat("giants-stature", "giant");
@@ -536,14 +581,14 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         strikes.push(...reachVariants({ ...weaponStrike(c, { id: "claw", die: step ? "d8" : "d6", type: "slashing", traits: ["unarmed", "agile"], bonusDamage: -(rage - Math.trunc(rage / 2)) }), group: "brawling", rage: "raging" }));
         strikes.push({ ...weaponStrike(c, { id: "fist", die: "d4", type: "bludgeoning", traits: ["unarmed", "agile", "nonlethal"] }), group: "brawling", rage: "calm" });
     } else {
-        strikes.push(...reachVariants({ ...weaponStrike(c, { id: "greatsword", name: instinct === "giant" ? "Large greatsword" : "greatsword", die: "d12", type: "slashing", traits: ["versatile-p"] }), group: "sword" }));
+        strikes.push(...reachVariants({ ...weaponStrike(c, grappler ? { id: "longsword", die: "d8", type: "slashing", traits: ["versatile-p"] } : { id: "greatsword", name: instinct === "giant" ? "Large greatsword" : "greatsword", die: "d12", type: "slashing", traits: ["versatile-p"] }), group: "sword" }));
     }
     // The bare Strike first: Reactive Strike swings the first melee Strike the policy allows.
     const pick = (actor) => primaryStrike(actor, strikes);
     const actions = [...strikes, rageAction(cfg)];
     // annihilating-swing.json (20th, 2 actions): a melee Strike that ignores every resistance (a Slot option; the object rule is not played).
     if (has("annihilating-swing")) {
-        const base = strikes.find((s) => s.id.startsWith("greatsword") || s.id.startsWith("jaws"));
+        const base = strikes.find((s) => s.id.startsWith("greatsword") || s.id.startsWith("longsword") || s.id.startsWith("jaws"));
         if (base) actions.push({ ...base, id: "annihilating-swing", name: "Annihilating Swing", feature: "annihilating-swing", cost: 2, ignoresResistance: [{ amount: Infinity, types: "all", immunity: 0 }] });
     }
 
@@ -621,7 +666,58 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
                 return t && isUp(t) ? [{ targets: [t] }] : [];
             },
             score: (fight, actor, cand) => 0.4 * Math.max(1, threatPerAction(fight, cand.targets[0])),
-            run: (fight, actor, choice) => applyEffects(fight, actor, choice.targets[0], [{ type: "push", feet: 5 }], "knockback"),
+            run: (fight, actor, choice) => {
+                const t = choice.targets[0];
+                // awesome-blow.json (14th): Athletics against Fortitude; a success Shoves and Trips as well, else the plain Knockback.
+                if (cfg.awesomeBlow) {
+                    const r = checkAction(fight, actor, { action: AWESOME_BLOW, targets: [t] });
+                    if (r && r.degree >= SUCCESS) return;
+                }
+                applyEffects(fight, actor, t, [{ type: "push", feet: 5 }], "knockback");
+            },
+        });
+    }
+    if (grappling) {
+        // grapple.json and trip.json (Athletics): a grabbed foe is off-guard and cannot move; a critical Grapple restrains it. Both until the end of the barbarian's next turn.
+        actions.push(GRAPPLE, { ...tripCheck("trip"), reach: 5 });
+    }
+    // thrash.json (8th): a grabbed or restrained foe takes the Strength modifier, the weapon specialization damage and the rage damage, basic Fortitude against the class DC.
+    // collateral-thrash.json (16th): another enemy beside the foe takes it too (basic Reflex); whirlwind-toss.json (18th): every enemy beside the barbarian does,
+    // and the foe is thrown 10 feet, prone, and let go.
+    if (has("thrash")) {
+        const held = (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && ["grabbed", "restrained"].some((s) => f.conditions.get(s)?.source === actor.id));
+        const amount = flatOf(strikes[0]) + rage;
+        const thrash = { id: "thrash", feature: "thrash", kind: "save", dc: "class", save: "fortitude", basic: true, damage: String(amount), type: "bludgeoning", traits: ["barbarian", "rage"] };
+        const spill = { ...thrash, id: "collateral-thrash", feature: "collateral-thrash", save: "reflex" };
+        const toss = has("whirlwind-toss");
+        const beside = (fight, actor, f) => (toss ? foesOf(fight, actor).filter((o) => o !== f && isUp(o) && distance(actor, o) <= 5) : has("collateral-thrash") ? foesOf(fight, actor).filter((o) => o !== f && isUp(o) && distance(f, o) <= 5) : []);
+        actions.push({
+            id: "thrash", kind: "custom", cost: 1, traits: ["barbarian", "rage"], rage: "raging", feature: "thrash",
+            candidates: (fight, actor) => held(fight, actor).map((f) => ({ targets: [f] })),
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: thrash, targets: cand.targets }, state) + beside(fight, actor, cand.targets[0]).reduce((s, o) => s + scoreOf(fight, actor, { action: spill, targets: [o] }, state), 0),
+            run: (fight, actor, choice) => {
+                const f = choice.targets[0];
+                const others = beside(fight, actor, f);
+                saveAction(fight, actor, { action: thrash, targets: [f] });
+                if (others.length) saveAction(fight, actor, { action: spill, targets: others });
+                if (toss && isUp(f)) {
+                    f.conditions.delete("grabbed");
+                    f.conditions.delete("restrained");
+                    applyEffects(fight, actor, f, [{ type: "push", feet: 10 }, { type: "condition", slug: "prone" }], "whirlwind-toss");
+                }
+            },
+        });
+    }
+    // furious-grab.json (12th, rage): after a successful Strike, the foe it hit is grabbed as if by a successful Grapple.
+    if (has("furious-grab")) {
+        actions.push({
+            id: "furious-grab", kind: "custom", cost: 1, traits: ["barbarian", "rage"], rage: "raging", feature: "furious-grab",
+            candidates: (fight, actor) => {
+                const t = stateOf(actor).thisHit;
+                return t && isUp(t) && !t.conditions.has("grabbed") && !t.conditions.has("restrained") ? [{ targets: [t] }] : [];
+            },
+            score: (fight, actor, cand) => effectValue(fight, actor, cand.targets[0], { type: "condition", slug: "grabbed", duration: { turns: 2 } }) + 0.5,
+            run: (fight, actor, choice) => applyEffects(fight, actor, choice.targets[0], [{ type: "condition", slug: "grabbed", duration: UNTIL_NEXT }], "furious-grab"),
         });
     }
     if (ownFeat("dragons-rage-breath", "dragon")) {
