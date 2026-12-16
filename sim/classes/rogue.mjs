@@ -103,6 +103,7 @@ import { distance, foesOf, isRanged, isUp, reachOf, saveOf } from "../engine/sta
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { chassisFor, classData, featureLevel, primarySkill, saveAdjustmentsAt, secondarySkill, skillModifier } from "./paizo.mjs";
+import { TWIN_DISTRACTION, extraActions, extraPlugin, slipAway } from "./rogue/extras.mjs";
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  The Default lines, the Slots, the Catalogue                                                     */
@@ -121,17 +122,17 @@ const LINES = {
 
 /** Class feats this spec plays, by the Slot they first fit. */
 const PLAYED = {
-    1: ["nimble-dodge", "youre-next", "twin-feint", "tumble-behind-rogue"],
-    2: ["unbalancing-blow", "brutal-beating", "distracting-feint", "underhanded-assault"],
-    4: ["poison-weapon", "dread-striker", "the-harder-they-fall", "head-stomp"],
-    6: ["gang-up", "analyze-weakness", "sly-disarm", "twist-the-knife", "skirmish-strike"],
-    8: ["opportune-backstab", "improved-poison-weapon", "nimble-roll", "sidestep", "sly-striker", "tactical-entry", "blind-fight"],
-    10: ["precise-debilitations", "heartless-debilitations", "nimble-strike", "tactical-debilitations", "vicious-debilitations"],
-    12: ["bloody-debilitation", "critical-debilitation", "preparation", "spring-from-the-shadows"],
-    14: ["instant-opening", "defensive-roll", "leave-an-opening"],
-    16: ["dispelling-slice"],
-    18: ["powerful-sneak"],
-    20: ["impossible-striker"],
+    1: ["nimble-dodge", "youre-next", "twin-feint", "tumble-behind-rogue", "overextending-feint"],
+    2: ["unbalancing-blow", "brutal-beating", "distracting-feint", "underhanded-assault", "clever-gambit", "mobility", "strong-arm", "quick-draw"],
+    4: ["poison-weapon", "dread-striker", "the-harder-they-fall", "head-stomp", "predictable", "reactive-pursuit", "sabotage", "twin-distraction", "haft-striker-stance", "scouts-warning"],
+    6: ["gang-up", "analyze-weakness", "sly-disarm", "twist-the-knife", "skirmish-strike", "far-throw", "shove-down", "watch-your-back"],
+    8: ["opportune-backstab", "improved-poison-weapon", "nimble-roll", "sidestep", "sly-striker", "tactical-entry", "blind-fight", "bullseye", "inspired-stratagem", "ricochet-stance-rogue", "sawtooth-grapple"],
+    10: ["precise-debilitations", "heartless-debilitations", "nimble-strike", "tactical-debilitations", "vicious-debilitations", "methodical-debilitations", "sneak-adept", "haft-beatdown"],
+    12: ["bloody-debilitation", "critical-debilitation", "preparation", "spring-from-the-shadows", "fantastic-leap", "felling-shot", "ricochet-feint", "reactive-interference"],
+    14: ["instant-opening", "defensive-roll", "leave-an-opening", "stay-down"],
+    16: ["dispelling-slice", "perfect-distraction", "swift-elusion", "cognitive-loophole"],
+    18: ["powerful-sneak", "sanguine-evasion", "tricksters-ace"],
+    20: ["impossible-striker", "hidden-paragon", "reactive-distraction"],
 };
 
 /** Class features the code plays (the chassis plays the proficiency ones from the snapshot). */
@@ -142,61 +143,30 @@ const FEATURES = [
     "greater-weapon-specialization", "light-armor-mastery",
 ];
 
+const WEAPON_SLOT = ["racket-weapon", "starknives", "shortbow", "polearm"];
+
 const inert = (reason) => ({ status: "inert", reason });
 const unmodelled = (reason) => ({ status: "unmodelled", reason });
 
 const MARKS = {
     "eldritch-trickster": unmodelled("legacy racket (not remaster); not one of the Subclasses"),
-    "overextending-feint": unmodelled("trades the scoundrel's off-guard for a defensive penalty; not offered to the policy"),
     "plant-evidence": inert("planting an item; nothing in a fight"),
     "trap-finder": inert("traps; no benchmark encounter has one"),
-    "clever-gambit": unmodelled("a Step or Stride on a critical hit; repositioning the policy makes no use of"),
-    mobility: unmodelled("Stride without reactions; the engine's Reactive Strike on movement is not lifted"),
-    "strong-arm": inert("thrown weapons; no rogue line throws"),
-    "quick-draw": inert("drawing a weapon; every line starts armed"),
         mug: inert("the Steal changes nothing in a fight; the Strike is an ordinary one"),
-    predictable: unmodelled("a Sense Motive for AC against one foe; not written"),
-    "reactive-pursuit": unmodelled("following a retreating foe; the policy's foes rarely step away"),
-    sabotage: inert("damages an item with moving parts; no benchmark creature carries one"),
     "scoundrels-surprise": inert("needs a disguise kept up before the fight"),
-    "twin-distraction": unmodelled("stupefied after Twin Feint; stupefied has no effect in the engine"),
-    "haft-striker-stance": unmodelled("a two-handed hammer, spear or polearm's haft; no rogue line wields one"),
-    "scouts-warning": unmodelled("+1 to allies' initiative; initiative bonuses are not modelled"),
     "anticipate-ambush": inert("an exploration activity"),
-    "far-throw": inert("thrown weapons; no rogue line throws"),
-    "fog-cloak": inert("mist or fog; no benchmark battlefield has it"),
-    "light-step": inert("difficult terrain; no benchmark battlefield has it"),
-    "shove-down": unmodelled("a Trip after a Shove; Shove is not written"),
-    "watch-your-back": unmodelled("−2 to Will against fear for one foe; not written"),
-        bullseye: inert("thrown weapons; no rogue line throws"),
+    "fog-cloak": inert("mist or fog: no one in the party raises any"),
+    "light-step": inert("difficult ground: neither side lays any against the rogue"),
     "delay-trap": inert("traps; no benchmark encounter has one"),
-    "inspired-stratagem": unmodelled("an ally's check rolled twice once a day; not written"),
     "predictive-purchase-rogue": inert("buying items; nothing in a fight"),
-    "ricochet-stance-rogue": inert("thrown weapons; no rogue line throws"),
-    "sawtooth-grapple": unmodelled("needs a sawtooth saber and Grapple; not written"),
     "swipe-souvenir": inert("a Steal when escaping a grab; nothing in a fight"),
-    "methodical-debilitations": unmodelled("no flanking or no cover AC; the engine's flanking cannot be withheld from one creature"),
-    "sneak-adept": inert("Sneak; stealth in combat is not modelled"),
-    "haft-beatdown": unmodelled("needs Haft Striker Stance; no rogue line wields a haft"),
-    "fantastic-leap": unmodelled("a jump and a Strike; jumping is not modelled"),
-    "felling-shot": unmodelled("not played: «knocks a flier down; no benchmark creature flies» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
-    "ricochet-feint": inert("needs Ricochet Stance and a thrown weapon"),
-    "reactive-interference": unmodelled("disrupts an enemy's reaction; the engine's Reactive Strike cannot be interrupted"),
-    "stay-down": unmodelled("disrupts Stand; the engine's Stand cannot be interrupted"),
-    "sense-the-unseen": unmodelled("not played: «undetected creatures; none in the benchmark» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
+    "sense-the-unseen": unmodelled("no creature hides until the Roster uses Stealth (#209)"),
     "blank-slate": inert("detection and scrying; nothing in a fight"),
     "cloud-step": inert("Stride over water or air; nothing in the benchmark's fights"),
-    "cognitive-loophole": unmodelled("suppresses a mental effect on the rogue; enemy mental effects are not modelled"),
-    "cutthroat-grapple": unmodelled("needs Sawtooth Grapple"),
-    "perfect-distraction": unmodelled("a decoy and Undetected; stealth in combat is not modelled"),
-    "swift-elusion": unmodelled("repositioning; the policy makes no use of it"),
+    "cutthroat-grapple": unmodelled("answers an Escape, which the engine has nobody attempt"),
     "reconstruct-the-scene": inert("an investigation activity"),
     "implausible-infiltration": inert("moving through walls; nothing in the benchmark's fights"),
     "implausible-purchase-rogue": inert("buying items; nothing in a fight"),
-    "sanguine-evasion": unmodelled("vapor form at 0 Hit Points; not written"),
-    "tricksters-ace": unmodelled("a contingency spell chosen at preparations; not written"),
-    "hidden-paragon": unmodelled("invisibility after Hide; stealth in combat is not modelled"),
-    "reactive-distraction": unmodelled("needs Perfect Distraction; not written"),
 };
 
 export const meta = {
@@ -206,12 +176,31 @@ export const meta = {
     subclasses: ["thief", "ruffian", "scoundrel", "mastermind", "avenger"],
     defaultSubclass: "avenger",
     // The thief's default first, then every feat the spec plays of that level.
-    slots: Object.fromEntries(Object.entries(PLAYED).map(([l, list]) => {
+    // Slot 0 is the weapon: the racket's own, thrown starknives, a shortbow (the Dexterity rackets), or a polearm for its haft (the Strength ones).
+    slots: { 0: WEAPON_SLOT, ...Object.fromEntries(Object.entries(PLAYED).map(([l, list]) => {
         const def = LINES.thief[l];
         return [l, [def, ...list.filter((s) => s !== def)]];
-    })),
+    })) },
     handles: [...FEATURES, ...Object.values(PLAYED).flat()],
     marks: MARKS,
+    partial: {
+        "sneak-adept": "on Perfect Distraction's Sneak and Underhanded Assault's",
+        "quick-draw": "for thrown starknives: each is drawn with the throw",
+        "ricochet-feint": "for a scoundrel, whose Feint opens the foe to its melee attacks",
+        "sawtooth-grapple": "two sawtooth sabers at the rank of its martial weapons",
+        "twin-distraction": "stupefied's flat check to cast is not played",
+        "methodical-debilitations": "the flanking one; its other, against a raised shield or cover, has nothing to take away",
+        "scouts-warning": "+1, without the Scout exploration activity",
+        "cognitive-loophole": "the effect set aside is read as ended",
+        "sanguine-evasion": "the mist lasts the moment it takes to drift off, and an action to take shape again",
+        "tricksters-ace": "a 4th-rank Heal, as the rogue falls under a third of its Hit Points",
+        "hidden-paragon": "with Perfect Distraction, or cover to Hide behind",
+        "reactive-distraction": "only where there is cover or concealment to end in",
+        "clever-gambit": "used when its turn is done, to make the foe come after it",
+        sabotage: "bows and crossbows, at thin wood's Hardness 5 and Broken Threshold 10",
+        "felling-shot": "the creature falls prone; its flight matters to nothing else here",
+        "haft-striker-stance": "the haft does not serve feats that ask for two weapons, Twin Feint aside",
+    },
 };
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -270,6 +259,12 @@ const WEAPONS = {
     // equipment/pick.json: martial, 1d6 piercing, fatal d10; pick group (crit spec: +2 damage per weapon die).
     pick: { id: "pick", die: "d6", type: "piercing", traits: ["fatal-d10"], group: "pick" },
     // equipment/greatsword.json: martial, 1d12 slashing, versatile P; sword group. Gorum's favored weapon.
+    // equipment/{starknife,sawtooth-saber,longspear,glaive,shortbow}.json. The glaive is Shelyn's favored weapon, for an avenger.
+    starknife: { id: "starknife", die: "d4", type: "piercing", traits: ["agile", "deadly-d6", "finesse", "thrown-20", "versatile-s"], group: "knife" },
+    "sawtooth-saber": { id: "sawtooth-saber", die: "d6", type: "slashing", traits: ["agile", "finesse", "twin"], group: "sword" },
+    longspear: { id: "longspear", die: "d8", type: "piercing", traits: ["reach", "two-hand"], reach: 10, group: "spear" },
+    glaive: { id: "glaive", die: "d8", type: "slashing", traits: ["deadly-d8", "forceful", "reach", "two-hand"], reach: 10, group: "polearm" },
+    shortbow: { id: "shortbow", die: "d6", type: "piercing", traits: ["deadly-d10", "ranged"], range: 60, group: "bow" },
     greatsword: { id: "greatsword", die: "d12", type: "slashing", traits: ["versatile-p", "two-hand"], group: "sword" },
 };
 
@@ -299,6 +294,7 @@ function freshMemory() {
         marks: new Map(), rkBlocked: new WeakSet(), identified: new WeakSet(), acted: new WeakSet(), demoralized: new WeakSet(),
         prey: null, analyzed: null, poisoned: false, lastSneak: null, extraReactions: 0, defensiveRoll: false,
         inTurn: false, preparedRound: -1, masterStruck: new WeakSet(),
+        watched: new WeakSet(), overextended: null, predicted: null, ricochet: false, bullseye: false, haft: false, decoy: undefined,
     };
 }
 
@@ -390,7 +386,15 @@ function makeRogue(cfg) {
         if (target.effects.some((e) => e.slug === "rogue-debil-precise" && e.source === owner.id)) add({ formula: "2d6", type: action.type, precision: true });
         if (eligible && m.analyzed?.target === target) add({ formula: `${at({ 6: 2, 11: 3, 17: 4 }, level)}d6`, type: action.type, precision: true, when: "off-guard" });
         if (m.poisoned && !isRanged(action)) add({ formula: has("improved-poison-weapon") ? "2d4" : "1d4", type: "poison" });
-        return extra === (action.extra ?? []) ? action : { ...action, extra };
+        const aimed = m.bullseye && action.thrown ? { attack: action.attack + 1, ignoresConcealed: true, ignoresCover: true } : null;
+        return extra === (action.extra ?? []) && !aimed ? action : { ...action, extra, ...aimed };
+    };
+
+    /** Whether a Strike can be made as things stand: a throw by what it costs to have a knife in hand, the haft in its stance. */
+    const ready = (owner, action) => {
+        const m = mem(owner);
+        if (action.throwAs) return action.throwAs === (m.ricochet || has("quick-draw") ? "ready" : "drawn");
+        return !action.haft || m.haft;
     };
 
     /** Run `fn` with the rogue's mark laid on `target`, as it would be during the rogue's Strike. */
@@ -406,7 +410,7 @@ function makeRogue(cfg) {
     /** The policy's worth of one of the rogue's Strikes against `target` at a MAP, as it would be rolled. */
     const strikeScore = (fight, owner, action, target, attacksMade, actionsLeft = 3, force = false) =>
         // A melee Strike at a foe out of reach is worth nothing now: the Stride to reach it is another action.
-        !isRanged(action) && distance(owner, target) > (action.reach ?? 5) ? 0 : withMark(fight, owner, target, action, () => scoreOf(fight, owner, { action: adjust(fight, owner, action, target), targets: [target] }, { attacksMade, actionsLeft }), force);
+        !ready(owner, action) || (!isRanged(action) && distance(owner, target) > (action.reach ?? 5)) ? 0 : withMark(fight, owner, target, action, () => scoreOf(fight, owner, { action: adjust(fight, owner, action, target), targets: [target] }, { attacksMade, actionsLeft }), force);
 
     /** A Strike outside the engine's own executor (a reaction, a feat's two Strikes): adjusted and marked like any other. */
     const rogueStrike = (fight, owner, action, target, { reaction = false, force = false } = {}) => {
@@ -451,7 +455,7 @@ function makeRogue(cfg) {
     };
     const reactionLeft = (owner) => !owner.reactionUsed || mem(owner).extraReactions > 0;
 
-    return { has, tricks, debilitating, double, master, surprise, sneakAvg, sneakEligible, critSpecWith, markApplies, offGuardTo, adjust, withMark, strikeScore, rogueStrike, consumeOnce, markGain, useReaction, reactionLeft, level, racket, weapon, sneakDice, strikingDice, skills };
+    return { has, ready, mem, odds, rollSkill, tricks, debilitating, double, master, surprise, sneakAvg, sneakEligible, critSpecWith, markApplies, offGuardTo, adjust, withMark, strikeScore, rogueStrike, consumeOnce, markGain, useReaction, reactionLeft, level, racket, weapon, sneakDice, strikingDice, skills };
 }
 
 /* ------------------------------------------------------------------------------------------------ */
@@ -487,8 +491,9 @@ const saveDC = (t, save) => 10 + saveOf(t, save);
 function feintAction(R, strikes) {
     return {
         id: "feint", kind: "custom", cost: 1, traits: ["mental"],
+        // ricochet-feint.json (12th): in Ricochet Stance, within the thrown weapon's first range increment.
         candidates: (fight, actor) => foesOf(fight, actor)
-            .filter((f) => distance(actor, f) <= reachOf(actor))
+            .filter((f) => distance(actor, f) <= Math.max(reachOf(actor), R.has("ricochet-feint") && mem(actor).ricochet ? strikes.find((s) => s.thrown)?.range ?? 0 : 0))
             .filter((f) => { const m = mem(actor).marks.get(f); return !m || m.once || (m.phase === "end" && m.turns < 2); })
             .map((f) => ({ targets: [f] })),
         score: (fight, actor, cand, state) => {
@@ -550,7 +555,7 @@ function demoralizeAction(R, strikes) {
             .map((f) => ({ targets: [f] })),
         score: (fight, actor, cand, state) => {
             const t = cand.targets[0];
-            const p = odds(actor, "intimidation", R.skills.intimidation, t, saveDC(t, "will"), DC);
+            const p = odds(actor, "intimidation", R.skills.intimidation, t, saveDC(t, "will"), DC, mem(actor).watched.has(t) ? 2 : 0);
             const scare = (v) => effectValue(fight, actor, t, { type: "condition", slug: "frightened", value: v });
             const dread = R.has("dread-striker") && !R.markApplies(fight, actor, t, strikes[0])
                 ? R.markGain(fight, actor, strikes, t, state.attacksMade, state.actionsLeft - 1, { nextTurn: false }) : 0;
@@ -563,6 +568,8 @@ function demoralizeAction(R, strikes) {
 function demoralize(fight, actor, R, target, bonus, action = { id: "demoralize" }) {
     mem(actor).demoralized.add(target);
     const rollExtra = bonus ? [{ slug: "youre-next", value: bonus, type: "circumstance", source: null, domains: [] }] : [];
+    // Watch Your Back: −2 to the target's Will against fear.
+    if (mem(actor).watched.has(target)) rollExtra.push({ slug: "watch-your-back", value: 2, type: "untyped", source: null, domains: [] });
     const r = rollSkill(fight, actor, { skill: "intimidation", base: R.skills.intimidation, target, dcBase: saveDC(target, "will"), dcDomains: DOMAINS.saveDC("will"), rollExtra, action });
     if (r.degree >= 2) addCondition(target, { slug: "frightened", value: r.degree === 3 ? 2 : 1, source: actor.id, feature: action.id });
 }
@@ -640,15 +647,16 @@ function huntPreyAction(R, strikes) {
 function twinFeintAction(R, main, off) {
     return {
         id: "twin-feint", kind: "custom", cost: 2, traits: ["attack"], attacksCounted: 2,
-        candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= reachOf(actor)).map((f) => ({ targets: [f] })),
+        candidates: (fight, actor) => (R.ready(actor, off) ? foesOf(fight, actor).filter((f) => distance(actor, f) <= Math.min(main.reach ?? 5, off.reach ?? 5)).map((f) => ({ targets: [f] })) : []),
         score: (fight, actor, cand, state) => {
             const t = cand.targets[0];
-            return R.strikeScore(fight, actor, main, t, state.attacksMade, state.actionsLeft) + R.strikeScore(fight, actor, off, t, state.attacksMade + 1, state.actionsLeft, true);
+            return R.strikeScore(fight, actor, main, t, state.attacksMade, state.actionsLeft) + R.strikeScore(fight, actor, off, t, state.attacksMade + 1, state.actionsLeft, true) + (R.has("twin-distraction") ? 0.1 * threatPerAction(fight, t) : 0);
         },
         run: (fight, actor, choice) => {
             const t = choice.targets[0];
-            R.rogueStrike(fight, actor, main, t);
-            R.rogueStrike(fight, actor, off, t, { force: true });
+            const first = R.rogueStrike(fight, actor, main, t);
+            const second = R.rogueStrike(fight, actor, off, t, { force: true });
+            if (R.has("twin-distraction") && first?.degree >= 2 && second?.degree >= 2 && isUp(t)) saveAction(fight, actor, { action: TWIN_DISTRACTION, targets: [t] });
         },
     };
 }
@@ -704,7 +712,8 @@ function underhandedAction(R, strikes) {
             if (distance(actor, t) > reachOf(actor)) moveToward(null, actor, t, 1000, reachOf(actor));
             const rollExtra = [{ slug: "underhanded", value: -2, type: "untyped", source: null, domains: [] }];
             const r = rollSkill(fight, actor, { skill: "stealth", base: R.skills.stealth, target: t, dcBase: perceptionDC(t), dcDomains: PERCEPTION_DC, rollExtra, action: choice.action });
-            if (r.degree >= 2) R.rogueStrike(fight, actor, main, t, { force: true });
+            // Sneak Adept (10th): a failure is a success.
+            if (r.degree >= (R.has("sneak-adept") ? 1 : 2)) R.rogueStrike(fight, actor, main, t, { force: true });
         },
     };
 }
@@ -811,7 +820,7 @@ function preparationAction(R, strikes) {
 /*  Debilitations                                                                                    */
 /* ------------------------------------------------------------------------------------------------ */
 
-const DEBIL_EFFECTS = ["rogue-debil-precise", "rogue-debil-weakness", "rogue-debil-noreact"];
+const DEBIL_EFFECTS = ["rogue-debil-flank", "rogue-debil-precise", "rogue-debil-weakness", "rogue-debil-noreact"];
 const DEBIL_FEATURES = new Set(["debilitating-strike", "precise-debilitations", "vicious-debilitations", "heartless-debilitations", "critical-debilitation"]);
 
 function clearDebilitations(owner, target) {
@@ -853,6 +862,14 @@ function debilitationOptions(fight, owner, R, target, crit) {
                 addEffect(target, { slug: "rogue-debil-noreact", feature: "tactical-debilitations", expiry: expiry() }, owner.id);
                 target.reactionUsed = true;
             },
+        };
+    }
+    if (R.has("methodical-debilitations")) {
+        // methodical-debilitations.json (10th): the target neither flanks nor helps an ally flank; worth the −2 its side loses on the attacks of those beside a friend of the rogue's.
+        const beside = fight.combatants.filter((f) => f.side === target.side && f !== target && isUp(f) && fight.combatants.some((a) => a.side === owner.side && isUp(a) && distance(a, f) <= reachOf(f) && distance(a, target) <= reachOf(target)));
+        out.flanks = {
+            worth: beside.length ? 0.1 * 2 * 2 * (threatPerAction(fight, target) + beside.reduce((s, f) => s + threatPerAction(fight, f), 0)) : 0,
+            apply: () => addEffect(target, { slug: "rogue-debil-flank", feature: "methodical-debilitations", cannotFlank: true, expiry: expiry() }, owner.id),
         };
     }
     if (R.has("bloody-debilitation")) {
@@ -993,7 +1010,7 @@ function roguePlugin(R, strikes) {
                 for (const c of fight.combatants) c.effects = c.effects.filter((e) => !(e.slug === "gang-up" && e.source === owner.id));
                 owner.effects = owner.effects.filter((e) => !(["deny-advantage", "nimble-dodge"].includes(e.slug) && e.source === owner.id));
                 // Nimble Strike: a melee Strike at the dodged attacker, at no multiple attack penalty.
-                if (mem(owner).dodged === actor && R.has("nimble-strike") && isUp(owner) && isUp(actor) && distance(owner, actor) <= reachOf(owner)) {
+                if (mem(owner).dodged === actor && R.has("nimble-strike") && meleeStrike() && isUp(owner) && isUp(actor) && distance(owner, actor) <= reachOf(owner)) {
                     R.rogueStrike(fight, owner, meleeStrike(), actor, { reaction: true });
                 }
                 mem(owner).dodged = null;
@@ -1027,7 +1044,7 @@ function roguePlugin(R, strikes) {
                 if (actor === owner) mem(owner).hidden?.delete(target);
                 if (actor !== owner) {
                     // Opportune Backstab: an ally's melee hit on a creature in the rogue's reach.
-                    if (R.has("opportune-backstab") && actor.side === owner.side && degree >= 2 && !isRanged(action) && isUp(target)
+                    if (R.has("opportune-backstab") && meleeStrike() && actor.side === owner.side && degree >= 2 && !isRanged(action) && isUp(target)
                         && isUp(owner) && distance(owner, target) <= reachOf(owner) && R.reactionLeft(owner)) {
                         R.useReaction(owner);
                         R.rogueStrike(fight, owner, meleeStrike(), target, { reaction: true });
@@ -1098,21 +1115,36 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         // Ruffian and avenger: medium armor at the rank of light armor (trained, expert at 13, master at 19).
         overrides: armor.category === "medium" ? { armor: ranks.light } : {},
     });
-    const w = WEAPONS[r.weapon];
+    const strong = r.key === "str";
+    const slot = picks[0] === "polearm" ? strong : ["starknives", "shortbow"].includes(picks[0]) ? !strong : false;
+    const arms = slot ? picks[0] : null;
+    const sabers = feats.has("sawtooth-grapple") && !strong && !arms;
+    const w = WEAPONS[arms === "starknives" ? "starknife" : arms === "shortbow" ? "shortbow" : arms === "polearm" ? (racket === "avenger" ? "glaive" : "longspear") : sabers ? "sawtooth-saber" : r.weapon];
     const strikingDice = Number(weaponStrike(c, { ...w, attribute: r.key }).damage.match(/^(\d+)d/)[1]);
     const sneakDice = at({ 1: 1, 5: 2, 11: 3, 17: 4 }, level);
     const sneak = (type) => [{ formula: `${sneakDice}d6`, type, precision: true, when: "off-guard", sneak: true }];
     const finesseAttr = (weapon) => (r.key === "str" ? "str" : weapon.traits.includes("finesse") ? "dex" : "str");
     const strike = {
-        ...weaponStrike(c, { ...w, attribute: finesseAttr(w), damageAttribute: r.damageAttribute, extra: sneak(w.type) }),
+        ...weaponStrike(c, { ...w, attribute: w.range ? "dex" : finesseAttr(w), damageAttribute: w.range ? null : r.damageAttribute, extra: sneak(w.type) }),
         group: w.group,
         // blind-fight.json (8th): no flat check to target a concealed creature.
         ...(feats.has("blind-fight") ? { ignoresConcealed: true } : {}),
     };
     const strikes = [strike];
-    const twin = feats.has("twin-feint") && !w.traits.includes("two-hand");
+    if (arms === "starknives") {
+        // Thrown: Strength to damage, as a thrown weapon's; Strong Arm (2nd) 10 feet farther; Far Throw (6th) −1 an increment. A knife is drawn for each throw, an action more, unless Quick Draw does it or Ricochet Stance brings it back.
+        const knife = {
+            ...weaponStrike(c, { ...WEAPONS.starknife, id: "starknife-thrown", attribute: "dex", damageAttribute: "str", range: 20 + (feats.has("strong-arm") ? 10 : 0), extra: sneak("piercing") }),
+            traits: ["agile", "deadly-d6", "finesse", "thrown-20", "versatile-s", "ranged"], group: "knife", thrown: true, ...(feats.has("far-throw") ? { incrementPenalty: 1 } : {}), ...(feats.has("blind-fight") ? { ignoresConcealed: true } : {}),
+        };
+        strikes.push({ ...knife, throwAs: "ready" }, { ...knife, id: "starknife-drawn", cost: 2, throwAs: "drawn" });
+    }
+    const haft = arms === "polearm" && feats.has("haft-striker-stance")
+        ? { ...weaponStrike(c, { id: "haft", die: "d4", type: "bludgeoning", traits: ["agile", "finesse"], attribute: "str", damageAttribute: "str", extra: sneak("bludgeoning") }), group: "club", offhand: true, haft: true } : null;
+    if (haft) strikes.push(haft);
+    const twin = feats.has("twin-feint") && !arms && !w.traits.includes("two-hand");
     if (twin) {
-        const o = WEAPONS.shortsword;
+        const o = sabers ? WEAPONS["sawtooth-saber"] : WEAPONS.shortsword;
         strikes.push({
             ...weaponStrike(c, { ...o, id: "shortsword-offhand", attribute: finesseAttr(o), damageAttribute: racket === "thief" ? "dex" : "str", extra: sneak(o.type) }),
             group: o.group, offhand: true,
@@ -1123,16 +1155,24 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const skills = {
         stealth: skillModifier(c.attr.dex, primarySkill(level), level),
         acrobatics: skillModifier(c.attr.dex, secondarySkill(level), level),
-        thievery: skillModifier(c.attr.dex, racket === "thief" ? primarySkill(level) : 1, level),
-        deception: skillModifier(c.attr.cha, racket === "scoundrel" ? primarySkill(level) : 1, level),
+        thievery: skillModifier(c.attr.dex, racket === "thief" ? primarySkill(level) : feats.has("sabotage") ? secondarySkill(level) : 1, level),
+        deception: skillModifier(c.attr.cha, racket === "scoundrel" ? primarySkill(level) : feats.has("overextending-feint") ? secondarySkill(level) : 1, level),
         intimidation: skillModifier(c.attr.cha, intimidationRank, level),
         society: skillModifier(c.attr.int, racket === "mastermind" ? primarySkill(level) : 0, level),
-        athletics: skillModifier(c.attr.str, r.trip ? secondarySkill(level) : 0, level),
+        athletics: skillModifier(c.attr.str, r.trip || ["stay-down", "fantastic-leap", "sawtooth-grapple"].some((f) => feats.has(f)) ? secondarySkill(level) : 0, level),
         religion: skillModifier(c.attr.wis, racket === "avenger" ? 1 : 0, level),
     };
     const R = makeRogue({ level, racket, feats, weapon: w, sneakDice, strikingDice, skills: { ...skills, intimidationRank } });
 
-    const actions = [...strikes];
+    const thieveryRank = racket === "thief" ? primarySkill(level) : feats.has("sabotage") ? secondarySkill(level) : 1;
+    const off = strikes.find((s) => s.offhand && !s.haft);
+    const cfg = {
+        perception: c.perception, trip: !!r.trip, haft, thieveryRank, thrown: strikes.find((s) => s.thrown) ?? null,
+        // Sawtooth Grapple's second saber.
+        sabers: sabers ? [strike, off ?? { ...strike, id: "sawtooth-saber-offhand", offhand: true }] : null,
+    };
+    const actions = [...strikes, ...extraActions(R, strikes, cfg)];
+    if (haft && feats.has("twin-feint")) actions.push(twinFeintAction(R, strike, haft));
     if (racket === "scoundrel") actions.push(feintAction(R, strikes));
     if (racket === "mastermind") actions.push(recallKnowledgeAction(R, strikes));
     if (racket === "avenger") actions.push(huntPreyAction(R, strikes));
@@ -1185,8 +1225,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             for (const f of choice.targets) {
                 if (rollSkill(fight, actor, { skill: "stealth", base: R.skills.stealth, target: f, dcBase: perceptionDC(f), dcDomains: PERCEPTION_DC }).degree >= 2) from.add(f.id);
             }
-            actor.effects = actor.effects.filter((e) => !e.hidden);
-            if (from.size) addEffect(actor, { slug: "hidden", hidden: true, from }, actor.id);
+            slipAway(fight, actor, R, from);
         },
     });
     // spring-from-the-shadows.json (12th, 1 action): Stride up to the Speed to a creature the rogue is hidden from and Strike it, still hidden until after the Strike.
@@ -1250,11 +1289,14 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         skills,
         saveAdjustments: saveAdjustmentsAt("rogue", level),
         actions,
-        plugins: [roguePlugin(R, strikes)],
+        ...(arms === "shortbow" ? { formation: "back", backDistance: 25 } : {}),
+        ...(feats.has("scouts-warning") ? { warnsAllies: 1 } : {}),
+        plugins: [roguePlugin(R, strikes), extraPlugin(R, strikes, cfg)],
         policy: {
             // A Strike is scored as it will be rolled: adjusted, with the rogue's own off-guard laid on.
             score: (cand, { fight, actor, state }) => {
                 if (cand.action.kind !== "strike") return undefined;
+                if (!R.ready(actor, cand.action)) return 0;
                 const target = cand.targets[0];
                 const a = R.adjust(fight, actor, cand.action, target);
                 if (a === cand.action && !R.markApplies(fight, actor, target, a)) return undefined;
@@ -1262,6 +1304,6 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             },
         },
         coverage: { modelled, unmodelled: unmodelledList },
-        notes: { racket, armor: armor.name, weapon: w.id, sneakAttack: `${sneakDice}d6`, feats: [...feats], picks: Object.keys(picks).length ? picks : undefined },
+        notes: { racket, armor: armor.name, weapon: w.id, arms: arms ?? undefined, sneakAttack: `${sneakDice}d6`, feats: [...feats], picks: Object.keys(picks).length ? picks : undefined },
     };
 }
