@@ -67,6 +67,7 @@
  * puppeteer — it is the method built to stand at the front (build/sim-checks/necromancer.mjs).
  */
 import { AREA_CAP, dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
+import { summonPlugin, summonSpell, sustainSummon } from "./summons.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
 import { moveToward } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isUp, makeCombatant } from "../engine/state.mjs";
@@ -90,6 +91,7 @@ const LINES = {
 
 /** Feats this spec's code plays. */
 const PLAYED = [
+    "conjurer-of-corpses",
     "effortless-concentration", "widespread-fascination", "the-hallowed-dead", "the-unholy-dead", "deathly-scream", "draining-strike", "muscle-barrier", "song-of-the-soul",
     "body-shield", "bony-barrage", "bind-heroic-spirit", "bloody-tendrils", "bone-burst", "reclaim-power", "zombie-horde-necromancer",
     "steady-spellcasting", "conglomerate-of-limbs", "final-spite", "expanded-necromancy", "quickened-casting", "become-as-spirit", "endless-return",
@@ -117,7 +119,7 @@ export const meta = {
         1: ["blood", "bone", "flesh", "spirit"],
         2: ["deathly-scream", "draining-strike", "muscle-barrier", "song-of-the-soul", "widespread-fascination", "the-hallowed-dead"],
         4: ["bony-barrage", "body-shield"],
-        6: ["zombie-horde-necromancer", "bind-heroic-spirit", "bloody-tendrils", "bone-burst", "reclaim-power", "steady-spellcasting"],
+        6: ["conjurer-of-corpses", "zombie-horde-necromancer", "bind-heroic-spirit", "bloody-tendrils", "bone-burst", "reclaim-power", "steady-spellcasting"],
         8: ["conglomerate-of-limbs", "final-spite"],
         10: ["expanded-necromancy", "quickened-casting"],
         12: ["endless-return", "reinforced-skeleton", "grave-focus", "thick-skin", "sanguine-mastery", "become-as-spirit"],
@@ -157,7 +159,7 @@ export const meta = {
             "not played: «the benchmark's creatures deal no void or poison» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["void-siphon-necromancer", "poison-drinker"],
             "not played: «only holy or unholy creatures take its damage; the benchmark's are neither» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["corrupted-ground", "hallowed-earth"],
             "a spellshape the engine's spellshapes do not include": ["conceal-spell", "vampiric-spell", "infuse-void"],
-            "summons are not modelled": ["conjurer-of-corpses", "reanimate-foe"],
+            "summons are not modelled": ["reanimate-foe"],
             "a mass Stride and an encumbrance check on the line": ["march-of-the-dead"],
             "a maneuver by spell attack once per 10 minutes": ["desperate-surge"],
             "a field of roses that makes thralls of the bleeding: lingering areas beyond the horde are not played": ["blossoming-gore"],
@@ -912,6 +914,12 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const standing = feats.has("final-union") ? [{ slug: "final-union", feature: "final-union", modifiers: [{ domains: ["attack", "saving-throw"], value: 2, type: "status" }] }] : [];
     const hp = c.hp + (feats.has("thick-skin") ? level : 0);
     const coverage = coverageOf(meta, [...classFeatureSlugs(CLS, level), method, fascination, ...feats]);
+    // conjurer-of-corpses.json (6th): the summon undead spell, at the top two ranks it has slots for.
+    const summons = [];
+    if (feats.has("conjurer-of-corpses")) {
+        for (const r of [top, top - 1].filter((x) => x >= 1 && slots[x] > 0)) summons.push(summonSpell({ id: `summon-undead-${r}`, name: "Summon Undead", rank: r, traits: ["undead"], feature: "conjurer-of-corpses" }));
+        if (summons.length) summons.push(sustainSummon());
+    }
     return {
         id: seat, name: `Necromancer (${method}, ${fascination})`, side: "party", level,
         ...(method === "puppeteer" ? { formation: "back" } : {}),
@@ -922,10 +930,10 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         ...(standing.length ? { standing } : {}),
         reaperWeapon: weapon,
         resources: { slots, focus },
-        actions,
+        actions: [...actions, ...summons],
         ...(feats.has("effortless-concentration") ? { freeSustain: EFFORTLESS } : {}),
         policy: casterPolicy(method === "reaper" ? reaperGate(weapon) : undefined),
-        plugins: [necromancerPlugin(cfg), casterPlugin({ feats, label: "necromancer" })],
+        plugins: [necromancerPlugin(cfg), casterPlugin({ feats, label: "necromancer" }), ...(summons.length ? [summonPlugin()] : [])],
         coverage,
         notes: { method, fascination, armor: armor.name, feats: [...feats] },
     };

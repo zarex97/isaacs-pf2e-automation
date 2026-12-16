@@ -164,6 +164,22 @@ export class Fight {
     }
 
     /**
+     * A creature brought into the fight (a summon spell, a raised corpse): a companion on its caster's side and seat, whose damage is
+     * its caster's, set down within 30 feet of the nearest foe and acting when its caster Sustains it (`subTurn`).
+     */
+    summon(owner, spec, { life = 10 } = {}) {
+        const id = `${owner.id}:summon:${(this.summoned = (this.summoned ?? 0) + 1)}`;
+        const c = makeCombatant({ ...spec, id, name: spec.name ?? id, side: owner.side, seat: owner.seat, companionOf: owner.id, plugins: [], formation: undefined }, { ...owner.position });
+        c.summonedRound = this.round;
+        c.summonLife = life;
+        this.combatants.push(c);
+        this.byId.set(id, c);
+        const foe = foesOf(this, owner).filter(isUp).sort((a, b) => gridDistance(owner, a) - gridDistance(owner, b))[0];
+        if (foe) moveToward(this, c, foe, 30, 5);
+        return c;
+    }
+
+    /**
      * A combatant's actions inside another's turn: a commanded companion's. No start-of-turn bookkeeping, just the
      * policy choosing up to `actions` actions.
      */

@@ -53,6 +53,7 @@
  *     https://www.reddit.com/r/Pathfinder2e/comments/1dv8gj4/, legacy orders (Jul 2026) https://www.reddit.com/r/Pathfinder2e/comments/1ukzgid/
  */
 import { addCondition, addEffect } from "../rules/conditions.mjs";
+import { summonPlugin, summonSpell, sustainSummon } from "./summons.mjs";
 import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS } from "../rules/degree.mjs";
 import { checkAction, heal, saveAction } from "../engine/actions.mjs";
@@ -124,6 +125,7 @@ const LINES = {
 };
 
 const PLAYED = [
+    "call-of-the-wild", "elemental-summons",
     "overwhelming-energy",
     "druid-spellcasting", "druidic-order", "shield-block", "primal-hierophant", "expert-spellcaster", "master-spellcaster",
     "legendary-spellcaster", "fortitude-expertise", "reflex-expertise", "perception-expertise", "medium-armor-expertise",
@@ -147,8 +149,8 @@ export const meta = {
     subclasses: Object.keys(ORDERS), defaultSubclass: "cultivation",
     slots: {
         1: ["widen-spell", "reach-spell"],
-        2: ["order-explorer"],
-        4: ["order-magic", "form-control", "mature-animal-companion-druid", "rip-and-tear", "brutal-crush"],
+        2: ["order-explorer", "call-of-the-wild"],
+        4: ["order-magic", "elemental-summons", "form-control", "mature-animal-companion-druid", "rip-and-tear", "brutal-crush"],
         6: ["storm-retribution", "toppling-transformation", "grown-of-oak", "hedge-prison", "fungal-exhalation", "instinctive-support", "current-spell", "misty-transformation", "steady-spellcasting"],
         8: ["wind-caller", "ferocious-shape", "floral-restoration", "incredible-companion-druid", "soaring-shape", "deimatic-display", "raise-menhir"],
         10: ["overwhelming-energy", "soaring-shape", "side-by-side-druid", "plant-shape", "elemental-shape", "healing-transformation", "thunderclap-spell"],
@@ -172,7 +174,7 @@ export const meta = {
         ...INERT("a weapon proficiency or specialization for a caster who never Strikes outside a battle form", ["weapon-expertise", "druid-weapon-expertise", "weapon-specialization"]),
         ...INERT("weather penalties and concealment the benchmark has none of", ["storm-born"]),
         ...UNMODELLED("legacy order (Secrets of Magic), not remastered", ["flame-order", "stone-order", "wave-order"]),
-        ...UNMODELLED("summons are not modelled", ["call-of-the-wild", "elemental-summons", "primal-summons"]),
+        ...UNMODELLED("a summoned ally empowered with an element: not written", ["primal-summons"]),
         ...UNMODELLED("difficult or hazardous terrain is not modelled on the grid", ["snowdrift-spell", "garland-spell"]),
         ...UNMODELLED("the advanced maneuver's text lives in the animal companion module, not the packs", ["primal-howl"]),
         ...UNMODELLED("a delayed, triggered spell has no seat in the engine", ["sow-spell"]),
@@ -767,6 +769,13 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         if (actor === owner && action.held) owner.memory[`${action.held}:round`] = fight.round;
     } } });
 
+    // call-of-the-wild.json (2nd) and elemental-summons.json (4th): a prepared spell of a rank becomes Summon Animal or Plant, or Summon Elemental; the top two ranks here.
+    const summons = [];
+    for (const r of [top, top - 1].filter((x) => x >= 1 && slots[x] > 0)) {
+        if (has("call-of-the-wild")) summons.push(summonSpell({ id: `summon-animal-${r}`, name: "Summon Animal", rank: r, traits: ["animal", "plant"], feature: "call-of-the-wild" }));
+        if (has("elemental-summons")) summons.push(summonSpell({ id: `summon-elemental-${r}`, name: "Summon Elemental", rank: r, traits: ["elemental"], feature: "elemental-summons" }));
+    }
+    if (summons.length) summons.push(sustainSummon());
     const shield = { ac: 2, hardness: shieldHardness(level) };
     const coverage = coverageOf(feats, { handles: new Set(PLAYED), marks: meta.marks, extraModelled: [paizoItem(order.feature)?.name ?? subclass] });
     return {
@@ -778,11 +787,11 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         shield,
         reactions: ["shield-block"],
         resources: { slots, focus },
-        actions: [...actions, ...shaped],
+        actions: [...actions, ...shaped, ...summons],
         ...(companions.length ? { companions } : {}),
         ...(has("effortless-concentration") ? { freeSustain: EFFORTLESS } : {}),
         policy: casterPolicy(gate),
-        plugins: [...plugins, casterPlugin({ feats, refill: has("primal-focus"), label: "druid" })],
+        plugins: [...plugins, casterPlugin({ feats, refill: has("primal-focus"), label: "druid" }), ...(summons.length ? [summonPlugin()] : [])],
         coverage,
         notes: { order: subclass, feats: [...feats] },
     };
