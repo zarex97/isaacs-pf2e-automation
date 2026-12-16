@@ -53,6 +53,12 @@ export function makeCombatant(spec, position = 0) {
 }
 
 /** Able to act and to be fought: alive, above 0 Hit Points, awake. */
+/** Whether a creature carries any of the traits (a bestiary creature's, or one a spec declares: holy, unholy, undead…). */
+export function hasTrait(c, ...traits) {
+    const own = c?.spec?.traits;
+    return !!own && traits.flat().some((t) => own.includes(t));
+}
+
 export function isUp(c) {
     return !c.dead && c.hp > 0 && !has(c, "unconscious");
 }

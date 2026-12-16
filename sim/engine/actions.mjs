@@ -27,7 +27,7 @@ import { addCondition, addEffect, cannotMove, concealmentDC, has, modifiersOn, r
 import { applyIWR, instancesOf, readDamage, rollDamage } from "../rules/damage.mjs";
 import { iwrAgainst } from "./iwr.mjs";
 import { rollFormula } from "../rules/dice.mjs";
-import { alliesOf, distance, featureOf, foesOf, isRanged, isUp, reachOf, saveOf, skillOf } from "./state.mjs";
+import { alliesOf, distance, featureOf, foesOf, hasTrait, isRanged, isUp, reachOf, saveOf, skillOf } from "./state.mjs";
 import { cornerAt, centreOf, flanks, inArea, inReach, moveToward, pushAway, retreat } from "./grid.mjs";
 import { fileCredits, resolveRoll } from "./resolve.mjs";
 import { begin as beginSustained, markSustained, restamp, snapshot, watch as watchSustained } from "./sustain.mjs";
@@ -76,7 +76,10 @@ export function strikeSetup(fight, actor, action, target, { attacksMade = actor.
             dcExtra.push({ slug: "off-guard", value: -2, type: "circumstance", source: f.id, domains: ["ac"], feature: "flanking" });
         }
     }
-    const instances = [...instancesOf(action.damage, action.type ?? "untyped"), ...(action.extra ?? [])];
+    // Dice that ride a Strike only against some creatures (Sanctify Armament's spirit against the opposed trait, a Bane's):
+    // `extraDamage: [{ traits?, damage, type }]` on the action or on an effect its actor carries; no `traits` means any target.
+    const rides = [...(action.extraDamage ?? []), ...actor.effects.flatMap((e) => e.extraDamage ?? [])].filter((e) => !e.traits || hasTrait(target, e.traits));
+    const instances = [...instancesOf(action.damage, action.type ?? "untyped"), ...(action.extra ?? []), ...rides.flatMap((e) => instancesOf(e.damage, e.type))];
     return {
         roller: actor,
         rollBase: action.attack,
