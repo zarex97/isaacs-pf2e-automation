@@ -92,13 +92,15 @@ import { CRITICAL_SUCCESS, SUCCESS } from "../rules/degree.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
 import { addObstacle, moveToward, pointToward, removeObstacles, retreat } from "../engine/grid.mjs";
 import { bestFog, bestMounds, bestWall, worthOf } from "./walls.mjs";
-import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, hasTrait, isUp } from "../engine/state.mjs";
 import { planValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { chassisFor, featureLevel, saveAdjustmentsAt } from "./paizo.mjs";
 
 const SLUG = "kineticist";
 const ELEMENTS = ["air", "earth", "fire", "metal", "water", "wood"];
+/** versatile-blasts.json: the second damage types each element's blast may take. */
+const VERSATILE = { air: ["cold"], earth: ["poison"], fire: ["cold"], metal: ["electricity"], water: ["acid"], wood: ["poison"] };
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  Default lines                                                                                   */
@@ -183,6 +185,8 @@ const PLAYED = [
     "lava-leap", "whirling-grindstone", "molten-wire", "roiling-mudslide", "lightning-rod", "rising-hurricane", "ash-strider", "elemental-artillery", "steam-knight",
     // general
     "weapon-infusion", "two-element-infusion", "chain-infusion", "aura-shaping", "effortless-impulse", "imperious-aura", "kinetic-pinnacle", "elemental-overlap", "safe-elements",
+    // walls, mounds and fog (classes/walls.mjs) and the blast's second damage type
+    "rock-rampart", "wooden-palisade", "scrap-barricade", "barrier-of-boreal-frost", "architect-of-flame", "hedge-maze", "jagged-berms", "impenetrable-fog", "versatile-blasts",
 ];
 
 /** Class features the spec plays (chassis ranks and the gate's machinery). */
@@ -198,13 +202,12 @@ const UTILITY = "utility or exploration; nothing in the benchmark's fights";
 
 const MARKS = {
     // Features with nothing to play.
-    "extract-element": unmodelled("not played: «only against creatures of the kineticist's element; the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
     "reflow-elements": inert("retraining at daily preparations"),
     "double-reflow": inert("retraining at daily preparations"),
     "weapon-expertise": inert("weapon proficiency; no blast uses it"),
     "weapon-specialization": inert("adds to weapon damage domains, which no blast uses (elemental-blast.ts)"),
     // General feats.
-    "extended-kinesis": inert(UTILITY), "versatile-blasts": unmodelled("not played: «other damage types; no benchmark creature resists the blast's own» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
+    "extended-kinesis": inert(UTILITY),
     "elemental-familiar-kineticist": inert("a familiar's utility"), "kinetic-activation": inert("activating items; none in the benchmark"),
     "voice-of-elements": inert("speech with elementals"), "command-elemental": unmodelled("not played: «only against elementals; the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
     "counter-element": unmodelled("not played: «counters effects with the kineticist's element trait; no benchmark creature has one» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
@@ -1590,7 +1593,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         const B = BLAST[el];
         const die2 = impulseJunction.has(el) && el === "fire" ? STEP[B.die] : B.die;
         const base = {
-            kind: "strike", attack, type: B.type, element: el, blast: true, impulse: true,
+            kind: "strike", attack, type: B.type, element: el, blast: true, impulse: true, ...(cfg.feats.has("versatile-blasts") ? { alt: VERSATILE[el] } : {}),
             traits: ["impulse", "kineticist", "primal", el], ...crit(el),
         };
         const one = { ...base, id: `blast-${el}`, name: `Elemental Blast (${B.name})`, damage: `${blastDice}d${B.die}`, range: B.range, maxRange: B.range };
@@ -1653,6 +1656,25 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     for (const slug of ["armor-in-earth", "metal-carapace", "hardwood-armor", "deflecting-wave", "consume-power", "calcifying-sand", "volcanic-escape", "spike-skin"]) if (has(slug)) played.add(slug);
 
     const extra = [];
+    // extract-element.json (3rd, impulse, 1 action): a creature of one of the kineticist's elements takes the rank in d4s (Fortitude against the class DC); on a success or worse
+    // the kineticist's impulses ignore its resistances and immunities and it is -1 to AC and saves, for the fight.
+    {
+        const mine = elements;
+        const extractSave = { id: "extract-element", kind: "save", dc: "class", save: "fortitude", basic: true, damage: `${Math.ceil(level / 2)}d4`, type: "untyped", feature: "extract-element", traits: ["impulse", "kineticist", "primal"] };
+        extra.push(customImpulse({
+            id: "extract-element", name: "Extract Element", elements: mine, cost: 1,
+            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= 30 && hasTrait(f, ...mine) && !f.effects.some((e) => e.slug === "extracted" && e.source === actor.id)).map((f) => ({ targets: [f] })),
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: extractSave, targets: cand.targets }, state) + 3 * threatPerAction(fight, cand.targets[0]) * 0.4,
+            run: (fight, actor, choice) => {
+                const f = choice.targets[0];
+                const [r] = saveAction(fight, actor, { action: extractSave, targets: [f] });
+                if (!r || r.degree > 2 || !isUp(f)) return;
+                addEffect(actor, { slug: `extract-${f.id}`, feature: "extract-element", ignoresResistance: [{ amount: Infinity, types: "all", immunity: 0, only: f.id }] }, actor.id);
+                addEffect(f, { slug: "extracted", feature: "extract-element", modifiers: [{ domains: ["ac"], value: -1, type: "circumstance" }, { domains: ["saving-throw"], value: -1, type: "circumstance" }] }, actor.id);
+            },
+        }));
+        played.add("extract-element");
+    }
     if (has("chain-infusion") && level >= 10) {
         extra.push(chainAction(cfg.blasts[primary].one, 2), chainAction(cfg.blasts[primary].two, 3));
         played.add("chain-infusion");

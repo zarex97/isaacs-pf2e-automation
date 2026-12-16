@@ -84,7 +84,13 @@ export function strikeSetup(fight, actor, action, target, { attacksMade = actor.
         const cover = coverBetween(actor, target);
         if (cover) dcExtra.push({ slug: "cover", value: cover, type: "circumstance", source: null, domains: ["ac"] });
     }
-    const instances = [...instancesOf(action.damage, action.type ?? "untyped"), ...(action.extra ?? []), ...rides.flatMap((e) => instancesOf(e.damage, e.type))];
+    // A choice of damage types (Versatile Blasts' second one): whichever does most to this target, the first on a tie.
+    let type = action.type ?? "untyped";
+    if (action.alt?.length) {
+        const worth = (ty) => applyIWR(new Map([[ty, 10]]), iwrAgainst(actor, target, { ...action, type: ty })).total;
+        for (const ty of action.alt) if (worth(ty) > worth(type)) type = ty;
+    }
+    const instances = [...instancesOf(action.damage, type), ...(action.extra ?? []), ...rides.flatMap((e) => instancesOf(e.damage, e.type))];
     return {
         roller: actor,
         rollBase: action.attack,
