@@ -76,7 +76,8 @@ import { strikeOutlook } from "../engine/ev.mjs";
 import { commandAction, companionOf } from "../engine/companions.mjs";
 import { fileCredits, resolveRoll } from "../engine/resolve.mjs";
 import { distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
-import { planValue, pressureOn, scoreOf } from "../policy/greedy.mjs";
+import { moveToward as gridMove } from "../engine/grid.mjs";
+import { planValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { chassisFor, classData, featureLevel, primarySkill, saveAdjustmentsAt, secondarySkill, skillModifier } from "./paizo.mjs";
 
@@ -132,14 +133,13 @@ const MARKS = {
     "haft-striker-stance": unmodelled("a two-handed hammer, spear or polearm's haft; no ranger line wields one"),
     "running-reload": inert("reloading; no ranger line carries a reload weapon"),
     "scouts-warning": unmodelled("+1 to allies' initiative; initiative bonuses are not modelled"),
-    "additional-recollection": unmodelled("a second Recall Knowledge; only Monster Hunter's is played"),
+    "additional-recollection": inert("information only: a second Recall Knowledge tells the party what the policy already reads from the creature"),
     "animal-strength": unmodelled("needs the Animal Feature warden spell"),
     "masterful-warden": unmodelled("the master warden spells; not written"),
     "nature-prowler": unmodelled("needs to start hidden; stealth in combat is not modelled"),
     "snap-shot": inert("a Strike reaction with a bow; no archer line takes a Strike reaction"),
     "swift-tracker": inert("tracking; an exploration activity"),
     "intensified-element-stance": unmodelled("elemental medicine against certain creatures; not written"),
-    "skirmish-strike": unmodelled("a Step bundled with a Strike; the policy takes no position worth a Step"),
     "hazard-finder": inert("hazards; no benchmark encounter has one"),
     "terrain-master": inert("favored terrain; no benchmark battlefield has difficult terrain"),
     "wardens-boon": unmodelled("lends Hunt Prey and the edge to an ally for a turn; not written"),
@@ -753,6 +753,18 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
 
     const actions = [weapon, huntPreyAction(weapon, { swift: false, hasSwift: swift, count: preyCount, monster, nature })];
     if (swift) actions.push(huntPreyAction(weapon, { swift: true, hasSwift: true, count: preyCount, monster, nature }));
+    // skirmish-strike.json (6th): Step and Strike, or Strike and Step, for one action; the Step closes a 5-foot gap for a melee weapon and is a free kite for a ranged one.
+    if (feats.has("skirmish-strike")) {
+        actions.push({
+            id: "skirmish-strike", name: "Skirmish Strike", feature: "skirmish-strike", kind: "custom", cost: 1, traits: ["attack", "flourish"],
+            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= (isRanged(weapon) ? (weapon.range ?? 30) : (weapon.reach ?? 5) + 5)).map((f) => ({ targets: [f] })),
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: weapon, targets: cand.targets }, state) + 0.3 * threatPerAction(fight, actor),
+            run: (fight, actor, choice) => {
+                if (!isRanged(weapon) && distance(actor, choice.targets[0]) > (weapon.reach ?? 5)) gridMove(fight, actor, choice.targets[0], 5, 5);
+                strikeAction(fight, actor, { action: weapon, targets: choice.targets });
+            },
+        });
+    }
     if (feats.has("hunted-shot") && lineId === "bow") actions.push(flourishAction("hunted-shot", weapon, hunter));
     if (feats.has("twin-takedown") && lineId === "twin") actions.push(flourishAction("twin-takedown", weapon, hunter));
     const ranged = lineId === "bow";
