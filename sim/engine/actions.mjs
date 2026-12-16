@@ -62,6 +62,14 @@ function rangePenalty(action, dist) {
     return -2 * Math.max(0, Math.ceil(dist / action.range) - 1);
 }
 
+/** The flat check a Strike faces: 5 against the concealed (in fog or smoke too), 11 against the hidden; `sharpEyed` (Blood in the Air) and Blind-Fight make it 5. */
+function flatAgainst(fight, actor, action, target) {
+    const own = concealmentDC(target, actor);
+    const dc = Math.max(own, inFog(fight, target) || inFog(fight, actor) ? 5 : 0);
+    if (dc > 5) return action.sharpEyed ? 5 : dc;
+    return action.ignoresConcealed || (actor.spec.blindFight && own <= 5 && !actor.effects.some((e) => e.hidden && e.from?.has(target.id)) && !target.effects.some((e) => e.hidden)) ? 0 : dc;
+}
+
 export function strikeSetup(fight, actor, action, target, { attacksMade = actor.attacksMade } = {}) {
     const ranged = isRanged(action);
     const traits = traitsOf(action);
@@ -119,7 +127,7 @@ export function strikeSetup(fight, actor, action, target, { attacksMade = actor.
         traits: [...traits],
         damageDomains: ["damage", ranged ? "ranged-damage" : "melee-damage", "strike-damage"],
         // `ignoresConcealed` (Uncanny Bombs): the flat check against a concealed target succeeds by itself; a hidden one's does not.
-        flatDC: Math.max((action.ignoresConcealed || actor.spec.blindFight) && concealmentDC(target, actor) <= 5 ? 0 : concealmentDC(target, actor), senseDC(actor), inFog(fight, target) || inFog(fight, actor) ? 5 : 0),
+        flatDC: Math.max(flatAgainst(fight, actor, action, target), senseDC(actor)),
     };
 }
 
@@ -416,6 +424,8 @@ export function heal(fight, actor, target, amount, feature = null) {
  */
 export function offerReactiveStrikes(fight, mover, trigger, { reachFrom = mover.position } = {}) {
     let disrupted = false;
+    // Movement or shots no one may react to (Disruptive Blur): an effect's `unanswered` names the triggers it silences.
+    if (mover.effects?.some((e) => e.unanswered?.includes(trigger))) return false;
     for (const foe of fight.combatants) {
         if (foe.side === mover.side || !isUp(foe) || foe.reactionUsed) continue;
         if (!(foe.spec.reactions ?? []).includes("reactive-strike")) continue;
@@ -685,7 +695,8 @@ function payResource(actor, action) {
 
 /** Whether an action can be paid for now. */
 export function affordable(actor, action) {
-    if (costOf(action) > actor.actionsLeft) return false;
+    // A reaction or a free action ("reaction", "free": a spell's own time) is never a turn's choice: whoever has it answers its trigger with a plugin.
+    if (typeof costOf(action) !== "number" || costOf(action) > actor.actionsLeft) return false;
     const r = action.resource;
     if (r?.focus && actor.focus < r.focus) return false;
     if (r?.slot && !(actor.slots[r.slot] > 0)) return false;

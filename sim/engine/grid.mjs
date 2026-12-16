@@ -14,7 +14,7 @@
  *   inArea(area, c)       a creature with any square in a burst, emanation, cone or line
  *
  * Obstacles (#235): `fight.obstacles` holds what a spell or an impulse put on the board, each `{ id, owner, kind, squares, cover? }`:
- * a `wall` is solid (nobody walks or shoots through it), `difficult` ground and `fog` cost extra to cross, and `cover` gives the
+ * `smoke` conceals as fog does and slows nobody; a `wall` is solid (nobody walks or shoots through it), `difficult` ground and `fog` cost extra to cross, and `cover` gives the
  * creatures behind it +2 to AC against what is shot or cast across it.
  *
  *   addObstacle(fight, o) · removeObstacles(fight, owner, id)    put one down, take a caster's away
@@ -379,7 +379,7 @@ const keysOf = (fight, wanted) => {
 };
 export const wallKeys = (fight) => keysOf(fight, (o) => o.kind === "wall");
 export const difficultKeys = (fight) => keysOf(fight, (o) => o.kind === "difficult" || o.kind === "fog" || o.difficult);
-export const fogKeys = (fight) => keysOf(fight, (o) => o.kind === "fog");
+export const fogKeys = (fight) => keysOf(fight, (o) => o.kind === "fog" || o.kind === "smoke");
 
 export function addObstacle(fight, o) {
     (fight.obstacles ??= []).push(o);
