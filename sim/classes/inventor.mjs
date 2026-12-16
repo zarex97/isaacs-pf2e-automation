@@ -46,10 +46,10 @@ import { at, weaponStrike } from "../chassis.mjs";
 import { addEffect } from "../rules/conditions.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { DOMAINS } from "../rules/modifiers.mjs";
-import { AREA_CAP, dealDamage, saveAction, strike } from "../engine/actions.mjs";
+import { AREA_CAP, dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { commandAction, companionOf } from "../engine/companions.mjs";
 import { saveEV } from "../engine/ev.mjs";
-import { distance, foesOf, isSpellAction, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isSpellAction, isUp } from "../engine/state.mjs";
 import { scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { constructStatistics } from "../../scripts/dependents/construct-statistics.mjs";
 import { catalogueMarks, checkOddsOf, chassisFor, classFeatureSlugs, coverageOf, rollCheck, saveAdjustmentsAt, shieldHardness } from "./paizo.mjs";
@@ -74,7 +74,7 @@ const line = (inn) => ({ ...COMMON, ...(DEVIATE[inn] ?? {}) });
 const PLAYS = {
     1: ["variable-core", "searing-restoration"], 2: ["reverse-engineer", "searing-restoration"], 4: ["megaton-strike", "advanced-construct-companion"],
     6: ["megavolt", "clockwork-celerity"], 8: ["manifold-modifications", "incredible-construct-companion", "overdrive-ally"], 10: ["distracting-explosion", "electrify-armor", "lock-on"],
-    12: ["gigavolt"], 14: ["unstable-redundancies", "paragon-companion", "soaring-armor"], 16: ["persistent-boost", "you-failed-to-account-for-this"],
+    12: ["gigavolt", "deep-freeze"], 14: ["unstable-redundancies", "paragon-companion", "soaring-armor"], 16: ["persistent-boost", "you-failed-to-account-for-this"],
     18: ["devastating-weaponry", "negate-damage", "engine-of-destruction"], 20: ["full-automation"],
 };
 const slots = {};
@@ -124,8 +124,8 @@ export const meta = {
             "not played: «damage types the benchmark does not deal» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["harmonic-oscillator", "otherworldly-protection", "phlogistonic-regulator"],
             "a reaction not played": ["distracting-explosion", "geobukseon-retaliation", "you-failed-to-account-for-this", "no-no-i-created-you"],
             "a maneuver or terrain the grid does not play": ["explosive-maneuver", "gigaton-strike", "automated-impediments", "entangling-form", "hampering-spikes", "hefty-composition", "pacification-tools", "explosive-leap", "tamper"],
-            "an unstable support action not played": ["searing-restoration", "helpful-tinkering", "overdrive-ally", "shared-overdrive", "ubiquitous-overdrive"],
-            "an activity not played": ["dual-form-weapon", "duo-dragon-kick", "silk-bracelet", "xidao-sea-mine-drop", "wukong-extension", "oil-fire", "guardian-lion-roar", "celestial-cacophony", "deep-freeze", "haphazard-repair", "integrated-gauntlet", "prototype-companion"],
+            "an unstable support action not played": ["helpful-tinkering", "shared-overdrive", "ubiquitous-overdrive"],
+            "an activity not played": ["dual-form-weapon", "duo-dragon-kick", "silk-bracelet", "xidao-sea-mine-drop", "wukong-extension", "oil-fire", "guardian-lion-roar", "celestial-cacophony", "haphazard-repair", "integrated-gauntlet", "prototype-companion"],
         },
     }),
 };
@@ -392,6 +392,38 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const actions = [weapon, overdriveAction(cfg), explodeAction(cfg)];
     if (feats.has("megaton-strike") && innovation !== "construct") actions.push(megatonAction(cfg, weapon));
     if (feats.has("megavolt")) actions.push(megavoltAction(cfg));
+    // searing-restoration.json (2nd, 1 action, unstable): the inventor or an adjacent ally regains ceil(level/2) d10, one more die each 2 levels.
+    if (feats.has("searing-restoration")) {
+        const dice = Math.max(1, Math.ceil(level / 2));
+        actions.push({
+            id: "searing-restoration", name: "Searing Restoration", feature: "searing-restoration", kind: "custom", cost: 1, traits: ["fire", "healing", "inventor", "manipulate", "unstable"],
+            candidates: (fight, actor) => (stateOf(actor).stable ? alliesOf(fight, actor).filter((a) => !a.dead && !a.spec.companionOf && a.hp < a.maxHp && distance(actor, a) <= 5).map((a) => ({ targets: [a] })) : []),
+            score: (fight, actor, cand) => 0.6 * Math.min(cand.targets[0].maxHp - cand.targets[0].hp, dice * 5.5) * stableAfter(cfg),
+            run: (fight, actor, choice) => {
+                heal(fight, actor, choice.targets[0], rollFormula(`${dice}d10`, fight.rng), "searing-restoration");
+                unstableCheck(fight, actor, cfg);
+            },
+        });
+    }
+    // overdrive-ally.json (8th, 1 action): an ally within 30 feet, until the end of its next turn, deals damage with its Strikes of half the Intelligence modifier (the full one after a critical overdrive).
+    if (feats.has("overdrive-ally")) {
+        actions.push({
+            id: "overdrive-ally", name: "Overdrive Ally", feature: "overdrive-ally", kind: "custom", cost: 1, traits: ["inventor", "manipulate"],
+            candidates: (fight, actor) => (stateOf(actor).overdrive != null ? alliesOf(fight, actor).filter((a) => isUp(a) && a !== actor && !a.spec.companionOf && distance(actor, a) <= 30 && !a.effects.some((e) => e.slug === "overdrive-ally")).map((a) => ({ targets: [a] })) : []),
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: { kind: "buff", effect: { slug: "overdrive-ally", modifiers: [{ domains: ["damage"], value: Math.floor(cfg.int / 2), type: "untyped" }], duration: { turns: 1 } } }, targets: cand.targets }, state),
+            run: (fight, actor, choice) => {
+                const v = stateOf(actor).overdrive === 3 ? cfg.int : Math.floor(cfg.int / 2);
+                addEffect(choice.targets[0], { slug: "overdrive-ally", feature: "overdrive-ally", modifiers: [{ domains: ["damage"], value: v, type: "untyped" }], expiry: { of: choice.targets[0].id, phase: "end", turns: 2 } }, actor.id);
+            },
+        });
+    }
+    // deep-freeze.json (12th, 2 actions): cold damage equal to the level at one creature within 60 feet, Reflex against the class DC; slowed 1 on a critical failure.
+    if (feats.has("deep-freeze")) {
+        actions.push({
+            id: "deep-freeze", name: "Deep Freeze", feature: "deep-freeze", kind: "save", cost: 2, dc: "class", save: "reflex", range: 60, damage: String(level), type: "cold", traits: ["cold", "inventor", "manipulate"],
+            effects: { criticalFailure: [{ type: "condition", slug: "slowed", value: 1, duration: { turns: 1, phase: "start" } }] },
+        });
+    }
     if (feats.has("devastating-weaponry") && innovation === "weapon") actions.push(devastatingAction(weapon));
     if (feats.has("electrify-armor") && innovation === "armor") {
         actions.push({
