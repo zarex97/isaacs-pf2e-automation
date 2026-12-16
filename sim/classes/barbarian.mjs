@@ -146,11 +146,11 @@ const PLAYED = {
     4: ["swipe", "scars-of-steel"],
     6: ["brutal-bully", "mage-hunter", "inner-strength", "reactive-strike", "giants-stature", "dragons-rage-breath", "animal-skin", "elemental-explosion", "spirits-interference", "scouring-rage", "cleave"],
     8: ["renewed-vigor", "invulnerable-rager", "share-rage", "follow-up-assault", "thrash", "furious-bully"],
-    10: ["silencing-strike", "terrifying-howl", "knockback", "great-cleave", "tangle-of-battle"],
+    10: ["silencing-strike", "terrifying-howl", "knockback", "great-cleave", "tangle-of-battle", "come-and-get-me"],
     12: ["titans-stature", "predators-pounce", "spirits-wrath", "unbalancing-sweep", "furious-grab", "embrace-the-pain"],
-    14: ["whirlwind-strike", "giants-lunge", "awesome-blow"],
+    14: ["whirlwind-strike", "giants-lunge", "awesome-blow", "vengeful-strike"],
     16: ["desperate-wrath", "furious-vengeance", "collateral-thrash"],
-    18: ["brutal-critical", "perfect-clarity", "whirlwind-toss"],
+    18: ["brutal-critical", "perfect-clarity", "whirlwind-toss", "vicious-evisceration"],
     20: ["contagious-rage", "annihilating-swing"],
 };
 const ALL_PLAYED = Object.values(PLAYED).flat();
@@ -188,11 +188,10 @@ const MARKS = catalogueMarks({
         "not played: «objects and spell manifestations: the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["shattering-blows", "sunder-spell", "sunder-enchantment"],
         "no thrown-weapon or ranged Build": ["raging-thrower", "oversized-throw", "penetrating-projectile"],
         "Disarm is not modelled: the Roster's creatures fight with natural attacks, and a weapon is not held to be knocked away": ["disarming-assault"],
-        "stupefied, drained and deafened are not in the engine's conditions": ["vicious-evisceration", "resounding-blow"],
+        "needs a bludgeoning weapon, which no line wields": ["resounding-blow"],
         "moving through enemies, and following a retreating foe, are not modelled on the line": ["barreling-charge", "overpowering-charge", "no-escape", "sudden-leap"],
         "morph and polymorph unarmed follow-ups": ["rip-and-tear", "brutal-crush", "animalistic-brutality", "towering-transformation", "meditate-on-this"],
         "a polymorph into Dragon Form": ["dragon-transformation"],
-        "Come and Get Me's exchange of off-guard and temporary Hit Points": ["come-and-get-me", "vengeful-strike"],
         "throwing an ally": ["friendly-toss"],
         "Earthquake's terrain and collapse": ["quaking-stomp"],
         "a piercing two-hander's impaling hold": ["impaling-thrust"],
@@ -410,6 +409,17 @@ function barbarianPlugin(cfg, strikes) {
                     }
                 }
                 if (actor !== owner) return;
+                // come-and-get-me.json: a creature that hits the barbarian is off-guard to it until the end of its next turn; vengeful-strike.json (14th): it answers with a melee Strike
+                // (a free action when the blow was a critical hit, else the reaction).
+                if (cfg.comeAndGetMe && actor.side !== owner.side && target === owner && degree >= SUCCESS && owner.effects.some((e) => e.slug === "come-and-get-me") && isUp(actor)) {
+                    addCondition(actor, { slug: "off-guard", source: owner.id, feature: "come-and-get-me", expiry: { of: owner.id, phase: "end", turns: 2 } });
+                    owner.memory.marked = new Set([...(owner.memory.marked ?? []), actor.id]);
+                    if (cfg.vengeful && !isRanged(action) && distance(owner, actor) <= 5 && isUp(owner) && (degree === CRITICAL_SUCCESS || !owner.reactionUsed)) {
+                        if (degree !== CRITICAL_SUCCESS) owner.reactionUsed = true;
+                        strike(fight, owner, { action: { ...primaryStrike(owner, strikes), id: "vengeful-strike", feature: "vengeful-strike" }, targets: [actor] }, { attacksMade: 0, reaction: true });
+                    }
+                }
+                if (actor === owner && cfg.comeAndGetMe && degree >= SUCCESS && owner.memory.marked?.has(target.id)) owner.temp = Math.max(owner.temp, Math.max(0, cfg.con) * (degree === CRITICAL_SUCCESS ? 2 : 1));
                 // tangle-of-battle.json (10th, reaction): a critical hit on an adjacent enemy lets the barbarian Grapple it.
                 if (cfg.tangle && degree === CRITICAL_SUCCESS && !isRanged(action) && !owner.reactionUsed && isUp(target) && distance(owner, target) <= 5) {
                     owner.reactionUsed = true;
@@ -444,6 +454,8 @@ function barbarianPlugin(cfg, strikes) {
                 }
             },
             beforeDamage: ({ fight, owner, actor, target, hit, crit, physical }) => {
+                // come-and-get-me.json: damage rolls against the barbarian gain +2.
+                if (cfg.comeAndGetMe && target === owner && actor && actor.side !== owner.side && owner.effects.some((e) => e.slug === "come-and-get-me")) hit.amount += 2;
                 if (target !== owner || !actor || actor.side === owner.side) return;
                 const m = stateOf(owner);
                 const current = m.current?.actor === actor ? m.current.action : null;
@@ -550,7 +562,10 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         furiousVengeance: has("furious-vengeance"),
         brutalBully: has("brutal-bully"),
         awesomeBlow: has("awesome-blow"),
+        comeAndGetMe: has("come-and-get-me"),
+        vengeful: has("vengeful-strike"),
         str: c.attr.str,
+        con: c.attr.con,
         tangle: has("tangle-of-battle"),
         embrace: has("embrace-the-pain"),
         furiousBully: has("furious-bully"),
@@ -620,6 +635,19 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const forEach = (make) => strikes.filter((s) => s.rage !== "calm").map(make);
     if (has("intimidating-strike")) {
         actions.push(...forEach((s) => variant(s, { id: `intimidating-strike:${s.id}`, feature: "intimidating-strike", cost: 2, traits: ["emotion", "fear", "mental"], onHit: [{ type: "condition", slug: "frightened", value: 1 }], onCrit: [{ type: "condition", slug: "frightened", value: 2 }] })));
+    }
+    // vicious-evisceration.json (18th, 2 actions): a melee Strike; a hit that deals damage drains the foe 1 (2 on a critical).
+    if (has("vicious-evisceration")) {
+        actions.push(...forEach((s) => variant(s, { id: `vicious-evisceration:${s.id}`, feature: "vicious-evisceration", cost: 2, traits: ["rage"], onHit: [{ type: "condition", slug: "drained", value: 1 }], onCrit: [{ type: "condition", slug: "drained", value: 2 }] })));
+    }
+    // come-and-get-me.json (10th, 1 action): until the rage ends the barbarian is off-guard and damage against it is +2; a creature that hits it is off-guard to it a turn, and a hit on such a creature gives temporary Hit Points.
+    if (has("come-and-get-me")) {
+        actions.push({
+            id: "come-and-get-me", kind: "custom", cost: 1, traits: ["barbarian", "rage"], rage: "raging", feature: "come-and-get-me",
+            candidates: (fight, actor) => (stateOf(actor).raging && !actor.effects.some((e) => e.slug === "come-and-get-me") && foesOf(fight, actor).some(isUp) ? [{ targets: [actor] }] : []),
+            score: (fight, actor) => 0.2,
+            run: (fight, actor) => addEffect(actor, { slug: "come-and-get-me", feature: "come-and-get-me", modifiers: [{ domains: ["ac"], value: -2, type: "circumstance" }], takesMore: 2, requiresEffect: "rage" }, actor.id),
+        });
     }
     if (has("follow-up-assault")) {
         // Follow-up Assault: after a missed melee Strike, again with backswing (+1) and forceful (+1 per die).
