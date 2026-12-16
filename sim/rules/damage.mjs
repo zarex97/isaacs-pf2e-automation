@@ -102,6 +102,7 @@ export function readDamage(rolled, { multiplier, bonus = 0, strikeCrit = false }
 }
 
 const PHYSICAL = new Set(["bludgeoning", "piercing", "slashing"]);
+const TYPES = new Set(["bludgeoning", "piercing", "slashing", "acid", "cold", "electricity", "fire", "sonic", "force", "vitality", "void", "spirit", "mental", "poison", "bleed"]);
 const ENERGY = new Set(["acid", "cold", "electricity", "fire", "sonic", "force", "vitality", "void"]);
 
 /**
@@ -115,8 +116,11 @@ export function applyIWR(byType, iwr = {}) {
     // A weakness or resistance in pf2e's data is keyed by a damage type, a category (physical, energy, all-damage) or a trait or
     // material the damage carries (holy, unholy, cold-iron, silver, area-damage…): `iwr.tags`, put there by engine/iwr.mjs, are the latter.
     const tags = iwr.tags ?? [];
-    const tagWeak = tags.reduce((m, t) => Math.max(m, weak[t] ?? 0), 0);
-    const tagResist = tags.reduce((m, t) => Math.max(m, resist[t] ?? 0), 0);
+    // A trait that is also a damage type (a fire spell's) is read off the damage itself, not off the trait.
+    const keys = tags.filter((t) => !TYPES.has(t));
+    const tagWeak = keys.reduce((m, t) => Math.max(m, weak[t] ?? 0), 0);
+    const tagResist = keys.reduce((m, t) => Math.max(m, resist[t] ?? 0), 0);
+    let leastOwn = Infinity;
     let total = 0;
     let resisted = 0;
     for (const [type, raw] of byType) {
@@ -131,8 +135,13 @@ export function applyIWR(byType, iwr = {}) {
         const r = Math.max(held(type), PHYSICAL.has(type) ? held("physical") : 0, ENERGY.has(type) ? held("energy") : 0, held("all-damage"), held("all"), tagResist);
         let v = Math.max(0, raw - r);
         resisted += raw - v;
-        if (v > 0) v += Math.max(weak[type] ?? 0, tagWeak);
+        if (v > 0) {
+            v += weak[type] ?? 0;
+            leastOwn = Math.min(leastOwn, weak[type] ?? 0);
+        }
         total += v;
     }
+    // A weakness to a trait or a material applies once to the whole blow, over the type's own only where it is higher.
+    if (leastOwn < Infinity) total += Math.max(0, tagWeak - leastOwn);
     return { total, resisted };
 }

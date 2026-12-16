@@ -133,6 +133,7 @@ const MARKS = catalogueMarks({
         "exploration, downtime or a choice of slots made between days": ["sacred-ground", "versatile-font", "cantrip-expansion", "splinter-faith", "miraculous-possibility", "divine-apex", "avatars-audience", "anathema-cleric"],
     },
     unmodelled: {
+        "a 60-foot cone in place of the area Heal's or Harm's emanation is not offered": ["directed-channel"],
         "needs the Banishment spell, which no Build prepares, and a creature the Roster does not say is off its home plane": ["swift-banishment", "improved-swift-banishment"],
         "the Roster has no hazards to roll a save against": ["premonition-of-avoidance", "shared-avoidance"],
         "counteracts one divine effect in the area of a 3-action Heal: the Roster's effects are not marked divine": ["remediate"],
@@ -171,12 +172,6 @@ function clericPlugin(cfg) {
             // shield-of-faith.json (10th): spending a Focus Point on a domain spell gives +1 status to AC until the start of the next turn.
             actionStart: ({ actor, action, owner }) => {
                 if (actor === owner && cfg.shieldOfFaith && action.resource?.focus) addEffect(owner, { slug: "shield-of-faith", feature: "shield-of-faith", modifiers: [{ domains: ["ac"], value: 1, type: "status" }], expiry: { of: owner.id, phase: "start", turns: 1 } }, owner.id);
-            },
-            // surging-focus.json (8th, free, once a day): an ally falling to 0 Hit Points gives back 1 Focus Point.
-            downed: ({ target, owner }) => {
-                if (!cfg.surgingFocus || target === owner || target.side !== owner.side || !isUp(owner) || owner.dayUsed.get("surging-focus")) return;
-                owner.dayUsed.set("surging-focus", 1);
-                owner.focus = Math.min(owner.focusMax, owner.focus + 1);
             },
             turnStart: ({ fight, owner, actor }) => {
                 if (actor !== owner || !isUp(owner)) return;
@@ -227,6 +222,11 @@ function clericPlugin(cfg) {
                 fight.telemetry.add(owner.seat, "mitigated", extra, "channeling-block");
             },
             downed: ({ owner, target }) => {
+                // surging-focus.json (8th, free, once a day): an ally falling to 0 Hit Points gives back 1 Focus Point.
+                if (cfg.surgingFocus && target !== owner && target.side === owner.side && isUp(owner) && !owner.dayUsed.get("surging-focus")) {
+                    owner.dayUsed.set("surging-focus", 1);
+                    owner.focus = Math.min(owner.focusMax, owner.focus + 1);
+                }
                 // Rapid Response (2nd): an ally drops; Stride toward it with +10 feet.
                 if (!cfg.rapidResponse || target === owner || target.side !== owner.side || owner.reactionUsed || !isUp(owner) || target.spec.companionOf) return;
                 owner.reactionUsed = true;

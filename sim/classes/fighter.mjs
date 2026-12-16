@@ -477,7 +477,7 @@ const STYLES = {
     shield: { weapon: { id: "longsword", die: "d8", type: "slashing", traits: ["versatile-p"] }, hands: 1, shield: true },
     duel: { weapon: { id: "longsword", die: "d8", type: "slashing", traits: ["versatile-p"] }, hands: 1, freeHand: true },
     dual: { weapon: { id: "shortsword", die: "d6", type: "piercing", traits: ["agile", "finesse", "versatile-s"] }, hands: 1, dual: true },
-    // A polearm (`equipment/halberd.json`: d10 piercing, reach 10, versatile slashing) and a thrown one-hander with a hand free (`equipment/javelin.json`: d6 piercing, thrown 30).
+    // A polearm (`equipment/halberd.json`: d10 piercing, reach 10, versatile slashing) and a thrown one-hander with a hand free and a returning rune, so it is back in hand after each throw (`equipment/javelin.json`: d6 piercing, thrown 30).
     polearm: { weapon: { id: "halberd", die: "d10", type: "piercing", traits: ["reach", "versatile-s"], reach: 10 }, hands: 2 },
     thrown: { weapon: { id: "javelin", die: "d6", type: "piercing", traits: ["thrown-30", "ranged"], range: 30, attribute: "dex", damageAttribute: "str" }, hands: 1, ranged: true, freeHand: true },
     bow: { weapon: { id: "composite-longbow", die: "d8", type: "piercing", traits: ["deadly-d10", "volley-30", "propulsive", "ranged"], range: 100, attribute: "dex" }, hands: 2, ranged: true },
@@ -489,8 +489,8 @@ const LINES = {
     shield: { 1: "reactive-shield", 2: "aggressive-block", 4: "swipe", 6: "reflexive-shield", 8: "quick-shield-block", 9: "intimidating-strike", 10: "tactical-reflexes", 12: "paragons-guard", 14: "shield-warden", 15: "disorienting-opening", 16: "desperate-finisher", 18: "savage-critical", 20: "boundless-reprisals" },
     duel: { 1: "snagging-strike", 2: "combat-grab", 4: "dual-handed-assault", 6: "dazing-blow", 8: "dueling-riposte", 9: "dueling-parry", 10: "tactical-reflexes", 12: "dueling-dance-fighter", 14: "improved-dueling-riposte", 15: "guardians-deflection-fighter", 16: "disorienting-opening", 18: "savage-critical", 20: "boundless-reprisals" },
     dual: { 1: "double-slice", 2: "lunge", 4: "twin-parry", 6: "intimidating-strike", 8: "disorienting-opening", 9: "sudden-charge", 10: "agile-grace", 12: "twin-riposte", 14: "two-weapon-flurry", 15: "improved-twin-riposte-fighter", 16: "twinned-defense-fighter", 18: "savage-critical", 20: "boundless-reprisals" },
-    polearm: { 1: "vicious-swing", 2: "intimidating-strike", 4: "haft-striker-stance", 6: "spear-dancer", 8: "swipe", 9: "sudden-charge", 10: "haft-beatdown", 12: "tactical-reflexes", 14: "whirlwind-strike", 15: "disorienting-opening", 16: "flinging-shove", 18: "savage-critical", 20: "boundless-reprisals" },
-    thrown: { 1: "sudden-charge", 2: "rebounding-toss", 4: "haft-striker-stance", 6: "intimidating-strike", 8: "ricochet-stance-fighter", 9: "disorienting-opening", 10: "flinging-charge", 12: "tactical-reflexes", 14: "desperate-finisher", 15: "savage-critical", 16: "disorienting-opening", 18: "savage-critical", 20: "boundless-reprisals" },
+    polearm: { 1: "vicious-swing", 2: "intimidating-strike", 4: "haft-striker-stance", 6: "spear-dancer", 8: "swipe", 9: "sudden-charge", 10: "haft-beatdown", 12: "brutal-finish", 14: "whirlwind-strike", 15: "disorienting-opening", 16: "overwhelming-blow", 18: "savage-critical", 20: "boundless-reprisals" },
+    thrown: { 2: "rebounding-toss", 8: "blind-fight", 10: "flinging-charge", 14: "desperate-finisher", 18: "savage-critical", 20: "weapon-supremacy" },
     bow: { 1: "point-blank-stance", 2: "assisting-shot", 4: "double-shot", 6: "triple-shot", 8: "incredible-aim", 9: "parting-shot", 10: "debilitating-shot", 12: "mobile-shot-stance", 14: "desperate-finisher", 15: "assisting-shot", 16: "multishot-stance", 18: "impossible-volley", 20: "weapon-supremacy" },
 };
 
@@ -509,7 +509,7 @@ const NEEDS = {
     "dueling-riposte": ["duel"], "dueling-dance-fighter": ["duel"], "improved-dueling-riposte": ["duel"], "guardians-deflection-fighter": ["duel"],
     "brutish-shove": ["greatsword"], "furious-focus": ["greatsword"], "brutal-finish": ["greatsword"], "positioning-assault": ["greatsword"],
     "spear-dancer": ["polearm"], "haft-striker-stance": ["polearm"], "haft-beatdown": ["polearm"], "sleek-reposition": ["polearm"],
-    "rebounding-toss": ["thrown"], "flinging-charge": ["thrown"], "ricochet-stance-fighter": ["thrown"],
+    "rebounding-toss": ["thrown"], "flinging-charge": ["thrown"],
     "weapon-supremacy": "any", "desperate-finisher": "any", "savage-critical": "any", "boundless-reprisals": "any", "cut-from-the-air": "any",
     "smash-from-the-air": "any", "opening-stance": "any", "master-of-many-styles": "any",
 };
@@ -520,7 +520,7 @@ const PLAYED = {
     2: ["rebounding-toss", "intimidating-strike", "brutish-shove", "combat-grab", "dueling-parry", "lunge", "aggressive-block", "assisting-shot", "blade-brake"],
     4: ["haft-striker-stance", "swipe", "slam-down", "double-shot", "dual-handed-assault", "twin-parry", "parting-shot", "quick-reversal"],
     6: ["spear-dancer", "furious-focus", "dazing-blow", "advantageous-assault", "shatter-defenses", "reflexive-shield", "shield-warden", "triple-shot", "guardians-deflection-fighter"],
-    8: ["ricochet-stance-fighter", "quick-shield-block", "dueling-riposte", "incredible-aim", "mobile-shot-stance", "disorienting-opening", "positioning-assault", "blind-fight", "resounding-bravery", "rock-the-boat"],
+    8: ["quick-shield-block", "dueling-riposte", "incredible-aim", "mobile-shot-stance", "disorienting-opening", "positioning-assault", "blind-fight", "resounding-bravery", "rock-the-boat"],
     10: ["haft-beatdown", "flinging-charge", "tactical-reflexes", "disruptive-stance", "agile-grace", "certain-strike", "fearsome-brute", "debilitating-shot", "crashing-slam", "cut-from-the-air", "twin-riposte"],
     12: ["paragons-guard", "brutal-finish", "dueling-dance-fighter", "improved-dueling-riposte", "dashing-strike", "flinging-shove"],
     14: ["whirlwind-strike", "two-weapon-flurry", "improved-twin-riposte-fighter", "opening-stance", "desperate-finisher", "think-twice", "determination"],
@@ -559,6 +559,7 @@ const MARKS = catalogueMarks({
         "flight, falling and jumping height change nothing: the grid has no height": ["felling-strike", "cannonball-fall", "halyard-strike"],
         "the Builds use martial weapons; advanced ones add nothing a martial one would not": ["advanced-weapon-training"],
         "swapping weapons mid-fight: each Build keeps one style": ["lightning-swap"],
+        "the thrown Build's javelin has a returning rune, and it pierces: the stance returns only bludgeoning and slashing throws": ["ricochet-stance-fighter"],
     },
     unmodelled: {
         "not played: «Disarm is not modelled, and the benchmark's creatures fight with their natural Strikes» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["disarming-stance", "disarming-twist"],
@@ -652,40 +653,59 @@ export function build(level, { picks = {}, seat = "fighter" } = {}) {
             },
         }));
     }
-    const haft = { ...main, id: "haft", name: "Haft", damage: main.damage.replace(/^\d+d\d+/, "1d4"), type: "bludgeoning", traits: ["agile", "finesse"], reach: 5, feature: "haft-striker-stance" };
+    const haft = { ...main, id: "haft", name: "Haft", damage: main.damage.replace(/^(\d+)d\d+/, "$1d4"), type: "bludgeoning", traits: ["agile", "finesse"], reach: 5, feature: "haft-striker-stance" };
     // haft-striker-stance.json (4th, stance): the haft is a second weapon, 1d4 agile; haft-beatdown.json (10th, 3 actions, once a minute): Strike, haft, Strike, haft.
     if (has("haft-striker-stance")) {
         actions.push(stanceAction({ id: "haft-striker-stance", score: (fight, actor) => 1.2 * Math.max(1, threatPerAction(fight, actor)) * 0.3 }));
         actions.push({ ...variant(haft, { id: "haft-strike", feature: "haft-striker-stance", inStance: "haft-striker-stance" }), reach: 5 });
         if (has("haft-beatdown")) {
-            actions.push(groupStrike({
-                id: "haft-beatdown", cost: 3, counted: () => 4, inStance: "haft-striker-stance", traits: [],
-                plan: (fight, actor, state) => {
-                    if (actor.used.get("haft-beatdown")) return [];
-                    const ranked = rankedInReach(fight, actor, haft, state);
-                    return ranked.length ? [[[main, ranked[0]], [haft, ranked[0]], [main, ranked[0]], [haft, ranked[0]]]] : [];
+            actions.push({
+                id: "haft-beatdown", kind: "custom", cost: 3, traits: ["attack"], feature: "haft-beatdown", attacksCounted: 4, inStance: "haft-striker-stance", frequency: { per: "encounter", max: 1 },
+                candidates: (fight, actor, state) => rankedInReach(fight, actor, haft, state).slice(0, 1).map((f) => ({ targets: [f] })),
+                // Weapon and haft at the penalty it begins with, then both again two attacks later.
+                score: (fight, actor, cand, state) => [0, 2].reduce((s, n) => s + [main, haft].reduce((x, a) => x + scoreOf(fight, actor, { action: a, targets: cand.targets }, { ...state, attacksMade: (state.attacksMade ?? 0) + n }), 0), 0),
+                run: (fight, actor, choice) => {
+                    const made = actor.attacksMade;
+                    for (const n of [0, 2]) for (const a of [main, haft]) if (isUp(actor) && isUp(choice.targets[0])) strike(fight, actor, { action: { ...a, feature: "haft-beatdown" }, targets: choice.targets }, { attacksMade: made + n });
+                    actor.attacksMade = made + 4;
                 },
-            }));
+            });
         }
     }
     // spear-dancer.json (6th, 1 action): a Strike with a Step before or after; the Step out of a melee foe's reach keeps the reach-10 weapon on it.
     if (has("spear-dancer")) {
-        actions.push(strikeThen(main, { id: "spear-dancer", traits: ["flourish"] }, (fight, actor, target) => {
+        actions.push(strikeThen(main, { id: "spear-dancer" }, (fight, actor, target) => {
             if (isUp(target) && distance(actor, target) <= 5) retreat(fight, actor, target, 5);
         }));
     }
-    // rebounding-toss.json (2nd, 2 actions) and flinging-charge.json (10th): thrown Strikes: the toss hits one foe then another beside it; the charge Strides twice and throws.
+    // rebounding-toss.json (2nd, 2 actions, flourish): a thrown Strike; on a hit another, at the same penalty, at a foe within 10 feet of the first.
     if (has("rebounding-toss")) {
-        actions.push(groupStrike({
-            id: "rebounding-toss", cost: 2, counted: () => 2,
-            plan: (fight, actor, state) => {
-                const foes = foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= (main.range ?? 30) * 2).sort((a, b) => distance(actor, a) - distance(actor, b));
-                return foes.length >= 2 ? [[[main, foes[0]], [main, foes[1]]]] : [];
+        const beside = (fight, actor, t) => foesOf(fight, actor).filter((f) => f !== t && isUp(f) && distance(f, t) <= 10)[0];
+        actions.push({
+            id: "rebounding-toss", kind: "custom", cost: 2, traits: ["attack", "flourish"], feature: "rebounding-toss", attacksCounted: 2,
+            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= main.range && beside(fight, actor, f)).map((f) => ({ targets: [f] })),
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: main, targets: cand.targets }, state) + 0.6 * scoreOf(fight, actor, { action: main, targets: [beside(fight, actor, cand.targets[0])] }, state),
+            run: (fight, actor, choice) => {
+                const made = actor.attacksMade;
+                const next = beside(fight, actor, choice.targets[0]);
+                const r = strike(fight, actor, { action: { ...main, feature: "rebounding-toss" }, targets: choice.targets }, { attacksMade: made });
+                if (r?.degree >= SUCCESS && next && isUp(actor) && isUp(next)) strike(fight, actor, { action: { ...main, feature: "rebounding-toss" }, targets: [next] }, { attacksMade: made });
+                actor.attacksMade = made + (r?.degree >= SUCCESS ? 2 : 1);
             },
-        }));
+        });
     }
+    // flinging-charge.json (10th, 2 actions, flourish): two Strides and a thrown Strike on the way: here, to bring a foe into the javelin's range (its off-guard serves a melee attack this Build does not make).
     if (has("flinging-charge")) {
-        actions.push(strikeThen(main, { id: "flinging-charge", cost: 2, traits: ["flourish", "move"] }, () => {}));
+        actions.push({
+            id: "flinging-charge", kind: "custom", cost: 2, traits: ["attack", "flourish", "move"], feature: "flinging-charge",
+            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) > main.range && distance(actor, f) <= main.range + 2 * (actor.spec.speed ?? 25)).map((f) => ({ targets: [f] })),
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: { ...main, range: 1000 }, targets: cand.targets }, state),
+            run: (fight, actor, choice) => {
+                const t = choice.targets[0];
+                for (let i = 0; i < 2 && isUp(actor) && distance(actor, t) > main.range; i++) stride(fight, actor, t, main.range);
+                if (isUp(actor) && isUp(t)) strike(fight, actor, { action: { ...main, feature: "flinging-charge" }, targets: [t] });
+            },
+        });
     }
     if (has("exacting-strike")) {
         // Exacting Strike: a press Strike whose failure does not count toward the multiple attack penalty.

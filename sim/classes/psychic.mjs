@@ -184,7 +184,7 @@ export const meta = {
     subclasses: Object.keys(MINDS), defaultSubclass: "the-unbound-step",
     slots: {
         0: ["emotional-acceptance", "precise-discipline", "wandering-reverie", "gathered-lore"],
-        2: ["psi-burst"],
+        2: ["psi-burst", "mental-buffer"],
         4: ["violent-unleash"],
         6: ["parallel-breakthrough", "steady-spellcasting", "strain-mind"],
         8: ["brain-drain", "mental-static"],
@@ -214,6 +214,7 @@ export const meta = {
             "a weapon feat for a caster who never Strikes": ["psi-strikes"],
         },
         unmodelled: {
+            "a spell's kill setting off a burst round the fallen is not written": ["cranial-detonation"],
             "social: a bonus to Deception, Diplomacy and Intimidation checks after a mental spell": ["psychic-rapport"],
             "a reaction that counteracts a creature's mental spell (the counteract reactions are not written yet), and a Will save in place of a Fortitude or Reflex one": ["counter-thought", "all-in-your-head"],
             "not played: «the benchmark's creatures carry no spells to fail against» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["foreseen-failure"],
@@ -277,7 +278,7 @@ function psychicPlugin({ feats, level }) {
             },
             turnStart: ({ fight, actor, owner }) => {
                 owner.effects = owner.effects.filter((e) => e.slug !== "mental-buffer-unleashed");
-                if (unleashed(fight, owner)) addEffect(owner, { slug: "mental-buffer-unleashed", feature: "mental-buffer", resistances: { mental: level } }, owner.id);
+                if (feats.has("mental-buffer") && unleashed(fight, owner)) addEffect(owner, { slug: "mental-buffer-unleashed", feature: "mental-buffer", resistances: { mental: level } }, owner.id);
                 if (actor !== owner) return;
                 // The psyche subsides as its last round ends: stupefied 1 and no Unleash for 2 rounds.
                 if (owner.memory.unleashedUntil === fight.round - 1) {
@@ -463,7 +464,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC, attributes: c.attr,
         skills: { occultism: skillModifier(c.attr.int, primarySkill(level), level) },
         saveAdjustments: saveAdjustmentsAt("psychic", level),
-        iwr: { resistances: { mental: Math.max(1, Math.floor(level / 2)) } },
+        ...(has("mental-buffer") ? { iwr: { resistances: { mental: Math.max(1, Math.floor(level / 2)) } } } : {}),
         resources: { slots, focus },
         actions,
         policy: casterPolicy(gate),

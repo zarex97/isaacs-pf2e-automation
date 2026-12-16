@@ -162,6 +162,8 @@ export const meta = {
     },
     handles: PLAYED,
     marks: {
+        ...INERT("flying forms: the grid has no height (Dragon Shape needs the feat)", ["soaring-shape"]),
+        ...UNMODELLED("Insect Form's shapes are not among the forms written", ["insect-shape"]),
         ...INERT("a language, an anathema or an empathy: nothing in a fight", ["anathema-druid", "wildsong", "voice-of-nature", "animal-empathy", "plant-empathy"]),
         ...INERT("a familiar's abilities never act in the benchmark's fights", ["leshy-familiar", "enhanced-familiar", "leshy-familiar-secrets"]),
         ...INERT("exploration, downtime or terrain the benchmark has none of", ["forest-passage", "eerie-traces", "eerie-environs", "cant-you-see", "forgotten-presence", "fey-caller", "wandering-oasis", "verdant-metamorphosis", "anthropomorphic-shape", "verdant-weapon", "pristine-weapon", "eerie-proclamation"]),

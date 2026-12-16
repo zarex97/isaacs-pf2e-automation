@@ -159,6 +159,7 @@ export const meta = {
             "outside combat": ["dual-studies", "expanded-senses", "glider-form", "unfetter-eidolon", "amphibious-form", "steed-form", "skilled-partner", "vibration-sense", "shrink-down", "miniaturize", "burrowing-form", "airborne-form", "flexible-transmogrification", "true-transmogrification", "master-summoner", "boost-summons", "legendary-summoner", "share-eidolon-magic", "magical-understudy", "magical-adept", "magical-master", "alacritous-action", "transpose", "tandem-movement", "ever-vigilant-senses"],
         },
         unmodelled: {
+            "a weapon trait added to one of the eidolon attacks is not chosen": ["advanced-weaponry"],
             "a reaction not played": ["reactive-dismissal", "protective-bond", "summoners-call"],
             "grabbing and constricting are not modelled": ["constricting-hold", "grasping-limbs", "piercing-jab", "weighty-impact"],
             "an evolution the default lines do not combine with": ["blood-frenzy", "merciless-rend", "guiding-retort", "surprising-leap", "phase-out", "ostentatious-arrival", "meld-into-eidolon", "protective-pose"],

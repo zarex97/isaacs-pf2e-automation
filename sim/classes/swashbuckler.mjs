@@ -61,7 +61,7 @@ import { addCondition, addEffect, has, modifiersOn, removeCondition, valueOf } f
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS } from "../rules/degree.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { DOMAINS } from "../rules/modifiers.mjs";
-import { applyEffects, dealDamage, flankers, saveAction, strike, stride, traitsOf } from "../engine/actions.mjs";
+import { applyEffects, dealDamage, flankers, saveAction, strike, strike as strikeRun, stride, traitsOf } from "../engine/actions.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
@@ -131,6 +131,8 @@ export const meta = {
         rascal: "a critical success's clumsy lasts the fight (until the target Interacts)",
     },
     marks: {
+        "focused-fascination": unmodelled("Fascinating Performance gives panache here, and the fascinated condition it adds is not put on"),
+        "tumble-behind-swashbuckler": unmodelled("the off-guard a Tumble Through leaves is not read"),
         "disarming-flair": unmodelled("Disarm is not modelled"),
         "one-for-all": unmodelled("Aid is not modelled"),
         "plummeting-roll": inert("falling"),
@@ -169,7 +171,7 @@ const RAPIER = { id: "rapier", die: "d6", type: "piercing", traits: ["deadly-d8"
 /** The weapon Slot (0): the rapier, a thrown dagger (Flying Blade, Twirling Throw) or the rapier with a buckler (Elegant Buckler, Buckler Dance). */
 const WEAPONS = {
     rapier: RAPIER,
-    thrown: { id: "dagger", die: "d4", type: "piercing", traits: ["agile", "finesse", "thrown-10", "versatile-s"], group: "knife", range: 20 },
+    thrown: { id: "dagger", die: "d4", type: "piercing", traits: ["agile", "finesse", "thrown-10", "versatile-s"], group: "knife" },
     buckler: RAPIER,
 };
 // equipment/*.json: AC bonus and Dexterity cap.
@@ -386,10 +388,10 @@ function finisherAction(cfg, { id, feature, cost = 1, traits = [], rider = null,
     const base = cfg.finisherStrike;
     return {
         id, kind: "custom", cost, traits: ["attack", "finisher", ...traits], feature, finisher: true,
-        candidates: candidates ?? ((fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= 5).map((f) => ({ targets: [f] }))),
+        candidates: candidates ?? ((fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= cfg.finisherReach).map((f) => ({ targets: [f] }))),
         score: (fight, actor, cand, state) => {
             const t = cand.targets[0];
-            const action = variantFor(cfg, state.attacksMade, fortune);
+            const action = thrownTo(actor, t, variantFor(cfg, state.attacksMade, fortune));
             const ev = withMark(actor, t, () => scoreOf(fight, actor, { action, targets: [t] }, state));
             const { p } = strikeOutlook(fight, actor, action, t, { attacksMade: state.attacksMade });
             const confident = cfg.confidentOnFailure(id) ? p[1] * cfg.failureDamage : 0;
@@ -401,18 +403,21 @@ function finisherAction(cfg, { id, feature, cost = 1, traits = [], rider = null,
             const m = stateOf(actor);
             let t = choice.targets[0];
             if (pre) t = pre(fight, actor, t);
-            if (!t || !isUp(t) || distance(actor, t) > 5) return;
+            if (!t || !isUp(t) || distance(actor, t) > cfg.finisherReach) return;
             m.fortune = fortune;
             losePanache(actor);
             m.finished = true;
             m.finisherTargets.add(t);
-            const r = strike(fight, actor, { action: { ...variantFor(cfg, actor.attacksMade, fortune), feature }, targets: [t] });
+            const r = strike(fight, actor, { action: { ...thrownTo(actor, t, variantFor(cfg, actor.attacksMade, fortune)), feature }, targets: [t] });
             m.fortune = false;
             const degree = r?.degree ?? -1;
             finisherAfter(fight, actor, cfg, t, degree, id, rider);
         },
     };
 }
+
+/** A finisher at a foe out of melee reach is thrown (Flying Blade). */
+const thrownTo = (actor, t, action) => (distance(actor, t) > 5 ? { ...action, reach: undefined, range: 10 } : action);
 
 function variantFor(cfg, attacksMade, fortune) {
     // Combination Finisher: −4/−8 (agile −3/−6) for a finisher's Strike — an offsetting untyped bonus, MAP being untyped.
@@ -724,6 +729,7 @@ function swashPlugin(cfg) {
                 if (target !== owner || actor.side === owner.side) return;
                 if (degree <= FAILURE) m.failedAgainst.add(actor.id);
                 if (m.dodging && degree <= FAILURE) gainPanache(fight, owner, cfg, { temporary: true });
+                if (degree === 0 && took("elegant-buckler") && owner.effects.some((e) => e.buckler)) gainPanache(fight, owner, cfg, { temporary: true });
                 if (degree <= FAILURE && owner.effects.some((e) => e.parry)) gainPanache(fight, owner, cfg, { temporary: true });
                 // Opportune Riposte: a critical failure in reach; Parry and Riposte: any failure, after a finisher hit it.
                 const parried = took("parry-and-riposte") && degree === FAILURE && m.lastFinisherTargets.has(actor) && owner.effects.some((e) => e.parry);
@@ -802,6 +808,10 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const W = WEAPONS[picks[0]] ?? RAPIER;
     const buckler = picks[0] === "buckler";
     const strike = weaponStrike(c, { ...W, attribute: "dex", damageAttribute: "str", extra: [{ formula: String(preciseFlat), type: W.type, precision: true }] });
+    // The thrown Build fights with a returning dagger: in melee as any finesse weapon, and thrown 10 feet. Flying Blade (1st) puts Precise Strike on the throws in that range, finishers too.
+    const throwing = picks[0] === "thrown";
+    const flying = throwing && feats.has("flying-blade");
+    const dagger = throwing ? weaponStrike(c, { ...W, range: 10, attribute: "dex", damageAttribute: "str", ...(flying ? { extra: [{ formula: String(preciseFlat), type: W.type, precision: true }] } : {}) }) : null;
     const finisherStrike = weaponStrike(c, { ...W, attribute: "dex", damageAttribute: "str", extra: [{ formula: `${finisherDice}d6`, type: W.type, precision: true }] });
     const plainNoPrecision = weaponStrike(c, { ...W, attribute: "dex", damageAttribute: "str" });
     const weaponDice = Number(strike.damage.match(/^(\d+)d/)[1]);
@@ -817,6 +827,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         thievery: skillModifier(c.attr.dex, style === "rascal" ? rank : 0, level),
     };
     const cfg = {
+        finisherReach: flying ? 10 : 5,
         level, style, feats, skills, strike, finisherStrike, plainNoPrecision, finisherDice, weaponDice,
         cha: c.attr.cha,
         stylish: level >= LEVEL.expertise ? 2 : 1,
@@ -829,6 +840,24 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         exemplaryLevel: LEVEL.exemplary, riposteLevel: LEVEL.riposte, eternalLevel: LEVEL.eternal,
         after: {},
     };
+    const throws = dagger ? [{ ...dagger, id: "thrown-dagger" }] : [];
+    // twirling-throw.json (4th, 1 action): a throw with no penalty in the second and third range increments, where Precise Strike does not reach.
+    if (dagger && feats.has("twirling-throw")) {
+        const far = { ...weaponStrike(c, { ...W, range: 30, attribute: "dex", damageAttribute: "str" }), id: "twirling-throw", feature: "twirling-throw" };
+        throws.push({
+            id: "twirling-throw", kind: "custom", cost: 1, traits: ["attack"], feature: "twirling-throw",
+            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) > 10 && distance(actor, f) <= 30).map((f) => ({ targets: [f] })),
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: far, targets: cand.targets }, state),
+            run: (fight, actor, choice) => strikeRun(fight, actor, { action: far, targets: choice.targets }),
+        });
+    }
+    // A raised buckler (+1 circumstance AC; elegant-buckler.json, 1st: +2, and a critical miss against it gives panache) for an action a round, or, in Buckler Dance (10th, stance), for the fight.
+    const bucklerActions = [];
+    if (buckler) {
+        const raised = (extra) => ({ slug: "buckler", buckler: true, modifiers: [{ domains: ["ac"], value: feats.has("elegant-buckler") ? 2 : 1, type: "circumstance" }], ...extra });
+        bucklerActions.push({ id: "raise-buckler", kind: "buff", self: true, cost: 1, traits: [], feature: feats.has("elegant-buckler") ? "elegant-buckler" : "raise-buckler", effect: raised({ duration: { turns: 1, phase: "start" } }) });
+        if (feats.has("buckler-dance")) bucklerActions.push({ id: "buckler-dance", kind: "buff", self: true, cost: 1, traits: ["stance"], feature: "buckler-dance", effect: raised({ duration: { turns: 100, phase: "start" } }) });
+    }
     // Focused Fascination is the battledancer's: it makes a success fascinate, which the engine does not read.
     const actions = [strike, ...styleActions(cfg), ...finishers(cfg), ...otherActions(cfg)];
 
@@ -837,11 +866,11 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const speed = 25 + Math.floor(bonus / 2 / 5) * 5;
     return {
         id: seat, name: "Swashbuckler", side: "party", level,
-        hp: c.hp, ac: c.ac + (buckler && feats.has("buckler-dance") ? (feats.has("elegant-buckler") ? 2 : 1) : 0), speed, perception: c.perception, saves: c.saves, classDC: c.classDC,
+        hp: c.hp, ac: c.ac, speed, perception: c.perception, saves: c.saves, classDC: c.classDC,
         attributes: c.attr, skills,
         saveAdjustments: saveAdjustmentsAt(CLS, level),
         reactions: feats.has("reactive-strike") ? ["reactive-strike"] : [],
-        actions: [...actions, ...(buckler && feats.has("elegant-buckler") ? [{ id: "raise-buckler", kind: "buff", self: true, cost: 1, traits: ["swashbuckler"], feature: "elegant-buckler", effect: { slug: "raise-buckler", modifiers: [{ domains: ["ac"], value: 2, type: "circumstance" }], duration: { turns: 1, phase: "start" } } }] : [])],
+        actions: [...actions, ...throws, ...bucklerActions],
         plugins: [swashPlugin(cfg)],
         policy: {
             score: (cand, { fight, actor, state }) => {

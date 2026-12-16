@@ -485,9 +485,6 @@ function magusPlugin(cfg) {
         id: "magus",
         on: {
             // spell-retaliation.json (6th, free): a save passed against an enemy's spell, or an enemy's spell attack that fails, recharges Spellstrike.
-            actionStart: ({ actor, action, choice, owner }) => {
-                if (actor.side !== owner.side && action.spell) owner.memory.enemySpellTargets = (choice?.targets ?? []).slice();
-            },
             save: ({ actor, action, results, owner }) => {
                 if (actor.side === owner.side || !action.spell) return;
                 const targets = owner.memory.enemySpellTargets ?? [];
@@ -496,11 +493,6 @@ function magusPlugin(cfg) {
                     if (cfg.feats.has("spell-retaliation") && !stateOf(owner).charged) recharge(owner);
                     capture(owner);
                 });
-            },
-            strike: ({ actor, target, action, degree, owner }) => {
-                if (actor.side === owner.side || !action.spell || target !== owner || degree > 1) return;
-                if (cfg.feats.has("spell-retaliation") && !stateOf(owner).charged) recharge(owner);
-                capture(owner);
             },
             encounterStart: ({ owner }) => {
                 owner.memory.magus = { charged: true, stance: false, struck: 0, aloof: false, round: -1 };
@@ -530,7 +522,10 @@ function magusPlugin(cfg) {
                 }
             },
             actionStart: ({ owner, actor, action, choice }) => {
-                if (actor.side !== owner.side) owner.memory.foeAction = action;
+                if (actor.side !== owner.side) {
+                    owner.memory.foeAction = action;
+                    if (action.spell) owner.memory.enemySpellTargets = (choice?.targets ?? []).slice();
+                }
                 if (actor !== owner) return;
                 const kind = action.kind === "strike" ? action : action.carried ? cfg.weapon : null;
                 const target = choice?.targets?.[0];
@@ -540,6 +535,10 @@ function magusPlugin(cfg) {
                 if (v) addEffect(owner, { slug: "cascade-now", feature: "arcane-cascade", modifiers: [{ domains: ["melee-damage"], value: v, type: "untyped" }] }, owner.id);
             },
             strike: ({ fight, owner, actor, target, action, degree }) => {
+                if (actor.side !== owner.side && action.spell && target === owner && degree <= 1) {
+                    if (cfg.feats.has("spell-retaliation") && !stateOf(owner).charged) recharge(owner);
+                    capture(owner);
+                }
                 if (actor !== owner) return;
                 stateOf(owner).struck += 1;
                 // Runic Impression: flaming, 1d6 fire on a hit (doubled on a critical).
