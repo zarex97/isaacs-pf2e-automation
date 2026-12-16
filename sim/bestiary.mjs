@@ -438,6 +438,7 @@ export function creatureSpec(c) {
         ...(saveBonuses.length ? { saveBonuses } : {}),
         resources: Object.keys(spells.slots).length ? { slots: spells.slots } : undefined,
         formation: casts && !melee ? "back" : casts && actions.filter((a) => a.kind === "strike" && !a.range).every((a) => a.attack < (c.casting[0]?.attack ?? 0)) ? "back" : "front",
+        traits: c.traits ?? [],
         bestiary: { id: c.id, elite: !!c.elite },
     };
     const out = { spec, modelled, unmodelled, inert, fights: actions.some((a) => a.kind === "strike" || a.damage || a.effects) };
