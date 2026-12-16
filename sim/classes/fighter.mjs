@@ -493,7 +493,7 @@ const REFERENCE_LINE = { 1: "vicious-swing" };
 
 /** Which style a feat needs (absent: any melee weapon; "any": any weapon at all). */
 const NEEDS = {
-    "double-slice": ["dual"], "twin-parry": ["dual"], "twin-riposte": ["dual"], "agile-grace": ["dual"], "two-weapon-flurry": ["dual"],
+    "blind-fight": "any", "double-slice": ["dual"], "twin-parry": ["dual"], "twin-riposte": ["dual"], "agile-grace": ["dual"], "two-weapon-flurry": ["dual"],
     "improved-twin-riposte-fighter": ["dual"], "twinned-defense-fighter": ["dual"], "graceful-poise": ["dual"],
     "point-blank-stance": ["bow"], "assisting-shot": ["bow"], "double-shot": ["bow"], "triple-shot": ["bow"], "incredible-aim": ["bow"],
     "parting-shot": ["bow"], "debilitating-shot": ["bow"], "mobile-shot-stance": ["bow"], "multishot-stance": ["bow"], "impossible-volley": ["bow"],
@@ -512,7 +512,7 @@ const PLAYED = {
     2: ["intimidating-strike", "brutish-shove", "combat-grab", "dueling-parry", "lunge", "aggressive-block", "assisting-shot", "blade-brake"],
     4: ["swipe", "slam-down", "double-shot", "dual-handed-assault", "twin-parry", "parting-shot", "quick-reversal"],
     6: ["furious-focus", "dazing-blow", "advantageous-assault", "shatter-defenses", "reflexive-shield", "shield-warden", "triple-shot", "guardians-deflection-fighter"],
-    8: ["quick-shield-block", "dueling-riposte", "incredible-aim", "mobile-shot-stance", "disorienting-opening", "positioning-assault", "resounding-bravery", "rock-the-boat"],
+    8: ["quick-shield-block", "dueling-riposte", "incredible-aim", "mobile-shot-stance", "disorienting-opening", "positioning-assault", "blind-fight", "resounding-bravery", "rock-the-boat"],
     10: ["tactical-reflexes", "disruptive-stance", "agile-grace", "certain-strike", "fearsome-brute", "debilitating-shot", "crashing-slam", "cut-from-the-air", "twin-riposte"],
     12: ["paragons-guard", "brutal-finish", "dueling-dance-fighter", "improved-dueling-riposte", "dashing-strike", "flinging-shove"],
     14: ["whirlwind-strike", "two-weapon-flurry", "improved-twin-riposte-fighter", "opening-stance", "desperate-finisher", "think-twice", "determination"],
@@ -554,9 +554,9 @@ const MARKS = catalogueMarks({
     },
     unmodelled: {
         "not played: «Disarm is not modelled, and the benchmark's creatures fight with their natural Strikes» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["disarming-stance", "disarming-twist"],
-        "not played: «no benchmark creature is concealed, hidden or invisible» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["blind-fight", "revealing-stab", "incredible-ricochet"],
+        "hiding behind cover: Revealing Stab needs a hidden foe": ["revealing-stab"],
         "not played: «size and walls: the line has no objects to shove creatures into, and every benchmark creature is the party's size» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["powerful-shove"],
-        "no thrown-weapon Build": ["rebounding-toss", "ricochet-stance-fighter", "flinging-charge"],
+        "no thrown-weapon Build": ["rebounding-toss", "ricochet-stance-fighter", "flinging-charge", "incredible-ricochet"],
         "no spear, polearm or haft Build": ["haft-striker-stance", "haft-beatdown", "spear-dancer", "sleek-reposition"],
         "Reposition is not modelled": ["guiding-finish", "guiding-riposte"],
         "moving through enemies (Barreling Charge) is not modelled on the line": ["barreling-charge", "overpowering-charge"],
@@ -963,6 +963,7 @@ export function build(level, { picks = {}, seat = "fighter" } = {}) {
         // Battlefield Surveyor (7th): +2 circumstance to initiative.
         perception: c.perception + (level >= 7 ? 2 : 0),
         saves: c.saves, classDC: c.classDC,
+        ...(has("blind-fight") ? { blindFight: true } : {}),
         skills: { athletics, intimidation },
         ...(st.shield ? { shield: { ac: 2, hardness: shieldHardness(level) } } : {}),
         reactions: st.ranged ? [] : ["reactive-strike", ...(st.shield ? ["shield-block"] : [])],

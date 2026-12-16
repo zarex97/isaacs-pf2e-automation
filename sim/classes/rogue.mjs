@@ -98,7 +98,7 @@ import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { dealDamage, flankers, saveAction, strike as strikeAction } from "../engine/actions.mjs";
 import { saveEV } from "../engine/ev.mjs";
 import { fileCredits, resolveRoll } from "../engine/resolve.mjs";
-import { moveToward } from "../engine/grid.mjs";
+import { coverBetween, inFog, moveToward } from "../engine/grid.mjs";
 import { distance, foesOf, isRanged, isUp, reachOf, saveOf } from "../engine/state.mjs";
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
@@ -921,6 +921,7 @@ function roguePlugin(R, strikes) {
                     for (const f of foesOf(fight, owner)) {
                         if (rollSkill(fight, owner, { skill: "stealth", base: R.skills.stealth, target: f, dcBase: perceptionDC(f), dcDomains: PERCEPTION_DC }).degree >= 2) m.hidden.add(f);
                     }
+                    if (m.hidden.size) addEffect(owner, { slug: "hidden", hidden: true, from: new Set([...m.hidden].map((f) => f.id)) }, owner.id);
                     const nearest = foesOf(fight, owner).filter((f) => m.hidden.has(f)).sort((a, b) => distance(owner, a) - distance(owner, b))[0];
                     if (R.has("tactical-entry") && nearest) moveToward(null, owner, nearest, owner.spec.speed ?? 25, reachOf(owner));
                 }
@@ -1170,6 +1171,24 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             },
         });
     }
+    // Hide (1 action): Stealth against the Perception DC of each foe, with cover or fog between; a success makes the rogue hidden from that foe until it strikes.
+    actions.push({
+        id: "hide", name: "Hide", kind: "custom", cost: 1, traits: ["secret"], feature: "hide",
+        candidates: (fight, actor) => {
+            const already = actor.effects.find((e) => e.hidden);
+            const seen = foesOf(fight, actor).filter((f) => isUp(f) && !already?.from?.has(f.id) && (coverBetween(actor, f) > 0 || inFog(fight, actor)));
+            return seen.length ? [{ targets: seen }] : [];
+        },
+        score: (fight, actor, cand, state) => 0.2 * cand.targets.length * Math.max(...strikes.map((s) => R.strikeScore(fight, actor, s, cand.targets[0], state.attacksMade, state.actionsLeft - 1, true))),
+        run: (fight, actor, choice) => {
+            const from = new Set(actor.effects.find((e) => e.hidden)?.from ?? []);
+            for (const f of choice.targets) {
+                if (rollSkill(fight, actor, { skill: "stealth", base: R.skills.stealth, target: f, dcBase: perceptionDC(f), dcDomains: PERCEPTION_DC }).degree >= 2) from.add(f.id);
+            }
+            actor.effects = actor.effects.filter((e) => !e.hidden);
+            if (from.size) addEffect(actor, { slug: "hidden", hidden: true, from }, actor.id);
+        },
+    });
     // spring-from-the-shadows.json (12th, 1 action): Stride up to the Speed to a creature the rogue is hidden from and Strike it, still hidden until after the Strike.
     if (feats.has("spring-from-the-shadows")) {
         actions.push({
@@ -1227,6 +1246,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, classDC: c.classDC,
         // powerful-sneak.json (18th): the sneak attack's dice ignore a creature's immunity to precision damage.
         ...(feats.has("powerful-sneak") ? { ignoresPrecisionImmunity: true } : {}),
+        ...(feats.has("blind-fight") ? { blindFight: true } : {}),
         skills,
         saveAdjustments: saveAdjustmentsAt("rogue", level),
         actions,
