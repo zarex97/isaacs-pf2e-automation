@@ -949,7 +949,7 @@ const UNMODELLED = (reason, slugs) => markAll("unmodelled", reason, slugs);
 export const meta = {
     id: "wizard",
     catalogue: { class: "wizard" }, name: "Wizard",
-    subclasses: Object.keys(SCHOOLS), defaultSubclass: "battle-magic",
+    subclasses: Object.keys(SCHOOLS), defaultSubclass: "kalistrade",
     // Slot 0 is the arcane thesis; the rest are class feat levels. The first of each is the Default line's pick.
     slots: {
         0: ["spell-blending", "experimental-spellshaping", "staff-nexus", "spell-substitution", "improved-familiar-attunement"],
