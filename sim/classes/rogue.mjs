@@ -90,6 +90,7 @@
  * (an action lost, as slowed 1) are approximated or left out as the marks say.
  */
 import { at, attribute, weaponStrike } from "../chassis.mjs";
+import { counteractBest, counteractValue } from "../bestiary.mjs";
 import { addCondition, addEffect, modifiersOn } from "../rules/conditions.mjs";
 import { DOMAINS, stack, touching } from "../rules/modifiers.mjs";
 import { degreeDistribution } from "../rules/degree.mjs";
@@ -190,7 +191,6 @@ const MARKS = {
     "cloud-step": inert("Stride over water or air; nothing in the benchmark's fights"),
     "cognitive-loophole": unmodelled("suppresses a mental effect on the rogue; enemy mental effects are not modelled"),
     "cutthroat-grapple": unmodelled("needs Sawtooth Grapple"),
-    "dispelling-slice": unmodelled("not played: «counteracts a spell on the target; no benchmark creature carries one, and the Strike is an ordinary one» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
     "perfect-distraction": unmodelled("a decoy and Undetected; stealth in combat is not modelled"),
     "swift-elusion": unmodelled("repositioning; the policy makes no use of it"),
     "reconstruct-the-scene": inert("an investigation activity"),
@@ -1170,6 +1170,20 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             run: (fight, actor, choice) => {
                 const r = strikeAction(fight, actor, { action: stomp, targets: choice.targets });
                 if (r?.degree >= 2 && isUp(choice.targets[0])) addEffect(choice.targets[0], { slug: "stupefied", feature: "head-stomp", modifiers: [{ domains: ["spell-dc", "spell-attack"], value: -1, type: "status" }], expiry: { of: choice.targets[0].id, phase: "end", turns: 1 } }, actor.id);
+            },
+        });
+    }
+    // dispelling-slice.json (16th, 2 actions): a Strike at an off-guard creature; a hit that deals sneak attack damage counteracts a spell on it, at half the level and the class DC - 10.
+    if (feats.has("dispelling-slice")) {
+        const rank = Math.ceil(level / 2);
+        const modifier = c.classDC - 10;
+        actions.push({
+            id: "dispelling-slice", name: "Dispelling Slice", feature: "dispelling-slice", kind: "custom", cost: 2, traits: ["attack"],
+            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && f.conditions.has("off-guard") && distance(actor, f) <= (strikes[0].reach ?? 5) && counteractValue(fight, actor, { modifier, rank, on: f }) > 0).map((f) => ({ targets: [f] })),
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: strikes[0], targets: cand.targets }, state) + counteractValue(fight, actor, { modifier, rank, on: cand.targets[0] }),
+            run: (fight, actor, choice) => {
+                const r = strikeAction(fight, actor, { action: strikes[0], targets: choice.targets });
+                if (r?.degree >= 2 && isUp(choice.targets[0])) counteractBest(fight, actor, { modifier, rank, on: choice.targets[0] });
             },
         });
     }

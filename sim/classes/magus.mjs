@@ -52,6 +52,7 @@
  *   [AoN]   https://2e.aonprd.com/Classes.aspx?ID=76 (class), https://2e.aonprd.com/HybridStudies.aspx
  */
 import { runes, weaponStrike } from "../chassis.mjs";
+import { counteractBest, counteractValue } from "../bestiary.mjs";
 import { addCondition, addEffect, has, modifiersOn } from "../rules/conditions.mjs";
 import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, STRIKE } from "../rules/degree.mjs";
@@ -126,7 +127,7 @@ const PLAYS = {
     10: ["rapid-recharge", "killshots-report", "sustaining-steel", "cascading-ray"],
     12: ["conflux-focus"],
     14: ["hasted-assault"],
-    16: ["resounding-cascade"],
+    16: ["resounding-cascade", "dispelling-spellstrike"],
     18: ["versatile-spellstrike"],
     20: ["supreme-spellstrike", "whirlwind-spell"],
 };
@@ -175,7 +176,7 @@ export const meta = {
             "not played: «no benchmark creature grabs, restrains or teleports» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["crosscurrent-counter", "dimensional-disappearance"],
             "a reaction off an enemy's spell is not played": ["stolen-spell", "emergency-targe", "preternatural-parry"],
             "a staff or improvised-weapon variant the default lines do not carry": ["student-of-the-staff", "lunging-spellstrike", "maelstrom-flow", "whirlpools-pull", "surface-tension", "exploding-bullet"],
-            "a Spellstrike variant not played": ["distracting-spellstrike", "meteoric-spellstrike", "split-spellstrike", "sprinting-spellstrike", "unsheathing-the-sword-light", "dispelling-spellstrike"],
+            "a Spellstrike variant not played": ["distracting-spellstrike", "meteoric-spellstrike", "split-spellstrike", "sprinting-spellstrike", "unsheathing-the-sword-light"],
             "a reaction or free action not played": ["distant-waterbirds-poise", "dazzling-block", "vermillion-threads"],
             "a lasting buff spell chosen each day is not played": ["arcane-shroud"],
         },
@@ -249,11 +250,12 @@ function deliver(fight, owner, spellAct, target, degree, cfg) {
  * Spellstrike with one carried spell: `targets` 1 (or 2 for Spell Swipe). The candidates are every foe the weapon
  * reaches; its price is the slot or nothing (a cantrip).
  */
-function spellstrikeAction(cfg, spellAct, { swipe = false, extraForce = null } = {}) {
+function spellstrikeAction(cfg, spellAct, { swipe = false, extraForce = null, dispel = false } = {}) {
     const weapon = cfg.weapon;
-    const id = `${swipe ? "spell-swipe" : extraForce ? "shattering-spellstrike" : "spellstrike"}:${spellAct.id}`;
+    const id = `${swipe ? "spell-swipe" : extraForce ? "shattering-spellstrike" : dispel ? "dispelling-spellstrike" : "spellstrike"}:${spellAct.id}`;
+    const rank = Math.ceil(cfg.level / 2);
     return {
-        id, name: id, kind: "custom", cost: swipe ? 3 : 2, feature: swipe ? "spell-swipe" : "spellstrike",
+        id, name: id, kind: "custom", cost: swipe || dispel ? 3 : 2, feature: swipe ? "spell-swipe" : dispel ? "dispelling-spellstrike" : "spellstrike",
         traits: ["magus", "attack", ...(spellAct.traits ?? []).filter((t) => t === "manipulate" || t === "concentrate")],
         resource: spellAct.resource, frequency: spellAct.frequency, rank: spellAct.rank, carried: spellAct,
         candidates: (fight, actor) => {
@@ -269,6 +271,7 @@ function spellstrikeAction(cfg, spellAct, { swipe = false, extraForce = null } =
                 const { p } = strikeOutlook(fight, actor, weapon, t, { attacksMade: state.attacksMade, extraDamage: cascadeOn(fight, actor, cfg, weapon, t) });
                 total += scoreOf(fight, actor, { action: weapon, targets: [t] }, state) + spellWorth(fight, actor, spellAct, t, p, state);
                 if (extraForce) total += (p[2] + 2 * p[3]) * 7;
+                if (dispel) total += (p[2] + p[3]) * counteractValue(fight, actor, { modifier: cfg.spellMod, rank, on: t });
             }
             return total;
         },
@@ -283,6 +286,8 @@ function spellstrikeAction(cfg, spellAct, { swipe = false, extraForce = null } =
                     dealDamage(fight, { actor, target: t, byType: new Map([["force", rollFormula(degree === 3 ? "4d6" : "2d6", fight.rng)]]), feature: "shattering-spellstrike" });
                 }
                 deliver(fight, actor, spellAct, t, degree, cfg);
+                // dispelling-spellstrike.json (16th, 3 actions): a hit also counteracts a spell on the target, at half the level and the spell attack modifier.
+                if (dispel && degree >= 2 && isUp(t)) counteractBest(fight, actor, { modifier: cfg.spellMod, rank, on: t });
                 // killshots-report.json (10th, reaction): a Spellstrike that drops an enemy chains its spell to one within 10 feet.
                 if (cfg.feats.has("killshots-report") && !isUp(t) && !actor.reactionUsed && isUp(actor)) {
                     const next = foesOf(fight, actor).find((f) => isUp(f) && distance(f, t) <= 10);
@@ -634,7 +639,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     if (w.propulsive) weapon = { ...weapon, damage: weapon.damage.replace(/([+-]\d+)?$/, (m) => { const flat = (m ? Number(m) : 0) + Math.floor(c.attr.str / 2); return flat ? (flat > 0 ? `+${flat}` : `${flat}`) : ""; }) };
     weapon = { ...weapon, group: w.id, strikingDice };
     const laughSpeed = study === "laughing-shadow" ? 5 : 0;
-    const cfg = { level, study, feats, weapon, speed: 25 + laughSpeed, squadLean: false };
+    const cfg = { level, study, feats, weapon, speed: 25 + laughSpeed, squadLean: false, spellMod: c.spellAttack };
     const cr = cantripRank(level);
     const cantrips = RANGED.has(study) ? ["frostbite", "electric-arc"] : ["ignition", "gouging-claw"];
     const cantripActs = cantrips.map((slug) => castSpell(slug, c, { rank: cr }));
@@ -644,6 +649,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const actions = [weapon, cascadeAction(cfg), rechargeAction("recharge-spellstrike")];
     for (const s of carried) actions.push(spellstrikeAction(cfg, s));
     if (feats.has("spell-swipe")) for (const s of carried) actions.push(spellstrikeAction(cfg, s, { swipe: true }));
+    if (feats.has("dispelling-spellstrike")) for (const s of carried) actions.push(spellstrikeAction(cfg, s, { dispel: true }));
     // spell-crash.json (6th, 2 actions): with Spellstrike charged, a prepared slot spell goes off as a 20-foot emanation of 1d10 force a rank, basic Reflex against the spell DC.
     if (feats.has("spell-crash")) {
         for (const r of Object.keys(slots).map(Number).filter((x) => x >= 1)) {

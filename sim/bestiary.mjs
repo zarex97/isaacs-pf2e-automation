@@ -267,7 +267,7 @@ export function abilityOf(a, c, strikes) {
  * effects on their allies, and the conditions their spells put on ours — each with its rank, its DC and its worth to
  * the foes over about two more rounds.
  */
-function dispellable(fight, actor) {
+export function dispellable(fight, actor) {
     const out = [];
     const spellOf = (source, feature) => source?.spec.actions.find((a) => a.spell && (a.id === feature || a.slug === feature));
     for (const foe of foesOf(fight, actor)) {
@@ -303,16 +303,36 @@ export function dispelAction({ id, rank, modifier, resource, frequency }) {
         traits: ["concentrate", "manipulate"], ...(resource ? { resource } : {}), ...(frequency ? { frequency } : {}),
         candidates: (fight, actor) => dispellable(fight, actor).map((t) => ({ targets: [], dispel: t })),
         score: (fight, actor, cand) => cand.dispel.worth * counteractChance(modifier, cand.dispel.dc, rank, cand.dispel.rank),
-        run: (fight, actor, choice) => {
-            const t = choice.dispel;
-            const r = rollCounteract(fight.rng, { modifier, dc: t.dc, rank, targetRank: t.rank });
-            fight.emit("counteract", { actor, target: t, ...r });
-            if (!r.success) return;
-            if (t.kind === "entry") endSustained(fight, t.owner, t.entry, "counteracted");
-            else if (t.kind === "effect") t.bearer.effects = t.bearer.effects.filter((e) => e !== t.ref);
-            else t.bearer.conditions.delete(t.slug);
-        },
+        run: (fight, actor, choice) => counteractOne(fight, actor, choice.dispel, { modifier, rank }),
     };
+}
+
+/** Roll a counteract against one thing a foe's magic has on the board (`dispellable`): when it succeeds, that ends. */
+export function counteractOne(fight, actor, t, { modifier, rank }) {
+    const r = rollCounteract(fight.rng, { modifier, dc: t.dc, rank, targetRank: t.rank });
+    fight.emit("counteract", { actor, target: t, ...r });
+    if (!r.success) return false;
+    if (t.kind === "entry") endSustained(fight, t.owner, t.entry, "counteracted");
+    else if (t.kind === "effect") t.bearer.effects = t.bearer.effects.filter((e) => e !== t.ref);
+    else t.bearer.conditions.delete(t.slug);
+    return true;
+}
+
+/**
+ * A counteract of `modifier` at `rank` against the most valuable spell of a foe's the party can reach: `on` limits it to what is on or from
+ * one creature (a Strike that dispels what its target carries). Returns the worth it was aimed at, or 0 when there was nothing.
+ */
+export function counteractBest(fight, actor, { modifier, rank, on = null }) {
+    const options = dispellable(fight, actor).filter((t) => !on || t.bearer === on || t.owner === on);
+    if (!options.length) return 0;
+    const best = options.reduce((a, b) => (b.worth * counteractChance(modifier, b.dc, rank, b.rank) > a.worth * counteractChance(modifier, a.dc, rank, a.rank) ? b : a));
+    counteractOne(fight, actor, best, { modifier, rank });
+    return best.worth;
+}
+
+/** What a counteract of `modifier` at `rank` is worth now against the same target as `counteractBest`. */
+export function counteractValue(fight, actor, { modifier, rank, on = null }) {
+    return Math.max(0, ...dispellable(fight, actor).filter((t) => !on || t.bearer === on || t.owner === on).map((t) => t.worth * counteractChance(modifier, t.dc, rank, t.rank)));
 }
 
 /** A spell no benchmark fight tests: no damage, no healing, no save and no attack roll (Detect Magic, Translocate, Light). */
