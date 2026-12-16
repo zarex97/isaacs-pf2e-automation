@@ -61,6 +61,7 @@ import { threatPerAction, scoreOf } from "../policy/greedy.mjs";
 import { bestTreatWounds, catalogueMarks, chassisFor, highestRank, saveAdjustmentsAt, secondarySkill, shieldHardness, skillModifier } from "./paizo.mjs";
 import { commandAction, companionOf } from "../engine/companions.mjs";
 import { animalCompanion } from "./companion.mjs";
+import { addObstacle, removeObstacles } from "../engine/grid.mjs";
 import { liftChance, counteractAilment, patientsOf } from "./removal.mjs";
 import { facesOf, martialAllowed, martialPlugin, mstate, strikeThen, variant } from "./fighter.mjs";
 
@@ -90,8 +91,8 @@ const PLAYED = {
     4: ["cruelty", "aura-of-courage", "mercy"],
     6: ["smite", "shield-warden", "reactive-strike", "expand-aura", "loyal-warhorse"],
     8: ["quick-shield-block", "second-blessing", "greater-cruelty", "heal-mount", "greater-mercy"],
-    10: ["shield-of-reckoning", "imposing-destrier"],
-    12: ["blessed-counterstrike", "gruesome-strike", "lasting-doubt", "amplifying-touch", "steeds-toppling-strike", "aura-of-faith"],
+    10: ["shield-of-reckoning", "imposing-destrier", "radiant-armament"],
+    12: ["blessed-counterstrike", "gruesome-strike", "lasting-doubt", "amplifying-touch", "steeds-toppling-strike", "aura-of-faith", "divine-wall"],
     14: ["divine-reflexes", "aura-of-life", "aura-of-righteousness", "aura-of-determination"],
     16: ["instrument-of-zeal", "instrument-of-slaughter", "auspicious-mount"],
     18: ["swift-retribution", "rejuvenating-touch", "retributive-focus"],
@@ -123,6 +124,7 @@ const MARKS = catalogueMarks({
     inert: {
         "a ranged reaction: the Builds fight in melee": ["nimble-reprisal"],
         "territory and downtime": ["sacral-lord", "sacral-monarch", "splinter-faith"],
+        "natural terrain: the grid has none to train a mount or a Step for, and the pale horse's aura is a frightening look, not a rule here": ["unimpeded-step", "acclimated-mount", "pale-horse"],
         "exploration: a vague sense of creatures of the other sanctity within 120 feet, for before the fight": ["sense-holiness", "sense-unholiness"],
         "a fly Speed and darkvision change nothing: the grid has no height or darkness": ["celestial-form", "fiendish-form"],
     },
@@ -131,16 +133,13 @@ const MARKS = catalogueMarks({
         "the Roster's poisons and diseases are not played yet (#205)": ["divine-health"],
         "Lay on Hands as a harm to a creature sworn against, and Enforce Oath's bonuses against one creature and penalties against the rest, which need a sworn creature the engine does not pick": ["oath-of-the-avenger", "enforce-oath"],
         "mercy of the body and of grace, and the counteract of an affliction: the Build takes the mind's, and the Roster's poisons and diseases are not played yet (#205)": ["affliction-mercy"],
-        "the ally's Step from Liberating Step across terrain: the grid has no difficult ground": ["unimpeded-step"],
         "Faithful Stride moves the mount over terrain a grid without terrain does not distinguish": ["faithful-stride"],
-        "the mount's terrain training and the pale horse's aura are not played": ["acclimated-mount", "pale-horse"],
         "domain spells are not chosen": ["deitys-domain", "advanced-deitys-domain"],
         "Shields of the Spirit is not the Builds' devotion spell": ["security", "greater-security"],
         "Champion's Sacrifice moves a hit to the champion": ["champions-sacrifice"],
         "Spectral Advance's reaction-free movement": ["spectral-advance"],
         "a Refocus refills one point between fights; a full refill is not modelled": ["devoted-focus"],
-        "the armament's extra runes": ["radiant-armament", "armament-paragon"],
-        "Divine Wall's difficult terrain": ["divine-wall"],
+        "the armament's runes after the Holy or Unholy one: Armament Paragon's list is not written": ["armament-paragon"],
         "splitting a blocked hit with an ally": ["shield-of-grace"],
         "a revival from death": ["ultimate-mercy"],
         "an improved exalted reaction": ["exalted-greatness"],
@@ -570,6 +569,16 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     // sanctity allows, a fiend for a holy champion and an undead for an unholy one. The auras (aura-of-faith.json, aura-of-righteousness.json,
     // aura-of-determination.json) give each ally within them, as its turn begins, what they grant.
     const oathKind = unholy ? "undead" : "fiend";
+    // radiant-armament.json (10th): the Holy (or Unholy) rune on the armament: +1d4 spirit damage against creatures of the other sanctity.
+    if (has("radiant-armament")) plugins.push({ id: "radiant-armament", on: { encounterStart: ({ owner }) => addEffect(owner, { slug: "radiant-armament", feature: "radiant-armament", extraDamage: [{ traits: [unholy ? "holy" : "unholy"], damage: "1d4", type: "spirit" }] }, owner.id) } });
+    // divine-wall.json (12th): with a shield, every space adjacent to the champion is difficult terrain for its enemies (the ring is set again where it stands each turn).
+    if (has("divine-wall")) plugins.push({ id: "divine-wall", on: { turnStart: ({ fight, owner, actor }) => {
+        if (actor !== owner || !isUp(owner)) return;
+        removeObstacles(fight, owner.id, "divine-wall");
+        const squares = [];
+        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (i || j) squares.push({ x: owner.position.x + i * 5, y: owner.position.y + j * 5 });
+        addObstacle(fight, { id: "divine-wall", owner: owner.id, kind: "difficult", squares });
+    } } });
     const gifts = { faith: has("aura-of-faith"), righteous: has("aura-of-righteousness") && !unholy, mind: has("aura-of-determination"), defender: has("oath-of-the-defender") };
     if (has("oath-of-the-slayer") || Object.values(gifts).some(Boolean)) {
         const giftTo = (fight, owner, a) => {
