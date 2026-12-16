@@ -25,8 +25,8 @@
  * Approximations: stupefied lowers only the psychic's spell DC (the engine's stupefied); the oscillating wave's
  * Conservation of Energy alternation is not enforced; an amped frostbite's temporary Hit Points are half its average
  * damage; forbidden thought's lock is read as its save at casting; telekinetic rend's two 5-ft bursts and redistribute
- * potential's two areas are one burst a size up; the tangible dream's and the infinite eye's psi cantrips (illusions,
- * shields, senses, guidance) are not written, so they play their spells and the occult cantrips.
+ * potential's two areas are one burst a size up. The psi cantrips that shield, guide, move or answer are in
+ * psychic/cantrips.mjs, the reactions and substitute amps in psychic/feats.mjs.
  *
  * Default lines come from the guides (majority pick; the dissent beside each Slot below):
  *   Blammit's remaster psychic guide (Jul 2025, before the Dark Archive remaster): https://docs.google.com/document/d/1SxKFE9zrOklbsZ1RL9KZPOx5mIm09iusFYCv8kCipTQ
@@ -40,9 +40,11 @@
  */
 import { addEffect } from "../rules/conditions.mjs";
 import { dealDamage, heal } from "../engine/actions.mjs";
-import { alliesOf, distance, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
+import { EXTRA_SPELLS } from "./animist/spells.mjs";
+import { cantripPlugin, handCantrips } from "./psychic/cantrips.mjs";
+import { featActions, featPlugins, substituteAmps } from "./psychic/feats.mjs";
 import { pressureOn, threatPerAction } from "../policy/greedy.mjs";
-import { paizoItem } from "../catalogue.mjs";
 import { cantripRank, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, highestRank, primarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
 import { ONE_MINUTE, casterPlugin, casterPolicy, cond, rounds, stupefied, withShapes } from "./wizard.mjs";
 import { CANTRIPS, TRADITIONS, castable, spellAt, spontaneousSlots } from "./casting.mjs";
@@ -59,9 +61,22 @@ const MINDS = {
     "the-oscillating-wave": { prefer: ["blast", "control"], granted: { 1: ["breathe-fire"], 3: ["fireball"], 4: ["ice-storm", "fireball"], 5: ["howling-blizzard"], 6: ["frozen-fog"], 7: ["volcanic-eruption"], 8: ["arctic-rift"], 9: ["falling-stars"] } },
     "the-distant-grasp": { prefer: ["blast", "control"], granted: { 7: ["telekinetic-bombardment"], 9: ["implosion"] } },
     "the-silent-whisper": { prefer: ["control", "blast"], granted: { 3: ["heroism"], 5: ["synaptic-pulse"], 7: ["visions-of-danger"] } },
-    "the-tangible-dream": { prefer: ["control", "blast"], granted: { 1: ["dizzying-colors"] } },
-    "the-infinite-eye": { prefer: ["buff", "control"], granted: {} },
-    "the-unbound-step": { prefer: ["blast", "control"], granted: {} },
+    "the-tangible-dream": { prefer: ["control", "blast"], granted: { 1: ["dizzying-colors"] }, hand: { 8: "confusing-colors" } },
+    "the-infinite-eye": { prefer: ["buff", "control"], granted: {}, hand: { 7: "true-target" } },
+    "the-unbound-step": { prefer: ["blast", "control"], granted: {}, hand: { 8: "quandary" } },
+};
+
+/** Granted spells the spell data cannot cast, at `rank` from the slot of it. */
+const HAND_SPELLS = {
+    quandary: (c, rank) => EXTRA_SPELLS.quandary(c, rank, rank),
+    // spells/rank-8/confusing-colors.json: a 20-foot burst within 120 feet; Will or confused for 1d4 rounds (read as 2), stunned on a critical failure.
+    "confusing-colors": (c, rank) => ({ id: `confusing-colors-${rank}`, name: "Confusing Colors", kind: "save", cost: 2, rank, range: 120, dc: "spell", save: "will", area: { type: "burst", size: 20 }, traits: ["concentrate", "illusion", "incapacitation", "manipulate", "visual"], spell: true, resource: { slot: rank }, incapacitation: true,
+        effects: { failure: [cond("confused", 1, 2)], criticalFailure: [cond("stunned", 3)] }, worth: (fight, actor, cand) => 0.8 * cand.targets.reduce((s, t) => s + (t.side === actor.side ? -1 : 1) * 2 * threatPerAction(fight, t), 0) }),
+    // spells/rank-7/true-target.json, 1 action, 60 feet: each ally's first attack on the creature before the next turn is rolled twice.
+    "true-target": (c, rank) => ({ id: `true-target-${rank}`, name: "True Target", kind: "custom", cost: 1, rank, range: 60, traits: ["concentrate", "fortune", "prediction"], spell: true, resource: { slot: rank }, feature: "true-target",
+        candidates: (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= 60).map((f) => ({ targets: [f] })),
+        score: (fight, actor, cand) => 0.35 * alliesOf(fight, actor, false).filter((a) => isUp(a) && distance(a, cand.targets[0]) <= 35).reduce((s, a) => s + threatPerAction(fight, a), 0),
+        run: (fight, actor, choice) => { for (const a of alliesOf(fight, actor).filter(isUp)) addEffect(a, { slug: "true-target", feature: "true-target", sure: choice.targets[0].id, expiry: { of: actor.id, phase: "start", turns: 1 } }, actor.id); } }),
 };
 
 /** Subconscious minds (class-features/<mind>.json): key attribute and psyche action. */
@@ -143,6 +158,7 @@ function psiCantrips(mind, c, rank, level) {
         default:
             break;
     }
+    out.push(...handCantrips(mind, c, rank, level, amped));
     return out;
 }
 
@@ -174,6 +190,8 @@ const PLAYED = [
     "psi-burst", "violent-unleash", "parallel-breakthrough", "steady-spellcasting", "brain-drain", "emotional-surge", "impose-order-psychic",
     "amp-focus", "psi-catastrophe", "conscious-spell-specialization", "twin-psyche", "cranial-detonation", "mind-over-matter", "unlimited-potential",
     "strain-mind", "autonomic-psychic-action", "mental-buffer", "mental-static",
+    "mental-balm", "warp-space", "counter-thought", "cantrip-expansion", "astral-tether", "thoughtform-summoning", "inertial-barrier", "dark-personas-presence", "scour-the-library",
+    "foreseen-failure", "no", "wandering-thoughts", "target-of-psychic-ire", "all-in-your-head", "become-thought",
 ];
 
 const CHASSIS = "a proficiency step, from the snapshot's chassis";
@@ -184,48 +202,44 @@ export const meta = {
     subclasses: Object.keys(MINDS), defaultSubclass: "the-unbound-step",
     slots: {
         0: ["emotional-acceptance", "precise-discipline", "wandering-reverie", "gathered-lore"],
-        2: ["psi-burst", "mental-buffer"],
-        4: ["violent-unleash"],
-        6: ["parallel-breakthrough", "steady-spellcasting", "strain-mind"],
-        8: ["brain-drain", "mental-static"],
+        2: ["psi-burst", "mental-buffer", "mental-balm", "warp-space", "counter-thought", "cantrip-expansion"],
+        4: ["violent-unleash", "astral-tether", "thoughtform-summoning"],
+        6: ["parallel-breakthrough", "steady-spellcasting", "strain-mind", "inertial-barrier"],
+        8: ["brain-drain", "mental-static", "dark-personas-presence"],
         10: ["subconscious-feat"],
-        12: ["amp-focus", "psi-catastrophe"],
+        12: ["amp-focus", "psi-catastrophe", "foreseen-failure", "no"],
         14: ["conscious-spell-specialization"],
-        16: ["wandering-thoughts"],
-        18: ["twin-psyche", "cranial-detonation"],
-        20: ["mind-over-matter", "unlimited-potential", "autonomic-psychic-action"],
+        16: ["wandering-thoughts", "target-of-psychic-ire"],
+        18: ["twin-psyche", "cranial-detonation", "all-in-your-head"],
+        20: ["mind-over-matter", "unlimited-potential", "autonomic-psychic-action", "become-thought"],
     },
     handles: PLAYED,
     partial: {
-        "the-tangible-dream": "its psi cantrips (figment, shield, imaginary weapon, hologram cage) are not written",
-        "the-infinite-eye": "its psi cantrips (detect magic, guidance, glimpse weakness, omnidirectional scan) are not written",
-        "the-unbound-step": "warp step and its deeper and deepest psi cantrips (teleportation) are not written",
-        "the-distant-grasp": "telekinetic hand's Shove and vector screen", "the-oscillating-wave": "thermal stasis and entropic wheel",
-        "the-silent-whisper": "message and contagious idea",
+        "the-tangible-dream": "figment's amp only (the flank); hologram cage's amp only, read as standing until the next turn; containment, etheric shards and scintillating safeguard are not cast",
+        "the-infinite-eye": "detect magic's amp only; foresee the path's amp reaches one ally",
+        "the-unbound-step": "distortion lens and tesseract tunnel are not played; warp step is cast to get away from a foe; ghostly shift's amp is read on a foe beside where a move ends",
+        "the-distant-grasp": "telekinetic hand's amp is not Sustained; vector screen's counterattack and dancing blade's guard and push are not played",
+        "the-oscillating-wave": "Conservation of Energy's alternation is not enforced; entropic wheel's amp is not played",
+        "the-silent-whisper": "message's amp grants a Strike, never a Stride; contagious idea plants only the terrifying thought",
         "gathered-lore": "Recall the Teachings' Aid is not modelled", "unleash-psyche": "stupefied's flat check to cast is not modelled",
-    },
+        "astral-tether": "for the temporary Hit Points of frostbite's amp and Inertial Barrier's resistance",
+        "thoughtform-summoning": "it brings Summon Entity or Summon Undead into the repertoire; the weakness to force and mental damage is not played",
+        "no": "with the psyche unleashed already, it answers with Psi Burst only",
+        "impose-order-psychic": "on the engine's own save and attack spells, not those written by hand",
+        "target-of-psychic-ire": "on cantrips that deal damage",
+        "warp-space": "30 feet more range, and no cover",
+        },
     marks: catalogueMarks({
         modelled: {
             [CHASSIS]: ["weapon-expertise", "psychic-weapon-expertise", "psychic-weapon-specialization"],
         },
         inert: {
-            "the combat cantrips are already known; more cantrips change no fight": ["cantrip-expansion"],
             "exploration, senses or utility: nothing in a fight": ["ancestral-mind", "sixth-sense", "thoughtsense", "remove-presence", "whispering-steps", "homing-beacon", "signature-spell-expansion-psychic", "dream-guise", "constant-levitation"],
+            "no check it helps is rolled (Deception, Diplomacy, Intimidation)": ["psychic-rapport"],
             "a weapon feat for a caster who never Strikes": ["psi-strikes"],
         },
         unmodelled: {
-            "a spell's kill setting off a burst round the fallen is not written": ["cranial-detonation"],
-            "social: a bonus to Deception, Diplomacy and Intimidation checks after a mental spell": ["psychic-rapport"],
-            "a reaction that counteracts a creature's mental spell (the counteract reactions are not written yet), and a Will save in place of a Fortitude or Reflex one": ["counter-thought", "all-in-your-head"],
-            "not played: «the benchmark's creatures carry no spells to fail against» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["foreseen-failure"],
-            "summons are not modelled": ["thoughtform-summoning"],
-            "a substitute amp (balm, warp space, inertial barrier, deep roots, psychic ire) is not written": ["mental-balm", "warp-space", "inertial-barrier", "deep-roots", "target-of-psychic-ire"],
-            "Astral Tether's shared spellcasting is not written": ["astral-tether"],
-            "Aid is not modelled": ["scour-the-library"],
-            "a teleport after a spell: the line has no squares to escape to": ["wandering-thoughts"],
-            "No!'s reaction to an ally dropping is not written": ["no"],
-            "Dark Persona's Presence's frightening aura is not written": ["dark-personas-presence"],
-            "Become Thought's resistances and senses: the benchmark deals only physical damage and the spellcaster's fire": ["become-thought"],
+            "no spell in the repertoire controls its target": ["deep-roots"],
         },
     }),
 };
@@ -295,7 +309,11 @@ function psychicPlugin({ feats, level }) {
             actionEnd: ({ fight, actor, action, choice, owner }) => {
                 if (actor !== owner) return;
                 if (action.spell) owner.memory.castRound = fight.round;
-                if (action.tempHp) owner.temp = Math.max(owner.temp, action.tempHp);
+                if (action.tempHp) {
+                    const t = owner.memory.psi?.tether && fight.byId.get(owner.memory.psi.tether);
+                    const who = t && isUp(t) && distance(owner, t) <= 60 ? t : owner;
+                    who.temp = Math.max(who.temp, action.tempHp);
+                }
                 if (action.subsides) owner.memory.unleashedUntil = fight.round - 1;
             },
         },
@@ -341,6 +359,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             repertoire.push(...castable(s, c, r).map((a) => ({ ...a, id: `${a.id}-css`, resource: { slot: 90 + r } })));
         }
     }
+    for (const [r, slug] of Object.entries(mind.hand ?? {})) for (let k = Number(r); k <= top; k++) repertoire.push(HAND_SPELLS[slug](c, k));
     if (level >= 19) {
         slots[10] = 1 + (has("mind-over-matter") ? 1 : 0);
         repertoire.push(...castable("shadow-army", c, 10));
@@ -352,8 +371,12 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         const other = subclass === "the-silent-whisper" ? "the-distant-grasp" : "the-silent-whisper";
         psi.push(...psiCantrips(other, c, cr, 1).filter((a) => a.id.startsWith(other === "the-silent-whisper" ? "forbidden-thought" : "telekinetic-rend")));
     }
-    const occult = CANTRIPS.occult.filter((s) => !psi.some((a) => a.slug === s)).map((s) => spellAt(s, c, { rank: cr }));
-    let actions = [...occult, ...psi, ...repertoire];
+    const inMind = [...psi];
+    psi.push(...substituteAmps(inMind, { feats, modifier: c.spellAttack, rank: cr }));
+    // cantrip-expansion.json (2nd): two more, for the damage the first three lack.
+    const occult = [...CANTRIPS.occult, ...(has("cantrip-expansion") ? ["void-warp", "phase-bolt"] : [])].filter((s) => !psi.some((a) => a.slug === s)).map((s) => spellAt(s, c, { rank: cr }));
+    const occultism = skillModifier(c.attr.int, primarySkill(level), level);
+    let actions = [...occult, ...psi, ...repertoire, ...featActions({ feats, level, occultism, slots, top })];
 
     // Unleashed variants of every damaging psychic spell: +2 × rank status to its initial damage (once per creature).
     const unleashedOf = (a) => {
@@ -411,13 +434,11 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     }
     // Emotional Surge (EA, 10th): 1 action, +2 status to attack rolls until the next turn — before a spell attack.
     if (has("emotional-surge")) {
-        actions.push({ id: "emotional-surge", name: "Emotional Surge", kind: "custom", cost: 1, traits: ["concentrate", "emotion", "psychic"],
+        actions.push({ id: "emotional-surge", name: "Emotional Surge", kind: "custom", cost: 1, psycheAction: true, traits: ["concentrate", "emotion", "psychic"],
             candidates: (fight, actor, state) => ((state.actionsLeft ?? actor.actionsLeft) >= 3 && !actor.effects.some((e) => e.slug === "emotional-surge") && actor.spec.actions.some((a) => a.kind === "strike" && a.spell) ? [{ targets: [actor] }] : []),
             score: (fight, actor) => 0.1 * 2 * 2 * threatPerAction(fight, actor),
             run: (fight, actor) => addEffect(actor, { slug: "emotional-surge", modifiers: [{ domains: ["attack"], value: 2, type: "status" }], expiry: { of: actor.id, phase: "start", turns: 1 } }, actor.id) });
     }
-    // Impose Order (PD, 10th): 1 action, damage dice count as average rounded up this turn — read as +0.5 a die on the next
-    // spell, which the policy values and the engine cannot roll: not taken.
     // Unlimited Potential (20th): once a minute, a spell of 5th rank or lower with no duration costs no slot.
     if (has("unlimited-potential")) {
         for (const a of repertoire) {
@@ -430,19 +451,33 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     // Unleashed variants only while unleashed (and the plain ones not, where a variant exists); psyche actions only while
     // unleashed; Violent Unleash only in the turn the psyche was unleashed; Psi Burst once a round.
     const hasVariant = new Set(actions.filter((a) => a.unleashedOnly).map((a) => a.name.replace(" [Unleashed]", "")));
-    const gate = (cand, { fight, actor }) => {
+    const gate = (cand, { fight, actor, state }) => {
         const a = cand.action;
+        // Imaginary Weapon is the one touch cantrip: its mind comes up to a foe only to use it this very turn.
+        if (a.kind === "stride" && subclass === "the-tangible-dream") {
+            const near = Math.min(...foesOf(fight, actor).filter(isUp).map((f) => distance(actor, f)));
+            if (near <= 60 && !((state?.actionsLeft ?? actor.actionsLeft) >= 3 && near > 5 && near <= 30)) return 0;
+        }
         const on = unleashed(fight, actor);
         if (a.unleashedOnly && !on) return 0;
         if (!a.unleashedOnly && on && hasVariant.has(a.name ?? a.id)) return 0;
         if (a.psycheAction && !on) return 0;
         if (a.afterUnleash && actor.memory.unleashRound !== fight.round) return 0;
         if (a.oncePerRound && actor.memory.burstRound === fight.round) return 0;
+        // Foreseen Failure's second spell is a different one.
+        if (actor.memory.seen?.round === fight.round && actor.memory.seen.id === a.id) return 0;
         return undefined;
     };
     const extraPlugin = {
         id: "psychic-extras",
         on: {
+            // True Target: the first attack on the creature seen is rolled twice.
+            rollRolled: ({ fight, roller, target, kind, rolled, owner }) => {
+                const e = kind === "strike" && roller.effects.find((x) => x.sure && x.source === owner.id && x.sure === target?.id);
+                if (!e) return;
+                roller.effects = roller.effects.filter((x) => x !== e);
+                rolled.die = Math.max(rolled.die, fight.rng.die(20));
+            },
             actionEnd: ({ fight, actor, action, choice, owner }) => {
                 if (actor !== owner) return;
                 if (action.oncePerRound) owner.memory.burstRound = fight.round;
@@ -458,17 +493,20 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
 
     const slugs = [...classFeatureSlugs("psychic", level), subclass, sub, ...feats];
     const coverage = coverageOf(meta, slugs);
-    if (has("impose-order-psychic")) coverage.unmodelled.push({ item: paizoItem("impose-order-psychic")?.name ?? "Impose Order", what: "average dice are not rolled by the engine" });
     return {
         id: seat, name: "Psychic", side: "party", level, formation: "back",
         hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC, attributes: c.attr,
-        skills: { occultism: skillModifier(c.attr.int, primarySkill(level), level) },
+        skills: { occultism },
         saveAdjustments: saveAdjustmentsAt("psychic", level),
-        ...(has("mental-buffer") ? { iwr: { resistances: { mental: Math.max(1, Math.floor(level / 2)) } } } : {}),
+        // Mental Buffer; Become Thought (20th): resistance 10 to physical damage, weakness 5 to mental.
+        ...(has("mental-buffer") || has("become-thought") ? { iwr: {
+            resistances: { ...(has("mental-buffer") ? { mental: Math.max(1, Math.floor(level / 2)) } : {}), ...(has("become-thought") ? { physical: 10 } : {}) },
+            ...(has("become-thought") ? { weaknesses: { mental: 5 } } : {}),
+        } } : {}),
         resources: { slots, focus },
         actions,
         policy: casterPolicy(gate),
-        plugins: [casterPlugin({ feats, refill: has("amp-focus"), label: "psychic" }), psychicPlugin({ feats, level }), extraPlugin],
+        plugins: [casterPlugin({ feats, refill: has("amp-focus"), label: "psychic" }), psychicPlugin({ feats, level }), cantripPlugin({ mind: subclass, rank: cr, level, attack: c.spellAttack }), ...featPlugins({ feats, level, modifier: c.spellAttack, rank: cr }), extraPlugin],
         coverage,
         notes: { conscious: subclass, subconscious: sub, feats: [...feats] },
     };

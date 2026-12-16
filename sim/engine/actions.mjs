@@ -339,7 +339,7 @@ export function dealDamage(fight, { actor, target, byType, crit = false, physica
         fight.telemetry.add(actor.seat, "effectiveDamage", effective, feature);
     }
     fight.telemetry.add(target.seat, "damageTaken", effective);
-    fight.emit("damage", { actor, target, amount, effective, crit, feature });
+    fight.emit("damage", { actor, target, amount, effective, crit, feature, byType });
     if (target.hp <= 0) knockOut(fight, target, crit, actor);
     else if (valueOf(target, "dying") > 0) worsenDying(fight, target, crit ? 2 : 1, actor);
     return effective;
@@ -430,7 +430,8 @@ export function offerReactiveStrikes(fight, mover, trigger, { reachFrom = mover.
     if (mover.effects?.some((e) => e.unanswered?.includes(trigger))) return false;
     for (const foe of fight.combatants) {
         if (foe.side === mover.side || !isUp(foe) || foe.reactionUsed) continue;
-        if (!(foe.spec.reactions ?? []).includes("reactive-strike")) continue;
+        // `strikesMoving` (Foresee the Path): an effect that lends the reaction against one creature as it moves.
+        if (!(foe.spec.reactions ?? []).includes("reactive-strike") && !(trigger === "move" && foe.effects.some((e) => e.strikesMoving === mover.id))) continue;
         // The Strikes it could make now: a spec's policy that rules one out (a form not held) rules out its reaction too.
         const usable = (a) => foe.spec.policy?.score?.({ action: a, targets: [mover] }, { fight, actor: foe, state: foe }) !== 0;
         const melee = foe.spec.actions.filter((a) => a.kind === "strike" && !isRanged(a) && usable(a));
