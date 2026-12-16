@@ -125,9 +125,9 @@ function lineFor(instinct) {
 
 const PLAYED = {
     1: ["sudden-charge", "raging-intimidation"],
-    2: ["intimidating-strike", "furious-finish"],
+    2: ["intimidating-strike", "furious-finish", "draconic-arrogance", "shake-it-off"],
     4: ["swipe", "scars-of-steel"],
-    6: ["reactive-strike", "giants-stature", "dragons-rage-breath", "animal-skin", "elemental-explosion", "spirits-interference", "scouring-rage", "cleave"],
+    6: ["mage-hunter", "inner-strength", "reactive-strike", "giants-stature", "dragons-rage-breath", "animal-skin", "elemental-explosion", "spirits-interference", "scouring-rage", "cleave"],
     8: ["renewed-vigor", "invulnerable-rager", "share-rage", "follow-up-assault"],
     10: ["silencing-strike", "terrifying-howl", "knockback", "great-cleave"],
     12: ["titans-stature", "predators-pounce", "spirits-wrath", "unbalancing-sweep"],
@@ -166,12 +166,12 @@ const MARKS = catalogueMarks({
     },
     unmodelled: {
         "not played: «senses: no benchmark creature is concealed, hidden or invisible» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["acute-vision", "acute-scent", "nocturnal-senses", "supernatural-senses", "instinctive-strike"],
-        "not played: «the benchmark's creatures impose no fear, emotion, sickened or enfeebled on the party» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["draconic-arrogance", "shake-it-off", "inner-strength", "creature-comforts"],
+        "not played: «the benchmark's creatures impose no fear, emotion, sickened or enfeebled on the party» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["creature-comforts"],
         "not played: «a damage type choice: no benchmark creature has resistances or weaknesses» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["elemental-evolution"],
         "not played: «objects and spell manifestations: the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["shattering-blows", "sunder-spell", "sunder-enchantment"],
         "no thrown-weapon or ranged Build": ["raging-thrower", "oversized-throw", "penetrating-projectile"],
         "Grapple, Disarm and the maneuvers built on them are not on the barbarian's lines": ["brutal-bully", "furious-bully", "thrash", "collateral-thrash", "whirlwind-toss", "disarming-assault", "embrace-the-pain", "furious-grab", "tangle-of-battle", "awesome-blow"],
-        "stupefied, drained and deafened are not in the engine's conditions": ["mage-hunter", "vicious-evisceration", "resounding-blow"],
+        "stupefied, drained and deafened are not in the engine's conditions": ["vicious-evisceration", "resounding-blow"],
         "moving through enemies, and following a retreating foe, are not modelled on the line": ["barreling-charge", "overpowering-charge", "no-escape", "sudden-leap"],
         "morph and polymorph unarmed follow-ups": ["rip-and-tear", "brutal-crush", "animalistic-brutality", "towering-transformation", "meditate-on-this"],
         "a polymorph into Dragon Form": ["dragon-transformation"],
@@ -309,8 +309,14 @@ function barbarianPlugin(cfg, strikes) {
             downed: ({ owner, target }) => {
                 if (target === owner) endRage(owner);
             },
+            // shake-it-off.json (once a day): a failed save against a condition or adverse effect is rolled again and the better result stands.
             // perfect-clarity.json (reaction, 18th): a failed Will save is rolled again at +2 and the better result stands; the rage ends.
             rollRolled: ({ fight, owner, roller, rolled, kind, domains, degreeAt }) => {
+                if (cfg.shakeItOff && roller === owner && kind === "save" && !owner.dayUsed.get("shake-it-off") && degreeAt(rolled.die) <= FAILURE) {
+                    owner.dayUsed.set("shake-it-off", 1);
+                    rolled.die = Math.max(rolled.die, fight.rng.die(20));
+                    return;
+                }
                 if (!cfg.perfectClarity || roller !== owner || kind !== "save" || !domains?.includes("will") || owner.reactionUsed) return;
                 if (!stateOf(owner).raging || degreeAt(rolled.die) > FAILURE) return;
                 owner.reactionUsed = true;
@@ -497,6 +503,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         resistance: level >= LEVEL.ragingResistance ? 3 + c.attr.con : 0,
         brutalCritical: has("brutal-critical"),
         perfectClarity: has("perfect-clarity"),
+        shakeItOff: has("shake-it-off"),
         rot: instinct === "decay" ? ROT[t] : 0,
         bleed: instinct === "bloodrager" ? BLEED[t] : 0,
         scouring: has("scouring-rage"),
@@ -580,6 +587,22 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             endRage(actor);
             addEffect(actor, { slug: "fatigued", feature: "furious-finish", modifiers: [{ domains: ["ac", "saving-throw"], value: -1, type: "status" }] }, actor.id);
         }, () => -3 * rage)));
+    }
+    // mage-hunter.json (6th, 2 actions, superstition): a melee Strike at a creature seen casting; a hit leaves it Stupefied 1 (2 on a critical hit) until the start of the barbarian's next turn.
+    if (has("mage-hunter")) {
+        const stup = (n) => ({ type: "effect", effect: { slug: "stupefied", modifiers: [{ domains: ["spell-dc", "spell-attack"], value: -n, type: "status" }], duration: { turns: 1, phase: "start" } } });
+        actions.push(...forEach((s) => strikeThen(s, { id: `mage-hunter:${s.id}`, feature: "mage-hunter", cost: 2, traits: ["rage"], needs: (actor, tgt) => !!tgt.spec.spellDC }, (fight, actor, target, result) => {
+            if (result?.degree >= SUCCESS && isUp(target)) applyEffects(fight, actor, target, [stup(result.degree === CRITICAL_SUCCESS ? 2 : 1)], "mage-hunter");
+        }, (fight, actor, target) => 0.6 * threatPerAction(fight, target))));
+    }
+    // inner-strength.json (6th, spirit): 1 action, enfeebled lowers by 1.
+    if (has("inner-strength")) {
+        actions.push({
+            id: "inner-strength", name: "Inner Strength", feature: "inner-strength", kind: "custom", cost: 1, traits: ["concentrate", "rage"], rage: "raging",
+            candidates: (fight, actor) => ((actor.conditions.get("enfeebled")?.value ?? 0) > 0 ? [{ targets: [actor] }] : []),
+            score: (fight, actor) => 1.5 * (actor.conditions.get("enfeebled")?.value ?? 0) * 2,
+            run: (fight, actor) => { const e = actor.conditions.get("enfeebled"); e.value -= 1; if (e.value <= 0) actor.conditions.delete("enfeebled"); },
+        });
     }
     if (has("silencing-strike")) {
         const silence = {
@@ -716,6 +739,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         perception: c.perception, saves: c.saves, classDC: c.classDC,
         skills: { athletics: skillModifier(c.attr.str, primarySkill(level), level), intimidation },
         saveAdjustments: saveAdjustmentsAt(SLUG, level),
+        // draconic-arrogance.json: +2 status to saves against emotion effects while raging (the barbarian is raging from initiative).
+        ...(has("draconic-arrogance") ? { saveBonuses: [{ value: 2, type: "status", vs: "emotion" }] } : {}),
         // devastator.json (19th): melee Strikes ignore up to 10 resistance to the physical damage they deal.
         ...(level >= 19 ? { ignoresResistance: [{ amount: 10, types: "physical", when: "melee-strike" }] } : {}),
         ...(Object.keys(resists).length || Object.keys(weaknesses).length ? { iwr: { resistances: resists, weaknesses } } : {}),
