@@ -209,7 +209,7 @@ export const meta = {
     name: "Exemplar",
     catalogue: { class: CLS },
     subclasses: SUBCLASSES,
-    defaultSubclass: "gleaming-blade",
+    defaultSubclass: "noble-branch",
     slots: slotTable(),
     handles: [
         ...PLAYED, ...ROOT, ...DOMINION, ...SOVEREIGNTY,
