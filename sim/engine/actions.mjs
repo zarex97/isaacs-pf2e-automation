@@ -439,9 +439,10 @@ export function offerReactiveStrikes(fight, mover, trigger, { reachFrom = mover.
         if (foe.side === mover.side || !isUp(foe) || foe.reactionUsed) continue;
         // `strikesMoving` (Foresee the Path): an effect that lends the reaction against one creature as it moves.
         if (!(foe.spec.reactions ?? []).includes("reactive-strike") && !(trigger === "move" && foe.effects.some((e) => e.strikesMoving === mover.id))) continue;
+        // `lunging`: an arm longer for an action of its own turn (Lunge), no part of the reaction unless it `reacts` (Lunging Stance).
         // The Strikes it could make now: a spec's policy that rules one out (a form not held) rules out its reaction too.
         const usable = (a) => foe.spec.policy?.score?.({ action: a, targets: [mover] }, { fight, actor: foe, state: foe }) !== 0;
-        const melee = foe.spec.actions.filter((a) => a.kind === "strike" && !isRanged(a) && usable(a));
+        const melee = foe.spec.actions.filter((a) => a.kind === "strike" && !isRanged(a) && (!a.lunging || a.reacts) && usable(a));
         const from = { spec: mover.spec, position: reachFrom };
         const best = melee.find((a) => inReach(foe, from, a.reach ?? 5));
         if (!best || !isUp(mover)) continue;
