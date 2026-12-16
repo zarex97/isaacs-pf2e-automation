@@ -51,7 +51,7 @@ import { rollFormula } from "../rules/dice.mjs";
 import { SUCCESS } from "../rules/degree.mjs";
 import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { moveToward, pushAway } from "../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, hasTrait, isUp } from "../engine/state.mjs";
 import { scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { cantripRank, catalogueMarks, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, shieldHardness, skillModifier, spell, treatWounds } from "./paizo.mjs";
 import { martialAllowed, martialPlugin, variant } from "./fighter.mjs";
@@ -88,14 +88,14 @@ function lineFor(doctrine) {
 const REFERENCE_LINE = { 3: "healing", 5: "mace" };
 
 const PLAYED = {
-    1: ["healing-hands", "harming-hands", "domain-initiate"],
-    2: ["communal-healing", "emblazon-armament", "rapid-response", "sap-life", "warpriests-armor"],
+    1: ["healing-hands", "harming-hands", "domain-initiate", "divine-castigation"],
+    2: ["communal-healing", "emblazon-armament", "rapid-response", "sap-life", "warpriests-armor", "panic-the-dead"],
     4: ["channel-smite", "divine-infusion", "raise-symbol", "restorative-strike", "directed-channel"],
     6: ["cast-down", "divine-weapon", "magic-hands", "steady-spellcasting"],
-    8: ["martyr", "surging-focus"],
-    10: ["heroic-recovery", "replenishment-of-war", "shield-of-faith"],
+    8: ["martyr", "surging-focus", "cremate-undead", "sanctify-armament"],
+    10: ["heroic-recovery", "replenishment-of-war", "shield-of-faith", "castigating-weapon"],
     12: ["defensive-recovery", "shared-replenishment"],
-    14: ["fast-channel", "channeling-block"],
+    14: ["fast-channel", "channeling-block", "lasting-armament"],
     16: ["eternal-blessing", "eternal-bane"],
     18: ["inviolable"],
     20: ["maker-of-miracles"],
@@ -131,12 +131,11 @@ const MARKS = catalogueMarks({
         "exploration, downtime or a choice of slots made between days": ["sacred-ground", "versatile-font", "cantrip-expansion", "splinter-faith", "miraculous-possibility", "divine-apex", "avatars-audience", "anathema-cleric"],
     },
     unmodelled: {
-        "not played: «no benchmark creature is undead, holy or unholy, or off its home plane» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["divine-castigation", "panic-the-dead", "cremate-undead", "sanctify-armament", "castigating-weapon", "lasting-armament", "swift-banishment", "improved-swift-banishment"],
+        "needs the Banishment spell, which no Build prepares, and a creature the Roster does not say is off its home plane": ["swift-banishment", "improved-swift-banishment"],
         "not played: «hazards and mental effects: the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["premonition-of-avoidance", "shared-avoidance", "premonition-of-clarity", "shared-clarity"],
         "not played: «the benchmark's creatures inflict no conditions or afflictions on the party to remove» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["restorative-channel", "fortunate-relief", "remediate"],
         "not played: «an area never catches allies on the benchmark's line, so there is nothing to select out» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["selective-energy"],
         "domain spells are not chosen": ["expanded-domain-initiate", "advanced-domain", "deitys-protection"],
-        "drained is not in the engine's conditions": ["void-siphon"],
         "a Stride after a self-only spell (the Builds' self spells are few)": ["zealous-rush"],
         "Divine Rebuttal and Sapping Symbol answer an ally's save and a melee blow with checks the engine has no seat for": ["divine-rebuttal", "sapping-symbol"],
         "Emblazon Energy and Emblazon Antimagic's alternative emblazons": ["emblazon-energy", "emblazon-antimagic"],
@@ -283,6 +282,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     if (has("maker-of-miracles") && level >= 19) slots[10] = (slots[10] ?? 0) + 1;
     const die = has("healing-hands") ? "d10" : "d8";
     const harmDie = has("harming-hands") ? "d10" : "d8";
+    const sanctity = font === "harmful" ? "unholy" : "holy";
+    const opposed = sanctity === "holy" ? "unholy" : "holy";
 
     const actions = [];
     // Deadly Simplicity: a simple favored weapon's die steps up (a mace's d6 to d8), for the warpriest and the creed.
@@ -381,6 +382,11 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
                 }
             }
         }
+        // Heal against the undead (heal.json: a living creature is healed and an undead one harmed, basic Fortitude) and,
+        // with Divine Castigation, against the creatures of the opposed sanctity, in spirit damage. A healing-font cleric
+        // is holy and a harmful-font one unholy (Docs/glossary: the cleric's sanctification follows its font).
+        if (font === "healing" && heals.length) actions.push(...healSmites({ heals, die, opposed, has, fast: has("fast-channel"), level }));
+        if (has("sanctify-armament") && martial) actions.push(sanctifyArmament({ opposed, lasting: has("lasting-armament") }));
         // Divine Wrath from 4th rank: one slot of each rank 4 and up (a d10 a rank, a 20-foot burst, Fortitude).
         for (let r = 4; r <= Math.min(top, 9) && !creed; r++) {
             if (font === "healing" && r === top) continue;
@@ -439,7 +445,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     };
     const reactions = [...(shielded ? ["shield-block"] : []), ...(creed && level >= 9 ? ["reactive-strike"] : [])];
     return {
-        id: seat, name: "Cleric", side: "party", level, subclass: doctrine,
+        id: seat, name: "Cleric", side: "party", level, subclass: doctrine, traits: [sanctity],
         formation: martial ? "front" : "back",
         hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC,
         skills: { medicine: skillModifier(c.attr.wis, medicine, level), religion: skillModifier(c.attr.wis, 1, level) },
@@ -474,3 +480,76 @@ function sapping(harm, sap, rank) {
     };
 }
 
+
+/**
+ * Heal as a harm to the undead, and with Divine Castigation to the opposed sanctity (`spells/rank-1/heal.json`,
+ * `feats/divine-castigation.json`): a basic Fortitude save against the spell DC, vitality damage (spirit for the
+ * castigated), the spell's own amount; the 3-action form is a 30-foot emanation with a die a rank. Panic the Dead
+ * frightens an undead that fails (and sends one that critically fails running); Cremate Undead sets each that takes
+ * damage alight for the spell's rank; Castigating Weapon lends the rank in spirit damage to the Strikes that turn.
+ */
+function healSmites({ heals, die, opposed, has, fast, level }) {
+    const castigates = has("divine-castigation");
+    const typeOf = (f) => (hasTrait(f, "undead") ? "vitality" : castigates && hasTrait(f, opposed) ? "spirit" : null);
+    const out = [];
+    for (const h of heals) {
+        const r = h.rank;
+        const make = (f, area) => {
+            const type = typeOf(f);
+            const undead = type === "vitality";
+            const burn = undead && has("cremate-undead") ? [{ type: "persistent", formula: String(r), damageType: "fire" }] : [];
+            const scare = undead && has("panic-the-dead");
+            return {
+                id: "heal-smite", feature: type === "spirit" ? "divine-castigation" : "heal", kind: "save", dc: "spell", save: "fortitude", basic: true, range: 30,
+                damage: area ? `${r}${die}` : `${r}${die}+${8 * r}`, type, traits: ["manipulate", "vitality"],
+                effects: {
+                    success: burn,
+                    failure: [...burn, ...(scare ? [{ type: "condition", slug: "frightened", value: 1 }] : [])],
+                    criticalFailure: [...burn, ...(scare ? [{ type: "condition", slug: "frightened", value: 1 }, { type: "condition", slug: "fleeing", duration: { turns: 1, phase: "start" } }] : [])],
+                },
+            };
+        };
+        // A healer smites with a Heal only when the party would waste most of it: the missing Hit Points it could mend are fewer than its amount.
+        const spare = (fight, actor) => alliesOf(fight, actor).reduce((s, a) => s + (a.dead || distance(actor, a) > 30 ? 0 : a.maxHp - a.hp), 0) < r * (die === "d10" ? 5.5 : 4.5) + 8 * r;
+        const cast = (fight, actor, targets, area) => {
+            let spirit = 0;
+            for (const f of targets) {
+                const before = f.hp + f.temp;
+                const action = make(f, area);
+                saveAction(fight, actor, { action, targets: [f] });
+                if (action.type === "spirit" && f.hp + f.temp < before) spirit = r;
+            }
+            if (spirit && has("castigating-weapon")) addEffect(actor, { slug: "castigating-weapon", feature: "castigating-weapon", extraDamage: [{ damage: String(spirit), type: "spirit" }], expiry: { of: actor.id, phase: "end", turns: 1 } }, actor.id);
+        };
+        out.push({
+            id: `${h.id}-smite`, kind: "custom", cost: 2, traits: ["manipulate", "vitality"], resource: { slot: r }, feature: "heal",
+            candidates: (fight, actor) => (spare(fight, actor) ? foesOf(fight, actor).filter((f) => isUp(f) && typeOf(f) && distance(actor, f) <= 30).map((f) => ({ targets: [f] })) : []),
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: make(cand.targets[0], false), targets: cand.targets }, state),
+            run: (fight, actor, choice) => cast(fight, actor, choice.targets, false),
+        });
+        out.push({
+            id: `${h.id}-smite-area`, kind: "custom", cost: fast ? 2 : 3, traits: ["manipulate", "vitality"], resource: { slot: r }, feature: fast ? "fast-channel" : "heal",
+            candidates: (fight, actor) => {
+                const hit = foesOf(fight, actor).filter((f) => isUp(f) && typeOf(f) && distance(actor, f) <= 30);
+                return hit.length >= 2 && spare(fight, actor) ? [{ targets: hit }] : [];
+            },
+            score: (fight, actor, cand, state) => cand.targets.reduce((s, f) => s + scoreOf(fight, actor, { action: make(f, true), targets: [f] }, state), 0),
+            run: (fight, actor, choice) => cast(fight, actor, choice.targets, true),
+        });
+    }
+    return out;
+}
+
+/** Sanctify Armament (1 action, 8th): a round of 2d6 spirit damage against the opposed sanctity; Lasting Armament makes it an hour. */
+function sanctifyArmament({ opposed, lasting }) {
+    const rivals = (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && hasTrait(f, opposed));
+    return {
+        id: "sanctify-armament", kind: "custom", cost: 1, traits: ["divine"], feature: "sanctify-armament",
+        candidates: (fight, actor) => (!actor.effects.some((e) => e.slug === "sanctify-armament") && rivals(fight, actor).length ? [{ targets: [actor] }] : []),
+        score: (fight, actor) => 7 * 0.6 * (lasting ? 6 : 3) * (rivals(fight, actor).length / Math.max(1, foesOf(fight, actor).filter(isUp).length)),
+        run: (fight, actor) => addEffect(actor, {
+            slug: "sanctify-armament", feature: "sanctify-armament", extraDamage: [{ traits: [opposed], damage: "2d6", type: "spirit" }],
+            expiry: { of: actor.id, phase: "start", turns: lasting ? 10 : 1 },
+        }, actor.id),
+    };
+}
