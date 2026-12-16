@@ -34,14 +34,23 @@ export function damageTags(actor, action, target = null) {
 }
 
 export function iwrAgainst(actor, target, action = actor?.acting) {
-    const base = target?.spec?.iwr ?? ((target?.effects ?? []).some((e) => e.resistsFrom) ? {} : undefined);
+    const base = target?.spec?.iwr ?? ((target?.effects ?? []).some((e) => e.resistsFrom || e.resistances) ? {} : undefined);
     if (!base) return base;
     const tags = damageTags(actor, action, target);
     const named = new Set(Object.values(base.exceptions ?? {}).flat());
     const keyed = tags.size && [...tags].some((t) => base.weaknesses?.[t] || base.resistances?.[t] || base.immunities?.includes(t) || named.has(t));
     // Resistance the target's effects give against creatures with a trait (Oath of the Defender, Aura of Righteousness): `resistsFrom: [{ traits, amount }]`.
     const guarded = (target.effects ?? []).flatMap((e) => e.resistsFrom ?? []).filter((r) => hasTrait(actor, r.traits));
+    // Resistance an effect on the target gives against a damage type or category (Mental Buffer's, while the psyche is unleashed): `resistances: { mental: n }`.
+    const given = (target?.effects ?? []).flatMap((e) => Object.entries(e.resistances ?? {}));
+    const withGiven = (iwr) => {
+        if (!given.length) return iwr;
+        const resistances = { ...(iwr.resistances ?? {}) };
+        for (const [k, v] of given) resistances[k] = Math.max(resistances[k] ?? 0, v);
+        return { ...iwr, resistances };
+    };
     const withGuard = (iwr) => {
+        iwr = withGiven(iwr);
         if (!guarded.length) return iwr;
         const amount = Math.max(...guarded.map((r) => r.amount));
         return { ...iwr, resistances: { ...(iwr.resistances ?? {}), "all-damage": Math.max(iwr.resistances?.["all-damage"] ?? 0, amount) } };
