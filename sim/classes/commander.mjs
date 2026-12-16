@@ -73,6 +73,7 @@ import { rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, SUCCESS } from "../rules/degree.mjs";
 import { DOMAINS } from "../rules/modifiers.mjs";
 import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
+import { commandAction, companionOf } from "../engine/companions.mjs";
 import { saveEV, strikeEV } from "../engine/ev.mjs";
 import { moveToward as gridMove } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
@@ -125,15 +126,15 @@ const DEFAULT = {
 
 /** Every class feat the code plays, by the level it can first be taken. */
 const FEATS = {
-    1: ["combat-assessment", "plant-banner", "officers-medical-training"],
-    2: ["set-up-strike"],
-    4: ["banner-twirl"],
-    6: ["reactive-strike", "efficient-preparation"],
+    1: ["combat-assessment", "plant-banner", "officers-medical-training", "commanders-companion"],
+    2: ["set-up-strike", "defensive-swap"],
+    4: ["banner-twirl", "banners-inspiration"],
+    6: ["reactive-strike", "efficient-preparation", "battle-tested-companion"],
     8: ["rallying-banner", "defiant-banner"],
-    10: ["drilled-reflexes", "targeting-strike"],
+    10: ["drilled-reflexes", "targeting-strike", "battle-hardened-companion", "standard-bearers-sacrifice"],
     12: ["fortunate-blow"],
-    14: ["quickening-banner"],
-    16: [],
+    14: ["quickening-banner", "desperate-resuscitation"],
+    16: ["peerless-mascot-companion"],
     18: ["practiced-reflexes"],
     20: ["glorious-banner", "pennant-of-victory"],
 };
@@ -162,19 +163,12 @@ const MARKS = catalogueMarks({
         "exploration or downtime only": ["armored-regiment-training", "officers-education", "adaptive-stratagem", "contact-with-the-enemy", "tactical-expansion"],
         "needs a thrown weapon to carry the banner; the Builds here do not throw": ["claim-the-field"],
         "a ranged commander's Strike; the Builds here fight in melee": ["guiding-shot"],
+        "its penalty helps only a maneuver (Trip, Grapple, Shove, Disarm), and no Build here attempts one": ["unsteadying-strike"],
+        "information only: a Recall Knowledge changes nothing the policy does not already know of the foe (its numbers are read straight from the creature); the one feature that gates on a weakness, Exploit Vulnerability, is played in the Thaumaturge": ["rapid-assessment", "observational-analysis", "unrivaled-analysis", "perfected-evaluations"],
     },
     unmodelled: {
-        "not played: «a Recall Knowledge has nothing to tell the benchmark's creatures, which have no weaknesses, resistances or immunities» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": [
-            "rapid-assessment", "observational-analysis", "unrivaled-analysis", "perfected-evaluations"],
-        "not played: «no benchmark creature makes anyone frightened or lays a mental effect» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["banners-inspiration"],
-        "the commander's animal companion is not fielded (the packs carry no companion chassis for it)": [
-            "commanders-companion", "battle-tested-companion", "battle-hardened-companion", "peerless-mascot-companion"],
         "Feint and Create a Diversion with Warfare Lore are not played": ["deceptive-tactics"],
-        "swapping places with an adjacent ally is not played on the grid": ["defensive-swap"],
-        "Unsteadying Strike's penalty only helps maneuvers the Reference party does not attempt": ["unsteadying-strike"],
-        "redirecting a ranged attack to the commander is not played": ["standard-bearers-sacrifice"],
         "disrupting an enemy's reaction is not played": ["reactive-interference"],
-        "reviving the dead mid-fight is not played": ["desperate-resuscitation"],
         "confused has no seat in the engine": ["confusing-commands"],
         "surrender, fleeing and controlled creatures have no seat in the engine": ["demand-surrender", "mercenary-reversal"],
     },
@@ -789,6 +783,83 @@ function pennantOfVictory(cfg) {
 /*  The plugin                                                                                       */
 /* ------------------------------------------------------------------------------------------------ */
 
+/** The cat companion (the druid's chassis, iconics/lini/droogami-level-*.json): young, mature (Battle-Tested), nimble (Battle-Hardened), specialized (Peerless Mascot). */
+function catCompanion(level, { mature, nimble, specialized }) {
+    const str = 2 + (mature ? 1 : 0) + (nimble ? 1 : 0);
+    const dex = 3 + (mature ? 1 : 0) + (nimble ? 2 : 0) + (specialized ? 1 : 0);
+    const con = 1 + (mature ? 1 : 0) + (nimble ? 1 : 0);
+    const wis = 2 + (mature ? 1 : 0) + (nimble ? 1 : 0);
+    const prof = (rank) => level + 2 * rank;
+    const attackRank = nimble || specialized ? 2 : 1;
+    const saveRank = mature ? 2 : 1;
+    const dice = nimble ? 3 : mature ? 2 : 1;
+    const precision = [{ formula: "1d4", type: "piercing", when: "off-guard", precision: true }];
+    return {
+        id: "cat", name: "Cat companion", level, formation: "front",
+        hp: 4 + level * (6 + con), ac: 10 + dex + prof(nimble ? 2 : 1), speed: 35,
+        perception: wis + prof(saveRank),
+        saves: { fortitude: con + prof(saveRank), reflex: dex + prof(saveRank), will: wis + prof(saveRank) },
+        actions: [
+            { id: "cat-jaws", name: "Cat jaws", kind: "strike", attack: dex + prof(attackRank), damage: `${dice}d6+${str}`, type: "piercing", traits: ["unarmed", "finesse"], reach: 5, extra: precision },
+            { id: "cat-claw", name: "Cat claw", kind: "strike", attack: dex + prof(attackRank), damage: `${dice}d4+${str}`, type: "slashing", traits: ["unarmed", "agile", "finesse"], reach: 5, extra: precision },
+        ],
+    };
+}
+
+/** The companion's plugin: a mature one takes 1 action uncommanded at the end of its commander's turn; deaths are dated for Desperate Resuscitation. */
+function companionPlugin(feats) {
+    return {
+        id: "commander-companion",
+        on: {
+            encounterStart: ({ owner }) => { owner.memory.commandedRound = null; },
+            died: ({ fight, target }) => { target.diedRound = fight.round; },
+            turnEnd: ({ fight, actor, owner }) => {
+                if (actor !== owner || !feats.has("battle-tested-companion") || owner.memory.commandedRound === fight.round || !isUp(owner)) return;
+                const pet = companionOf(fight, owner, "cat");
+                if (pet && isUp(pet)) fight.subTurn(pet, 1);
+            },
+        },
+    };
+}
+
+/**
+ * The two reactions that change who an attack lands on, taken as the foe's action starts (its choice is rewritten before it
+ * is performed):
+ *   defensive-swap.json (2nd): the commander and an adjacent willing ally swap places and the commander becomes the target;
+ *   standard-bearers-sacrifice.json (10th): a ranged attack against an ally in range turns on the commander unless the foe
+ *   saves against the class DC (a critical failure also gives the commander +2 AC against it).
+ */
+function retargetPlugin(feats, level) {
+    const tougher = (owner, ally) => owner.ac >= ally.ac && owner.hp / owner.maxHp >= ally.hp / ally.maxHp - 0.1;
+    return {
+        id: "commander-retarget",
+        on: {
+            actionStart: ({ fight, actor, action, choice, owner }) => {
+                if (actor.side === owner.side || owner.reactionUsed || !isUp(owner) || !choice?.targets?.length) return;
+                const ally = choice.targets[0];
+                if (!ally || ally === owner || ally.side !== owner.side || !isUp(ally) || !["strike"].includes(action.kind)) return;
+                if (feats.has("standard-bearers-sacrifice") && isRanged(action) && distance(owner, ally) <= 30 && distance(owner, actor) <= (action.range ?? 100)) {
+                    owner.reactionUsed = true;
+                    const dc = owner.spec.classDC;
+                    const die = fight.rng.die(20);
+                    const total = die + (actor.spec.saves?.will ?? 0);
+                    if (total >= dc + 10 || (die === 20 && total >= dc)) return;
+                    choice.targets = [owner];
+                    if (total < dc - 10) addEffect(owner, { slug: "standard-bearers-sacrifice", modifiers: [{ domains: ["ac"], value: 2, type: "circumstance" }], expiry: { of: actor.id, phase: "end", turns: 1 } }, owner.id);
+                    return;
+                }
+                if (feats.has("defensive-swap") && distance(owner, ally) <= 5 && tougher(owner, ally)) {
+                    owner.reactionUsed = true;
+                    const keep = owner.position;
+                    owner.position = ally.position;
+                    ally.position = keep;
+                    choice.targets = [owner];
+                }
+            },
+        },
+    };
+}
+
 function commanderPlugin(cfg) {
     const lay = (owner, target) => addEffect(target, { slug: "pincer-attack", feature: "Pincer Attack", modifiers: [PINCER] }, owner.id);
     const lift = (owner, target) => (target.effects = target.effects.filter((e) => !(e.slug === "pincer-attack" && e.source === owner.id)));
@@ -916,6 +987,54 @@ export function build(level, { subclass = "default", picks = {}, seat = CLS } = 
             run: (fight, owner) => addEffect(owner, { slug: "banner-twirl-up", modifiers: [], expiry: { of: owner.id, phase: "start", turns: 1 } }, owner.id),
         });
     }
+    // commanders-companion.json: a young animal companion (a cat here, as the druid's), Commanded for 1 action to take 2 of its own; Battle-Tested
+    // makes it mature (and it takes 1 action uncommanded), Battle-Hardened nimble, Peerless Mascot specialized.
+    const companions = [];
+    if (feats.has("commanders-companion")) {
+        companions.push(catCompanion(level, { mature: feats.has("battle-tested-companion"), nimble: feats.has("battle-hardened-companion"), specialized: feats.has("peerless-mascot-companion") }));
+        actions.push(commandAction({ id: "command-an-animal", companion: "cat", feature: "Command an Animal" }));
+    }
+    // banners-inspiration.json (4th, 1 action): each ally under the banner lowers its frightened by 1.
+    if (feats.has("banners-inspiration")) {
+        actions.push({
+            id: "banners-inspiration", name: "Banner's Inspiration", feature: "Banner's Inspiration", kind: "custom", cost: 1, traits: ["brandish", "commander", "emotion", "flourish", "mental", "visual"],
+            candidates: (fight, owner) => {
+                const afraid = alliesOf(fight, owner).filter((a) => isUp(a) && distance(owner, a) <= 30 && (a.conditions.get("frightened")?.value ?? 0) > 0);
+                return afraid.length ? [{ targets: afraid }] : [];
+            },
+            score: (fight, owner, cand) => cand.targets.reduce((s, a) => s + effectValue(fight, owner, a, { type: "condition", slug: "frightened", value: 1 }), 0),
+            run: (fight, owner, choice) => {
+                for (const a of choice.targets) {
+                    const f = a.conditions.get("frightened");
+                    if (!f) continue;
+                    f.value -= 1;
+                    if (f.value <= 0) a.conditions.delete("frightened");
+                }
+            },
+        });
+    }
+    // desperate-resuscitation.json (14th, 3 actions): a Medicine check (DC 40) revives an ally dead for no more than 3 rounds.
+    if (feats.has("desperate-resuscitation") && medicine != null) {
+        actions.push({
+            id: "desperate-resuscitation", name: "Desperate Resuscitation", feature: "Desperate Resuscitation", kind: "custom", cost: 3, traits: ["commander", "healing", "manipulate"],
+            candidates: (fight, owner) => {
+                const dead = alliesOf(fight, owner).filter((a) => a.dead && !a.spec.companionOf && fight.round - (a.diedRound ?? -99) <= 3 && distance(owner, a) <= 5 && !owner.dayUsed.get(`resuscitated:${a.id}`));
+                return dead.length ? [{ targets: [dead[0]] }] : [];
+            },
+            score: (fight, owner, cand) => 0.45 * 8 * threatPerAction(fight, cand.targets[0]),
+            run: (fight, owner, choice) => {
+                const a = choice.targets[0];
+                owner.dayUsed.set(`resuscitated:${a.id}`, 1);
+                if (fight.rng.die(20) + medicine < 40 && fight.rng.die(20) !== 20) return;
+                a.dead = false;
+                a.conditions.delete("dying");
+                addCondition(a, { slug: "wounded", value: (a.conditions.get("wounded")?.value ?? 0) + 1, source: null });
+                a.hp = Math.min(a.maxHp, 1);
+                removeCondition(a, "unconscious");
+                fight.telemetry.add(owner.seat, "revives", 1, "desperate-resuscitation");
+            },
+        });
+    }
     if (feats.has("rallying-banner")) actions.push(rallyingBanner(cfg));
     if (feats.has("defiant-banner")) actions.push(defiantBanner(cfg));
     if (feats.has("quickening-banner")) actions.push(quickeningBanner(cfg));
@@ -933,7 +1052,8 @@ export function build(level, { subclass = "default", picks = {}, seat = CLS } = 
         saveAdjustments: saveAdjustmentsAt(CLS, level),
         reactions: feats.has("reactive-strike") ? ["reactive-strike"] : [],
         actions,
-        plugins: [commanderPlugin(cfg)],
+        ...(companions.length ? { companions } : {}),
+        plugins: [commanderPlugin(cfg), retargetPlugin(feats, level), ...(companions.length ? [companionPlugin(feats)] : [{ id: "died-round", on: { died: ({ fight, target }) => { target.diedRound = fight.round; } } }])],
         policy: {
             score: (cand, { fight, actor }) => {
                 const a = cand.action;
