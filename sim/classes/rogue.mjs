@@ -210,7 +210,7 @@ export const meta = {
     catalogue: { class: "rogue" },
     name: "Rogue",
     subclasses: ["thief", "ruffian", "scoundrel", "mastermind", "avenger"],
-    defaultSubclass: "thief",
+    defaultSubclass: "avenger",
     // The thief's default first, then every feat the spec plays of that level.
     slots: Object.fromEntries(Object.entries(PLAYED).map(([l, list]) => {
         const def = LINES.thief[l];
