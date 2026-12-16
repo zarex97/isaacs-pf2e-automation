@@ -46,7 +46,8 @@ export function iwrAgainst(actor, target, action = actor?.acting) {
         const amount = Math.max(...guarded.map((r) => r.amount));
         return { ...iwr, resistances: { ...(iwr.resistances ?? {}), "all-damage": Math.max(iwr.resistances?.["all-damage"] ?? 0, amount) } };
     };
-    const rules = [...(actor?.spec?.ignoresResistance ?? []), ...(action?.ignoresResistance ?? [])];
+    const rules = [...(actor?.spec?.ignoresResistance ?? []), ...(action?.ignoresResistance ?? []), ...(actor?.effects ?? []).flatMap((e) => e.ignoresResistance ?? [])]
+        .filter((r) => !r.only || r.only === target?.id);
     if (!rules.length) return withGuard(keyed ? { ...base, tags: [...tags] } : base);
     const resistances = { ...(base.resistances ?? {}) };
     const immunities = new Set(base.immunities ?? []);
