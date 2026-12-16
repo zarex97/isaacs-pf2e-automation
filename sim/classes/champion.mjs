@@ -61,6 +61,7 @@ import { threatPerAction, scoreOf } from "../policy/greedy.mjs";
 import { bestTreatWounds, catalogueMarks, chassisFor, highestRank, saveAdjustmentsAt, secondarySkill, shieldHardness, skillModifier } from "./paizo.mjs";
 import { commandAction, companionOf } from "../engine/companions.mjs";
 import { animalCompanion } from "./companion.mjs";
+import { liftChance, counteractAilment, patientsOf } from "./removal.mjs";
 import { facesOf, martialAllowed, martialPlugin, mstate, strikeThen, variant } from "./fighter.mjs";
 
 const CAUSES = ["redemption", "justice", "liberation", "grandeur", "obedience", "desecration", "iniquity"];
@@ -85,13 +86,13 @@ const REFERENCE_LINE = { 3: "blessed-shield" };
 
 const PLAYED = {
     1: ["defensive-advance", "brilliant-flash", "iron-repercussions", "ongoing-selfishness", "vicious-vengeance", "desperate-prayer", "faithful-steed"],
-    2: ["divine-grace"],
-    4: ["cruelty", "aura-of-courage"],
+    2: ["divine-grace", "oath-of-the-slayer", "oath-of-the-defender"],
+    4: ["cruelty", "aura-of-courage", "mercy"],
     6: ["smite", "shield-warden", "reactive-strike", "expand-aura", "loyal-warhorse"],
-    8: ["quick-shield-block", "second-blessing", "greater-cruelty", "heal-mount"],
+    8: ["quick-shield-block", "second-blessing", "greater-cruelty", "heal-mount", "greater-mercy"],
     10: ["shield-of-reckoning", "imposing-destrier"],
-    12: ["blessed-counterstrike", "gruesome-strike", "lasting-doubt", "amplifying-touch", "steeds-toppling-strike"],
-    14: ["divine-reflexes", "aura-of-life"],
+    12: ["blessed-counterstrike", "gruesome-strike", "lasting-doubt", "amplifying-touch", "steeds-toppling-strike", "aura-of-faith"],
+    14: ["divine-reflexes", "aura-of-life", "aura-of-righteousness", "aura-of-determination"],
     16: ["instrument-of-zeal", "instrument-of-slaughter", "auspicious-mount"],
     18: ["swift-retribution", "rejuvenating-touch", "retributive-focus"],
     20: ["shield-paragon", "sacred-defender"],
@@ -122,16 +123,17 @@ const MARKS = catalogueMarks({
     inert: {
         "a ranged reaction: the Builds fight in melee": ["nimble-reprisal"],
         "territory and downtime": ["sacral-lord", "sacral-monarch", "splinter-faith"],
+        "exploration: a vague sense of creatures of the other sanctity within 120 feet, for before the fight": ["sense-holiness", "sense-unholiness"],
         "a fly Speed and darkvision change nothing: the grid has no height or darkness": ["celestial-form", "fiendish-form"],
     },
     unmodelled: {
-        "not played: «the benchmark's creatures impose no fear, mental, morph, disease or poison effects» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["aura-of-despair", "aura-of-determination", "divine-health"],
-        "not played: «no benchmark creature is holy, unholy, undead, fiendish or draconic» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["aura-of-faith", "aura-of-righteousness", "sense-holiness", "sense-unholiness", "oath-of-the-avenger", "oath-of-the-defender", "oath-of-the-slayer", "enforce-oath"],
-        "not played: «the benchmark's creatures inflict no conditions or afflictions on the party to counteract» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["mercy", "greater-mercy", "affliction-mercy"],
-        "not played: «the benchmark never grabs, restrains or slows the party's movement» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["unimpeded-step"],
+        "an unholy aura that weakens enemies' saves against fear and holds their frightened condition up: the Builds are holy": ["aura-of-despair"],
+        "the Roster's poisons and diseases are not played yet (#205)": ["divine-health"],
+        "Lay on Hands as a harm to a creature sworn against, and Enforce Oath's bonuses against one creature and penalties against the rest, which need a sworn creature the engine does not pick": ["oath-of-the-avenger", "enforce-oath"],
+        "mercy of the body and of grace, and the counteract of an affliction: the Build takes the mind's, and the Roster's poisons and diseases are not played yet (#205)": ["affliction-mercy"],
+        "the ally's Step from Liberating Step across terrain: the grid has no difficult ground": ["unimpeded-step"],
         "Faithful Stride moves the mount over terrain a grid without terrain does not distinguish": ["faithful-stride"],
         "the mount's terrain training and the pale horse's aura are not played": ["acclimated-mount", "pale-horse"],
-        "stupefied is not in the engine's conditions": ["weight-of-guilt"],
         "domain spells are not chosen": ["deitys-domain", "advanced-deitys-domain"],
         "Shields of the Spirit is not the Builds' devotion spell": ["security", "greater-security"],
         "Champion's Sacrifice moves a hit to the champion": ["champions-sacrifice"],
@@ -426,7 +428,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         // Lay on Hands (`spells/focus/lay-on-hands.json`): 6 Hit Points a rank; an ally also +2 status AC for a round.
         // Rejuvenating Touch (18th): 10 temporary Hit Points now and at each of the next 10 rounds.
         const rejuvenating = has("rejuvenating-touch");
-        actions.push({
+        const loh = {
             id: "lay-on-hands", kind: "custom", cost: 1, traits: ["healing", "manipulate", "vitality"], resource: { focus: 1 }, feature: "lay-on-hands",
             candidates: (fight, actor) => alliesOf(fight, actor).filter((a) => !a.dead && a.hp < a.maxHp && distance(actor, a) <= 5).map((a) => ({ targets: [a] })),
             score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: { kind: "heal", formula: String(6 * rank) }, targets: cand.targets }, state) + (cand.targets[0] !== actor ? 1 : 0),
@@ -441,7 +443,24 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
                     t.memory.rejuvenating = { from: actor.id, rounds: 10 };
                 }
             },
-        });
+        };
+        actions.push(loh);
+        // mercy.json (4th) and greater-mercy.json (8th): Lay on Hands with 2 actions also counteracts a condition from the chosen type's list;
+        // the Build takes the mind's (fleeing, frightened, stupefied; with Greater Mercy confused and slowed too), the Roster's commonest.
+        if (has("mercy")) {
+            const mind = ["fleeing", "frightened", "stupefied", ...(has("greater-mercy") ? ["confused", "slowed"] : [])];
+            const mod = c.spellDC - 10;
+            actions.push({
+                id: "lay-on-hands-mercy", kind: "custom", cost: 2, traits: ["healing", "manipulate", "vitality"], resource: { focus: 1 }, feature: "mercy",
+                candidates: (fight, actor) => patientsOf(fight, actor, mind, 5).map((p) => ({ targets: [p.ally], ailment: p.ailment })),
+                score: (fight, actor, cand, state) => loh.score(fight, actor, cand, state) * (cand.targets[0].hp < cand.targets[0].maxHp ? 1 : 0) + cand.ailment.worth * liftChance(cand.ailment, { modifier: mod, rank }),
+                run: (fight, actor, choice) => {
+                    const t = choice.targets[0];
+                    loh.run(fight, actor, { targets: [t] });
+                    counteractAilment(fight, actor, t, choice.ailment, { modifier: mod, rank, feature: "mercy" });
+                },
+            });
+        }
     } else {
         // Touch of the Void (`spells/focus/touch-of-the-void.json`): 1d6 void a rank, basic Fortitude against the spell
         // DC, −2 status AC for a round on a failure. Cruelty (4th): with 2 actions, enfeebled 1 for the fight too.
@@ -547,6 +566,34 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             shieldAlwaysRaised: has("shield-paragon"),
         }),
     ];
+    // The oaths (oath-of-the-slayer.json, oath-of-the-defender.json) name a kind of enemy for the day: the most common in the Roster the champion's
+    // sanctity allows, a fiend for a holy champion and an undead for an unholy one. The auras (aura-of-faith.json, aura-of-righteousness.json,
+    // aura-of-determination.json) give each ally within them, as its turn begins, what they grant.
+    const oathKind = unholy ? "undead" : "fiend";
+    const gifts = { faith: has("aura-of-faith"), righteous: has("aura-of-righteousness") && !unholy, mind: has("aura-of-determination"), defender: has("oath-of-the-defender") };
+    if (has("oath-of-the-slayer") || Object.values(gifts).some(Boolean)) {
+        const giftTo = (fight, owner, a) => {
+            a.effects = a.effects.filter((e) => e.slug !== "champion-aura-gifts");
+            if (!isUp(a) || distance(owner, a) > cstate(owner).aura) return;
+            const self = a === owner;
+            const resistsFrom = [...(gifts.righteous ? [{ traits: ["unholy"], amount: 5 }] : []), ...(gifts.defender && !self ? [{ traits: [oathKind], amount: at({ 1: 2, 7: 3, 12: 4, 17: 5 }, level) }] : [])];
+            const saveBonuses = gifts.mind ? ["mental", "morph", "polymorph"].map((vs) => ({ value: 1, type: "status", vs })) : [];
+            const damageTags = gifts.faith && !self ? [unholy ? "unholy" : "holy"] : [];
+            if (resistsFrom.length || saveBonuses.length || damageTags.length) addEffect(a, { slug: "champion-aura-gifts", feature: "champion-aura", resistsFrom, saveBonuses, damageTags }, owner.id);
+        };
+        plugins.push({
+            id: "champion-gifts",
+            on: {
+                encounterStart: ({ fight, owner }) => {
+                    if (has("oath-of-the-slayer")) addEffect(owner, { slug: "oath-of-the-slayer", feature: "oath-of-the-slayer", extraDamage: [{ traits: [oathKind], damage: String(at({ 1: 1, 7: 2, 14: 3 }, level)), type: "spirit" }] }, owner.id);
+                    for (const a of alliesOf(fight, owner)) giftTo(fight, owner, a);
+                },
+                turnStart: ({ fight, actor, owner }) => {
+                    if (actor.side === owner.side) giftTo(fight, owner, actor);
+                },
+            },
+        });
+    }
     const resist = has("sacred-defender") ? { bludgeoning: 5, piercing: 5, slashing: 5 } : null;
     // aura-of-life.json (14th): the champion and allies in its aura resist 5 void damage; aura-of-courage.json (4th, holy): at the end of its turn each ally in the aura lowers its frightened by 1.
     if (has("aura-of-life") || has("aura-of-courage")) {
@@ -572,7 +619,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         });
     }
     return {
-        id: seat, name: "Champion", side: "party", level, subclass: cause,
+        id: seat, name: "Champion", side: "party", level, subclass: cause, traits: [unholy ? "unholy" : "holy"],
         hp: c.hp, ac: c.ac,
         speed: 25 + (blessings.has("blessed-swiftness") ? 5 : 0),
         perception: c.perception, saves: c.saves, classDC: c.classDC, spellDC: c.spellDC,

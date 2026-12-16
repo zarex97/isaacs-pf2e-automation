@@ -12,7 +12,7 @@
  * Rules come from the attacker's spec (`ignoresResistance`, always), from the action (`ignoresResistance`, while it is used), and
  * from the action the attacker is performing (`actor.acting`, set by `execute`). A target without them keeps its own table.
  */
-import { isRanged } from "./state.mjs";
+import { hasTrait, isRanged } from "./state.mjs";
 
 const PHYSICAL = ["bludgeoning", "piercing", "slashing"];
 const ENERGY = ["acid", "cold", "electricity", "fire", "sonic"];
@@ -31,12 +31,19 @@ export function damageTags(actor, action) {
 }
 
 export function iwrAgainst(actor, target, action = actor?.acting) {
-    const base = target?.spec?.iwr;
+    const base = target?.spec?.iwr ?? ((target?.effects ?? []).some((e) => e.resistsFrom) ? {} : undefined);
     if (!base) return base;
     const tags = damageTags(actor, action);
     const keyed = tags.size && [...tags].some((t) => base.weaknesses?.[t] || base.resistances?.[t] || base.immunities?.includes(t));
+    // Resistance the target's effects give against creatures with a trait (Oath of the Defender, Aura of Righteousness): `resistsFrom: [{ traits, amount }]`.
+    const guarded = (target.effects ?? []).flatMap((e) => e.resistsFrom ?? []).filter((r) => hasTrait(actor, r.traits));
+    const withGuard = (iwr) => {
+        if (!guarded.length) return iwr;
+        const amount = Math.max(...guarded.map((r) => r.amount));
+        return { ...iwr, resistances: { ...(iwr.resistances ?? {}), "all-damage": Math.max(iwr.resistances?.["all-damage"] ?? 0, amount) } };
+    };
     const rules = [...(actor?.spec?.ignoresResistance ?? []), ...(action?.ignoresResistance ?? [])];
-    if (!rules.length) return keyed ? { ...base, tags: [...tags] } : base;
+    if (!rules.length) return withGuard(keyed ? { ...base, tags: [...tags] } : base);
     const resistances = { ...(base.resistances ?? {}) };
     const immunities = new Set(base.immunities ?? []);
     for (const r of rules) {
@@ -52,5 +59,5 @@ export function iwrAgainst(actor, target, action = actor?.acting) {
             }
         }
     }
-    return { ...base, resistances, immunities: [...immunities], ...(keyed ? { tags: [...tags] } : {}) };
+    return withGuard({ ...base, resistances, immunities: [...immunities], ...(keyed ? { tags: [...tags] } : {}) });
 }
