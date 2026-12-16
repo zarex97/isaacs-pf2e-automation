@@ -70,6 +70,8 @@ import {
     saveAdjustmentsAt, secondarySkill, skillModifier,
 } from "./paizo.mjs";
 
+import { extraActions, extraPlugins } from "./swashbuckler/extras.mjs";
+
 const CLS = "swashbuckler";
 const STYLES = ["battledancer", "braggart", "fencer", "gymnast", "rascal", "wit"];
 
@@ -86,20 +88,27 @@ const DEFAULTS = {
 
 /** Every class feat the code plays, by level. */
 const FEATS = {
-    1: ["extravagant-parry", "youre-next", "goading-feint", "focused-fascination", "flashy-dodge", "elegant-buckler", "flying-blade"],
-    2: ["charmed-life", "unbalancing-finisher", "finishing-follow-through", "tumble-behind-swashbuckler", "antagonize", "retreating-finisher"],
-    4: ["swaggering-initiative", "even-the-odds", "twirling-throw"],
-    6: ["reactive-strike", "combination-finisher", "precise-finisher", "vexing-tumble", "agile-maneuvers"],
-    8: ["bleeding-finisher", "stunning-finisher", "vivacious-bravado"],
-    10: ["reflexive-riposte", "derring-do", "targeting-finisher", "stumbling-finisher", "buckler-dance"],
-    12: ["cheat-death", "mobile-finisher", "get-used-to-disappointment"],
-    14: ["perfect-finisher", "impossible-riposte"],
+    1: ["extravagant-parry", "youre-next", "goading-feint", "focused-fascination", "flashy-dodge", "elegant-buckler", "flying-blade", "disarming-flair", "one-for-all"],
+    2: ["charmed-life", "unbalancing-finisher", "finishing-follow-through", "tumble-behind-swashbuckler", "antagonize", "retreating-finisher", "after-you", "enjoy-the-show"],
+    4: ["swaggering-initiative", "even-the-odds", "twirling-throw", "dastardly-dash", "guardians-deflection-swashbuckler", "impaling-finisher", "leading-dance"],
+    6: ["reactive-strike", "combination-finisher", "precise-finisher", "vexing-tumble", "agile-maneuvers", "fight-or-flight"],
+    8: ["bleeding-finisher", "stunning-finisher", "vivacious-bravado", "distracting-toss", "dual-finisher", "flashy-roll"],
+    10: ["reflexive-riposte", "derring-do", "targeting-finisher", "stumbling-finisher", "buckler-dance", "switcheroo"],
+    12: ["cheat-death", "mobile-finisher", "get-used-to-disappointment", "the-bigger-they-are"],
+    14: ["perfect-finisher", "impossible-riposte", "flamboyant-leap"],
     16: ["deadly-grace", "felicitous-riposte", "revitalizing-finisher"],
     18: ["parry-and-riposte", "lethal-finisher", "incredible-luck-swashbuckler"],
     20: ["inexhaustible-countermoves", "illimitable-finisher", "panache-paragon"],
 };
 
-const slots = { 0: ["rapier", "thrown", "buckler"] };
+/** A feat only with another, or only with a weapon Slot. */
+const NEEDS = {
+    "flashy-roll": (f) => f.has("flashy-dodge"),
+    "dual-finisher": (f, gear) => gear === "pair",
+    "distracting-toss": (f, gear) => gear === "thrown",
+};
+
+const slots = { 0: ["rapier", "thrown", "buckler", "pair"] };
 for (const [level, list] of Object.entries(FEATS)) {
     const def = DEFAULTS.braggart[level];
     slots[level] = [def, ...list.filter((s) => s !== def)];
@@ -126,35 +135,26 @@ export const meta = {
         "stylish-combatant": "the Speed bonus is read without panache",
         "swaggering-initiative": "the +2 to initiative is not played",
         "panache-paragon": "the extra action is not restricted to bravado actions",
-        battledancer: "fascinated changes nothing the engine reads",
+        battledancer: "Fascinating Performance fascinates one creature a fight",
+        "tumble-behind-swashbuckler": "every Tumble Through is taken to pass the foe",
+        "disarming-flair": "the foe's grip is read as −2 to its attacks for a round",
+        "leading-dance": "the foe is led toward the nearest ally that is out of reach of it",
+        "dual-finisher": "with a main-gauche in the other hand",
+        "impaling-finisher": "one roll against both; the damage is rolled for each",
+        "flashy-roll": "its 10 feet of Stride are taken only when the swashbuckler is badly hurt",
+        "flamboyant-leap": "a leap of up to twice the Speed, with no check for its distance",
+        "one-for-all": "the Aid is given to the ally's next attack",
         wit: "Bon Mot's Perception penalty is not read",
         rascal: "a critical success's clumsy lasts the fight (until the target Interacts)",
     },
     marks: {
-        "focused-fascination": unmodelled("Fascinating Performance gives panache here, and the fascinated condition it adds is not put on"),
-        "tumble-behind-swashbuckler": unmodelled("the off-guard a Tumble Through leaves is not read"),
-        "disarming-flair": unmodelled("Disarm is not modelled"),
-        "one-for-all": unmodelled("Aid is not modelled"),
         "plummeting-roll": inert("falling"),
-        "after-you": unmodelled("initiative order cannot be chosen"),
         "brandishing-draw": inert("the weapon is drawn before every benchmark fight"),
-        "enjoy-the-show": unmodelled("a penalty against creatures other than the swashbuckler is not targetable"),
         "swan-dive": inert("swimming"),
         "stylish-tricks": inert("skill increases and skill feats"),
-        "dastardly-dash": unmodelled("a Trip during a half Stride is not played"),
         "flamboyant-athlete": inert("climb, swim and jump distances change nothing: the grid has no walls, water or height"),
-        "guardians-deflection-swashbuckler": unmodelled("needs the attack's result before the bonus is given"),
-        "impaling-finisher": unmodelled("one roll against two creatures in a line is not played"),
-        "leading-dance": unmodelled("moving a foe with you is not played on the grid"),
-        "fight-or-flight": unmodelled("a Strike or Stride triggered by gaining frightened is not played"),
         "cannonball-fall": inert("needs a height to fall from"),
-        "distracting-toss": unmodelled("the thrown-weapon line is not modelled"),
-        "dual-finisher": unmodelled("the two-weapon line is not modelled"),
-        "flashy-roll": unmodelled("Flashy Dodge against Reflex saves is not played"),
         "halyard-strike": inert("needs a rope"),
-        switcheroo: unmodelled("Reposition and redirected ranged attacks are not modelled"),
-        "the-bigger-they-are": unmodelled("needs a larger creature and per-attack weakness"),
-        "flamboyant-leap": inert("leaping adds nothing on the grid"),
         "continuous-flair": inert("exploration"),
         "confident-evasion": { status: "modelled" },
         "assured-evasion": { status: "modelled" },
@@ -173,7 +173,10 @@ const WEAPONS = {
     rapier: RAPIER,
     thrown: { id: "dagger", die: "d4", type: "piercing", traits: ["agile", "finesse", "thrown-10", "versatile-s"], group: "knife" },
     buckler: RAPIER,
+    pair: RAPIER,
 };
+// equipment/main-gauche.json: martial, 1d4 piercing, agile, finesse, disarm, parry.
+const MAIN_GAUCHE = { id: "main-gauche", die: "d4", type: "piercing", traits: ["agile", "disarm", "finesse", "parry"], group: "knife" };
 // equipment/*.json: AC bonus and Dexterity cap.
 const LIGHT = [
     { name: "explorer's clothing", category: "unarmored", item: 0, dexCap: 5 },
@@ -306,6 +309,8 @@ function styleActions(cfg) {
     const vs = (save) => (t) => 10 + t.spec.saves[save];
     // Tumble Through: every style's bravado. A move: Reactive Strike answers it, as the engine plays any move.
     out.push(bravadoAction({ id: "tumble-through", feature: "Tumble Through", skill: "acrobatics", base: sk.acrobatics, dc: vs("reflex"), dcDomains: DOMAINS.saveDC("reflex"), traits: ["move"], cfg }));
+    // tumble-behind-swashbuckler.json (2nd): the foe is off-guard to the next attack this turn.
+    if (cfg.feats.has("tumble-behind-swashbuckler")) cfg.after["tumble-through"] = (fight, actor, t, degree) => { if (degree >= SUCCESS && !stateOf(actor).marks.has(t)) stateOf(actor).marks.set(t, { uses: 1, turns: 0 }); };
     const style = cfg.style;
     if (style === "braggart") {
         out.push(bravadoAction({
@@ -351,9 +356,13 @@ function styleActions(cfg) {
             effects: [[{ type: "condition", slug: "prone", self: true }], [], [{ type: "condition", slug: "clumsy", value: 1, duration: { turns: 1, phase: "end", of: "target" } }], [{ type: "condition", slug: "clumsy", value: 1 }]],
         }));
     } else if (style === "battledancer") {
-        // Perform with Fascinating Performance: fascinated (on a critical success, a success with Focused Fascination)
-        // changes nothing the engine reads; the action is here for its panache.
+        // Perform with Fascinating Performance: fascinated for a round on a critical success, on a success with Focused Fascination; then immune for an hour.
         out.push(bravadoAction({ id: "perform", feature: "Perform", skill: "performance", base: sk.performance, dc: vs("will"), dcDomains: DOMAINS.saveDC("will"), traits: ["concentrate"], reach: 30, cfg }));
+        cfg.after.perform = (fight, actor, t, degree) => {
+            if (degree < (cfg.feats.has("focused-fascination") ? SUCCESS : CRITICAL_SUCCESS) || t.immuneTo.has(`fascinating:${actor.id}`)) return;
+            t.immuneTo.add(`fascinating:${actor.id}`);
+            addCondition(t, { slug: "fascinated", source: actor.id, feature: "Fascinating Performance", expiry: { of: actor.id, phase: "start", turns: 1 } });
+        };
     }
     if (cfg.feats.has("vexing-tumble")) {
         // Vexing Tumble: a half Stride and one Acrobatics check against each enemy passed; a critical success leaves it
@@ -783,13 +792,16 @@ const LEVEL = {
     weaponExpertise: featureLevel(CLS, /^Weapon Expertise/) ?? 5,
 };
 
+/** What swashbuckler/extras.mjs takes from here. */
+const KIT = { stateOf, hasPanache, gainPanache, losePanache, panacheGain, bravadoAction, finisherAfter, variantFor, layMark, liftMark };
+
 export function featsOf(style, level, picks = {}) {
     const line = DEFAULTS[style] ?? DEFAULTS.braggart;
     const out = new Set();
     for (const l of Object.keys(FEATS).map(Number)) {
         if (l > level) continue;
         const pick = picks[l] ?? line[l];
-        if (pick && pick !== "none") out.add(pick);
+        if (pick && pick !== "none" && (!NEEDS[pick] || NEEDS[pick](out, picks[0]))) out.add(pick);
     }
     return out;
 }
@@ -817,13 +829,15 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const weaponDice = Number(strike.damage.match(/^(\d+)d/)[1]);
 
     const rank = primarySkill(level);
+    // A skill a feat asks for is trained, and kept up as a second one.
+    const lent = (...slugs) => (slugs.some((s) => feats.has(s)) ? secondarySkill(level) : 0);
     const skills = {
         acrobatics: skillModifier(c.attr.dex, rank, level),
         intimidation: skillModifier(c.attr.cha, style === "braggart" ? rank : secondarySkill(level), level),
-        deception: skillModifier(c.attr.cha, style === "fencer" ? rank : 0, level),
-        diplomacy: skillModifier(c.attr.cha, style === "wit" ? rank : 0, level),
-        performance: skillModifier(c.attr.cha, style === "battledancer" ? rank : 0, level),
-        athletics: skillModifier(c.attr.str, style === "gymnast" ? rank : 0, level),
+        deception: skillModifier(c.attr.cha, style === "fencer" ? rank : lent("distracting-toss"), level),
+        diplomacy: skillModifier(c.attr.cha, style === "wit" ? rank : lent("one-for-all"), level),
+        performance: skillModifier(c.attr.cha, style === "battledancer" ? rank : lent("leading-dance", "enjoy-the-show"), level),
+        athletics: skillModifier(c.attr.str, style === "gymnast" ? rank : lent("disarming-flair", "dastardly-dash", "switcheroo", "flamboyant-leap"), level),
         thievery: skillModifier(c.attr.dex, style === "rascal" ? rank : 0, level),
     };
     const cfg = {
@@ -838,7 +852,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         keenFlair: level >= LEVEL.keenFlair,
         deadlyDice: weaponDice >= 4 ? 3 : weaponDice >= 3 ? 2 : 1,
         exemplaryLevel: LEVEL.exemplary, riposteLevel: LEVEL.riposte, eternalLevel: LEVEL.eternal,
-        after: {},
+        after: {}, dagger, diplomacyRank: style === "wit" ? rank : secondarySkill(level),
+        offFinisher: picks[0] === "pair" ? weaponStrike(c, { ...MAIN_GAUCHE, attribute: "dex", damageAttribute: "str", extra: [{ formula: `${finisherDice}d6`, type: "piercing", precision: true }] }) : null,
     };
     const throws = dagger ? [{ ...dagger, id: "thrown-dagger" }] : [];
     // twirling-throw.json (4th, 1 action): a throw with no penalty in the second and third range increments, where Precise Strike does not reach.
@@ -860,6 +875,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     }
     // Focused Fascination is the battledancer's: it makes a success fascinate, which the engine does not read.
     const actions = [strike, ...styleActions(cfg), ...finishers(cfg), ...otherActions(cfg)];
+    actions.push(...extraActions(KIT, cfg, { actions }));
 
     // Vivacious Speed without panache: half its status bonus, rounded down to 5 feet.
     const bonus = level >= 3 ? 10 + 5 * [7, 11, 15, 19].filter((l) => level >= l).length : 5;
@@ -871,7 +887,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         saveAdjustments: saveAdjustmentsAt(CLS, level),
         reactions: feats.has("reactive-strike") ? ["reactive-strike"] : [],
         actions: [...actions, ...throws, ...bucklerActions],
-        plugins: [swashPlugin(cfg)],
+        plugins: [swashPlugin(cfg), ...extraPlugins(KIT, cfg)],
+        ...(feats.has("after-you") ? { goesLast: true } : {}),
         policy: {
             score: (cand, { fight, actor, state }) => {
                 const a = cand.action;
