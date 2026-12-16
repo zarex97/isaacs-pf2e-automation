@@ -86,12 +86,12 @@ const DEFAULTS = {
 
 /** Every class feat the code plays, by level. */
 const FEATS = {
-    1: ["extravagant-parry", "youre-next", "goading-feint", "focused-fascination", "flashy-dodge"],
+    1: ["extravagant-parry", "youre-next", "goading-feint", "focused-fascination", "flashy-dodge", "elegant-buckler", "flying-blade"],
     2: ["charmed-life", "unbalancing-finisher", "finishing-follow-through", "tumble-behind-swashbuckler", "antagonize", "retreating-finisher"],
-    4: ["swaggering-initiative", "even-the-odds"],
+    4: ["swaggering-initiative", "even-the-odds", "twirling-throw"],
     6: ["reactive-strike", "combination-finisher", "precise-finisher", "vexing-tumble", "agile-maneuvers"],
     8: ["bleeding-finisher", "stunning-finisher", "vivacious-bravado"],
-    10: ["reflexive-riposte", "derring-do", "targeting-finisher", "stumbling-finisher"],
+    10: ["reflexive-riposte", "derring-do", "targeting-finisher", "stumbling-finisher", "buckler-dance"],
     12: ["cheat-death", "mobile-finisher", "get-used-to-disappointment"],
     14: ["perfect-finisher", "impossible-riposte"],
     16: ["deadly-grace", "felicitous-riposte", "revitalizing-finisher"],
@@ -99,7 +99,7 @@ const FEATS = {
     20: ["inexhaustible-countermoves", "illimitable-finisher", "panache-paragon"],
 };
 
-const slots = {};
+const slots = { 0: ["rapier", "thrown", "buckler"] };
 for (const [level, list] of Object.entries(FEATS)) {
     const def = DEFAULTS.braggart[level];
     slots[level] = [def, ...list.filter((s) => s !== def)];
@@ -132,8 +132,6 @@ export const meta = {
     },
     marks: {
         "disarming-flair": unmodelled("Disarm is not modelled"),
-        "elegant-buckler": unmodelled("the buckler line is not modelled"),
-        "flying-blade": unmodelled("the thrown-weapon line is not modelled"),
         "one-for-all": unmodelled("Aid is not modelled"),
         "plummeting-roll": inert("falling"),
         "after-you": unmodelled("initiative order cannot be chosen"),
@@ -146,14 +144,12 @@ export const meta = {
         "guardians-deflection-swashbuckler": unmodelled("needs the attack's result before the bonus is given"),
         "impaling-finisher": unmodelled("one roll against two creatures in a line is not played"),
         "leading-dance": unmodelled("moving a foe with you is not played on the grid"),
-        "twirling-throw": unmodelled("the thrown-weapon line is not modelled"),
         "fight-or-flight": unmodelled("a Strike or Stride triggered by gaining frightened is not played"),
         "cannonball-fall": inert("needs a height to fall from"),
         "distracting-toss": unmodelled("the thrown-weapon line is not modelled"),
         "dual-finisher": unmodelled("the two-weapon line is not modelled"),
         "flashy-roll": unmodelled("Flashy Dodge against Reflex saves is not played"),
         "halyard-strike": inert("needs a rope"),
-        "buckler-dance": unmodelled("the buckler line is not modelled"),
         switcheroo: unmodelled("Reposition and redirected ranged attacks are not modelled"),
         "the-bigger-they-are": unmodelled("needs a larger creature and per-attack weakness"),
         "flamboyant-leap": inert("leaping adds nothing on the grid"),
@@ -170,6 +166,12 @@ export const meta = {
 
 // equipment/rapier.json: martial, 1d6 piercing, deadly d8, disarm, finesse; sword group.
 const RAPIER = { id: "rapier", die: "d6", type: "piercing", traits: ["deadly-d8", "disarm", "finesse"], group: "sword" };
+/** The weapon Slot (0): the rapier, a thrown dagger (Flying Blade, Twirling Throw) or the rapier with a buckler (Elegant Buckler, Buckler Dance). */
+const WEAPONS = {
+    rapier: RAPIER,
+    thrown: { id: "dagger", die: "d4", type: "piercing", traits: ["agile", "finesse", "thrown-10", "versatile-s"], group: "knife", range: 20 },
+    buckler: RAPIER,
+};
 // equipment/*.json: AC bonus and Dexterity cap.
 const LIGHT = [
     { name: "explorer's clothing", category: "unarmored", item: 0, dexCap: 5 },
@@ -797,9 +799,11 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const steps = [5, 9, 13, 17].filter((l) => level >= l).length;
     const preciseFlat = 2 + steps;
     const finisherDice = 2 + steps;
-    const strike = weaponStrike(c, { ...RAPIER, attribute: "dex", damageAttribute: "str", extra: [{ formula: String(preciseFlat), type: RAPIER.type, precision: true }] });
-    const finisherStrike = weaponStrike(c, { ...RAPIER, attribute: "dex", damageAttribute: "str", extra: [{ formula: `${finisherDice}d6`, type: RAPIER.type, precision: true }] });
-    const plainNoPrecision = weaponStrike(c, { ...RAPIER, attribute: "dex", damageAttribute: "str" });
+    const W = WEAPONS[picks[0]] ?? RAPIER;
+    const buckler = picks[0] === "buckler";
+    const strike = weaponStrike(c, { ...W, attribute: "dex", damageAttribute: "str", extra: [{ formula: String(preciseFlat), type: W.type, precision: true }] });
+    const finisherStrike = weaponStrike(c, { ...W, attribute: "dex", damageAttribute: "str", extra: [{ formula: `${finisherDice}d6`, type: W.type, precision: true }] });
+    const plainNoPrecision = weaponStrike(c, { ...W, attribute: "dex", damageAttribute: "str" });
     const weaponDice = Number(strike.damage.match(/^(\d+)d/)[1]);
 
     const rank = primarySkill(level);
@@ -833,11 +837,11 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const speed = 25 + Math.floor(bonus / 2 / 5) * 5;
     return {
         id: seat, name: "Swashbuckler", side: "party", level,
-        hp: c.hp, ac: c.ac, speed, perception: c.perception, saves: c.saves, classDC: c.classDC,
+        hp: c.hp, ac: c.ac + (buckler && feats.has("buckler-dance") ? (feats.has("elegant-buckler") ? 2 : 1) : 0), speed, perception: c.perception, saves: c.saves, classDC: c.classDC,
         attributes: c.attr, skills,
         saveAdjustments: saveAdjustmentsAt(CLS, level),
         reactions: feats.has("reactive-strike") ? ["reactive-strike"] : [],
-        actions,
+        actions: [...actions, ...(buckler && feats.has("elegant-buckler") ? [{ id: "raise-buckler", kind: "buff", self: true, cost: 1, traits: ["swashbuckler"], feature: "elegant-buckler", effect: { slug: "raise-buckler", modifiers: [{ domains: ["ac"], value: 2, type: "circumstance" }], duration: { turns: 1, phase: "start" } } }] : [])],
         plugins: [swashPlugin(cfg)],
         policy: {
             score: (cand, { fight, actor, state }) => {
