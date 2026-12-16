@@ -161,7 +161,8 @@ const MAGIC = new Set(["magical", "arcane", "divine", "occult", "primal", "impul
 function saveBonusesAgainst(target, action, actor = null) {
     const list = [...(target.spec.saveBonuses ?? []), ...(target.effects ?? []).flatMap((e) => e.saveBonuses ?? [])];
     if (!list.length) return [];
-    const traits = new Set(action.traits ?? []);
+    // A spell carries the tradition it is cast in, as `tradition:primal` (Timeless Nature). A creature's own "vs. arcane" is not matched by it yet: that moves every baseline (#207).
+    const traits = new Set([...(action.traits ?? []), ...(action.tradition ? [`tradition:${action.tradition}`] : [])]);
     const magic = !!action.spell || [...traits].some((t) => MAGIC.has(t));
     return list.filter((b) => (b.vs === "magic" ? magic : traits.has(b.vs)))
         // `piercesMagicBonus` (Irresistible Magic): a status bonus to saves against magic, that much lower against its spells.
