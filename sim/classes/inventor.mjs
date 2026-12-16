@@ -46,7 +46,7 @@ import { at, weaponStrike } from "../chassis.mjs";
 import { addEffect } from "../rules/conditions.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { DOMAINS } from "../rules/modifiers.mjs";
-import { AREA_CAP, dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
+import { AREA_CAP, areaTargets, dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { commandAction, companionOf } from "../engine/companions.mjs";
 import { saveEV } from "../engine/ev.mjs";
 import { alliesOf, distance, foesOf, isSpellAction, isUp } from "../engine/state.mjs";
@@ -72,9 +72,9 @@ const DEVIATE = {
 };
 const line = (inn) => ({ ...COMMON, ...(DEVIATE[inn] ?? {}) });
 const PLAYS = {
-    1: ["variable-core", "searing-restoration"], 2: ["reverse-engineer", "searing-restoration"], 4: ["megaton-strike", "advanced-construct-companion"],
-    6: ["megavolt", "clockwork-celerity"], 8: ["manifold-modifications", "incredible-construct-companion", "overdrive-ally"], 10: ["distracting-explosion", "electrify-armor", "lock-on"],
-    12: ["gigavolt", "deep-freeze"], 14: ["unstable-redundancies", "paragon-companion", "soaring-armor"], 16: ["persistent-boost", "you-failed-to-account-for-this"],
+    1: ["variable-core", "searing-restoration", "tamper"], 2: ["reverse-engineer", "searing-restoration", "wukong-extension"], 4: ["megaton-strike", "advanced-construct-companion"],
+    6: ["megavolt", "clockwork-celerity", "silk-bracelet"], 8: ["manifold-modifications", "incredible-construct-companion", "overdrive-ally", "guardian-lion-roar", "shared-overdrive"], 10: ["distracting-explosion", "electrify-armor", "lock-on"],
+    12: ["gigavolt", "deep-freeze", "celestial-cacophony"], 14: ["unstable-redundancies", "paragon-companion", "soaring-armor"], 16: ["persistent-boost", "you-failed-to-account-for-this"],
     18: ["devastating-weaponry", "negate-damage", "engine-of-destruction"], 20: ["full-automation"],
 };
 const slots = {};
@@ -123,9 +123,9 @@ export const meta = {
             "not played: «no benchmark creature has a weakness or resistance a material reaches» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["manifold-alloy", "impossible-alloy", "rune-capacity"],
             "not played: «damage types the benchmark does not deal» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["harmonic-oscillator", "otherworldly-protection", "phlogistonic-regulator"],
             "a reaction not played": ["distracting-explosion", "geobukseon-retaliation", "you-failed-to-account-for-this", "no-no-i-created-you"],
-            "a maneuver or terrain the grid does not play": ["explosive-maneuver", "gigaton-strike", "automated-impediments", "entangling-form", "hampering-spikes", "hefty-composition", "pacification-tools", "explosive-leap", "tamper"],
-            "an unstable support action not played": ["helpful-tinkering", "shared-overdrive", "ubiquitous-overdrive"],
-            "an activity not played": ["dual-form-weapon", "duo-dragon-kick", "silk-bracelet", "xidao-sea-mine-drop", "wukong-extension", "oil-fire", "guardian-lion-roar", "celestial-cacophony", "haphazard-repair", "integrated-gauntlet", "prototype-companion"],
+            "a maneuver or terrain the grid does not play": ["explosive-maneuver", "gigaton-strike", "automated-impediments", "entangling-form", "hampering-spikes", "hefty-composition", "pacification-tools", "explosive-leap"],
+            "an unstable support action not played": ["helpful-tinkering", "ubiquitous-overdrive"],
+            "an activity not played": ["dual-form-weapon", "duo-dragon-kick", "xidao-sea-mine-drop", "oil-fire", "haphazard-repair", "integrated-gauntlet", "prototype-companion"],
         },
     }),
 };
@@ -413,8 +413,80 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: { kind: "buff", effect: { slug: "overdrive-ally", modifiers: [{ domains: ["damage"], value: Math.floor(cfg.int / 2), type: "untyped" }], duration: { turns: 1 } } }, targets: cand.targets }, state),
             run: (fight, actor, choice) => {
                 const v = stateOf(actor).overdrive === 3 ? cfg.int : Math.floor(cfg.int / 2);
-                addEffect(choice.targets[0], { slug: "overdrive-ally", feature: "overdrive-ally", modifiers: [{ domains: ["damage"], value: v, type: "untyped" }], expiry: { of: choice.targets[0].id, phase: "end", turns: 2 } }, actor.id);
+                // shared-overdrive.json (12th): the first use lasts the rest of the Overdrive.
+                const m = stateOf(actor);
+                const shared = cfg.feats.has("shared-overdrive") && !m.sharedOnce;
+                if (shared) m.sharedOnce = true;
+                addEffect(choice.targets[0], { slug: "overdrive-ally", feature: "overdrive-ally", modifiers: [{ domains: ["damage"], value: v, type: "untyped" }], ...(shared ? {} : { expiry: { of: choice.targets[0].id, phase: "end", turns: 2 } }) }, actor.id);
             },
+        });
+    }
+    // tamper.json (1st, 1 action): Crafting against the foe's Reflex DC at a weapon it holds: -2 to its attack and damage rolls (until its Interact on a critical success, to the inventor's next turn on a success); a critical failure burns the inventor for its level.
+    if (feats.has("tamper")) {
+        const hamper = [{ type: "effect", effect: { slug: "tampered", modifiers: [{ domains: ["attack"], value: -2, type: "circumstance" }, { domains: ["damage"], value: -2, type: "circumstance" }] } }];
+        const withTurns = (turns) => hamper.map((e) => ({ ...e, effect: { ...e.effect, duration: { turns, phase: "start", of: "actor" } } }));
+        actions.push({
+            id: "tamper", kind: "check", skill: "crafting", against: "reflex", reach: 5, cost: 1, traits: ["inventor", "manipulate"], feature: "tamper",
+            effects: { criticalSuccess: withTurns(4), success: withTurns(1), criticalFailure: [{ type: "damage", formula: String(level), damageType: "fire", self: true }] },
+        });
+    }
+    // wukong-extension.json (2nd, 1 action, unstable): a melee Strike of the weapon innovation with a reach of 30 feet.
+    if (feats.has("wukong-extension") && innovation === "weapon") {
+        const far = { ...weapon, id: "wukong-extension", reach: 30, feature: "wukong-extension" };
+        actions.push({
+            id: "wukong-extension", kind: "custom", cost: 1, traits: ["inventor", "manipulate", "unstable", "attack"], feature: "wukong-extension",
+            candidates: (fight, actor) => (stateOf(actor).stable ? foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) > 5 && distance(actor, f) <= 30).map((f) => ({ targets: [f] })) : []),
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: far, targets: cand.targets }, state) - (1 - stableAfter(cfg)) * 2,
+            run: (fight, actor, choice) => {
+                strike(fight, actor, { action: far, targets: choice.targets });
+                unstableCheck(fight, actor, cfg);
+            },
+        });
+    }
+    // silk-bracelet.json (6th, 2 actions): a melee Strike; on a hit a Fortitude save: slowed footing (not a Speed the engine tracks), persistent poison on a failure, immobilized on a critical failure.
+    if (feats.has("silk-bracelet") && innovation === "weapon") {
+        const poison = Math.max(1, Math.floor(level / 6)) + (level >= 12 ? 1 : 0) + (level >= 18 ? 1 : 0);
+        const silk = { id: "silk-bracelet-save", kind: "save", dc: "class", save: "fortitude", feature: "silk-bracelet", effects: { failure: [{ type: "persistent", formula: `${poison}d4`, damageType: "poison" }], criticalFailure: [{ type: "persistent", formula: `${poison}d4`, damageType: "poison" }, { type: "condition", slug: "immobilized", duration: { turns: 2, phase: "end", of: "actor" } }] } };
+        actions.push({
+            id: "silk-bracelet", kind: "custom", cost: 2, traits: ["inventor", "manipulate", "attack"], feature: "silk-bracelet",
+            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= (weapon.reach ?? 5)).map((f) => ({ targets: [f] })),
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: weapon, targets: cand.targets }, state) + 0.5 * saveEV(fight, actor, silk, cand.targets[0]).ev + 0.4 * threatPerAction(fight, cand.targets[0]),
+            run: (fight, actor, choice) => {
+                const r = strike(fight, actor, { action: weapon, targets: choice.targets });
+                if (r?.degree >= 2 && isUp(choice.targets[0])) saveAction(fight, actor, { action: silk, targets: choice.targets });
+            },
+        });
+    }
+    // guardian-lion-roar.json (8th, 2 actions, unstable): a 20-foot line of sonic, basic Fortitude; creatures that fail are off-guard for a round.
+    if (feats.has("guardian-lion-roar")) {
+        const dice = Math.max(2, Math.floor(level / 2) - 2) + (level >= 10 ? Math.floor((level - 8) / 2) : 0);
+        const roar = { id: "guardian-lion-roar", kind: "save", dc: "class", save: "fortitude", basic: true, damage: `${dice}d8`, type: "sonic", area: { type: "line", size: 20 }, feature: "guardian-lion-roar", effects: { failure: [{ type: "condition", slug: "off-guard", duration: { turns: 2, phase: "end", of: "actor" } }], criticalFailure: [{ type: "condition", slug: "off-guard", duration: { turns: 2, phase: "end", of: "actor" } }] } };
+        actions.push({
+            id: "guardian-lion-roar", kind: "custom", cost: 2, traits: ["auditory", "inventor", "sonic", "unstable"], feature: "guardian-lion-roar",
+            candidates: (fight, actor) => {
+                if (!stateOf(actor).stable) return [];
+                const caught = areaTargets(fight, actor, roar, null);
+                return caught.length ? [{ targets: caught }] : [];
+            },
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: roar, targets: cand.targets }, state) - (1 - stableAfter(cfg)) * 2,
+            run: (fight, actor, choice) => {
+                saveAction(fight, actor, { action: roar, targets: choice.targets.filter(isUp) });
+                unstableCheck(fight, actor, cfg);
+            },
+        });
+    }
+    // celestial-cacophony.json (12th, 3 actions): a 15-foot cone of fire and sonic, basic Fortitude (the ground it covers is difficult terrain: not placed here).
+    if (feats.has("celestial-cacophony") && innovation === "weapon") {
+        const n = Math.max(3, Math.floor(level / 2) - 3) + (level >= 14 ? Math.floor((level - 12) / 2) : 0);
+        const boom = { id: "celestial-cacophony", kind: "save", dc: "class", save: "fortitude", basic: true, damage: [{ formula: `${n}d4`, type: "fire" }, { formula: `${n}d4`, type: "sonic" }], area: { type: "cone", size: 15 }, feature: "celestial-cacophony" };
+        actions.push({
+            id: "celestial-cacophony", kind: "custom", cost: 3, traits: ["fire", "inventor", "manipulate", "sonic", "visual"], feature: "celestial-cacophony",
+            candidates: (fight, actor) => {
+                const caught = areaTargets(fight, actor, boom, null);
+                return caught.length ? [{ targets: caught }] : [];
+            },
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: boom, targets: cand.targets }, state),
+            run: (fight, actor, choice) => saveAction(fight, actor, { action: boom, targets: choice.targets.filter(isUp) }),
         });
     }
     // deep-freeze.json (12th, 2 actions): cold damage equal to the level at one creature within 60 feet, Reflex against the class DC; slowed 1 on a critical failure.
