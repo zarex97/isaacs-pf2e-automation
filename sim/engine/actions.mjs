@@ -479,7 +479,7 @@ export function saveAction(fight, actor, choice) {
             return Math.min(hpBefore, applyIWR(readDamage(rolled, { multiplier: mult }).now, iwrAgainst(actor, target, action)).total);
         };
         const worth = effectsByDegree(fight, actor, target, (d) => action.effects?.[DEGREES[d]]);
-        const result = resolveRoll(fight, { ...setup, actor, kind: "save", value: (degree, allowed) => value(degree, allowed) + worth(degree) });
+        const result = resolveRoll(fight, { ...setup, actor, kind: "save", traits: action.traits ?? [], value: (degree, allowed) => value(degree, allowed) + worth(degree) });
         fileCredits(fight, actor, result);
         if (rolled) {
             const mult = (action.basic === false ? (result.degree <= 1 ? (result.degree === 0 ? 2 : 1) : 0) : BASIC_SAVE[result.degree]) * (action.damageMultiplier ?? 1);
