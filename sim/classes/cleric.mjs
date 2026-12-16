@@ -93,8 +93,8 @@ const PLAYED = {
     1: ["healing-hands", "harming-hands", "domain-initiate", "divine-castigation"],
     2: ["communal-healing", "emblazon-armament", "rapid-response", "sap-life", "warpriests-armor", "panic-the-dead"],
     4: ["channel-smite", "divine-infusion", "raise-symbol", "restorative-strike", "directed-channel"],
-    6: ["cast-down", "divine-weapon", "magic-hands", "steady-spellcasting"],
-    8: ["martyr", "surging-focus", "cremate-undead", "sanctify-armament", "restorative-channel"],
+    6: ["cast-down", "divine-weapon", "magic-hands", "steady-spellcasting", "selective-energy"],
+    8: ["martyr", "surging-focus", "cremate-undead", "sanctify-armament", "restorative-channel", "void-siphon"],
     10: ["heroic-recovery", "replenishment-of-war", "shield-of-faith", "castigating-weapon"],
     12: ["defensive-recovery", "shared-replenishment", "fortunate-relief"],
     14: ["fast-channel", "channeling-block", "lasting-armament", "premonition-of-clarity"],
@@ -136,7 +136,6 @@ const MARKS = catalogueMarks({
         "needs the Banishment spell, which no Build prepares, and a creature the Roster does not say is off its home plane": ["swift-banishment", "improved-swift-banishment"],
         "the Roster has no hazards to roll a save against": ["premonition-of-avoidance", "shared-avoidance"],
         "counteracts one divine effect in the area of a 3-action Heal: the Roster's effects are not marked divine": ["remediate"],
-        "not played: «an area never catches allies on the benchmark's line, so there is nothing to select out» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["selective-energy"],
         "domain spells are not chosen": ["expanded-domain-initiate", "advanced-domain", "deitys-protection"],
         "a Stride after a self-only spell (the Builds' self spells are few)": ["zealous-rush"],
         "Divine Rebuttal and Sapping Symbol answer an ally's save and a melee blow with checks the engine has no seat for": ["divine-rebuttal", "sapping-symbol"],
@@ -374,7 +373,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         // returns the rank to the cleric.
         if (font === "harmful") {
             for (let r = 1; r <= top; r++) {
-                const harm = { id: `harm-${r}`, feature: "harm", kind: "save", cost: 2, dc: "spell", save: "fortitude", basic: true, damage: `${r}${harmDie}`, type: "void", range: 30, resource: { slot: r }, traits: ["manipulate", "void"] };
+                const harm = { id: `harm-${r}`, feature: "harm", kind: "save", cost: 2, dc: "spell", save: "fortitude", basic: true, damage: `${r}${harmDie}`, type: "void", range: 30, resource: { slot: r }, traits: ["manipulate", "void"], ...(has("void-siphon") ? { effects: { criticalFailure: [{ type: "condition", slug: "drained", value: 1 }] } } : {}) };
                 if (r === top) {
                     actions.push(sapping(harm, has("sap-life"), r));
                     if (has("cast-down")) {
@@ -460,7 +459,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         ...(standing.length ? { standing } : {}),
         saveAdjustments,
         resources: { slots, ...(has("domain-initiate") ? { focus: 1 } : {}) },
-        actions,
+        // selective-energy.json (6th): a Heal or Harm area leaves out the creatures the cleric names: damaging areas catch foes alone.
+        actions: has("selective-energy") ? actions.map((a) => (a.area && a.area.type !== "single" && (a.damage || a.kind === "save") ? { ...a, affects: "enemies" } : a)) : actions,
         ...(reference ? {} : {
             plugins: [clericPlugin(cfg), martialPlugin({}), ...(has("premonition-of-clarity") ? [clarityPlugin({ shared: has("shared-clarity") })] : []), ...(has("steady-spellcasting") ? [steadyPlugin()] : [])],
             policy: { score: (cand, { actor, state }) => (martialAllowed(actor, cand.action, cand.targets?.[0], state) ? undefined : 0) },
