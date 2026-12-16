@@ -73,7 +73,7 @@ const DEVIATE = {
 const line = (inn) => ({ ...COMMON, ...(DEVIATE[inn] ?? {}) });
 const PLAYS = {
     1: ["variable-core", "searing-restoration"], 2: ["reverse-engineer", "searing-restoration"], 4: ["megaton-strike", "advanced-construct-companion"],
-    6: ["megavolt"], 8: ["manifold-modifications", "incredible-construct-companion", "overdrive-ally"], 10: ["distracting-explosion", "electrify-armor", "lock-on"],
+    6: ["megavolt", "clockwork-celerity"], 8: ["manifold-modifications", "incredible-construct-companion", "overdrive-ally"], 10: ["distracting-explosion", "electrify-armor", "lock-on"],
     12: ["gigavolt"], 14: ["unstable-redundancies", "paragon-companion", "soaring-armor"], 16: ["persistent-boost", "you-failed-to-account-for-this"],
     18: ["devastating-weaponry", "negate-damage", "engine-of-destruction"], 20: ["full-automation"],
 };
@@ -124,7 +124,7 @@ export const meta = {
             "not played: «damage types the benchmark does not deal» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["harmonic-oscillator", "otherworldly-protection", "phlogistonic-regulator"],
             "a reaction not played": ["distracting-explosion", "geobukseon-retaliation", "you-failed-to-account-for-this", "no-no-i-created-you"],
             "a maneuver or terrain the grid does not play": ["explosive-maneuver", "gigaton-strike", "automated-impediments", "entangling-form", "hampering-spikes", "hefty-composition", "pacification-tools", "explosive-leap", "tamper"],
-            "an unstable support action not played": ["searing-restoration", "helpful-tinkering", "clockwork-celerity", "overdrive-ally", "shared-overdrive", "ubiquitous-overdrive"],
+            "an unstable support action not played": ["searing-restoration", "helpful-tinkering", "overdrive-ally", "shared-overdrive", "ubiquitous-overdrive"],
             "an activity not played": ["dual-form-weapon", "duo-dragon-kick", "silk-bracelet", "xidao-sea-mine-drop", "wukong-extension", "oil-fire", "guardian-lion-roar", "celestial-cacophony", "deep-freeze", "haphazard-repair", "integrated-gauntlet", "prototype-companion"],
         },
     }),
@@ -292,6 +292,11 @@ function inventorPlugin(cfg) {
                 owner.memory.sweptRound = { round: fight.round, n: 0 };
                 // Full Automation (20th): quickened — read as a free Strike or Command each turn.
                 if (cfg.feats.has("full-automation")) owner.actionsLeft += 1;
+                // clockwork-celerity.json (6th, free, unstable): quickened for the turn — read as one more action (a Strike, Stride or Command) — then the unstable flat check.
+                if (cfg.feats.has("clockwork-celerity") && stateOf(owner).stable) {
+                    owner.actionsLeft += 1;
+                    unstableCheck(fight, owner, cfg);
+                }
             },
             actionStart: ({ owner, actor, action }) => {
                 if (actor.side !== owner.side) owner.memory.foeAction = action;
