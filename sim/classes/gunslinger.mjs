@@ -116,7 +116,7 @@ export const meta = {
     defaultSubclass: "vanguard",
     slots,
     handles: [
-        ...Object.values(FEATS).flat(),
+        ...Object.values(FEATS).flat(), "slingers-reflexes",
         "way-of-the-drifter", "way-of-the-pistolero", "way-of-the-sniper", "way-of-the-vanguard", "way-of-the-spellshot",
         "gunslingers-way", "slingers-precision", "stubborn", "gunslinger-weapon-mastery", "weapon-specialization",
         "perception-mastery", "gunslinger-expertise", "advanced-deed", "medium-armor-expertise", "gunslinging-legend",
@@ -174,9 +174,6 @@ export const meta = {
         "ricochet-master": inert("needs Ricochet Shot"),
         "reach-for-the-stars": inert("leaping adds nothing on the grid"),
         "ricochet-legend": inert("needs Ricochet Shot"),
-        "slingers-reflexes": unmodelled("its reactions (Pistolero's Retort aside) are not played"),
-        "grit-and-tenacity": unmodelled("not played: «no benchmark creature asks for a Fortitude or Will save» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
-        "unshakable-grit": unmodelled("not played: «no benchmark creature asks for a Fortitude or Will save» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
         evasion: { status: "modelled" },
         "blast-dodger": { status: "modelled" },
         "lead-constitution": { status: "modelled" },
@@ -790,6 +787,8 @@ function gunPlugin(cfg) {
                 }
             },
             turnStart: ({ fight, owner, actor }) => {
+                // slingers-reflexes.json (20th): at the start of each creature's turn, one more reaction for a gunslinger reaction that turn.
+                if (cfg.feats.has("slingers-reflexes") && actor !== owner && isUp(owner)) owner.reactionUsed = false;
                 if (actor !== owner) return;
                 const m = stateOf(owner);
                 m.flourished = false;
@@ -847,7 +846,17 @@ function gunPlugin(cfg) {
                 }
                 actor.effects = actor.effects.filter((e) => !(e.slug === "fake-out" && e.source === owner.id));
             },
-            rollRolled: ({ owner, actor, kind, rolled, degreeAt }) => {
+            rollRolled: ({ fight, owner, actor, roller, kind, rolled, degreeAt, domains }) => {
+                // grit-and-tenacity.json (8th, reaction, once per hour): a failed Fortitude or Will save is rolled again at +2 and the second result stands;
+                // unshakable-grit.json (12th): a success on that roll is a critical success.
+                if (cfg.feats.has("grit-and-tenacity") && roller === owner && kind === "save" && (domains?.includes("fortitude") || domains?.includes("will"))
+                    && !owner.reactionUsed && !owner.dayUsed.get("grit-and-tenacity") && degreeAt(rolled.die) <= FAILURE) {
+                    owner.reactionUsed = true;
+                    owner.dayUsed.set("grit-and-tenacity", 1);
+                    rolled.die = Math.min(20, fight.rng.die(20) + 2);
+                    if (cfg.feats.has("unshakable-grit") && degreeAt(rolled.die) >= SUCCESS) rolled.die = 20;
+                    return;
+                }
                 if (actor !== owner || kind !== "strike") return;
                 const m = stateOf(owner);
                 // Piercing Critical: a 19 that hits with a legendary gun is a critical hit.
