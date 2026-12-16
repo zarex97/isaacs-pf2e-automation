@@ -17,18 +17,34 @@ import { isRanged } from "./state.mjs";
 const PHYSICAL = ["bludgeoning", "piercing", "slashing"];
 const ENERGY = ["acid", "cold", "electricity", "fire", "sonic"];
 
+/**
+ * The traits and materials the damage of an action carries, which a weakness, resistance or immunity may be keyed to
+ * (holy, unholy, cold-iron, silver, adamantine, area-damage…): the action's own traits and `material`, an area, what its
+ * actor's effects grant (`damageTags`: Sanctify Armament's holy) and what its spec does (`damageTags`).
+ */
+export function damageTags(actor, action) {
+    const tags = new Set([...(action?.traits ?? []), ...(actor?.spec?.damageTags ?? [])]);
+    if (action?.material) tags.add(action.material);
+    if (action?.area) tags.add("area-damage");
+    for (const e of actor?.effects ?? []) for (const t of e.damageTags ?? []) tags.add(t);
+    return tags;
+}
+
 export function iwrAgainst(actor, target, action = actor?.acting) {
     const base = target?.spec?.iwr;
+    if (!base) return base;
+    const tags = damageTags(actor, action);
+    const keyed = tags.size && [...tags].some((t) => base.weaknesses?.[t] || base.resistances?.[t] || base.immunities?.includes(t));
     const rules = [...(actor?.spec?.ignoresResistance ?? []), ...(action?.ignoresResistance ?? [])];
-    if (!base || !rules.length) return base;
+    if (!rules.length) return keyed ? { ...base, tags: [...tags] } : base;
     const resistances = { ...(base.resistances ?? {}) };
     const immunities = new Set(base.immunities ?? []);
     for (const r of rules) {
         if (r.when === "melee-strike" && !(action?.kind === "strike" && !isRanged(action))) continue;
         if (r.when === "spell" && !action?.spell) continue;
-        const types = r.types === "all" ? [...new Set([...Object.keys(resistances), ...immunities])] : r.types === "physical" ? PHYSICAL : r.types === "energy" ? ENERGY : r.types;
+        const types = r.types === "all" ? [...new Set([...Object.keys(resistances), ...immunities])] : r.types === "physical" ? [...PHYSICAL, "physical"] : r.types === "energy" ? [...ENERGY, "energy"] : r.types;
         for (const t of types) {
-            const now = resistances[t] ?? resistances.all;
+            const now = resistances[t] ?? resistances["all-damage"] ?? resistances.all;
             if (now != null) resistances[t] = Math.max(0, now - (r.amount ?? Infinity));
             if (r.immunity != null && immunities.has(t)) {
                 immunities.delete(t);
@@ -36,5 +52,5 @@ export function iwrAgainst(actor, target, action = actor?.acting) {
             }
         }
     }
-    return { ...base, resistances, immunities: [...immunities] };
+    return { ...base, resistances, immunities: [...immunities], ...(keyed ? { tags: [...tags] } : {}) };
 }

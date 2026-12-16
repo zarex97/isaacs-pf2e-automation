@@ -101,6 +101,9 @@ export function readDamage(rolled, { multiplier, bonus = 0, strikeCrit = false }
     return { now, persistent };
 }
 
+const PHYSICAL = new Set(["bludgeoning", "piercing", "slashing"]);
+const ENERGY = new Set(["acid", "cold", "electricity", "fire", "sonic", "force", "vitality", "void"]);
+
 /**
  * Immunities, then resistances, then weaknesses, per type. Returns the total and how much each defence changed it,
  * so mitigation can be credited.
@@ -109,18 +112,23 @@ export function applyIWR(byType, iwr = {}) {
     const immune = new Set(iwr.immunities ?? []);
     const resist = iwr.resistances ?? {};
     const weak = iwr.weaknesses ?? {};
+    // A weakness or resistance in pf2e's data is keyed by a damage type, a category (physical, energy, all-damage) or a trait or
+    // material the damage carries (holy, unholy, cold-iron, silver, area-damage…): `iwr.tags`, put there by engine/iwr.mjs, are the latter.
+    const tags = iwr.tags ?? [];
+    const tagWeak = tags.reduce((m, t) => Math.max(m, weak[t] ?? 0), 0);
+    const tagResist = tags.reduce((m, t) => Math.max(m, resist[t] ?? 0), 0);
     let total = 0;
     let resisted = 0;
     for (const [type, raw] of byType) {
         if (raw <= 0) continue;
-        if (immune.has(type)) {
+        if (immune.has(type) || tags.some((t) => immune.has(t))) {
             resisted += raw;
             continue;
         }
-        const r = resist[type] ?? resist.all ?? 0;
+        const r = Math.max(resist[type] ?? 0, PHYSICAL.has(type) ? resist.physical ?? 0 : 0, ENERGY.has(type) ? resist.energy ?? 0 : 0, resist["all-damage"] ?? 0, resist.all ?? 0, tagResist);
         let v = Math.max(0, raw - r);
         resisted += raw - v;
-        if (v > 0 && weak[type]) v += weak[type];
+        if (v > 0) v += Math.max(weak[type] ?? 0, tagWeak);
         total += v;
     }
     return { total, resisted };

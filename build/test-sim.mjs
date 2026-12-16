@@ -98,6 +98,12 @@ check("stacking: untyped penalties add up", stack([mod(-1, "untyped"), mod(-1, "
         [applyIWR(new Map([["fire", 10]]), { resistances: { fire: 5 } }).total, applyIWR(new Map([["fire", 3]]), { resistances: { fire: 5 }, weaknesses: { fire: 5 } }).total,
          applyIWR(new Map([["cold", 4]]), { weaknesses: { cold: 5 } }).total, applyIWR(new Map([["poison", 9]]), { immunities: ["poison"] }).total],
         [5, 0, 9, 0]);
+    // The data keys resistances and weaknesses by category (physical, energy, all-damage) and by a trait or material the damage carries.
+    check("IWR: a category resistance and a tagged weakness",
+        [applyIWR(new Map([["slashing", 10]]), { resistances: { physical: 5 } }).total, applyIWR(new Map([["fire", 10]]), { resistances: { "all-damage": 3 } }).total,
+         applyIWR(new Map([["spirit", 10]]), { weaknesses: { holy: 5 }, tags: ["holy"] }).total, applyIWR(new Map([["spirit", 10]]), { weaknesses: { holy: 5 } }).total,
+         applyIWR(new Map([["fire", 10]]), { immunities: ["mental"], tags: ["mental"] }).total],
+        [5, 7, 15, 10, 0]);
 }
 
 {
