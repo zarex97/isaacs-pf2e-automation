@@ -120,8 +120,8 @@ const MAGIC = new Set(["magical", "arcane", "divine", "occult", "primal", "impul
  * spell or anything magical, else against an action with that trait (+2 status vs. mental).
  */
 function saveBonusesAgainst(target, action) {
-    const list = target.spec.saveBonuses;
-    if (!list?.length) return [];
+    const list = [...(target.spec.saveBonuses ?? []), ...(target.effects ?? []).flatMap((e) => e.saveBonuses ?? [])];
+    if (!list.length) return [];
     const traits = new Set(action.traits ?? []);
     const magic = !!action.spell || [...traits].some((t) => MAGIC.has(t));
     return list.filter((b) => (b.vs === "magic" ? magic : traits.has(b.vs)))
