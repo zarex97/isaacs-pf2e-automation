@@ -56,10 +56,10 @@ export function flankers(fight, actor, target) {
         && flanks(actor, o, target));
 }
 
-/** Range increments past the first cost −2 each. */
+/** Range increments past the first cost −2 each; inside its `volley` distance, a Roster creature's longbow −2. */
 function rangePenalty(action, dist) {
     if (!isRanged(action) || !action.range) return 0;
-    return -2 * Math.max(0, Math.ceil(dist / action.range) - 1);
+    return -2 * Math.max(0, Math.ceil(dist / action.range) - 1) - (action.volley && dist <= action.volley ? 2 : 0);
 }
 
 /** The flat check a Strike faces: 5 against the concealed (in fog or smoke too), 11 against the hidden; `sharpEyed` (Blood in the Air) and Blind-Fight make it 5. */

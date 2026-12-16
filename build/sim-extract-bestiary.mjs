@@ -35,8 +35,10 @@ function strikeOf(item) {
         attack: num(s.bonus?.value) ?? 0,
         damage,
         traits,
-        range: rangeTrait ? Number(rangeTrait.split("-").pop()) : null,
-        reach: reachTrait ? Number(reachTrait.split("-").pop()) : null,
+        // pf2e 8.3 keeps a ranged Strike's increment (or a flat maximum) in `system.range`; the trait is the older form (#290).
+        range: num(s.range?.increment || null) || num(s.range?.max || null) || (rangeTrait ? Number(rangeTrait.split("-").pop()) : null),
+        // A bare `reach` is a weapon's: 10 feet.
+        reach: reachTrait ? Number(reachTrait.split("-").pop()) : traits.includes("reach") ? 10 : null,
         effects: s.attackEffects?.value ?? [],
     };
 }

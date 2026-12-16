@@ -666,6 +666,15 @@ const { party, squad } = await squadSetup();
         const { affordable } = await import("../sim/engine/actions.mjs");
         check("roster: no creature holds an action whose cost is not a number, and a reaction is never affordable", [costs.filter((x) => x !== "number").length, affordable({ actionsLeft: 3 }, { cost: "reaction" })], [0, false]);
     }
+    {
+        // Its archers shoot (#290): pf2e keeps a Strike's range in `system.range`, and every one was once imported as melee.
+        const data = (await import("../sim/data/bestiary.json", { with: { type: "json" } })).default;
+        const strikes = data.creatures.flatMap((c) => B.creatureSpec(c).spec.actions.filter((a) => a.kind === "strike" && !a.spell));
+        const of = (creature, strike) => B.creatureSpec(data.creatures.find((c) => c.name === creature)).spec.actions.find((a) => a.name === strike);
+        check("roster: more than 150 Strikes are ranged, none of them with a reach", [strikes.filter((a) => a.range > 0).length > 150, strikes.some((a) => a.range && a.reach)], [true, false]);
+        check("roster: a javelin flies 30 feet, a crossbow's reload costs an action, a longbow has volley, a longspear reaches 10 feet", [
+            of("Aapoph Granitescale", "Javelin").range, of("Hobgoblin Archer", "Crossbow").cost, of("Graveknight", "Frost Composite Longbow").volley, of("Aapoph Granitescale", "Longspear").reach], [30, 2, 30, 10]);
+    }
     const { counteracts } = await import("../sim/rules/counteract.mjs");
     check("counteract: a critical success ends up to 3 ranks higher, a success 1, a failure only lower, a critical failure nothing",
         [counteracts(3, 3, 6), counteracts(3, 3, 7), counteracts(2, 3, 4), counteracts(2, 3, 5), counteracts(1, 3, 2), counteracts(1, 3, 3), counteracts(0, 3, 1)],
