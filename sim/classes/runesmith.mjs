@@ -66,6 +66,7 @@
  *           Runesmith", https://paizo.com/threads/rzs8j4jd
  *   [WG]    Wargamer, the final runes' numbers against the playtest's, https://www.wargamer.com/pathfinder/runesmith-exclusive
  */
+import { EXTRA_SPELLS } from "./animist/spells.mjs";
 import { at, runes as RUNES_OF_GEAR, weaponStrike } from "../chassis.mjs";
 import { addCondition, addEffect, has } from "../rules/conditions.mjs";
 import { averageOf, rollFormula } from "../rules/dice.mjs";
@@ -123,7 +124,7 @@ const FEATS = {
     10: ["chain-of-words"],
     12: ["distant-invocation"],
     14: ["dance-of-bloody-ink"],
-    16: [],
+    16: ["maze-of-runes"],
     18: ["unbounded-invocations"],
     20: [],
 };
@@ -151,13 +152,13 @@ const MARKS = catalogueMarks({
         "crafting, downtime and exploration": ["runic-crafter", "assured-runic-crafter", "invisible-ink", "writing-on-the-wall", "runic-correspondence",
             "seek-the-hidden-glyphs", "elemental-revision", "expanded-glossary", "living-lexicon", "overloaded-ammunition"],
         "the Builds here use no shield": ["shield-block", "fortifying-knock", "runic-reprisal"],
+        "a familiar never acts in the benchmark's fights (a familiar cannot Strike)": ["glyph-familiar", "enhanced-glyph-familiar"],
+        "the sigil cantrip marks an object or creature: utility": ["backup-runic-enhancement"],
+        "a precise sense of rune-bearers adds nothing while the policy already sees every creature (no hidden or undetected state exists)": ["runesight"],
     },
     unmodelled: {
-        "not played: «a precise sense of rune-bearers changes nothing against creatures the benchmark never hides» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["runesight"],
         "not played: «ghost touch: the benchmark has no incorporeal creatures» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["ghostly-resonance"],
         "a ranged runesmith is not fielded (ammunition carrying runes)": ["remote-detonation", "pattern-flight", "unerring-runic-attraction", "henge-gate"],
-        "the glyph familiar is not fielded": ["glyph-familiar", "enhanced-glyph-familiar"],
-        "the sigil cantrip and runic spells are not played": ["backup-runic-enhancement", "maze-of-runes"],
         "Rune-Singer's sung Trace is not played": ["rune-singer", "song-of-glorious-invocation", "prodigal-rune-singer", "generational-rune-singer"],
         "the rune ward reaction against spells is not played": ["rune-ward", "return-unto-runes"],
         "diacritic runes are not played": ["diacritic-fluency", "shades-of-meaning"],
@@ -612,6 +613,11 @@ export function build(level, { subclass = "default", picks = {}, seat = CLS } = 
         intimidation: skillModifier(c.attr.cha, b.feats.has("terrifying-invocation") ? primarySkill(level) : 1, level),
     };
     const actions = [main, traceAction(cfg, 1), traceAction(cfg, 2), invokeAction2(cfg), ...featActions(cfg)];
+    // maze-of-runes.json (16th): quandary once a day as an innate spell of half the level, rank-capped at its own 8th.
+    if (b.feats.has("maze-of-runes")) {
+        const q = EXTRA_SPELLS.quandary(c, Math.min(8, Math.ceil(level / 2)), null);
+        actions.push({ ...q, id: "maze-of-runes", name: "Maze of Runes", feature: "maze-of-runes", resource: undefined, frequency: { per: "day", max: 1 } });
+    }
 
     const saveAdjustments = level >= 11 ? { fortitude: { success: "to-critical-success" } } : {};
     const coverage = coverageOf(meta, [...classFeatureSlugs(CLS, level), ...b.feats]);
