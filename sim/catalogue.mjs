@@ -87,7 +87,7 @@ export function catalogue(meta, { level = 20, modelled = [], attr = { str: 4, de
     const options = new Set([`class:${cls}`]);
     return entriesFor(meta).map((e) => {
         const mark = marks[e.slug];
-        if (mark) return { ...e, status: mark.status, reasons: mark.reason ? [mark.reason] : [] };
+        if (mark) return { ...e, status: mark.status === "inert" && OUTSIDE.test(mark.reason ?? "") ? "outside" : mark.status, reasons: mark.reason ? [mark.reason] : [] };
         if (played.has(e.item.name) || handles.has(e.slug)) return { ...e, status: "modelled", reasons: [] };
         const c = compileItem(e.item, { level: Math.max(level, e.level || 1), attr, options }, EFFECTS);
         const status = c.status === "compiled" ? "compiled" : c.status === "partial" ? "partial" : "unmodelled";
@@ -97,16 +97,23 @@ export function catalogue(meta, { level = 20, modelled = [], attr = { str: 4, de
 
 const SCORE = { modelled: 1, compiled: 1, inert: 1, partial: 0.5, unmodelled: 0 };
 
+/**
+ * An Inert reason that says the feature is not for a fight: skills, exploration, downtime, crafting, travel, retraining.
+ * Such items stay in the Catalogue as `outside` and leave the Coverage's denominator (#235): Coverage counts what can be
+ * used in combat.
+ */
+const OUTSIDE = /outside combat|exploration|downtime|skill|social|crafting|travel|retrain|between days|between fights|conversation|lore\b|recall knowledge, a lore|afterlife/i;
+
 /** Coverage over a Catalogue at a level: every entry the class could have by then, scored 1, ½ or 0. */
 export function catalogueCoverage(entries, level) {
-    const at = entries.filter((e) => (e.level || 1) <= level);
+    const at = entries.filter((e) => (e.level || 1) <= level && e.status !== "outside");
     if (!at.length) return null;
     return at.reduce((s, e) => s + (SCORE[e.status] ?? 0), 0) / at.length;
 }
 
 /** Counts by status, for the report. */
 export function catalogueCounts(entries, level = 20) {
-    const out = { modelled: 0, compiled: 0, inert: 0, partial: 0, unmodelled: 0 };
+    const out = { modelled: 0, compiled: 0, inert: 0, partial: 0, unmodelled: 0, outside: 0 };
     for (const e of entries) if ((e.level || 1) <= level) out[e.status] = (out[e.status] ?? 0) + 1;
     return out;
 }
