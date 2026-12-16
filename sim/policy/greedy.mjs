@@ -15,7 +15,7 @@ import { affordable, areaTargets, costOf, traitsOf } from "../engine/actions.mjs
 import { checkOdds, healAverage, saveEV, strikeEV, strikeOutlook } from "../engine/ev.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
 import { SUSTAIN, againAction, live, sustainable } from "../engine/sustain.mjs";
-import { pushAway } from "../engine/grid.mjs";
+import { lineOfEffect, pushAway } from "../engine/grid.mjs";
 
 export const BASICS = {
     stride: { id: "stride", kind: "stride", cost: 1, traits: ["move"] },
@@ -141,10 +141,10 @@ function effectsValue(fight, actor, target, effects = []) {
 
 function inReach(actor, action, target) {
     const d = distance(actor, target);
-    if (action.kind === "strike") return isRanged(action) ? d <= (action.range ?? 30) * 6 : d <= (action.reach ?? 5);
+    if (action.kind === "strike") return (isRanged(action) ? d <= (action.range ?? 30) * 6 && lineOfEffect(actor, target) : d <= (action.reach ?? 5));
     if (action.range === "touch") return d <= 5;
     if (action.reach) return d <= action.reach;
-    return d <= (action.range ?? 30);
+    return d <= (action.range ?? 30) && lineOfEffect(actor, target);
 }
 
 /** Everything `actor` could do now, as `{ action, targets, point?, stopAt? }`. */
