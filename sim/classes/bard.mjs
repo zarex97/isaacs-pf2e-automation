@@ -124,7 +124,7 @@ const PLAYED = [
     "fortissimo-composition", "call-and-response", "songbirds-call", "courageous-assault", "quickened-casting",
     "inspirational-focus", "shared-assault", "allegro", "soothing-ballad", "vigorous-anthem", "courageous-onslaught",
     "studious-capacity", "earworm", "deep-lore", "discordant-voice", "eternal-composition", "fatal-aria", "perfect-encore",
-    "symphony-of-the-muse", "effortless-concentration",
+    "symphony-of-the-muse", "effortless-concentration", "well-versed",
 ];
 
 const INERT = (reason, slugs) => markAll("inert", reason, slugs);
@@ -151,13 +151,14 @@ export const meta = {
     marks: {
         ...INERT("a skill or exploration benefit: nothing in a fight", ["versatile-performance", "zoophonic-communication", "uplifting-overture", "song-of-marching", "ritual-researcher", "ears-of-the-forest", "eclectic-skill", "annotate-composition", "earworm", "esoteric-polymath", "eclectic-polymath", "impossible-polymath", "versatile-signature"]),
         ...INERT("its effect hides or reshapes a performance; a 60-ft emanation already reaches the whole party on the grid", ["melodious-spell", "directed-audience", "in-tune", "unusual-composition"]),
-        ...UNMODELLED("not played: «the benchmark's creatures use no auditory, visual or sonic effects, and impose no condition it would answer» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)", ["well-versed", "educate-allies", "reverberate", "resounding-finale", "symphony-of-the-unfettered-heart"]),
+        ...UNMODELLED("not played: «the benchmark's creatures use no auditory, visual or sonic effects, and impose no condition it would answer» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)", ["educate-allies", "reverberate", "resounding-finale", "symphony-of-the-unfettered-heart"]),
         ...UNMODELLED("not played: «no benchmark ally rolls Athletics, and no benchmark creature Shoves or Trips» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)", ["song-of-strength"]),
         ...INERT("needs an animal companion or summon, which no bard Build here has", ["zoophonic-composition", "chorus-companion", "pack-performance"]),
         ...INERT("the repertoire table already heightens every combat spell it knows", ["ultimate-polymath"]),
         ...INERT("more cantrips known change no fight: three combat cantrips are already known", ["cantrip-expansion"]),
         ...INERT("a critical specialization for a bard who never Strikes in melee", ["bard-weapon-expertise"]),
-        ...UNMODELLED("Recall Knowledge is not modelled", ["bardic-lore", "loremasters-etude", "combat-reading", "assured-knowledge", "know-it-all", "enigmas-knowledge", "true-hypercognition", "soulsight-bard"]),
+        ...INERT("information only: a Recall Knowledge tells the party what the policy already reads straight from the creature, and no Build here is gated on a weakness it would reveal", ["bardic-lore", "loremasters-etude", "combat-reading", "assured-knowledge", "know-it-all", "enigmas-knowledge", "true-hypercognition"]),
+        ...INERT("a sense for spirits and the unseen: the engine has no hidden or undetected creature for it to find", ["soulsight-bard"]),
         ...UNMODELLED("the Default bard stands at the back and never fights in melee", ["reflexive-courage", "triumphant-inspiration"]),
         ...UNMODELLED("summons are not modelled", ["musical-summons"]),
         ...UNMODELLED("off-guard to one attacker only is not an engine condition", ["emotional-push"]),
@@ -593,6 +594,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC,
         skills: { performance, occultism: skillModifier(c.attr.int, primarySkill(level), level) },
         saveAdjustments: saveAdjustmentsAt("bard", level),
+        // well-versed.json (1st): +1 circumstance to saves against auditory, illusion, linguistic, sonic and visual effects.
+        ...(feats.has("well-versed") ? { saveBonuses: ["auditory", "illusion", "linguistic", "sonic", "visual"].map((vs) => ({ value: 1, type: "circumstance", vs })) } : {}),
         // Counter Performance and each focus spell a feat teaches add a Focus Point, to 3.
         resources: { slots, focus },
         actions,
