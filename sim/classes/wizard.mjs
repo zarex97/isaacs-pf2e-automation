@@ -709,6 +709,21 @@ export function casterPolicy(gate) {
  * effects carry, Second Thoughts, and a pool refilled by Refocus (`refill`: Inspirational Focus, Bonded Focus, Primal
  * Focus).
  */
+/**
+ * steady-spellcasting.json (and the Magus's own): a reaction that would disrupt a spell goes ahead on a DC 15 flat check (13 and 10 where
+ * a class lowers it: `dc`).
+ */
+export function steadyPlugin({ dc = 15 } = {}) {
+    return {
+        id: "steady-spellcasting",
+        on: {
+            disrupting: ({ fight, actor, action, disruption, owner }) => {
+                if (actor === owner && action.spell && fight.rng.die(20) >= dc) disruption.disrupted = false;
+            },
+        },
+    };
+}
+
 export function casterPlugin({ feats = new Set(), refill = false, label = "caster" } = {}) {
     return {
         id: `${label}-caster`,
