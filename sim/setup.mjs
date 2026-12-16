@@ -11,10 +11,13 @@ import * as cleric from "./classes/cleric.mjs";
 import { MATRIX, cellFor } from "./enemies.mjs";
 import { buildSeat } from "./seat.mjs";
 
+/** The Reference party's own subclasses: fixed here, so a class's Default subclass (its median, #151) never changes the party (ADR 0013). */
+const REF = { fighter: "default", champion: "redemption", cleric: "cloistered-cleric" };
+
 export function referenceParty(level, party = "no-healer") {
-    if (party === "no-healer") return [fighter.build(level, { seat: "ref-fighter" }), fighter.build(level, { seat: "ref-fighter-2" }), champion.build(level, { seat: "ref-champion", medic: true })];
+    if (party === "no-healer") return [fighter.build(level, { seat: "ref-fighter", subclass: REF.fighter }), fighter.build(level, { seat: "ref-fighter-2", subclass: REF.fighter }), champion.build(level, { seat: "ref-champion", medic: true, subclass: REF.champion })];
     if (party !== "classic") throw new Error(`Unknown Reference party "${party}"`);
-    return [fighter.build(level, { seat: "ref-fighter" }), champion.build(level, { seat: "ref-champion" }), cleric.build(level, { seat: "ref-cleric" })];
+    return [fighter.build(level, { seat: "ref-fighter", subclass: REF.fighter }), champion.build(level, { seat: "ref-champion", subclass: REF.champion }), cleric.build(level, { seat: "ref-cleric", subclass: REF.cleric })];
 }
 
 export default async function setup(args) {
