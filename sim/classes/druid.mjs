@@ -57,6 +57,7 @@ import { summonPlugin, summonSpell, sustainSummon } from "./summons.mjs";
 import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS } from "../rules/degree.mjs";
 import { checkAction, heal, saveAction } from "../engine/actions.mjs";
+import { empowered, extraGate, extraPlugins, formActions, howl, terrainShapes, terrainWorth } from "./druid/extras.mjs";
 import { commandAction, companionOf } from "../engine/companions.mjs";
 import { strikeEV } from "../engine/ev.mjs";
 import { alliesOf, distance, foesOf, isSpellAction, isUp } from "../engine/state.mjs";
@@ -138,7 +139,16 @@ const PLAYED = [
     "thunderclap-spell", "dragon-shape", "explosive-metamorphosis", "primal-focus", "grown-of-oak",
     "specialized-companion-druid", "towering-transformation", "impaling-briars", "monstrosity-shape", "invoke-disaster",
     "primal-aegis", "hierophants-power", "ley-line-conduit", "true-shapeshifter", "insect-shape", "effortless-concentration",
+    "poison-resistance", "creature-comforts", "snowdrift-spell", "primal-howl", "primal-summons", "garland-spell", "defensive-dismissal", "sow-spell", "timeless-nature",
+    "bizarre-transformation", "cleansing-transformation", "reactive-transformation", "too-much-to-swallow",
 ];
+/** A feat only with another. */
+const NEEDS = {
+    "primal-howl": (f) => f.has("incredible-companion-druid"),
+    "primal-summons": (f) => f.has("call-of-the-wild"),
+    "cleansing-transformation": (f) => f.has("healing-transformation"),
+    "reactive-transformation": (f) => ["dragon-shape", "elemental-shape", "plant-shape"].some((s) => f.has(s)),
+};
 
 const INERT = (reason, slugs) => markAll("inert", reason, slugs);
 const UNMODELLED = (reason, slugs) => markAll("unmodelled", reason, slugs);
@@ -149,26 +159,35 @@ export const meta = {
     subclasses: Object.keys(ORDERS), defaultSubclass: "cultivation",
     slots: {
         1: ["widen-spell", "reach-spell"],
-        2: ["order-explorer", "call-of-the-wild"],
-        4: ["order-magic", "elemental-summons", "form-control", "mature-animal-companion-druid", "rip-and-tear", "brutal-crush"],
-        6: ["storm-retribution", "toppling-transformation", "grown-of-oak", "hedge-prison", "fungal-exhalation", "instinctive-support", "current-spell", "misty-transformation", "steady-spellcasting"],
+        2: ["order-explorer", "call-of-the-wild", "poison-resistance"],
+        4: ["order-magic", "creature-comforts", "snowdrift-spell", "elemental-summons", "form-control", "mature-animal-companion-druid", "rip-and-tear", "brutal-crush"],
+        6: ["storm-retribution", "toppling-transformation", "grown-of-oak", "hedge-prison", "fungal-exhalation", "instinctive-support", "current-spell", "misty-transformation", "steady-spellcasting", "insect-shape"],
         8: ["wind-caller", "ferocious-shape", "floral-restoration", "incredible-companion-druid", "soaring-shape", "deimatic-display", "raise-menhir"],
-        10: ["overwhelming-energy", "soaring-shape", "side-by-side-druid", "plant-shape", "elemental-shape", "healing-transformation", "thunderclap-spell"],
-        12: ["primal-focus", "dragon-shape", "explosive-metamorphosis"],
-        14: ["sow-spell", "towering-transformation", "specialized-companion-druid"],
-        16: ["effortless-concentration", "monstrosity-shape", "impaling-briars"],
+        10: ["overwhelming-energy", "soaring-shape", "side-by-side-druid", "plant-shape", "elemental-shape", "healing-transformation", "thunderclap-spell", "primal-howl"],
+        12: ["primal-focus", "dragon-shape", "explosive-metamorphosis", "defensive-dismissal", "garland-spell", "primal-summons"],
+        14: ["sow-spell", "towering-transformation", "specialized-companion-druid", "bizarre-transformation", "cleansing-transformation", "reactive-transformation", "timeless-nature"],
+        16: ["effortless-concentration", "monstrosity-shape", "impaling-briars", "too-much-to-swallow"],
         18: ["primal-aegis", "perfect-form-control", "invoke-disaster"],
         20: ["hierophants-power", "true-shapeshifter", "ley-line-conduit"],
     },
     handles: PLAYED,
+    partial: {
+        "insect-shape": "the beetle, the hardest hitter of the shapes; Untamed Form takes its best form, and the bear beats it at every rank",
+        "sow-spell": "a damaging spell with no duration; it answers the first foe that comes within 10 feet of the seed",
+        "garland-spell": "with Life-Draining Roots and Bramble Bush prepared for it; the thorns hurt a foe that ends its turn in them, not one that only passes",
+        "snowdrift-spell": "the snow is not cleared or melted",
+        "primal-summons": "fire alone; it is on the creature from the first Sustain",
+        "primal-howl": "once a fight",
+        "bizarre-transformation": "acid, cold, electricity or fire, the foes' weakest",
+        "cleansing-transformation": "the counteract check is not rolled",
+        "reactive-transformation": "the shape taken is the form the druid always takes, with 10 resistance for a dragon's and 5 for the others",
+        "defensive-dismissal": "used under half Hit Points",
+    },
     marks: {
         ...INERT("flying forms: the grid has no height (Dragon Shape needs the feat)", ["soaring-shape"]),
-        ...UNMODELLED("Insect Form's shapes are not among the forms written", ["insect-shape"]),
         ...INERT("a language, an anathema or an empathy: nothing in a fight", ["anathema-druid", "wildsong", "voice-of-nature", "animal-empathy", "plant-empathy"]),
         ...INERT("a familiar's abilities never act in the benchmark's fights", ["leshy-familiar", "enhanced-familiar", "leshy-familiar-secrets"]),
         ...INERT("exploration, downtime or terrain the benchmark has none of", ["forest-passage", "eerie-traces", "eerie-environs", "cant-you-see", "forgotten-presence", "fey-caller", "wandering-oasis", "verdant-metamorphosis", "anthropomorphic-shape", "verdant-weapon", "pristine-weapon", "eerie-proclamation"]),
-        ...UNMODELLED("not played: «the benchmark's creatures deal no poison or disease, frighten nobody and grab nobody» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)", ["poison-resistance", "timeless-nature", "creature-comforts", "too-much-to-swallow", "cleansing-transformation"]),
-        ...UNMODELLED("not played: «the benchmark's creatures have no resistances or weaknesses to pierce or exploit» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)", ["bizarre-transformation"]),
         ...INERT("its effect hides a spell, which no benchmark creature notices", ["cryptic-spell"]),
         ...INERT("flight, which the grid has no height for", ["uplifting-winds"]),
         ...INERT("the druid stands at the back, so it is never adjacent to its companion's foe", ["side-by-side-druid"]),
@@ -176,11 +195,6 @@ export const meta = {
         ...INERT("a weapon proficiency or specialization for a caster who never Strikes outside a battle form", ["weapon-expertise", "druid-weapon-expertise", "weapon-specialization"]),
         ...INERT("weather penalties and concealment the benchmark has none of", ["storm-born"]),
         ...UNMODELLED("legacy order (Secrets of Magic), not remastered", ["flame-order", "stone-order", "wave-order"]),
-        ...UNMODELLED("a summoned ally empowered with an element: not written", ["primal-summons"]),
-        ...UNMODELLED("difficult or hazardous terrain is not modelled on the grid", ["snowdrift-spell", "garland-spell"]),
-        ...UNMODELLED("the advanced maneuver's text lives in the animal companion module, not the packs", ["primal-howl"]),
-        ...UNMODELLED("a delayed, triggered spell has no seat in the engine", ["sow-spell"]),
-        ...UNMODELLED("a reaction that changes a roll's degree or casts a form mid-attack needs a hook the engine lacks", ["defensive-dismissal", "reactive-transformation"]),
         ...UNMODELLED("an elemental medicine stance (Tian Xia) outside the class's own line", ["intensified-element-stance"]),
     },
 };
@@ -194,7 +208,7 @@ function featsFor(level, order, picks) {
     for (const [slot, def] of Object.entries(LINES[order])) {
         if (Number(slot) > level) continue;
         const pick = picks[slot] ?? def;
-        if (pick && pick !== "none") feats.add(pick);
+        if (pick && pick !== "none" && (!NEEDS[pick] || NEEDS[pick](feats))) feats.add(pick);
     }
     if (feats.has("order-explorer")) feats.add(ORDERS[exploredFor(order)].feat);
     return feats;
@@ -217,6 +231,11 @@ function formsAt(level, rank, feats) {
         const t = { 2: [16, 5, 9, 1, 1, 5, 9, "medium"], 3: [17, 10, 14, 5, 1, 5, 14, "medium"], 4: [18, 15, 16, 9, 1, 10, 16, "large"], 5: [18, 20, 18, 7, 2, 15, 20, "huge"] }[Math.min(5, rank)];
         out.push({ name: "bear", ac: t[0], temp: t[1], attack: t[2], reach: t[5], athletics: t[6], size: t[7],
             strikes: [strike("jaws", 2 * t[4], "d8", "piercing", t[3]), strike("claw", t[4], "d8", "slashing", t[3], { traits: ["agile"] })] });
+    }
+    if (rank >= 3 && feats.has("insect-shape")) {
+        // Insect form, beetle (mandibles 2d10). Heightened 4th and 5th (double dice).
+        const t = rank >= 5 ? [18, 20, 18, 2, 2, 15, 20, "huge"] : rank >= 4 ? [18, 15, 16, 6, 1, 10, 16, "large"] : [18, 10, 13, 2, 1, 5, 13, "medium"];
+        out.push({ name: "beetle", ac: t[0], temp: t[1], attack: t[2], reach: t[5], athletics: t[6], size: t[7], strikes: [strike("mandibles", 2 * t[4], "d10", "bludgeoning", t[3])] });
     }
     if (rank >= 4 && feats.has("ferocious-shape")) {
         // Dinosaur form, triceratops (horn 2d8 + 1d6 bleed on a crit, foot 2d6). Heightened 5th (Huge, double dice) and 7th.
@@ -536,15 +555,18 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     if (slots[10] && has("hierophants-power")) slots[10] += 1;
     const plan = [];
     for (let r = 1; r <= top; r++) plan.push({ rank: r, spells: fill(lineFor(PRIMAL, order.prefer, r), slots[r]) });
+    // Garland Spell asks for a plant spell: Life-Draining Roots in two of the highest slots, and Bramble Bush among the cantrips.
+    if (has("garland-spell")) for (const i of [0, 1]) plan[top - 1].spells[plan[top - 1].spells.length - 1 - i] = "life-draining-roots";
     if (slots[10]) plan.push({ rank: 10, spells: fill(PRIMAL[10].blast, slots[10]) });
 
-    const spells = [...CANTRIPS.map((s) => castSpell(s, c, { rank: cr })), ...preparedSlots(c, plan)];
+    const spells = [...[...CANTRIPS, ...(has("garland-spell") ? ["bramble-bush"] : [])].map((s) => castSpell(s, c, { rank: cr })), ...preparedSlots(c, plan)];
     const actions = [];
     const plugins = [];
     const gates = [];
     const focusSpells = new Set();
     const companions = [];
     let formAthletics = null;
+    let shape = null;
 
     // The order spells (and those Order Magic and feats teach).
     const explored = has("order-explorer") ? exploredFor(subclass) : null;
@@ -559,6 +581,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     if (subclass === "untamed") {
         focusSpells.add("untamed-shift");
         const u = untamed(level, c, feats);
+        shape = u;
+        actions.push(...formActions(u, { feats }));
         formAthletics = u.form?.athletics ?? null;
         actions.push(...u.actions);
         if (u.gate) gates.push(u.gate);
@@ -681,6 +705,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     // rank to the companion); Instinctive Support.
     if (has("animal-companion")) {
         const cat = catCompanion(level, feats);
+        if (has("primal-howl")) cat.actions.push(howl({ level, c }));
         companions.push(cat);
         actions.push(commandAction({ id: "command-an-animal", companion: "cat", feature: "Command an Animal" }));
         focusSpells.add("heal-animal");
@@ -753,14 +778,19 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
 
     // Order Explorer opened the other order's prerequisites; Order Magic (its spell) and the feats teaching a focus spell
     // each add a Focus Point, to 3.
+    if (has("primal-summons")) focusSpells.add("primal-summons");
     const focus = Math.min(3, Math.max(1, focusSpells.size));
-    const shaped = withShapes(spells, feats, { top });
+    const shaped = [...withShapes(spells, feats, { top }), ...terrainShapes({ feats }, spells)];
     const gate = (cand, ctx) => {
+        const extra = extraGate(cand, ctx);
+        if (extra !== undefined) return extra;
         for (const g of gates) {
             const v = g(cand, ctx);
             if (v !== undefined) return v;
         }
         const a = cand.action;
+        const ground = terrainWorth(ctx.fight, ctx.actor, cand);
+        if (ground) return ctx.base + ground - 0.8 * threatPerAction(ctx.fight, ctx.actor);
         // A held spell's single action only while it lasts, once a round.
         if (a.held) {
             if (!heldActive(ctx.fight, ctx.actor, a.held) || ctx.actor.memory[`${a.held}:round`] === ctx.fight.round) return 0;
@@ -777,7 +807,9 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         if (has("call-of-the-wild")) summons.push(summonSpell({ id: `summon-animal-${r}`, name: "Summon Animal", rank: r, traits: ["animal", "plant"], feature: "call-of-the-wild" }));
         if (has("elemental-summons")) summons.push(summonSpell({ id: `summon-elemental-${r}`, name: "Summon Elemental", rank: r, traits: ["elemental"], feature: "elemental-summons" }));
     }
+    summons.push(...empowered({ feats }, summons));
     if (summons.length) summons.push(sustainSummon());
+    plugins.push(...extraPlugins({ feats, level, untamed: shape }));
     const shield = { ac: 2, hardness: shieldHardness(level) };
     const coverage = coverageOf(feats, { handles: new Set(PLAYED), marks: meta.marks, extraModelled: [paizoItem(order.feature)?.name ?? subclass] });
     return {
@@ -789,6 +821,9 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         shield,
         reactions: ["shield-block"],
         resources: { slots, focus },
+        // poison-resistance.json (2nd) and timeless-nature.json (14th).
+        ...(has("poison-resistance") ? { iwr: { immunities: [], weaknesses: {}, resistances: { poison: Math.max(1, Math.floor(level / 2)) } } } : {}),
+        ...(has("poison-resistance") || has("timeless-nature") ? { saveBonuses: [...(has("poison-resistance") ? [{ value: 1, type: "status", vs: "poison" }] : []), ...(has("timeless-nature") ? ["disease", "tradition:primal"].map((vs) => ({ value: 2, type: "status", vs })) : [])] } : {}),
         actions: [...actions, ...shaped, ...summons],
         ...(companions.length ? { companions } : {}),
         ...(has("effortless-concentration") ? { freeSustain: EFFORTLESS } : {}),
