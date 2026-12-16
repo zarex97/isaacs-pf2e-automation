@@ -124,6 +124,7 @@ const LINES = {
 };
 
 const PLAYED = [
+    "overwhelming-energy",
     "druid-spellcasting", "druidic-order", "shield-block", "primal-hierophant", "expert-spellcaster", "master-spellcaster",
     "legendary-spellcaster", "fortitude-expertise", "reflex-expertise", "perception-expertise", "medium-armor-expertise",
     ...Object.values(ORDERS).map((o) => o.feature),
@@ -163,7 +164,7 @@ export const meta = {
         ...INERT("a familiar's abilities never act in the benchmark's fights", ["leshy-familiar", "enhanced-familiar", "leshy-familiar-secrets"]),
         ...INERT("exploration, downtime or terrain the benchmark has none of", ["forest-passage", "eerie-traces", "eerie-environs", "cant-you-see", "forgotten-presence", "fey-caller", "wandering-oasis", "verdant-metamorphosis", "anthropomorphic-shape", "verdant-weapon", "pristine-weapon", "eerie-proclamation"]),
         ...UNMODELLED("not played: «the benchmark's creatures deal no poison or disease, frighten nobody and grab nobody» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)", ["poison-resistance", "timeless-nature", "creature-comforts", "too-much-to-swallow", "cleansing-transformation"]),
-        ...UNMODELLED("not played: «the benchmark's creatures have no resistances or weaknesses to pierce or exploit» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)", ["overwhelming-energy", "bizarre-transformation"]),
+        ...UNMODELLED("not played: «the benchmark's creatures have no resistances or weaknesses to pierce or exploit» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)", ["bizarre-transformation"]),
         ...INERT("its effect hides a spell, which no benchmark creature notices", ["cryptic-spell"]),
         ...INERT("flight, which the grid has no height for", ["uplifting-winds"]),
         ...INERT("the druid stands at the back, so it is never adjacent to its companion's foe", ["side-by-side-druid"]),

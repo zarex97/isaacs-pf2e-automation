@@ -25,6 +25,7 @@ import { BASIC_SAVE, CRITICAL_SUCCESS, DEGREES, STRIKE, SUCCESS, incapacitation,
 import { DOMAINS, stack, touching } from "../rules/modifiers.mjs";
 import { addCondition, addEffect, cannotMove, concealmentDC, has, modifiersOn, removeCondition, senseDC, valueOf } from "../rules/conditions.mjs";
 import { applyIWR, instancesOf, readDamage, rollDamage } from "../rules/damage.mjs";
+import { iwrAgainst } from "./iwr.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { alliesOf, distance, featureOf, foesOf, isRanged, isUp, reachOf, saveOf, skillOf } from "./state.mjs";
 import { cornerAt, centreOf, flanks, inArea, inReach, moveToward, pushAway, retreat } from "./grid.mjs";
@@ -275,9 +276,9 @@ export function applyEffects(fight, actor, target, effects = [], feature = null)
  * seat with raw and effective damage (effective stops at the hit points the target had), the target's with what
  * it took, and its Shield Block with what that prevented. Returns the hit points actually lost.
  */
-export function dealDamage(fight, { actor, target, byType, crit = false, physical = false, feature = null }) {
+export function dealDamage(fight, { actor, target, byType, crit = false, physical = false, feature = null, action = null }) {
     if (!target || target.dead) return 0;
-    const { total, resisted } = applyIWR(byType, target.spec.iwr);
+    const { total, resisted } = applyIWR(byType, iwrAgainst(actor, target, action ?? actor?.acting));
     if (resisted) fight.telemetry.add(target.seat, "mitigated", resisted, "resistances");
     // A reaction that reduces damage (a champion's) lowers hit.amount here, before Shield Block and hit points.
     const hit = { amount: total };
@@ -440,7 +441,7 @@ export function strike(fight, actor, choice, { attacksMade = actor.attacksMade, 
         kind: "strike",
         valueSources: dmgMods.map((m) => m.source),
         valueFeatures: dmgMods.map((m) => [m.source, m.feature]),
-        value: (degree, allowed) => Math.min(hpBefore, applyIWR(read(degree, allowed).now, target.spec.iwr).total) + riders(degree),
+        value: (degree, allowed) => Math.min(hpBefore, applyIWR(read(degree, allowed).now, iwrAgainst(actor, target, action)).total) + riders(degree),
     });
     fileCredits(fight, actor, result);
     if (!reaction && traitsOf(action).has("attack")) actor.attacksMade += action.attacksCounted ?? 1;
@@ -449,7 +450,7 @@ export function strike(fight, actor, choice, { attacksMade = actor.attacksMade, 
     const { now, persistent } = read(result.degree, everyone);
     const feature = featureOf(action);
     if (result.degree >= SUCCESS) {
-        dealDamage(fight, { actor, target, byType: now, crit: result.degree === CRITICAL_SUCCESS, physical, feature });
+        dealDamage(fight, { actor, target, byType: now, crit: result.degree === CRITICAL_SUCCESS, physical, feature, action });
         for (const p of persistent) target.persistent.push({ formula: String(p.value), type: p.type, source: actor.id, feature });
         applyEffects(fight, actor, target, action.onHit, feature);
         if (result.degree === CRITICAL_SUCCESS) applyEffects(fight, actor, target, action.onCrit, feature);
@@ -472,7 +473,7 @@ export function saveAction(fight, actor, choice) {
         const value = (degree) => {
             if (!rolled) return 0;
             const mult = (action.basic === false ? (degree <= 1 ? (degree === 0 ? 2 : 1) : 0) : BASIC_SAVE[degree]) * (action.damageMultiplier ?? 1);
-            return Math.min(hpBefore, applyIWR(readDamage(rolled, { multiplier: mult }).now, target.spec.iwr).total);
+            return Math.min(hpBefore, applyIWR(readDamage(rolled, { multiplier: mult }).now, iwrAgainst(actor, target, action)).total);
         };
         const worth = effectsByDegree(fight, actor, target, (d) => action.effects?.[DEGREES[d]]);
         const result = resolveRoll(fight, { ...setup, actor, kind: "save", value: (degree, allowed) => value(degree, allowed) + worth(degree) });
@@ -480,7 +481,7 @@ export function saveAction(fight, actor, choice) {
         if (rolled) {
             const mult = (action.basic === false ? (result.degree <= 1 ? (result.degree === 0 ? 2 : 1) : 0) : BASIC_SAVE[result.degree]) * (action.damageMultiplier ?? 1);
             const { now } = readDamage(rolled, { multiplier: mult });
-            dealDamage(fight, { actor, target, byType: now, crit: result.degree === 0, feature });
+            dealDamage(fight, { actor, target, byType: now, crit: result.degree === 0, feature, action });
             // Persistent instances land on a failure, doubled on a critical failure.
             if (result.degree <= 1) {
                 for (const inst of instances.filter((i) => i.persistent)) {
@@ -570,7 +571,9 @@ export function execute(fight, actor, choice) {
     if (!isUp(actor)) return;
     // A sustained spell: what it puts on the board is watched, so it can end with the spell (engine/sustain.mjs).
     const seen = watchSustained(fight, actor, action);
+    actor.acting = action;
     perform(fight, actor, choice);
+    actor.acting = null;
     if (seen) beginSustained(fight, actor, action, choice, seen);
     fight.emit("actionEnd", { actor, action, choice });
 }
