@@ -50,6 +50,7 @@
  * `preparedSlots`, `withShapes`, `casterPlugin`, the HAND spells), so a fix to how a spell is read lands in all three.
  */
 import SPELLS from "../data/paizo-spells.json" with { type: "json" };
+import { counterspellPlugin } from "./counterspell.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { applyIWR } from "../rules/damage.mjs";
 import { averageOf, rollFormula } from "../rules/dice.mjs";
@@ -962,7 +963,7 @@ const PLAYED = [
     "steady-spellcasting", "advanced-school-spell", "bond-conservation", "knockback-spell", "quickened-casting",
     "scroll-adept", "forcible-energy", "bonded-focus", "dizzying-spell", "secondary-detonation-array", "superior-bond",
     "scintillating-spell", "reprepare-spell", "second-thoughts", "archwizards-might", "spell-mastery", "spellshape-mastery",
-    "effortless-concentration",
+    "effortless-concentration", "counterspell-prepared", "shrink-spell", "clever-counterspell", "reflect-spell",
 ];
 
 const INERT = (reason, slugs) => markAll("inert", reason, slugs);
@@ -975,14 +976,14 @@ export const meta = {
     // Slot 0 is the arcane thesis; the rest are class feat levels. The first of each is the Default line's pick.
     slots: {
         0: ["spell-blending", "experimental-spellshaping", "staff-nexus", "spell-substitution", "improved-familiar-attunement"],
-        1: ["reach-spell", "widen-spell"],
+        1: ["reach-spell", "widen-spell", "counterspell-prepared"],
         2: ["cantrip-expansion", "energy-ablation", "elemental-defense"],
         4: ["linked-focus", "spell-protection-array"],
-        6: ["explosive-arrival", "steady-spellcasting"],
+        6: ["explosive-arrival", "steady-spellcasting", "shrink-spell"],
         8: ["advanced-school-spell", "bond-conservation", "knockback-spell"],
         10: ["scroll-adept", "quickened-casting"],
-        12: ["forcible-energy"],
-        14: ["secondary-detonation-array", "superior-bond", "dizzying-spell", "bonded-focus"],
+        12: ["forcible-energy", "clever-counterspell"],
+        14: ["secondary-detonation-array", "superior-bond", "dizzying-spell", "bonded-focus", "reflect-spell"],
         16: ["effortless-concentration", "scintillating-spell"],
         18: ["second-thoughts", "reprepare-spell"],
         20: ["archwizards-might", "spell-mastery", "spellshape-mastery"],
@@ -998,7 +999,6 @@ export const meta = {
         ...INERT("a weapon proficiency or critical specialization for a caster who never Strikes", ["weapon-expertise", "wizard-weapon-expertise", "weapon-specialization", "bespell-strikes"]),
         ...INERT("a Magaambya branch that only widens Rooted Wisdom's curriculum; Rooted Wisdom here takes the Tempest-Sun Mages", ["cascade-bearers", "emerald-boughs", "rain-scribes", "uzunjati"]),
         ...UNMODELLED("a class archetype (runelord, war mage): a different chassis and Build, not a school", ["runelord", "war-magic", "school-of-thassilonian-rune-magic", "envy", "gluttony", "greed", "lust", "pride", "sloth", "wrath"]),
-        ...UNMODELLED("Counterspell needs the foe's spell in a slot; the benchmark spellcaster's spells are generic", ["counterspell-prepared", "clever-counterspell", "shrink-spell", "reflect-spell"]),
         ...UNMODELLED("summons are not modelled", ["explosive-arrival"]),
         ...UNMODELLED("Recall Knowledge is not modelled", ["knowledge-is-power-wizard"]),
         ...UNMODELLED("its fascination and an ally's temporary Focus Point have no seat in the engine", ["spellbinding-speech", "shared-focus"]),
@@ -1291,6 +1291,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         plugins: [
             casterPlugin({ feats, refill: feats.has("bonded-focus"), label: "wizard" }),
             wizardPlugin({ advanced, rank: cr, level, feats }),
+            ...(feats.has("counterspell-prepared") ? [counterspellPlugin({ modifier: c.spellAttack, clever: feats.has("clever-counterspell"), shrink: feats.has("shrink-spell"), reflect: feats.has("reflect-spell") })] : []),
         ],
         coverage,
         notes: { school: subclass, thesis: [...feats].find((f) => meta.slots[0].includes(f)) ?? "none", feats: [...feats] },
