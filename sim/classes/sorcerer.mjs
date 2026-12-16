@@ -278,7 +278,7 @@ const CHASSIS = "a proficiency step, from the snapshot's chassis";
 export const meta = {
     id: "sorcerer",
     catalogue: { class: "sorcerer" }, name: "Sorcerer",
-    subclasses: REMASTER, defaultSubclass: "imperial",
+    subclasses: REMASTER, defaultSubclass: "undead",
     slots: {
         1: ["widen-spell", "reach-spell"],
         2: ["anoint-ally", "bleed-out"],
