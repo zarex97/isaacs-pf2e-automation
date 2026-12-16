@@ -56,7 +56,7 @@ import { addCondition, addEffect, has, modifiersOn } from "../rules/conditions.m
 import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, STRIKE } from "../rules/degree.mjs";
 import { instancesOf, readDamage, rollDamage } from "../rules/damage.mjs";
-import { areaTargets, dealDamage, saveAction, strike } from "../engine/actions.mjs";
+import { areaTargets, dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
 import { moveToward } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, isSpellAction } from "../engine/state.mjs";
@@ -121,9 +121,9 @@ const PLAYS = {
     1: ["maguss-analysis", "arcane-fists"],
     2: ["expansive-spellstrike", "force-fang"],
     4: ["running-recharge", "recharging-flurry", "shattering-spellstrike", "burning-cascade", "devastating-spellstrike"],
-    6: ["reactive-strike", "conjurers-countermeasure"],
-    8: ["spell-swipe", "runic-impression"],
-    10: ["rapid-recharge"],
+    6: ["reactive-strike", "conjurers-countermeasure", "spell-crash"],
+    8: ["spell-swipe", "runic-impression", "capture-magic", "standby-spell"],
+    10: ["rapid-recharge", "killshots-report", "sustaining-steel", "cascading-ray"],
     12: ["conflux-focus"],
     14: ["hasted-assault"],
     16: ["resounding-cascade"],
@@ -168,14 +168,15 @@ export const meta = {
     },
     marks: catalogueMarks({
         inert: {
+            "the Build prepares the Spellstrike spell it carries already; Standby Spell only saves preparing it between days": ["standby-spell"],
             "outside combat": ["raise-a-tome", "spirit-sheath", "heaven-earth-encompassing-sleeves", "strikers-scroll", "fused-staff", "magic-sense-magus", "familiar", "enhanced-familiar", "cantrip-expansion", "alertness", "perception-expertise", "convergent-tides", "starlit-eyes", "shielded-tome", "knowledge-is-power"],
         },
         unmodelled: {
             "not played: «no benchmark creature grabs, restrains or teleports» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["crosscurrent-counter", "dimensional-disappearance"],
-            "a reaction off an enemy's spell is not played": ["capture-magic", "stolen-spell", "emergency-targe", "preternatural-parry"],
+            "a reaction off an enemy's spell is not played": ["stolen-spell", "emergency-targe", "preternatural-parry"],
             "a staff or improvised-weapon variant the default lines do not carry": ["student-of-the-staff", "lunging-spellstrike", "maelstrom-flow", "whirlpools-pull", "surface-tension", "exploding-bullet"],
-            "a Spellstrike variant not played": ["distracting-spellstrike", "spell-crash", "cascading-ray", "killshots-report", "meteoric-spellstrike", "split-spellstrike", "sprinting-spellstrike", "unsheathing-the-sword-light", "dispelling-spellstrike", "standby-spell"],
-            "a reaction or free action not played": ["distant-waterbirds-poise", "dazzling-block", "vermillion-threads", "sustaining-steel"],
+            "a Spellstrike variant not played": ["distracting-spellstrike", "meteoric-spellstrike", "split-spellstrike", "sprinting-spellstrike", "unsheathing-the-sword-light", "dispelling-spellstrike"],
+            "a reaction or free action not played": ["distant-waterbirds-poise", "dazzling-block", "vermillion-threads"],
             "a lasting buff spell chosen each day is not played": ["arcane-shroud"],
         },
     }),
@@ -282,6 +283,15 @@ function spellstrikeAction(cfg, spellAct, { swipe = false, extraForce = null } =
                     dealDamage(fight, { actor, target: t, byType: new Map([["force", rollFormula(degree === 3 ? "4d6" : "2d6", fight.rng)]]), feature: "shattering-spellstrike" });
                 }
                 deliver(fight, actor, spellAct, t, degree, cfg);
+                // killshots-report.json (10th, reaction): a Spellstrike that drops an enemy chains its spell to one within 10 feet.
+                if (cfg.feats.has("killshots-report") && !isUp(t) && !actor.reactionUsed && isUp(actor)) {
+                    const next = foesOf(fight, actor).find((f) => isUp(f) && distance(f, t) <= 10);
+                    if (next) {
+                        actor.reactionUsed = true;
+                        deliver(fight, actor, spellAct, next, degree, cfg);
+                    }
+                }
+                if (degree >= 2) stateOf(actor).lastStrike = { rank: spellAct.rank ?? 1, type: Array.isArray(spellAct.damage) ? spellAct.damage[0]?.type : spellAct.type, hit: [...(stateOf(actor).lastStrike?.round === fight.round ? stateOf(actor).lastStrike.hit : []), t], round: fight.round, made };
             }
             actor.attacksMade = made + 2;
         },
@@ -458,6 +468,14 @@ function cascadeAction(cfg) {
 
 function magusPlugin(cfg) {
     const t = tierOf(cfg.level);
+    // capture-magic.json (8th, reaction): a spell resisted enters the Arcane Cascade stance, or in it, +2 status to its extra damage until the end of the next turn.
+    const capture = (owner) => {
+        if (!cfg.feats.has("capture-magic") || owner.reactionUsed || !isUp(owner)) return;
+        owner.reactionUsed = true;
+        const m = stateOf(owner);
+        if (!m.stance) m.stance = true;
+        else addEffect(owner, { slug: "capture-magic", feature: "capture-magic", modifiers: [{ domains: ["melee-damage"], value: 2, type: "status" }], expiry: { of: owner.id, phase: "end", turns: 2 } }, owner.id);
+    };
     return {
         id: "magus",
         on: {
@@ -466,12 +484,18 @@ function magusPlugin(cfg) {
                 if (actor.side !== owner.side && action.spell) owner.memory.enemySpellTargets = (choice?.targets ?? []).slice();
             },
             save: ({ actor, action, results, owner }) => {
-                if (!cfg.feats.has("spell-retaliation") || actor.side === owner.side || !action.spell || stateOf(owner).charged) return;
+                if (actor.side === owner.side || !action.spell) return;
                 const targets = owner.memory.enemySpellTargets ?? [];
-                (results ?? []).forEach((r, i) => { if (targets[i] === owner && r.degree >= 2) recharge(owner); });
+                (results ?? []).forEach((r, i) => {
+                    if (targets[i] !== owner || r.degree < 2) return;
+                    if (cfg.feats.has("spell-retaliation") && !stateOf(owner).charged) recharge(owner);
+                    capture(owner);
+                });
             },
             strike: ({ actor, target, action, degree, owner }) => {
-                if (cfg.feats.has("spell-retaliation") && actor.side !== owner.side && action.spell && target === owner && degree <= 1 && !stateOf(owner).charged) recharge(owner);
+                if (actor.side === owner.side || !action.spell || target !== owner || degree > 1) return;
+                if (cfg.feats.has("spell-retaliation") && !stateOf(owner).charged) recharge(owner);
+                capture(owner);
             },
             encounterStart: ({ owner }) => {
                 owner.memory.magus = { charged: true, stance: false, struck: 0, aloof: false, round: -1 };
@@ -518,7 +542,9 @@ function magusPlugin(cfg) {
                     dealDamage(fight, { actor: owner, target, byType: new Map([["fire", rollFormula("1d6", fight.rng) * (degree === 3 ? 2 : 1)]]), feature: "runic-impression" });
                 }
             },
-            actionEnd: ({ owner, actor }) => {
+            actionEnd: ({ fight, owner, actor, action }) => {
+                // sustaining-steel.json (10th, free): casting a spell from a slot heals the spell's rank, double in the stance.
+                if (actor === owner && cfg.feats.has("sustaining-steel") && action.resource?.slot && isUp(owner)) heal(fight, owner, owner, (action.rank ?? 1) * (stateOf(owner).stance ? 2 : 1), "sustaining-steel");
                 if (actor.side !== owner.side) owner.memory.foeAction = null;
                 if (actor === owner) owner.effects = owner.effects.filter((e) => e.slug !== "cascade-now");
             },
@@ -618,6 +644,44 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const actions = [weapon, cascadeAction(cfg), rechargeAction("recharge-spellstrike")];
     for (const s of carried) actions.push(spellstrikeAction(cfg, s));
     if (feats.has("spell-swipe")) for (const s of carried) actions.push(spellstrikeAction(cfg, s, { swipe: true }));
+    // spell-crash.json (6th, 2 actions): with Spellstrike charged, a prepared slot spell goes off as a 20-foot emanation of 1d10 force a rank, basic Reflex against the spell DC.
+    if (feats.has("spell-crash")) {
+        for (const r of Object.keys(slots).map(Number).filter((x) => x >= 1)) {
+            const crash = { id: `spell-crash-${r}`, kind: "save", dc: "spell", save: "reflex", basic: true, damage: `${r}d10`, type: "force", area: { type: "emanation", size: 20 }, traits: ["arcane", "force", "magus"], feature: "spell-crash" };
+            actions.push({
+                id: crash.id, kind: "custom", cost: 2, traits: ["magus", "arcane", "force"], resource: { slot: r }, rank: r, feature: "spell-crash",
+                candidates: (fight, actor) => {
+                    if (!stateOf(actor).charged) return [];
+                    const caught = areaTargets(fight, actor, crash, null);
+                    return caught.length >= 2 ? [{ targets: caught }] : [];
+                },
+                score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: crash, targets: cand.targets }, state),
+                run: (fight, actor, choice) => {
+                    stateOf(actor).charged = false;
+                    saveAction(fight, actor, { action: crash, targets: choice.targets.filter(isUp) });
+                },
+            });
+        }
+    }
+    // cascading-ray.json (10th, 1 action): after a successful Spellstrike of an energy spell, a 120-foot ray from the creature struck at a new target, 1d4 a rank of the spell.
+    if (feats.has("cascading-ray")) {
+        const ENERGY = new Set(["acid", "cold", "electricity", "fire", "force", "sonic", "vitality", "void"]);
+        actions.push({
+            id: "cascading-ray", kind: "custom", cost: 1, traits: ["attack", "magus"], feature: "cascading-ray",
+            candidates: (fight, actor) => {
+                const last = stateOf(actor).lastStrike;
+                if (!last || last.round !== fight.round || !ENERGY.has(last.type)) return [];
+                const from = last.hit[last.hit.length - 1];
+                return foesOf(fight, actor).filter((f) => isUp(f) && !last.hit.includes(f) && distance(from, f) <= 120).map((f) => ({ targets: [f] }));
+            },
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: { kind: "strike", attack: c.spellAttack, damage: `${Math.max(1, stateOf(actor).lastStrike.rank)}d4`, type: stateOf(actor).lastStrike.type, range: 120, spell: true }, targets: cand.targets }, { ...state, attacksMade: 1 }),
+            run: (fight, actor, choice) => {
+                const last = stateOf(actor).lastStrike;
+                stateOf(actor).lastStrike = null;
+                strike(fight, actor, { action: { id: "cascading-ray", kind: "strike", attack: c.spellAttack, damage: `${Math.max(1, last.rank)}d4`, type: last.type, range: 120, spell: true, traits: ["attack", "magus"] }, targets: choice.targets }, { attacksMade: 1 });
+            },
+        });
+    }
     if (feats.has("shattering-spellstrike")) for (const s of carried) actions.push(spellstrikeAction(cfg, s, { extraForce: true }));
     // overwhelming-spellstrike.json (12th): the spell ignores the level in resistance to acid, cold, electricity, fire and sonic damage.
     if (feats.has("overwhelming-spellstrike")) {
