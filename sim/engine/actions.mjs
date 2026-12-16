@@ -585,6 +585,11 @@ export function execute(fight, actor, choice) {
     payResource(actor, action);
     const traits = traitsOf(action);
     fight.emit("actionStart", { actor, action, choice });
+    // A reaction (Counterspell) may have ended the spell as it began: `choice.countered`.
+    if (choice.countered) {
+        fight.emit("actionCountered", { actor, action, choice });
+        return;
+    }
     if (traits.has("manipulate") && offerReactiveStrikes(fight, actor, "manipulate")) {
         // A plugin may keep the action going (Steady Spellcasting's flat check) by clearing `disruption.disrupted`.
         const disruption = { disrupted: true };

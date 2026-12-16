@@ -45,6 +45,7 @@
  * Mattrellen 4★); the Inscribed One and Wilding Steward weakest.
  */
 import { addCondition, addEffect } from "../rules/conditions.mjs";
+import { counterspellPlugin } from "./counterspell.mjs";
 import { DEGREES } from "../rules/degree.mjs";
 import { heal, saveAction, sustainSpell } from "../engine/actions.mjs";
 import { saveEV, strikeEV } from "../engine/ev.mjs";
@@ -331,7 +332,7 @@ const PLAYED = [
     "lesson-of-dreams", "lesson-of-elements", "lesson-of-life", "lesson-of-protection", "lesson-of-vengeance", "lesson-of-shadow", "lesson-of-snow",
     "basic-lesson", "greater-lesson", "major-lesson",
     "reach-spell", "widen-spell", "cackle", "steady-spellcasting", "ceremonial-knife", "spirit-familiar-witch", "quickened-casting",
-    "hex-focus", "siphon-power", "patrons-claim", "split-hex", "hex-master", "patrons-truth", "effortless-concentration",
+    "hex-focus", "siphon-power", "patrons-claim", "split-hex", "hex-master", "patrons-truth", "effortless-concentration", "counterspell-prepared", "reflect-spell",
 ];
 
 const CHASSIS = "a proficiency step, from the snapshot's chassis";
@@ -340,14 +341,14 @@ const CHASSIS = "a proficiency step, from the snapshot's chassis";
 function slotTable() {
     const lessonsAt = (lvl) => Object.entries(LESSONS).filter(([, l]) => TIERS[lvl].includes(l.tier)).map(([s]) => s);
     return {
-        1: ["cackle", "reach-spell", "widen-spell"],
+        1: ["cackle", "reach-spell", "widen-spell", "counterspell-prepared"],
         2: ["lesson-of-dreams", ...lessonsAt(2).filter((s) => s !== "lesson-of-dreams")],
         4: ["portents-of-the-haruspex"],
         6: ["ceremonial-knife", "steady-spellcasting", ...lessonsAt(6)],
         8: ["spirit-familiar-witch"],
         10: ["lesson-of-death", "quickened-casting", ...lessonsAt(10).filter((s) => s !== "lesson-of-death")],
         12: ["coven-spell", "hex-focus"],
-        14: ["patrons-presence"],
+        14: ["patrons-presence", "reflect-spell"],
         16: ["effortless-concentration", "siphon-power"],
         18: ["split-hex", "patrons-claim"],
         20: ["patrons-truth", "hex-master"],
@@ -380,7 +381,6 @@ export const meta = {
         unmodelled: {
             "not played: «the benchmark has no swarms» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["scatter-swarm"],
             "summons are not modelled": ["rites-of-convocation"],
-            "Counterspell is not modelled": ["counterspell-prepared", "reflect-spell"],
             "a reaction on a creature dropping (Portents of the Haruspex) is not written": ["portents-of-the-haruspex"],
             "a reaction lending an ally's spell a bonus or a spellshape is not written": ["coven-spell"],
             "Patron's Presence's aura against foes' magic is not written": ["patrons-presence"],
@@ -569,7 +569,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         actions: all,
         ...(has("effortless-concentration") ? { freeSustain: EFFORTLESS } : {}),
         policy: casterPolicy(gate),
-        plugins: [casterPlugin({ feats, refill: has("hex-focus"), label: "witch" }), witchPlugin({ feats })],
+        plugins: [casterPlugin({ feats, refill: has("hex-focus"), label: "witch" }), witchPlugin({ feats }), ...(has("counterspell-prepared") ? [counterspellPlugin({ modifier: c.spellAttack, reflect: has("reflect-spell") })] : [])],
         coverage,
         notes: { patron: subclass, tradition: patron.tradition, lessons, feats: [...feats] },
     };
