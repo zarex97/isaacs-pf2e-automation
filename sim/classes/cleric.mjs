@@ -46,7 +46,7 @@
  */
 import { weaponStrike, at } from "../chassis.mjs";
 import { addEffect } from "../rules/conditions.mjs";
-import { cond } from "./wizard.mjs";
+import { cond, steadyPlugin } from "./wizard.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { SUCCESS } from "../rules/degree.mjs";
 import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
@@ -91,9 +91,9 @@ const PLAYED = {
     1: ["healing-hands", "harming-hands", "domain-initiate"],
     2: ["communal-healing", "emblazon-armament", "rapid-response", "sap-life", "warpriests-armor"],
     4: ["channel-smite", "divine-infusion", "raise-symbol", "restorative-strike", "directed-channel"],
-    6: ["cast-down", "divine-weapon", "magic-hands"],
-    8: ["martyr"],
-    10: ["heroic-recovery", "replenishment-of-war"],
+    6: ["cast-down", "divine-weapon", "magic-hands", "steady-spellcasting"],
+    8: ["martyr", "surging-focus"],
+    10: ["heroic-recovery", "replenishment-of-war", "shield-of-faith"],
     12: ["defensive-recovery", "shared-replenishment"],
     14: ["fast-channel", "channeling-block"],
     16: ["eternal-blessing", "eternal-bane"],
@@ -127,6 +127,7 @@ const MARKS = catalogueMarks({
     },
     inert: {
         "Heal is cast at 30 feet with two actions; more range changes nothing on the line": ["reach-spell"],
+        "the Build has one Focus Point (Domain Initiate), which a Refocus already refills": ["domain-focus"],
         "exploration, downtime or a choice of slots made between days": ["sacred-ground", "versatile-font", "cantrip-expansion", "splinter-faith", "miraculous-possibility", "divine-apex", "avatars-audience", "anathema-cleric"],
     },
     unmodelled: {
@@ -134,9 +135,8 @@ const MARKS = catalogueMarks({
         "not played: «hazards and mental effects: the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["premonition-of-avoidance", "shared-avoidance", "premonition-of-clarity", "shared-clarity"],
         "not played: «the benchmark's creatures inflict no conditions or afflictions on the party to remove» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["restorative-channel", "fortunate-relief", "remediate"],
         "not played: «an area never catches allies on the benchmark's line, so there is nothing to select out» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["selective-energy"],
-        "domain spells are not chosen": ["expanded-domain-initiate", "advanced-domain", "domain-focus", "shield-of-faith", "deitys-protection", "surging-focus"],
+        "domain spells are not chosen": ["expanded-domain-initiate", "advanced-domain", "deitys-protection"],
         "drained is not in the engine's conditions": ["void-siphon"],
-        "Steady Spellcasting's flat check against a disrupting reaction": ["steady-spellcasting"],
         "a Stride after a self-only spell (the Builds' self spells are few)": ["zealous-rush"],
         "Divine Rebuttal and Sapping Symbol answer an ally's save and a melee blow with checks the engine has no seat for": ["divine-rebuttal", "sapping-symbol"],
         "Emblazon Energy and Emblazon Antimagic's alternative emblazons": ["emblazon-energy", "emblazon-antimagic"],
@@ -168,6 +168,16 @@ function clericPlugin(cfg) {
     return {
         id: "cleric",
         on: {
+            // shield-of-faith.json (10th): spending a Focus Point on a domain spell gives +1 status to AC until the start of the next turn.
+            actionStart: ({ actor, action, owner }) => {
+                if (actor === owner && cfg.shieldOfFaith && action.resource?.focus) addEffect(owner, { slug: "shield-of-faith", feature: "shield-of-faith", modifiers: [{ domains: ["ac"], value: 1, type: "status" }], expiry: { of: owner.id, phase: "start", turns: 1 } }, owner.id);
+            },
+            // surging-focus.json (8th, free, once a day): an ally falling to 0 Hit Points gives back 1 Focus Point.
+            downed: ({ target, owner }) => {
+                if (!cfg.surgingFocus || target === owner || target.side !== owner.side || !isUp(owner) || owner.dayUsed.get("surging-focus")) return;
+                owner.dayUsed.set("surging-focus", 1);
+                owner.focus = Math.min(owner.focusMax, owner.focus + 1);
+            },
             turnStart: ({ fight, owner, actor }) => {
                 if (actor !== owner || !isUp(owner)) return;
                 // Eternal Blessing (16th): Bless on every ally within 15 feet.
@@ -425,7 +435,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const cfg = {
         level, divineWeapon: has("divine-weapon"), replenishment: has("replenishment-of-war"), sharedReplenishment: has("shared-replenishment"),
         inviolable: has("inviolable"), eternalBless: has("eternal-blessing"), eternalBane: has("eternal-bane"), channelingBlock: has("channeling-block") && shielded,
-        rapidResponse: has("rapid-response"), auraDC: creed ? "class" : "spell",
+        rapidResponse: has("rapid-response"), shieldOfFaith: has("shield-of-faith"), surgingFocus: has("surging-focus"), auraDC: creed ? "class" : "spell",
     };
     const reactions = [...(shielded ? ["shield-block"] : []), ...(creed && level >= 9 ? ["reactive-strike"] : [])];
     return {
@@ -441,7 +451,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         resources: { slots, ...(has("domain-initiate") ? { focus: 1 } : {}) },
         actions,
         ...(reference ? {} : {
-            plugins: [clericPlugin(cfg), martialPlugin({})],
+            plugins: [clericPlugin(cfg), martialPlugin({}), ...(has("steady-spellcasting") ? [steadyPlugin()] : [])],
             policy: { score: (cand, { actor, state }) => (martialAllowed(actor, cand.action, cand.targets?.[0], state) ? undefined : 0) },
         }),
         coverage: { modelled: [`${doctrine} doctrine`, ...[...chosen].filter((s) => ALL_PLAYED.includes(s))], unmodelled: [] },
