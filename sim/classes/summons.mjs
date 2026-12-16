@@ -1,8 +1,9 @@
 /**
  * Summon spells (#235): a creature from the bestiary brought in at the spell's rank and kept for a minute by Sustaining it.
  *
- * A summon spell of rank r calls a creature of level 2r − 1 or lower (the summon spells of the packs); it appears with no action and acts, two
- * actions, each time its caster Sustains the spell. It ends when the caster stops Sustaining at the end of a turn, falls, or a minute has
+ * A summon spell calls a creature of at most the level the summon trait's table gives its rank (Player Core 360); it takes two actions as the
+ * casting ends, and two more each time its caster Sustains the spell. It is a minion: no reactions, and it casts no spell of the summon's rank
+ * or higher. It ends when the caster stops Sustaining at the end of a turn, falls, or a minute has
  * passed. The creature chosen is the strongest of the traits the spell names that the Roster has (`pool()` in bestiary.mjs).
  *
  *   summonSpell({ id, name, rank, traits })     the casting action: 3 actions, a slot of `rank`
@@ -11,10 +12,17 @@
  */
 import { creatureSpec, pool } from "../bestiary.mjs";
 import { foesOf, isUp } from "../engine/state.mjs";
-import { planValue } from "../policy/greedy.mjs";
+import { planValue, threatPerAction } from "../policy/greedy.mjs";
 
-/** The level a summon of `rank` may be. */
-export const summonLevel = (rank) => 2 * rank - 1;
+/** The highest level a summon of `rank` may be (the summon trait's table). */
+const SUMMON_LEVEL = [null, -1, 1, 2, 3, 5, 7, 9, 11, 13, 15];
+export const summonLevel = (rank) => SUMMON_LEVEL[Math.min(10, Math.max(1, rank))];
+
+/** The creature as a summon: a minion, with no reactions and none of the spells that would end the summoning. */
+function asSummon(creature, rank) {
+    const { spec } = creatureSpec(creature);
+    return { ...spec, reactions: [], actions: spec.actions.filter((a) => !(a.spell && (a.rank ?? 0) >= rank)) };
+}
 
 /** The strongest creature the Roster has at or below `cap` carrying one of `traits`. */
 function chooseCreature(cap, traits) {
@@ -26,6 +34,23 @@ function chooseCreature(cap, traits) {
     return null;
 }
 
+/**
+ * What two actions of a summon are worth: its plan with its Strikes' riders left out. Several levels under its foes, a summon's Grab or
+ * Knockdown seldom lands, where the plan would price it as a match for them.
+ */
+function turnWorth(fight, minion) {
+    const { spec } = minion;
+    const { memo } = fight;
+    minion.spec = { ...spec, actions: spec.actions.map((a) => (a.kind === "strike" ? { ...a, effects: undefined, onHit: undefined, onCrit: undefined } : a)) };
+    fight.memo = new Map();
+    try {
+        return planValue(fight, minion, 2);
+    } finally {
+        minion.spec = spec;
+        fight.memo = memo;
+    }
+}
+
 const live = (fight, owner) => fight.combatants.filter((c) => c.spec.companionOf === owner.id && c.summonLife != null && isUp(c));
 
 export function summonSpell({ id, name, rank, traits, feature = id }) {
@@ -33,19 +58,19 @@ export function summonSpell({ id, name, rank, traits, feature = id }) {
     return {
         id, name, kind: "custom", cost: 3, traits: ["concentrate", "manipulate", "summon"], resource: { slot: rank }, rank, spell: true, slug: id.replace(/-\d+$/, ""), feature,
         candidates: (fight, owner) => (creature && !live(fight, owner).length && foesOf(fight, owner).some(isUp) ? [{ targets: [] }] : []),
-        // Worth what the creature does in the rounds it is Sustained for: its two actions a round, about three rounds.
+        // Worth its two actions now, and over about two more rounds what they do beyond the action each Sustain takes from its caster.
         score: (fight, owner) => {
-            const spec = creatureSpec(creature).spec;
-            const probe = fight.summon(owner, spec);
-            const v = 3 * planValue(fight, probe, 2);
+            const probe = fight.summon(owner, asSummon(creature, rank));
+            const v = turnWorth(fight, probe);
             fight.combatants = fight.combatants.filter((c) => c !== probe);
             fight.byId.delete(probe.id);
             fight.summoned -= 1;
-            return 0.7 * v;
+            return v + 2 * Math.max(0, v - threatPerAction(fight, owner));
         },
         run: (fight, owner) => {
-            fight.summon(owner, creatureSpec(creature).spec);
+            const c = fight.summon(owner, asSummon(creature, rank));
             owner.memory.summonSustained = fight.round;
+            fight.subTurn(c, 2);
         },
     };
 }
@@ -55,7 +80,7 @@ export function sustainSummon(id = "sustain-summon") {
     return {
         id, kind: "custom", cost: 1, traits: ["concentrate"], feature: "summon",
         candidates: (fight, owner) => (owner.memory.summonSustained === fight.round ? [] : live(fight, owner).slice(0, 1).map((c) => ({ targets: [], minion: c }))),
-        score: (fight, owner, cand) => planValue(fight, cand.minion, 2),
+        score: (fight, owner, cand) => turnWorth(fight, cand.minion),
         run: (fight, owner, choice) => {
             owner.memory.summonSustained = fight.round;
             fight.subTurn(choice.minion, 2);

@@ -40,12 +40,15 @@
  * Bloodline tiers (Gortle): imperial 5; elemental, undead, demonic, fey 4; draconic, angelic, diabolic, hag 3; aberrant 2.
  */
 import { addEffect } from "../rules/conditions.mjs";
-import { dealDamage, saveAction, strike } from "../engine/actions.mjs";
+import { halfOf } from "../rules/dice.mjs";
+import { applyEffects, dealDamage, saveAction, strike } from "../engine/actions.mjs";
 import { strikeEV } from "../engine/ev.mjs";
 import { alliesOf, distance, foesOf, isSpellFeature, isUp } from "../engine/state.mjs";
 import { pressureOn, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { cantripRank, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, highestRank, primarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
+import { retreat } from "../engine/grid.mjs";
+import { evolved, extraActions, extraGate, extraPlugins, mutation } from "./sorcerer/extras.mjs";
 import { EFFORTLESS, ONE_MINUTE, castSpell, casterPlugin, casterPolicy, cond, rounds, stupefied, withShapes } from "./wizard.mjs";
 import { CANTRIPS, TRADITIONS, castable, oneAlly, penaltyWorth, repertoireActions, spellAt, spontaneousSlots } from "./casting.mjs";
 
@@ -272,7 +275,21 @@ const PLAYED = [
     "steady-spellcasting", "bloodline-resistance", "explosion-of-power", "quickened-casting", "greater-bloodline", "bloodline-focus",
     "reflect-harm", "scintillating-spell", "greater-vital-evolution", "echoing-spell", "spellshape-mastery", "bloodline-conduit",
     "bloodline-perfection", "effortless-concentration",
+    "blood-rising", "counterspell-spontaneous", "propelling-sorcery", "primal-evolution", "diverting-vortex", "crossblooded-evolution", "energy-fusion",
+    "blood-sovereignty", "greater-physical-evolution", "greater-spiritual-evolution", "blood-ascendancy", "interweave-dispel", "reflect-spell",
+    "greater-crossblooded-evolution", "bloodline-mutation",
 ];
+/** A feat only with another, or only for some bloodlines. */
+const NEEDS = {
+    "divine-evolution": ({ tradition }) => tradition === "divine",
+    "primal-evolution": ({ tradition }) => tradition === "primal",
+    "greater-physical-evolution": ({ feats }) => feats.has("arcane-evolution") || feats.has("primal-evolution"),
+    "greater-spiritual-evolution": ({ feats }) => feats.has("divine-evolution") || feats.has("occult-evolution"),
+    "blood-ascendancy": ({ feats }) => feats.has("blood-rising"),
+    "reflect-spell": ({ feats }) => feats.has("counterspell-spontaneous"),
+    "greater-crossblooded-evolution": ({ feats }) => feats.has("crossblooded-evolution"),
+    "bloodline-mutation": ({ bloodline }) => !!mutation(bloodline),
+};
 
 const CHASSIS = "a proficiency step, from the snapshot's chassis";
 
@@ -281,17 +298,17 @@ export const meta = {
     catalogue: { class: "sorcerer" }, name: "Sorcerer",
     subclasses: REMASTER, defaultSubclass: "undead",
     slots: {
-        1: ["widen-spell", "reach-spell"],
-        2: ["anoint-ally", "bleed-out"],
+        1: ["widen-spell", "reach-spell", "blood-rising", "counterspell-spontaneous"],
+        2: ["anoint-ally", "bleed-out", "propelling-sorcery"],
         4: ["evolution", "split-shot"],
-        6: ["advanced-bloodline", "energy-ward", "steady-spellcasting"],
-        8: ["explosion-of-power", "bloodline-resistance"],
-        10: ["greater-bloodline", "quickened-casting"],
-        12: ["bloodline-focus"],
-        14: ["reflect-harm"],
+        6: ["advanced-bloodline", "energy-ward", "steady-spellcasting", "diverting-vortex"],
+        8: ["explosion-of-power", "bloodline-resistance", "crossblooded-evolution"],
+        10: ["greater-bloodline", "quickened-casting", "energy-fusion"],
+        12: ["bloodline-focus", "blood-sovereignty", "greater-physical-evolution", "greater-spiritual-evolution"],
+        14: ["reflect-harm", "blood-ascendancy", "interweave-dispel", "reflect-spell"],
         16: ["greater-vital-evolution", "scintillating-spell"],
         18: ["greater-crossblooded-evolution", "echoing-spell"],
-        20: ["bloodline-perfection", "spellshape-mastery", "bloodline-conduit"],
+        20: ["bloodline-perfection", "spellshape-mastery", "bloodline-conduit", "bloodline-mutation"],
     },
     handles: PLAYED,
     partial: {
@@ -303,6 +320,15 @@ export const meta = {
         "bloodline-fey": "fey disappearance and fey glamour (invisibility, illusion)",
         "bloodline-imperial": "extend blood magic and arcane countermeasure",
         "bloodline-undead": "undeath's blessing; drain life's temporary Hit Points",
+        "crossblooded-evolution": "the second bloodline is the demonic one (the elemental one where that is the first): its blood magic where it is worth more",
+        "greater-crossblooded-evolution": "three of the second bloodline's gifts at the highest rank",
+        "propelling-sorcery": "used when a foe is beside the sorcerer: it is moved 5 feet off, or the sorcerer Steps",
+        "primal-evolution": "the strongest animal, plant or fungus of the Roster at the spell's level",
+        "greater-physical-evolution": "the Druid's battle forms (Untamed Form's), the best the rank and the tradition's list open",
+        "energy-fusion": "the second spell is the one of another energy nearest three ranks under the highest",
+        "interweave-dispel": "dispel magic is held beside the role line, and cast from a slot one rank under the highest",
+        "bloodline-mutation": "the energy resistance alone (diabolic and elemental: fire; undead: void)",
+        "blood-rising": "the rank is the triggering spell's",
         "anoint-ally": "the rune needs an adjacent ally; read as always placed",
         "greater-vital-evolution": "read as one extra slot of each of the two highest ranks",
         "echoing-spell": "the echo is a refunded slot of the rank, not the same spell",
@@ -317,28 +343,17 @@ export const meta = {
             "the combat cantrips are already in the repertoire; more cantrips known change no fight": ["cantrip-expansion"],
             "exploration, skills or a repertoire choice made between days: nothing in a fight": ["tap-into-blood", "arcane-evolution", "occult-evolution", "magic-sense", "signature-spell-expansion", "greater-mental-evolution", "terraforming-trickery"],
             "a weapon feat for a caster who never Strikes": ["bespell-strikes"],
-            "summons are not modelled, and the slot casts only a summon": ["primal-evolution"],
         },
         unmodelled: {
-            "not played: «the benchmark's creatures have no resistances, incorporeality or spell effects to dispel» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["greater-spiritual-evolution", "interweave-dispel"],
-            "not played: «areas never catch allies on the benchmark's line, the sorcerer included» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["safeguard-spell"],
-            "the benchmark's spells carry no tradition, so Blood Rising never triggers": ["blood-rising", "blood-ascendancy"],
-            "a second bloodline's spells are not chosen": ["crossblooded-evolution", "greater-crossblooded-evolution"],
-            "forced movement as blood magic: the line has no squares to shove into": ["propelling-sorcery"],
-            "fusing two slots' energies is not written": ["energy-fusion"],
-            "a polymorph battle form for a caster: not written": ["greater-physical-evolution"],
-            "Counterspell is not modelled": ["reflect-spell"],
-            "a reaction granting an ally's spell the sorcerer's DC is not written": ["spell-relay"],
-            "Blood Sovereignty's second blood magic for Hit Points is not written": ["blood-sovereignty"],
+            "areas in the engine catch foes alone, so there is nothing to be spared": ["safeguard-spell"],
+            "an ally's spell measured from the sorcerer: the party's casters stand beside it, at the back": ["spell-relay"],
             "the shroud's concealment for a spell that targets the caster: the Builds cast none": ["spell-shroud"],
-            "a +1 status AC against ranged weapon attacks only: the benchmark's ranged attack is a spell": ["diverting-vortex"],
-            "new traits and a fly or swim Speed: nothing on the line reads them": ["bloodline-mutation"],
         },
     }),
 };
 
 /** The feats a Build holds at `level`: the Default line with any picks at their Slots, the evolution by tradition. */
-function featsFor(level, tradition, picks) {
+function featsFor(level, bloodline, tradition, picks) {
     const feats = new Set();
     for (const [slot, def] of Object.entries(LINE)) {
         if (Number(slot) > level) continue;
@@ -346,8 +361,7 @@ function featsFor(level, tradition, picks) {
         if (pick === "evolution") pick = `${tradition}-evolution`;
         if (pick && pick !== "none") feats.add(pick);
     }
-    // Divine Evolution's prerequisite is a divine bloodline.
-    if (tradition !== "divine") feats.delete("divine-evolution");
+    for (const f of [...feats]) if (NEEDS[f] && !NEEDS[f]({ feats, bloodline, tradition })) feats.delete(f);
     return feats;
 }
 
@@ -361,14 +375,58 @@ function sorcererPlugin({ bloodline, tradition, feats, c }) {
     /** The ally an Anoint Ally rune sits on: the most pressed one. */
     const anointed = (fight, owner) => alliesOf(fight, owner).filter((a) => isUp(a) && a !== owner).sort((a, b) => pressureOn(fight, b) - pressureOn(fight, a))[0] ?? owner;
 
+    // crossblooded-evolution.json (8th): a second bloodline's blood magic known.
+    const second = feats.has("crossblooded-evolution") ? secondOf(bloodline) : null;
+    /** Whether any of a feat's own blood magic, or of a second bloodline's, widens the choice. */
+    const wide = !!second || feats.has("propelling-sorcery") || feats.has("blood-sovereignty") || feats.has("blood-ascendancy");
+
+    /** The blood magic effects the sorcerer could have now, each with what it is worth (to pick among them, or to take two). */
+    function known(fight, owner, rank, target, { answers = false } = {}) {
+        const list = [];
+        const near = foesOf(fight, owner).filter((f) => isUp(f) && distance(owner, f) <= 5);
+        for (const line of [bloodline, second].filter(Boolean)) {
+            const b = BLOOD[line];
+            const feature = `blood-magic-${line}`;
+            if (b.damage && target) list.push({ worth: rank, run: () => dealDamage(fight, { actor: owner, target, byType: new Map([[b.damage, rank]]), feature }) });
+            else if (b.damage === "void") list.push({ worth: 0.5 * rank, run: () => { owner.temp = Math.max(owner.temp, rank); } });
+            if (b.foe && target) list.push({ worth: b.foe(rank).modifiers[0].domains.includes("ac") ? penaltyWorth(fight, owner, [target], { ac: 1, turns: 1 }) : penaltyWorth(fight, owner, [target], { save: 0.5, turns: 1 }), run: () => addEffect(target, { ...b.foe(rank), feature, expiry: oneRound(owner) }, owner.id) });
+            if (b.spite) list.push({ worth: 1.5 * rank, run: () => { owner.memory.spite = { rank, round: fight.round }; } });
+            if (b.self && (!b.foe || answers)) {
+                const who = !answers && feats.has("anoint-ally") ? anointed(fight, owner) : owner;
+                list.push({ worth: (answers ? 0.1 : 0.05) * pressureOn(fight, who) + 0.1, run: () => addEffect(who, { ...b.self(rank), feature, expiry: oneRound(owner) }, owner.id) });
+            }
+        }
+        if (feats.has("explosion-of-power") && !answers && near.length) list.push({ worth: 2.5 * rank * near.length, run: () => explode(fight, owner, rank, near) });
+        // propelling-sorcery.json (2nd): the target moved 5 feet, or a Step: a foe beside the sorcerer spends an action to come back.
+        if (feats.has("propelling-sorcery") && near.length) {
+            const pest = target && near.includes(target) ? target : null;
+            list.push({ worth: 0.4 * threatPerAction(fight, pest ?? near[0]), run: () => (pest ? applyEffects(fight, owner, pest, [{ type: "push", feet: 5 }], "propelling-sorcery") : retreat(fight, owner, near[0], 5)) });
+        }
+        return list.sort((x, y) => y.worth - x.worth);
+    }
+
+    function explode(fight, owner, rank, near) {
+        const blast = { id: "explosion-of-power", kind: "save", dc: "spell", save: "reflex", basic: true, damage: [{ formula: `${rank}d6`, type: EXPLOSION_TYPE[tradition] }], area: { type: "emanation", size: 5 }, rank };
+        saveAction(fight, owner, { action: blast, targets: near });
+    }
+
     function bloodMagic(fight, owner, action, choice) {
         const rank = action.rank ?? 1;
         const target = (choice.targets ?? []).find((t) => t.side !== owner.side && isUp(t));
         const near = foesOf(fight, owner).filter((f) => distance(owner, f) <= 5);
+        if (wide) {
+            const [one, two] = known(fight, owner, rank, target);
+            one?.run();
+            // blood-sovereignty.json (12th): a second for Hit Points, twice the spell's rank: while there are Hit Points to spare, and it is worth them.
+            if (two && feats.has("blood-sovereignty") && owner.hp > 0.6 * owner.maxHp && two.worth > 0.8 * rank && isUp(owner)) {
+                owner.hp -= 2 * rank;
+                two.run();
+            }
+            return;
+        }
         // feats/class/sorcerer/level-8/explosion-of-power.json: each creature within 5 ft, (rank)d6 basic Reflex.
         if (feats.has("explosion-of-power") && near.length) {
-            const blast = { id: "explosion-of-power", kind: "save", dc: "spell", save: "reflex", basic: true, damage: [{ formula: `${rank}d6`, type: EXPLOSION_TYPE[tradition] }], area: { type: "emanation", size: 5 }, rank };
-            saveAction(fight, owner, { action: blast, targets: near });
+            explode(fight, owner, rank, near);
             return;
         }
         if (blood.damage && target) {
@@ -402,6 +460,14 @@ function sorcererPlugin({ bloodline, tradition, feats, c }) {
             encounterStart: ({ owner }) => {
                 owner.memory.spite = null;
                 owner.memory.reflect = false;
+            },
+            actionStart: ({ fight, actor, action, choice, owner }) => {
+                // blood-rising.json (1st), a reaction: a foe's spell of the bloodline's tradition aimed at the sorcerer wakes a blood magic effect; blood-ascendancy.json (14th): two.
+                if (!feats.has("blood-rising") || actor.side === owner.side || !action.spell || action.tradition !== tradition || choice?.countered || !choice?.targets?.includes(owner) || owner.reactionUsed || !isUp(owner)) return;
+                const list = known(fight, owner, action.rank ?? 1, actor, { answers: true });
+                if (!list.length) return;
+                owner.reactionUsed = true;
+                for (const e of list.slice(0, feats.has("blood-ascendancy") ? 2 : 1)) if (isUp(owner) && isUp(actor)) e.run();
             },
             turnStart: ({ fight, actor, owner }) => {
                 if (actor !== owner) return;
@@ -446,6 +512,9 @@ function sorcererPlugin({ bloodline, tradition, feats, c }) {
     };
 }
 
+/** The second bloodline Crossblooded Evolution brings: its blood magic, and (18th) three of its gifts. */
+const secondOf = (bloodline) => (bloodline === "demonic" ? "elemental" : "demonic");
+
 /** Halo's bonus healing, credited to the sorcerer. */
 function healMore(fight, owner, t, amount) {
     const missing = t.maxHp - t.hp;
@@ -463,7 +532,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const line = BLOODLINES[subclass];
     if (!line) throw new Error(`Unknown bloodline "${subclass}"; one of ${meta.subclasses.join(", ")}`);
     const { tradition } = line;
-    const feats = featsFor(level, tradition, picks);
+    const feats = featsFor(level, subclass, tradition, picks);
     const has = (f) => feats.has(f);
     const c = chassisFor("sorcerer", {
         level, key: "cha",
@@ -483,10 +552,13 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     // gift), Sorcerous Potency on every slot spell.
     const granted = {};
     for (const [r, list] of Object.entries(line.gifts)) granted[r] = list;
+    // greater-crossblooded-evolution.json (18th): three of the second bloodline's gifts, heightened to the highest rank.
+    const crossed = has("greater-crossblooded-evolution") ? [...new Set(Object.values(BLOODLINES[secondOf(subclass)].gifts).flat())].slice(-3) : [];
     const spells = [
         ...[...new Set([...(line.cantrip ? [line.cantrip] : []), ...CANTRIPS[tradition]])].slice(0, 3).map((s) => spellAt(s, c, { rank: cr })),
         ...repertoireActions(c, table, line.prefer, { top, size: (r) => (slots[r] ?? 3) + 1, granted, potency: true }),
     ];
+    for (const s of crossed) if (!spells.some((a) => a.slug === s && a.resource?.slot === top)) spells.push(...castable(s, c, top, true));
     // Bloodline Paragon (19th): one 10th-rank slot (two with Bloodline Perfection) and two 10th-rank spells.
     if (level >= 19) {
         slots[10] = 1 + (has("bloodline-perfection") ? 1 : 0);
@@ -506,6 +578,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const pool = Math.min(3, 1 + (has("advanced-bloodline") ? 1 : 0) + (has("greater-bloodline") ? 1 : 0));
 
     let actions = [...spells, ...focusActions];
+    const extra = { level, top, slots, feats, c, form: evolved({ level, c, tradition, feats }) };
+    actions.push(...extraActions(extra, actions));
     // feats/class/sorcerer/level-2/bleed-out.json: after a non-cantrip spell that granted blood magic, a ranged spell
     // attack within 60 ft for persistent bleed of the spell's rank.
     if (has("bleed-out")) {
@@ -529,7 +603,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
                 run: (fight, actor, choice) => {
                     const made = actor.attacksMade;
                     strike(fight, actor, { action: a, targets: [choice.targets[0]] }, { attacksMade: made });
-                    const half = { ...a, damage: a.damage.map((d) => ({ ...d, formula: `floor((${d.formula})/2)` })) };
+                    const half = { ...a, damage: a.damage.map((d) => ({ ...d, formula: halfOf(d.formula) })) };
                     if (choice.targets[1] && isUp(choice.targets[1])) strike(fight, actor, { action: half, targets: [choice.targets[1]] }, { attacksMade: made, reaction: true });
                 },
             });
@@ -557,7 +631,11 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         : [];
 
     // Bleed Out only after a blood magic spell: the policy gates it on the last action.
-    const gate = (cand, { actor }) => {
+    const more = extraGate(extra);
+    const gate = (cand, ctx) => {
+        const { actor } = ctx;
+        const g = more(cand, ctx);
+        if (g !== undefined) return g;
         if (cand.action.id === "bleed-out") {
             const last = actor.memory.lastAction;
             return last?.granted && last.resource?.slot ? 0.6 * 3.3 * (last.rank ?? 1) : 0;
@@ -575,6 +653,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
                     if (t && isUp(t) && owner.memory.bleedHit) t.persistent.push({ formula: String(owner.memory.lastAction?.rank ?? 1), type: "bleed", source: owner.id, feature: "bleed-out" });
                 }
                 owner.memory.lastAction = action;
+                owner.memory.lastActionRound = fight.round;
             },
             strike: ({ actor, action, degree, owner }) => {
                 if (actor === owner && action.id === "bleed-out") owner.memory.bleedHit = degree >= 2;
@@ -594,6 +673,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         skills: { [tradition === "arcane" ? "arcana" : tradition === "primal" ? "nature" : tradition === "divine" ? "religion" : "occultism"]: skillModifier(c.attr.int, primarySkill(level), level) },
         saveAdjustments: saveAdjustmentsAt("sorcerer", level),
         resources: { slots, focus: pool },
+        ...(has("greater-spiritual-evolution") ? { damageTags: ["ghost-touch"] } : {}),
+        ...(has("bloodline-mutation") ? { iwr: mutation(subclass) } : {}),
         standing,
         actions,
         ...(has("effortless-concentration") ? { freeSustain: EFFORTLESS } : {}),
@@ -602,6 +683,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             casterPlugin({ feats, refill: has("bloodline-focus"), label: "sorcerer" }),
             sorcererPlugin({ bloodline: subclass, tradition, feats, c }),
             lastActionPlugin,
+            ...extraPlugins(extra),
         ],
         coverage,
         notes: { bloodline: subclass, tradition, feats: [...feats] },
