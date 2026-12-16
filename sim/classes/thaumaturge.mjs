@@ -58,8 +58,9 @@ import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
 import { alliesOf, distance, foesOf, isUp, reachOf, isSpellAction } from "../engine/state.mjs";
 import { scoreOf, threatPerAction } from "../policy/greedy.mjs";
+import { aimed, extraActions, extraPlugin, linked, scrolls } from "./thaumaturge/extras.mjs";
 import { stupefied } from "./wizard.mjs";
-import { catalogueMarks, checkOddsOf, chassisFor, classFeatureSlugs, coverageOf, rollCheck, saveAdjustmentsAt, shieldHardness } from "./paizo.mjs";
+import { catalogueMarks, checkOddsOf, chassisFor, classFeatureSlugs, coverageOf, primarySkill, rollCheck, saveAdjustmentsAt, shieldHardness, skillModifier } from "./paizo.mjs";
 
 const CLS = "thaumaturge";
 const IMPLEMENTS = ["weapon", "amulet", "regalia", "bell", "chalice", "lantern", "mirror", "shield", "tome", "wand"];
@@ -76,9 +77,15 @@ const COMMON = { 1: "diverse-lore", 2: "esoteric-warden", 4: "paired-link", 6: "
 const DEVIATE = { wand: { 8: "cursed-effigy" }, bell: { 8: "cursed-effigy" } };
 const line = (impl) => ({ ...COMMON, ...(DEVIATE[impl] ?? {}) });
 const PLAYS = {
-    1: ["diverse-lore", "root-to-life"], 2: ["esoteric-warden"], 4: ["paired-link", "breached-defenses"], 6: ["sympathetic-vulnerabilities"],
-    8: ["elaborate-talisman-esoterica", "cursed-effigy"], 10: ["twin-weakness", "share-weakness"], 12: ["shared-warding"],
-    14: ["esoteric-reflexes"], 16: ["implements-flight"], 18: ["implements-assault", "intense-implement"], 20: ["ubiquitous-weakness"],
+    1: ["diverse-lore", "root-to-life", "divine-disharmony", "scroll-thaumaturgy"], 2: ["esoteric-warden", "talisman-esoterica"], 4: ["paired-link", "breached-defenses"], 6: ["sympathetic-vulnerabilities", "scroll-esoterica"],
+    8: ["elaborate-talisman-esoterica", "cursed-effigy"], 10: ["twin-weakness", "share-weakness"], 12: ["shared-warding", "elaborate-scroll-esoterica"],
+    14: ["esoteric-reflexes", "grand-talisman-esoterica"], 16: ["implements-flight", "sever-magic", "seven-part-link"], 18: ["implements-assault", "intense-implement", "grand-scroll-esoterica"], 20: ["ubiquitous-weakness", "wonder-worker"],
+};
+/** The feats a feat is built on: without one it does nothing. */
+const AFTER = {
+    "scroll-esoterica": "scroll-thaumaturgy", "elaborate-scroll-esoterica": "scroll-esoterica", "grand-scroll-esoterica": "elaborate-scroll-esoterica",
+    "elaborate-talisman-esoterica": "talisman-esoterica", "grand-talisman-esoterica": "talisman-esoterica", "seven-part-link": "paired-link",
+    "shared-warding": "esoteric-warden", "ubiquitous-weakness": "share-weakness",
 };
 const slots = {};
 for (const [lvl, list] of Object.entries(PLAYS)) slots[lvl] = [COMMON[lvl], ...new Set(list.filter((s) => s !== COMMON[lvl]).concat(Object.values(DEVIATE).map((d) => d[lvl]).filter(Boolean)))];
@@ -97,7 +104,7 @@ export const meta = {
     defaultSubclass: "chalice",
     slots,
     handles: [
-        ...new Set(Object.values(PLAYS).flat().filter((s) => !["diverse-lore", "paired-link", "elaborate-talisman-esoterica", "implements-flight"].includes(s))),
+        ...new Set(Object.values(PLAYS).flat().filter((s) => !["diverse-lore", "implements-flight", "scroll-thaumaturgy"].includes(s))),
         ...IMPLEMENTS, ...BENEFITS.filter((b) => !b.endsWith("lantern")),
         "first-implement-and-esoterica", "esoteric-lore", "implements-empowerment", "exploit-vulnerability", "reflex-expertise", "weapon-expertise",
         "second-implement", "implement-adept", "weapon-specialization", "disciplined-mind", "intensify-vulnerability", "thaumaturgic-expertise",
@@ -105,6 +112,14 @@ export const meta = {
         "earned-resilience", "implement-paragon", "thaumaturgic-mastery", "unlimited-esoterica", "medium-armor-mastery",
     ],
     partial: {
+        "paired-link": "the link reaches for the chalice, Share Weakness and Root to Life; no ally here casts a touch spell",
+        "seven-part-link": "as Paired Link, for up to six",
+        "root-to-life": "the 1-action form",
+        "scroll-esoterica": "one spell for each rank, an action more to draw it",
+        "wonder-worker": "Eclipse Burst or Spirit Song at 8th rank",
+        "talisman-esoterica": "one talisman for each fight, chosen by level",
+        "grand-talisman-esoterica": "Tiger Menuki's sweep is not played",
+        "divine-disharmony": "in reach, where its Strikes follow",
         "adept-benefit-chalice": "the doubled sip after a critical hit or bleed is not played",
         "adept-benefit-weapon": "a failed Interruption's 1 damage is not played",
         "paragon-benefit-weapon": "an action cannot be disrupted from a reaction here",
@@ -118,16 +133,21 @@ export const meta = {
         "sympathetic-vulnerabilities": "personal antithesis reaches creatures of the same benchmark archetype",
     },
     marks: catalogueMarks({
+        modelled: { "a proficiency step, from the snapshot's chassis": ["perception-mastery"] },
         inert: {
-            "outside combat": ["diverse-lore", "paired-link", "haunt-ingenuity", "scroll-thaumaturgy", "ammunition-thaumaturgy", "familiar", "enhanced-familiar", "incredible-familiar", "call-implement", "talisman-esoterica", "elaborate-talisman-esoterica", "grand-talisman-esoterica", "one-more-activation", "scroll-esoterica", "elaborate-scroll-esoterica", "grand-scroll-esoterica", "know-it-all", "thaumaturges-investiture", "intensify-investiture", "thaumaturges-demesne", "unlimited-demesne", "seven-part-link", "implements-flight", "perception-mastery"],
+            "outside combat": ["haunt-ingenuity", "thaumaturges-demesne", "unlimited-demesne"],
+            "Recall Knowledge: nothing in a fight": ["diverse-lore", "know-it-all"],
+            "the wealth curve buys no scrolls; the temporary ones are Scroll Esoterica's": ["scroll-thaumaturgy"],
+            "the Build's weapon is never reloaded": ["ammunition-thaumaturgy"],
+            "no implement is ever out of hand here": ["call-implement"],
+            "the wealth curve's invested items have no activations": ["one-more-activation", "thaumaturges-investiture", "intensify-investiture"],
+            "a familiar's abilities never act in the benchmark's fights": ["familiar", "enhanced-familiar", "incredible-familiar"],
+            "flight changes nothing: the grid has no height": ["implements-flight"],
         },
         unmodelled: {
-            "not played: «light and revelation: no benchmark creature is hidden, invisible or disguised» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["lantern", "initiate-benefit-lantern", "adept-benefit-lantern", "paragon-benefit-lantern"],
-            "not played: «no benchmark creature teleports or casts lasting spells» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["trespass-teleportation", "sever-magic"],
-            "not played: «the benchmark's creatures put no misfortune on a roll» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["turn-away-misfortune"],
-            "a stabilising action the party's healer covers; not played": ["root-to-life"],
-            "a skill check that makes a creature off-guard to you alone; not played": ["divine-disharmony"],
-            "a once-a-day spell of any tradition is not played": ["wonder-worker"],
+            "no Roster creature hides, turns invisible or disguises itself until it uses its own magic for it (#209)": ["lantern", "initiate-benefit-lantern", "adept-benefit-lantern", "paragon-benefit-lantern"],
+            "the Roster's teleports are not cast (#209)": ["trespass-teleportation"],
+            "the few Roster abilities that put misfortune on a roll are not read (#209)": ["turn-away-misfortune"],
         },
     }),
 };
@@ -289,7 +309,7 @@ function implementActions(cfg) {
             candidates: (fight, actor) => {
                 const m = stateOf(actor);
                 if (m.chaliceRound === fight.round) return [];
-                return alliesOf(fight, actor).filter((a) => isUp(a) && distance(a, actor) <= 5 && (a.hp < a.maxHp * 0.6 || a.temp === 0)).map((a) => ({ targets: [a] }));
+                return alliesOf(fight, actor).filter((a) => isUp(a) && (distance(a, actor) <= 5 || linked(fight, actor, cfg).includes(a)) && (a.hp < a.maxHp * 0.6 || a.temp === 0)).map((a) => ({ targets: [a] }));
             },
             score: (fight, actor, cand) => {
                 const t = cand.targets[0];
@@ -325,7 +345,7 @@ function implementActions(cfg) {
             candidates: (fight, actor) => {
                 const m = stateOf(actor);
                 if (m.kind !== "mortal" || !m.target || !isUp(m.target)) return [];
-                return alliesOf(fight, actor, false).filter((a) => isUp(a) && distance(actor, a) <= 5 && !m.sharedWith?.has(a.id)).map((a) => ({ targets: [a] }));
+                return alliesOf(fight, actor, false).filter((a) => isUp(a) && (distance(actor, a) <= 5 || linked(fight, actor, cfg).includes(a)) && !m.sharedWith?.has(a.id)).map((a) => ({ targets: [a] }));
             },
             score: (fight, actor, cand) => 0.6 * stateOf(actor).amount * 2,
             run: (fight, actor, choice) => { stateOf(actor).sharedWith = new Set([choice.targets[0].id]); },
@@ -415,7 +435,7 @@ function thaumPlugin(cfg) {
             actionStart: ({ fight, owner, actor, action, choice }) => {
                 const m = stateOf(owner);
                 if (actor === owner) {
-                    m.striking = action.kind === "strike" || ["twin-weakness", "implements-assault"].includes(action.id);
+                    m.striking = action.kind === "strike" || action.strikes || ["twin-weakness", "implements-assault"].includes(action.id);
                     m.flinging = /^fling-magic/.test(action.id);
                     if (action.boosted) { if (!m.boostReady) return; m.boostReady = false; m.boostAt = fight.round + 2; }
                     return;
@@ -538,6 +558,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const third = level >= 15 ? pick15 : null;
     const held = new Set([first, second, third].filter(Boolean));
     const feats = featsOf(first, level, picks);
+    for (const [f, needs] of Object.entries(AFTER)) if (feats.has(f) && !feats.has(needs)) feats.delete(f);
     const adept = new Set([level >= 7 ? first : null, level >= 11 ? second : null, feats.has("intense-implement") ? third : null].filter(Boolean));
     const paragon = level >= 17 && [first, second].includes(pairParagon) ? pairParagon : level >= 17 ? first : null;
     const shield = held.has("shield");
@@ -554,8 +575,12 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         has: (i) => held.has(i),
         weakness: 2 + Math.floor(level / 2),
         lore: c.attr.cha + level + 2 * loreRank,
+        classDC: c.classDC, intimidation: skillModifier(c.attr.cha, primarySkill(level), level),
     };
-    const actions = [weapon, exploitAction(cfg), ...implementActions(cfg)];
+    const K = { stateOf };
+    const cast = scrolls(cfg, c);
+    const watches = ["divine-disharmony", "talisman-esoterica", "wonder-worker"].some((f) => feats.has(f));
+    const actions = [weapon, exploitAction(cfg), ...implementActions(cfg), ...extraActions(K, cfg), ...cast];
     if (level >= 9) actions.push(intensifyAction(cfg));
     const reactions = shield ? ["shield-block"] : [];
     return {
@@ -566,17 +591,21 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         saveAdjustments: saveAdjustmentsAt(CLS, level),
         ...(shield ? { shield: { ac: 2, hardness: shieldHardness(level) }, reactions } : {}),
         actions,
-        plugins: [thaumPlugin(cfg)],
+        ...(cast.length ? { spellDC: c.classDC } : {}),
+        plugins: [thaumPlugin(cfg), ...(watches ? [extraPlugin(K, cfg)] : [])],
         policy: {
             score: (cand, { fight, actor, state, base }) => {
                 const a = cand.action;
                 if (a.boosted && !stateOf(actor).boostReady) return 0;
                 if (a.id === "fling-magic" && stateOf(actor).boostReady) return 0;
+                if (a.wonder && actor.dayUsed.get("wonder-worker")) return 0;
                 // A Strike at the antithesis is scored with its weakness.
-                if (a.kind === "strike" && antithesisOn(actor, cfg, cand.targets[0])) {
-                    const p = strikeOutlook(fight, actor, a, cand.targets[0], { attacksMade: state.attacksMade }).p;
-                    return base + (p[2] + p[3]) * amountOn(actor, cfg);
+                const open = a.kind === "strike" || a.strikes ? aimed(K, cfg, fight, actor, cand.targets[0], state) : 0;
+                if ((a.kind === "strike" || a.strikes) && antithesisOn(actor, cfg, cand.targets[0])) {
+                    const p = strikeOutlook(fight, actor, cfg.weapon, cand.targets[0], { attacksMade: state.attacksMade }).p;
+                    return base + (p[2] + p[3]) * amountOn(actor, cfg) + open;
                 }
+                if (open) return base + open;
                 return undefined;
             },
         },
