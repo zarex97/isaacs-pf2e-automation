@@ -74,6 +74,8 @@ import { castSpell, casterPolicy } from "./wizard.mjs";
 import { waveSlots } from "./magus.mjs";
 import { cantripRank, catalogueMarks, chassisFor, classData, classFeatureSlugs, coverageOf, rollCheck, skillModifier } from "./paizo.mjs";
 
+import { arrival, bond, eidolonActions, extrasPlugin, ownActions } from "./summoner/extras.mjs";
+
 const CLS = "summoner";
 
 /** src/module/dc.ts `dcByLevel`: the standard DC of a level (Extend Boost's check). */
@@ -103,16 +105,31 @@ const FEATURE = Object.fromEntries(TYPES.map((t) => [t, `${t}-eidolon`]));
 const LINE = { 1: "extend-boost", 2: "reinforce-eidolon", 4: "lifelink-surge", 6: "eidolons-wrath", 8: "hulking-size", 10: "magical-onslaught", 12: "link-focus", 14: "resilient-shell", 16: "eidolons-trample", 18: "hobbling-criticals", 20: "eternal-boost" };
 const PLAYS = {
     1: ["extend-boost", "advanced-weaponry", "energy-heart"],
-    2: ["reinforce-eidolon", "ranged-combatant"],
-    4: ["lifelink-surge", "bloodletting-claws", "defend-summoner", "dual-energy-heart"],
-    6: ["eidolons-wrath", "tandem-strike", "eidolons-retort"],
-    8: ["hulking-size", "energy-resistance"],
-    10: ["magical-onslaught", "nimble-form"],
-    12: ["link-focus", "towering-size"],
-    14: ["resilient-shell", "spell-repelling-form"],
-    16: ["eidolons-trample"],
-    18: ["hobbling-criticals"],
-    20: ["eternal-boost", "twin-eidolon"],
+    2: ["reinforce-eidolon", "ranged-combatant", "alacritous-action", "magical-understudy"],
+    4: ["lifelink-surge", "bloodletting-claws", "defend-summoner", "dual-energy-heart", "reactive-dismissal", "tandem-movement"],
+    6: ["eidolons-wrath", "tandem-strike", "eidolons-retort", "blood-frenzy", "master-summoner", "ostentatious-arrival"],
+    8: ["hulking-size", "energy-resistance", "boost-summons", "constricting-hold", "magical-adept", "protective-pose", "surprising-leap"],
+    10: ["magical-onslaught", "nimble-form", "merciless-rend", "protective-bond", "transpose", "weighty-impact"],
+    12: ["link-focus", "towering-size", "grasping-limbs", "summoners-call", "flexible-transmogrification"],
+    14: ["resilient-shell", "spell-repelling-form", "guiding-retort", "piercing-jab", "share-eidolon-magic"],
+    16: ["eidolons-trample", "effortless-concentration", "ever-vigilant-senses"],
+    18: ["hobbling-criticals", "magical-master"],
+    20: ["eternal-boost", "twin-eidolon", "legendary-summoner"],
+};
+/** A feat only with another, or only for some eidolons. */
+const NEEDS = {
+    "blood-frenzy": (f) => f.has("bloodletting-claws"),
+    "guiding-retort": (f) => f.has("eidolons-retort"),
+    "magical-adept": (f) => f.has("magical-understudy"),
+    "magical-master": (f) => f.has("magical-adept"),
+    "share-eidolon-magic": (f) => f.has("magical-understudy"),
+    "legendary-summoner": (f) => f.has("master-summoner"),
+    "boost-summons": (f) => f.has("master-summoner"),
+    "effortless-concentration": (f) => f.has("master-summoner"),
+    "grasping-limbs": (f) => f.has("advanced-weaponry"),
+    "constricting-hold": (f) => f.has("advanced-weaponry"),
+    "merciless-rend": (f, type) => EIDOLONS[type].type === "slashing",
+    "piercing-jab": (f, type) => EIDOLONS[type].type === "piercing",
 };
 const slots = {};
 for (const [lvl, list] of Object.entries(PLAYS)) slots[lvl] = [LINE[lvl], ...list.filter((s) => s !== LINE[lvl])];
@@ -149,20 +166,30 @@ export const meta = {
         "eidolons-trample": "read as a 30-ft line of the secondary attack's damage, basic Reflex",
         "magical-onslaught": "the cantrip is the summoner's damage cantrip; off-guard applies to it on a hit",
         "twin-eidolon": "the summoner fights as a second copy of the eidolon's Strikes",
+        "advanced-weaponry": "the grapple trait on the primary attack, and with it the Trip and Grapple its traits allow",
+        "grasping-limbs": "a hold lasts two of the eidolon's turns (no Escape)",
+        "piercing-jab": "the hold lasts to the end of the target's next turn",
+        "guiding-retort": "the target is moved straight off",
+        "summoners-call": "used when the pool is under two fifths and the eidolon is the one beset",
+        "reactive-dismissal": "used when the blow would empty the pool and this keeps it from doing so",
+        "master-summoner": "the slot is one rank under the highest where there is one; the creature is the strongest the Roster has for the tradition (construct, animal, plant or undead)",
+        "effortless-concentration": "Sustains the Master Summoner's creature",
+        "flexible-transmogrification": "the evolution chosen each day is Bloodletting Claws, or Alacritous Action when that is held",
+        "protective-pose": "the Medicine bonus is not played",
+        "magical-master": "the spells are the tradition's line at each rank",
     },
     marks: catalogueMarks({
         inert: {
             "a Secrets of Magic eidolon the remaster does not reprint": ["construct-eidolon", "psychopomp-eidolon"],
             "attribute boosts are the chassis's tiers": ["ability-boosts"],
             "free heightening: the Default line casts each spell at its slot's rank": ["unlimited-signature-spells"],
-            "no sustained spell in the repertoire here to keep up": ["effortless-concentration"],
-            "outside combat": ["dual-studies", "expanded-senses", "glider-form", "unfetter-eidolon", "amphibious-form", "steed-form", "skilled-partner", "vibration-sense", "shrink-down", "miniaturize", "burrowing-form", "airborne-form", "flexible-transmogrification", "true-transmogrification", "master-summoner", "boost-summons", "legendary-summoner", "share-eidolon-magic", "magical-understudy", "magical-adept", "magical-master", "alacritous-action", "transpose", "tandem-movement", "ever-vigilant-senses"],
+            "the Build's evolutions are already the ones chosen for the fight": ["true-transmogrification"],
+            "a size, a Speed or a mount nothing in the engine reads": ["airborne-form", "burrowing-form", "steed-form", "shrink-down", "miniaturize"],
+            "outside combat": ["dual-studies", "expanded-senses", "glider-form", "unfetter-eidolon", "amphibious-form", "skilled-partner", "vibration-sense"],
         },
         unmodelled: {
-            "a weapon trait added to one of the eidolon attacks is not chosen": ["advanced-weaponry"],
-            "a reaction not played": ["reactive-dismissal", "protective-bond", "summoners-call"],
-            "grabbing and constricting are not modelled": ["constricting-hold", "grasping-limbs", "piercing-jab", "weighty-impact"],
-            "an evolution the default lines do not combine with": ["blood-frenzy", "merciless-rend", "guiding-retort", "surprising-leap", "phase-out", "ostentatious-arrival", "meld-into-eidolon", "protective-pose"],
+            "the summoner inside its eidolon, with no turn of its own: not written": ["meld-into-eidolon"],
+            "a form that cannot Strike, for three actions: not written": ["phase-out"],
         },
     }),
 };
@@ -221,7 +248,7 @@ function eidolonSpec(level, type, cfg, summoner) {
         id: `${summoner}:eidolon`, name: `Eidolon (${type})`, level,
         hp: cfg.hp, sharesHp: true, diesAtZero: true,
         ac: 10 + prof(unarmored) + Math.min(attr.dex, 3) + 2 + runes.armorPotency(level),
-        speed: (e.speed ?? 25) + 0, perception: attr.wis + prof(at(ranks.perception, level)),
+        speed: (e.speed ?? 25) + (cfg.feats.has("alacritous-action") ? 10 : 0), perception: attr.wis + prof(at(ranks.perception, level)),
         saves: { fortitude: save(at(ranks.fortitude, level), attr.con), reflex: save(at(ranks.reflex, level), attr.dex), will: save(at(ranks.will, level), attr.wis) },
         skills: { intimidation: skillModifier(0, 1, level), athletics: skillModifier(attr.str, level >= 7 ? 2 : 1, level) },
         spellDC: cfg.spellDC, classDC: cfg.spellDC,
@@ -491,12 +518,15 @@ function boostAction(cfg, { reinforce = false, extended = false } = {}) {
     };
 }
 
+/** What summoner/extras.mjs takes from here. */
+const KIT = { stateOf, eidolonOf, setTemp, unmanifest };
+
 function manifestAction(cfg) {
     return {
         id: "manifest-eidolon", kind: "custom", cost: cfg.level >= 19 ? 1 : 3, own: true, traits: ["concentrate", "manipulate", "summoner"], feature: "manifest-eidolon",
         candidates: (fight, owner) => {
             const eid = eidolonOf(fight, owner);
-            return eid && eid.dead && owner.hp > 0 && foesOf(fight, owner).length ? [{ targets: [] }] : [];
+            return eid && eid.dead && owner.hp > 0 && (stateOf(owner).noManifestUntil ?? -1) < fight.round && foesOf(fight, owner).length ? [{ targets: [] }] : [];
         },
         score: (fight, owner) => 6 * Math.max(1, threatPerAction(fight, owner)) + 10,
         run: (fight, owner) => {
@@ -508,6 +538,7 @@ function manifestAction(cfg) {
             eid.conditions = new Map();
             eid.effects = [];
             moveToward(null, eid, owner, 1000, 5);
+            cfg.arrival?.(fight, owner, eid);
             eidolonActs(fight, owner, eid, 1, { once: true });
         },
     };
@@ -553,6 +584,7 @@ function summonerPlugin(cfg) {
                     }
                 }
                 owner.reactionUsed = false;
+                if (eid) eid.reactionUsed = false;
             },
             actionStart: ({ fight, owner, actor, action }) => {
                 const eid = eidolonOf(fight, owner);
@@ -585,7 +617,7 @@ function summonerPlugin(cfg) {
                 // One enemy action that damages both of them takes only the greater amount from the pool.
                 if (m.pool && m.pool.action === m.foeAction && m.foeAction) {
                     const already = m.pool.amount;
-                    const extra = Math.max(0, hit.amount - already);
+                    const extra = m.foeAction.area && bond(fight, cfg, owner, already, hit.amount) ? 0 : Math.max(0, hit.amount - already);
                     m.pool.amount = Math.max(already, hit.amount);
                     hit.amount = extra;
                 } else if (m.foeAction) {
@@ -657,20 +689,22 @@ const CANTRIP = { arcane: "electric-arc", primal: "electric-arc", divine: "divin
 /*  Build                                                                                            */
 /* ------------------------------------------------------------------------------------------------ */
 
-export function featsOf(level, picks = {}) {
+export function featsOf(level, picks = {}, type = meta.defaultSubclass) {
     const out = new Set();
     for (const lvl of [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]) {
         if (lvl > level) continue;
         const pick = picks[lvl] ?? LINE[lvl];
-        if (pick && pick !== "none") out.add(pick);
+        if (pick && pick !== "none" && (!NEEDS[pick] || NEEDS[pick](out, type))) out.add(pick);
     }
+    // flexible-transmogrification.json (12th): one more evolution of 6th level or lower, chosen each day.
+    if (out.has("flexible-transmogrification")) out.add(out.has("bloodletting-claws") ? "alacritous-action" : "bloodletting-claws");
     return out;
 }
 
 export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = CLS } = {}) {
     const type = TYPES.includes(subclass) ? subclass : meta.defaultSubclass;
     const e = EIDOLONS[type];
-    const feats = featsOf(level, picks);
+    const feats = featsOf(level, picks, type);
     const c = chassisFor(CLS, {
         level, key: "cha", attributes: { cha: "key", con: "high", dex: "mid", wis: "low", str: "dump", int: "dump" },
         armor: { category: "unarmored", item: 0, dexCap: 99 }, weapon: { category: "simple" }, spellAttribute: "cha",
@@ -681,10 +715,15 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         boost: Math.min(8, 2 * dice), levelDC: levelDC(level),
         tradSkill: skillModifier(attribute("low", level), level >= 7 ? 2 : 1, level),
         lifelink: 4 + 2 * Math.max(0, cantripRank(level) - 2),
+        tradition: e.tradition, dice, potency: runes.potency(level), strength: boosted(4, level, 1), cantripRank: cantripRank(level),
     };
+    cfg.arrival = arrival(cfg);
+    cfg.fist = { ...weaponStrike(c, { id: "fist", die: "d4", type: "bludgeoning", traits: ["agile", "finesse", "unarmed"], attribute: "dex" }), feature: "tandem-strike" };
     const eidolon = eidolonSpec(level, type, cfg, seat);
+    eidolonActions(cfg, eidolon, { c, line: REPERTOIRE[e.tradition], cantrips: [CANTRIP[e.tradition], "daze"] });
     const cr = cantripRank(level);
     const slots = waveSlots(level);
+    const own = ownActions(KIT, cfg, { slots });
     const spellActs = [];
     for (const [r, n] of Object.entries(slots)) {
         for (const slug of REPERTOIRE[e.tradition][r] ?? []) if (n > 0) spellActs.push({ ...castSpell(slug, c, { rank: Number(r), slot: Number(r) }), own: true });
@@ -693,6 +732,9 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const actions = [commandEidolon(), actTogether(1), actTogether(2), boostAction(cfg), manifestAction(cfg), cantrip, ...spellActs];
     for (const s of [cantrip, ...spellActs]) if (costOf(s) === 2) actions.push(actTogetherSpell(s));
     if (level >= 17 && type === "beast") actions.push(actTogether(2));
+    actions.push(...own);
+    // share-eidolon-magic.json (14th): the summoner casts the eidolon's innate spells, from the same day's uses.
+    if (feats.has("share-eidolon-magic")) actions.push(...eidolon.actions.filter((a) => a.shared).map((a) => ({ ...a, own: true, feature: "share-eidolon-magic" })));
     if (feats.has("reinforce-eidolon")) actions.push(boostAction(cfg, { reinforce: true }));
     if (feats.has("extend-boost")) actions.push(boostAction(cfg, { extended: true }));
     let focus = 1;
@@ -716,7 +758,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             run: (fight, eid, choice) => { fight.byId.get(eid.spec.companionOf).focus -= 1; saveAction(fight, eid, { action: wrath, targets: choice.targets.filter(isUp) }); },
         });
     }
-    if (feats.has("tandem-strike") || feats.has("magical-onslaught")) {
+    if (feats.has("magical-onslaught")) {
         // Magical Onslaught (10th): the eidolon Strikes, then the summoner's damage cantrip at the same creature, off-guard to it on a hit.
         actions.push({
             id: "magical-onslaught", kind: "custom", cost: 2, own: false, traits: ["summoner", "tandem"], feature: "magical-onslaught",
@@ -756,7 +798,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         resources: { slots, focus: Math.min(3, focus) },
         actions,
         companions: [eidolon],
-        plugins: [summonerPlugin(cfg)],
+        plugins: [summonerPlugin(cfg), ...extrasPlugin(KIT, cfg)],
         policy: casterPolicy(),
         coverage: coverageOf(meta, [...classFeatureSlugs(CLS, level), FEATURE[type], ...feats]),
         notes: { eidolon: type, tradition: e.tradition, feats: [...feats], slots, eidolonAc: eidolon.ac, eidolonAttack: eidolon.actions[0].attack },
