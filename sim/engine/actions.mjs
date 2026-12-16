@@ -82,7 +82,7 @@ export function strikeSetup(fight, actor, action, target, { attacksMade = actor.
     // `extraDamage: [{ traits?, damage, type }]` on the action or on an effect its actor carries; no `traits` means any target.
     const rides = [...(action.extraDamage ?? []), ...actor.effects.flatMap((e) => e.extraDamage ?? [])].filter((e) => (!e.traits || hasTrait(target, e.traits)) && (!e.only || e.only === target.id));
     // What stands between: a ranged Strike or a spell attack across cover is harder to land (+2 to AC).
-    if (ranged || action.spell) {
+    if ((ranged || action.spell) && !action.ignoresCover) {
         const cover = coverBetween(actor, target);
         if (cover) dcExtra.push({ slug: "cover", value: cover, type: "circumstance", source: null, domains: ["ac"] });
     }

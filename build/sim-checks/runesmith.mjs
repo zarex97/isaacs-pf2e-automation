@@ -11,4 +11,9 @@ export default async function ({ check, runBuild, seat }) {
     const engraving = row.test.seats.seat4.effectiveDamage.mean;
     const none = (await runBuild({ seatModule: seat("runesmith"), subclass: "default", picks: { 1: "smithing-weapons" }, levels: [5], cells: ["squad-moderate"], trials: 250 }))[0].test.seats.seat4.effectiveDamage.mean;
     check(`runesmith: Engraving Strike's free Trace out-damages Smithing Weapons' spark against a squad at 5 (${engraving.toFixed(1)} vs ${none.toFixed(1)})`, engraving > none, true);
+    // The bow Build (#183) and the compound invocations: both earn credit under their own names.
+    const credit = async (picks, level, name) => (await runBuild({ seatModule: seat("runesmith"), subclass: "default", picks, levels: [level], cells: ["squad-moderate"], trials: 120 }))[0].test.features?.seat4?.[name]?.credit ?? 0;
+    const bow = await credit({ [-4]: "shortbow", 1: "remote-detonation", 2: "pattern-flight" }, 5, "Shortbow");
+    const clash = await credit({ 10: "clashing-compound-invocation" }, 10, "Clashing Compound Invocation");
+    check(`runesmith: a bow Build's arrows and a compound invocation earn credit (${bow.toFixed(1)}, ${clash.toFixed(2)})`, [bow > 0, clash > 0], [true, true]);
 }
