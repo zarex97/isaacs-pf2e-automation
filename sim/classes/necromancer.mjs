@@ -70,7 +70,7 @@ import { AREA_CAP, dealDamage, heal, saveAction, strike } from "../engine/action
 import { summonPlugin, summonSpell, sustainSummon } from "./summons.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
 import { moveToward } from "../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isUp, makeCombatant } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, hasTrait, isUp, makeCombatant } from "../engine/state.mjs";
 import { pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { addEffect } from "../rules/conditions.mjs";
 import { averageOf, rollFormula } from "../rules/dice.mjs";
@@ -91,7 +91,7 @@ const LINES = {
 
 /** Feats this spec's code plays. */
 const PLAYED = [
-    "conjurer-of-corpses",
+    "conjurer-of-corpses", "hallowed-earth", "corrupted-ground", "void-siphon-necromancer",
     "effortless-concentration", "widespread-fascination", "the-hallowed-dead", "the-unholy-dead", "deathly-scream", "draining-strike", "muscle-barrier", "song-of-the-soul",
     "body-shield", "bony-barrage", "bind-heroic-spirit", "bloody-tendrils", "bone-burst", "reclaim-power", "zombie-horde-necromancer",
     "steady-spellcasting", "conglomerate-of-limbs", "final-spite", "expanded-necromancy", "quickened-casting", "become-as-spirit", "endless-return",
@@ -118,8 +118,8 @@ export const meta = {
     slots: {
         1: ["blood", "bone", "flesh", "spirit"],
         2: ["deathly-scream", "draining-strike", "muscle-barrier", "song-of-the-soul", "widespread-fascination", "the-hallowed-dead"],
-        4: ["bony-barrage", "body-shield"],
-        6: ["conjurer-of-corpses", "zombie-horde-necromancer", "bind-heroic-spirit", "bloody-tendrils", "bone-burst", "reclaim-power", "steady-spellcasting"],
+        4: ["bony-barrage", "body-shield", "void-siphon-necromancer"],
+        6: ["conjurer-of-corpses", "hallowed-earth", "corrupted-ground", "zombie-horde-necromancer", "bind-heroic-spirit", "bloody-tendrils", "bone-burst", "reclaim-power", "steady-spellcasting"],
         8: ["conglomerate-of-limbs", "final-spite"],
         10: ["expanded-necromancy", "quickened-casting"],
         12: ["endless-return", "reinforced-skeleton", "grave-focus", "thick-skin", "sanguine-mastery", "become-as-spirit"],
@@ -156,8 +156,7 @@ export const meta = {
             "scouting eyes: nothing in a fight": ["ocular-flesh"],
         },
         unmodelled: {
-            "not played: «the benchmark's creatures deal no void or poison» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["void-siphon-necromancer", "poison-drinker"],
-            "not played: «only holy or unholy creatures take its damage; the benchmark's are neither» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["corrupted-ground", "hallowed-earth"],
+            "a Fortitude save against a poison the Roster does not yet deal (#205)": ["poison-drinker"],
             "a spellshape the engine's spellshapes do not include": ["conceal-spell", "vampiric-spell", "infuse-void"],
             "summons are not modelled": ["reanimate-foe"],
             "a mass Stride and an encumbrance check on the line": ["march-of-the-dead"],
@@ -727,6 +726,16 @@ function necromancerPlugin(cfg) {
                 }
             },
             turnEnd: ({ fight, actor, owner }) => {
+                // hallowed-earth.json and corrupted-ground.json (6th, 1 action): an unholy (or holy) creature that ends its turn within 10 feet takes spirit damage, and an unholy undead (a holy living one) more.
+                if (actor.side !== owner.side && isUp(actor) && isUp(owner)) {
+                    const step = 2 * (1 + Math.max(0, Math.floor((L - 6) / 4)));
+                    for (const [slug, trait, more, type] of [["hallowed-earth", "unholy", "undead", "vitality"], ["corrupted-ground", "holy", "living", "void"]]) {
+                        if (!owner.effects.some((e) => e.slug === slug) || !hasTrait(actor, trait) || distance(owner, actor) > 10) continue;
+                        const byType = new Map([["spirit", step]]);
+                        if (more === "living" ? !hasTrait(actor, "undead", "construct") : hasTrait(actor, more)) byType.set(type, step);
+                        dealDamage(fight, { actor: owner, target: actor, byType, feature: slug });
+                    }
+                }
                 // bloody-tendrils.json: a foe ending its turn within a tendril's reach.
                 if (actor.side === owner.side || !isUp(actor)) return;
                 if (thrallsOf(fight, owner).some((t) => t.spec.tendril && distance(t, actor) <= 10)) {
@@ -753,7 +762,7 @@ function necromancerPlugin(cfg) {
                 // bind-heroic-spirit.json: the necromancer's critical hit raises a thrall beside its target.
                 if (actor === owner && degree === CRITICAL_SUCCESS && owner.effects.some((e) => e.slug === "bind-heroic-spirit") && target) raiseThrall(fight, owner, cfg, target.position);
             },
-            beforeDamage: ({ fight, target, hit, physical, owner }) => {
+            beforeDamage: ({ fight, target, hit, physical, byType, owner }) => {
                 if (target !== owner) return;
                 let r = 0;
                 let label = null;
@@ -766,6 +775,13 @@ function necromancerPlugin(cfg) {
                         r = Math.max(r, L);
                         label = "body-shield";
                     }
+                }
+                // void-siphon.json (4th, reaction): void damage to the living necromancer meets resistance of the level and leaves temporary Hit Points of the level for a round.
+                if (has("void-siphon-necromancer") && hit.amount > 0 && byType?.has("void") && !owner.reactionUsed) {
+                    owner.reactionUsed = true;
+                    r = Math.max(r, L);
+                    label = "void-siphon";
+                    owner.temp = Math.max(owner.temp, L);
                 }
                 // become-as-spirit.json: half the level against everything for a round after a thrall falls.
                 if (has("become-as-spirit") && stateOf(owner).spiritRound >= fight.round - 1) [r, label] = r >= Math.floor(L / 2) ? [r, label] : [Math.floor(L / 2), "become-as-spirit"];
@@ -914,6 +930,18 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const standing = feats.has("final-union") ? [{ slug: "final-union", feature: "final-union", modifiers: [{ domains: ["attack", "saving-throw"], value: 2, type: "status" }] }] : [];
     const hp = c.hp + (feats.has("thick-skin") ? level : 0);
     const coverage = coverageOf(meta, [...classFeatureSlugs(CLS, level), method, fascination, ...feats]);
+    // hallowed-earth.json / corrupted-ground.json: a 1-action aura that lasts the fight; worth the damage the foes of that sanctity take standing near.
+    const auras = [];
+    for (const [slug, trait] of [["hallowed-earth", "unholy"], ["corrupted-ground", "holy"]]) {
+        if (!feats.has(slug)) continue;
+        const step = 2 * (1 + Math.max(0, Math.floor((level - 6) / 4)));
+        auras.push({
+            id: slug, kind: "custom", cost: 1, traits: ["necromancer"], feature: slug,
+            candidates: (fight, actor) => (actor.effects.some((e) => e.slug === slug) ? [] : foesOf(fight, actor).some((f) => isUp(f) && hasTrait(f, trait)) ? [{ targets: [actor] }] : []),
+            score: (fight, actor) => 2 * step * 1.5 * foesOf(fight, actor).filter((f) => isUp(f) && hasTrait(f, trait)).length,
+            run: (fight, actor) => addEffect(actor, { slug, feature: slug }, actor.id),
+        });
+    }
     // conjurer-of-corpses.json (6th): the summon undead spell, at the top two ranks it has slots for.
     const summons = [];
     if (feats.has("conjurer-of-corpses")) {
@@ -930,7 +958,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         ...(standing.length ? { standing } : {}),
         reaperWeapon: weapon,
         resources: { slots, focus },
-        actions: [...actions, ...summons],
+        actions: [...actions, ...summons, ...auras],
         ...(feats.has("effortless-concentration") ? { freeSustain: EFFORTLESS } : {}),
         policy: casterPolicy(method === "reaper" ? reaperGate(weapon) : undefined),
         plugins: [necromancerPlugin(cfg), casterPlugin({ feats, label: "necromancer" }), ...(summons.length ? [summonPlugin()] : [])],
