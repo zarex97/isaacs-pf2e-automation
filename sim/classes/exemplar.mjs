@@ -85,8 +85,10 @@ import { moveToward } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, hasTrait, isRanged, isUp } from "../engine/state.mjs";
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import {
-    PERCEPTION_DC, bestArmor, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, primarySkill, rollCheck, saveAdjustmentsAt, skillModifier,
+    PERCEPTION_DC, shieldHardness, bestArmor, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, primarySkill, rollCheck, saveAdjustmentsAt, skillModifier,
 } from "./paizo.mjs";
+
+import { extraActions, extraPlugin } from "./exemplar/extras.mjs";
 
 const CLS = "exemplar";
 
@@ -109,6 +111,8 @@ const WEAPON_IKONS = {
     "shadow-sheath": { name: "Shadow Sheath", ranged: true, thrown: true, weapon: { id: "javelin", die: "d6", type: "piercing", traits: ["thrown"], range: 30, group: "dart", simple: true }, perDie: 2, offGuard: 3, transcend: "liars-hidden-blade" },
 };
 const SUBCLASSES = Object.keys(WEAPON_IKONS);
+/** The weapon ikons held in one hand: a shield, or the weapon's other half, fits the second. */
+const ONE_HANDED = new Set(["hands-of-the-wildling", "shadow-sheath"]);
 
 const BODY_IKONS = ["scar-of-the-survivor", "skin-hard-as-horn", "gaze-sharp-as-steel", "eye-catching-spot"];
 const WORN_IKONS = ["victors-wreath", "mirrored-aegis", "bands-of-imprisonment", "thousand-league-sandals"];
@@ -135,17 +139,17 @@ const RANGED_LINE = { 12: "rapid-spark" };
 
 /** Every class feat the code plays (or marks Inert and still lets a Build take), by the level it can first be taken. */
 const FEATS = {
-    1: ["energized-spark", "sanctified-soul", "vow-of-mortal-defiance"],
+    1: ["energized-spark", "sanctified-soul", "vow-of-mortal-defiance", "twin-stars"],
     2: ["lightning-swap", "red-gold-mortality", "hurl-at-the-horizon", "leap-the-falls"],
-    4: ["through-the-needles-eye", "steel-on-steel"],
-    6: ["reactive-strike", "flow-of-war", "motionless-cutter"],
-    8: ["battle-hymn-to-the-lost", "rejoice-in-solstice-storm", "forward-gaze-into-life"],
-    10: ["breath-of-vital-ash", "exult-in-violence"],
-    12: ["compliant-gold", "rapid-spark"],
-    14: [],
-    16: ["crown-of-rule"],
+    4: ["through-the-needles-eye", "steel-on-steel", "follow-the-threads-of-fate"],
+    6: ["reactive-strike", "flow-of-war", "motionless-cutter", "binding-serpents-celestial-arrow", "riddle-the-sphinx", "shield-of-stone"],
+    8: ["battle-hymn-to-the-lost", "rejoice-in-solstice-storm", "forward-gaze-into-life", "additional-ikon", "as-a-thousand-soldiers", "raise-island"],
+    10: ["breath-of-vital-ash", "exult-in-violence", "mated-birds-in-paired-flight"],
+    12: ["compliant-gold", "rapid-spark", "warped-by-rage"],
+    14: ["complete-the-heros-journey", "destined-victory", "infinite-blades-celestial-arrow"],
+    16: ["crown-of-rule", "gift-of-the-immortal-herb", "mark-of-the-sage", "shroud-of-ghosts"],
     18: ["eternity-incinerating-blaze", "seven-colored-cosmic-bridge", "branched-tree-of-pain"],
-    20: [],
+    20: ["cutting-without-blade"],
 };
 const FEAT_LEVELS = [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
 const PLAYED = Object.values(FEATS).flat();
@@ -157,6 +161,13 @@ const NEEDS = {
     "forward-gaze-into-life": (b) => b.dominion === "trespasser-in-deaths-realm",
     "motionless-cutter": (b) => !b.ikon.ranged && b.ikon.weapon.type === "slashing",
     "compliant-gold": (b) => !b.ikon.ranged,
+    "twin-stars": (b) => ONE_HANDED.has(b.weapon),
+    "binding-serpents-celestial-arrow": (b) => !!b.ikon.ranged,
+    "infinite-blades-celestial-arrow": (b) => !!b.ikon.ranged,
+    "mated-birds-in-paired-flight": (b) => !!b.ikon.thrown,
+    "shield-of-stone": (b) => b.worn === "mirrored-aegis" && ONE_HANDED.has(b.weapon),
+    "as-a-thousand-soldiers": (b) => b.dominion === "plunderer-of-the-hives-riches",
+    "raise-island": (b) => ["restless-as-the-tide", "born-of-the-bones-of-the-earth"].includes(b.dominion),
     "branched-tree-of-pain": (b) => ["piercing", "slashing"].includes(b.ikon.weapon.type),
 };
 
@@ -178,26 +189,14 @@ const MARKS = catalogueMarks({
             "divine-weapon-mastery", "burnished-armor-expertise", "mortality-reforged", "deific-mastery", "perception-mastery", "burnished-armor-mastery"],
     },
     inert: {
-        "drawing and stowing weapons, leaping and thrown range have nothing to change in the benchmark's fights": ["lightning-swap", "hurl-at-the-horizon", "leap-the-falls", "only-the-worthy", "journey-of-the-sky-chariot"],
-        "the Builds here do not Trip a larger creature": ["topple-the-titans"],
+        "drawing and stowing weapons, leaping and thrown range have nothing to change in the benchmark's fights": ["lightning-swap", "leap-the-falls", "journey-of-the-sky-chariot"],
         "a skill check on another creature's weapon, or the theft and lore epithets, change nothing in a fight here": ["extract-vow-of-nonviolence", "teacher-of-heroes", "thief-of-moonlight", "the-deft"],
         "spell effects for exploration and downtime": ["strike-rivers-seize-winds", "remake-the-world"],
-        "the exemplar's Builds use no shield": ["shield-block", "shield-of-stone"],
     },
     unmodelled: {
-        "the Roster's regeneration and fast healing are not played, so there is nothing for the mark to turn back": ["red-gold-mortality"],
-        "a thrown or ranged ikon feat the Builds here do not carry (twin thrown ikons, binding serpents, homing missiles)": ["twin-stars", "mated-birds-in-paired-flight", "binding-serpents-celestial-arrow", "infinite-blades-celestial-arrow"],
-        "a fourth ikon is not fielded": ["additional-ikon"],
-        "Unravel the Future's retroactive +1 is not played": ["follow-the-threads-of-fate"],
-        "Tangle in Riddle (stupefied and confused on a body ikon) is not written": ["riddle-the-sphinx"],
-        "a battle form (Enlarge and Moon Frenzy) on a body or worn ikon is not played": ["warped-by-rage"],
-        "a 3-action Heal or Harm through three ikons in turn is not played": ["complete-the-heros-journey"],
-        "Only You and I and the destined AC bonus are not played": ["destined-victory"],
-        "Shed the Mortal Skin's herb and A Challenge for Heroes' Reactive Strikes for allies are not played": ["gift-of-the-immortal-herb", "mark-of-the-sage"],
-        "invisibility and blinding through movement are not played": ["shroud-of-ghosts"],
+        "the Builds here do not Trip": ["topple-the-titans"],
+        "the ikon let go of to pin a prone foe is the Build's only weapon": ["only-the-worthy"],
         "darkness has no seat in the engine": ["sunwrecker"],
-        "the swarm's flight and the island's pillar move creatures on a grid the model does not have": ["as-a-thousand-soldiers", "raise-island"],
-        "ikon feats copied to every ikon and chosen each day are not played": ["cutting-without-blade"],
     },
 });
 
@@ -210,10 +209,23 @@ export const meta = {
     slots: slotTable(),
     handles: [
         ...PLAYED, ...ROOT, ...DOMINION, ...SOVEREIGNTY,
-        "of-verse-unbroken", "fish-from-the-falls-edge", "reach-for-immortality", "humble-strikes", "divine-spark-and-ikons", "root-epithet", "dominion-epithet", "sovereignty-epithet", "spirit-striking", "greater-spirit-striking",
+        "of-verse-unbroken", "fish-from-the-falls-edge", "reach-for-immortality", "humble-strikes", "divine-spark-and-ikons", "root-epithet", "dominion-epithet", "sovereignty-epithet", "spirit-striking", "greater-spirit-striking", "shield-block",
     ],
     partial: {
-        "divine-spark-and-ikons": "the worn ikons' transcendences (re-saves, Strides for allies) and Captivating Charm are not offered",
+        "divine-spark-and-ikons": "One Moment till Glory's new save is read as Will; Captivating Charm is used on casters, whose spells at others it stops",
+        "red-gold-mortality": "on healing by spells and abilities; the Roster's regeneration and fast healing are not played",
+        "hurl-at-the-horizon": "the Shadow Sheath's 10 feet more; a melee ikon is never thrown",
+        "additional-ikon": "a Mirrored Aegis, or a Victor's Wreath when the aegis is worn already",
+        "warped-by-rage": "Enlarge's damage and clumsiness, not its reach; Moon Frenzy's temporary Hit Points, not its fangs",
+        "gift-of-the-immortal-herb": "the ally who plucks the herb spends its reaction in place of an action",
+        "shroud-of-ghosts": "the enemies passed are up to three within half the Speed",
+        "only-you-and-i": "-",
+        "destined-victory": "the enemy saves to act on others, not to move away",
+        "raise-island": "the pillar is not played; those swept are brought beside the exemplar",
+        "as-a-thousand-soldiers": "the flight is read as a 50-foot line",
+        "cutting-without-blade": "one more ikon feat: Shroud of Ghosts, or Crown of Rule when it is held already",
+        "binding-serpents-celestial-arrow": "the immobilization lasts two of the target's turns (no Escape)",
+        "shield-block": "with the Mirrored Aegis and a one-handed weapon ikon",
         "dancer-in-the-seasons": "the critical hit's Step has nothing to gain on the one line",
         "restless-as-the-tide": "the transcendence's Step or push is not played",
         "born-of-the-bones-of-the-earth": "the difficult terrain is not played; the immobilization lasts a round (no Escape)",
@@ -248,6 +260,10 @@ export function buildOf(level, subclass, picks = {}) {
         const f = picks[l] ?? line[l];
         if (f && f !== "none" && (!NEEDS[f] || NEEDS[f](b))) b.feats.add(f);
     }
+    // cutting-without-blade.json (20th): an ikon feat of 16th level or lower chosen each day.
+    if (b.feats.has("cutting-without-blade")) b.feats.add(b.feats.has("shroud-of-ghosts") ? "crown-of-rule" : "shroud-of-ghosts");
+    // additional-ikon.json (8th): a fourth.
+    b.extra = b.feats.has("additional-ikon") ? (b.worn === "mirrored-aegis" ? "victors-wreath" : "mirrored-aegis") : null;
     return b;
 }
 
@@ -256,7 +272,7 @@ export function buildOf(level, subclass, picks = {}) {
 /* ------------------------------------------------------------------------------------------------ */
 
 function ex(actor) {
-    return (actor.memory.exemplar ??= { spark: null, transRound: -1, shiftRound: -1, last: null, onceFoes: new Set(), onceAllies: new Set(), proud: null, crash: false, charged: false, aura: false, critRound: -1, marked: new Set(), forceDie: null, flowUsed: false, rapidUsed: false });
+    return (actor.memory.exemplar ??= { spark: null, transRound: -1, shiftRound: -1, last: null, onceFoes: new Set(), onceAllies: new Set(), done: new Set(), gold: new Set(), proud: null, crash: false, charged: false, aura: false, critRound: -1, marked: new Set(), forceDie: null, flowUsed: false, rapidUsed: false });
 }
 
 /** Put the spark in `ikon`: the immanence effects on the exemplar and its auras. */
@@ -271,6 +287,8 @@ function setSpark(fight, owner, cfg, ikon) {
     } else owner.memory.reachOn = false;
     if (ikon === "scar-of-the-survivor") mods.push({ domains: ["fortitude"], value: 1, type: "status" });
     if (ikon === "bands-of-imprisonment") mods.push({ domains: ["will"], value: 1, type: "status" });
+    // Thousand-League Sandals: +10 feet status to Speed.
+    owner.spec.speed = ikon === "thousand-league-sandals" ? 35 : 25;
     if (mods.length) addEffect(owner, { slug: `immanence:${ikon}`, feature: NAMES[ikon] ?? cfg.b.ikon.name, modifiers: mods }, owner.id);
     refreshAura(fight, owner, cfg);
 }
@@ -287,6 +305,29 @@ function refreshAura(fight, owner, cfg) {
     }
 }
 
+/** The best of an ikon's own transcendences, were the spark in it now. */
+function bestTranscendence(fight, owner, cfg, ikon, actionsLeft) {
+    const s = ex(owner);
+    const was = { spark: s.spark, trans: s.transRound };
+    const left = was.trans === fight.round ? 3 : actionsLeft;
+    s.spark = ikon;
+    s.transRound = -1;
+    let best = 0;
+    for (const a of cfg.transcendences) {
+        if (a.ikon !== ikon || a.cost > left) continue;
+        for (const cand of a.candidates(fight, owner, { actionsLeft: left })) best = Math.max(best, a.score(fight, owner, cand, { actionsLeft: left }));
+    }
+    s.spark = was.spark;
+    s.transRound = was.trans;
+    return best;
+}
+
+/** What going there to transcend is worth: one transcendence a round, so it is over the weapon ikon's own, given up for it. */
+function transcendenceWorth(fight, owner, cfg, ikon, actionsLeft) {
+    const best = bestTranscendence(fight, owner, cfg, ikon, actionsLeft);
+    return best > 0 ? 0.5 * Math.max(0, best - 0.6 * bestTranscendence(fight, owner, cfg, cfg.b.weapon, 3)) : 0;
+}
+
 /** What having the spark in `ikon` is worth for the rest of this turn and the next (a steer, not credit). */
 function sparkWorth(fight, owner, cfg, ikon, actionsLeft) {
     const foes = foesOf(fight, owner);
@@ -297,6 +338,12 @@ function sparkWorth(fight, owner, cfg, ikon, actionsLeft) {
         const trans = ex(owner).transRound !== fight.round && actionsLeft >= 2 ? 0.5 * Math.max(1, threatPerAction(fight, owner)) : 0;
         return bonus + trans;
     }
+    const rage = cfg.b.feats.has("warped-by-rage") && ikon === cfg.b.body ? 4 * 0.6 * 2 : 0;
+    return rage + immanenceWorth(fight, owner, cfg, ikon, foes) + transcendenceWorth(fight, owner, cfg, ikon, actionsLeft);
+}
+
+/** What a body or a worn ikon's immanence is worth while the spark dwells there. */
+function immanenceWorth(fight, owner, cfg, ikon, foes) {
     const allies = alliesOf(fight, owner).filter((a) => isUp(a) && distance(a, owner) <= 15);
     switch (ikon) {
         case "victors-wreath": return allies.reduce((s, a) => s + 0.1 * threatPerAction(fight, a), 0) * 2;
@@ -304,6 +351,7 @@ function sparkWorth(fight, owner, cfg, ikon, actionsLeft) {
         case "skin-hard-as-horn": return Math.floor(cfg.level / 2) * Math.min(2, foes.filter((f) => distance(f, owner) <= 10).length) * 1.2;
         case "gaze-sharp-as-steel": return 0.1 * foes.filter((f) => f.spec.actions.some(isRanged)).reduce((s, f) => s + threatPerAction(fight, f), 0);
         case "eye-catching-spot": return 0.05 * pressureOn(fight, owner);
+        case "thousand-league-sandals": return foes.every((f) => distance(f, owner) > 30) ? 0.4 * threatPerAction(fight, owner) : 0.2;
         case "scar-of-the-survivor": return owner.hp < owner.maxHp * 0.6 ? 0.5 * cfg.level : 0.3;
         default: return 0.2;
     }
@@ -311,7 +359,7 @@ function sparkWorth(fight, owner, cfg, ikon, actionsLeft) {
 
 /** Where a transcendence flings the spark: the other ikon worth most now. */
 function bestOther(fight, owner, cfg, from) {
-    const ikons = [cfg.b.weapon, cfg.b.body, cfg.b.worn].filter((i) => i !== from);
+    const ikons = cfg.ikons.filter((i) => i !== from);
     return ikons.reduce((best, i) => (sparkWorth(fight, owner, cfg, i, owner.actionsLeft) > sparkWorth(fight, owner, cfg, best, owner.actionsLeft) ? i : best));
 }
 
@@ -321,7 +369,7 @@ function shiftImmanence(cfg) {
         candidates: (fight, owner) => {
             const s = ex(owner);
             if (s.shiftRound === fight.round) return [];
-            return [cfg.b.weapon, cfg.b.body, cfg.b.worn].filter((i) => i !== s.spark).map((i) => ({ targets: [], ikon: i }));
+            return cfg.ikons.filter((i) => i !== s.spark).map((i) => ({ targets: [], ikon: i }));
         },
         score: (fight, owner, cand, state) => sparkWorth(fight, owner, cfg, cand.ikon, state.actionsLeft) - sparkWorth(fight, owner, cfg, ex(owner).spark, state.actionsLeft),
         run: (fight, owner, choice) => {
@@ -426,7 +474,7 @@ function afterTranscend(fight, owner, cfg, affected = []) {
 /** A transcendence action: needs the spark in `ikon`, once a round; the spark is flung on, then an epithet fires. */
 function transcend(cfg, ikon, o) {
     return {
-        id: o.id, name: o.name, feature: o.name, kind: "custom", cost: o.cost, traits: ["divine", "transcendence", ...(o.traits ?? [])],
+        id: o.id, ikon, name: o.name, feature: o.name, kind: "custom", cost: o.cost, traits: ["divine", "transcendence", ...(o.traits ?? [])],
         attacksCounted: o.attacksCounted, transcendence: true, ...(o.frequency ? { frequency: o.frequency } : {}),
         candidates: (fight, owner, state) => {
             const s = ex(owner);
@@ -440,6 +488,7 @@ function transcend(cfg, ikon, o) {
         run: (fight, owner, choice) => {
             const s = ex(owner);
             s.transRound = fight.round;
+            s.done.add(ikon);
             o.run(fight, owner, choice);
             if (!isUp(owner)) return;
             setSpark(fight, owner, cfg, bestOther(fight, owner, cfg, ikon));
@@ -1066,6 +1115,9 @@ function exemplarPlugin(cfg) {
 /*  The spec                                                                                         */
 /* ------------------------------------------------------------------------------------------------ */
 
+/** What exemplar/extras.mjs takes from here. */
+const KIT = { ex, transcend, cfgStrike, inReach };
+
 const LIGHT_MEDIUM = [
     { name: "studded leather armor", category: "light", item: 2, dexCap: 3 },
     { name: "leather armor", category: "light", item: 1, dexCap: 4 },
@@ -1092,7 +1144,10 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         id: w.id, name: `${w.id} (${ik.name})`, feature: ik.name, group: w.group,
     };
     const immanence = (ik.perDie ?? 0) * dice;
+    if (ik.thrown && b.feats.has("hurl-at-the-horizon")) main.range += 10;
     const cfg = {
+        ikons: [b.weapon, b.body, b.worn, ...(b.extra ? [b.extra] : [])], shielded: b.worn === "mirrored-aegis" && ONE_HANDED.has(b.weapon),
+        athletics: skillModifier(c.attr.str, 1, level),
         level, b, main, dice, immanence, immanenceAlt: ((ik.persistentPerDie ?? 0) + (ik.splashPerDie ?? 0)) * dice,
         compliantGold: b.feats.has("compliant-gold"),
         deception: skillModifier(c.attr.cha, b.root === "the-cunning" ? primarySkill(level) : 0, level),
@@ -1100,7 +1155,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     };
     cfg.reachStrike = { ...main, id: `${w.id}-compliant`, reach: (main.reach ?? 5) + ((w.traits ?? []).includes("reach") ? 10 : 5) };
 
-    const actions = [main, ...(cfg.compliantGold ? [{ ...cfg.reachStrike, needs: "spark" }] : []), shiftImmanence(cfg), ...weaponTranscendences(cfg), ...bodyTranscendences(cfg), ...featActions(cfg)];
+    const actions = [main, ...(cfg.compliantGold ? [{ ...cfg.reachStrike, needs: "spark" }] : []), shiftImmanence(cfg), ...weaponTranscendences(cfg), ...bodyTranscendences(cfg), ...featActions(cfg), ...extraActions(KIT, cfg)];
+    cfg.transcendences = actions.filter((a) => a.transcendence);
     // vow-of-mortal-defiance.json (1st, 1 action, not for the sanctified): swear against a holy or unholy creature within 60 feet until it or the vow's maker is down.
     if (b.feats.has("vow-of-mortal-defiance") && !b.feats.has("sanctified-soul")) {
         actions.push({
@@ -1120,8 +1176,6 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     if (b.sovereignty) slugs.push(b.sovereignty);
     const coverage = coverageOf(meta, slugs);
     coverage.modelled.push(ik.name, NAMES[b.body], NAMES[b.worn]);
-    if (b.body === "eye-catching-spot") coverage.unmodelled.push({ item: NAMES[b.body], what: "Captivating Charm's fascinated has no seat in the engine" });
-    if (["victors-wreath", "bands-of-imprisonment", "thousand-league-sandals", "mirrored-aegis"].includes(b.worn)) coverage.unmodelled.push({ item: NAMES[b.worn], what: b.worn === "thousand-league-sandals" ? "its Speed bonus and Marathon Dash are not played" : "its transcendence is not offered" });
 
     return {
         id: seat, name: "Exemplar", side: "party", level, subclass: b.weapon,
@@ -1130,12 +1184,13 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         attributes: c.attr,
         skills: { athletics: skillModifier(c.attr.str, 1, level), intimidation: cfg.intimidation, deception: cfg.deception },
         saveAdjustments: saveAdjustmentsAt(CLS, level),
-        reactions: b.feats.has("reactive-strike") ? ["reactive-strike"] : [],
+        reactions: [...(b.feats.has("reactive-strike") ? ["reactive-strike"] : []), ...(cfg.shielded ? ["shield-block"] : [])],
+        ...(cfg.shielded ? { shield: { ac: 2, hardness: shieldHardness(level) } } : {}),
         // energized-spark.json (1st): spirit damage as fire, the element the Roster is weakest to; sanctified-soul.json (1st): holy for the Builds, whose spirit damage carries it.
         ...(b.feats.has("energized-spark") ? { typeSwap: { spirit: ["fire"] } } : {}),
         ...(b.feats.has("sanctified-soul") ? { traits: ["holy"] } : {}),
         actions,
-        plugins: [exemplarPlugin(cfg)],
+        plugins: [exemplarPlugin(cfg), extraPlugin(KIT, cfg)],
         policy: {
             score: (cand, { actor }) => {
                 const a = cand.action;
