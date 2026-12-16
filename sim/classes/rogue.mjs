@@ -125,9 +125,9 @@ const PLAYED = {
     2: ["unbalancing-blow", "brutal-beating", "distracting-feint", "underhanded-assault"],
     4: ["poison-weapon", "dread-striker", "the-harder-they-fall", "head-stomp"],
     6: ["gang-up", "analyze-weakness", "sly-disarm", "twist-the-knife", "skirmish-strike"],
-    8: ["opportune-backstab", "improved-poison-weapon", "nimble-roll", "sidestep", "sly-striker"],
+    8: ["opportune-backstab", "improved-poison-weapon", "nimble-roll", "sidestep", "sly-striker", "tactical-entry", "blind-fight"],
     10: ["precise-debilitations", "heartless-debilitations", "nimble-strike", "tactical-debilitations", "vicious-debilitations"],
-    12: ["bloody-debilitation", "critical-debilitation", "preparation"],
+    12: ["bloody-debilitation", "critical-debilitation", "preparation", "spring-from-the-shadows"],
     14: ["instant-opening", "defensive-roll", "leave-an-opening"],
     16: ["dispelling-slice"],
     18: ["powerful-sneak"],
@@ -175,15 +175,12 @@ const MARKS = {
     "ricochet-stance-rogue": inert("thrown weapons; no rogue line throws"),
     "sawtooth-grapple": unmodelled("needs a sawtooth saber and Grapple; not written"),
     "swipe-souvenir": inert("a Steal when escaping a grab; nothing in a fight"),
-    "tactical-entry": unmodelled("a free Stride before anyone acts; positioning, not written"),
-    "blind-fight": unmodelled("not played: «concealed and hidden attackers; no benchmark creature conceals itself» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
     "methodical-debilitations": unmodelled("no flanking or no cover AC; the engine's flanking cannot be withheld from one creature"),
     "sneak-adept": inert("Sneak; stealth in combat is not modelled"),
     "haft-beatdown": unmodelled("needs Haft Striker Stance; no rogue line wields a haft"),
     "fantastic-leap": unmodelled("a jump and a Strike; jumping is not modelled"),
     "felling-shot": unmodelled("not played: «knocks a flier down; no benchmark creature flies» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
     "ricochet-feint": inert("needs Ricochet Stance and a thrown weapon"),
-    "spring-from-the-shadows": unmodelled("needs to be hidden or undetected; stealth in combat is not modelled"),
     "reactive-interference": unmodelled("disrupts an enemy's reaction; the engine's Reactive Strike cannot be interrupted"),
     "stay-down": unmodelled("disrupts Stand; the engine's Stand cannot be interrupted"),
     "sense-the-unseen": unmodelled("not played: «undetected creatures; none in the benchmark» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
@@ -364,6 +361,7 @@ function makeRogue(cfg) {
         const m = mem(owner).marks.get(target);
         if (m && !(m.meleeOnly && isRanged(action))) return true;
         if (surprise && fight.round === 1 && !mem(owner).acted.has(target)) return true;
+        if (mem(owner).hidden?.has(target)) return true;
         if (has("dread-striker") && target.conditions.has("frightened")) return true;
         if (has("gang-up") && !isRanged(action) && distance(owner, target) <= reachOf(owner)
             && fight.combatants.some((a) => a !== owner && a.side === owner.side && isUp(a) && reachOf(a) > 0 && distance(a, target) <= reachOf(a))) return true;
@@ -914,8 +912,18 @@ function roguePlugin(R, strikes) {
     return {
         id: `rogue-${R.racket}`,
         on: {
-            encounterStart: ({ owner }) => {
+            encounterStart: ({ fight, owner }) => {
                 owner.memory.rogue = { ...freshMemory(), poisoned: R.has("poison-weapon") };
+                // Stealth for initiative (tactical-entry.json, 8th; spring-from-the-shadows.json, 12th): the foes that do not notice the rogue are ones it is hidden from; with Tactical Entry a Stride first, which triggers nothing.
+                if (R.has("tactical-entry") || R.has("spring-from-the-shadows")) {
+                    const m = owner.memory.rogue;
+                    m.hidden = new Set();
+                    for (const f of foesOf(fight, owner)) {
+                        if (rollSkill(fight, owner, { skill: "stealth", base: R.skills.stealth, target: f, dcBase: perceptionDC(f), dcDomains: PERCEPTION_DC }).degree >= 2) m.hidden.add(f);
+                    }
+                    const nearest = foesOf(fight, owner).filter((f) => m.hidden.has(f)).sort((a, b) => distance(owner, a) - distance(owner, b))[0];
+                    if (R.has("tactical-entry") && nearest) moveToward(null, owner, nearest, owner.spec.speed ?? 25, reachOf(owner));
+                }
             },
             turnStart: ({ owner, actor }) => {
                 const m = mem(owner);
@@ -1015,6 +1023,7 @@ function roguePlugin(R, strikes) {
                 demoralize(fight, owner, R, next, 2, { id: "youre-next" });
             },
             strike: ({ fight, owner, actor, target, action, degree }) => {
+                if (actor === owner) mem(owner).hidden?.delete(target);
                 if (actor !== owner) {
                     // Opportune Backstab: an ally's melee hit on a creature in the rogue's reach.
                     if (R.has("opportune-backstab") && actor.side === owner.side && degree >= 2 && !isRanged(action) && isUp(target)
@@ -1096,6 +1105,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const strike = {
         ...weaponStrike(c, { ...w, attribute: finesseAttr(w), damageAttribute: r.damageAttribute, extra: sneak(w.type) }),
         group: w.group,
+        // blind-fight.json (8th): no flat check to target a concealed creature.
+        ...(feats.has("blind-fight") ? { ignoresConcealed: true } : {}),
     };
     const strikes = [strike];
     const twin = feats.has("twin-feint") && !w.traits.includes("two-hand");
@@ -1156,6 +1167,19 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             run: (fight, actor, choice) => {
                 if (distance(actor, choice.targets[0]) > (base.reach ?? 5)) moveToward(fight, actor, choice.targets[0], 5, 5);
                 strikeAction(fight, actor, { action: base, targets: choice.targets });
+            },
+        });
+    }
+    // spring-from-the-shadows.json (12th, 1 action): Stride up to the Speed to a creature the rogue is hidden from and Strike it, still hidden until after the Strike.
+    if (feats.has("spring-from-the-shadows")) {
+        actions.push({
+            id: "spring-from-the-shadows", name: "Spring from the Shadows", feature: "spring-from-the-shadows", kind: "custom", cost: 1, traits: ["attack", "move"],
+            candidates: (fight, actor) => [...(mem(actor).hidden ?? [])].filter((f) => isUp(f) && distance(actor, f) - reachOf(actor) <= (actor.spec.speed ?? 25)).map((f) => ({ targets: [f] })),
+            score: (fight, actor, cand, state) => R.strikeScore(fight, actor, strikes[0], cand.targets[0], state.attacksMade, state.actionsLeft - 1, true) + 1,
+            run: (fight, actor, choice) => {
+                const t = choice.targets[0];
+                if (distance(actor, t) > reachOf(actor)) moveToward(null, actor, t, actor.spec.speed ?? 25, reachOf(actor));
+                R.rogueStrike(fight, actor, strikes[0], t, { force: true });
             },
         });
     }
