@@ -71,7 +71,7 @@ const HAND_SPELLS = {
     quandary: (c, rank) => EXTRA_SPELLS.quandary(c, rank, rank),
     // spells/rank-8/confusing-colors.json: a 20-foot burst within 120 feet; Will or confused for 1d4 rounds (read as 2), stunned on a critical failure.
     "confusing-colors": (c, rank) => ({ id: `confusing-colors-${rank}`, name: "Confusing Colors", kind: "save", cost: 2, rank, range: 120, dc: "spell", save: "will", area: { type: "burst", size: 20 }, traits: ["concentrate", "illusion", "incapacitation", "manipulate", "visual"], spell: true, resource: { slot: rank }, incapacitation: true,
-        effects: { failure: [cond("confused", 1, 2)], criticalFailure: [cond("stunned", 3)] }, worth: (fight, actor, cand) => 0.8 * cand.targets.reduce((s, t) => s + (t.side === actor.side ? -1 : 1) * 2 * threatPerAction(fight, t), 0) }),
+        effects: { failure: [cond("confused", 1, 2)], criticalFailure: [cond("stunned", 3)] }, worth: (fight, actor, cand) => 0.35 * cand.targets.reduce((s, t) => s + (t.side === actor.side ? -1 : 1) * 2 * threatPerAction(fight, t), 0) }),
     // spells/rank-7/true-target.json, 1 action, 60 feet: each ally's first attack on the creature before the next turn is rolled twice.
     "true-target": (c, rank) => ({ id: `true-target-${rank}`, name: "True Target", kind: "custom", cost: 1, rank, range: 60, traits: ["concentrate", "fortune", "prediction"], spell: true, resource: { slot: rank }, feature: "true-target",
         candidates: (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= 60).map((f) => ({ targets: [f] })),
@@ -215,7 +215,7 @@ export const meta = {
     },
     handles: PLAYED,
     partial: {
-        "the-tangible-dream": "figment's amp only (the flank); hologram cage's amp only, read as standing until the next turn; containment, etheric shards and scintillating safeguard are not cast",
+        "the-tangible-dream": "imaginary weapon is used on a foe that has come up, never walked up to; figment's amp only (the flank); hologram cage's amp only, read as standing until the next turn; containment, etheric shards and scintillating safeguard are not cast",
         "the-infinite-eye": "detect magic's amp only; foresee the path's amp reaches one ally",
         "the-unbound-step": "distortion lens and tesseract tunnel are not played; warp step is cast to get away from a foe; ghostly shift's amp is read on a foe beside where a move ends",
         "the-distant-grasp": "telekinetic hand's amp is not Sustained; vector screen's counterattack and dancing blade's guard and push are not played",
@@ -451,13 +451,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     // Unleashed variants only while unleashed (and the plain ones not, where a variant exists); psyche actions only while
     // unleashed; Violent Unleash only in the turn the psyche was unleashed; Psi Burst once a round.
     const hasVariant = new Set(actions.filter((a) => a.unleashedOnly).map((a) => a.name.replace(" [Unleashed]", "")));
-    const gate = (cand, { fight, actor, state }) => {
+    const gate = (cand, { fight, actor }) => {
         const a = cand.action;
-        // Imaginary Weapon is the one touch cantrip: its mind comes up to a foe only to use it this very turn.
-        if (a.kind === "stride" && subclass === "the-tangible-dream") {
-            const near = Math.min(...foesOf(fight, actor).filter(isUp).map((f) => distance(actor, f)));
-            if (near <= 60 && !((state?.actionsLeft ?? actor.actionsLeft) >= 3 && near > 5 && near <= 30)) return 0;
-        }
         const on = unleashed(fight, actor);
         if (a.unleashedOnly && !on) return 0;
         if (!a.unleashedOnly && on && hasVariant.has(a.name ?? a.id)) return 0;

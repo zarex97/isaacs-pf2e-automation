@@ -14,8 +14,8 @@ import { DOMAINS } from "../../rules/modifiers.mjs";
 import { applyEffects, dealDamage, saveAction, strike, traitsOf } from "../../engine/actions.mjs";
 import { strikeEV } from "../../engine/ev.mjs";
 import { addObstacle, removeObstacles, retreat } from "../../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp } from "../../engine/state.mjs";
-import { effectValue, pressureOn, scoreOf, threatPerAction } from "../../policy/greedy.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../../engine/state.mjs";
+import { effectValue, scoreOf, threatPerAction } from "../../policy/greedy.mjs";
 import { checkOddsOf, rollCheck } from "../paizo.mjs";
 import { worthOf } from "../walls.mjs";
 
@@ -28,6 +28,24 @@ const custom = (id, name, rank, o) => ({ id, name, kind: "custom", cost: 1, rank
 const friends = (fight, actor, range, self = true) => alliesOf(fight, actor, self).filter((a) => isUp(a) && !a.spec.companionOf && distance(actor, a) <= range);
 const single = (list) => list.map((t) => ({ targets: [t] }));
 const nearestFoe = (fight, c) => foesOf(fight, c).filter(isUp).sort((a, b) => distance(c, a) - distance(c, b))[0];
+
+/**
+ * What the attacks on `c` before the next turn are likely to be worth: each foe's about one and a half good attacks, shared
+ * among those it can reach as it stands, or thinly over the party when it can reach nobody. `pressureOn` is every foe on
+ * the one creature, several times what it takes.
+ */
+export function likelyOn(fight, c) {
+    const party = alliesOf(fight, c).filter((a) => isUp(a));
+    let total = 0;
+    for (const f of foesOf(fight, c)) {
+        if (!isUp(f)) continue;
+        const r = reachOf(f);
+        const near = party.filter((a) => distance(a, f) <= r);
+        const share = near.includes(c) ? 1 / near.length : near.length ? 0 : 0.5 / party.length;
+        total += 1.5 * share * threatPerAction(fight, f);
+    }
+    return total;
+}
 
 /** The Hardness of the shield cantrip: 5, and 5 more every two ranks. */
 const hardness = (rank) => 5 * (1 + Math.floor((rank - 1) / 2));
@@ -54,14 +72,14 @@ export function handCantrips(mind, c, rank, level, amped) {
     const both = (base, amp) => out.push(base, amped(base, amp));
     if (mind === "the-tangible-dream") {
         // imaginary-weapon.json (surface), touch: 2d6 (+1d6 a rank) force, pushed 10 feet on a critical hit; amp: two targets, the penalty after both, 2d6 a rank.
+        // Both are written by hand, not as the spec's own Strike: one with a 5-foot reach makes the engine take a caster at the back for a melee fighter (it closes, and its threat is read as that of the weapon).
         const weapon = { id: "imaginary-weapon", name: "Imaginary Weapon", kind: "strike", cost: 2, rank, reach: 5, attack: c.spellAttack, damage: [{ formula: `${1 + rank}d6`, type: "force" }], traits: [...TRAITS, "attack", "force", "manipulate"],
             spell: true, cantrip: true, psi: true, onCrit: [{ type: "push", feet: 10 }] };
-        const big = (fight, actor) => ({ ...weapon, damage: [{ formula: `${2 * rank}d6${cfgBoost(fight, actor, rank)}`, type: "force" }], feature: "imaginary-weapon" });
-        out.push(weapon, amped(custom("imaginary-weapon", "Imaginary Weapon", rank, {
-            cost: 2, traits: ["attack", "force", "manipulate"],
+        const swing = (amp) => (fight, actor) => ({ ...weapon, damage: [{ formula: `${amp ? 2 * rank : 1 + rank}d6${cfgBoost(fight, actor, rank)}`, type: "force" }], feature: "imaginary-weapon" });
+        const lash = (amp, big = swing(amp)) => ({
             candidates: (fight, actor) => {
                 const near = foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= 5);
-                return near.length >= 2 ? [{ targets: near.sort((a, b) => threatPerAction(fight, b) - threatPerAction(fight, a)).slice(0, 2) }] : single(near);
+                return amp && near.length >= 2 ? [{ targets: near.sort((a, b) => threatPerAction(fight, b) - threatPerAction(fight, a)).slice(0, 2) }] : single(near);
             },
             score: (fight, actor, cand, state) => cand.targets.reduce((s, t) => s + scoreOf(fight, actor, { action: big(fight, actor), targets: [t] }, state), 0),
             run: (fight, actor, choice) => {
@@ -69,14 +87,15 @@ export function handCantrips(mind, c, rank, level, amped) {
                 for (const t of choice.targets) if (isUp(t) && isUp(actor)) strike(fight, actor, { action: big(fight, actor), targets: [t] }, { attacksMade: made });
                 actor.attacksMade = made + choice.targets.length;
             },
-        }), {}));
+        });
+        both(custom("imaginary-weapon", "Imaginary Weapon", rank, { cost: 2, traits: ["attack", "force", "manipulate"], ...lash(false) }), lash(true));
         // shield.json, 30 feet onto an ally: +1 circumstance to AC, and the psychic's own Shield Block with it, spells too. Amp: three layers, raised again by a Sustain.
         const raise = (fight, actor, t, layers) => {
             const m = psiState(actor);
             m.shield = { bearer: t.id, layers, from: m.shield?.from ?? fight.round, rank };
             addEffect(t, { slug: "psi-shield", feature: "shield", modifiers: [{ domains: ["ac"], value: 1, type: "circumstance" }], expiry: { of: actor.id, phase: "start", turns: 1 } }, actor.id);
         };
-        const worth = (fight, t, layers) => 0.05 * pressureOn(fight, t) + 0.6 * Math.min(hardness(rank), 0.5 * pressureOn(fight, t)) * (layers > 1 ? 1.8 : 1);
+        const worth = (fight, t, layers) => 0.05 * likelyOn(fight, t) + 0.25 * Math.min(hardness(rank), likelyOn(fight, t)) * (layers > 1 ? 1.5 : 1);
         const ward = (layers) => ({
             candidates: (fight, actor) => (psiState(actor).shieldGone || psiState(actor).shield ? [] : single(friends(fight, actor, 30))),
             score: (fight, actor, cand) => worth(fight, cand.targets[0], layers),
@@ -109,8 +128,17 @@ export function handCantrips(mind, c, rank, level, amped) {
             };
             const free = (fight, squares) => !fight.combatants.some((x) => isUp(x) && squares.some((s) => Math.abs(s.x - x.position.x) < 5 && Math.abs(s.y - x.position.y) < 5));
             out.push(amped(custom("hologram-cage", "Hologram Cage", rank, { cost: 3, traits: ["illusion", "light", "manipulate"],
-                candidates: (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= 60).map((f) => ({ targets: [f], squares: ring(fight, f) })).filter((x) => free(fight, x.squares) && !friends(fight, actor, 1000).some((a) => distance(a, x.targets[0]) <= 10)),
-                score: (fight, actor, cand) => 0.5 * worthOf(fight, actor, { id: "hologram-cage", owner: actor.id, kind: "wall", squares: cand.squares }),
+                // Somebody must be left outside it: the party cannot reach who is in.
+                candidates: (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= 60 && foesOf(fight, actor).some((o) => isUp(o) && distance(o, f) > 10)).map((f) => ({ targets: [f], squares: ring(fight, f) })).filter((x) => free(fight, x.squares) && !friends(fight, actor, 1000).some((a) => distance(a, x.targets[0]) <= 10)),
+                score: (fight, actor, cand) => {
+                    // `worthOf` prices a wall that stands, and leaves it standing: this one is taken away again.
+                    const standing = fight.obstacles ?? [];
+                    const cage = { id: "hologram-cage", owner: actor.id, kind: "wall", squares: cand.squares };
+                    fight.obstacles = [...standing, cage];
+                    const v = worthOf(fight, actor, cage);
+                    fight.obstacles = standing;
+                    return 0.5 * v;
+                },
                 run: (fight, actor, choice) => { removeObstacles(fight, actor.id, "hologram-cage"); addObstacle(fight, { id: "hologram-cage", owner: actor.id, kind: "wall", squares: choice.squares }); },
             }), {}));
         }
@@ -128,7 +156,7 @@ export function handCantrips(mind, c, rank, level, amped) {
         // detect-magic.json's amp: +1 status (+2 from 7th rank) to saves against a caster's magic for 3 rounds.
         out.push(amped(custom("detect-magic", "Detect Magic", rank, { cost: 2, traits: ["detection", "manipulate"],
             candidates: (fight, actor) => (foesOf(fight, actor).some((f) => isUp(f) && distance(actor, f) <= 30 && f.spec.actions.some((a) => a.spell)) && !actor.effects.some((e) => e.slug === "detect-magic") ? [{ targets: [] }] : []),
-            score: (fight, actor) => 0.05 * (rank >= 7 ? 2 : 1) * 2 * pressureOn(fight, actor),
+            score: (fight, actor) => 0.05 * (rank >= 7 ? 2 : 1) * 3 * likelyOn(fight, actor),
             run: (fight, actor) => addEffect(actor, { slug: "detect-magic", feature: "detect-magic", modifiers: [{ domains: ["saving-throw"], value: rank >= 7 ? 2 : 1, type: "status" }], expiry: { of: actor.id, phase: "start", turns: 3 } }, actor.id),
         }), {}));
         // glimpse-weakness.json (surface), 60 feet: the first ally to hit the foe with a Strike deals more precision damage.
@@ -235,7 +263,7 @@ export function handCantrips(mind, c, rank, level, amped) {
         const burns = (fight, actor) => foesOf(fight, actor).some((f) => isUp(f) && f.spec.actions.some((a) => [a.type, ...(Array.isArray(a.damage) ? a.damage.map((d) => d.type) : []), ...(a.extra ?? []).map((d) => d.type)].some((t) => t === "fire" || t === "cold")));
         const stasis = (amp) => ({
             candidates: (fight, actor) => (burns(fight, actor) ? single(friends(fight, actor, 60).filter((a) => !a.effects.some((e) => e.slug === "thermal-stasis"))) : []),
-            score: (fight, actor, cand) => Math.min(2 * rank, 0.25 * pressureOn(fight, cand.targets[0])) * (amp ? 2 : 1),
+            score: (fight, actor, cand) => Math.min(2 * rank, 0.5 * likelyOn(fight, cand.targets[0])) * (amp ? 2 : 1),
             run: (fight, actor, choice) => addEffect(choice.targets[0], { slug: "thermal-stasis", feature: "thermal-stasis", resistances: { fire: 2 * rank, cold: 2 * rank }, ...(amp ? {} : { expiry: { of: actor.id, phase: "start", turns: 1 } }) }, actor.id),
         });
         both(custom("thermal-stasis", "Thermal Stasis", rank, stasis(false)), stasis(true));
