@@ -18,7 +18,7 @@ import { rollCheck } from "../paizo.mjs";
 import { levelDC } from "../inventor/core.mjs";
 import { ailments, counteractAilment, liftChance } from "../removal.mjs";
 import { summonPlugin, summonSpell, sustainSummon } from "../summons.mjs";
-import { psiState } from "./cantrips.mjs";
+import { likelyOn, psiState } from "./cantrips.mjs";
 
 const unleashed = (fight, owner) => (owner.memory.unleashedUntil ?? -1) >= fight.round;
 
@@ -32,7 +32,7 @@ export function substituteAmps(psi, { feats, modifier, rank }) {
     const with_ = (a, slug, extra = {}) => out.push({ ...a, ...extra, id: `${a.id}-${slug}`, name: `${a.name} [${slug}]`, resource: { focus: 1 }, amp: true, ampAs: slug });
     for (const a of harmful) {
         // inertial-barrier.json (6th): resistance to physical damage of 2 and the rank, to the next turn.
-        if (feats.has("inertial-barrier")) with_(a, "inertial-barrier", { worth: (fight, actor) => 0.4 * Math.min(2 + rank, 0.3 * pressureOn(fight, actor)) * 2 });
+        if (feats.has("inertial-barrier")) with_(a, "inertial-barrier", { worth: (fight, actor) => Math.min(2 + rank, 0.5 * likelyOn(fight, actor)) });
         // target-of-psychic-ire.json (16th): a cantrip of two actions or more at one creature; a d4 a rank as each of its next 3 turns begins.
         if (feats.has("target-of-psychic-ire") && (a.cost ?? 2) >= 2 && aimed(a)) with_(a, "target-of-psychic-ire", { worth: (fight, actor, cand) => Math.min(cand.targets[0].hp, 3 * 2.5 * rank * 0.6) });
         // warp-space.json (2nd): cast as from a square up to 30 feet off: that much farther, and round what stands between.
@@ -71,7 +71,7 @@ export function featActions({ feats, level, occultism, slots, top }) {
         out.push({
             id: "astral-tether", kind: "custom", cost: 1, traits: ["occult", "psychic"], feature: "astral-tether",
             candidates: (fight, actor) => (psiState(actor).tether ? [] : alliesOf(fight, actor, false).filter((a) => isUp(a) && !a.spec.companionOf && distance(actor, a) <= 60).sort((a, b) => pressureOn(fight, b) - pressureOn(fight, a)).slice(0, 1).map((a) => ({ targets: [a] }))),
-            score: (fight, actor, cand) => (actor.focus > 0 && actor.spec.actions.some((a) => a.tempHp || a.ampAs === "inertial-barrier") ? 0.08 * pressureOn(fight, cand.targets[0]) : 0),
+            score: (fight, actor, cand) => (actor.focus > 0 && actor.spec.actions.some((a) => a.tempHp || a.ampAs === "inertial-barrier") ? 0.25 * likelyOn(fight, cand.targets[0]) : 0),
             run: (fight, actor, choice) => { psiState(actor).tether = choice.targets[0].id; },
         });
     }
@@ -90,7 +90,7 @@ export function featActions({ feats, level, occultism, slots, top }) {
         out.push({
             id: "scour-the-library", kind: "custom", cost: 1, psycheAction: true, traits: ["psyche", "psychic"], feature: "scour-the-library",
             candidates: (fight, actor) => (actor.effects.some((e) => e.slug === "scour-the-library") ? [] : foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= 60).sort((a, b) => threatPerAction(fight, b) - threatPerAction(fight, a)).slice(0, 1).map((f) => ({ targets: [f] }))),
-            score: (fight, actor) => 0.05 * (threatPerAction(fight, actor) + pressureOn(fight, actor)),
+            score: (fight, actor) => 0.05 * (threatPerAction(fight, actor) + likelyOn(fight, actor)),
             run: (fight, actor, choice) => {
                 const r = rollCheck(fight, actor, { base: occultism, domains: DOMAINS.skill("occultism"), dcBase: levelDC(choice.targets[0].level ?? level) });
                 if (r.degree >= 2) addEffect(actor, { slug: "scour-the-library", feature: "scour-the-library", modifiers: [{ domains: ["attack", "ac"], value: r.degree === 3 ? 2 : 1, type: "circumstance" }], expiry: { of: actor.id, phase: "start", turns: 1 } }, actor.id);
