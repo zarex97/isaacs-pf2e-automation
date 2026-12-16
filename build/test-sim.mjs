@@ -104,6 +104,8 @@ check("stacking: untyped penalties add up", stack([mod(-1, "untyped"), mod(-1, "
          applyIWR(new Map([["spirit", 10]]), { weaknesses: { holy: 5 }, tags: ["holy"] }).total, applyIWR(new Map([["spirit", 10]]), { weaknesses: { holy: 5 } }).total,
          applyIWR(new Map([["fire", 10]]), { immunities: ["mental"], tags: ["mental"] }).total],
         [5, 7, 15, 10, 0]);
+    check("IWR: a weakness to a trait applies once to a blow of two types",
+        applyIWR(new Map([["slashing", 10], ["spirit", 5]]), { weaknesses: { holy: 5 }, tags: ["holy"] }).total, 20);
     check("IWR: a resistance an exception gets past",
         [applyIWR(new Map([["slashing", 10]]), { resistances: { physical: 5 }, exceptions: { physical: ["silver"] }, tags: ["silver"] }).total,
          applyIWR(new Map([["slashing", 10]]), { resistances: { physical: 5 }, exceptions: { physical: ["silver"] } }).total,

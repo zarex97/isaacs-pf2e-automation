@@ -88,12 +88,12 @@ const DEFAULTS = {
 const FEATS = {
     1: ["cover-fire", "sword-and-pistol", "hit-the-dirt"],
     2: ["fake-out", "pistol-twirl", "risky-reload", "warning-shot", "defensive-armaments"],
-    4: ["running-reload", "paired-shots"],
+    4: ["running-reload", "paired-shots", "instant-backup"],
     6: ["snipers-aim", "phalanx-breaker", "pistoleros-challenge", "drifters-juke"],
     8: ["grit-and-tenacity"],
     10: ["called-shot", "penetrating-fire", "precious-munitions"],
     12: ["unshakable-grit", "flesh-wound"],
-    14: ["dance-of-thunder", "headshot", "disruptive-blur"],
+    14: ["dance-of-thunder", "headshot", "disruptive-blur", "two-weapon-fusillade"],
     16: ["hair-trigger", "fatal-bullet"],
     18: ["piercing-critical", "final-shot", "unerring-shot"],
     20: ["perfect-readiness"],
@@ -139,6 +139,7 @@ export const meta = {
         "gunslinger-weapon-mastery": "crossbow and firearm critical specialization is not played",
     },
     marks: {
+        "disruptive-blur": unmodelled("movement without reactions after a shot is not written"),
         "way-of-the-triggerbrand": inert("a legacy way (Lost Omens Impossible Lands), outside the remaster Subclasses"),
         "blast-lock": inert("exploration"),
         "crossbow-crack-shot": unmodelled("the crossbow line (other than the spellshot's) is not modelled"),
@@ -173,7 +174,6 @@ export const meta = {
         "blast-tackle": unmodelled("Grapple is not modelled"),
         "come-at-me": unmodelled("several Pistolero's Challenges at once are not played"),
         showstopper: unmodelled("needs Pistol Twirl against several creatures"),
-        "two-weapon-fusillade": unmodelled("the two-weapon line is not modelled"),
         "think-twice": unmodelled("needs a frightened attacker and the bonus before the roll"),
         "instant-return": unmodelled("catching a projectile is not played"),
         "ricochet-master": inert("needs Ricochet Shot"),
@@ -290,7 +290,14 @@ function fire(fight, actor, cfg, target, { variant = cfg.gun, feature, quiet = f
         // Sword and Pistol: a ranged hit within reach leaves the target off-guard to the next melee attack.
         if (cfg.feats.has("sword-and-pistol") && distance(actor, target) <= 5) m.meleeMark.add(target);
     }
-    if (misfireOnFailure && degree <= FAILURE) m.jammed = true;
+    if (misfireOnFailure && degree <= FAILURE) {
+        m.jammed = true;
+        // instant-backup.json (4th, reaction): the jammed gun dropped and a loaded spare of the same make drawn, once a fight.
+        if (cfg.feats.has("instant-backup") && !m.backup && !actor.reactionUsed) {
+            actor.reactionUsed = true;
+            Object.assign(m, { backup: true, jammed: false, loaded: true });
+        }
+    }
     // The sniper's cover ends with the attack; so does hiding.
     actor.effects = actor.effects.filter((e) => e.slug !== "take-cover" && !e.hidden);
     m.failedShot = degree === FAILURE;
@@ -994,9 +1001,29 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             score: (fight, actor, cand, state) => 0.5 * reloadWorth(fight, actor, cfg, state),
             run: (fight, actor) => { stateOf(actor).second = true; },
         });
+        // The second pistol fired once the first is empty; two-weapon-fusillade.json (14th, 1 action, flourish) fires both, the penalty rising between them.
+        const switchGun = (actor) => Object.assign(stateOf(actor), { loaded: true, second: false });
+        actions.push({
+            id: "second-pistol", kind: "custom", cost: 1, traits: ["attack"], feature: gun.name ?? gun.id,
+            candidates: (fight, actor) => (!stateOf(actor).second || stateOf(actor).loaded || stateOf(actor).jammed ? [] : foesOf(fight, actor).filter((f) => inRange(actor, cfg.gun, f)).map((f) => ({ targets: [f] }))),
+            score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: cfg.gun, targets: cand.targets }, state),
+            run: (fight, actor, choice) => { switchGun(actor); fire(fight, actor, cfg, choice.targets[0]); },
+        });
+        if (feats.has("two-weapon-fusillade")) {
+            actions.push({
+                id: "two-weapon-fusillade", kind: "custom", cost: 1, traits: ["attack", "flourish"], feature: "two-weapon-fusillade", attacksCounted: 2,
+                candidates: (fight, actor) => (!stateOf(actor).second || !stateOf(actor).loaded || stateOf(actor).jammed ? [] : foesOf(fight, actor).filter((f) => inRange(actor, cfg.gun, f)).map((f) => ({ targets: [f] }))),
+                score: (fight, actor, cand, state) => [0, 1].reduce((s, n) => s + scoreOf(fight, actor, { action: cfg.gun, targets: cand.targets }, { ...state, attacksMade: (state.attacksMade ?? 0) + n }), 0),
+                run: (fight, actor, choice) => {
+                    fire(fight, actor, cfg, choice.targets[0], { feature: "two-weapon-fusillade" });
+                    const t = isUp(choice.targets[0]) ? choice.targets[0] : foesOf(fight, actor).find((f) => isUp(f) && inRange(actor, cfg.gun, f));
+                    if (t && isUp(actor)) { switchGun(actor); fire(fight, actor, cfg, t, { feature: "two-weapon-fusillade" }); }
+                },
+            });
+        }
         if (feats.has("paired-shots")) {
             actions.push({
-                id: "paired-shots", kind: "custom", cost: 2, traits: ["attack", "flourish"], feature: "paired-shots", attacksCounted: 2,
+                id: "paired-shots", kind: "custom", cost: 2, traits: ["attack"], feature: "paired-shots", attacksCounted: 2,
                 candidates: (fight, actor) => {
                     const m = stateOf(actor);
                     if (!m.loaded || !m.second || m.jammed) return [];

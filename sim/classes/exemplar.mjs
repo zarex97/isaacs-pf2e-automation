@@ -1133,7 +1133,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         reactions: b.feats.has("reactive-strike") ? ["reactive-strike"] : [],
         // energized-spark.json (1st): spirit damage as fire, the element the Roster is weakest to; sanctified-soul.json (1st): holy for the Builds, whose spirit damage carries it.
         ...(b.feats.has("energized-spark") ? { typeSwap: { spirit: ["fire"] } } : {}),
-        ...(b.feats.has("sanctified-soul") || b.feats.has("energized-spark") ? { traits: ["holy"] } : {}),
+        ...(b.feats.has("sanctified-soul") ? { traits: ["holy"] } : {}),
         actions,
         plugins: [exemplarPlugin(cfg)],
         policy: {
