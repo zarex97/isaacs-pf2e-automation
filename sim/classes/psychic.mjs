@@ -39,8 +39,8 @@
  * silent whisper a debuffer; the tangible dream and infinite eye support; the unbound step weakest in a fight (RPGBOT).
  */
 import { addEffect } from "../rules/conditions.mjs";
-import { heal } from "../engine/actions.mjs";
-import { alliesOf, distance } from "../engine/state.mjs";
+import { dealDamage, heal } from "../engine/actions.mjs";
+import { alliesOf, distance, isUp } from "../engine/state.mjs";
 import { pressureOn, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { cantripRank, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, highestRank, primarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
@@ -173,7 +173,7 @@ const PLAYED = [
     ...Object.keys(MINDS), ...Object.keys(SUBCONSCIOUS),
     "psi-burst", "violent-unleash", "parallel-breakthrough", "steady-spellcasting", "brain-drain", "emotional-surge", "impose-order-psychic",
     "amp-focus", "psi-catastrophe", "conscious-spell-specialization", "twin-psyche", "cranial-detonation", "mind-over-matter", "unlimited-potential",
-    "strain-mind", "autonomic-psychic-action",
+    "strain-mind", "autonomic-psychic-action", "mental-buffer", "mental-static",
 ];
 
 const CHASSIS = "a proficiency step, from the snapshot's chassis";
@@ -187,7 +187,7 @@ export const meta = {
         2: ["psi-burst"],
         4: ["violent-unleash"],
         6: ["parallel-breakthrough", "steady-spellcasting", "strain-mind"],
-        8: ["brain-drain"],
+        8: ["brain-drain", "mental-static"],
         10: ["subconscious-feat"],
         12: ["amp-focus", "psi-catastrophe"],
         14: ["conscious-spell-specialization"],
@@ -214,7 +214,8 @@ export const meta = {
             "a weapon feat for a caster who never Strikes": ["psi-strikes"],
         },
         unmodelled: {
-            "not played: «the benchmark deals no mental damage and casts no mental effects» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["mental-buffer", "psychic-rapport", "counter-thought", "mental-static", "all-in-your-head"],
+            "social: a bonus to Deception, Diplomacy and Intimidation checks after a mental spell": ["psychic-rapport"],
+            "a reaction that counteracts a creature's mental spell (the counteract reactions are not written yet), and a Will save in place of a Fortitude or Reflex one": ["counter-thought", "all-in-your-head"],
             "not played: «the benchmark's creatures carry no spells to fail against» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["foreseen-failure"],
             "summons are not modelled": ["thoughtform-summoning"],
             "a substitute amp (balm, warp space, inertial barrier, deep roots, psychic ire) is not written": ["mental-balm", "warp-space", "inertial-barrier", "deep-roots", "target-of-psychic-ire"],
@@ -249,7 +250,7 @@ function featsFor(level, picks) {
 /** Whether the psychic's psyche is unleashed now. */
 const unleashed = (fight, owner) => (owner.memory.unleashedUntil ?? -1) >= fight.round;
 
-function psychicPlugin({ feats }) {
+function psychicPlugin({ feats, level }) {
     const span = feats.has("twin-psyche") ? 4 : 2;
     return {
         id: "psychic-psyche",
@@ -260,7 +261,23 @@ function psychicPlugin({ feats }) {
                 owner.memory.cooldownUntil = -1;
                 owner.memory.unleashRound = null;
             },
+            // mental-buffer.json: resistance to mental damage of half the level, the whole level while the psyche is unleashed.
+            // mental-static.json (8th, reaction): a critical success on a Will save against a creature's mental effect stings it for the level in mental damage.
+            actionStart: ({ actor, action, choice, owner }) => {
+                if (actor.side !== owner.side) owner.memory.enemyTargets = { action, targets: (choice?.targets ?? []).slice() };
+            },
+            save: ({ fight, actor, action, results, owner }) => {
+                if (!feats.has("mental-static") || actor.side === owner.side || owner.reactionUsed || !isUp(owner) || !(action.traits ?? []).includes("mental")) return;
+                const targets = owner.memory.enemyTargets?.targets ?? [];
+                (results ?? []).forEach((r, i) => {
+                    if (targets[i] !== owner || r.degree !== 3 || owner.reactionUsed || !isUp(actor)) return;
+                    owner.reactionUsed = true;
+                    dealDamage(fight, { actor: owner, target: actor, byType: new Map([["mental", level]]), feature: "mental-static" });
+                });
+            },
             turnStart: ({ fight, actor, owner }) => {
+                owner.effects = owner.effects.filter((e) => e.slug !== "mental-buffer-unleashed");
+                if (unleashed(fight, owner)) addEffect(owner, { slug: "mental-buffer-unleashed", feature: "mental-buffer", resistances: { mental: level } }, owner.id);
                 if (actor !== owner) return;
                 // The psyche subsides as its last round ends: stupefied 1 and no Unleash for 2 rounds.
                 if (owner.memory.unleashedUntil === fight.round - 1) {
@@ -446,10 +463,11 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC, attributes: c.attr,
         skills: { occultism: skillModifier(c.attr.int, primarySkill(level), level) },
         saveAdjustments: saveAdjustmentsAt("psychic", level),
+        iwr: { resistances: { mental: Math.max(1, Math.floor(level / 2)) } },
         resources: { slots, focus },
         actions,
         policy: casterPolicy(gate),
-        plugins: [casterPlugin({ feats, refill: has("amp-focus"), label: "psychic" }), psychicPlugin({ feats }), extraPlugin],
+        plugins: [casterPlugin({ feats, refill: has("amp-focus"), label: "psychic" }), psychicPlugin({ feats, level }), extraPlugin],
         coverage,
         notes: { conscious: subclass, subconscious: sub, feats: [...feats] },
     };
