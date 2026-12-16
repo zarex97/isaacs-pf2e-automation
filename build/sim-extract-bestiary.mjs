@@ -88,6 +88,10 @@ function iwrOf(a) {
         immunities: (a.immunities ?? []).map((i) => i.type),
         weaknesses: Object.fromEntries((a.weaknesses ?? []).map((w) => [w.type, w.value])),
         resistances: Object.fromEntries((a.resistances ?? []).map((r) => [r.type, r.value])),
+        // What a resistance does not cover ("physical 5 (except magical)"): the damage's traits and materials that get past it.
+        ...((a.resistances ?? []).some((r) => r.exceptions?.length)
+            ? { exceptions: Object.fromEntries((a.resistances ?? []).filter((r) => r.exceptions?.length).map((r) => [r.type, r.exceptions])) }
+            : {}),
     };
 }
 

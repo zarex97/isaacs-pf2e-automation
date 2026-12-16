@@ -230,16 +230,16 @@ export function defaultLine(subclass) {
 const PLAYED = {
     1: ["tiger-stance", "mountain-stance", "dragon-stance", "wolf-stance", "crane-stance", "stumbling-stance", "rushing-goat-stance",
         "twisting-petal-stance", "reflective-ripple-stance", "flood-stance", "monastic-archer-stance", "qi-spells"],
-    2: ["stunning-blows", "crushing-grab", "shooting-stars-stance"],
-    4: ["cobra-stance", "flurry-of-maneuvers", "guarded-movement", "harmonize-self", "stand-still"],
+    2: ["stunning-blows", "crushing-grab", "shooting-stars-stance", "elemental-fist"],
+    4: ["cobra-stance", "flurry-of-maneuvers", "guarded-movement", "harmonize-self", "stand-still", "tributary-circulation"],
     6: ["advanced-qi-spells", "align-qi", "crane-flutter", "culverts-collapse", "dragon-roar", "momentous-charge", "mountain-stronghold",
         "one-inch-punch", "stumbling-feint", "tiger-slash", "whirling-throw", "wolf-drag"],
     8: ["ironblood-stance", "kaiju-stance", "tangled-forest-stance", "mixed-maneuver", "pinning-fire", "rippling-spin", "scattering-in-spring", "wake-to-strife"],
     10: ["cobra-envenom", "knockback-strike", "lessons-of-flux", "prevailing-position", "sleeper-hold", "wave-dashes-rocks", "winding-flow"],
-    12: ["disrupt-qi", "dodging-roll", "five-gods-ram", "improved-knockback", "meditative-focus", "reflexive-stance", "wave-spiral", "whirling-in-the-summer-storm"],
+    12: ["disrupt-qi", "dodging-roll", "five-gods-ram", "improved-knockback", "meditative-focus", "reflexive-stance", "wave-spiral", "whirling-in-the-summer-storm", "overwhelming-breath"],
     14: ["ironblood-surge", "mountain-quake", "peerless-form", "shadows-web", "world-breaking-footfall"],
-    16: ["master-qi-spells", "one-millimeter-punch", "master-of-many-styles"],
-    18: ["diamond-fists", "grandmaster-qi-spells", "triangle-shot"],
+    16: ["master-qi-spells", "one-millimeter-punch", "master-of-many-styles", "shattering-strike-monk"],
+    18: ["diamond-fists", "grandmaster-qi-spells", "triangle-shot", "swift-river"],
     20: ["enduring-quickness", "godbreaker", "immortal-techniques", "impossible-technique", "lightning-qi", "wake-of-devastation"],
 };
 
@@ -248,34 +248,27 @@ const FEATURES = [
     "flurry-of-blows", "powerful-fist", "incredible-movement", "expert-strikes", "perception-expertise", "weapon-specialization",
     "path-to-perfection", "monk-expertise", "second-path-to-perfection", "graceful-mastery", "master-strikes",
     "greater-weapon-specialization", "third-path-to-perfection", "graceful-legend", "perfected-form",
+    "mystic-strikes", "metal-strikes", "adamantine-strikes",
 ];
 
 const inert = (reason) => ({ status: "inert", reason });
 const unmodelled = (reason) => ({ status: "unmodelled", reason });
 
 const MARKS = {
-    "mystic-strikes": unmodelled("not played: «magical unarmed attacks: no benchmark creature resists non-magical damage» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
-    "metal-strikes": unmodelled("not played: «cold iron and silver: no benchmark creature has a weakness or resistance to either» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
-    "adamantine-strikes": unmodelled("not played: «adamantine: no benchmark creature has Hardness or a material resistance» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
     "monastic-weaponry": inert("monk weapon proficiency: every Build fights with its stance's own attack"),
     "advanced-monastic-weaponry": inert("monk weapon proficiency: every Build fights with its stance's own attack"),
     "dancing-leaf": inert("jumping and falling: no benchmark fight has height"),
-    "elemental-fist": unmodelled("not played: «a choice of Inner Upheaval's damage type: no benchmark creature has a weakness to pick» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
     "student-of-water": inert("underwater cover and a water feat prerequisite: no benchmark fight is underwater"),
-    "deflect-projectile": unmodelled("not played: «answers a physical ranged attack: the benchmark's only ranged attack is a fire spell» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
-    "projectile-snatching": unmodelled("not played: «needs Deflect Projectile, which no benchmark attack triggers» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
-    "return-fire": unmodelled("not played: «needs a deflected projectile, which no benchmark attack makes» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
+    "deflect-projectile": unmodelled("a reaction to a physical ranged attack: the engine does not offer it a trigger yet (#235)"),
+    "projectile-snatching": unmodelled("needs Deflect Projectile, a reaction the engine does not trigger yet (#235)"),
+    "return-fire": unmodelled("needs a deflected projectile, which needs the reaction trigger (#235)"),
     "divert-streamflow": unmodelled("a Reposition and a Step: the grid has squares to move a foe to, and Reposition is not played (#195)"),
     "flying-kick": inert("a Leap and a Strike for two actions: no better than Stride and Strike with no terrain"),
-    "tributary-circulation": unmodelled("not played: «+2 to Will saves and against poison: no benchmark creature forces either» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
     "water-step": inert("striding on liquid: no benchmark fight has water"),
     "wall-run": inert("climbing walls: no benchmark fight has walls or height"),
     "wind-jump": inert("a flying jump: no benchmark fight has height or terrain"),
-    "focused-shot": unmodelled("not played: «a Strike that ignores concealment and cover: no benchmark creature has either» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
-    "overwhelming-breath": unmodelled("not played: «ignores resistance: no benchmark creature resists» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
-    "shattering-strike-monk": unmodelled("not played: «bypasses resistance and Hardness: no benchmark creature has either» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
+    "focused-shot": unmodelled("a Strike that ignores concealment and cover, which no creature has until the grid has cover and hiding (#235)"),
     "tangled-forest-rake": unmodelled("a lashing branch Strike plus a Reposition, which is not played on the grid (#195)"),
-    "swift-river": unmodelled("not played: «ends slowed, immobilized or a Speed penalty on yourself: no benchmark creature imposes them» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
     "waterfowl-stance": unmodelled("a sword stance whose damage rides Tumble Through and Leap, which the model has no movement for"),
     "snakebirds-shadow": unmodelled("needs Waterfowl Stance, which is not played"),
     "whirling-blade-stance": unmodelled("thrown monk-weapon Strikes chained from target to target: no weapon line is written"),
@@ -777,6 +770,14 @@ function monkPlugin(cfg, strikes) {
             },
             turnEnd: ({ fight, owner, actor }) => {
                 const st = stateOf(owner);
+                // swift-river.json (18th, free): as the turn ends, a slowed or immobilized condition on the monk ends.
+                if (actor === owner && cfg.feats.has("swift-river") && isUp(owner)) {
+                    const held = ["slowed", "immobilized"].map((s) => owner.conditions.get(s)).find(Boolean);
+                    if (held) {
+                        fight.creditRemoval?.(owner, owner, held, "swift-river");
+                        owner.conditions.delete(held.slug);
+                    }
+                }
                 if (actor === owner) {
                     st.damagedBy = new Set();
                     for (const [t, n] of st.stumble) if (n <= 1) st.stumble.delete(t); else st.stumble.set(t, n - 1);
@@ -1116,7 +1117,9 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         const weapon = diamond(w);
         const ranged = !!weapon.range;
         const base = weaponStrike(c, { ...weapon, attribute: ranged && !weapon.traits.includes("thrown") ? "dex" : attackAttr(weapon.traits), damageAttribute: weapon.damageAttribute ?? (ranged ? null : "str") });
-        return { ...base, die: weapon.die, group: weapon.group ?? "brawling", ...(ranged ? { traits: [...base.traits, "ranged"] } : {}), ...extra };
+        // mystic-strikes.json, metal-strikes.json (9th), adamantine-strikes.json (17th): the unarmed attacks are magical, then cold iron and silver, then adamantine.
+        const tags = weapon.traits.includes("unarmed") ? ["magical", ...(level >= 9 ? ["cold-iron", "silver"] : []), ...(level >= 17 ? ["adamantine"] : [])] : [];
+        return { ...base, die: weapon.die, group: weapon.group ?? "brawling", ...(ranged ? { traits: [...base.traits, "ranged"] } : {}), ...(tags.length ? { damageTags: tags } : {}), ...extra };
     };
 
     // Powerful Fist: 1d6. Outside an exclusive stance only.
@@ -1189,11 +1192,31 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         // Inner Upheaval: a Strike or a Flurry with +1 status to attack and 1d6 extra, +1d6 per 4 ranks above 1st.
         const up = `${1 + Math.floor((rank - 1) / 4)}d6`;
         qi.push(flurryAction(cfg, strikes, { id: "inner-upheaval", upheaval: up }));
-        qi.push(strikeActivity(cfg, strikes, {
+        // elemental-fist.json (2nd): the extra damage may be electricity, fire, cold, bludgeoning or slashing instead of force, whichever the foe
+        // takes most from (a weakness, no resistance).
+        const elements = ["force", ...(feats.has("elemental-fist") ? ["electricity", "fire", "cold"] : [])];
+        const elementFor = (t) => elements.reduce((best, e) => ((t?.spec?.iwr?.weaknesses?.[e] ?? 0) - (t?.spec?.iwr?.resistances?.[e] ?? 0) > (t?.spec?.iwr?.weaknesses?.[best] ?? 0) - (t?.spec?.iwr?.resistances?.[best] ?? 0) ? e : best), "force");
+        const upheavalStrike = (extra) => ({
             id: "inner-upheaval-strike", traits: ["concentrate", "focus", "monk"], resource: { focus: 1 }, qi: true, feature: "qi-spells",
-            decorate: (s) => ({ ...s, attack: s.attack + 1, extra: [...(s.extra ?? []), { formula: up, type: "force" }] }),
-        }));
+            decorate: (s, actor, t) => ({ ...s, attack: s.attack + 1, extra: [...(s.extra ?? []), { formula: up, type: elementFor(t) }], ...(extra ?? {}) }),
+        });
+        qi.push(strikeActivity(cfg, strikes, upheavalStrike()));
+        // overwhelming-breath.json (12th): a spellshape action first; the spell and its Strikes ignore the target's resistance to physical damage up to the monk's level.
+        if (feats.has("overwhelming-breath")) {
+            qi.push(strikeActivity(cfg, strikes, { ...upheavalStrike({ ignoresResistance: [{ amount: level, types: "physical" }] }), id: "inner-upheaval-strike-breath", cost: 2, feature: "overwhelming-breath" }));
+        }
         played("Qi Spells");
+    }
+    // shattering-strike.json (16th, 2 actions): an unarmed Strike that bypasses every resistance (the Hardness half does not matter against creatures).
+    if (feats.has("shattering-strike-monk")) {
+        actions.push(strikeActivity(cfg, strikes, { id: "shattering-strike-monk", cost: 2, decorate: (s) => ({ ...s, ignoresResistance: [{ amount: Infinity, types: "all" }] }), bonusScore: () => 0 }));
+        played("Shattering Strike");
+    }
+    // tributary-circulation.json (4th): +2 circumstance to Will saves (and against poison) until the start of the next turn.
+    if (feats.has("tributary-circulation")) {
+        actions.push({ id: "tributary-circulation", kind: "buff", self: true, cost: 1, traits: ["concentrate", "monk"], feature: "tributary-circulation",
+            effect: { slug: "tributary-circulation", modifiers: [{ domains: ["will"], value: 2, type: "circumstance" }], duration: { turns: 1, phase: "start" } } });
+        played("Tributary Circulation");
     }
     if (feats.has("harmonize-self")) {
         // Harmonize Self: heal yourself 8 per rank above 1st (the snapshot's heightening).

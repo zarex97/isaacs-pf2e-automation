@@ -125,7 +125,10 @@ export function applyIWR(byType, iwr = {}) {
             resisted += raw;
             continue;
         }
-        const r = Math.max(resist[type] ?? 0, PHYSICAL.has(type) ? resist.physical ?? 0 : 0, ENERGY.has(type) ? resist.energy ?? 0 : 0, resist["all-damage"] ?? 0, resist.all ?? 0, tagResist);
+        // "physical 5 (except silver)": a resistance the damage's type, trait or material gets past does not apply.
+        const past = (key) => iwr.exceptions?.[key]?.some((x) => x === type || tags.includes(x));
+        const held = (key) => (past(key) ? 0 : resist[key] ?? 0);
+        const r = Math.max(held(type), PHYSICAL.has(type) ? held("physical") : 0, ENERGY.has(type) ? held("energy") : 0, held("all-damage"), held("all"), tagResist);
         let v = Math.max(0, raw - r);
         resisted += raw - v;
         if (v > 0) v += Math.max(weak[type] ?? 0, tagWeak);
