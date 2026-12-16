@@ -244,6 +244,20 @@ unmodelled list. `--json` keeps the raw rows.
   - A companion acts when its owner's `commandAction` spends its action, taking two actions inside the owner's turn
     (unless `independent`).
   - Its going down is not a character down; its Hit Points count in the party's pool.
+- **What a spec can put on the board** (#235; each is a field an action, an effect or a spec may carry):
+  - **Damage by trait and material**: `damageTags` (on a spec, an action or an effect; `tagsAgainst(target, action)` on an effect,
+    a material chosen per target) and an action's `traits`, `material` and `area` are what a weakness, resistance or immunity may be
+    keyed to (holy, cold-iron, silver, area-damage…). `applyIWR` reads categories too (physical, energy, all-damage) and the bestiary's
+    exceptions ("physical 5 except silver"). An effect may carry `resistances`, `resistsFrom: [{ traits, amount }]` against creatures
+    with a trait, and `ignoresResistance` (`only` one target). `extraDamage: [{ traits?, only?, damage, type }]` rides a Strike
+    against a trait; a spec's `typeSwap` and an action's `alt` choose the damage type that does most to the target.
+  - **Obstacles** (`engine/grid.mjs`): `addObstacle(fight, { id, owner, kind, squares })`: a `wall` is walked round and shot not through, `difficult`
+    ground and `fog` cost extra to cross, `cover` gives +2 AC across it. `classes/walls.mjs` finds where a wall, mounds or fog are worth most.
+  - **Condition removal** (`classes/removal.mjs`): a counteract against the condition a foe put on an ally. `counteractBest` (`bestiary.mjs`)
+    does the same against a foe's spell.
+  - **Counterspell** (`classes/counterspell.mjs`) and **summons** (`Fight.summon`, `classes/summons.mjs`).
+  - **Hooks** a plugin can use: `forcedMove` (lower or stop a push), `actionCountered`, `rollRolled` with the save's `traits`, and
+    `choice.countered` on an `actionStart`.
 - **Per-class checks**: each class batch adds its ordering checks as `build/sim-checks/<class>.mjs`, which
   `build/test-sim.mjs` runs.
 
