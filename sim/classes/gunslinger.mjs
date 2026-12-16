@@ -91,7 +91,7 @@ const FEATS = {
     4: ["running-reload"],
     6: ["snipers-aim", "phalanx-breaker", "pistoleros-challenge", "drifters-juke"],
     8: ["grit-and-tenacity"],
-    10: ["called-shot", "penetrating-fire"],
+    10: ["called-shot", "penetrating-fire", "precious-munitions"],
     12: ["unshakable-grit", "flesh-wound"],
     14: ["dance-of-thunder", "headshot", "disruptive-blur"],
     16: ["hair-trigger", "fatal-bullet"],
@@ -103,6 +103,14 @@ const slots = {};
 for (const [level, list] of Object.entries(FEATS)) {
     const def = DEFAULTS.sniper[level];
     slots[level] = [def, ...list.filter((s) => s !== def)];
+}
+
+/** The precious material a foe is weak to, else one that gets past its resistance: [] when none matters. */
+function materialFor(target) {
+    const iwr = target?.spec?.iwr;
+    if (!iwr) return [];
+    const m = ["cold-iron", "silver", "adamantine"].find((x) => iwr.weaknesses?.[x]) ?? ["silver", "adamantine", "cold-iron"].find((x) => Object.values(iwr.exceptions ?? {}).some((l) => l.includes(x)));
+    return m ? [m] : [];
 }
 
 const inert = (reason) => ({ status: "inert", reason });
@@ -135,7 +143,6 @@ export const meta = {
         "blast-lock": inert("exploration"),
         "crossbow-crack-shot": unmodelled("the crossbow line (other than the spellshot's) is not modelled"),
         "dual-weapon-reload": unmodelled("the two-weapon line is not modelled"),
-        "munitions-crafter": unmodelled("alchemical ammunition and bombs are not modelled"),
         "bullet-and-a-broadside": inert("needs a siege weapon"),
         "quick-draw": inert("the weapon is drawn before every benchmark fight"),
         "alchemical-shot": unmodelled("bombs are not modelled"),
@@ -144,6 +151,7 @@ export const meta = {
         "paired-shots": unmodelled("the two-pistol line is not modelled"),
         "advanced-shooter": inert("no way's gun here is an advanced weapon"),
         cauterize: unmodelled("not played: «no benchmark creature inflicts bleed» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
+        "munitions-crafter": inert("crafting: the alchemical ammunition and bombs it makes are made between fights"),
         "munitions-machinist": unmodelled("alchemical ammunition and bombs are not modelled"),
         "scatter-blast": unmodelled("no way's gun here has scatter"),
         "seize-an-advantage": unmodelled("needs Dirty Trick"),
@@ -154,7 +162,6 @@ export const meta = {
         "stab-and-blast": unmodelled("needs a bayonet or combination weapon"),
         "cannonball-fall": inert("needs a height to fall from"),
         "deflecting-shot": unmodelled("needs the attack's result before the bonus is given"),
-        "precious-munitions": unmodelled("not played: «no benchmark creature has a material weakness» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)"),
         "rebounding-assault": unmodelled("the thrown-weapon combination is not played"),
         "redirecting-shot": unmodelled("needs an ally's missed ranged attack to be re-rolled"),
         "trick-shot": unmodelled("its effects depend on the battlefield's objects"),
@@ -774,6 +781,10 @@ function gunPlugin(cfg) {
             encounterStart: ({ fight, owner }) => {
                 owner.memory.gun = fresh();
                 const m = stateOf(owner);
+                // precious-munitions.json (10th): a round of silver, cold iron or adamantine (a piece a day for each of 4 + half the level), the one the foe is weak to or can't resist.
+                if (took("precious-munitions")) {
+                    addEffect(owner, { slug: "precious-munitions", feature: "precious-munitions", tagsAgainst: (target, action) => (action?.kind === "strike" && isRanged(action) && (owner.dayUsed.get("precious-munitions") ?? 0) < 4 + Math.ceil(cfg.level / 2) ? materialFor(target) : []) }, owner.id);
+                }
                 // Living Fortification: +1 circumstance AC until the end of the first turn.
                 if (cfg.way === "vanguard") addEffect(owner, { slug: "living-fortification", feature: "Living Fortification", modifiers: [{ domains: ["ac"], value: 1, type: "circumstance" }], expiry: { of: owner.id, phase: "end", turns: 1 } }, owner.id);
                 // Hair Trigger: the initial deed's draw becomes a shot, off-guard until the end of the first turn on a hit.
@@ -866,6 +877,7 @@ function gunPlugin(cfg) {
             },
             strike: ({ fight, owner, actor, target, action, degree }) => {
                 const m = stateOf(owner);
+                if (actor === owner && took("precious-munitions") && isRanged(action) && materialFor(target).length) owner.dayUsed.set("precious-munitions", (owner.dayUsed.get("precious-munitions") ?? 0) + 1);
                 // Pistolero's Retort: a shot at a foe in the first range increment that critically fails an attack on you.
                 if (cfg.way === "pistolero" && cfg.level >= cfg.advancedDeed && target === owner && actor.side !== owner.side && degree === 0 && !owner.reactionUsed && m.loaded && !m.jammed && distance(owner, actor) <= cfg.gun.range) {
                     owner.reactionUsed = true;

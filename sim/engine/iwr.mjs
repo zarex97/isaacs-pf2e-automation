@@ -22,19 +22,21 @@ const ENERGY = ["acid", "cold", "electricity", "fire", "sonic"];
  * (holy, unholy, cold-iron, silver, adamantine, area-damage…): the action's own traits and `material`, an area, what its
  * actor's effects grant (`damageTags`: Sanctify Armament's holy) and what its spec does (`damageTags`).
  */
-export function damageTags(actor, action) {
+export function damageTags(actor, action, target = null) {
     const tags = new Set([...(action?.traits ?? []), ...(actor?.spec?.damageTags ?? [])]);
     if (action?.material) tags.add(action.material);
     if (action?.area) tags.add("area-damage");
     for (const t of action?.damageTags ?? []) tags.add(t);
     for (const e of actor?.effects ?? []) for (const t of e.damageTags ?? []) tags.add(t);
+    // A material chosen against this target (Precious Munitions' silver, cold iron or adamantine): `tagsAgainst(target)` on an effect.
+    if (target) for (const e of actor?.effects ?? []) for (const t of e.tagsAgainst?.(target, action) ?? []) tags.add(t);
     return tags;
 }
 
 export function iwrAgainst(actor, target, action = actor?.acting) {
     const base = target?.spec?.iwr ?? ((target?.effects ?? []).some((e) => e.resistsFrom) ? {} : undefined);
     if (!base) return base;
-    const tags = damageTags(actor, action);
+    const tags = damageTags(actor, action, target);
     const named = new Set(Object.values(base.exceptions ?? {}).flat());
     const keyed = tags.size && [...tags].some((t) => base.weaknesses?.[t] || base.resistances?.[t] || base.immunities?.includes(t) || named.has(t));
     // Resistance the target's effects give against creatures with a trait (Oath of the Defender, Aura of Righteousness): `resistsFrom: [{ traits, amount }]`.
