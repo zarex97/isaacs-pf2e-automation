@@ -108,8 +108,9 @@ export function modifiersOn(c) {
 }
 
 /** Whether attacks against `c` face a flat check: 11 hidden, 5 concealed, else none. */
-export function concealmentDC(c) {
-    if (c.effects.some((e) => e.hidden)) return 11;
+export function concealmentDC(c, observer = null) {
+    // A hidden effect may name who it hides from (`from`: a Set of ids); Blind-Fight needs only DC 5 against a hidden creature.
+    if (c.effects.some((e) => e.hidden && (!e.from || !observer || e.from.has(observer.id)))) return observer?.spec?.blindFight ? 5 : 11;
     if (c.effects.some((e) => e.concealed)) return 5;
     return 0;
 }

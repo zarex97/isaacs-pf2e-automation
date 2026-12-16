@@ -76,6 +76,8 @@ export function strikeSetup(fight, actor, action, target, { attacksMade = actor.
             dcExtra.push({ slug: "off-guard", value: -2, type: "circumstance", source: f.id, domains: ["ac"], feature: "flanking" });
         }
     }
+    // A creature that cannot see the attacker (hidden from it) is off-guard to the attack.
+    if (actor.effects.some((e) => e.hidden && e.from?.has(target.id))) dcExtra.push({ slug: "off-guard", value: -2, type: "circumstance", source: null, domains: ["ac"], feature: "hidden" });
     // Dice that ride a Strike only against some creatures (Sanctify Armament's spirit against the opposed trait, a Bane's):
     // `extraDamage: [{ traits?, damage, type }]` on the action or on an effect its actor carries; no `traits` means any target.
     const rides = [...(action.extraDamage ?? []), ...actor.effects.flatMap((e) => e.extraDamage ?? [])].filter((e) => (!e.traits || hasTrait(target, e.traits)) && (!e.only || e.only === target.id));
@@ -117,7 +119,7 @@ export function strikeSetup(fight, actor, action, target, { attacksMade = actor.
         traits: [...traits],
         damageDomains: ["damage", ranged ? "ranged-damage" : "melee-damage", "strike-damage"],
         // `ignoresConcealed` (Uncanny Bombs): the flat check against a concealed target succeeds by itself; a hidden one's does not.
-        flatDC: Math.max(action.ignoresConcealed && concealmentDC(target) <= 5 ? 0 : concealmentDC(target), senseDC(actor), inFog(fight, target) || inFog(fight, actor) ? 5 : 0),
+        flatDC: Math.max((action.ignoresConcealed || actor.spec.blindFight) && concealmentDC(target, actor) <= 5 ? 0 : concealmentDC(target, actor), senseDC(actor), inFog(fight, target) || inFog(fight, actor) ? 5 : 0),
     };
 }
 
@@ -487,6 +489,8 @@ export function strike(fight, actor, choice, { attacksMade = actor.attacksMade, 
         if (result.degree === CRITICAL_SUCCESS) applyEffects(fight, actor, target, action.onCrit, feature);
     }
     applyEffects(fight, actor, target, action.effects?.[DEGREES[result.degree]], feature);
+    for (const e of actor.effects) if (e.hidden && e.from?.has(target.id) && !e.holdsAfterStrike) e.from.delete(target.id);
+    actor.effects = actor.effects.filter((e) => !(e.hidden && e.from && e.from.size === 0));
     fight.emit("strike", { actor, target, action, degree: result.degree });
     return result;
 }
