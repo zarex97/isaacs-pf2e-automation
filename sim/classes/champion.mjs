@@ -148,7 +148,7 @@ export const meta = {
     catalogue: { class: "champion" },
     name: "Champion",
     subclasses: CAUSES,
-    defaultSubclass: "redemption",
+    defaultSubclass: "liberation",
     slots: slotTable(),
     handles: ALL_PLAYED,
     marks: MARKS,
