@@ -82,7 +82,7 @@ import { addDice } from "../extract.mjs";
 import { areaTargets, dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { saveEV, strikeEV } from "../engine/ev.mjs";
 import { moveToward } from "../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, hasTrait, isRanged, isUp } from "../engine/state.mjs";
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import {
     PERCEPTION_DC, bestArmor, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, primarySkill, rollCheck, saveAdjustmentsAt, skillModifier,
@@ -185,8 +185,7 @@ const MARKS = catalogueMarks({
         "the exemplar's Builds use no shield": ["shield-block", "shield-of-stone"],
     },
     unmodelled: {
-        "not played: «a damage type or the holy/unholy trait: the benchmark's creatures have no resistances, weaknesses or sanctification» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["energized-spark", "sanctified-soul", "vow-of-mortal-defiance"],
-        "not played: «no benchmark creature regains Hit Points» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["red-gold-mortality"],
+        "the Roster's regeneration and fast healing are not played, so there is nothing for the mark to turn back": ["red-gold-mortality"],
         "a thrown or ranged ikon feat the Builds here do not carry (twin thrown ikons, binding serpents, homing missiles)": ["twin-stars", "mated-birds-in-paired-flight", "binding-serpents-celestial-arrow", "infinite-blades-celestial-arrow"],
         "a fourth ikon is not fielded": ["additional-ikon"],
         "Unravel the Future's retroactive +1 is not played": ["follow-the-threads-of-fate"],
@@ -891,10 +890,17 @@ function exemplarPlugin(cfg) {
             encounterStart: ({ fight, owner }) => {
                 owner.memory.exemplar = null;
                 ex(owner);
+                // sanctified-soul.json: the spirit damage of the exemplar's abilities carries the holy trait, so a weakness to holy applies to it.
+                if (cfg.b.feats.has("sanctified-soul")) {
+                    addEffect(owner, { slug: "sanctified-soul", feature: "sanctified-soul", tagsAgainst: (target, action) => ((action?.type === "spirit" || (action?.extra ?? []).some((i) => i.type === "spirit")) ? ["holy"] : []) }, owner.id);
+                }
+                // vow-of-mortal-defiance.json (1st, 1 action): sworn against a holy or unholy creature within 60 feet: the first damage each round to it adds 1d6 spirit.
+                owner.memory.vow = null;
                 // Shift Immanence as initiative is rolled: the spark starts in the weapon ikon.
                 setSpark(fight, owner, cfg, b.weapon);
             },
             turnStart: ({ fight, owner, actor }) => {
+                if (actor === owner && owner.memory.vow && isUp(owner.memory.vow) && !owner.effects.some((e) => e.slug === "vow-of-mortal-defiance")) addEffect(owner, { slug: "vow-of-mortal-defiance", feature: "vow-of-mortal-defiance", extraDamage: [{ only: owner.memory.vow.id, damage: "1d6", type: "spirit" }] }, owner.id);
                 const s = ex(owner);
                 if (actor === owner) {
                     if (s.moment && s.moment.until < fight.round) s.moment = null;
@@ -978,6 +984,8 @@ function exemplarPlugin(cfg) {
                 }
             },
             strike: ({ fight, owner, actor, target, action, degree }) => {
+                // The vow's 1d6 is the first damage a round to the sworn creature: spent as a Strike lands, back as the next turn begins.
+                if (actor === owner && owner.memory.vow === target && degree >= 2) owner.effects = owner.effects.filter((e) => e.slug !== "vow-of-mortal-defiance");
                 const s = ex(owner);
                 if (actor === owner && degree === CRITICAL_SUCCESS && b.feats.has("of-verse-unbroken") && target && isUp(target)) {
                     saveAction(fight, owner, { action: { id: "of-verse-unbroken", feature: "of-verse-unbroken", kind: "save", dc: "class", save: "will", traits: ["auditory", "mental"], effects: { failure: [{ type: "effect", effect: { slug: "stupefied", modifiers: [{ domains: ["spell-dc"], value: -1, type: "status" }], duration: { turns: 1, phase: "start" } } }], criticalFailure: [{ type: "effect", effect: { slug: "stupefied", modifiers: [{ domains: ["spell-dc"], value: -1, type: "status" }], duration: { turns: 1, phase: "start" } } }] } }, targets: [target] });
@@ -1093,6 +1101,18 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     cfg.reachStrike = { ...main, id: `${w.id}-compliant`, reach: (main.reach ?? 5) + ((w.traits ?? []).includes("reach") ? 10 : 5) };
 
     const actions = [main, ...(cfg.compliantGold ? [{ ...cfg.reachStrike, needs: "spark" }] : []), shiftImmanence(cfg), ...weaponTranscendences(cfg), ...bodyTranscendences(cfg), ...featActions(cfg)];
+    // vow-of-mortal-defiance.json (1st, 1 action, not for the sanctified): swear against a holy or unholy creature within 60 feet until it or the vow's maker is down.
+    if (b.feats.has("vow-of-mortal-defiance") && !b.feats.has("sanctified-soul")) {
+        actions.push({
+            id: "vow-of-mortal-defiance", kind: "custom", cost: 1, traits: ["auditory", "concentrate", "exemplar", "linguistic", "mental"], feature: "vow-of-mortal-defiance",
+            candidates: (fight, actor) => (actor.memory.vow && isUp(actor.memory.vow) ? [] : foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= 60 && hasTrait(f, "holy", "unholy")).map((f) => ({ targets: [f] }))),
+            score: (fight, actor, cand) => 3.5 * 0.65 * 2.5,
+            run: (fight, actor, choice) => {
+                actor.memory.vow = choice.targets[0];
+                addEffect(actor, { slug: "vow-of-mortal-defiance", feature: "vow-of-mortal-defiance", extraDamage: [{ only: choice.targets[0].id, damage: "1d6", type: "spirit" }] }, actor.id);
+            },
+        });
+    }
 
     const slugs = [...classFeatureSlugs(CLS, level), ...b.feats];
     if (b.root) slugs.push(b.root);
@@ -1111,6 +1131,9 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         skills: { athletics: skillModifier(c.attr.str, 1, level), intimidation: cfg.intimidation, deception: cfg.deception },
         saveAdjustments: saveAdjustmentsAt(CLS, level),
         reactions: b.feats.has("reactive-strike") ? ["reactive-strike"] : [],
+        // energized-spark.json (1st): spirit damage as fire, the element the Roster is weakest to; sanctified-soul.json (1st): holy for the Builds, whose spirit damage carries it.
+        ...(b.feats.has("energized-spark") ? { typeSwap: { spirit: ["fire"] } } : {}),
+        ...(b.feats.has("sanctified-soul") || b.feats.has("energized-spark") ? { traits: ["holy"] } : {}),
         actions,
         plugins: [exemplarPlugin(cfg)],
         policy: {
