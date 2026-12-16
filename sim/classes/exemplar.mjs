@@ -190,9 +190,8 @@ const MARKS = catalogueMarks({
         "a thrown or ranged ikon feat the Builds here do not carry (twin thrown ikons, binding serpents, homing missiles)": ["twin-stars", "mated-birds-in-paired-flight", "binding-serpents-celestial-arrow", "infinite-blades-celestial-arrow"],
         "a fourth ikon is not fielded": ["additional-ikon"],
         "Unravel the Future's retroactive +1 is not played": ["follow-the-threads-of-fate"],
-        "stupefied and confused have no seat in the engine": ["riddle-the-sphinx", "of-verse-unbroken"],
+        "Tangle in Riddle (stupefied and confused on a body ikon) is not written": ["riddle-the-sphinx"],
         "a battle form (Enlarge and Moon Frenzy) on a body or worn ikon is not played": ["warped-by-rage"],
-        "Fish from the Falls' Edge answers a death, which the day's fights rarely reach before the party is down": ["fish-from-the-falls-edge"],
         "a 3-action Heal or Harm through three ikons in turn is not played": ["complete-the-heros-journey"],
         "Only You and I and the destined AC bonus are not played": ["destined-victory"],
         "Shed the Mortal Skin's herb and A Challenge for Heroes' Reactive Strikes for allies are not played": ["gift-of-the-immortal-herb", "mark-of-the-sage"],
@@ -200,7 +199,6 @@ const MARKS = catalogueMarks({
         "darkness has no seat in the engine": ["sunwrecker"],
         "the swarm's flight and the island's pillar move creatures on a grid the model does not have": ["as-a-thousand-soldiers", "raise-island"],
         "ikon feats copied to every ikon and chosen each day are not played": ["cutting-without-blade"],
-        "surviving death once a day is not played": ["reach-for-immortality"],
     },
 });
 
@@ -213,7 +211,7 @@ export const meta = {
     slots: slotTable(),
     handles: [
         ...PLAYED, ...ROOT, ...DOMINION, ...SOVEREIGNTY,
-        "humble-strikes", "divine-spark-and-ikons", "root-epithet", "dominion-epithet", "sovereignty-epithet", "spirit-striking", "greater-spirit-striking",
+        "of-verse-unbroken", "fish-from-the-falls-edge", "reach-for-immortality", "humble-strikes", "divine-spark-and-ikons", "root-epithet", "dominion-epithet", "sovereignty-epithet", "spirit-striking", "greater-spirit-striking",
     ],
     partial: {
         "divine-spark-and-ikons": "the worn ikons' transcendences (re-saves, Strides for allies) and Captivating Charm are not offered",
@@ -875,6 +873,16 @@ function critSpec(fight, owner, cfg, target) {
     }
 }
 
+/** A creature brought back from a death: its Hit Points restored, dying and the unconscious state lifted. */
+function revive(fight, who, hp, feature) {
+    who.dead = false;
+    who.conditions.delete("dying");
+    who.hp = Math.max(1, Math.min(who.maxHp, hp));
+    removeCondition(who, "unconscious");
+    fight.telemetry.add(who.seat, "deaths", -1);
+    fight.telemetry.add(who.seat, "revives", 1, feature);
+}
+
 function exemplarPlugin(cfg) {
     const b = cfg.b;
     return {
@@ -952,8 +960,28 @@ function exemplarPlugin(cfg) {
                 if (cfg.b.feats.has("branched-tree-of-pain") && s.spark === b.weapon && rolled.die === 19 && degreeAt(19) === SUCCESS) rolled.die = 20;
                 s.lastDie = rolled.die;
             },
+            // of-verse-unbroken.json (7th): a critical Strike makes the target Stupefied 1 unless it saves (Will, the class DC).
+            // fish-from-the-falls-edge.json (10th, reaction, once a day) and reach-for-immortality.json (20th, once a day): a death within 30 feet
+            // (the exemplar's own, at the 20th) is prevented, the one back on its feet with Hit Points.
+            died: ({ fight, target, owner }) => {
+                if (!isUp(owner) && target !== owner) return;
+                const used = (k) => owner.dayUsed.get(k);
+                if (target === owner && b.feats.has("reach-for-immortality") && !used("reach-for-immortality")) {
+                    owner.dayUsed.set("reach-for-immortality", 1);
+                    revive(fight, owner, Math.ceil(owner.maxHp / 2), "reach-for-immortality");
+                } else if (target !== owner && target.side === owner.side && !target.spec.companionOf && b.feats.has("fish-from-the-falls-edge") && !used("fish-from-the-falls-edge")
+                    && !owner.reactionUsed && distance(owner, target) <= 30) {
+                    owner.dayUsed.set("fish-from-the-falls-edge", 1);
+                    owner.reactionUsed = true;
+                    revive(fight, target, Math.min(target.maxHp, Math.round(rollFormula("5d8", fight.rng))), "fish-from-the-falls-edge");
+                    addEffect(target, { slug: "fish-from-the-falls-edge", feature: "fish-from-the-falls-edge", modifiers: [{ domains: ["ac", "saving-throw"], value: 1, type: "status" }], expiry: { of: owner.id, phase: "start", turns: 1 } }, owner.id);
+                }
+            },
             strike: ({ fight, owner, actor, target, action, degree }) => {
                 const s = ex(owner);
+                if (actor === owner && degree === CRITICAL_SUCCESS && b.feats.has("of-verse-unbroken") && target && isUp(target)) {
+                    saveAction(fight, owner, { action: { id: "of-verse-unbroken", feature: "of-verse-unbroken", kind: "save", dc: "class", save: "will", traits: ["auditory", "mental"], effects: { failure: [{ type: "effect", effect: { slug: "stupefied", modifiers: [{ domains: ["spell-dc"], value: -1, type: "status" }], duration: { turns: 1, phase: "start" } } }], criticalFailure: [{ type: "effect", effect: { slug: "stupefied", modifiers: [{ domains: ["spell-dc"], value: -1, type: "status" }], duration: { turns: 1, phase: "start" } } }] } }, targets: [target] });
+                }
                 if (actor === owner) {
                     s.last = { round: fight.round, strike: true, degree, target, die: s.lastDie, made: Math.max(0, owner.attacksMade - (action.attacksCounted ?? 1)), dealt: s.dealt ?? 0 };
                     s.pending = true;
