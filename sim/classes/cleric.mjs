@@ -36,12 +36,17 @@
  *   - RPGBOT's legacy Cleric handbook (Mar 2024), https://rpgbot.net/p2/characters/classes/cleric/, and RPGBOT's
  *     remaster deities page, https://rpgbot.net/p2/characters/deities-remastered — the healing font for a healer.
  *
+ * Reviewed against RPGBOT's Cleric handbook, domains and deities pages (#166): Domain Initiate (blue) takes the 1st-level Slot on
+ * every line, with the sun domain's Dazzling Flash as its focus spell (a deity with the sun domain, as Iomedae); the other blue
+ * domain spells (Protector's Sacrifice, Sudden Shift, Charming Touch, Savor the Sting) and Advanced Domain are not played.
+ *
  * Approximations: Divine Infusion's 1d6 (2d6, 3d6) is its average as a flat bonus; Divine Weapon's 1d4 is +2;
  * Eternal Blessing is Bless on every ally within 15 feet as each turn starts; Rapid Response moves the cleric up to
  * its Speed + 10 toward the fallen ally.
  */
 import { weaponStrike, at } from "../chassis.mjs";
 import { addEffect } from "../rules/conditions.mjs";
+import { cond } from "./wizard.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { SUCCESS } from "../rules/degree.mjs";
 import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
@@ -74,16 +79,16 @@ const DEITIES = {
 };
 
 function lineFor(doctrine) {
-    if (doctrine === "warpriest") return { 1: "healing-hands", 2: "warpriests-armor", 3: "healing", 4: "restorative-strike", 5: "greatsword", 6: "divine-weapon", 8: "emblazon-armament", 10: "replenishment-of-war", 12: "defensive-recovery", 14: "fast-channel", 16: "eternal-blessing", 18: "inviolable", 20: "maker-of-miracles" };
-    if (doctrine === "battle-creed") return { 1: "healing-hands", 2: "battle-harbinger-dedication", 3: "healing", 4: "emblazon-armament", 5: "greatsword", 6: "divine-weapon", 8: "martyr", 10: "replenishment-of-war", 12: "defensive-recovery", 14: "fast-channel", 16: "eternal-blessing", 18: "inviolable", 20: "eternal-bane" };
-    return { 1: "healing-hands", 2: "rapid-response", 3: "healing", 4: "divine-infusion", 5: "mace", 6: "magic-hands", 8: "martyr", 10: "heroic-recovery", 12: "defensive-recovery", 14: "fast-channel", 16: "eternal-blessing", 18: "inviolable", 20: "maker-of-miracles" };
+    if (doctrine === "warpriest") return { 1: "domain-initiate", 2: "warpriests-armor", 3: "healing", 4: "restorative-strike", 5: "greatsword", 6: "divine-weapon", 8: "emblazon-armament", 10: "replenishment-of-war", 12: "defensive-recovery", 14: "fast-channel", 16: "eternal-blessing", 18: "inviolable", 20: "maker-of-miracles" };
+    if (doctrine === "battle-creed") return { 1: "domain-initiate", 2: "battle-harbinger-dedication", 3: "healing", 4: "emblazon-armament", 5: "greatsword", 6: "divine-weapon", 8: "martyr", 10: "replenishment-of-war", 12: "defensive-recovery", 14: "fast-channel", 16: "eternal-blessing", 18: "inviolable", 20: "eternal-bane" };
+    return { 1: "domain-initiate", 2: "rapid-response", 3: "healing", 4: "divine-infusion", 5: "mace", 6: "magic-hands", 8: "martyr", 10: "heroic-recovery", 12: "defensive-recovery", 14: "fast-channel", 16: "eternal-blessing", 18: "inviolable", 20: "maker-of-miracles" };
 }
 
 /** The Reference cleric: cloistered, healing font, a mace, and no class feats (the Band rests on it). */
 const REFERENCE_LINE = { 3: "healing", 5: "mace" };
 
 const PLAYED = {
-    1: ["healing-hands", "harming-hands"],
+    1: ["healing-hands", "harming-hands", "domain-initiate"],
     2: ["communal-healing", "emblazon-armament", "rapid-response", "sap-life", "warpriests-armor"],
     4: ["channel-smite", "divine-infusion", "raise-symbol", "restorative-strike", "directed-channel"],
     6: ["cast-down", "divine-weapon", "magic-hands"],
@@ -129,7 +134,7 @@ const MARKS = catalogueMarks({
         "not played: «hazards and mental effects: the benchmark has none» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["premonition-of-avoidance", "shared-avoidance", "premonition-of-clarity", "shared-clarity"],
         "not played: «the benchmark's creatures inflict no conditions or afflictions on the party to remove» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["restorative-channel", "fortunate-relief", "remediate"],
         "not played: «an area never catches allies on the benchmark's line, so there is nothing to select out» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["selective-energy"],
-        "domain spells are not chosen": ["domain-initiate", "expanded-domain-initiate", "advanced-domain", "domain-focus", "shield-of-faith", "deitys-protection", "surging-focus"],
+        "domain spells are not chosen": ["expanded-domain-initiate", "advanced-domain", "domain-focus", "shield-of-faith", "deitys-protection", "surging-focus"],
         "drained is not in the engine's conditions": ["void-siphon"],
         "Steady Spellcasting's flat check against a disrupting reaction": ["steady-spellcasting"],
         "a Stride after a self-only spell (the Builds' self spells are few)": ["zealous-rush"],
@@ -273,6 +278,17 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     // Deadly Simplicity: a simple favored weapon's die steps up (a mace's d6 to d8), for the warpriest and the creed.
     const weapon = { ...weaponStrike(c, { id: deity.id, die: martial && deity.simple ? "d8" : deity.die, type: deity.type, traits: deity.traits }), favored: true };
     actions.push(weapon);
+    // spells/focus/dazzling-flash.json (the sun domain Domain Initiate gives the Iomedae-like deity; RPGBOT's blue pick for the domain):
+    // 2 actions, a 15-foot cone (30 from the 3rd rank, heightened to half the level), Fortitude: dazzled on a success, blinded a round and dazzled a minute on a failure.
+    if (has("domain-initiate")) {
+        const dazzled = cond("dazzled", 1, 10);
+        const blinded = [cond("blinded", 1, 1), dazzled];
+        actions.push({
+            id: "dazzling-flash", name: "Dazzling Flash", feature: "dazzling-flash", kind: "save", cost: 2, spell: true, rank: cantripRank(level), dc: "spell", save: "fortitude",
+            area: { type: "cone", size: cantripRank(level) >= 3 ? 30 : 15 }, resource: { focus: 1 }, traits: ["cleric", "concentrate", "focus", "light", "manipulate", "visual"],
+            effects: { success: [dazzled], failure: blinded, criticalFailure: blinded },
+        });
+    }
     const lance = spell("divine-lance", { rank: cantripRank(level), attack: c.spellAttack });
     actions.push(lance);
     const bless = {
@@ -422,7 +438,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         ...(reactions.length ? { reactions } : {}),
         ...(standing.length ? { standing } : {}),
         saveAdjustments,
-        resources: { slots },
+        resources: { slots, ...(has("domain-initiate") ? { focus: 1 } : {}) },
         actions,
         ...(reference ? {} : {
             plugins: [clericPlugin(cfg), martialPlugin({})],
