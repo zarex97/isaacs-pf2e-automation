@@ -97,7 +97,7 @@ export const meta = {
     defaultSubclass: "chalice",
     slots,
     handles: [
-        ...new Set(Object.values(PLAYS).flat().filter((s) => !["diverse-lore", "paired-link", "elaborate-talisman-esoterica", "implements-flight", "ubiquitous-weakness", "share-weakness", "breached-defenses"].includes(s))),
+        ...new Set(Object.values(PLAYS).flat().filter((s) => !["diverse-lore", "paired-link", "elaborate-talisman-esoterica", "implements-flight"].includes(s))),
         ...IMPLEMENTS, ...BENEFITS.filter((b) => !b.endsWith("lantern")),
         "first-implement-and-esoterica", "esoteric-lore", "implements-empowerment", "exploit-vulnerability", "reflex-expertise", "weapon-expertise",
         "second-implement", "implement-adept", "weapon-specialization", "disciplined-mind", "intensify-vulnerability", "thaumaturgic-expertise",
@@ -105,7 +105,6 @@ export const meta = {
         "earned-resilience", "implement-paragon", "thaumaturgic-mastery", "unlimited-esoterica", "medium-armor-mastery",
     ],
     partial: {
-        "exploit-vulnerability": "personal antithesis only: the benchmark's creatures have no weakness for mortal weakness",
         "adept-benefit-chalice": "the doubled sip after a critical hit or bleed is not played",
         "adept-benefit-weapon": "a failed Interruption's 1 damage is not played",
         "paragon-benefit-weapon": "an action cannot be disrupted from a reaction here",
@@ -123,8 +122,6 @@ export const meta = {
             "outside combat": ["diverse-lore", "paired-link", "haunt-ingenuity", "scroll-thaumaturgy", "ammunition-thaumaturgy", "familiar", "enhanced-familiar", "incredible-familiar", "call-implement", "talisman-esoterica", "elaborate-talisman-esoterica", "grand-talisman-esoterica", "one-more-activation", "scroll-esoterica", "elaborate-scroll-esoterica", "grand-scroll-esoterica", "know-it-all", "thaumaturges-investiture", "intensify-investiture", "thaumaturges-demesne", "unlimited-demesne", "seven-part-link", "implements-flight", "perception-mastery"],
         },
         unmodelled: {
-            "not played: «mortal weakness only, and no benchmark creature has a weakness» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["share-weakness", "ubiquitous-weakness"],
-            "not played: «no benchmark creature has resistances» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["breached-defenses"],
             "not played: «light and revelation: no benchmark creature is hidden, invisible or disguised» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["lantern", "initiate-benefit-lantern", "adept-benefit-lantern", "paragon-benefit-lantern"],
             "not played: «no benchmark creature teleports or casts lasting spells» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["trespass-teleportation", "sever-magic"],
             "not played: «the benchmark's creatures put no misfortune on a roll» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["turn-away-misfortune"],
@@ -147,6 +144,25 @@ function stateOf(owner) {
 }
 
 /** Whether `target` carries the thaumaturge's antithesis (the target, or one of its kind with Sympathetic Vulnerabilities). */
+/** The highest weakness a creature has, whatever its type: what Mortal Weakness would apply to a Strike. */
+function highestWeakness(target) {
+    return Math.max(0, ...Object.entries(target?.spec?.iwr?.weaknesses ?? {}).filter(([k]) => !/area|splash/.test(k)).map(([, v]) => v));
+}
+
+/** The highest resistance a Strike could get past (one with an exception: silver, cold iron, adamantine, magic): its type and amount. */
+function breachable(target) {
+    const iwr = target?.spec?.iwr;
+    let best = null;
+    for (const key of Object.keys(iwr?.exceptions ?? {})) {
+        const v = iwr.resistances?.[key] ?? 0;
+        if (v > (best?.amount ?? 0)) best = { type: key, amount: v };
+    }
+    return best;
+}
+
+/** What the weakness adds to a Strike at the target: the antithesis's 2 + half the level, or the mortal weakness found. */
+const amountOn = (owner, cfg) => stateOf(owner).amount ?? cfg.weakness;
+
 function antithesisOn(owner, cfg, target) {
     const m = stateOf(owner);
     if (!m.target || !target) return false;
@@ -169,7 +185,8 @@ function exploitAction(cfg) {
             const rounds = Math.min(3, Math.max(1, (t.hp + t.temp) / Math.max(1, 2 * threatPerAction(fight, actor))));
             const current = stateOf(actor).target;
             const switching = current && isUp(current) ? 0.4 : 1;
-            return switching * (1 - p[0]) * cfg.weakness * (hit[2] + hit[3]) * 2 * rounds - p[0] * 2;
+            const mortal = Math.max(0, highestWeakness(t) - cfg.weakness) * (p[2] + p[3]);
+            return switching * (1 - p[0]) * (cfg.weakness + mortal) * (hit[2] + hit[3]) * 2 * rounds - p[0] * 2;
         },
         run: (fight, actor, choice) => {
             const m = stateOf(actor);
@@ -182,6 +199,23 @@ function exploitAction(cfg) {
             }
             m.target = t;
             m.kind = "antithesis";
+            m.amount = cfg.weakness;
+            m.sharedWith = null;
+            // A success recalls the highest weakness: mortal weakness applies it, when it beats the antithesis's 2 + half the level.
+            const weak = highestWeakness(t);
+            const breach = cfg.feats.has("breached-defenses") && r.degree >= 2 ? breachable(t) : null;
+            if (r.degree >= 2 && weak > cfg.weakness && !(breach && breach.amount >= weak)) {
+                m.kind = "mortal";
+                m.amount = weak;
+                // ubiquitous-weakness.json (20th): every ally within 30 feet applies it too.
+                if (cfg.feats.has("ubiquitous-weakness")) m.sharedWith = new Set(alliesOf(fight, actor, false).filter((a) => isUp(a) && distance(a, actor) <= 30).map((a) => a.id));
+            }
+            // breached-defenses.json (4th): in place of the weakness, the Strikes bypass the target's highest resistance that has an exception.
+            actor.effects = actor.effects.filter((e) => e.slug !== "breached-defenses");
+            if (breach && breach.amount >= (m.kind === "mortal" ? m.amount : cfg.weakness)) {
+                m.amount = 0;
+                addEffect(actor, { slug: "breached-defenses", feature: "breached-defenses", ignoresResistance: [{ amount: Infinity, types: [breach.type], only: t.id }] }, actor.id);
+            }
             // Esoteric Warden (2nd): +1 status to AC and the next save against it (+2 on a critical success); Shared
             // Warding (12th) gives it to every ally within 30 ft.
             if (cfg.feats.has("esoteric-warden") && r.degree >= 2) {
@@ -284,6 +318,19 @@ function implementActions(cfg) {
             run: (fight, actor, choice) => addCondition(choice.targets[0], { slug: "off-guard", source: actor.id, expiry: { of: actor.id, phase: "start", turns: 1 }, feature: "mirrors-reflection" }),
         });
     }
+    // share-weakness.json (10th, 1 action): an adjacent ally's Strikes apply the mortal weakness, until Exploit Vulnerability ends or it is shared again.
+    if (cfg.feats.has("share-weakness")) {
+        out.push({
+            id: "share-weakness", kind: "custom", cost: 1, traits: ["esoterica", "manipulate", "thaumaturge"], feature: "share-weakness",
+            candidates: (fight, actor) => {
+                const m = stateOf(actor);
+                if (m.kind !== "mortal" || !m.target || !isUp(m.target)) return [];
+                return alliesOf(fight, actor, false).filter((a) => isUp(a) && distance(actor, a) <= 5 && !m.sharedWith?.has(a.id)).map((a) => ({ targets: [a] }));
+            },
+            score: (fight, actor, cand) => 0.6 * stateOf(actor).amount * 2,
+            run: (fight, actor, choice) => { stateOf(actor).sharedWith = new Set([choice.targets[0].id]); },
+        });
+    }
     if (cfg.feats.has("twin-weakness")) {
         out.push({
             id: "twin-weakness", kind: "custom", cost: 2, traits: ["esoterica", "thaumaturge", "attack"], attacksCounted: 2, feature: "twin-weakness",
@@ -293,7 +340,7 @@ function implementActions(cfg) {
                 const t = choice.targets[0];
                 const made = actor.attacksMade;
                 const r = strike(fight, actor, { action: cfg.weapon, targets: [t] }, { attacksMade: made });
-                if (r && r.degree > 0 && isUp(t)) dealDamage(fight, { actor, target: t, byType: new Map([["untyped", cfg.weakness]]), feature: "twin-weakness" });
+                if (r && r.degree > 0 && isUp(t)) dealDamage(fight, { actor, target: t, byType: new Map([["untyped", amountOn(actor, cfg)]]), feature: "twin-weakness" });
                 actor.attacksMade = made + 2;
             },
         });
@@ -420,13 +467,15 @@ function thaumPlugin(cfg) {
                 // Weapon critical specialization (5th, the weapon implement): a sword's off-guard until your next turn.
                 if (degree === 3 && cfg.has("weapon") && cfg.level >= 5) addCondition(target, { slug: "off-guard", source: owner.id, expiry: { of: owner.id, phase: "start", turns: 1 }, feature: "initiate-benefit-weapon" });
             },
-            beforeDamage: ({ fight, owner, actor, target, hit }) => {
+            beforeDamage: ({ fight, owner, actor, target, hit, physical }) => {
                 const m = stateOf(owner);
                 // Personal antithesis: the weakness to the thaumaturge's Strikes; the wand's intensify adds the level to Fling Magic.
                 if (actor === owner && antithesisOn(owner, cfg, target)) {
-                    if (m.striking) hit.amount += cfg.weakness;
+                    if (m.striking) hit.amount += amountOn(owner, cfg);
                     if (m.flinging && m.intensify === "wand" && m.intensifiedRound >= fight.round - 1) hit.amount += cfg.level;
                 }
+                // share-weakness.json (10th) and ubiquitous-weakness.json (20th): the allies it is given to apply the mortal weakness to their Strikes.
+                if (actor && actor !== owner && actor.side === owner.side && physical && m.kind === "mortal" && m.sharedWith?.has(actor.id) && antithesisOn(owner, cfg, target)) hit.amount += m.amount;
                 if (!actor || actor.side === owner.side || !antithesisOn(owner, cfg, actor)) return;
                 // Amulet's Abeyance: resistance 2 + level to the target's damage to you or an ally within 15 ft.
                 const paragonAmulet = cfg.paragon === "amulet";
@@ -526,7 +575,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
                 // A Strike at the antithesis is scored with its weakness.
                 if (a.kind === "strike" && antithesisOn(actor, cfg, cand.targets[0])) {
                     const p = strikeOutlook(fight, actor, a, cand.targets[0], { attacksMade: state.attacksMade }).p;
-                    return base + (p[2] + p[3]) * cfg.weakness;
+                    return base + (p[2] + p[3]) * amountOn(actor, cfg);
                 }
                 return undefined;
             },
