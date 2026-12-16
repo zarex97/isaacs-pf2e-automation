@@ -111,7 +111,7 @@ export const meta = {
     catalogue: { class: CLS },
     name: "Necromancer",
     subclasses: Object.keys(LINES),
-    defaultSubclass: "puppeteer",
+    defaultSubclass: "reaper",
     featLevels: [2, 4, 6, 8, 10, 12, 14, 16, 18, 20],
     slots: {
         1: ["blood", "bone", "flesh", "spirit"],
