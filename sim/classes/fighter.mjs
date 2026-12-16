@@ -51,6 +51,7 @@ import { parseFormula, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_FAILURE, CRITICAL_SUCCESS, FAILURE, STRIKE, SUCCESS, judge } from "../rules/degree.mjs";
 import { checkAction, dealDamage, saveAction, strike, stride, offerReactiveStrikes, traitsOf } from "../engine/actions.mjs";
 import { distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
+import { ailments } from "./removal.mjs";
 import { scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { addDice } from "../extract.mjs";
 import { catalogueMarks, chassisFor, primarySkill, saveAdjustmentsAt, secondarySkill, shieldHardness, skillModifier } from "./paizo.mjs";
@@ -508,13 +509,13 @@ const NEEDS = {
 /** Every feat this spec plays, by the level it can first be taken. */
 const PLAYED = {
     1: ["vicious-swing", "sudden-charge", "double-slice", "exacting-strike", "point-blank-stance", "reactive-shield", "snagging-strike", "combat-assessment"],
-    2: ["intimidating-strike", "brutish-shove", "combat-grab", "dueling-parry", "lunge", "aggressive-block", "assisting-shot"],
+    2: ["intimidating-strike", "brutish-shove", "combat-grab", "dueling-parry", "lunge", "aggressive-block", "assisting-shot", "blade-brake"],
     4: ["swipe", "slam-down", "double-shot", "dual-handed-assault", "twin-parry", "parting-shot", "quick-reversal"],
     6: ["furious-focus", "dazing-blow", "advantageous-assault", "shatter-defenses", "reflexive-shield", "shield-warden", "triple-shot", "guardians-deflection-fighter"],
-    8: ["quick-shield-block", "dueling-riposte", "incredible-aim", "mobile-shot-stance", "disorienting-opening", "positioning-assault"],
+    8: ["quick-shield-block", "dueling-riposte", "incredible-aim", "mobile-shot-stance", "disorienting-opening", "positioning-assault", "resounding-bravery", "rock-the-boat"],
     10: ["tactical-reflexes", "disruptive-stance", "agile-grace", "certain-strike", "fearsome-brute", "debilitating-shot", "crashing-slam", "cut-from-the-air", "twin-riposte"],
     12: ["paragons-guard", "brutal-finish", "dueling-dance-fighter", "improved-dueling-riposte", "dashing-strike", "flinging-shove"],
-    14: ["whirlwind-strike", "two-weapon-flurry", "improved-twin-riposte-fighter", "opening-stance", "desperate-finisher", "think-twice"],
+    14: ["whirlwind-strike", "two-weapon-flurry", "improved-twin-riposte-fighter", "opening-stance", "desperate-finisher", "think-twice", "determination"],
     16: ["graceful-poise", "multishot-stance", "overwhelming-blow", "master-of-many-styles", "needle-in-the-gods-eyes", "twinned-defense-fighter"],
     18: ["savage-critical", "impossible-volley", "smash-from-the-air"],
     20: ["boundless-reprisals", "weapon-supremacy"],
@@ -554,7 +555,6 @@ const MARKS = catalogueMarks({
     unmodelled: {
         "not played: «Disarm is not modelled, and the benchmark's creatures fight with their natural Strikes» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["disarming-stance", "disarming-twist"],
         "not played: «no benchmark creature is concealed, hidden or invisible» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["blind-fight", "revealing-stab", "incredible-ricochet"],
-        "not played: «the benchmark's creatures impose no fear, mental effect or forced movement on the party» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["resounding-bravery", "blade-brake", "rock-the-boat", "determination"],
         "not played: «size and walls: the line has no objects to shove creatures into, and every benchmark creature is the party's size» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["powerful-shove"],
         "no thrown-weapon Build": ["rebounding-toss", "ricochet-stance-fighter", "flinging-charge"],
         "no spear, polearm or haft Build": ["haft-striker-stance", "haft-beatdown", "spear-dancer", "sleek-reposition"],
@@ -893,6 +893,56 @@ export function build(level, { picks = {}, seat = "fighter" } = {}) {
     if (has("weapon-supremacy")) cfg.weaponSupremacy = true;
 
     plugins.push(martialPlugin(cfg));
+    // resounding-bravery.json (8th): a critical success on a Will save against a foe's ability gives +1 status to saves and half the level in temporary Hit Points (doubled against fear);
+    // blade-brake.json (2nd, reaction): a forced move of 20 feet or more is 5, a shorter one nothing; rock-the-boat.json (8th, reaction): knocked prone by a creature in reach, Athletics against its Reflex DC drops it too.
+    if (has("resounding-bravery") || has("blade-brake") || has("rock-the-boat")) {
+        plugins.push({
+            id: "fighter-nerve",
+            on: {
+                actionStart: ({ actor, action, choice, owner }) => {
+                    if (actor.side !== owner.side) owner.memory.enemyTargets = { action, targets: (choice?.targets ?? []).slice() };
+                },
+                save: ({ actor, action, results, owner }) => {
+                    if (!has("resounding-bravery") || actor.side === owner.side || !isUp(owner)) return;
+                    const targets = owner.memory.enemyTargets?.targets ?? [];
+                    (results ?? []).forEach((r, i) => {
+                        if (targets[i] !== owner || r.degree !== 3 || action.save !== "will") return;
+                        const fear = (action.traits ?? []).includes("fear");
+                        owner.temp = Math.max(owner.temp, Math.floor(level / 2) * (fear ? 2 : 1));
+                        addEffect(owner, { slug: "resounding-bravery", feature: "resounding-bravery", modifiers: [{ domains: ["saving-throw"], value: fear ? 2 : 1, type: "status" }] }, owner.id);
+                    });
+                },
+                forcedMove: ({ owner, target, move }) => {
+                    if (!has("blade-brake") || target !== owner || owner.reactionUsed || !isUp(owner)) return;
+                    owner.reactionUsed = true;
+                    if (move.feet >= 20) move.feet = 5;
+                    else move.cancelled = true;
+                },
+                effectApplied: ({ fight, owner, actor, target, effect }) => {
+                    if (!has("rock-the-boat") || target !== owner || actor.side === owner.side || effect.type !== "condition" || effect.slug !== "prone" || owner.reactionUsed || !isUp(owner) || !isUp(actor) || distance(owner, actor) > 5) return;
+                    owner.reactionUsed = true;
+                    checkAction(fight, owner, { action: { id: "rock-the-boat", kind: "check", skill: "athletics", against: "reflex", feature: "rock-the-boat", effects: { success: [{ type: "condition", slug: "prone" }], criticalSuccess: [{ type: "condition", slug: "prone" }] } }, targets: [actor] });
+                },
+            },
+        });
+    }
+    // determination.json (14th, 1 action, once a day): a condition on the fighter ends.
+    if (has("determination")) {
+        actions.push({
+            id: "determination", kind: "custom", cost: 1, traits: ["concentrate", "fighter"], feature: "determination",
+            candidates: (fight, actor) => {
+                if (actor.dayUsed.get("determination")) return [];
+                const worst = ailments(fight, actor, actor, [...actor.conditions.keys()])[0];
+                return worst && worst.worth > 3 ? [{ targets: [actor], ailment: worst }] : [];
+            },
+            score: (fight, actor, cand) => cand.ailment.worth,
+            run: (fight, actor, choice) => {
+                actor.dayUsed.set("determination", 1);
+                fight.creditRemoval(actor, actor, choice.ailment.cond, "determination");
+                actor.conditions.delete(choice.ailment.cond.slug);
+            },
+        });
+    }
     if (has("graceful-poise")) {
         // Double Slice under Graceful Poise counts as one attack: read the stance as the activity runs.
         const ds = actions.find((a) => a.id === "double-slice");

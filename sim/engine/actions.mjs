@@ -273,7 +273,11 @@ export function applyEffects(fight, actor, target, effects = [], feature = null)
         } else if (e.type === "persistent") {
             who.persistent.push({ formula: e.formula, type: e.damageType ?? "untyped", source: actor.id, feature: label });
         } else if (e.type === "push") {
-            pushAway(fight, who, actor, e.feet ?? 5);
+            // A reaction may lower or stop a forced movement (Blade Brake): it edits `move.feet` or sets `move.cancelled`.
+            const move = { feet: e.feet ?? 5, cancelled: false };
+            fight.emit("forcedMove", { actor, target: who, move });
+            if (move.cancelled || move.feet <= 0) continue;
+            pushAway(fight, who, actor, move.feet);
             who.displacedBy = actor.id;
             who.displacedFeature = label;
         } else if (e.type === "effect") {
