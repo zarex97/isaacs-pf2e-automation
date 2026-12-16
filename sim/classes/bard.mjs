@@ -98,12 +98,12 @@ const MUSES = {
  *   8  fortissimo composition — warrior: reflexive courage (melee); zoophonia: songbird's call; call and response 1★.
  *  10  quickened casting — warrior: courageous assault; Tarondor's maestro takes Ode to Ouroboros.
  *  12  inspirational focus — warrior: shared assault; Tarondor's maestro takes Harmonize here.
- *  14  earworm (RPGBOT blue; 3★ elsewhere) — allegro, soothing ballad; vigorous anthem 2★. Reviewed against RPGBOT (#164): every blue and green option is played or marked; Earworm joins the line, and the zoophonia line drops Eternal Composition (it needs the maestro muse).
+ *  14  allegro — soothing ballad, earworm (a Slot option, played); vigorous anthem 2★. Reviewed against RPGBOT (#164): every blue and green option is played or marked; Earworm joins the line, and the zoophonia line drops Eternal Composition (it needs the maestro muse).
  *  16  effortless concentration — courageous onslaught (warrior); enigma: studious capacity.
  *  18  eternal composition (4★, all builds) — discordant voice.
  *  20  perfect encore — symphony of the muse (Tarondor's maestro), fatal aria.
  */
-const COMMON = { 1: "hymn-of-healing", 2: "multifarious-muse", 4: "rallying-anthem", 6: "dirge-of-doom", 8: "fortissimo-composition", 10: "quickened-casting", 12: "inspirational-focus", 14: "earworm", 16: "effortless-concentration", 18: "eternal-composition", 20: "perfect-encore" };
+const COMMON = { 1: "hymn-of-healing", 2: "multifarious-muse", 4: "rallying-anthem", 6: "dirge-of-doom", 8: "fortissimo-composition", 10: "quickened-casting", 12: "inspirational-focus", 14: "allegro", 16: "effortless-concentration", 18: "eternal-composition", 20: "perfect-encore" };
 const LINES = {
     maestro: { ...COMMON, 2: "uplifting-overture" },
     warrior: { ...COMMON, 4: "courageous-advance", 8: "reflexive-courage", 10: "courageous-assault", 12: "shared-assault", 16: "courageous-onslaught" },
