@@ -70,6 +70,8 @@ function flatAgainst(fight, actor, action, target) {
     const dc = Math.max(own, inFog(fight, target) || inFog(fight, actor) ? 5 : 0);
     // `flatEase` (Starlit Eyes): the flat check is that much easier.
     if (dc > 5) return (action.sharpEyed ? 5 : dc) - (action.flatEase ?? 0);
+    // `seesConcealed` (Thousand Visions): within that many feet, concealment asks nothing of it.
+    if (actor.effects.some((e) => e.seesConcealed && distance(actor, target) <= e.seesConcealed)) return 0;
     return action.ignoresConcealed || (actor.spec.blindFight && own <= 5 && !actor.effects.some((e) => e.hidden && e.from?.has(target.id)) && !target.effects.some((e) => e.hidden)) ? 0 : Math.max(0, dc - (action.flatEase ?? 0));
 }
 

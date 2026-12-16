@@ -48,6 +48,7 @@ import { saveEV, strikeEV } from "../engine/ev.mjs";
 import { alliesOf, distance, foesOf, isSpellFeature, isUp, saveOf } from "../engine/state.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { cantripRank, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, highestRank, primarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
+import { domains, extraActions, extraGate, extraPlugins } from "./oracle/extras.mjs";
 import { ONE_MINUTE, castSpell, casterPlugin, casterPolicy, cond, stupefied, withShapes } from "./wizard.mjs";
 import { CANTRIPS, TRADITIONS, castable, repertoireActions, spellAt, spontaneousSlots } from "./casting.mjs";
 
@@ -144,11 +145,21 @@ const PLAYED = [
     "oracle-spellcasting", "spell-repertoire-oracle", "spell-repertoire", "signature-spells", "mystery", "oracular-curse", "revelation-spells",
     "mysterious-resolve", "greater-mysterious-resolve", "expert-spellcaster", "master-spellcaster", "legendary-spellcaster", "magical-fortitude",
     "oracular-senses", "premonition-reflexes", "light-armor-expertise", "major-curse", "extreme-curse", "oracular-clarity",
-    ...Object.keys(MYSTERIES), ...Object.values(MYSTERIES).map((m) => m.curse).filter((c) => !["curse-of-inevitable-rot", "curse-of-the-skys-call", "curse-of-turbulent-moments"].includes(c)),
+    ...Object.keys(MYSTERIES), ...Object.values(MYSTERIES).map((m) => m.curse),
     ...MYSTERY_FEATS, "reach-spell", "widen-spell", "knowledge-of-shapes", "advanced-revelation", "gifted-power", "steady-spellcasting",
     "debilitating-dichotomy", "on-borrowed-time", "the-dead-walk", "waters-of-creation", "quickened-casting", "greater-revelation",
     "revelations-focus", "forestall-curse", "conduit-of-void-and-vitality", "divine-effusion", "mystery-conduit", "oracular-providence",
+    "domain-acumen", "domain-fluency", "mysterious-repertoire", "diverse-mystery", "divine-aegis", "meddling-futures", "thousand-visions", "surging-might",
+    "trial-by-skyfire", "epiphany-at-the-crossroads", "portentous-spell", "blaze-of-revelation", "paradoxical-mystery",
 ];
+/** A feat only with another, or only for some mysteries. */
+const NEEDS = {
+    "knowledge-of-shapes": (f) => f.has("reach-spell") || f.has("widen-spell"),
+    "domain-fluency": (f) => f.has("domain-acumen"),
+    "diverse-mystery": (f) => f.has("advanced-revelation"),
+    "paradoxical-mystery": (f) => f.has("greater-revelation"),
+    "trial-by-skyfire": (f, mystery) => ["cosmos", "flames"].includes(mystery),
+};
 
 const CHASSIS = "a proficiency step, from the snapshot's chassis";
 
@@ -158,16 +169,16 @@ export const meta = {
     subclasses: Object.keys(MYSTERIES), defaultSubclass: "ancestors",
     slots: {
         1: ["reach-spell", "widen-spell"],
-        2: ["domain-acumen"],
-        4: ["knowledge-of-shapes"],
+        2: ["domain-acumen", "divine-aegis", "meddling-futures"],
+        4: ["knowledge-of-shapes", "thousand-visions"],
         6: ["advanced-revelation", "gifted-power", "steady-spellcasting"],
-        8: ["debilitating-dichotomy"],
-        10: ["on-borrowed-time", "quickened-casting", "waters-of-creation", "the-dead-walk"],
-        12: ["greater-revelation"],
+        8: ["debilitating-dichotomy", "surging-might"],
+        10: ["on-borrowed-time", "quickened-casting", "waters-of-creation", "the-dead-walk", "trial-by-skyfire"],
+        12: ["greater-revelation", "domain-fluency", "epiphany-at-the-crossroads"],
         14: ["mysterious-repertoire", "revelations-focus", "forestall-curse"],
-        16: ["diverse-mystery", "conduit-of-void-and-vitality"],
-        18: ["divine-effusion"],
-        20: ["oracular-providence", "mystery-conduit"],
+        16: ["diverse-mystery", "conduit-of-void-and-vitality", "portentous-spell"],
+        18: ["divine-effusion", "blaze-of-revelation"],
+        20: ["oracular-providence", "mystery-conduit", "paradoxical-mystery"],
     },
     handles: PLAYED,
     partial: {
@@ -176,6 +187,17 @@ export const meta = {
         blight: "purging toxins", bones: "armor of bones and claim undead; soul siphon's drained and temporary HP", cosmos: "moonlight bridge; interstellar void's fatigue",
         flames: "incendiary aura and flaming fusillade", life: "life link, delay affliction and life-giving form", lore: "access lore and dread secret",
         tempest: "tempest form", time: "temporal distortion and time skip",
+        "domain-acumen": "one domain a mystery: death, fire, destruction, decay, moon, healing, magic, lightning or fate (domains.mjs)",
+        "domain-fluency": "Fallow Field, decay's advanced spell, has no healing to halt and is not played",
+        "mysterious-repertoire": "Chain Lightning",
+        "diverse-mystery": "Whirling Flames (Thunderburst for the flames mystery), with the flames curse's first stage",
+        "paradoxical-mystery": "Moonbeam each day (Fire Ray for cosmos)",
+        "blaze-of-revelation": "kept for the day's last fight, so its Fortitude save is never reached",
+        "epiphany-at-the-crossroads": "asked as the turn before the oracle's ends",
+        "meddling-futures": "the Warrior, the Adept and the Wanderer help nothing a back-line caster does",
+        "portentous-spell": "the penalty to reactions that answer the spell is not played",
+        "thousand-visions": "used when every foe is within 30 feet, as it blurs what is farther",
+        "curse-of-inevitable-rot": "the penalty to Treating the oracle is not played",
         "waters-of-creation": "its 15-ft emanation is read as reaching the front line",
     },
     marks: catalogueMarks({
@@ -189,21 +211,6 @@ export const meta = {
             "a weapon feat for a caster who never Strikes": ["bespell-strikes"],
             "Divine Access adds a deity's spells, none above the divine table's": ["divine-access"],
         },
-        unmodelled: {
-            "not played: «the curse's effects touch acid, poison, enfeeblement, forced movement or reactions — nothing the benchmark deals an oracle who never Strikes» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)":
-                ["curse-of-inevitable-rot", "curse-of-the-skys-call", "curse-of-turbulent-moments"],
-            "not played: «the benchmark's creatures have no resistances to ignore» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["surging-might"],
-            "domain spells are not chosen": ["domain-acumen", "domain-fluency"],
-            "a spell from another tradition, or another mystery's revelation, is not chosen": ["mysterious-repertoire", "diverse-mystery"],
-            "Meddling Futures' random spirit is not written": ["meddling-futures"],
-            "the benchmark's spells carry no tradition, so Divine Aegis cannot tell divine from not": ["divine-aegis"],
-            "Thousand Visions' senses: nothing on the line is hidden": ["thousand-visions"],
-            "fascinated is not in the engine's conditions": ["portentous-spell"],
-            "Trial by Skyfire burns the oracle too, and its emanation centred on a back-line caster rarely holds a foe": ["trial-by-skyfire"],
-            "a reprieve at 0 Hit Points from dying is not written": ["epiphany-at-the-crossroads"],
-            "Blaze of Revelation's free revelation spells at cursebound 4 are not written": ["blaze-of-revelation"],
-            "Paradoxical Mystery's daily revelation is not written": ["paradoxical-mystery"],
-        },
     }),
 };
 
@@ -215,8 +222,7 @@ function featsFor(level, mystery, picks) {
         const pick = picks[slot] ?? def;
         if (pick && pick !== "none") feats.add(pick);
     }
-    // Knowledge of Shapes needs Reach Spell or Widen Spell.
-    if (!feats.has("reach-spell") && !feats.has("widen-spell")) feats.delete("knowledge-of-shapes");
+    for (const f of [...feats]) if (NEEDS[f] && !NEEDS[f](feats, mystery)) feats.delete(f);
     return feats;
 }
 
@@ -236,8 +242,13 @@ function oraclePlugin({ mystery, level, feats, c }) {
         const v = cursebound(owner);
         owner.effects = owner.effects.filter((e) => e.slug !== "oracular-curse");
         removeCondition(owner, "clumsy");
+        if (mystery === "cosmos") removeCondition(owner, "enfeebled");
+        if (mystery === "blight") owner.spec.iwr = undefined;
         if (!v) return;
         const mods = [];
+        // curse-of-inevitable-rot.json: weakness 2 to acid and poison, twice the level from cursebound 3. curse-of-the-skys-call.json: enfeebled.
+        if (mystery === "blight") owner.spec.iwr = { immunities: [], resistances: {}, weaknesses: { acid: v >= 3 ? 2 * level : 2, poison: v >= 3 ? 2 * level : 2 } };
+        if (mystery === "cosmos") addCondition(owner, { slug: "enfeebled", value: v, source: owner.id, feature: "oracular-curse" });
         if (mystery === "ancestors") addCondition(owner, { slug: "clumsy", value: v, source: owner.id, feature: "oracular-curse" });
         if ((mystery === "ashes" || mystery === "tempest") && v >= 2) mods.push({ domains: ["ranged-attack"], value: -2, type: "circumstance" });
         if (mystery === "battle" && v >= 2) mods.push({ domains: ["saving-throw"], value: v >= 4 ? -2 : -1, type: "status" });
@@ -343,7 +354,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     if (has("divine-effusion")) for (const r of [top, top - 1]) if (slots[r]) slots[r] += 1;
     const cr = cantripRank(level);
     const max = curseMax(level);
-    const tolerate = Math.min(max, m.tolerate);
+    // Blaze of Revelation asks for cursebound 4: the curse is pushed as far as it goes.
+    const tolerate = has("blaze-of-revelation") ? max : Math.min(max, m.tolerate);
 
     const spells = [
         ...[...new Set([...(m.cantrip ? [m.cantrip] : []), ...CANTRIPS.divine])].slice(0, 3).map((s) => spellAt(s, c, { rank: cr })),
@@ -364,9 +376,13 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const [initial, advanced, greater] = m.focus;
     const learned = [initial, has("advanced-revelation") ? advanced : undefined, has("greater-revelation") ? greater : undefined].filter((s) => s !== undefined);
     const focusActions = learned.filter(Boolean).map((s) => revelation(s, c, cr)).filter(Boolean);
-    const pool = Math.min(3, 1 + (has("advanced-revelation") ? 1 : 0) + (has("greater-revelation") ? 1 : 0) + (has("domain-acumen") ? 1 : 0));
+    const pool = Math.min(3, 1 + (has("advanced-revelation") ? 1 : 0) + (has("greater-revelation") ? 1 : 0) + (has("domain-acumen") ? 1 : 0) + (has("domain-fluency") ? 1 : 0) + (has("paradoxical-mystery") ? 1 : 0));
 
-    let actions = [...spells, ...focusActions];
+    const cfg = { mystery: subclass, level, feats, c, top, rank: cr, key: c.attr.cha };
+    const kit = { cursebound, revelation };
+    const sacred = domains(cfg);
+    let actions = [...spells, ...focusActions, ...sacred.actions];
+    actions.push(...extraActions(kit, cfg, actions));
     const cb = { cursebound: true };
 
     // feats/class/oracle/level-1/whispers-of-weakness.json: 1 action within 60 ft; +2 status to the oracle's next attack
@@ -485,9 +501,10 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     actions = withShapes(actions, feats, { top, mastery: has("knowledge-of-shapes") }).map((a) => (a.shape && has("knowledge-of-shapes") ? { ...a, ...cb } : a));
 
     // Cursebound abilities only while the curse stays within what its mystery tolerates; Forestall Curse once a day.
-    const gate = (cand, { actor }) => {
-        if (!cand.action.cursebound) return undefined;
-        return cursebound(actor) >= tolerate ? 0 : undefined;
+    const more = extraGate(kit, cfg);
+    const gate = (cand, ctx) => {
+        if (cand.action.cursebound && cursebound(ctx.actor) >= tolerate) return 0;
+        return more(cand, ctx);
     };
     if (has("forestall-curse")) {
         actions.push({
@@ -511,6 +528,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         plugins: [
             casterPlugin({ feats, refill: has("revelations-focus"), label: "oracle" }),
             oraclePlugin({ mystery: subclass, level, feats, c }),
+            ...sacred.plugins,
+            ...extraPlugins(kit, cfg),
         ],
         coverage,
         notes: { mystery: subclass, feats: [...feats] },
