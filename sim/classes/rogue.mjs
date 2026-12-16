@@ -129,8 +129,8 @@ const PLAYED = {
     10: ["precise-debilitations", "heartless-debilitations", "nimble-strike", "tactical-debilitations", "vicious-debilitations"],
     12: ["bloody-debilitation", "critical-debilitation", "preparation"],
     14: ["instant-opening", "defensive-roll", "leave-an-opening"],
-    16: [],
-    18: [],
+    16: ["dispelling-slice"],
+    18: ["powerful-sneak"],
     20: ["impossible-striker"],
 };
 
@@ -196,7 +196,6 @@ const MARKS = {
     "reconstruct-the-scene": inert("an investigation activity"),
     "implausible-infiltration": inert("moving through walls; nothing in the benchmark's fights"),
     "implausible-purchase-rogue": inert("buying items; nothing in a fight"),
-    "powerful-sneak": unmodelled("precision immunity is absent from the benchmark; the Sneak half needs stealth in combat"),
     "sanguine-evasion": unmodelled("vapor form at 0 Hit Points; not written"),
     "tricksters-ace": unmodelled("a contingency spell chosen at preparations; not written"),
     "hidden-paragon": unmodelled("invisibility after Hide; stealth in combat is not modelled"),
@@ -1202,6 +1201,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     return {
         id: seat, name: "Rogue", side: "party", level,
         hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, classDC: c.classDC,
+        // powerful-sneak.json (18th): the sneak attack's dice ignore a creature's immunity to precision damage.
+        ...(feats.has("powerful-sneak") ? { ignoresPrecisionImmunity: true } : {}),
         skills,
         saveAdjustments: saveAdjustmentsAt("rogue", level),
         actions,
