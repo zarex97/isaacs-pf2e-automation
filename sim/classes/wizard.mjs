@@ -545,6 +545,12 @@ const QUICKENED = "quickened-casting";
  * the variant's cast ends (its caster's `casterPlugin`); `worth` is what the policy adds for it, in hit points.
  */
 export const SPELLSHAPES = {
+    // druid, sorcerer and wizard level-10/overwhelming-energy.json: the spell ignores a creature's level of resistance to acid, cold, electricity, fire and sonic damage (#235).
+    "overwhelming-energy": {
+        label: "Overwhelming", traits: ["manipulate"],
+        fits: (a) => damageTypes(a).some((t) => ["acid", "cold", "electricity", "fire", "sonic"].includes(t)),
+        make: (a, o) => ({ ignoresResistance: [{ amount: o.level, types: "energy" }] }),
+    },
     // feats/class/wizard/level-1/reach-spell.json: +30 ft range (touch becomes 30 ft).
     "reach-spell": { label: "Reach", traits: ["concentrate"], fits: (a) => (a.range ?? 0) > 0 && a.range <= 60 && !["emanation", "cone", "line"].includes(areaOf(a)), make: (a) => ({ range: a.range + 30 }) },
     // widen-spell.json: a burst of 10 ft or more +5 ft; a cone or line of 15 ft or less +5 ft, a longer one +10 ft; no duration.
@@ -638,7 +644,7 @@ function casterFoes(fight, actor) {
  * cast: a cantrip or a spell at least 2 ranks below the highest, once a day). `top` is the highest slot rank;
  * `mastery` (Spellshape Mastery) makes a 1-action spellshape free.
  */
-export function withShapes(actions, feats, { top, mastery = false } = {}) {
+export function withShapes(actions, feats, { top, mastery = false, level = null } = {}) {
     const out = [...actions];
     for (const a of actions) {
         if (!a.spell || a.kind === "heal") continue;
@@ -646,7 +652,7 @@ export function withShapes(actions, feats, { top, mastery = false } = {}) {
             if (!feats.has(slug) || !shape.fits(a)) continue;
             const extra = mastery ? 0 : 1;
             if ((a.cost ?? 1) + extra > 3) continue;
-            out.push({ ...a, ...(shape.make?.(a) ?? {}), cost: (a.cost ?? 1) + extra, shape: slug, shapeCost: extra, name: `${a.name ?? a.id} [${shape.label}]`, traits: [...new Set([...(a.traits ?? []), ...shape.traits])] });
+            out.push({ ...a, ...(shape.make?.(a, { top, level: level ?? 2 * top - 1 }) ?? {}), cost: (a.cost ?? 1) + extra, shape: slug, shapeCost: extra, name: `${a.name ?? a.id} [${shape.label}]`, traits: [...new Set([...(a.traits ?? []), ...shape.traits])] });
         }
         if (feats.has(QUICKENED) && (a.cost ?? 1) >= 2 && (a.cantrip || (a.rank ?? 0) <= top - 2) && !a.resource?.focus) {
             out.push({ ...a, cost: a.cost - 1, quickened: true, name: `${a.name ?? a.id} [Quickened]` });
@@ -931,6 +937,7 @@ const LINE = {
 
 /** Slugs this spec's code plays (the theses, the schools and every feat below). */
 const PLAYED = [
+    "overwhelming-energy",
     "arcane-bond", "arcane-school", "arcane-thesis", "wizard-spellcasting", "archwizards-spellcraft",
     "expert-spellcaster", "master-spellcaster", "legendary-spellcaster", "reflex-expertise", "magical-fortitude",
     "perception-expertise", "defensive-robes",
@@ -972,7 +979,7 @@ export const meta = {
         ...INERT("the three combat cantrips are already prepared; more cantrips known change no fight", ["cantrip-expansion"]),
         ...INERT("downtime or exploration: nothing in a fight", ["spellbook-prodigy", "call-wizardly-tools", "spatial-awareness", "keen-magical-detection", "magic-sense", "spell-tinker"]),
         ...INERT("its effect is hiding or softening a spell, which no benchmark creature notices", ["conceal-spell", "nonlethal-spell", "incriminating-spell"]),
-        ...UNMODELLED("not played: «the benchmark's creatures have no resistances, status bonuses against magic, teleportation or illusions to disbelieve» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)", ["overwhelming-energy", "irresistible-magic", "redirect-teleportation", "convincing-illusion"]),
+        ...UNMODELLED("not played: «the benchmark's creatures have no resistances, status bonuses against magic, teleportation or illusions to disbelieve» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)", ["irresistible-magic", "redirect-teleportation", "convincing-illusion"]),
         ...INERT("a weapon proficiency or critical specialization for a caster who never Strikes", ["weapon-expertise", "wizard-weapon-expertise", "weapon-specialization", "bespell-strikes"]),
         ...INERT("a Magaambya branch that only widens Rooted Wisdom's curriculum; Rooted Wisdom here takes the Tempest-Sun Mages", ["cascade-bearers", "emerald-boughs", "rain-scribes", "uzunjati"]),
         ...UNMODELLED("a class archetype (runelord, war mage): a different chassis and Build, not a school", ["runelord", "war-magic", "school-of-thassilonian-rune-magic", "envy", "gluttony", "greed", "lust", "pride", "sloth", "wrath"]),
