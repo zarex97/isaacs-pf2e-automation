@@ -90,6 +90,9 @@ function strikeAction(s, i) {
         else if (e === "push" || e === "improved-push") onHit.push({ type: "push", feet: 5 });
     }
     const ranged = s.range != null;
+    // Its reload is paid with the shot (one Interact, or two): the round loaded as the fight starts is not counted.
+    const trait = (name) => Number(s.traits.find((t) => t.startsWith(`${name}-`))?.slice(name.length + 1) ?? 0);
+    const reload = ranged ? trait("reload") : 0;
     return {
         id: `strike-${i}-${slugOf(s.name)}`,
         name: s.name,
@@ -99,7 +102,7 @@ function strikeAction(s, i) {
         type: main.type,
         extra: rest.map((d) => ({ formula: d.formula, type: d.type, precision: d.category === "precision" })),
         traits: [...s.traits.filter((t) => !/^(range|reach)/.test(t)), ...(ranged ? ["ranged"] : [])],
-        ...(ranged ? { range: s.range } : { reach: s.reach ?? 5 }),
+        ...(ranged ? { range: s.range, ...(reload ? { reload, cost: 1 + reload } : {}), ...(trait("volley") ? { volley: trait("volley") } : {}) } : { reach: s.reach ?? 5 }),
         ...(onHit.length ? { onHit } : {}),
     };
 }
@@ -462,7 +465,7 @@ export function creatureSpec(c) {
         ...(plugins.length ? { plugins } : {}),
         ...(saveBonuses.length ? { saveBonuses } : {}),
         resources: Object.keys(spells.slots).length ? { slots: spells.slots } : undefined,
-        formation: casts && !melee ? "back" : casts && actions.filter((a) => a.kind === "strike" && !a.range).every((a) => a.attack < (c.casting[0]?.attack ?? 0)) ? "back" : "front",
+        formation: !melee ? "back" : casts && actions.filter((a) => a.kind === "strike" && !a.range).every((a) => a.attack < (c.casting[0]?.attack ?? 0)) ? "back" : "front",
         traits: c.traits ?? [],
         bestiary: { id: c.id, elite: !!c.elite },
     };
