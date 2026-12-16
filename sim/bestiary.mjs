@@ -28,7 +28,7 @@ import { heal, saveAction, strike as strikeRun } from "./engine/actions.mjs";
 import { strikeEV, saveEV } from "./engine/ev.mjs";
 import { distance, foesOf, isUp } from "./engine/state.mjs";
 import { endSustained } from "./engine/sustain.mjs";
-import { buffValue, effectValue, heldValue } from "./policy/greedy.mjs";
+import { buffValue, effectValue, heldValue, sustainedWorth } from "./policy/greedy.mjs";
 import { counteractChance, rollCounteract } from "./rules/counteract.mjs";
 
 export const ENCOUNTERS_PER_CELL = 20;
@@ -269,13 +269,17 @@ export function abilityOf(a, c, strikes) {
  * What a foe's magic has on the board that a counteract could end: its casters' running sustained spells, their spell
  * effects on their allies, and the conditions their spells put on ours — each with its rank, its DC and its worth to
  * the foes over about two more rounds.
+ *
+ * `full` (the classes' counteracts) also prices the condition a creature already has and the damage a held spell would
+ * go on dealing. A creature's own Dispel Magic still reads both as nothing, and so is never cast: that is the creature
+ * side, kept for Band v4 (#207), as it moves every class's baseline.
  */
-export function dispellable(fight, actor) {
+export function dispellable(fight, actor, { full = false } = {}) {
     const out = [];
     const spellOf = (source, feature) => source?.spec.actions.find((a) => a.spell && (a.id === feature || a.slug === feature));
     for (const foe of foesOf(fight, actor)) {
         for (const entry of foe.sustaining ?? []) {
-            out.push({ kind: "entry", owner: foe, entry, rank: entry.action.rank ?? 1, dc: foe.spec.spellDC ?? 10, worth: 2 * heldValue(fight, foe, entry) });
+            out.push({ kind: "entry", owner: foe, entry, rank: entry.action.rank ?? 1, dc: foe.spec.spellDC ?? 10, worth: 2 * (full ? sustainedWorth : heldValue)(fight, foe, entry) });
         }
     }
     for (const bearer of fight.combatants) {
@@ -293,7 +297,7 @@ export function dispellable(fight, actor) {
             if (!source || source.side === actor.side) continue;
             const spell = spellOf(source, cond.feature);
             if (!spell) continue;
-            out.push({ kind: "condition", bearer, slug, rank: spell.rank ?? 1, dc: source.spec.spellDC ?? 10, worth: effectValue(fight, source, bearer, { type: "condition", slug, value: cond.value, duration: { turns: 2 } }) });
+            out.push({ kind: "condition", bearer, slug, rank: spell.rank ?? 1, dc: source.spec.spellDC ?? 10, worth: effectValue(fight, source, bearer, { type: "condition", slug, value: cond.value, duration: { turns: 2 } }, { held: full }) });
         }
     }
     return out.filter((t) => t.worth > 0);
@@ -326,7 +330,7 @@ export function counteractOne(fight, actor, t, { modifier, rank }) {
  * one creature (a Strike that dispels what its target carries). Returns the worth it was aimed at, or 0 when there was nothing.
  */
 export function counteractBest(fight, actor, { modifier, rank, on = null }) {
-    const options = dispellable(fight, actor).filter((t) => !on || t.bearer === on || t.owner === on);
+    const options = dispellable(fight, actor, { full: true }).filter((t) => !on || t.bearer === on || t.owner === on);
     if (!options.length) return 0;
     const best = options.reduce((a, b) => (b.worth * counteractChance(modifier, b.dc, rank, b.rank) > a.worth * counteractChance(modifier, a.dc, rank, a.rank) ? b : a));
     counteractOne(fight, actor, best, { modifier, rank });
@@ -335,7 +339,7 @@ export function counteractBest(fight, actor, { modifier, rank, on = null }) {
 
 /** What a counteract of `modifier` at `rank` is worth now against the same target as `counteractBest`. */
 export function counteractValue(fight, actor, { modifier, rank, on = null }) {
-    return Math.max(0, ...dispellable(fight, actor).filter((t) => !on || t.bearer === on || t.owner === on).map((t) => t.worth * counteractChance(modifier, t.dc, rank, t.rank)));
+    return Math.max(0, ...dispellable(fight, actor, { full: true }).filter((t) => !on || t.bearer === on || t.owner === on).map((t) => t.worth * counteractChance(modifier, t.dc, rank, t.rank)));
 }
 
 /** A spell no benchmark fight tests: no damage, no healing, no save and no attack roll (Detect Magic, Translocate, Light). */
@@ -397,6 +401,8 @@ function spellActions(c, unmodelled, inert) {
                 inert.push(`spell: ${s.name}`);
                 continue;
             }
+            // The tradition it is cast in (Blood Rising, Divine Aegis).
+            if (entry.tradition) action = { ...action, tradition: entry.tradition };
             // One action per spell and rank: a spell prepared in two entries keeps one count.
             const id = `${slug}-${opts.rank}-${entry.type}`;
             if (actions.some((a) => a.id === id)) continue;

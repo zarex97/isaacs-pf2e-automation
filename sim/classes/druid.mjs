@@ -272,7 +272,7 @@ const LARGE = new Set(["large", "huge", "gargantuan"]);
  * and Brutal Crush, Dragon Breath, and the transformation feats (Toppling, Towering, Misty, Explosive Metamorphosis,
  * Healing Transformation, Form Control, True Shapeshifter).
  */
-function untamed(level, c, feats) {
+export function untamed(level, c, feats) {
     const rank = cantripRank(level);
     const form = bestForm(level, rank, feats);
     if (!form) return { actions: [], gate: null, plugins: [] };

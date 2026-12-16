@@ -373,6 +373,11 @@ export function heldValue(fight, actor, entry) {
     return total;
 }
 
+/** What a spell its caster holds is worth a round to it, whether or not it has been Sustained yet this round (what ending it would take away). */
+export function sustainedWorth(fight, caster, entry) {
+    return sustainValue(fight, caster, { sustain: entry, again: againChoice(fight, caster, entry, { actionsLeft: 3, attacksMade: 0 }) }, { actionsLeft: 3, attacksMade: 0 });
+}
+
 /** The Sustain the policy values most among those `filter` allows, or null when none is worth anything. */
 export function bestSustain(fight, actor, filter = null) {
     let best = null;

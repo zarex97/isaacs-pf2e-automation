@@ -45,6 +45,14 @@ export function rollFormula(formula, rng) {
     return Math.max(0, total);
 }
 
+/** Half of a formula, as dice: half of each kind's number, an odd die left over read as one of half the faces; half the flat part, rounded down. */
+export function halfOf(formula) {
+    const { dice, flat } = parseFormula(formula);
+    const parts = dice.flatMap((d) => [...(Math.floor(d.n / 2) ? [`${Math.floor(d.n / 2)}d${d.faces}`] : []), ...(d.n % 2 ? [`1d${Math.floor(d.faces / 2)}`] : [])]);
+    const rest = Math.floor(flat / 2);
+    return [...parts, ...(rest || !parts.length ? [String(rest)] : [])].join("+");
+}
+
 /** The same formula with every die's faces changed — fatal's crit dice. */
 export function withFaces(formula, faces) {
     const { dice, flat } = parseFormula(formula);
