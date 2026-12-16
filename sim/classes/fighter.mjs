@@ -52,6 +52,8 @@ import { CRITICAL_FAILURE, CRITICAL_SUCCESS, FAILURE, STRIKE, SUCCESS, judge } f
 import { checkAction, dealDamage, saveAction, strike, stride, offerReactiveStrikes, traitsOf } from "../engine/actions.mjs";
 import { distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
 import { retreat } from "../engine/grid.mjs";
+import { extraActions, extraPlugin } from "./fighter/extras.mjs";
+import { outsizes } from "./footwork.mjs";
 import { ailments } from "./removal.mjs";
 import { scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { addDice } from "../extract.mjs";
@@ -391,7 +393,7 @@ export function martialPlugin(cfg = {}) {
                         hit.amount -= blocked;
                         credit(fight, owner, blocked, "quick-shield-block");
                     }
-                    if ((blocking || m.extraBlock === false) && cfg.aggressiveBlock && distance(owner, actor) <= 5) {
+                    if ((blocking || m.extraBlock === false) && cfg.aggressiveBlock && (cfg.pushes?.(actor) ?? true) && distance(owner, actor) <= 5) {
                         addCondition(actor, { slug: "off-guard", source: owner.id, expiry: { of: owner.id, phase: "start", turns: 1 }, feature: "aggressive-block" });
                     }
                     return;
@@ -508,25 +510,36 @@ const NEEDS = {
     "snagging-strike": ["duel"], "combat-grab": ["duel"], "dueling-parry": ["duel"], "dual-handed-assault": ["duel"], "dazing-blow": ["duel"],
     "dueling-riposte": ["duel"], "dueling-dance-fighter": ["duel"], "improved-dueling-riposte": ["duel"], "guardians-deflection-fighter": ["duel"],
     "brutish-shove": ["greatsword"], "furious-focus": ["greatsword"], "brutal-finish": ["greatsword"], "positioning-assault": ["greatsword"],
-    "spear-dancer": ["polearm"], "haft-striker-stance": ["polearm"], "haft-beatdown": ["polearm"], "sleek-reposition": ["polearm"],
+    "spear-dancer": ["polearm"], "haft-striker-stance": ["polearm"], "haft-beatdown": ["polearm"], "sleek-reposition": ["polearm", "dual"],
+    "disarming-stance": ["duel"], "disarming-twist": ["duel"], "guiding-finish": ["duel"], "guiding-riposte": ["duel"], "powerful-shove": ["greatsword", "shield"],
+    "shielded-stride": ["shield"], "mirror-shield": ["shield"], "improved-reflexive-shield": ["shield"], "incredible-ricochet": ["bow"], "ultimate-flexibility": "any",
     "rebounding-toss": ["thrown"], "flinging-charge": ["thrown"],
     "weapon-supremacy": "any", "desperate-finisher": "any", "savage-critical": "any", "boundless-reprisals": "any", "cut-from-the-air": "any",
     "smash-from-the-air": "any", "opening-stance": "any", "master-of-many-styles": "any",
 };
 
+/** The feats a feat is built on: without one of them it does nothing. */
+const AFTER = {
+    "guiding-riposte": ["dueling-riposte"], "powerful-shove": ["aggressive-block", "brutish-shove"], "improved-reflexive-shield": ["reflexive-shield"],
+    "incredible-ricochet": ["incredible-aim"], "lunging-stance": ["lunge"], "overpowering-charge": ["barreling-charge"],
+};
+
+/** Ultimate Flexibility's third feat (20th, up to 18th level), for each style one its line does not hold; `picks[19]` names another. */
+const THIRD = { greatsword: "overwhelming-blow", shield: "whirlwind-strike", duel: "whirlwind-strike", dual: "graceful-poise", polearm: "certain-strike", thrown: "determination", bow: "determination" };
+
 /** Every feat this spec plays, by the level it can first be taken. */
 const PLAYED = {
     1: ["vicious-swing", "sudden-charge", "double-slice", "exacting-strike", "point-blank-stance", "reactive-shield", "snagging-strike", "combat-assessment"],
-    2: ["rebounding-toss", "intimidating-strike", "brutish-shove", "combat-grab", "dueling-parry", "lunge", "aggressive-block", "assisting-shot", "blade-brake"],
-    4: ["haft-striker-stance", "swipe", "slam-down", "double-shot", "dual-handed-assault", "twin-parry", "parting-shot", "quick-reversal"],
-    6: ["spear-dancer", "furious-focus", "dazing-blow", "advantageous-assault", "shatter-defenses", "reflexive-shield", "shield-warden", "triple-shot", "guardians-deflection-fighter"],
-    8: ["quick-shield-block", "dueling-riposte", "incredible-aim", "mobile-shot-stance", "disorienting-opening", "positioning-assault", "blind-fight", "resounding-bravery", "rock-the-boat"],
-    10: ["haft-beatdown", "flinging-charge", "tactical-reflexes", "disruptive-stance", "agile-grace", "certain-strike", "fearsome-brute", "debilitating-shot", "crashing-slam", "cut-from-the-air", "twin-riposte"],
-    12: ["paragons-guard", "brutal-finish", "dueling-dance-fighter", "improved-dueling-riposte", "dashing-strike", "flinging-shove"],
-    14: ["whirlwind-strike", "two-weapon-flurry", "improved-twin-riposte-fighter", "opening-stance", "desperate-finisher", "think-twice", "determination"],
-    16: ["graceful-poise", "multishot-stance", "overwhelming-blow", "master-of-many-styles", "needle-in-the-gods-eyes", "twinned-defense-fighter"],
+    2: ["rebounding-toss", "intimidating-strike", "brutish-shove", "combat-grab", "dueling-parry", "lunge", "aggressive-block", "assisting-shot", "blade-brake", "sleek-reposition"],
+    4: ["haft-striker-stance", "swipe", "slam-down", "double-shot", "dual-handed-assault", "twin-parry", "parting-shot", "quick-reversal", "barreling-charge", "cheaters-always-prosper", "powerful-shove", "shielded-stride"],
+    6: ["spear-dancer", "furious-focus", "dazing-blow", "advantageous-assault", "shatter-defenses", "reflexive-shield", "shield-warden", "triple-shot", "guardians-deflection-fighter", "disarming-stance", "revealing-stab"],
+    8: ["quick-shield-block", "dueling-riposte", "incredible-aim", "mobile-shot-stance", "disorienting-opening", "positioning-assault", "blind-fight", "resounding-bravery", "rock-the-boat", "sudden-leap"],
+    10: ["haft-beatdown", "flinging-charge", "tactical-reflexes", "disruptive-stance", "agile-grace", "certain-strike", "fearsome-brute", "debilitating-shot", "crashing-slam", "cut-from-the-air", "twin-riposte", "disarming-twist", "mirror-shield", "overpowering-charge"],
+    12: ["paragons-guard", "brutal-finish", "dueling-dance-fighter", "improved-dueling-riposte", "dashing-strike", "flinging-shove", "incredible-ricochet", "lunging-stance"],
+    14: ["whirlwind-strike", "two-weapon-flurry", "improved-twin-riposte-fighter", "opening-stance", "desperate-finisher", "think-twice", "determination", "guiding-finish", "guiding-riposte"],
+    16: ["graceful-poise", "multishot-stance", "overwhelming-blow", "master-of-many-styles", "needle-in-the-gods-eyes", "twinned-defense-fighter", "improved-reflexive-shield"],
     18: ["savage-critical", "impossible-volley", "smash-from-the-air"],
-    20: ["boundless-reprisals", "weapon-supremacy"],
+    20: ["boundless-reprisals", "weapon-supremacy", "ultimate-flexibility"],
 };
 
 const CLASS_FEAT_LEVELS = [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
@@ -562,19 +575,6 @@ const MARKS = catalogueMarks({
         "the thrown Build's javelin has a returning rune, and it pierces: the stance returns only bludgeoning and slashing throws": ["ricochet-stance-fighter"],
     },
     unmodelled: {
-        "not played: «Disarm is not modelled, and the benchmark's creatures fight with their natural Strikes» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["disarming-stance", "disarming-twist"],
-        "hiding behind cover: Revealing Stab needs a hidden foe": ["revealing-stab"],
-        "not played: «size and walls: the line has no objects to shove creatures into, and every benchmark creature is the party's size» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["powerful-shove"],
-        "Reposition is not modelled": ["sleek-reposition"],
-        "Reposition is not modelled": ["guiding-finish", "guiding-riposte"],
-        "moving through enemies (Barreling Charge) is not modelled on the line": ["barreling-charge", "overpowering-charge"],
-        "Dirty Trick is not modelled": ["cheaters-always-prosper"],
-        "reflecting a spell (the caster's ray would need a reflected attack)": ["mirror-shield"],
-        "Lunging Stance needs a longer Reactive Strike the engine's reaction cannot be given": ["lunging-stance"],
-        "Shielded Stride's reaction-free half Stride is not modelled": ["shielded-stride"],
-        "its allies' share of a Reflex-save block": ["improved-reflexive-shield"],
-        "Sudden Leap's jump is not modelled": ["sudden-leap"],
-        "a third Combat Flexibility feat is not given a Slot": ["ultimate-flexibility"],
         "the Warrior of Legend class archetype": ["warrior-of-legend"],
     },
 });
@@ -588,6 +588,15 @@ export const meta = {
     slots: slotTable(),
     handles: ALL_PLAYED,
     marks: MARKS,
+    partial: {
+        "ultimate-flexibility": "one third feat by style, not chosen each day",
+        "powerful-shove": "the larger creatures it moves; no object ever stops one",
+        "disarming-twist": "without Disarming Stance's +1",
+        "revealing-stab": "the weapon is kept, not left in the wound for the allies",
+        "improved-reflexive-shield": "an ally caught before the fighter in the same area has already taken its damage",
+        "barreling-charge": "only the foe in the straight way is run through",
+        "mirror-shield": "the spell attack alone, as the caster's own Strike reads it",
+    },
     styles: Object.keys(STYLES),
     lines: LINES,
 };
@@ -604,7 +613,8 @@ export function build(level, { picks = {}, seat = "fighter" } = {}) {
         const pick = (picks[l] === "power-attack" ? "vicious-swing" : picks[l]) ?? line[l];
         if (pick && pick !== "none") chosen.add(pick);
     }
-    const has = (slug) => chosen.has(slug) && (NEEDS[slug] === "any" || (NEEDS[slug] ? NEEDS[slug].includes(style) : !st.ranged));
+    if (chosen.has("ultimate-flexibility")) chosen.add(picks[19] ?? THIRD[style]);
+    const has = (slug) => chosen.has(slug) && (!AFTER[slug] || AFTER[slug].some((s) => chosen.has(s))) && (NEEDS[slug] === "any" || (NEEDS[slug] ? NEEDS[slug].includes(style) : !st.ranged));
 
     const c = chassisFor("fighter", {
         level, key: st.ranged ? "dex" : "str",
@@ -729,18 +739,25 @@ export function build(level, { picks = {}, seat = "fighter" } = {}) {
     if (has("intimidating-strike")) {
         actions.push(variant(main, { id: "intimidating-strike", cost: 2, traits: ["emotion", "fear", "mental"], onHit: [{ type: "condition", slug: "frightened", value: 1 }], onCrit: [{ type: "condition", slug: "frightened", value: 2 }] }));
     }
+    // A Shove that comes with a Strike moves a creature of the fighter's size, two sizes larger with Powerful Shove (4th).
+    const pushes = (t) => outsizes(t) <= (has("powerful-shove") ? 2 : 0);
     const shoveFeet = has("flinging-shove") ? [10, 20] : [5, 10];
     if (has("brutish-shove")) {
         // Brutish Shove: off-guard until the end of this turn and a Shove (a critical hit's Shove goes twice as far).
         const og = { type: "condition", slug: "off-guard", duration: { turns: 1, phase: "end" } };
-        actions.push(variant(main, { id: "brutish-shove", traits: ["press"], onHit: [og, { type: "push", feet: shoveFeet[0] }], onCrit: [{ type: "push", feet: shoveFeet[1] - shoveFeet[0] }], effects: { failure: [og] } }));
+        // A creature too large for it is only put off guard by a miss.
+        actions.push(variant(main, { id: "brutish-shove", traits: ["press"], needs: (actor, target) => !target || pushes(target), onHit: [og, { type: "push", feet: shoveFeet[0] }], onCrit: [{ type: "push", feet: shoveFeet[1] - shoveFeet[0] }], effects: { failure: [og] } }));
+        actions.push(variant(main, { id: "brutish-shove-large", feature: "brutish-shove", traits: ["press"], needs: (actor, target) => !!target && !pushes(target), effects: { failure: [og] } }));
     }
     if (has("combat-grab")) {
         actions.push(variant(main, { id: "combat-grab", traits: ["press"], onHit: [{ type: "condition", slug: "grabbed", duration: { turns: 2, phase: "end" } }] }));
     }
     if (has("dueling-parry")) actions.push(parry("dueling-parry", 2));
-    if (has("lunge")) actions.push(variant(main, { id: "lunge", reach: (main.reach ?? 5) + 5 }));
-    if (has("aggressive-block")) cfg.aggressiveBlock = true;
+    if (has("lunge")) actions.push({ ...variant(main, { id: "lunge", reach: (main.reach ?? 5) + 5 }), lunging: true });
+    if (has("aggressive-block")) {
+        cfg.aggressiveBlock = true;
+        cfg.pushes = pushes;
+    }
     if (has("assisting-shot")) {
         const help = (v) => ({ type: "effect", effect: { slug: "assisting-shot", modifiers: [{ domains: ["ac"], value: -v, type: "circumstance" }], duration: { turns: 1, phase: "start" } } });
         actions.push(variant(bow, { id: "assisting-shot", traits: ["press"], onHit: [help(1)], onCrit: [help(2)] }));
@@ -954,7 +971,11 @@ export function build(level, { picks = {}, seat = "fighter" } = {}) {
     if (has("boundless-reprisals")) cfg.boundlessReprisals = true;
     if (has("weapon-supremacy")) cfg.weaponSupremacy = true;
 
+    // The fighter's ranged proficiency is the weapon's it did not choose.
+    const extra = { has, level, main, bow, melee, athletics, strength: c.attr.str, rangedAttack: c.attr.dex + level + (level >= 19 ? 8 : level >= 13 ? 6 : 4) };
+    actions.push(...extraActions(extra));
     plugins.push(martialPlugin(cfg));
+    if (["sleek-reposition", "incredible-ricochet", "guiding-riposte", "mirror-shield", "reflexive-shield"].some(has)) plugins.push(extraPlugin(extra));
     // resounding-bravery.json (8th): a critical success on a Will save against a foe's ability gives +1 status to saves and half the level in temporary Hit Points (doubled against fear);
     // blade-brake.json (2nd, reaction): a forced move of 20 feet or more is 5, a shorter one nothing; rock-the-boat.json (8th, reaction): knocked prone by a creature in reach, Athletics against its Reflex DC drops it too.
     if (has("resounding-bravery") || has("blade-brake") || has("rock-the-boat")) {
@@ -1026,7 +1047,7 @@ export function build(level, { picks = {}, seat = "fighter" } = {}) {
         perception: c.perception + (level >= 7 ? 2 : 0),
         saves: c.saves, classDC: c.classDC,
         ...(has("blind-fight") ? { blindFight: true } : {}),
-        skills: { athletics, intimidation },
+        skills: { athletics, intimidation, ...(has("cheaters-always-prosper") ? { thievery: skillModifier(c.attr.dex, has("intimidating-strike") ? 1 : secondarySkill(level), level) } : {}) },
         ...(st.shield ? { shield: { ac: 2, hardness: shieldHardness(level) } } : {}),
         reactions: st.ranged ? [] : ["reactive-strike", ...(st.shield ? ["shield-block"] : [])],
         saveAdjustments: saveAdjustmentsAt("fighter", level),

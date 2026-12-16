@@ -11,10 +11,11 @@ import { addCondition, addEffect, has, removeCondition, valueOf } from "../../ru
 import { CRITICAL_SUCCESS, SUCCESS } from "../../rules/degree.mjs";
 import { DOMAINS } from "../../rules/modifiers.mjs";
 import { checkAction, strike, stride, traitsOf } from "../../engine/actions.mjs";
-import { flanks, pushAway } from "../../engine/grid.mjs";
+import { pushAway } from "../../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../../engine/state.mjs";
 import { effectValue, pressureOn, scoreOf } from "../../policy/greedy.mjs";
 import { martialPlugin } from "../fighter.mjs";
+import { reposition } from "../footwork.mjs";
 import { rollCheck } from "../paizo.mjs";
 import { foeDC } from "../removal.mjs";
 import { maneuversOf } from "../weapon-traits.mjs";
@@ -22,25 +23,6 @@ import { maneuversOf } from "../weapon-traits.mjs";
 const single = (list) => list.map((t) => ({ targets: [t] }));
 const shieldUp = (c) => c.effects.some((e) => e.shieldRaised);
 const near = (fight, c, feet) => foesOf(fight, c).filter((f) => isUp(f) && distance(c, f) <= feet);
-
-/** A Reposition: the creature moved up to `feet` to a square within the guardian's reach, where an ally flanks it if one does. */
-function reposition(fight, owner, target, feet) {
-    const from = { ...target.position };
-    const taken = new Set(fight.combatants.filter((c) => c !== target && isUp(c)).map((c) => `${c.position.x},${c.position.y}`));
-    const allies = alliesOf(fight, owner, false).filter((a) => isUp(a) && reachOf(a) > 0);
-    const worth = () => allies.filter((a) => distance(a, target) <= reachOf(a) && flanks(owner, a, target)).length;
-    let best = { at: from, n: worth() };
-    for (let dx = -feet; dx <= feet; dx += 5) for (let dy = -feet; dy <= feet; dy += 5) {
-        const at = { x: from.x + dx, y: from.y + dy };
-        if (taken.has(`${at.x},${at.y}`)) continue;
-        target.position = at;
-        if (distance(owner, target) > 5 || distance(owner, target) < 5) continue;
-        const n = worth();
-        if (n > best.n) best = { at, n };
-    }
-    target.position = best.at;
-    return best.n;
-}
 
 export function extraActions(K, cfg, main) {
     const f = cfg.feats;

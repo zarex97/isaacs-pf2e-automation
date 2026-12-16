@@ -90,7 +90,7 @@ const REACH = new WeakMap();
 /** Melee reach of a combatant's longest melee Strike, 0 if it has none. */
 export function reachOf(c) {
     if (REACH.has(c.spec)) return REACH.get(c.spec);
-    const reaches = c.spec.actions.filter((a) => a.kind === "strike" && !isRanged(a)).map((a) => a.reach ?? 5);
+    const reaches = c.spec.actions.filter((a) => a.kind === "strike" && !isRanged(a) && !a.lunging).map((a) => a.reach ?? 5);
     const reach = reaches.length ? Math.max(...reaches) : 0;
     REACH.set(c.spec, reach);
     return reach;

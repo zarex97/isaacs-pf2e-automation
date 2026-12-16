@@ -11,4 +11,16 @@ export default async function ({ check, runBuild, seat }) {
     const [pole, thrown] = [await dpr({ 5: "polearm" }), await dpr({ 5: "thrown" })];
     check(`fighter: a polearm and a thrown Build both deal damage (${pole.toFixed(1)}, ${thrown.toFixed(1)})`, [pole > 0, thrown > 0], [true, true]);
     void notes;
+
+    const { build: make } = await import(seat("fighter"));
+    const has = (level, picks, id) => make(level, { picks }).actions.some((a) => a.id === id);
+    check("fighter: a feat built on another does nothing without it", [has(12, { 12: "lunging-stance" }, "lunging-stance"), has(12, { 2: "lunge", 12: "lunging-stance" }, "lunging-stance"), has(12, { 5: "bow", 8: "none", 12: "incredible-ricochet" }, "incredible-ricochet"), has(12, { 5: "bow", 12: "incredible-ricochet" }, "incredible-ricochet")], [false, true, false, true]);
+    check("fighter: the fencing feats are the free hand's", ["disarming-twist", "guiding-finish"].map((f) => [has(14, { 14: f }, f), has(14, { 5: "duel", 14: f }, f)]), [[false, true], [false, true]]);
+    // Brutish Shove moves a creature of the fighter's size; Powerful Shove, one two sizes larger.
+    const shoves = (picks, size) => { const a = make(4, { picks }).actions.find((x) => x.id === "brutish-shove"); return a.needs({}, { spec: { bestiary: { size } } }); };
+    check("fighter: what Brutish Shove can move", [shoves({}, "med"), shoves({}, "lg"), shoves({ 4: "powerful-shove" }, "huge"), shoves({ 4: "powerful-shove" }, "grg")], [true, false, true, false]);
+    // Lunge lengthens its own Strike, not the reach the fighter threatens with, nor its Reactive Strike.
+    const { reachOf } = await import("../../sim/engine/state.mjs");
+    const longer = make(12, { picks: { 2: "lunge", 12: "lunging-stance" } });
+    check("fighter: Lunge is no part of the reach it threatens with", [reachOf({ spec: longer }), longer.actions.filter((a) => a.lunging).map((a) => [a.id, a.reach, !!a.reacts])], [5, [["lunge", 10, false], ["lunging-reaction", 10, true]]]);
 }

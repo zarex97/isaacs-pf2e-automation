@@ -326,7 +326,7 @@ function typeActions(type, level, cfg, { primary, secondary }) {
     } else if (type === "fey") {
         out.push({ ...castSpell("electric-arc", { spellDC: cfg.spellDC, spellAttack: cfg.spellAttack }, { rank: cantripRank(level) }), id: "fey-electric-arc", feature: "fey-gift-spells" });
     } else if (type === "plant") {
-        out.push({ ...primary, id: "tendril-strike", reach: primary.reach + 5, feature: "tendril-strike" });
+        out.push({ ...primary, id: "tendril-strike", reach: primary.reach + 5, lunging: true, feature: "tendril-strike" });
     } else if (type === "swarm") {
         out.push({ id: "swarming-assault", kind: "save", cost: 2, dc: cfg.spellDC, save: "reflex", basic: true, damage: `${Math.ceil(level / 2)}d6`, type: "piercing", area: { type: "emanation", size: 5 }, traits: ["eidolon"], feature: "swarming-assault", gate: (eid) => eid.memory.assaultReady !== false });
     } else if (type === "undead" && level >= 7) {
