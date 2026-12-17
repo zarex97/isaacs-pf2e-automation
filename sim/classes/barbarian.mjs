@@ -54,7 +54,7 @@
  * 20% chance that a ranged attack's damage is lost (a DC 5 flat check); Share Rage gives an ally +2 melee damage and
  * level + 3 temporary Hit Points; Bloodrager Dedication fills the 2nd-level Slot and its spells are not modelled.
  */
-import { weaponStrike } from "../chassis.mjs";
+import { runes, weaponStrike } from "../chassis.mjs";
 import { counteractBest, counteractValue } from "../bestiary.mjs";
 import { addCondition, addEffect, has } from "../rules/conditions.mjs";
 import { parseFormula, rollFormula } from "../rules/dice.mjs";
@@ -63,6 +63,7 @@ import { applyEffects, checkAction, dealDamage, heal, saveAction, strike, traits
 import { alliesOf, distance, foesOf, isRanged, isUp, isSpellAction } from "../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { catalogueMarks, chassisFor, featureLevel, primarySkill, saveAdjustmentsAt, secondarySkill, skillModifier } from "./paizo.mjs";
+import { extraActions, extraPlugin, extraStrikes, towering } from "./barbarian/extras.mjs";
 import { diceOf, facesOf, groupStrike, martialAllowed, martialPlugin, mstate, strikeThen, suddenCharge, swipe, tripCheck, variant, whirlwind } from "./fighter.mjs";
 
 const SLUG = "barbarian";
@@ -142,19 +143,21 @@ const GRAPPLE = {
 const MANEUVER_FEATS = ["thrash", "brutal-bully", "furious-bully", "collateral-thrash", "furious-grab", "tangle-of-battle", "whirlwind-toss", "awesome-blow", "embrace-the-pain"];
 
 const PLAYED = {
-    1: ["sudden-charge", "raging-intimidation"],
-    2: ["intimidating-strike", "furious-finish", "draconic-arrogance", "shake-it-off"],
-    4: ["swipe", "scars-of-steel"],
+    1: ["sudden-charge", "raging-intimidation", "raging-thrower"],
+    2: ["intimidating-strike", "furious-finish", "draconic-arrogance", "shake-it-off", "acute-scent", "elemental-evolution", "no-escape"],
+    4: ["swipe", "scars-of-steel", "barreling-charge", "brutal-crush", "creature-comforts", "oversized-throw", "rip-and-tear", "supernatural-senses"],
     6: ["brutal-bully", "mage-hunter", "inner-strength", "reactive-strike", "giants-stature", "dragons-rage-breath", "animal-skin", "elemental-explosion", "spirits-interference", "scouring-rage", "cleave"],
-    8: ["renewed-vigor", "invulnerable-rager", "share-rage", "follow-up-assault", "thrash", "furious-bully"],
-    10: ["silencing-strike", "terrifying-howl", "knockback", "great-cleave", "tangle-of-battle", "come-and-get-me"],
-    12: ["titans-stature", "predators-pounce", "spirits-wrath", "unbalancing-sweep", "furious-grab", "embrace-the-pain", "sunder-spell"],
-    14: ["whirlwind-strike", "giants-lunge", "awesome-blow", "vengeful-strike"],
-    16: ["desperate-wrath", "furious-vengeance", "collateral-thrash"],
+    8: ["renewed-vigor", "invulnerable-rager", "share-rage", "follow-up-assault", "thrash", "furious-bully", "animalistic-brutality", "disarming-assault", "friendly-toss", "instinctive-strike", "sudden-leap"],
+    10: ["silencing-strike", "terrifying-howl", "knockback", "great-cleave", "tangle-of-battle", "come-and-get-me", "overpowering-charge", "resounding-blow"],
+    12: ["titans-stature", "predators-pounce", "spirits-wrath", "unbalancing-sweep", "furious-grab", "embrace-the-pain", "sunder-spell", "dragons-rage-wings"],
+    14: ["whirlwind-strike", "giants-lunge", "awesome-blow", "vengeful-strike", "impaling-thrust", "meditate-on-this", "towering-transformation"],
+    16: ["desperate-wrath", "furious-vengeance", "collateral-thrash", "dragon-transformation", "penetrating-projectile"],
     18: ["brutal-critical", "perfect-clarity", "whirlwind-toss", "vicious-evisceration"],
-    20: ["contagious-rage", "annihilating-swing"],
+    20: ["contagious-rage", "annihilating-swing", "quaking-stomp"],
 };
 const ALL_PLAYED = Object.values(PLAYED).flat();
+/** The feats a feat is built on: without it, it does nothing. */
+const AFTER = { "overpowering-charge": "barreling-charge", "supernatural-senses": "acute-scent", "instinctive-strike": "acute-scent", "dragon-transformation": "dragons-rage-wings" };
 const FEAT_LEVELS = [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
 const playableAt = (slot) => Object.entries(PLAYED).filter(([l]) => Number(l) <= slot).flatMap(([, s]) => s);
 
@@ -181,21 +184,8 @@ const MARKS = catalogueMarks({
         "a skill or exploration benefit": ["adrenaline-rush", "raging-athlete", "spiritual-guides", "bashing-charge", "furious-sprint", "impressive-landing"],
         "Quick-Tempered already opens every fight raging": ["wounded-rage", "moment-of-clarity"],
         "flight changes nothing: the grid has no height": ["dragons-rage-wings"],
+        "a sense: the fields are lit and no Roster creature hides (#209)": ["acute-vision", "nocturnal-senses", "acute-scent"],
         "a second Rage's temporary Hit Points: a barbarian rarely Rages twice in one fight here": ["second-wind"],
-    },
-    unmodelled: {
-        "not played: «senses: no benchmark creature is concealed, hidden or invisible» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["acute-vision", "acute-scent", "nocturnal-senses", "supernatural-senses", "instinctive-strike"],
-        "not played: «the benchmark's creatures impose no fear, emotion, sickened or enfeebled on the party» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["creature-comforts"],
-        "not played: «a damage type choice: no benchmark creature has resistances or weaknesses» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)": ["elemental-evolution"],
-        "no thrown-weapon or ranged Build": ["raging-thrower", "oversized-throw", "penetrating-projectile"],
-        "Disarm is not modelled: the Roster's creatures fight with natural attacks, and a weapon is not held to be knocked away": ["disarming-assault"],
-        "needs a bludgeoning weapon, which no line wields": ["resounding-blow"],
-        "moving through enemies, and following a retreating foe, are not modelled on the line": ["barreling-charge", "overpowering-charge", "no-escape", "sudden-leap"],
-        "morph and polymorph unarmed follow-ups": ["rip-and-tear", "brutal-crush", "animalistic-brutality", "towering-transformation", "meditate-on-this"],
-        "a polymorph into Dragon Form": ["dragon-transformation"],
-        "throwing an ally": ["friendly-toss"],
-        "Earthquake's terrain and collapse": ["quaking-stomp"],
-        "a piercing two-hander's impaling hold": ["impaling-thrust"],
     },
 });
 
@@ -208,6 +198,19 @@ export const meta = {
     slots: slotTable(),
     handles: ALL_PLAYED,
     marks: MARKS,
+    partial: {
+        "raging-thrower": "a trident in place of the two-hander, with a returning rune",
+        "resounding-blow": "a maul in place of the greatsword; deafened is −2 to Perception, the flat check on spells is not rolled",
+        "oversized-throw": "there is always something to throw, and a hand for it",
+        "elemental-evolution": "fire and cold, whichever the foes are weak to; without it the element's type is not read",
+        "animalistic-brutality": "forceful, of the five traits",
+        "brutal-crush": "the animal is then the ape, and its attack bludgeoning",
+        "dragon-transformation": "a fire dragon; the tail, the flight and the resistance are not played",
+        "impaling-thrust": "the hold ends at the next swing or the end of the next turn",
+        "no-escape": "followed once the foe has stopped",
+        "quaking-stomp": "as Earthquake is read: the shaking and the collapse",
+        "meditate-on-this": "uncommon (Tian Xia)",
+    },
     lineFor,
 };
 
@@ -263,6 +266,8 @@ function endRage(actor) {
     m.raging = false;
     m.stature = false;
     m.lunge = false;
+    m.dragon = false;
+    m.forceful = false;
     m.interference = false;
     // Revitalizing Rage counts full turns out of rage: a turn already under way when rage ends is not one.
     m.thisTurnCalm = !m.myTurn;
@@ -280,6 +285,9 @@ function allowedNow(actor, action, target, state) {
     if (action.stature === false && m.stature) return false;
     if (action.lunge === true && !m.lunge) return false;
     if (action.lunge === false && m.lunge) return false;
+    // In the dragon's shape, only the dragon's attacks; out of it, none of them.
+    if (action.dragon && (!m.dragon || (action.breath && m.breathed > 0))) return false;
+    if (!action.dragon && m.dragon && (action.kind === "strike" || action.strikeVariant)) return false;
     const traits = traitsOf(action);
     if (m.raging && traits.has("concentrate") && !traits.has("rage") && !action.rageAllowed) return false;
     return martialAllowed(actor, action, target, state);
@@ -409,7 +417,6 @@ function barbarianPlugin(cfg, strikes) {
                         strike(fight, owner, { action: { ...s, id: "furious-vengeance", feature: "furious-vengeance" }, targets: [actor] }, { attacksMade: 0, reaction: true });
                     }
                 }
-                if (actor !== owner) return;
                 // come-and-get-me.json: a creature that hits the barbarian is off-guard to it until the end of its next turn; vengeful-strike.json (14th): it answers with a melee Strike
                 // (a free action when the blow was a critical hit, else the reaction).
                 if (cfg.comeAndGetMe && actor.side !== owner.side && target === owner && degree >= SUCCESS && owner.effects.some((e) => e.slug === "come-and-get-me") && isUp(actor)) {
@@ -420,6 +427,7 @@ function barbarianPlugin(cfg, strikes) {
                         strike(fight, owner, { action: { ...primaryStrike(owner, strikes), id: "vengeful-strike", feature: "vengeful-strike" }, targets: [actor] }, { attacksMade: 0, reaction: true });
                     }
                 }
+                if (actor !== owner) return;
                 if (actor === owner && cfg.comeAndGetMe && degree >= SUCCESS && owner.memory.marked?.has(target.id)) owner.temp = Math.max(owner.temp, Math.max(0, cfg.con) * (degree === CRITICAL_SUCCESS ? 2 : 1));
                 // tangle-of-battle.json (10th, reaction): a critical hit on an adjacent enemy lets the barbarian Grapple it.
                 if (cfg.tangle && degree === CRITICAL_SUCCESS && !isRanged(action) && !owner.reactionUsed && isUp(target) && distance(owner, target) <= 5) {
@@ -527,6 +535,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     }
     // The fury instinct's bonus 1st-level feat: Raging Intimidation.
     if (instinct === "fury") chosen.add("raging-intimidation");
+    for (const [f, needs] of Object.entries(AFTER)) if (chosen.has(f) && !chosen.has(needs)) chosen.delete(f);
     const has = (slug) => chosen.has(slug);
     const ownFeat = (slug, inst) => has(slug) && instinct === inst;
 
@@ -570,7 +579,10 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         tangle: has("tangle-of-battle"),
         embrace: has("embrace-the-pain"),
         furiousBully: has("furious-bully"),
+        has, dragon: instinct === "dragon" && has("dragon-transformation"), athletics: skillModifier(c.attr.str, primarySkill(level), level), potency: runes.potency(level), dice: runes.strikingDice(level),
     };
+    const thrower = (has("raging-thrower") || has("penetrating-projectile")) && instinct !== "animal";
+    const basher = has("resounding-blow") && instinct !== "animal" && !thrower;
 
     // A barbarian who takes a maneuver feat fights with a one-handed weapon and a hand free to grab with (animal instinct always has one).
     const grappling = MANEUVER_FEATS.some((s) => has(s));
@@ -593,15 +605,23 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     };
     if (instinct === "animal") {
         const step = level >= LEVEL.specialization;
-        strikes.push(...reachVariants({ ...weaponStrike(c, { id: "jaws", die: step ? "d12" : "d10", type: "piercing", traits: ["unarmed"] }), group: "brawling", rage: "raging" }));
+        strikes.push(...reachVariants({ ...weaponStrike(c, { id: "jaws", die: step ? "d12" : "d10", type: has("brutal-crush") ? "bludgeoning" : "piercing", traits: ["unarmed"] }), group: "brawling", rage: "raging" }));
         strikes.push(...reachVariants({ ...weaponStrike(c, { id: "claw", die: step ? "d8" : "d6", type: "slashing", traits: ["unarmed", "agile"], bonusDamage: -(rage - Math.trunc(rage / 2)) }), group: "brawling", rage: "raging" }));
         strikes.push({ ...weaponStrike(c, { id: "fist", die: "d4", type: "bludgeoning", traits: ["unarmed", "agile", "nonlethal"] }), group: "brawling", rage: "calm" });
     } else {
-        strikes.push(...reachVariants({ ...weaponStrike(c, grappler ? { id: "longsword", die: "d8", type: "slashing", traits: ["versatile-p"] } : { id: "greatsword", name: instinct === "giant" ? "Large greatsword" : "greatsword", die: "d12", type: "slashing", traits: ["versatile-p"] }), group: "sword" }));
+        strikes.push(...reachVariants({ ...weaponStrike(c, thrower ? { id: "trident", name: "Trident", die: "d8", type: "piercing", traits: ["thrown-20"] } : basher ? { id: "maul", name: "Maul", die: "d12", type: "bludgeoning", traits: ["shove"] } : grappler ? { id: "longsword", die: "d8", type: "slashing", traits: ["versatile-p"] } : { id: "greatsword", name: instinct === "giant" ? "Large greatsword" : "greatsword", die: "d12", type: "slashing", traits: ["versatile-p"] }), group: thrower ? "spear" : basher ? "hammer" : "sword" }));
     }
+    strikes.push(...extraStrikes(cfg, c));
+    // The senses of the scent feats: the flat check against what is concealed or hidden is 2 easier (supernatural-senses.json, 4th), or none in melee (instinctive-strike.json, 8th).
+    const keen = (s) => ({ ...s, ...(has("instinctive-strike") && !s.range ? { flatEase: 99 } : has("supernatural-senses") ? { flatEase: 2 } : {}) });
+    if (has("instinctive-strike") || has("supernatural-senses")) strikes.splice(0, strikes.length, ...strikes.map(keen));
     // The bare Strike first: Reactive Strike swings the first melee Strike the policy allows.
     const pick = (actor) => primaryStrike(actor, strikes);
-    const actions = [...strikes, rageAction(cfg)];
+    const K = {
+        stateOf, check: checkAction, reach: (actor) => primaryStrike(actor, strikes).reach ?? 5,
+        grew: (fight, actor, size) => { if (has("towering-transformation")) towering(fight, actor, size); },
+    };
+    const actions = [...strikes, rageAction(cfg), ...extraActions(K, cfg, c, strikes, pick)];
     // annihilating-swing.json (20th, 2 actions): a melee Strike that ignores every resistance (a Slot option; the object rule is not played).
     if (has("annihilating-swing")) {
         const base = strikes.find((s) => s.id.startsWith("greatsword") || s.id.startsWith("longsword") || s.id.startsWith("jaws"));
@@ -616,6 +636,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             run: (fight, actor) => {
                 stateOf(actor).stature = true;
                 addCondition(actor, { slug: "clumsy", value: 1, source: null });
+                K.grew(fight, actor, has("titans-stature") && level >= 12 ? 2 : 1);
             },
         });
     }
@@ -633,7 +654,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     if (has("whirlwind-strike")) actions.push(whirlwind(pick));
 
     // Strike feats, built on whichever Strike is current (a variant for each Strike, gated with it).
-    const forEach = (make) => strikes.filter((s) => s.rage !== "calm").map(make);
+    const forEach = (make) => strikes.filter((s) => s.rage !== "calm" && !s.range).map(make);
     if (has("intimidating-strike")) {
         actions.push(...forEach((s) => variant(s, { id: `intimidating-strike:${s.id}`, feature: "intimidating-strike", cost: 2, traits: ["emotion", "fear", "mental"], onHit: [{ type: "condition", slug: "frightened", value: 1 }], onCrit: [{ type: "condition", slug: "frightened", value: 2 }] })));
     }
@@ -879,10 +900,12 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         ...(Object.keys(resists).length || Object.keys(weaknesses).length ? { iwr: { resistances: resists, weaknesses } } : {}),
         reactions: reactive ? ["reactive-strike"] : [],
         actions,
-        plugins: [barbarianPlugin(cfg, strikes), martialPlugin({})],
+        plugins: [barbarianPlugin(cfg, strikes), martialPlugin({}), ...(WATCHES.some(has) ? [extraPlugin(K, cfg)] : [])],
         policy: { score: (cand, { actor, state }) => (allowedNow(actor, cand.action, cand.targets?.[0], state) ? undefined : 0) },
         coverage: { modelled: [`${instinct} instinct`, ...[...chosen].filter((s) => ALL_PLAYED.includes(s))], unmodelled: [] },
     };
 }
 
 const has2 = (c, slug) => c.conditions.has(slug);
+/** The feats of barbarian/extras.mjs that answer something, or leave something behind. */
+const WATCHES = ["elemental-evolution", "no-escape", "impaling-thrust", "meditate-on-this", "animalistic-brutality", "creature-comforts", "dragon-transformation"];
