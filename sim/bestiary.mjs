@@ -15,8 +15,9 @@
  *   squad   three to six creatures from 2 levels down to the party's level, their XP summing to the budget
  *   swarm   eight creatures 4 levels down (Severe: 3)
  *
- * A level no common creature has is filled by GM Core's Elite adjustment on one a level down; a boss no creature can
- * reach is the highest one that exists, the rest of the budget spent on a squad. Each cell keeps a fixed sample of
+ * A level with fewer than ten common creatures also draws on its uncommon ones, then its rare ones, then those a level
+ * down with GM Core's Elite adjustment (from 16th level; before #204 a 20th-level party only ever met two bosses). A
+ * boss no creature can reach is the highest one that exists, the rest of the budget spent on a squad. Each cell keeps a fixed sample of
  * twenty encounters per party level, drawn from a seed of its own, and a fight picks one of them with the fight's
  * random source — so a run repeats exactly.
  */
@@ -147,6 +148,19 @@ function splitTop(s) {
     return out;
 }
 
+/**
+ * How often an ability may be used: `recharge` ("can't use it again for 1d4 rounds"), or `frequency` — once an hour, a
+ * day or ten minutes is once in a fight; once a minute too, as a fight is shorter.
+ */
+export function limitOf(text = "") {
+    const wait = /can't use [^.]{0,80}? for (\d+d\d+|\d+) (round|minute|hour|day)s?/i.exec(text);
+    if (wait) return wait[2].toLowerCase() === "round" ? { recharge: wait[1] } : { frequency: { per: "encounter", max: 1 } };
+    const f = /Frequency\s+(once|twice|three times|four times|\d+ times?) per (?:\d+ )?(round|turn|minute|hour|day)/i.exec(text);
+    if (!f) return {};
+    const times = { once: 1, twice: 2, "three times": 3, "four times": 4 }[f[1].toLowerCase()] ?? Number.parseInt(f[1], 10);
+    return /round|turn/i.test(f[2]) ? { recharge: "1" } : { frequency: { per: "encounter", max: times } };
+}
+
 /** The inline rolls of an ability's text: `@Damage[…]`, `@Check[…]`, `@Template[…]`. */
 export function rollsOf(text = "") {
     const damage = [];
@@ -165,7 +179,7 @@ export function rollsOf(text = "") {
         damage,
         save: check ? { save: check[1], dc: Number(check[2]), basic: /\bbasic\b/.test(check[3]) } : null,
         area: template && AREA[template[1]] ? { type: AREA[template[1]], size: Number(template[2]) } : null,
-        recharge: /again for 1d4 rounds/i.test(text),
+        ...limitOf(text),
     };
 }
 
@@ -222,6 +236,8 @@ export function abilityOf(a, c, strikes) {
     const sneak = /(\d+d\d+) (?:extra )?precision damage/i.exec(text);
     if (/^sneak attack/i.test(name) && sneak) return { strikeExtra: { formula: sneak[1], type: "precision", precision: true, when: "off-guard" } };
     const rolls = rollsOf(text);
+    // The Elite adjustment raises every DC, the ones its abilities print too.
+    if (c.elite && rolls.save) rolls.save.dc += 2;
     if (/^frightful presence/i.test(name) && rolls.save) {
         const radius = Number(/^(\d+) feet/.exec(text)?.[1] ?? 30);
         // An aura, not an action: each foe within it rolls once, at the creature's first turn of the encounter.
@@ -260,7 +276,7 @@ export function abilityOf(a, c, strikes) {
             ...(rolls.area ? { area: rolls.area, range: rolls.area.type === "burst" ? 60 : undefined } : { range: Number(/within (\d+) feet/.exec(text)?.[1] ?? 30) }),
             traits: a.traits,
             ...(main.persistent || more.some((d) => d.persistent) ? { effects: { failure: rolls.damage.filter((d) => d.persistent).map((d) => ({ type: "persistent", formula: d.formula, damageType: d.type })) } } : {}),
-            ...(rolls.recharge ? { frequency: { per: "encounter", max: 2 } } : {}),
+            ...(rolls.recharge ? { recharge: rolls.recharge } : {}), ...(rolls.frequency ? { frequency: rolls.frequency } : {}),
         } };
     }
     return null;
@@ -347,6 +363,8 @@ function isUtility(slug) {
     return !Object.keys(sys.damage ?? {}).length && !sys.defense?.save && !sys.defense?.passive && !(sys.traits?.value ?? []).includes("attack") && !(sys.traits?.value ?? []).includes("healing");
 }
 
+const atWill = (s) => /at.?will/i.test(s.name);
+
 function spellActions(c, unmodelled, inert) {
     const actions = [];
     const slots = {};
@@ -364,7 +382,7 @@ function spellActions(c, unmodelled, inert) {
                 const id = `dispel-magic-${rank}-${entry.type}`;
                 if (actions.some((a) => a.id === id)) continue;
                 const resource = entry.type === "spontaneous" ? { slot: s.rank } : null;
-                const copies = entry.type === "prepared" ? s.prepared ?? 1 : entry.type === "innate" ? s.uses : null;
+                const copies = entry.type === "prepared" ? s.prepared ?? 1 : entry.type === "innate" && !atWill(s) ? s.uses ?? 1 : null;
                 actions.push(dispelAction({ id, rank, modifier: caster.spellAttack, resource, frequency: copies ? { per: "day", max: copies } : null }));
                 continue;
             }
@@ -377,7 +395,8 @@ function spellActions(c, unmodelled, inert) {
                 if (entry.type === "spontaneous") opts.slot = s.rank;
                 else if (entry.type === "prepared") opts.copies = s.prepared ?? 1;
                 else if (entry.type === "focus") opts.copies = 1;
-                else if (s.uses) opts.copies = s.uses;
+                // An innate spell is once a day unless its entry says more, or "at will" (pf2e's own reading, #204).
+                else if (!atWill(s)) opts.copies = s.uses ?? 1;
             }
             let action = null;
             try {
@@ -485,6 +504,7 @@ export function creatureSpec(c) {
 }
 
 /** The creatures that can fight in the engine, by level, Elite ones filling levels no plain one has. */
+const FEWEST = 10;
 let POOL = null;
 export function pool() {
     if (POOL) return POOL;
@@ -495,14 +515,16 @@ export function pool() {
         byLevel.set(c.level, list);
     };
     const plain = DATA.creatures.filter((c) => creatureSpec(c).fights);
-    for (const c of plain) add(c);
-    const elites = new Map();
-    for (const c of plain) {
-        const e = elite(c);
-        if (byLevel.has(e.level)) continue;
-        (elites.get(e.level) ?? elites.set(e.level, []).get(e.level)).push(e);
+    const few = (level) => (byLevel.get(level)?.length ?? 0) < FEWEST;
+    for (const c of plain) if (!c.rarity) add(c);
+    // Read off the levels as they stand, so one that takes in its uncommon creatures takes in all of them.
+    for (const rarity of ["uncommon", "rare"]) {
+        const short = new Set(plain.map((c) => c.level).filter(few));
+        for (const c of plain) if (c.rarity === rarity && short.has(c.level)) add(c);
     }
-    for (const [level, list] of elites) for (const e of list) add(e);
+    const short = new Set(plain.map((c) => elite(c).level).filter(few));
+    const elites = plain.map(elite).filter((e) => short.has(e.level));
+    for (const e of elites) add(e);
     for (const list of byLevel.values()) list.sort((a, b) => a.id.localeCompare(b.id));
     POOL = { byLevel, levels: [...byLevel.keys()].sort((a, b) => a - b) };
     return POOL;

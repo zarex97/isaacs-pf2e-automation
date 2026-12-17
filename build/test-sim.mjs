@@ -658,6 +658,110 @@ const { party, squad } = await squadSetup();
             [turn([blast(3, 25, "long"), blast(2, 20, "two"), blast(1, 10, "one")]), turn([blast(3, 35, "long"), blast(2, 20, "two"), blast(1, 10, "one")]), turn([blast(2, 11, "two"), blast(1, 10, "one"), blast(1, 9, "other")])],
             ["two", "long", "one"]);
     }
+    // The Roster's own rules (#204, #209, #299, #304).
+    {
+        const { Fight: F5 } = await import("../sim/engine/fight.mjs");
+        const { makeCombatant: mk } = await import("../sim/engine/state.mjs");
+        const { affordable, execute } = await import("../sim/engine/actions.mjs");
+        const { candidates: options } = await import("../sim/policy/greedy.mjs");
+        const { addCondition: put } = await import("../sim/rules/conditions.mjs");
+        const { escapeOdds, holdOn } = await import("../sim/engine/holds.mjs");
+        const { creatureSpec: specOf, dispelAction, limitOf, pool } = await import("../sim/bestiary.mjs");
+        const { sideOf } = await import("../sim/engine/grid.mjs");
+        const BEASTS = JSON.parse((await import("node:fs")).readFileSync(new URL("../sim/data/bestiary.json", import.meta.url), "utf8")).creatures;
+        const beast = (name) => specOf(BEASTS.find((c) => c.name === name)).spec;
+        const fixed = (v) => ({ next: () => (v - 1) / 20 + 0.01, die: () => v, pick: (l) => l[0] });
+        const hero = (o = {}) => mk({ id: "hero", side: "party", level: 10, hp: 200, ac: 20, speed: 25, saves: { fortitude: 5, reflex: 5, will: 5 }, skills: { athletics: 20 }, actions: [], ...o }, 0);
+        const spell = (name, id) => beast(name).actions.find((a) => a.id.startsWith(id));
+
+        check("roster: an innate spell is once a day, unless it is at will or a cantrip",
+            [spell("Lerritan", "cataclysm").frequency, BEASTS.flatMap((c) => specOf(c).spec.actions).filter((a) => /at.?will/i.test(a.name ?? "") && a.spell).every((a) => !a.frequency)], [{ per: "day", max: 1 }, true]);
+        check("roster: how often an ability may be used is read from its text",
+            [limitOf("The dragon can't use Breath Weapon again for 1d4 rounds."), limitOf("Frequency once per hour Effect It roars."), limitOf("Frequency three times per day Effect It shrieks."), limitOf("It roars.")],
+            [{ recharge: "1d4" }, { frequency: { per: "encounter", max: 1 } }, { frequency: { per: "encounter", max: 3 } }, {}]);
+        {
+            const breath = { id: "breath", kind: "custom", cost: 2, traits: [], recharge: "1d4", candidates: () => [], run: () => {} };
+            const d = mk({ id: "d", side: "enemy", level: 5, hp: 100, ac: 20, speed: 25, saves: { fortitude: 5, reflex: 5, will: 5 }, actions: [breath] }, 30);
+            const f = new F5({ party: [hero()], enemies: [d], rng: fixed(2) });
+            d.actionsLeft = 3;
+            const ready = [affordable(d, breath)];
+            execute(f, d, { action: breath, targets: [] });
+            d.actionsLeft = 3;
+            ready.push(affordable(d, breath));
+            for (let i = 0; i < 2; i++) { f.turn(d); d.actionsLeft = 3; ready.push(affordable(d, breath)); }
+            check("roster: an ability with a recharge waits the rounds it rolled (2) and is ready again", ready, [true, false, false, true]);
+        }
+        check("roster: every level a 20th-level party meets has ten creatures or more to draw from, up to 21st", [16, 17, 18, 19, 20, 21].every((l) => pool().byLevel.get(l).length >= 10), true);
+        check("roster: a creature fills its size's space", [sideOf({ spec: beast("Lerritan") }), sideOf({ spec: beast("Kobold Warrior") })], [4, 1]);
+
+        // A Grab: an action after the hit, with a check; the Improved one free; a miss opens nothing.
+        {
+            const bear = beast("Cave Bear");
+            const claw = bear.actions.find((a) => a.opens?.some((o) => o.kind === "grab"));
+            const b = mk({ ...bear, id: "bear" }, 5), h = hero({ ac: 5 });
+            const f = new F5({ party: [h], enemies: [b], rng: fixed(10) });
+            h.position = { x: 0, y: 0 }; b.position = { x: 0, y: 5 };
+            b.actionsLeft = 3;
+            const offers = () => options(f, b).filter((c) => c.action.id === "grab").length;
+            const seen = [offers()];
+            execute(f, b, { action: claw, targets: [h] });
+            seen.push(offers(), h.conditions.has("grabbed"));
+            f.rng = fixed(15);
+            execute(f, b, options(f, b).find((c) => c.action.id === "grab"));
+            seen.push(h.conditions.has("grabbed") || h.conditions.has("restrained"), offers(), b.attacksMade);
+            check("roster: Grab is offered only after a hit, costs its own action and check, and leaves the attack penalty alone", seen, [0, 1, false, true, 0, 1]);
+        }
+        // Escape: against the holder's Athletics, offered only while held, and it frees.
+        {
+            const h = hero({ skills: { athletics: 20 } });
+            const b = mk({ id: "b", side: "enemy", level: 8, hp: 100, ac: 20, speed: 25, skills: { athletics: 15 }, saves: { fortitude: 5, reflex: 5, will: 5 }, actions: [] }, 5);
+            const f = new F5({ party: [h], enemies: [b], rng: fixed(10) });
+            h.actionsLeft = 3;
+            const offered = () => options(f, h).some((c) => c.action.kind === "escape");
+            const seen = [offered()];
+            put(h, { slug: "grabbed", source: "b", expiry: null });
+            seen.push(offered(), holdOn(f, h).dc, Math.round(100 * escapeOdds(h, holdOn(f, h), 0)));
+            execute(f, h, options(f, h).find((c) => c.action.kind === "escape"));
+            seen.push(h.conditions.has("grabbed"), h.attacksMade);
+            check("escape: offered while held, against the holder's Athletics DC, an attack that frees on a success", seen, [false, true, 25, 80, false, 1]);
+        }
+        // Dispel Magic: worth casting at a lasting condition a foe's spell put on a friend (#299).
+        {
+            const slow = { id: "slow-3", slug: "slow", kind: "save", spell: true, rank: 3, dc: "spell", save: "fortitude", traits: [] };
+            const w = hero({ id: "w", spellDC: 20, actions: [slow] });
+            const dispel = dispelAction({ id: "dispel-magic-5", rank: 5, modifier: 25 });
+            const bite = { id: "bite", kind: "strike", attack: 20, damage: "2d8+10", type: "piercing", reach: 5, traits: [] };
+            const mage = mk({ id: "mage", side: "enemy", level: 10, hp: 100, ac: 20, speed: 25, saves: { fortitude: 5, reflex: 5, will: 5 }, actions: [dispel] }, 30);
+            const ogre = mk({ id: "ogre", side: "enemy", level: 10, hp: 100, ac: 20, speed: 25, saves: { fortitude: 5, reflex: 5, will: 5 }, actions: [bite] }, 5);
+            const f = new F5({ party: [w], enemies: [mage, ogre], rng: fixed(15) });
+            mage.actionsLeft = 3;
+            const before = options(f, mage).filter((c) => c.action === dispel).length;
+            put(ogre, { slug: "slowed", value: 1, source: "w", feature: "slow-3", expiry: null });
+            const cand = options(f, mage).find((c) => c.action === dispel);
+            if (cand) execute(f, mage, cand);
+            check("roster: Dispel Magic is cast at a lasting condition a foe's spell put on a friend, and not at nothing", [before, !!cand, ogre.conditions.has("slowed")], [0, true, false]);
+        }
+        // A burst is set down off the caster's friends when it can be.
+        {
+            const { choose: pickBest } = await import("../sim/policy/greedy.mjs");
+            const ball = { id: "ball", kind: "save", spell: true, cost: 2, dc: 30, save: "reflex", basic: true, damage: "6d6", type: "fire", affects: "all", area: { type: "burst", size: 20 }, range: 100, traits: [] };
+            const w = hero({ id: "w", formation: "back", actions: [ball] }), friend = hero({ id: "friend" });
+            const foes = [0, 1, 2].map((i) => mk({ id: `o${i}`, side: "enemy", level: 10, hp: 200, ac: 20, speed: 25, saves: { fortitude: 5, reflex: 5, will: 5 }, actions: [] }, 30));
+            const f = new F5({ party: [friend, w], enemies: foes, rng: fixed(10) });
+            friend.position = { x: 0, y: 25 }; w.position = { x: 0, y: -25 };
+            foes.forEach((o, i) => (o.position = { x: 5 * i, y: 30 }));
+            w.actionsLeft = 3;
+            const choice = pickBest(f, w);
+            check("policy: a burst is set down past the foes, clear of the friend in front of them", [choice.action.id, choice.targets.length, choice.targets.includes(friend)], ["ball", 3, false]);
+        }
+        // "vs. arcane": a spell is of its caster's tradition.
+        {
+            const { saveSetup: setupOf } = await import("../sim/engine/actions.mjs");
+            const t = mk({ id: "t", side: "enemy", saveBonuses: [{ value: 2, type: "status", vs: "arcane" }], saves: { reflex: 5 }, actions: [] });
+            const cast = (tradition) => setupOf(null, hero({ tradition, spellDC: 20 }), { kind: "save", spell: true, save: "reflex", dc: "spell", traits: [] }, t).rollExtra.length;
+            check("saves: a bonus against arcane spells is had against a wizard's, not a druid's", [cast("arcane"), cast("primal")], [1, 0]);
+        }
+    }
     // The bestiary Roster (#153).
     const B = await import("../sim/bestiary.mjs");
     const { MATRIX: M, cellFor } = await import("../sim/enemies.mjs");
@@ -675,7 +779,7 @@ const { party, squad } = await squadSetup();
     const e = B.elite(base);
     check("roster: Elite is a level up, +2 to its numbers, +20 Hit Points at 5th", [e.level, e.ac, e.saves.will, e.hp, e.strikes[0].attack, B.elite({ ...base, level: 0 }).level], [6, 24, 11, 95, 17, 2]);
     const rolls = B.rollsOf("breathes in a @Template[cone|distance:30] that deals @Damage[6d6[fire]|options:area-damage] damage (@Check[reflex|dc:24|basic]). It can't use Breath Weapon again for 1d4 rounds.");
-    check("roster: a Breath Weapon's inline rolls read as damage, a basic save, an area and a recharge", [rolls.damage[0].formula, rolls.save, rolls.area, rolls.recharge], ["6d6", { save: "reflex", dc: 24, basic: true }, { type: "cone", size: 30 }, true]);
+    check("roster: a Breath Weapon's inline rolls read as damage, a basic save, an area and a recharge", [rolls.damage[0].formula, rolls.save, rolls.area, rolls.recharge], ["6d6", { save: "reflex", dc: 24, basic: true }, { type: "cone", size: 30 }, "1d4"]);
     const dragon = B.abilityOf({ name: "Frightful Presence", actionType: "passive", text: "90 feet. @Check[will|dc:30|options:area-effect,inflicts:frightened]" }, { id: "d" }, []);
     {
         // Frightful Presence is an aura: one Will save per foe within it, at the creature's first turn, and not again.

@@ -12,7 +12,7 @@
  *   sustain  the engine's own: Sustain one of the actor's running spells (choice.sustain, engine/sustain.mjs)
  *
  * Every action may carry `cost` (1–3, default 1), `traits` (attack, manipulate, move, …), `resource`
- * ({ focus: 1 } | { slot: rank }), `frequency` ({ per: "encounter" | "day", max }) and `sustain` (a sustained spell:
+ * ({ focus: 1 } | { slot: rank }), `frequency` ({ per: "encounter" | "day", max }), `recharge` ("1d4": rounds before it may be used again) and `sustain` (a sustained spell:
  * engine/sustain.mjs).
  *
  * Effects are `{ type: "condition", slug, value, duration?, self? }`, `{ type: "persistent", formula, damageType }`,
@@ -621,6 +621,8 @@ export function execute(fight, actor, choice) {
     const { action } = choice;
     actor.actionsLeft -= costOf(action);
     payResource(actor, action);
+    // "It can't use this again for 1d4 rounds": counted down as its turns start (fight.mjs).
+    if (action.recharge) actor.recharging.set(action.id, rollFormula(String(action.recharge), fight.rng));
     const traits = traitsOf(action);
     fight.emit("actionStart", { actor, action, choice });
     // A reaction (Counterspell) may have ended the spell as it began: `choice.countered`.
@@ -725,6 +727,7 @@ export function affordable(actor, action) {
     const r = action.resource;
     if (r?.focus && actor.focus < r.focus) return false;
     if (r?.slot && !(actor.slots[r.slot] > 0)) return false;
+    if (action.recharge && (actor.recharging?.get(action.id) ?? 0) > 0) return false;
     const f = action.frequency;
     if (f) {
         const map = f.per === "day" ? actor.dayUsed : actor.used;

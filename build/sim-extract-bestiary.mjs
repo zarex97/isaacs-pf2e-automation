@@ -1,5 +1,5 @@
 /**
- * The Simulator's bestiary snapshot (#153): every common, non-unique creature of Monster Core, Monster Core 2 and the
+ * The Simulator's bestiary snapshot (#153): every common creature (and, from 16th level, the uncommon and rare ones) of Monster Core, Monster Core 2 and the
  * three Bestiaries, read out of the pf2e system's packs into `sim/data/bestiary.json` — only what a fight reads, so
  * CI and cloud sessions need no pf2e source and a pf2e upgrade is a reviewed diff.
  *
@@ -19,6 +19,9 @@ const PACKS = path.join(PF2E, "packs", "pf2e");
 const OUT = path.join(ROOT, "sim", "data", "bestiary.json");
 /** In order of preference: a name met again later is the same creature, already kept. */
 const SOURCES = ["pathfinder-monster-core", "pathfinder-monster-core-2", "pathfinder-bestiary", "pathfinder-bestiary-2", "pathfinder-bestiary-3"];
+
+/** From this level on, fewer than ten common creatures a level (20th aside). */
+const FEW_COMMON = 16;
 
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
@@ -107,7 +110,9 @@ for (const source of SOURCES) {
         const c = read(path.join(dir, file));
         if (c.type !== "npc") continue;
         const t = c.system.traits ?? {};
-        if (t.rarity !== "common") continue;
+        // Common creatures, and the uncommon and rare ones of the levels that have too few common ones to draw from.
+        const level = c.system.details.level.value;
+        if (t.rarity !== "common" && !(level >= FEW_COMMON && ["uncommon", "rare"].includes(t.rarity))) continue;
         const key = c.name.toLowerCase();
         if (seen.has(key)) continue;
         seen.add(key);
@@ -115,7 +120,8 @@ for (const source of SOURCES) {
         creatures.push({
             id: `${source.replace("pathfinder-", "")}/${path.basename(file, ".json")}`,
             name: c.name,
-            level: c.system.details.level.value,
+            level,
+            ...(t.rarity === "common" ? {} : { rarity: t.rarity }),
             size: t.size?.value ?? "med",
             traits: t.value ?? [],
             hp: a.hp?.max ?? 0,

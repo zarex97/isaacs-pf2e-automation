@@ -17,7 +17,7 @@ import { checkOdds, healAverage, saveEV, strikeEV, strikeOutlook } from "../engi
 import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
 import { SUSTAIN, againAction, live, sustainable } from "../engine/sustain.mjs";
 import { escapeOdds, holdOn } from "../engine/holds.mjs";
-import { lineOfEffect, pushAway } from "../engine/grid.mjs";
+import { centreOf, cornerAt, lineOfEffect, pushAway } from "../engine/grid.mjs";
 
 export const BASICS = {
     stride: { id: "stride", kind: "stride", cost: 1, traits: ["move"] },
@@ -242,6 +242,16 @@ export function effectsWorth(fight, actor, target, effects = []) {
     return total;
 }
 
+/** Points a burst aimed at `foe` could be set down on instead, straight away from the friends it would catch: half its radius off, and nearly all of it. */
+function setBack(foe, friends, size) {
+    const at = cornerAt(foe);
+    const mid = friends.map(centreOf).reduce((m, p) => ({ x: m.x + p.x / friends.length, y: m.y + p.y / friends.length }), { x: 0, y: 0 });
+    const dx = at.x - mid.x, dy = at.y - mid.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const snap = (v) => Math.round(v / 5) * 5;
+    return [0.5, 0.9].map((k) => ({ x: snap(at.x + (dx / len) * size * k), y: snap(at.y + (dy / len) * size * k) }));
+}
+
 /** The candidates one action offers now, pushed onto `out`. */
 function actionCandidates(fight, actor, action, state, out, foes = foesOf(fight, actor), allies = alliesOf(fight, actor).filter((a) => !a.dead)) {
         switch (action.kind) {
@@ -266,6 +276,13 @@ function actionCandidates(fight, actor, action, state, out, foes = foesOf(fight,
                         if (!inReach(actor, action, f)) continue;
                         const caught = areaTargets(fight, actor, action, f);
                         if (caught.some((c) => c.side !== actor.side)) out.push({ action, targets: caught, centre: f });
+                        // A burst that would catch friends may be set down further off them, its edge still on this foe (#204).
+                        const friends = caught.filter((c) => c.side === actor.side);
+                        if (friends.length) for (const point of setBack(f, friends, action.area.size)) {
+                            if (distance(actor, point) > (action.range ?? 30)) continue;
+                            const spared = areaTargets(fight, actor, action, point);
+                            if (spared.some((c) => c.side !== actor.side) && spared.filter((c) => c.side === actor.side).length < friends.length) out.push({ action, targets: spared, centre: point });
+                        }
                     }
                 }
                 break;
@@ -521,8 +538,9 @@ export function scoreOf(fight, actor, cand, state = actor) {
             for (const t of targets) {
                 const { ev, p } = saveEV(fight, actor, action, t);
                 // Friendly fire (#154): damage to an ally caught in the area counts against the cast, weighted above a
-                // foe's so a caster spares its own unless the trade is clearly worth it.
-                total += t.side === actor.side ? -1.5 * ev : ev;
+                // foe's so a caster spares its own unless the trade is clearly worth it. A character's companions have a
+                // day of fights to survive, a creature's only this one (#204).
+                total += t.side === actor.side ? -(actor.side === "party" ? 3 : 1.5) * ev : ev;
                 p.forEach((pd, deg) => (total += pd * effectsValue(fight, actor, t, action.effects?.[DEGREES[deg]])));
             }
             return total;

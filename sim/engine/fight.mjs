@@ -91,6 +91,7 @@ export class Fight {
         for (const c of this.combatants) {
             c.used = new Map();
             c.immuneTo = new Set();
+            c.recharging = new Map();
             c.sustaining = [];
         }
         const partyHpStart = this.party().reduce((s, c) => s + Math.max(0, c.hp), 0);
@@ -150,6 +151,7 @@ export class Fight {
         for (const o of this.combatants) tickExpiries(o, c.id, "start");
         tickAfflictions(this, c);
         if (c.sustaining?.length) expire(this, c);
+        for (const [id, left] of c.recharging) if (left <= 1) c.recharging.delete(id); else c.recharging.set(id, left - 1);
         c.reactionUsed = false;
         c.attacksMade = 0;
         c.actionsLeft = 3;
