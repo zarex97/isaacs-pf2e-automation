@@ -15,7 +15,7 @@ import path from "node:path";
 import url from "node:url";
 import { BAND_CLASSES, FAMILIES, computeBand } from "./band.mjs";
 import { renderBand, renderBandMove } from "./report.mjs";
-import { cacheStats } from "./cache.mjs";
+import { cacheStats, settleShard } from "./cache.mjs";
 
 const args = process.argv.slice(2);
 const flag = (name, fallback) => {
@@ -55,6 +55,7 @@ const band = await computeBand({
 });
 process.stderr.write(`\n  done in ${((Date.now() - started) / 60000).toFixed(1)} min\n`);
 if (sharded) {
+    await settleShard();
     console.error(`  Shard ${process.env.SIM_SHARD}: ran ${cacheStats.ran} cells, ${cacheStats.hits} from the cache, left ${cacheStats.deferred} to other Shards`);
     process.exit(0);
 }
