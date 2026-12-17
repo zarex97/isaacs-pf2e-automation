@@ -98,15 +98,15 @@ gh run download <run id> -n report             # then commit the report as usual
   - A creature that would fall below level −1 (a swarm at party level 1–3) is clamped to −1, and the report says so.
   - The Severe swarm is eight creatures 3 levels down, not twelve 4 down: both are 120 XP, but twelve bodies'
     actions, against areas capped by `AREA_CAP`, put the whole Band below the replacement from 10th level on.
-- **The Reference party** is two of Paizo's fighters (greatsword, Power Attack) and a champion (sword and shield,
-  Glimpse of Redemption, Lay on Hands) who raises Medicine second and Treats Wounds between fights, as any party
-  without a healer has someone do: `--party no-healer`, the default since #158. `--party classic` puts back
-  the cleric (cloistered, healing font, Bless, Divine Lance) in the second fighter's place. With a cleric already
-  there, a tested healer's healing was mostly overheal: in the pilot (Band v2's classes, the no-healer party against
-  the classic one) the cleric went from −8.5 VORP, last of 29, to +1.0, 24th; the druid from 25th to 20th and the bard
-  from 19th to 12th. Someone went down less often, not more (two fighters end fights sooner), so the safety pillar
-  keeps its spread. A Band and every report name their party, and a report measured against another party than its
-  Band's says so.
+- **The Reference party** (`--party full`, the default since Band v4, ADR 0013) is three of Paizo's classes, each on
+  its whole Default line and played as it would be under test: the two-handed fighter, the redemption champion, who
+  raises Medicine second and Treats Wounds between fights, and the battle magic wizard. It follows those classes'
+  current specs, so a Band keeps a hash of their files and a report warns when they have changed since. A report on one
+  of the three says the party already has one.
+- **Older parties** stay, to reproduce older Bands. Their characters are cut down to one class feat a level.
+  `--party no-healer` (Band v3) is two fighters and the champion. `--party classic` (Bands v1 and v2) has the cleric
+  (cloistered, healing font, Bless, Divine Lance) in the second fighter's place: beside it a tested healer's healing
+  was mostly overheal, and the cleric went from −8.5 VORP, last of 29, to +1.0 without it.
 - **The replacement** sits in the fourth seat for the baseline: a martial with no class features.
 - **The Band** (`sim/band.mjs`, `npm run sim:band`) is computed from Paizo's 29 classes, each in the fourth seat with
   its default Build. For each cell and level the Band is their VORP from min to max. Band v3 is the current one: the

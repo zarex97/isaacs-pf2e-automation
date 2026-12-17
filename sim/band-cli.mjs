@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * npm run sim:band -- [--trials 2000] [--levels 1,5,10,15,20] [--cells …] [--workers n] [--no-families] [--v1]
- *                      [--archive v1] [--party classic|no-healer] [--roster bestiary|synthetic] [--targeting priority|expected] [--shard k/n | --cache-only]
+ *                      [--archive v1] [--party full|no-healer|classic] [--roster bestiary|synthetic] [--targeting priority|expected] [--shard k/n | --cache-only]
  *
- * Runs every Paizo class spec (Band v3; `--v1` for the original eight and four families) and every class with two
+ * Runs every Paizo class spec (Band v4; `--v1` for the original eight and four families) and every class with two
  * Subclasses or more through the matrix, then writes `sim/data/band.json` (what Builds are placed against) and
  * `Docs/sim/band.md` (the readable version). `--archive v1` first keeps the current Band as `band-v1.json` /
  * `band-v1.md`, and the new report says how far each cell moved. Every cell goes through the run cache, so an
@@ -48,7 +48,7 @@ const band = await computeBand({
     targeting: flag("targeting"),
     families: args.includes("--no-families") ? [] : v1 ? FAMILIES : undefined,
     classes: v1 ? BAND_CLASSES : undefined,
-    version: v1 ? 1 : 3,
+    version: v1 ? 1 : 4,
     onProgress: (done, total, label) => process.stderr.write(`\r  ${done}/${total} ${label}`.padEnd(80)),
 });
 process.stderr.write(`\n  done in ${((Date.now() - started) / 60000).toFixed(1)} min\n`);

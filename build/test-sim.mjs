@@ -600,11 +600,27 @@ const { party, squad } = await squadSetup();
     const { referenceParty } = await import("../sim/setup.mjs");
     const { benchOf } = await import("../sim/bench.mjs");
     check("party: the classic Reference party has the cleric, the no-healer one two fighters and a champion",
-        [referenceParty(5, "classic").map((c) => c.seat ?? c.id), referenceParty(5).map((c) => c.seat ?? c.id)],
+        [referenceParty(5, "classic").map((c) => c.seat ?? c.id), referenceParty(5, "no-healer").map((c) => c.seat ?? c.id)],
         [["ref-fighter", "ref-champion", "ref-cleric"], ["ref-fighter", "ref-fighter-2", "ref-champion"]]);
     check("party: the no-healer party's champion is its medic; the classic one leaves Treat Wounds to the cleric",
-        [referenceParty(5).map((c) => !!c.medicine), referenceParty(5, "classic").map((c) => !!c.medicine)],
+        [referenceParty(5, "no-healer").map((c) => !!c.medicine), referenceParty(5, "classic").map((c) => !!c.medicine)],
         [[false, false, true], [false, false, true]]);
+    // The whole-Build party (#208, ADR 0013): each is its class's own Build, not the cut-down line the older parties take.
+    const whole = referenceParty(20, "full");
+    const ownBuild = async (id, subclass) => (await import(`../sim/classes/${id}.mjs`)).build(20, { seat: `party-${id}`, subclass, ...(id === "champion" ? { medic: true } : {}) });
+    const plays = (c) => c.actions.map((a) => a.id).sort().join(",");
+    check("party: the whole party is the fighter, the redemption champion who Treats Wounds and the battle magic wizard",
+        [whole.map((c) => c.seat ?? c.id), whole.map((c) => !!c.medicine)], [["party-fighter", "party-champion", "party-wizard"], [false, true, false]]);
+    check("party: each of the three is its class's own Build at 20th level",
+        whole.map(plays), [plays(await ownBuild("fighter", "default")), plays(await ownBuild("champion", "redemption")), plays(await ownBuild("wizard", "battle-magic"))]);
+    check("party: the cut-down fighter and champion have fewer actions than the whole ones",
+        [plays(referenceParty(20, "no-healer")[0]).length < plays(whole[0]).length, plays(referenceParty(20, "no-healer")[2]).length < plays(whole[1]).length], [true, true]);
+    const { bandWarnings, partyNote, partyVersion } = await import("../sim/bench.mjs");
+    const full = benchOf({ party: "full" });
+    check("party: a report warns when the party's classes have changed since its Band, and only then",
+        [bandWarnings({ bench: full, partyVersion: partyVersion("full") }, full).length, bandWarnings({ bench: full, partyVersion: "older" }, full).length, bandWarnings({ bench: benchOf({ party: "no-healer" }) }, full).length, bandWarnings(null, full).length],
+        [0, 1, 1, 0]);
+    check("party: a class that also sits in the party is marked, in the whole party alone", [!!partyNote("wizard", "full"), partyNote("bard", "full"), partyNote("fighter", "no-healer")], [true, null, null]);
     const { treatWounds, bestTreatWounds } = await import("../sim/classes/paizo.mjs");
     const { rest } = await import("../sim/engine/day.mjs");
     check("rest: a medic drops to a lower DC when the higher one heals less", [bestTreatWounds(16, 3).dc, bestTreatWounds(30, 3).dc], [20, 30]);
@@ -614,7 +630,7 @@ const { party, squad } = await squadSetup();
         return party.at(-1).hp;
     };
     check("rest: the medic who heals most treats, not the one with the higher modifier", restWith([treatWounds(25, 1), treatWounds(24, 3)]) > 10 + 30, true);
-    check("party: an unknown party is refused, and the default is no-healer", [benchOf().party, (() => { try { benchOf({ party: "x" }); return "read"; } catch { return "refused"; } })()], ["no-healer", "refused"]);
+    check("party: an unknown party is refused, and the default is the whole party", [benchOf().party, (() => { try { benchOf({ party: "x" }); return "read"; } catch { return "refused"; } })()], ["full", "refused"]);
     // The bestiary Roster (#153).
     const B = await import("../sim/bestiary.mjs");
     const { MATRIX: M, cellFor } = await import("../sim/enemies.mjs");

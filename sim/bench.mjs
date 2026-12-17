@@ -4,6 +4,9 @@
  * is part of every cell's arguments, so it is part of the run cache's key, and a Band records the settings it was
  * measured with.
  */
+import crypto from "node:crypto";
+import fs from "node:fs";
+
 export const ROSTERS = {
     bestiary: "real creatures from Monster Core and the Bestiaries",
     synthetic: "GM Core's synthetic creatures",
@@ -15,12 +18,16 @@ export const TARGETING = {
 };
 
 export const PARTIES = {
+    full: "fighter, redemption champion (who Treats Wounds between fights) and battle magic wizard, each a whole Build",
     classic: "fighter, champion and cleric",
     "no-healer": "two fighters and a champion who Treats Wounds between fights",
 };
 
-/** The no-healer party is the default since its pilot (#158): a tested healer is no longer one cleric among two. */
-export const BENCH_DEFAULTS = { party: "no-healer", roster: "bestiary", targeting: "priority" };
+/** The classes whose own specs sit in a party. Only the whole party follows them past the cut-down lines (ADR 0013). */
+export const PARTY_CLASSES = { full: ["fighter", "champion", "wizard"] };
+
+/** Three whole Builds, one a caster and none a healer, since Band v4 (#208, ADR 0013). */
+export const BENCH_DEFAULTS = { party: "full", roster: "bestiary", targeting: "priority" };
 
 /** The settings a runner was given, defaults filled in, refusing a name it does not know. */
 export function benchOf(o = {}) {
@@ -31,6 +38,41 @@ export function benchOf(o = {}) {
     const targeting = o.targeting ?? BENCH_DEFAULTS.targeting;
     if (!TARGETING[targeting]) throw new Error(`Unknown targeting "${targeting}": ${Object.keys(TARGETING).join(", ")}`);
     return { party, roster, targeting };
+}
+
+/**
+ * The text of the specs a party is played from, hashed: a Band keeps the one it was measured with, so a report can say
+ * that the party has changed since. Line endings are left out, or a Windows checkout would never match a runner's.
+ */
+export function partyVersion(party) {
+    const classes = PARTY_CLASSES[party];
+    if (!classes) return null;
+    const dir = new URL("./classes/", import.meta.url);
+    const h = crypto.createHash("sha256");
+    for (const id of classes) {
+        const own = new URL(`${id}/`, dir);
+        const files = [new URL(`${id}.mjs`, dir), ...(fs.existsSync(own) ? fs.readdirSync(own).filter((f) => f.endsWith(".mjs")).sort().map((f) => new URL(f, own)) : [])];
+        for (const f of files) h.update(fs.readFileSync(f, "utf8").replaceAll("\r\n", "\n"));
+    }
+    return h.digest("hex").slice(0, 16);
+}
+
+/** What a reader must know before placing a report against a Band: settings that differ, a party changed since, or nothing. */
+export function bandWarnings(band, bench) {
+    if (!band) return [];
+    const banded = benchOfBand(band);
+    const out = [];
+    if (["party", "roster", "targeting"].some((k) => banded[k] !== bench[k])) {
+        out.push(`The Band in sim/data/band.json was measured with the ${banded.party} party, the ${banded.roster} Roster and ${banded.targeting} targeting, not these: read Band positions with care.`);
+    } else if (PARTY_CLASSES[bench.party] && band.partyVersion !== partyVersion(bench.party)) {
+        out.push(`The Reference party's classes (${PARTY_CLASSES[bench.party].join(", ")}) have changed since the Band in sim/data/band.json was measured: read Band positions with care.`);
+    }
+    return out;
+}
+
+/** The line that marks a class which also sits in the party: the reader should know two of it were fielded. */
+export function partyNote(id, party) {
+    return (PARTY_CLASSES[party] ?? []).includes(id) ? `The ${id} also sits in the Reference party, so every party here has two.` : null;
 }
 
 /** The line a report carries to say what it was measured against. */

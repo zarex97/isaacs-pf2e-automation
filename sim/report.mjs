@@ -1,7 +1,7 @@
 /**
  * A cell's results as Markdown: the KPIs with their spread, then each seat's pillars per round.
  */
-import { benchLine, benchOfBand } from "./bench.mjs";
+import { PARTY_CLASSES, benchLine, benchOfBand } from "./bench.mjs";
 import { rosterLine } from "./bestiary.mjs";
 import { MATRIX } from "./enemies.mjs";
 const fmt = (n, digits = 1) => (Number.isFinite(n) ? n.toFixed(digits) : "—");
@@ -46,8 +46,8 @@ export function renderBuild({ meta, subclass, rows, band = null }) {
         `# ${meta?.name ?? meta?.id ?? "Build"}${subclass && subclass !== "default" ? ` — ${subclass}` : ""}`,
         "",
         `The Simulator, ${trials} trials per cell: a Moderate cell is a day of three fights with 10-minute rests, a Severe`,
-        "cell one fight with the day's spell budget. The fourth seat beside the Reference party (fighter, champion,",
-        "cleric), against the replacement in the same seat.",
+        "cell one fight with the day's spell budget. The fourth seat beside the Reference party (named at the end of this",
+        "report), against the replacement in the same seat.",
         "",
         "## VORP",
         "",
@@ -86,6 +86,7 @@ export function renderBuild({ meta, subclass, rows, band = null }) {
 export function renderBand(band) {
     const levels = Object.keys(band.cells).map(Number);
     const cells = Object.keys(band.cells[levels[0]] ?? {});
+    const inParty = PARTY_CLASSES[benchOfBand(band).party] ?? [];
     const lines = [
         "# The Band",
         "",
@@ -94,6 +95,7 @@ export function renderBand(band) {
         "when its VORP sits between the Band's min and max.",
         "",
         benchLine(benchOfBand(band)),
+        ...(inParty.length ? ["", `Classes marked † (${inParty.join(", ")}) also sit in the Reference party, so theirs has two of them.`] : []),
         ...(benchOfBand(band).roster === "bestiary" ? ["", rosterLine(MATRIX.filter((m) => band.cells[band.levels[0]]?.[m.id]), band.levels)] : []),
         "",
         "## The Band (min – max, median)",
@@ -109,7 +111,7 @@ export function renderBand(band) {
         "",
     ];
     for (const id of band.classes) {
-        lines.push(`| ${id} | ${cells.join(" | ")} |`, `| --- | ${cells.map(() => "---").join(" | ")} |`);
+        lines.push(`| ${id}${inParty.includes(id) ? " †" : ""} | ${cells.join(" | ")} |`, `| --- | ${cells.map(() => "---").join(" | ")} |`);
         for (const l of levels) lines.push(`| ${l} | ${cells.map((c) => fmt(band.cells[l][c].members[id])).join(" | ")} |`);
         lines.push("");
     }
