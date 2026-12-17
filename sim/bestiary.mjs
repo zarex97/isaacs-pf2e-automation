@@ -30,6 +30,7 @@ import { strikeEV, saveEV } from "./engine/ev.mjs";
 import { distance, foesOf, isUp } from "./engine/state.mjs";
 import { endSustained } from "./engine/sustain.mjs";
 import { buffValue, effectValue, sustainedWorth } from "./policy/greedy.mjs";
+import { afflictionsOf, exposedBy } from "./roster/afflictions.mjs";
 import { followUps, maneuverKit } from "./roster/maneuvers.mjs";
 import { counteractChance, rollCounteract } from "./rules/counteract.mjs";
 
@@ -217,7 +218,7 @@ function multiStrike({ id, name, cost, strikes }) {
  * What the engine makes of one ability: `{ action?, plugin?, saveBonuses?, strikeExtra? }`, or null when it cannot
  * play it. Read from the name (Regeneration 10, +1 Status to All Saves vs. Magic) and the text's inline rolls.
  */
-export function abilityOf(a, c, strikes) {
+export function abilityOf(a, c, strikes, afflictions = new Map()) {
     const name = a.name.trim();
     const text = a.text ?? "";
     // Void healing: void damage heals the creature instead. Read as immunity to it — no party member heals a foe.
@@ -270,12 +271,20 @@ export function abilityOf(a, c, strikes) {
     // Any other activity whose text rolls damage against a save — a Breath Weapon, a spit, a stomp.
     if (a.actionType === "action" && a.actions && rolls.save && rolls.damage.length) {
         const [main, ...more] = rolls.damage;
-        return { action: {
+        // "A creature that fails its save is exposed to wasp venom."
+        const venom = exposedBy(text, afflictions);
+        const onFailure = [
+            ...rolls.damage.filter((d) => d.persistent).map((d) => ({ type: "persistent", formula: d.formula, damageType: d.type })),
+            ...(venom ? [{ type: "affliction", affliction: venom }] : []),
+        ];
+        // A swarm bites whoever shares its space: the foes it is on, two at most.
+        if (!rolls.area && /each (enemy|creature) in the [\w' -]*space/i.test(text)) rolls.area = { type: "emanation", size: 5, maxTargets: 2 };
+        return { ...(venom ? { carries: venom.slug } : {}), action: {
             id: slugOf(name), name, kind: "save", cost: a.actions, save: rolls.save.save, dc: rolls.save.dc, basic: rolls.save.basic,
             damage: main.persistent ? undefined : main.formula, type: main.type,
             ...(rolls.area ? { area: rolls.area, range: rolls.area.type === "burst" ? 60 : undefined } : { range: Number(/within (\d+) feet/.exec(text)?.[1] ?? 30) }),
             traits: a.traits,
-            ...(main.persistent || more.some((d) => d.persistent) ? { effects: { failure: rolls.damage.filter((d) => d.persistent).map((d) => ({ type: "persistent", formula: d.formula, damageType: d.type })) } } : {}),
+            ...(onFailure.length ? { effects: { failure: onFailure, criticalFailure: onFailure } } : {}),
             ...(rolls.recharge ? { recharge: rolls.recharge } : {}), ...(rolls.frequency ? { frequency: rolls.frequency } : {}),
         } };
     }
@@ -436,6 +445,15 @@ export function creatureSpec(c) {
     const modelled = [];
     const inert = [];
     const strikes = c.strikes.map(strikeAction).filter(Boolean);
+    const afflictions = afflictionsOf(c);
+    const carried = new Set();
+    c.strikes.forEach((s) => {
+        const action = strikes.find((x) => x.name === s.name);
+        for (const e of action ? s.effects : []) if (afflictions.has(e)) {
+            action.onHit = [...(action.onHit ?? []), { type: "affliction", affliction: afflictions.get(e).affliction }];
+            carried.add(e);
+        }
+    });
     const actions = [...strikes];
     const spells = spellActions(c, unmodelled, inert);
     actions.push(...spells.actions);
@@ -455,18 +473,26 @@ export function creatureSpec(c) {
             modelled.push(a.name);
             continue;
         }
-        const read = abilityOf(a, c, strikes);
+        if (afflictions.has(slug)) continue;
+        // A disease that first does something a day later: nothing a fight sees.
+        if (/Stage 1/i.test(a.text ?? "")) {
+            inert.push(a.name);
+            continue;
+        }
+        const read = abilityOf(a, c, strikes, afflictions);
         if (!read) {
             unmodelled.push(a.name);
             continue;
         }
         modelled.push(a.name);
+        if (read.carries) carried.add(read.carries);
         if (read.action) actions.push(read.action);
         if (read.plugin) plugins.push(read.plugin);
         if (read.saveBonuses) saveBonuses.push(...read.saveBonuses);
         if (read.strikeExtra) for (const x of strikes) x.extra = [...(x.extra ?? []), read.strikeExtra];
         if (read.immune) immunities.push(...read.immune);
     }
+    for (const [slug, { affliction }] of afflictions) (carried.has(slug) ? modelled : unmodelled).push(affliction.name);
     const pushFeet = Number(/push[^0-9]*(\d+) feet/i.exec(c.abilities.map((a) => a.name).join("; "))?.[1] ?? 5);
     const kit = maneuverKit(strikes, { pushFeet });
     actions.push(...kit.actions);

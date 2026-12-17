@@ -16,7 +16,7 @@
  * engine/sustain.mjs).
  *
  * Effects are `{ type: "condition", slug, value, duration?, self? }`, `{ type: "persistent", formula, damageType }`,
- * `{ type: "push", feet }`, `{ type: "effect", effect }`, `{ type: "damage", formula, damageType, multiplier? }` and
+ * `{ type: "push", feet }`, `{ type: "affliction", affliction }` (engine/affliction.mjs: it exposes the target), `{ type: "effect", effect }`, `{ type: "damage", formula, damageType, multiplier? }` and
  * `{ type: "save", save, dc, basic?, damage?, effects?, area? }` (a further save the target — and, with an area, the
  * foes around it — must make: a rider's save). A duration is `{ turns, phase, of: "actor" | "target" }`. A strike may
  * carry `effects` by degree too, as a save does.
@@ -29,6 +29,7 @@ import { iwrAgainst } from "./iwr.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { alliesOf, distance, featureOf, foesOf, grantedBy, hasTrait, isRanged, isUp, reachOf, saveOf, skillOf } from "./state.mjs";
 import { cornerAt, centreOf, coverBetween, flanks, inArea, inFog, inReach, lineOfEffect, moveToward, pushAway, retreat } from "./grid.mjs";
+import { expose } from "./affliction.mjs";
 import { escape } from "./holds.mjs";
 import { fileCredits, resolveRoll } from "./resolve.mjs";
 import { begin as beginSustained, markSustained, restamp, snapshot, watch as watchSustained } from "./sustain.mjs";
@@ -294,6 +295,8 @@ export function applyEffects(fight, actor, target, effects = [], feature = null)
             }
         } else if (e.type === "persistent") {
             who.persistent.push({ formula: e.formula, type: e.damageType ?? "untyped", source: actor.id, feature: label });
+        } else if (e.type === "affliction") {
+            expose(fight, actor, who, e.affliction);
         } else if (e.type === "push") {
             // A reaction may lower or stop a forced movement (Blade Brake): it edits `move.feet` or sets `move.cancelled`.
             const move = { feet: e.feet ?? 5, cancelled: false };

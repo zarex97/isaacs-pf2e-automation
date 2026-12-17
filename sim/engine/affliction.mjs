@@ -7,7 +7,7 @@
  *
  * An affliction is data:
  *
- *   { slug, name, feature, save, dc, maxRounds, virulent?, traits?, stages: [{ damage?: [{ formula, type, persistent? }],
+ *   { slug, name, feature, save, dc, maxRounds, virulent?, incapacitation?, traits?, stages: [{ damage?: [{ formula, type, persistent? }],
  *     conditions?: [{ slug, value? }], rounds? }] }
  *
  * `rounds` is the stage's interval (1 by default); a stage that lasts minutes never asks for a save within a fight.
@@ -29,7 +29,7 @@ const LINGERING = new Set(["drained", "frightened", "stunned", "prone"]);
 
 const saveOfAffliction = (a) => ({
     id: a.feature ?? a.slug, feature: a.feature ?? a.slug, kind: "save", dc: a.dc ?? "class", save: a.save ?? "fortitude", basic: false,
-    area: { type: "single" }, traits: a.traits ?? ["poison"],
+    area: { type: "single" }, traits: a.traits ?? ["poison"], ...(a.incapacitation ? { incapacitation: true } : {}),
 });
 
 /** `typeFor(target, type)` lets whoever made it change a damage type for this target (a toxicologist's acid). */

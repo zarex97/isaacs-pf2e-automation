@@ -16,6 +16,7 @@ import { affordable, areaTargets, costOf, traitsOf } from "../engine/actions.mjs
 import { checkOdds, healAverage, saveEV, strikeEV, strikeOutlook } from "../engine/ev.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
 import { SUSTAIN, againAction, live, sustainable } from "../engine/sustain.mjs";
+import { afflictionValue } from "../engine/affliction.mjs";
 import { escapeOdds, holdOn } from "../engine/holds.mjs";
 import { centreOf, cornerAt, lineOfEffect, pushAway } from "../engine/grid.mjs";
 
@@ -103,6 +104,12 @@ function pressureOf(fight, target) {
     return total;
 }
 
+/** What exposing `who` to an affliction is worth: nothing much to a creature that already has it. */
+function afflictionWorth(fight, actor, who, affliction) {
+    if (who.afflictions?.some((h) => h.affliction.slug === affliction.slug)) return 0;
+    return afflictionValue(fight, actor, who, affliction, { conditionWorth: (c) => effectValue(fight, actor, who, { type: "condition", ...c, duration: { turns: 1 } }) });
+}
+
 /** A round of `effect`'s persistent damage past what its bearer already takes of that type (the larger stays), its immunities and the rest read. */
 function persistentGain(bearer, effect) {
     const type = effect.damageType ?? "untyped";
@@ -126,6 +133,7 @@ export function effectValue(fight, actor, target, effect, { held = false } = {})
     const turns = effect.duration?.turns ?? 1;
     if (effect.type === "persistent") return sign * Math.min(who.hp, persistentGain(who, effect) * 3.3);
     if (effect.type === "push") return sign * 0.5 * threat;
+    if (effect.type === "affliction") return sign * afflictionWorth(fight, actor, who, effect.affliction);
     if (effect.type === "effect") return 0;
     if (effect.type !== "condition" || (!held && has(who, effect.slug))) return 0;
     switch (effect.slug) {
@@ -237,6 +245,7 @@ export function effectsWorth(fight, actor, target, effects = []) {
         if (!bearer) continue;
         const sign = bearer.side === actor.side ? -1 : 1;
         if (e.type === "condition") total += sign * conditionPrice(fight, bearer, e.slug, e.value ?? 1) * roundsOf(e);
+        else if (e.type === "affliction") total += sign * afflictionWorth(fight, actor, bearer, e.affliction);
         else if (e.type === "persistent") total += sign * Math.min(bearer.hp, 1.7 * persistentGain(bearer, e));
     }
     return total;
@@ -507,8 +516,10 @@ function approachFor(fight, actor) {
         return { action: BASICS.stride, targets: [nearest], point: nearest.position, stopAt: reach, approach: true };
     }
     const offence = actor.spec.actions.filter((a) => ["strike", "save", "check"].includes(a.kind));
-    if (!melee.length && offence.length && offence.every((a) => !inReach(actor, a, nearest))) {
-        const range = Math.max(...offence.map((a) => (a.kind === "strike" ? (a.range ?? 30) : (a.range ?? 30))));
+    // What surrounds its user reaches only as far as it goes (a swarm's bites, a stomp).
+    const reaches = (a) => (a.area?.type === "emanation" ? distance(actor, nearest) <= a.area.size : inReach(actor, a, nearest));
+    if (!melee.length && offence.length && offence.every((a) => !reaches(a))) {
+        const range = Math.max(...offence.map((a) => (a.area?.type === "emanation" ? a.area.size + 5 : (a.range ?? 30))));
         return { action: BASICS.stride, targets: [nearest], point: nearest.position, stopAt: Math.max(5, range - 5), approach: true };
     }
     return null;
