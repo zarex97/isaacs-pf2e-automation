@@ -10,7 +10,8 @@
  *                the enemy is enfeebled 2 until the end of its next turn; relentless (9th) persistent spirit = Cha.
  *   justice      Retributive Strike: the ally resists 2 + level; a melee Strike at the enemy if in reach; relentless:
  *                a hit adds persistent spirit = Cha; exalted (11th): allies with it in reach Strike at −5.
- *   liberation   Liberating Step: the ally resists 2 + level (it is never grabbed here, so the Escape and Step are moot).
+ *   liberation   Liberating Step: the ally resists 2 + level, Escapes what holds it and, at the back, Steps away; relentless: persistent
+ *                spirit = Cha to whoever held it; exalted: every ally in the aura may Step (champion/extras.mjs).
  *   grandeur     Flash of Grandeur: the ally resists 2 + level; the enemy is dazzled (revealing light) until the end
  *                of your next turn; relentless: persistent spirit = Cha; exalted: every other enemy in the aura
  *                dazzled for a round. Brilliant Flash (1st) adds off-guard for a round.
@@ -44,8 +45,7 @@
  *     (Shield of Reckoning's free blocks), the style every cause's line takes.
  *
  * Reviewed against RPGBOT's Champion handbook (#165): Lasting Doubt (12th) and Amplifying
- * Touch (green) is a Slot. Not played, with reasons in the marks: Champion's Sacrifice, Divine Wall (blue), the mounts, Aura of
- * Despair and Weight of Guilt (blue; fear and stupefied).
+ * Touch (green) is a Slot. The later feats are in champion/extras.mjs.
  *
  * Approximations: Glimpse's enemy always refuses; Smite's +3/+4 lasts until the start of the next turn; Rejuvenating
  * Touch's temporary Hit Points are renewed at each of the ally's turns; Share of reactions follows the kit's plugin
@@ -63,6 +63,8 @@ import { commandAction, companionOf } from "../engine/companions.mjs";
 import { animalCompanion } from "./companion.mjs";
 import { addObstacle, removeObstacles } from "../engine/grid.mjs";
 import { liftChance, counteractAilment, patientsOf } from "./removal.mjs";
+import { domainOf, extraActions, extraPlugin, liberate, splitGrace } from "./champion/extras.mjs";
+import { DOMAINS } from "./domains.mjs";
 import { facesOf, martialAllowed, martialPlugin, mstate, strikeThen, variant } from "./fighter.mjs";
 
 const CAUSES = ["redemption", "justice", "liberation", "grandeur", "obedience", "desecration", "iniquity"];
@@ -86,19 +88,24 @@ function lineFor(cause) {
 const REFERENCE_LINE = { 3: "blessed-shield" };
 
 const PLAYED = {
-    1: ["defensive-advance", "brilliant-flash", "iron-repercussions", "ongoing-selfishness", "vicious-vengeance", "desperate-prayer", "faithful-steed"],
-    2: ["divine-grace", "oath-of-the-slayer", "oath-of-the-defender"],
-    4: ["cruelty", "aura-of-courage", "mercy"],
+    1: ["defensive-advance", "brilliant-flash", "iron-repercussions", "ongoing-selfishness", "vicious-vengeance", "desperate-prayer", "faithful-steed", "deitys-domain", "weight-of-guilt"],
+    2: ["divine-grace", "oath-of-the-slayer", "oath-of-the-defender", "divine-health", "oath-of-the-avenger"],
+    4: ["cruelty", "aura-of-courage", "mercy", "aura-of-despair", "security"],
     6: ["smite", "shield-warden", "reactive-strike", "expand-aura", "loyal-warhorse"],
-    8: ["quick-shield-block", "second-blessing", "greater-cruelty", "heal-mount", "greater-mercy"],
-    10: ["shield-of-reckoning", "imposing-destrier", "radiant-armament"],
-    12: ["blessed-counterstrike", "gruesome-strike", "lasting-doubt", "amplifying-touch", "steeds-toppling-strike", "aura-of-faith", "divine-wall"],
-    14: ["divine-reflexes", "aura-of-life", "aura-of-righteousness", "aura-of-determination"],
-    16: ["instrument-of-zeal", "instrument-of-slaughter", "auspicious-mount"],
-    18: ["swift-retribution", "rejuvenating-touch", "retributive-focus"],
-    20: ["shield-paragon", "sacred-defender"],
+    8: ["quick-shield-block", "second-blessing", "greater-cruelty", "heal-mount", "greater-mercy", "advanced-deitys-domain", "faithful-stride", "greater-security"],
+    10: ["shield-of-reckoning", "imposing-destrier", "radiant-armament", "devoted-focus", "spectral-advance"],
+    12: ["blessed-counterstrike", "gruesome-strike", "lasting-doubt", "amplifying-touch", "steeds-toppling-strike", "aura-of-faith", "divine-wall", "affliction-mercy", "champions-sacrifice", "enforce-oath"],
+    14: ["divine-reflexes", "aura-of-life", "aura-of-righteousness", "aura-of-determination", "exalted-greatness"],
+    16: ["instrument-of-zeal", "instrument-of-slaughter", "auspicious-mount", "shield-of-grace"],
+    18: ["swift-retribution", "rejuvenating-touch", "retributive-focus", "ultimate-mercy"],
+    20: ["shield-paragon", "sacred-defender", "armament-paragon", "swift-paragon"],
 };
 const ALL_PLAYED = [...Object.values(PLAYED).flat(), "blessed-shield", "blessed-armament", "blessed-swiftness"];
+/** The feats a feat is built on: without one of them, it does nothing. */
+const AFTER = {
+    "advanced-deitys-domain": ["deitys-domain"], "greater-security": ["security"], "faithful-stride": ["faithful-steed"], "shield-of-grace": ["shield-warden"], "affliction-mercy": ["mercy"], "ultimate-mercy": ["mercy"],
+    "enforce-oath": ["oath-of-the-avenger", "oath-of-the-slayer", "oath-of-the-defender"],
+};
 const FEAT_LEVELS = [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
 const playableAt = (slot) => Object.entries(PLAYED).filter(([l]) => Number(l) <= slot).flatMap(([, s]) => s);
 
@@ -106,13 +113,15 @@ function slotTable() {
     const def = lineFor("redemption");
     const out = Object.fromEntries(FEAT_LEVELS.map((l) => [l, [def[l], ...playableAt(l).filter((s) => s !== def[l]), "none"]]));
     out[3] = ["blessed-shield", "blessed-armament", "blessed-swiftness"];
+    // The domain of Deity's Domain.
+    out[5] = Object.keys(DOMAINS);
     return out;
 }
 
 const CHASSIS = "a proficiency or save step, from the snapshot's chassis";
 const MARKS = catalogueMarks({
     modelled: {
-        "the cause's champion's reaction, relentless and exalted (redemption's exalted resistance aside)": CAUSES,
+        "the cause's champion's reaction, relentless and exalted": CAUSES,
         "the reaction and its 15-foot range": ["cause", "champions-aura", "champions-reaction", "relentless-reaction", "exalted-reaction"],
         "Lay on Hands or Touch of the Void, with a focus pool": ["devotion-spells", "deity-champion"],
         "Shield Block with the sturdy shield": ["shield-block"],
@@ -128,23 +137,6 @@ const MARKS = catalogueMarks({
         "exploration: a vague sense of creatures of the other sanctity within 120 feet, for before the fight": ["sense-holiness", "sense-unholiness"],
         "a fly Speed and darkvision change nothing: the grid has no height or darkness": ["celestial-form", "fiendish-form"],
     },
-    unmodelled: {
-        "an unholy aura that weakens enemies' saves against fear and holds their frightened condition up: the Builds are holy": ["aura-of-despair"],
-        "the Roster's poisons and diseases are not played yet (#205)": ["divine-health"],
-        "Lay on Hands as a harm to a creature sworn against, and Enforce Oath's bonuses against one creature and penalties against the rest, which need a sworn creature the engine does not pick": ["oath-of-the-avenger", "enforce-oath"],
-        "mercy of the body and of grace, and the counteract of an affliction: the Build takes the mind's, and the Roster's poisons and diseases are not played yet (#205)": ["affliction-mercy"],
-        "Faithful Stride moves the mount over terrain a grid without terrain does not distinguish": ["faithful-stride"],
-        "domain spells are not chosen": ["deitys-domain", "advanced-deitys-domain"],
-        "Shields of the Spirit is not the Builds' devotion spell": ["security", "greater-security"],
-        "Champion's Sacrifice moves a hit to the champion": ["champions-sacrifice"],
-        "Spectral Advance's reaction-free movement": ["spectral-advance"],
-        "a Refocus refills one point between fights; a full refill is not modelled": ["devoted-focus"],
-        "the armament's runes after the Holy or Unholy one: Armament Paragon's list is not written": ["armament-paragon"],
-        "splitting a blocked hit with an ally": ["shield-of-grace"],
-        "a revival from death": ["ultimate-mercy"],
-        "an improved exalted reaction": ["exalted-greatness"],
-        "a move-only quickened action and reaction-free movement": ["swift-paragon"],
-    },
 });
 
 export const meta = {
@@ -156,8 +148,24 @@ export const meta = {
     slots: slotTable(),
     handles: ALL_PLAYED,
     marks: MARKS,
+    partial: {
+        "deitys-domain": "the domain Slot 5 names, whatever the deity",
+        security: "Shields of the Spirit is then the devotion spell, in Lay on Hands' place",
+        "oath-of-the-avenger": "any creature that has harmed an ally is sworn against; Lay on Hands is not turned on the undead without it",
+        "exalted-greatness": "grandeur's lasting light changes nothing here",
+        "weight-of-guilt": "stupefied for a spellcaster, enfeebled for the rest",
+        "faithful-stride": "the mount keeps pace beside the champion",
+        "champions-sacrifice": "a Strike that would fell the ally; a failed save is not taken over",
+        "armament-paragon": "greater fearsome, of the five runes",
+        "swift-paragon": "quickened for the champion's Stride or Step",
+        "enforce-oath": "a foe of the oath's kind, or one the Avenger has sworn against",
+        redemption: "its exalted resistance is played for a tested champion; the Reference champion's waits for Band v4 (#207)",
+    },
     lineFor,
 };
+
+/** The feats of champion/extras.mjs that answer something, or give it to others. */
+const WATCHES = ["divine-health", "oath-of-the-avenger", "aura-of-despair", "security", "devoted-focus", "champions-sacrifice", "enforce-oath", "ultimate-mercy", "swift-paragon"];
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  The champion's plugin: the cause's reaction and what hangs off it                                */
@@ -304,14 +312,18 @@ function championPlugin(cfg) {
                         const blocked = Math.min(cfg.hardness, hit.amount);
                         hit.amount -= blocked;
                         fight.telemetry.add(owner.seat, "mitigated", blocked, "shield-of-reckoning");
+                        if (cfg.has("shield-of-grace")) splitGrace(fight, owner, actor, target, hit);
                     }
                     const prevented = Math.min(hit.amount, 2 + level);
                     hit.amount -= prevented;
                     fight.telemetry.add(owner.seat, "mitigated", prevented, `${cause}-reaction`);
                     afterTrigger(fight, owner, actor);
                     if (cause === "redemption") {
-                        addCondition(actor, { slug: "enfeebled", value: 2, source: owner.id, expiry: { of: actor.id, phase: "end", turns: 1 }, feature: "glimpse-of-redemption" });
-                        if (cfg.lastingDoubt) (owner.memory.doubted ??= new Set()).add(actor.id);
+                        // weight-of-guilt.json (1st): stupefied 2 in place of enfeebled 2, against a spellcaster.
+                        const guilt = cfg.has("weight-of-guilt") && actor.spec.actions.some((a) => a.spell) ? "stupefied" : "enfeebled";
+                        addCondition(actor, { slug: guilt, value: 2, source: owner.id, expiry: { of: actor.id, phase: "end", turns: 1 }, feature: "glimpse-of-redemption" });
+                        if (cfg.exalts && level >= 11) c.guard = { action: actor.acting, ally: target };
+                        if (cfg.lastingDoubt && guilt === "enfeebled") (owner.memory.doubted ??= new Set()).add(actor.id);
                         if (level >= 9) persistent(fight, owner, actor);
                     } else if (cause === "grandeur") {
                         const dazzle = (e, turns) => addCondition(e, { slug: "dazzled", source: owner.id, expiry: { of: owner.id, phase: "end", turns }, feature: "flash-of-grandeur" });
@@ -319,6 +331,8 @@ function championPlugin(cfg) {
                         if (cfg.brilliantFlash) addCondition(actor, { slug: "off-guard", source: owner.id, expiry: { of: actor.id, phase: "start", turns: 1 }, feature: "brilliant-flash" });
                         if (level >= 9) persistent(fight, owner, actor);
                         if (level >= 11) for (const e of foesOf(fight, owner)) if (e !== actor && inAura(owner, e)) dazzle(e, 1);
+                    } else if (cause === "liberation") {
+                        liberate(cfg.K, cfg, fight, owner, actor, target);
                     } else if (cause === "justice") {
                         const s = cfg.strike;
                         if (distance(owner, actor) <= (s.reach ?? 5) && isUp(actor)) {
@@ -331,7 +345,7 @@ function championPlugin(cfg) {
                                 const s2 = a.spec.actions.find((x) => x.kind === "strike" && !isRanged(x));
                                 if (!s2 || distance(a, actor) > (s2.reach ?? 5) || !isUp(actor)) continue;
                                 a.reactionUsed = true;
-                                strike(fight, a, { action: { ...s2, id: "exalted-retribution", feature: "justice-exalted", attack: s2.attack - 5 }, targets: [actor] }, { attacksMade: 0, reaction: true });
+                                strike(fight, a, { action: { ...s2, id: "exalted-retribution", feature: "justice-exalted", attack: s2.attack - (cfg.greatness ? 2 : 5) }, targets: [actor] }, { attacksMade: 0, reaction: true });
                             }
                         }
                     }
@@ -346,6 +360,7 @@ function championPlugin(cfg) {
                     const prevented = Math.min(hit.amount, amount);
                     hit.amount -= prevented;
                     fight.telemetry.add(owner.seat, "mitigated", prevented, "selfish-shield");
+                    if (cfg.greatness) addEffect(owner, { slug: "exalted-greatness", feature: "exalted-greatness", modifiers: [{ domains: ["saving-throw"], value: 2, type: "status" }], expiry: { of: owner.id, phase: "start", turns: 1 } }, owner.id);
                     if (cfg.ongoing) c.selfish = { enemy: actor, round: fight.round, amount: Math.floor(amount / 2) };
                     if (level >= 11) {
                         for (const e of foesOf(fight, owner)) if (inAura(owner, e)) addEffect(e, { slug: "desecrator-exalted", feature: "desecration-exalted", modifiers: [{ domains: ["attack"], value: -1, type: "status" }], expiry: { of: owner.id, phase: "start", turns: 1 } }, owner.id);
@@ -360,14 +375,14 @@ function championPlugin(cfg) {
                         else dealDamage(fight, { actor: owner, target: actor, byType: new Map([["mental", rollFormula(`${n}d6`, fight.rng)]]), feature: "iron-command" });
                         if (level >= 9) persistent(fight, owner, actor);
                     }
-                    if (level >= 11) for (const e of foesOf(fight, owner)) if (e !== actor && inAura(owner, e)) dealDamage(fight, { actor: owner, target: e, byType: new Map([["mental", n]]), feature: "obedience-exalted" });
+                    if (level >= 11) for (const e of foesOf(fight, owner)) if (e !== actor && inAura(owner, e)) dealDamage(fight, { actor: owner, target: e, byType: new Map([["mental", cfg.greatness ? Math.floor(rollFormula(`${n}d6`, fight.rng) / 2) : n]]), feature: "obedience-exalted" });
                 } else if (cause === "iniquity") {
                     const n = nd6(level);
                     hit.amount += rollFormula(`${n}d6`, fight.rng);
                     const dealt = rollFormula(`${n}d6`, fight.rng) + (cfg.viciousVengeance ? n : 0);
                     const done = dealDamage(fight, { actor: owner, target: actor, byType: new Map([["spirit", dealt]]), feature: "destructive-vengeance" });
                     if (done > 0 && level >= 9) persistent(fight, owner, actor);
-                    if (level >= 11) for (const e of foesOf(fight, owner)) if (e !== actor && inAura(owner, e)) dealDamage(fight, { actor: owner, target: e, byType: new Map([["spirit", Math.floor(dealt / 2)]]), feature: "iniquity-exalted" });
+                    if (level >= 11) for (const e of foesOf(fight, owner)) if (e !== actor && inAura(owner, e)) dealDamage(fight, { actor: owner, target: e, byType: new Map([["spirit", Math.floor(dealt / 2) + (cfg.greatness ? n : 0)]]), feature: "iniquity-exalted" });
                 }
             },
             rollJudged: ({ owner, actor, roller, die, degree, modifier, dc }) => {
@@ -392,6 +407,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         const pick = picks[l] ?? line[l];
         if (pick && pick !== "none") chosen.add(pick);
     }
+    for (const [f, needs] of Object.entries(AFTER)) if (chosen.has(f) && !needs.some((n) => chosen.has(n))) chosen.delete(f);
     const has = (slug) => chosen.has(slug);
     const c = chassisFor("champion", {
         level, key: "str",
@@ -403,13 +419,14 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const rank = highestRank(level);
     const blessings = new Set([...chosen].filter((s) => s.startsWith("blessed-")));
     if (has("second-blessing")) blessings.add(blessings.has("blessed-swiftness") ? "blessed-armament" : "blessed-swiftness");
+    for (const [f, blessing] of [["spectral-advance", "blessed-swiftness"], ["swift-paragon", "blessed-swiftness"], ["armament-paragon", "blessed-armament"]]) if (!blessings.has(blessing)) chosen.delete(f);
     // Blessed Shield: a sturdy shield of the level gains 1 Hardness.
     const hardness = shieldHardness(level) + (blessings.has("blessed-shield") ? 1 : 0);
     // Blessed Armament: the sword's critical specialization (off-guard until your next turn) and a fearsome rune
     // (frightened 1 on a critical hit).
     const armament = blessings.has("blessed-armament");
     const base = weaponStrike(c, { id: "longsword", die: "d8", type: "slashing", traits: ["versatile-p"] });
-    const longsword = armament ? { ...base, onCrit: [{ type: "condition", slug: "off-guard", duration: { turns: 1, phase: "start" } }, { type: "condition", slug: "frightened", value: 1 }] } : base;
+    const longsword = armament ? { ...base, onCrit: [{ type: "condition", slug: "off-guard", duration: { turns: 1, phase: "start" } }, { type: "condition", slug: "frightened", value: has("armament-paragon") ? 2 : 1 }] } : base;
     const zealCrit = [{ type: "damage", formula: `1d${facesOf(base)}`, damageType: "slashing" }, { type: "condition", slug: "slowed", value: 1, duration: { turns: 1, phase: "end", of: "target" } }];
     const cfg = {
         level, cause, cha: c.attr.cha, strike: longsword, hardness,
@@ -418,12 +435,16 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         swiftRetribution: has("swift-retribution"), retributiveFocus: has("retributive-focus"), slaughter: has("instrument-of-slaughter"),
         zeal: has("instrument-of-zeal"), zealCrit, desperatePrayer: has("desperate-prayer"), defiance: level >= 19,
         smite: level >= 13 ? 4 : 3,
+        has, rank, greatness: has("exalted-greatness"), exalts: !reference, swift: blessings.has("blessed-swiftness"), unholy: UNHOLY.has(cause), oathKind: UNHOLY.has(cause) ? "undead" : "fiend",
     };
     const unholy = UNHOLY.has(cause);
+    const holy = domainOf(cfg, c, picks);
+    cfg.K = { cstate, inAura: (owner, x) => distance(owner, x) <= cstate(owner).aura, layOnHands: null };
     const actions = [longsword];
-    const focusSpells = 1 + (level >= 19 ? 1 : 0);
+    const focusSpells = 1 + (level >= 19 ? 1 : 0) + holy.spells + (has("spectral-advance") ? 1 : 0) + (has("champions-sacrifice") && !unholy ? 1 : 0);
+    const shields = has("security");
 
-    if (!unholy) {
+    if (!unholy && !shields) {
         // Lay on Hands (`spells/focus/lay-on-hands.json`): 6 Hit Points a rank; an ally also +2 status AC for a round.
         // Rejuvenating Touch (18th): 10 temporary Hit Points now and at each of the next 10 rounds.
         const rejuvenating = has("rejuvenating-touch");
@@ -444,6 +465,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             },
         };
         actions.push(loh);
+        cfg.K.layOnHands = loh;
         // mercy.json (4th) and greater-mercy.json (8th): Lay on Hands with 2 actions also counteracts a condition from the chosen type's list;
         // the Build takes the mind's (fleeing, frightened, stupefied; with Greater Mercy confused and slowed too), the Roster's commonest.
         if (has("mercy")) {
@@ -460,7 +482,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
                 },
             });
         }
-    } else {
+    } else if (!shields) {
         // Touch of the Void (`spells/focus/touch-of-the-void.json`): 1d6 void a rank, basic Fortitude against the spell
         // DC, −2 status AC for a round on a failure. Cruelty (4th): with 2 actions, enfeebled 1 for the fight too.
         const fail = [{ type: "effect", effect: { slug: "touch-of-the-void", modifiers: [{ domains: ["ac"], value: -2, type: "status" }], duration: { turns: 1, phase: "end", of: "target" } } }];
@@ -555,16 +577,20 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         g.doublesExtra = true;
         actions.push(g);
     }
+    actions.push(...extraActions(cfg.K, cfg, c), ...holy.actions);
     const reactions = ["shield-block", ...(has("reactive-strike") ? ["reactive-strike"] : [])];
     const plugins = [
         championPlugin(cfg),
         martialPlugin({
             shieldWarden: has("shield-warden") && !has("shield-of-reckoning"),
+            ...(has("shield-of-grace") ? { onWarden: splitGrace } : {}),
             quickShieldBlock: has("quick-shield-block"),
             divineReflexes: has("divine-reflexes"),
             shieldAlwaysRaised: has("shield-paragon"),
         }),
     ];
+    if (WATCHES.some(has) || (cfg.exalts && cause === "redemption" && level >= 11)) plugins.push(extraPlugin(cfg.K, cfg));
+    plugins.push(...holy.plugins);
     // The oaths (oath-of-the-slayer.json, oath-of-the-defender.json) name a kind of enemy for the day: the most common in the Roster the champion's
     // sanctity allows, a fiend for a holy champion and an undead for an unholy one. The auras (aura-of-faith.json, aura-of-righteousness.json,
     // aura-of-determination.json) give each ally within them, as its turn begins, what they grant.
