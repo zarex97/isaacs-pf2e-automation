@@ -630,7 +630,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         actions.push(club);
         // grudge-strike.json (6th, 2 actions): a Strike at +2 that deals 2d6 void more (vitality to the undead).
         if (feats.has("grudge-strike")) {
-            actions.push({ ...club, id: "grudge-strike", name: "Grudge Strike", feature: "grudge-strike", cost: 2, attack: club.attack + 2, extra: [{ formula: "2d6", type: "void" }] });
+            actions.push({ ...club, id: "grudge-strike", name: "Grudge Strike", feature: "grudge-strike", cost: 2, attack: club.attack + 2, extra: [...(club.extra ?? []), { formula: "2d6", type: "void" }] });
         }
     }
     // channelers-stance.json: a stance (one action) for the encounter.

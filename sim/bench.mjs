@@ -1,11 +1,12 @@
 /**
- * The benchmark's settings that are not the Build under test: which Reference party sits beside it (#158), and which
- * Roster its enemies are drawn from (#153). Each one
+ * The benchmark's settings that are not the Build under test: which Reference party sits beside it (#158), which
+ * Roster its enemies are drawn from (#153), how they pick targets (#159) what everyone owns (#210) and how long it rests between fights (#204). Each one
  * is part of every cell's arguments, so it is part of the run cache's key, and a Band records the settings it was
  * measured with.
  */
 import crypto from "node:crypto";
 import fs from "node:fs";
+import { GEAR } from "./gear.mjs";
 
 export const ROSTERS = {
     bestiary: "real creatures from Monster Core and the Bestiaries",
@@ -15,6 +16,12 @@ export const ROSTERS = {
 export const TARGETING = {
     priority: "focus and protection by Priority",
     expected: "the most expected damage, closing on the nearest foe",
+};
+
+/** The rest between a day's fights: what it is called in a report, and what it sets on the cell (engine/day.mjs `rest`). */
+export const RESTS = {
+    healed: { name: "treated until healed, an hour at most", cell: { restMinutes: 60, untilHealed: true } },
+    short: { name: "ten minutes, one treatment each", cell: {} },
 };
 
 export const PARTIES = {
@@ -27,7 +34,7 @@ export const PARTIES = {
 export const PARTY_CLASSES = { full: ["fighter", "champion", "wizard"] };
 
 /** Three whole Builds, one a caster and none a healer, since Band v4 (#208, ADR 0013). */
-export const BENCH_DEFAULTS = { party: "full", roster: "bestiary", targeting: "priority" };
+export const BENCH_DEFAULTS = { party: "full", roster: "bestiary", targeting: "priority", gear: "standard", rest: "healed" };
 
 /** The settings a runner was given, defaults filled in, refusing a name it does not know. */
 export function benchOf(o = {}) {
@@ -37,7 +44,11 @@ export function benchOf(o = {}) {
     if (!ROSTERS[roster]) throw new Error(`Unknown Roster "${roster}": ${Object.keys(ROSTERS).join(", ")}`);
     const targeting = o.targeting ?? BENCH_DEFAULTS.targeting;
     if (!TARGETING[targeting]) throw new Error(`Unknown targeting "${targeting}": ${Object.keys(TARGETING).join(", ")}`);
-    return { party, roster, targeting };
+    const gear = o.gear ?? BENCH_DEFAULTS.gear;
+    if (!GEAR[gear]) throw new Error(`Unknown gear "${gear}": ${Object.keys(GEAR).join(", ")}`);
+    const rest = o.rest ?? BENCH_DEFAULTS.rest;
+    if (!RESTS[rest]) throw new Error(`Unknown rest "${rest}": ${Object.keys(RESTS).join(", ")}`);
+    return { party, roster, targeting, gear, rest };
 }
 
 /**
@@ -62,8 +73,8 @@ export function bandWarnings(band, bench) {
     if (!band) return [];
     const banded = benchOfBand(band);
     const out = [];
-    if (["party", "roster", "targeting"].some((k) => banded[k] !== bench[k])) {
-        out.push(`The Band in sim/data/band.json was measured with the ${banded.party} party, the ${banded.roster} Roster and ${banded.targeting} targeting, not these: read Band positions with care.`);
+    if (["party", "roster", "targeting", "gear", "rest"].some((k) => banded[k] !== bench[k])) {
+        out.push(`The Band in sim/data/band.json was measured with the ${banded.party} party, the ${banded.roster} Roster, ${banded.targeting} targeting, ${banded.gear === "none" ? "no" : banded.gear} gear and the ${banded.rest} rest, not these: read Band positions with care.`);
     } else if (PARTY_CLASSES[bench.party] && band.partyVersion !== partyVersion(bench.party)) {
         out.push(`The Reference party's classes (${PARTY_CLASSES[bench.party].join(", ")}) have changed since the Band in sim/data/band.json was measured: read Band positions with care.`);
     }
@@ -77,10 +88,10 @@ export function partyNote(id, party) {
 
 /** The line a report carries to say what it was measured against. */
 export function benchLine(bench) {
-    return `Reference party: ${PARTIES[bench.party]} (\`--party ${bench.party}\`). Roster: ${ROSTERS[bench.roster]} (\`--roster ${bench.roster}\`). Targeting: ${TARGETING[bench.targeting]} (\`--targeting ${bench.targeting}\`).`;
+    return `Reference party: ${PARTIES[bench.party]} (\`--party ${bench.party}\`). Roster: ${ROSTERS[bench.roster]} (\`--roster ${bench.roster}\`). Targeting: ${TARGETING[bench.targeting]} (\`--targeting ${bench.targeting}\`). Gear: ${GEAR[bench.gear]} (\`--gear ${bench.gear}\`). Between fights: ${RESTS[bench.rest].name} (\`--rest ${bench.rest}\`).`;
 }
 
 /** The settings a Band was measured with; a Band from before they existed had the classic party and synthetic enemies. */
 export function benchOfBand(band) {
-    return { party: "classic", roster: "synthetic", targeting: "expected", ...(band?.bench ?? {}) };
+    return { party: "classic", roster: "synthetic", targeting: "expected", gear: "none", rest: "short", ...(band?.bench ?? {}) };
 }

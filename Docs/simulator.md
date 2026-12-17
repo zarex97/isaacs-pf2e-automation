@@ -92,7 +92,10 @@ gh run download <run id> -n report             # then commit the report as usual
     There are no gimmicks, so a class meets the numbers rather than one monster's trick.
 - **The matrix** is a single boss, a squad and a swarm, each at Moderate (80 XP) and Severe (120 XP), at levels 1,
   5, 10, 15 and 20.
-  - A Moderate cell is a day of three such fights with 10-minute rests.
+  - A Moderate cell is a day of three such fights with a rest between them: ten minutes a round of treatment until
+    nobody is hurt, an hour at most (`--rest healed`, since Band v4). From expert the medic has Ward Medic and Continual
+    Recovery, as any table's does, and everyone Refocuses once per ten minutes. `--rest short` is the rest before it:
+    ten minutes, one Treat Wounds each. With it a 10th-level party wiped on nine Moderate days in ten (#204).
   - A Severe cell is one fight, the day's climax, with spell slots rationed as though two more were to come. Three
     Severe fights in a row ended in a TPK on 99% of days, and a cell every class loses cannot tell them apart.
   - A creature that would fall below level −1 (a swarm at party level 1–3) is clamped to −1, and the report says so.
@@ -107,6 +110,11 @@ gh run download <run id> -n report             # then commit the report as usual
   `--party no-healer` (Band v3) is two fighters and the champion. `--party classic` (Bands v1 and v2) has the cleric
   (cloistered, healing font, Bless, Divine Lance) in the second fighter's place: beside it a tested healer's healing
   was mostly overheal, and the cleric went from −8.5 VORP, last of 29, to +1.0 without it.
+- **Standard gear** (`--gear standard`, `sim/gear.mjs`, since Band v4, #210): the party, the class under test and the
+  Replacement all own the same set by level, on top of fundamental runes. A property rune for each point of weapon
+  potency (1d6 each from 8th, 10th and 16th), energy-resistant armor runes, an item bonus to skills past trained, two
+  healing potions a day, and for a full caster a wand and a staff, read as one more casting a day of the ranks under its
+  highest. Nothing in it is chosen to suit a class. `--gear none` is fundamental runes only, as before.
 - **The replacement** sits in the fourth seat for the baseline: a martial with no class features.
 - **The Band** (`sim/band.mjs`, `npm run sim:band`) is computed from Paizo's 29 classes, each in the fourth seat with
   its default Build. For each cell and level the Band is their VORP from min to max. Band v3 is the current one: the

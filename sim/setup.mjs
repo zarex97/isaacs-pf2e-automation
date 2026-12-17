@@ -5,7 +5,7 @@
  * (ADR 0013, #208). Older parties, cut down to one class feat a character, stay to reproduce older Bands:
  * `no-healer` (two fighters and a champion, Band v3) and `classic` (fighter, champion and cleric).
  *
- *   args { seatModule, subclass?, picks?, level, cellId, party?, roster?, targeting?, fights?, startDistance? }
+ *   args { seatModule, subclass?, picks?, level, cellId, party?, roster?, targeting?, gear?, rest?, fights?, startDistance? }
  */
 import * as fighter from "./classes/fighter.mjs";
 import * as champion from "./classes/champion.mjs";
@@ -13,7 +13,8 @@ import * as cleric from "./classes/cleric.mjs";
 import * as wizard from "./classes/wizard.mjs";
 import { MATRIX, cellFor } from "./enemies.mjs";
 import { buildSeat } from "./seat.mjs";
-import { BENCH_DEFAULTS } from "./bench.mjs";
+import { BENCH_DEFAULTS, RESTS } from "./bench.mjs";
+import { equip, wear } from "./gear.mjs";
 
 /** The Reference party's own subclasses: fixed here, so a class's Default subclass (its median, #151) never changes the party (ADR 0013). */
 const REF = { fighter: "default", champion: "redemption", cleric: "cloistered-cleric", wizard: "battle-magic" };
@@ -27,12 +28,13 @@ export function referenceParty(level, party = BENCH_DEFAULTS.party) {
 }
 
 export default async function setup(args) {
+    wear(args.gear ?? "none");
     const mod = await import(args.seatModule);
     const seat = buildSeat(mod, args.level, { subclass: args.subclass, picks: args.picks ?? {}, seat: "seat4" });
     const entry = MATRIX.find((m) => m.id === args.cellId);
     if (!entry) throw new Error(`No matrix cell "${args.cellId}"`);
     return {
-        party: [...referenceParty(args.level, args.party), seat],
-        cell: { ...cellFor(entry, args.level, { fights: args.fights, startDistance: args.startDistance, roster: args.roster ?? "synthetic" }), targeting: args.targeting ?? "priority" },
+        party: [...referenceParty(args.level, args.party), seat].map((s) => equip(s)),
+        cell: { ...cellFor(entry, args.level, { fights: args.fights, startDistance: args.startDistance, roster: args.roster ?? "synthetic" }), targeting: args.targeting ?? "priority", ...RESTS[args.rest ?? "short"].cell },
     };
 }

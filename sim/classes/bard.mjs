@@ -49,6 +49,7 @@ import { moveToward, pushAway } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, saveOf } from "../engine/state.mjs";
 import { effectValue, threatPerAction, pressureOn, scoreOf } from "../policy/greedy.mjs";
 import { cantripRank, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
+import { skillItem } from "../gear.mjs";
 import { EFFORTLESS, ONE_MINUTE, castSpell, forceBarrage, casterPlugin, casterPolicy, coverageOf, lineFor, markAll, quickenAllies, rounds, withShapes } from "./wizard.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { extraActions, extraCompositions, extraPlugin } from "./bard/extras.mjs";
@@ -409,8 +410,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         weapon: { category: "simple" },
         spellAttribute: "cha",
     });
-    // Performance: trained, raised first; an instrument's item bonus on the wealth curve (+1 at 3rd, +2 at 9th, +3 at 17th).
-    const performance = skillModifier(c.attr.cha, primarySkill(level), level) + at({ 3: 1, 9: 2, 17: 3 }, level);
+    // Performance: trained, raised first; an instrument's item bonus on the wealth curve (+1 at 3rd, +2 at 9th, +3 at 17th), whatever the gear.
+    const performance = skillModifier(c.attr.cha, primarySkill(level), level) - skillItem(primarySkill(level), level) + at({ 3: 1, 9: 2, 17: 3 }, level);
     const top = Math.min(9, highestRank(level));
     const slots = fullCasterSlots(level);
     // Magnum Opus (19th): one 10th-rank slot; Perfect Encore (20th) a second.

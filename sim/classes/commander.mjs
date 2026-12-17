@@ -79,7 +79,7 @@ import { saveEV, strikeEV } from "../engine/ev.mjs";
 import { moveToward as gridMove } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
 import { effectValue, threatPerAction } from "../policy/greedy.mjs";
-import { catalogueMarks, checkOddsOf, chassisFor, classFeatureSlugs, coverageOf, featureLevel, primarySkill, rollCheck, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
+import { bestTreatWounds, catalogueMarks, checkOddsOf, chassisFor, classFeatureSlugs, coverageOf, featureLevel, primarySkill, rollCheck, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
 
 const CLS = "commander";
 
@@ -1028,7 +1028,7 @@ export function build(level, { subclass = "default", picks = {}, seat = CLS } = 
         hp: c.hp, ac: c.ac, speed: 20, perception: Math.max(c.perception, lore), saves: c.saves, classDC: c.classDC,
         attributes: c.attr,
         skills: { athletics: skillModifier(c.attr.str, 1, level), ...(medicine != null ? { medicine } : {}) },
-        ...(medicine != null ? { medicine: { modifier: medicine, dc: 15, bonus: 0 } } : {}),
+        ...(medicine != null ? { medicine: bestTreatWounds(medicine, primarySkill(level)) } : {}),
         saveAdjustments: saveAdjustmentsAt(CLS, level),
         reactions: feats.has("reactive-strike") ? ["reactive-strike"] : [],
         actions,
