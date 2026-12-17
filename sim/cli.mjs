@@ -2,7 +2,7 @@
 /**
  * npm run sim -- <class> [--subclass id | --family [--subclasses a,b] | --swaps [--subclass id]] [--levels 1,5,10,15,20] [--cells boss-moderate,…]
  *                        [--trials 2000] [--seed 1] [--workers n] [--out path.md] [--json path.json] [--no-band]
- *                        [--party full|no-healer|classic] [--roster bestiary|synthetic] [--targeting priority|expected] [--shard k/n | --cache-only]
+ *                        [--party full|no-healer|classic] [--roster bestiary|synthetic] [--targeting priority|expected] [--gear standard|none] [--rest healed|short] [--shard k/n | --cache-only]
  *
  * <class> is a spec module: a name under sim/classes/ ("fighter") or a path to one (a homebrew repo's spec).
  * Writes the Build's report as Markdown — to --out, or to stdout. With --family, every Subclass of the spec runs
@@ -59,6 +59,8 @@ const common = {
     party: flag("party"),
     roster: flag("roster"),
     targeting: flag("targeting"),
+    gear: flag("gear"),
+    rest: flag("rest"),
     onProgress: (done, total, label) => process.stderr.write(`\r  ${done}/${total} ${label}`.padEnd(70)),
 };
 const started = Date.now();

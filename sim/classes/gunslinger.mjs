@@ -75,6 +75,7 @@ import {
     PERCEPTION_DC, bestArmor, checkOddsOf, chassisFor, classFeatureSlugs, coverageOf, featureLevel, primarySkill, rollCheck,
     saveAdjustmentsAt, secondarySkill, skillModifier,
 } from "./paizo.mjs";
+import { skillItem } from "../gear.mjs";
 
 const CLS = "gunslinger";
 const WAYS = ["drifter", "pistolero", "sniper", "vanguard", "spellshot"];
@@ -460,7 +461,7 @@ function reloadActions(cfg) {
             score: (fight, actor, cand, state) => reloadWorth(fight, actor, cfg, state) + 0.5 * effectValue(fight, actor, cand.targets[0], { type: "push", feet: 5 }),
             run: (fight, actor, choice) => {
                 const t = choice.targets[0];
-                const rollExtra = [{ slug: "potency", value: runes.potency(cfg.level), type: "item", source: null, domains: [] }];
+                const rollExtra = [{ slug: "potency", value: Math.max(0, runes.potency(cfg.level) - skillItem(secondarySkill(cfg.level), cfg.level)), type: "item", source: null, domains: [] }];
                 if (actor.attacksMade) rollExtra.push({ slug: "map", value: actor.attacksMade >= 2 ? -10 : -5, type: "untyped", source: null, domains: [] });
                 const r = rollCheck(fight, actor, { base: cfg.skills.athletics, domains: DOMAINS.skill("athletics"), target: t, dcBase: 10 + t.spec.saves.fortitude, dcDomains: DOMAINS.saveDC("fortitude"), rollExtra });
                 actor.attacksMade += 1;

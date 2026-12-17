@@ -69,7 +69,7 @@ const MODS = {
     weapon: {
         1: ["razor-prongs", "entangling-form", "hampering-spikes", "hefty-composition", "pacification-tools", "modular-head", "segmented-frame", "complex-simplicity", "dynamic-weighting", "advanced-design", "blunt-shot"],
         7: ["aerodynamic-construction", "integrated-gauntlet", "manifold-alloy", "inconspicuous-appearance", "advanced-rangefinder", "rope-shot"],
-        15: ["deadly-strike", "attack-refiner", "extensible-weapon", "momentum-enhancer", "enhanced-damage", "impossible-alloy", "omnirange-stabilizers"],
+        15: ["deadly-strike", "attack-refiner", "extensible-weapon", "momentum-enhancer", "enhanced-damage", "impossible-alloy", "omnirange-stabilizers", "rune-capacity"],
     },
     armor: {
         1: ["metallic-reactance", "harmonic-oscillator", "otherworldly-protection", "phlogistonic-regulator", "speed-boosters", "muscular-exoskeleton", "subtle-dampeners"],
@@ -159,7 +159,6 @@ export const meta = {
             "a bonus to Stealth nothing here rolls, without Camouflage Pigmentation": ["subtle-dampeners"],
         },
         unmodelled: {
-            "no property runes in the benchmark's gear yet (#210)": ["rune-capacity"],
             "a class archetype of its own, with a siege weapon": ["light-mortar-innovation"],
             "riding is not played": ["construct-shell"],
             "no thrown weapon innovation": ["tangle-line"],
@@ -425,7 +424,7 @@ function innovationStrike(c, base, mods, level, boost) {
     const w = weaponWith(base, mods, level);
     const backstab = w.backstab ? [{ formula: String(w.backstab), type: w.type, precision: true, when: "off-guard" }] : [];
     return {
-        ...weaponStrike(c, { id: w.id, die: w.die, type: w.type, traits: w.traits, reach: w.reach, range: w.range, ...(w.ranged ? { attribute: "dex" } : {}), extra: [...boost, ...backstab] }),
+        ...weaponStrike(c, { id: w.id, die: w.die, type: w.type, traits: w.traits, reach: w.reach, range: w.range, ...(w.ranged ? { attribute: "dex" } : {}), extra: [...boost, ...backstab], moreRunes: mods.includes("rune-capacity") ? 1 : 0 }),
         group: w.group, ...(w.alt.length ? { alt: w.alt } : {}), ...(w.damageTags.length ? { damageTags: w.damageTags } : {}),
     };
 }

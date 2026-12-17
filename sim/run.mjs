@@ -46,6 +46,7 @@ export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins 
             severe: cell.severe,
             budgetFights: cell.budgetFights,
             restMinutes: cell.restMinutes,
+            untilHealed: cell.untilHealed,
         });
         const fights = day.fights;
         const rounds = fights.reduce((s, f) => s + f.rounds, 0);

@@ -630,6 +630,15 @@ const { party, squad } = await squadSetup();
         return party.at(-1).hp;
     };
     check("rest: the medic who heals most treats, not the one with the higher modifier", restWith([treatWounds(25, 1), treatWounds(24, 3)]) > 10 + 30, true);
+    {
+        const medicine = (rank) => ({ ...treatWounds(99, rank), dc: 15, bonus: 5 });
+        const patients = (rank, n, hp) => [{ spec: { medicine: medicine(rank) }, seat: "m", hp: 100, maxHp: 100, focus: 0, focusMax: 3, conditions: new Map() }, ...Array.from({ length: n }, (_, i) => ({ spec: {}, seat: `p${i}`, hp, maxHp: 100, focus: 0, focusMax: 3, conditions: new Map() }))];
+        // A treatment here is a critical success, 45 Hit Points; Focus Points take three rounds of ten minutes.
+        const times = (rank, n, hp, o) => { const p = patients(rank, n, hp); const log = []; rest(p, { die: () => 10 }, 60, { telemetry: { add: (seat, what, v) => log.push(v) }, emit: (name, x) => log.push(`${x.minutes} min`) }, o); return log.length - 1 + ", " + log.at(-1); };
+        check("rest: until healed, a trained medic treats each once, an expert two at a time and again after ten minutes, a master four; it stops when all are well",
+            [times(1, 3, 10, { untilHealed: true }), times(2, 3, 40, { untilHealed: true }), times(3, 4, 60, { untilHealed: true })], ["3, 30 min", "6, 30 min", "4, 30 min"]);
+        check("rest: the short one treats everyone once, and gives one Focus Point in ten minutes", [(() => { const p = patients(3, 3, 10); rest(p, { die: () => 10 }, 10, null); return [p.filter((c) => c.hp > 10 && c.hp < 100).length, p[0].focus]; })()], [[3, 1]]);
+    }
     check("party: an unknown party is refused, and the default is the whole party", [benchOf().party, (() => { try { benchOf({ party: "x" }); return "read"; } catch { return "refused"; } })()], ["full", "refused"]);
     // Band v4's engine rules (#209).
     {
@@ -657,6 +666,28 @@ const { party, squad } = await squadSetup();
         check("policy: a long choice is weighed against the turn it displaces, not against one action of it",
             [turn([blast(3, 25, "long"), blast(2, 20, "two"), blast(1, 10, "one")]), turn([blast(3, 35, "long"), blast(2, 20, "two"), blast(1, 10, "one")]), turn([blast(2, 11, "two"), blast(1, 10, "one"), blast(1, 9, "other")])],
             ["two", "long", "one"]);
+    }
+    // Standard gear (#210).
+    {
+        const { equip, potions, skillItem, wear } = await import("../sim/gear.mjs");
+        const { default: setup } = await import("../sim/setup.mjs");
+        const { weaponStrike, chassis } = await import("../sim/chassis.mjs");
+        const REPL = String(new URL("../sim/classes/replacement.mjs", import.meta.url));
+        const four = async (level, gear) => (await setup({ seatModule: REPL, level, cellId: "squad-moderate", roster: "synthetic", gear })).party;
+        const sword = (level) => weaponStrike(chassis({ level, classHp: 8, attributes: {}, prof: { weapon: { 1: 1 } } }), { id: "sword", die: "d8", type: "slashing" }).extra?.length ?? 0;
+        const [bare, kit] = [await four(10, "none"), await four(10, "standard")];
+        const dice = (p) => p.map((c) => c.actions.find((a) => a.kind === "strike" && !a.spell)?.extra?.filter((e) => e.formula === "1d6" && ["spirit", "fire", "cold"].includes(e.type)).length ?? 0);
+        check("gear: at 10th the party and the Replacement have two property runes each, the wizard none; without the set nobody has", [dice(kit), dice(bare)], [[2, 2, 0, 2], [0, 0, 0, 0]]);
+        check("gear: everyone has potions, fire resistance from 8th, and the wizard one more 4th-rank casting",
+            [kit.every((c) => c.actions.filter((a) => a.id.startsWith("healing-potion")).length === 2), kit.map((c) => c.iwr.resistances.fire), kit[2].resources.slots[4] - bare[2].resources.slots[4], kit[2].resources.slots[5] - bare[2].resources.slots[5]], [true, [5, 5, 5, 5], 1, 0]);
+        const was = wear("standard");
+        const runes = [sword(7), sword(8), sword(10), sword(16)];
+        const skills = [skillItem(1, 10), skillItem(2, 10), skillItem(4, 17)];
+        wear("none");
+        check("gear: a property rune at 8th, 10th and 16th; an item bonus to skills raised past trained", [runes, skills, sword(20)], [[0, 1, 2, 3], [0, 2, 3], 0]);
+        wear(was);
+        check("gear: potions are the best two kinds of the level, two actions each", [1, 5, 12, 20].map((l) => potions(l).map((a) => `${a.formula} x${a.frequency.max} ${a.cost}`).join(", ")), ["1d8 x2 2", "2d8+5 x1 2, 1d8 x1 2", "6d8+20 x1 2, 3d8+10 x1 2", "8d8+30 x1 2, 6d8+20 x1 2"]);
+        check("gear: a half caster's two highest ranks get no wand and no staff", [equip({ level: 12, actions: [], resources: { slots: { 5: 2, 6: 2 } } }, "standard").resources.slots, equip({ level: 5, actions: [] }, "none").actions.length], [{ 5: 2, 6: 2 }, 0]);
     }
     // The Roster's own rules (#204, #209, #299, #304).
     {
@@ -1230,7 +1261,7 @@ const { party, squad } = await squadSetup();
         const mod = await import(new URL(file, dir));
         // The orderings were written against the classic party, the synthetic Roster and expected-damage targeting; they test a class's own
         // mechanics, so they keep both.
-        await mod.default({ check, runBuild: (o) => runBuild({ party: "classic", roster: "synthetic", targeting: "expected", ...o }), seat, near });
+        await mod.default({ check, runBuild: (o) => runBuild({ party: "classic", roster: "synthetic", targeting: "expected", gear: "none", rest: "short", ...o }), seat, near });
     }
 }
 

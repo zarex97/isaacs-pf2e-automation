@@ -15,6 +15,8 @@
  * Runes follow the standard wealth curve: weapon potency +1/+2/+3 at 2/10/16, striking/greater/major at 4/12/19;
  * armor potency +1/+2/+3 at 5/11/18; resilient +1/+2/+3 at 8/14/20.
  */
+import { propertyRunes } from "./gear.mjs";
+
 const TIERS = {
     key: [[1, 4], [10, 5], [17, 6], [20, 7]],
     high: [[1, 3], [5, 4], [15, 5]],
@@ -93,6 +95,8 @@ export function weaponStrike(c, weapon) {
     const damageAttr = weapon.damageAttribute === null ? 0 : c.attr[weapon.damageAttribute ?? (weapon.range ? "none" : "str")] ?? 0;
     const spec = { spec: [0, 0, 2, 3, 4][c.weaponRank], greater: [0, 0, 4, 6, 8][c.weaponRank] }[c.specialization] ?? 0;
     const flat = damageAttr + spec + (weapon.bonusDamage ?? 0);
+    // Property runes come with the standard gear (gear.mjs, #210).
+    const runed = propertyRunes(c.level, weapon.moreRunes ?? 0);
     return {
         id: weapon.id,
         kind: "strike",
@@ -102,6 +106,6 @@ export function weaponStrike(c, weapon) {
         type: weapon.type,
         traits: weapon.traits ?? [],
         ...(weapon.range ? { range: weapon.range } : { reach: weapon.reach ?? 5 }),
-        ...(weapon.extra ? { extra: weapon.extra } : {}),
+        ...(runed.length || weapon.extra ? { extra: [...(weapon.extra ?? []), ...runed] } : {}),
     };
 }

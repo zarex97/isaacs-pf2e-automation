@@ -9,6 +9,7 @@
  *
  * `picks` names the alternative chosen at a slot; anything not picked takes the Default line.
  */
+import { skillItem } from "../gear.mjs";
 import CLASSES from "../data/paizo-classes.json" with { type: "json" };
 import SPELLS from "../data/paizo-spells.json" with { type: "json" };
 import { at, chassis } from "../chassis.mjs";
@@ -123,20 +124,20 @@ export function secondarySkill(level) {
     return at({ 1: 1, 5: 2, 9: 3, 17: 4 }, level);
 }
 
-/** Skill modifier: attribute + proficiency (no item bonus). */
+/** Skill modifier: attribute, proficiency and, with the standard gear on, the item bonus of a skill raised past trained. */
 export function skillModifier(attr, rank, level) {
-    return attr + (rank > 0 ? level + 2 * rank : 0);
+    return attr + (rank > 0 ? level + 2 * rank : 0) + skillItem(rank, level);
 }
 
 /** Treat Wounds at the medic's rank: DC and bonus healing. */
 export function treatWounds(modifier, rank) {
     const [dc, bonus] = [[15, 0], [15, 0], [20, 10], [30, 30], [40, 50]][rank] ?? [15, 0];
-    return { modifier, dc, bonus };
+    return { modifier, dc, bonus, rank };
 }
 
 /** Treat Wounds at whichever DC the medic's rank allows heals most: a medic may attempt a lower one. */
 export function bestTreatWounds(modifier, rank) {
-    return Array.from({ length: rank }, (_, i) => treatWounds(modifier, i + 1)).sort((a, b) => treatWoundsValue(b) - treatWoundsValue(a))[0];
+    return { ...Array.from({ length: rank }, (_, i) => treatWounds(modifier, i + 1)).sort((a, b) => treatWoundsValue(b) - treatWoundsValue(a))[0], rank };
 }
 
 /** A sturdy shield's Hardness by level (steel shield first): what a shield-bearer buys as they go. */
