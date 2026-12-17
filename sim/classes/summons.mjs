@@ -60,12 +60,17 @@ export function summonSpell({ id, name, rank, traits, feature = id, cap = summon
         candidates: (fight, owner) => (creature && !live(fight, owner).length && foesOf(fight, owner).some(isUp) ? [{ targets: [] }] : []),
         // Worth its two actions now, and over about two more rounds what they do beyond the action each Sustain takes from its caster.
         score: (fight, owner) => {
+            // Worked out once a turn: it puts the creature on the board to see.
+            const held = owner.memory.summonWorth;
+            if (held?.fight === fight && held.round === fight.round && held.id === id) return held.v;
             const probe = fight.summon(owner, asSummon(creature, rank));
             const v = turnWorth(fight, probe);
             fight.combatants = fight.combatants.filter((c) => c !== probe);
             fight.byId.delete(probe.id);
             fight.summoned -= 1;
-            return v + 2 * Math.max(0, v - threatPerAction(fight, owner));
+            const worth = v + 2 * Math.max(0, v - threatPerAction(fight, owner));
+            owner.memory.summonWorth = { fight, round: fight.round, id, v: worth };
+            return worth;
         },
         run: (fight, owner) => {
             const c = fight.summon(owner, asSummon(creature, rank));

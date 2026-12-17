@@ -147,7 +147,12 @@ export class Fight {
         // A companion acts when its owner commands it (`commandAction`), inside the owner's turn, unless it is
         // independent; its own turn only keeps its bookkeeping.
         if (c.spec.companionOf && !c.spec.independent) return this.endTurn(c);
-        this.memo = new Map();
+        // What each creature's action is worth, and the damage it faces, are steers: read once a round, or when someone falls (greedy.mjs `memo`).
+        const standing = `${this.round}:${this.combatants.reduce((n, o) => n + (isUp(o) ? 1 : 0), 0)}`;
+        const steers = this.steersFor === standing ? this.steers : new Map();
+        [this.steersFor, this.steers] = [standing, steers];
+        this.memo = new Map(steers);
+        this.memo.keep = steers;
         for (const o of this.combatants) tickExpiries(o, c.id, "start");
         tickAfflictions(this, c);
         if (c.sustaining?.length) expire(this, c);
@@ -421,7 +426,10 @@ export class Fight {
      */
     squareBonus(c, target, spot) {
         if (c.side !== "party" || this.targeting !== "priority" || !target?.spec) return 0;
-        const ward = alliesOf(this, c).filter((a) => a !== c && isUp(a)).sort((a, b) => priorityOf(this, b) - priorityOf(this, a))[0];
+        // Who that is changes by the turn, not by the square.
+        const key = `ward:${c.id}`;
+        if (!this.memo?.has(key)) (this.memo ??= new Map()).set(key, alliesOf(this, c).filter((a) => a !== c && isUp(a)).sort((a, b) => priorityOf(this, b) - priorityOf(this, a))[0] ?? null);
+        const ward = this.memo.get(key);
         if (!ward || gridDistance(target, ward) > 30) return 0;
         const p = centreOf(spot);
         const a = centreOf(target);
