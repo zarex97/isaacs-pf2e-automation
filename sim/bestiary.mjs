@@ -279,7 +279,7 @@ export function dispellable(fight, actor, { full = false } = {}) {
     const spellOf = (source, feature) => source?.spec.actions.find((a) => a.spell && (a.id === feature || a.slug === feature));
     for (const foe of foesOf(fight, actor)) {
         for (const entry of foe.sustaining ?? []) {
-            out.push({ kind: "entry", owner: foe, entry, rank: entry.action.rank ?? 1, dc: foe.spec.spellDC ?? 10, worth: 2 * (full ? sustainedWorth : heldValue)(fight, foe, entry) });
+            out.push({ kind: "entry", owner: foe, entry, tradition: entry.action.tradition, rank: entry.action.rank ?? 1, dc: foe.spec.spellDC ?? 10, worth: 2 * (full ? sustainedWorth : heldValue)(fight, foe, entry) });
         }
     }
     for (const bearer of fight.combatants) {
@@ -289,7 +289,7 @@ export function dispellable(fight, actor, { full = false } = {}) {
             if (!source || source.side === actor.side) continue;
             const spell = spellOf(source, e.feature);
             if (!spell || bearer.side === actor.side) continue;
-            out.push({ kind: "effect", bearer, ref: e, rank: spell.rank ?? 1, dc: source.spec.spellDC ?? 10, worth: buffValue(fight, source, { effect: { ...e, duration: { turns: 2 } } }, [bearer]) });
+            out.push({ kind: "effect", bearer, ref: e, tradition: spell.tradition, rank: spell.rank ?? 1, dc: source.spec.spellDC ?? 10, worth: buffValue(fight, source, { effect: { ...e, duration: { turns: 2 } } }, [bearer]) });
         }
         if (bearer.side !== actor.side) continue;
         for (const [slug, cond] of bearer.conditions) {
@@ -297,7 +297,7 @@ export function dispellable(fight, actor, { full = false } = {}) {
             if (!source || source.side === actor.side) continue;
             const spell = spellOf(source, cond.feature);
             if (!spell) continue;
-            out.push({ kind: "condition", bearer, slug, rank: spell.rank ?? 1, dc: source.spec.spellDC ?? 10, worth: effectValue(fight, source, bearer, { type: "condition", slug, value: cond.value, duration: { turns: 2 } }, { held: full }) });
+            out.push({ kind: "condition", bearer, slug, tradition: spell.tradition, rank: spell.rank ?? 1, dc: source.spec.spellDC ?? 10, worth: effectValue(fight, source, bearer, { type: "condition", slug, value: cond.value, duration: { turns: 2 } }, { held: full }) });
         }
     }
     return out.filter((t) => t.worth > 0);
