@@ -21,7 +21,7 @@ import { addEffect, endOfTurnDecrements, has, tickExpiries, valueOf } from "../r
 import { applyIWR } from "../rules/damage.mjs";
 import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS, judge } from "../rules/degree.mjs";
-import { bestSustain, choose as greedyChoose, conditionPrice, effectsWorth, planValue, priorityOf, threatPerAction } from "../policy/greedy.mjs";
+import { bestSustain, choose as greedyChoose, conditionPrice, effectsWorth, isPricing, planValue, priorityOf, threatPerAction } from "../policy/greedy.mjs";
 import { dealDamage, execute, strike as strikeAction, sustainSpell } from "./actions.mjs";
 import { grantedBy, Telemetry, alliesOf, foesOf, isRanged, isUp, makeCombatant, reachOf, saveOf, skillOf } from "./state.mjs";
 import { dropAll, expire, lapse } from "./sustain.mjs";
@@ -425,7 +425,7 @@ export class Fight {
      * up (its highest Priority, within 30 feet of that foe) — the body in the way. 1 for such a square, else 0.
      */
     squareBonus(c, target, spot) {
-        if (c.side !== "party" || this.targeting !== "priority" || !target?.spec) return 0;
+        if (c.side !== "party" || this.targeting !== "priority" || !target?.spec || isPricing()) return 0;
         // Who that is changes by the turn, not by the square.
         const key = `ward:${c.id}`;
         if (!this.memo?.has(key)) (this.memo ??= new Map()).set(key, alliesOf(this, c).filter((a) => a !== c && isUp(a)).sort((a, b) => priorityOf(this, b) - priorityOf(this, a))[0] ?? null);

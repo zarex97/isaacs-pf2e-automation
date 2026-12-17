@@ -1003,6 +1003,8 @@ function bestNow(fight, actor, offence, state, cfg) {
         if ((a.cost ?? 1) > state.actionsLeft || !allowedNow(actor, a, null, cfg)) continue;
         if (a.kind === "strike") {
             for (const f of foesOf(fight, actor)) if (distance(actor, f) <= (a.maxRange ?? a.reach ?? 5) && (a.minRange == null || distance(actor, f) > a.minRange)) best = Math.max(best, scoreOf(fight, actor, { action: a, targets: [f] }, state));
+        } else if (a.kind === "custom" && a.candidates) {
+            for (const cand of a.candidates(fight, actor, state)) best = Math.max(best, scoreOf(fight, actor, { action: a, ...cand }, state));
         } else {
             for (const targets of impulseTargets(fight, actor, a)) best = Math.max(best, scoreOf(fight, actor, { action: a, targets }, state));
         }

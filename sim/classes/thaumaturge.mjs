@@ -73,13 +73,13 @@ const PAIRS = {
     bell: [5, "weapon", "regalia", "weapon"],
 };
 
-const COMMON = { 1: "diverse-lore", 2: "esoteric-warden", 4: "paired-link", 6: "sympathetic-vulnerabilities", 8: "elaborate-talisman-esoterica", 10: "twin-weakness", 12: "shared-warding", 14: "esoteric-reflexes", 16: "implements-flight", 18: "implements-assault", 20: "ubiquitous-weakness" };
+const COMMON = { 1: "diverse-lore", 2: "esoteric-warden", 4: "paired-link", 6: "sympathetic-vulnerabilities", 8: "elaborate-talisman-esoterica", 10: "twin-weakness", 12: "shared-warding", 14: "esoteric-reflexes", 16: "implements-flight", 18: "implements-assault", 20: "wonder-worker" };
 const DEVIATE = { wand: { 8: "cursed-effigy" }, bell: { 8: "cursed-effigy" } };
 const line = (impl) => ({ ...COMMON, ...(DEVIATE[impl] ?? {}) });
 const PLAYS = {
     1: ["diverse-lore", "root-to-life", "divine-disharmony", "scroll-thaumaturgy"], 2: ["esoteric-warden", "talisman-esoterica"], 4: ["paired-link", "breached-defenses"], 6: ["sympathetic-vulnerabilities", "scroll-esoterica"],
     8: ["elaborate-talisman-esoterica", "cursed-effigy"], 10: ["twin-weakness", "share-weakness"], 12: ["shared-warding", "elaborate-scroll-esoterica"],
-    14: ["esoteric-reflexes", "grand-talisman-esoterica"], 16: ["implements-flight", "sever-magic", "seven-part-link"], 18: ["implements-assault", "intense-implement", "grand-scroll-esoterica"], 20: ["ubiquitous-weakness", "wonder-worker"],
+    14: ["esoteric-reflexes", "grand-talisman-esoterica"], 16: ["implements-flight", "sever-magic", "seven-part-link"], 18: ["implements-assault", "intense-implement", "grand-scroll-esoterica"], 20: ["wonder-worker", "ubiquitous-weakness"],
 };
 /** The feats a feat is built on: without one it does nothing. */
 const AFTER = {

@@ -258,11 +258,11 @@ function bloodlineSpell(slug, c, rank) {
  *   8  explosion of power (the optimizers' core) — crossblooded evolution, bloodline resistance.
  *  10  greater bloodline — quickened casting.  12 bloodline focus — greater physical evolution.
  *  14  reflect harm — interweave dispel, blood ascendancy.  16 greater vital evolution — effortless concentration.
- *  18  greater crossblooded evolution (a weak level) — echoing spell.  20 bloodline perfection — spellshape mastery.
+ *  18  echoing spell — greater crossblooded evolution, which needs the one of 8th.  20 bloodline perfection — spellshape mastery.
  */
 const LINE = {
     1: "widen-spell", 2: "anoint-ally", 4: "evolution", 6: "advanced-bloodline", 8: "explosion-of-power", 10: "greater-bloodline",
-    12: "bloodline-focus", 14: "reflect-harm", 16: "greater-vital-evolution", 18: "greater-crossblooded-evolution", 20: "bloodline-perfection",
+    12: "bloodline-focus", 14: "reflect-harm", 16: "greater-vital-evolution", 18: "echoing-spell", 20: "bloodline-perfection",
 };
 
 /** Slugs this spec's code plays. */
@@ -307,7 +307,7 @@ export const meta = {
         12: ["bloodline-focus", "blood-sovereignty", "greater-physical-evolution", "greater-spiritual-evolution"],
         14: ["reflect-harm", "blood-ascendancy", "interweave-dispel", "reflect-spell"],
         16: ["greater-vital-evolution", "scintillating-spell"],
-        18: ["greater-crossblooded-evolution", "echoing-spell"],
+        18: ["echoing-spell", "greater-crossblooded-evolution"],
         20: ["bloodline-perfection", "spellshape-mastery", "bloodline-conduit", "bloodline-mutation"],
     },
     handles: PLAYED,

@@ -129,7 +129,7 @@ export const meta = {
     name: "Gunslinger",
     catalogue: { class: CLS },
     subclasses: WAYS,
-    defaultSubclass: "vanguard",
+    defaultSubclass: "drifter",
     slots,
     handles: [
         ...Object.values(FEATS).flat(), "slingers-reflexes",

@@ -242,6 +242,8 @@ unmodelled list. `--json` keeps the raw rows.
   - A Slot is a class feat level (1st and every even level), or a spec's own `meta.slots`.
   - A Swap changes one Slot. Its alternatives are the spec's listed ones and every class feat of that level or lower
     that compiles into something a fight can feel.
+  - The default it is measured against is what the subclass's own Build holds at that Slot (`heldAt`), not the spec's
+    first option, which is then one more alternative.
   - A feat the spec's code doesn't play is compiled onto the Build (`buildSeat`).
   - Each Swap is screened at the Slot's first Benchmark level and the next, then the best three are confirmed at
     full trials.

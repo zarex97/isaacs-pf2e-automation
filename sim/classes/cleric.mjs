@@ -153,7 +153,7 @@ export const meta = {
     catalogue: { class: "cleric" },
     name: "Cleric",
     subclasses: DOCTRINES,
-    defaultSubclass: "cloistered",
+    defaultSubclass: "warpriest",
     slots: slotTable(),
     handles: ALL_PLAYED,
     marks: MARKS,
@@ -253,7 +253,7 @@ function clericPlugin(cfg) {
 /* ------------------------------------------------------------------------------------------------ */
 
 export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "cleric" } = {}) {
-    const doctrine = DOCTRINE[subclass] ? subclass : meta.defaultSubclass;
+    const doctrine = String(seat).startsWith("ref-") ? "cloistered" : DOCTRINE[subclass] ? subclass : meta.defaultSubclass; // the classic party rests on the cloistered cleric
     const reference = String(seat).startsWith("ref-");
     const line = reference ? REFERENCE_LINE : lineFor(doctrine);
     const pickAt = (l) => (doctrine === "battle-creed" && l === 2 ? "battle-harbinger-dedication" : picks[l] ?? line[l]);

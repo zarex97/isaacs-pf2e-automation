@@ -1,6 +1,6 @@
 /**
  * Alchemist (Player Core 2): an Intelligence-keyed maker of bombs, elixirs, mutagens and poisons. Every remaster
- * research field is a Subclass: bomber (the Default), chirurgeon, mutagenist and toxicologist.
+ * research field is a Subclass: bomber, chirurgeon, mutagenist and toxicologist (the Default).
  *
  * Read from pf2e's packs (`../pf2e-14-dev/packs/pf2e/`) and the Paizo snapshot; the items are in `alchemist/items.mjs`,
  * poisons with stages in `../engine/affliction.mjs`:
@@ -157,7 +157,7 @@ export const meta = {
     catalogue: { class: CLS },
     name: "Alchemist",
     subclasses: Object.keys(LINES),
-    defaultSubclass: "chirurgeon",
+    defaultSubclass: "toxicologist",
     // The bomber's line first; every other feat the code plays is offered to the Swaps through `handles`.
     slots: Object.fromEntries(Object.entries(LINES.bomber).map(([slot, feat]) => [slot, [feat]])),
     handles: [...PLAYED, ...FEATURES_PLAYED],
