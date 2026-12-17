@@ -10,14 +10,14 @@
  * feat of that level or lower the feat compiler can play. An alternative the Simulator cannot play is left out: a
  * Swap to it would change nothing.
  */
-import { runCellCached } from "./cache.mjs";
+import { runCellCached, stable } from "./cache.mjs";
 import { vorp } from "./run.mjs";
 import { benchOf } from "./bench.mjs";
 import { BENCHMARK_LEVELS, MATRIX } from "./enemies.mjs";
 import { REPLACEMENT } from "./matrix.mjs";
 import { EFFECTS, featsForSlot } from "./catalogue.mjs";
 import { compileItem, playable } from "./compile.mjs";
-import { handledBy } from "./seat.mjs";
+import { buildSeat, handledBy } from "./seat.mjs";
 
 const SETUP = new URL("./setup.mjs", import.meta.url);
 
@@ -30,16 +30,35 @@ export function levelsFor(slot) {
     return i < 0 ? [] : BENCHMARK_LEVELS.slice(i, i + 2);
 }
 
-/** Every Slot and its alternatives, the default first. A class whose feats start later names its `meta.featLevels`. */
-export function slotsOf(meta, subclass) {
+/**
+ * The option a subclass's Default Build really holds at a Slot: the spec's first option is the class's, and a subclass
+ * may play another. Picking what it holds already changes nothing in the Build, so the first option that leaves it as it
+ * was is the one; null when none does (the subclass holds something the spec does not list).
+ */
+export function heldAt(mod, subclass) {
+    const at = (level, picks) => stable(buildSeat(mod, level, { subclass, picks, seat: "seat4" }));
+    const own = new Map();
+    return (slot, listed) => {
+        const level = levelsFor(slot)[0];
+        if (!level) return listed[0] ?? null;
+        if (!own.has(level)) own.set(level, at(level, {}));
+        return listed.find((a) => at(level, { [slot]: a }) === own.get(level)) ?? null;
+    };
+}
+
+/**
+ * Every Slot and its alternatives, the default first. A class whose feats start later names its `meta.featLevels`.
+ * `held` (see `heldAt`) says what the Default Build holds at a Slot; without it, the spec's first option.
+ */
+export function slotsOf(meta, subclass, held = (slot, listed) => listed[0] ?? null) {
     const handled = handledBy(meta);
     const cls = meta.catalogue?.class ?? meta.id;
     const levels = new Set([...Object.keys(meta.slots ?? {}).map(Number), ...(meta.catalogue ? meta.featLevels ?? CLASS_FEAT_LEVELS : [])]);
     const out = [];
     for (const slot of [...levels].sort((a, b) => a - b)) {
         const listed = meta.slots?.[slot] ?? [];
-        const def = listed[0] ?? null;
-        const alts = new Map(listed.slice(1).filter((a) => a !== "none" || def !== "none").map((a) => [a, a]));
+        const def = listed.length ? held(slot, listed) : null;
+        const alts = new Map(listed.filter((a) => a !== def).filter((a) => a !== "none" || def !== "none").map((a) => [a, a]));
         // A spec that names its feat levels keeps its other Slots (a second axis at 1st, 7th, 15th) free of feats.
         const featSlot = !meta.featLevels || meta.featLevels.includes(slot);
         for (const e of meta.catalogue && featSlot ? featsForSlot(meta, slot) : []) {
@@ -60,7 +79,7 @@ export async function runSwaps(o) {
     const mod = await import(o.seatModule);
     const subclass = o.subclass ?? mod.meta?.defaultSubclass;
     const cells = o.cells ?? MATRIX.map((m) => m.id);
-    const slots = slotsOf(mod.meta ?? {}, subclass);
+    const slots = slotsOf(mod.meta ?? {}, subclass, heldAt(mod, subclass));
     const measure = async (level, picks, trials) => {
         const common = { trials, seed: o.seed ?? 1, workers: o.workers };
         let sum = 0;

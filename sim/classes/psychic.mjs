@@ -199,7 +199,7 @@ const CHASSIS = "a proficiency step, from the snapshot's chassis";
 export const meta = {
     id: "psychic",
     catalogue: { class: "psychic" }, name: "Psychic",
-    subclasses: Object.keys(MINDS), defaultSubclass: "the-unbound-step",
+    subclasses: Object.keys(MINDS), defaultSubclass: "the-infinite-eye",
     slots: {
         0: ["emotional-acceptance", "precise-discipline", "wandering-reverie", "gathered-lore"],
         2: ["psi-burst", "mental-buffer", "mental-balm", "warp-space", "counter-thought", "cantrip-expansion"],

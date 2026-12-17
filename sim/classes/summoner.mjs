@@ -139,7 +139,7 @@ export const meta = {
     name: "Summoner",
     catalogue: { class: CLS },
     subclasses: TYPES,
-    defaultSubclass: "dragon",
+    defaultSubclass: "ooze",
     slots,
     handles: [
         ...new Set(Object.values(PLAYS).flat()), ...Object.values(FEATURE),

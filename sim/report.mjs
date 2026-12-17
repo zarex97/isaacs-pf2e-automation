@@ -266,9 +266,9 @@ export function renderSwaps({ meta, swaps, catalogue = null }) {
         "",
     ];
     for (const s of swaps.slots) {
-        lines.push(`## Slot ${s.slot} (default: ${s.default ?? "none"}; measured at ${s.levels.join(" and ")})`, "", "| Alternative | ΔVORP screen | ΔVORP confirmed |", "| --- | --- | --- |");
-        for (const r of s.results.slice(0, 10)) lines.push(`| ${r.name} | ${f(r.screen)} | ${r.confirm == null ? "" : f(r.confirm)} |`);
-        const best = s.results.find((r) => r.confirm != null);
+        lines.push(`## Slot ${s.slot} (default: ${s.default ?? "the subclass's own, not listed"}; measured at ${s.levels.join(" and ")})`, "", "| Alternative | ΔVORP screen | ΔVORP confirmed |", "| --- | --- | --- |");
+        for (const r of s.results.slice(0, 10)) lines.push(`| ${r.name}${r.pick && r.pick !== r.name ? ` (\`${r.pick}\`)` : ""} | ${f(r.screen)} | ${r.confirm == null ? "" : f(r.confirm)} |`);
+        const best = s.results.filter((r) => r.confirm != null).sort((a, b) => b.confirm - a.confirm)[0];
         if (best && best.confirm >= 1.5) lines.push("", `⚑ ${best.name} beats the default by ${f(best.confirm)} confirmed: worth a second look at this Slot's default.`);
         lines.push("");
     }

@@ -27,4 +27,8 @@ export default async function ({ check, runBuild, seat }) {
     const { saveSetup } = await import("../../sim/engine/actions.mjs");
     const bonus = (b) => saveSetup({}, { spec: b, level: 6 }, { save: "will", spell: true, dc: "spell" }, { spec: { saves: { will: 10 }, saveBonuses: [{ value: 1, type: "status", vs: "magic" }] }, effects: [], conditions: new Map(), level: 6 }).rollExtra.map((m) => m.value);
     check("wizard: Irresistible Magic takes 1 off a creature's status bonus to saves against magic", [bonus(at(6, { 6: "irresistible-magic" })), bonus(at(6))], [[0], [1]]);
+    // With every foe swallowed or gone there is nobody to be frightened, and the option is not offered (it crashed a Band).
+    const spiral = make(12, { subclass: "boundary" }).actions.find((a) => a.id === "spiral-of-horrors");
+    const alone = { side: "party", sustaining: [], inside: null };
+    check("wizard: Spiral of Horrors is not cast with no foe to reach", spiral.candidates({ combatants: [alone] }, alone), []);
 }

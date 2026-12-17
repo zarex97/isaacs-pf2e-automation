@@ -447,6 +447,8 @@ export function bestSustain(fight, actor, filter = null) {
 
 /** Above 0 while a plan is being priced: closing then takes the nearest foe, not the one Priority would pick. */
 let pricing = 0;
+/** Whether a plan is being priced: nothing under it may ask for Priority, which is itself read from a plan. */
+export const isPricing = () => pricing > 0;
 
 /** The best Strike attack bonus a creature has, or a level-appropriate guess. */
 function bestAttack(c) {

@@ -113,7 +113,7 @@ export const meta = {
     name: "Inventor",
     catalogue: { class: CLS },
     subclasses: INNOVATIONS,
-    defaultSubclass: "weapon",
+    defaultSubclass: "armor",
     slots,
     handles: [
         ...new Set(Object.values(PLAYS).flat().filter((s) => !["reverse-engineer", "soaring-armor"].includes(s))),

@@ -20,4 +20,7 @@ export default async function ({ check, runBuild, seat }) {
         const open = (aura) => a.candidates({ combatants: [], enemies: [] }, { memory: { kineticist: { aura } }, effects: [], side: "party" }).length;
         return [a.cost, a.frequency.max, open(true), ids(10, "earth", { 0: "dual-fire", 10: "elemental-transformation" }).has("elemental-transformation")];
     })(), [1, 1, 0, false]);
+    // Fearsome Familiar's summon is weighed beside the impulses, and setting it down to weigh it asks for no Priority: either slip crashed.
+    const familiar = await runBuild({ seatModule: seat("kineticist"), subclass: "water", picks: { 12: "fearsome-familiar" }, levels: [15], cells: ["squad-severe"], trials: 20, targeting: "priority", roster: "bestiary", party: "full" });
+    check("kineticist: Fearsome Familiar plays through a day", Number.isFinite(familiar[0].test.kpis.attrition.mean), true);
 }

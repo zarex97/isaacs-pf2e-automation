@@ -1110,7 +1110,7 @@ function schoolSpell(slug, c, rank) {
             return {
                 id: "spiral-of-horrors", name: "Spiral of Horrors", kind: "custom", cost: 2, rank, resource: { focus: 1 }, spell: true,
                 traits: ["aura", "concentrate", "emotion", "fear", "focus", "manipulate", "mental", "wizard"],
-                candidates: (fight, actor) => (actor.sustaining.some((e) => e.id === "spiral-of-horrors") ? [] : [{ targets: foesOf(fight, actor) }]),
+                candidates: (fight, actor) => (actor.sustaining.some((e) => e.id === "spiral-of-horrors") || !foesOf(fight, actor).length ? [] : [{ targets: foesOf(fight, actor) }]),
                 score: (fight, actor, cand) => cand.targets.filter((f) => distance(actor, f) <= 40).length * 2.5 * 0.05 * 2 * threatPerAction(fight, cand.targets[0]),
                 run: (fight, actor) => {
                     for (const f of near(fight, actor)) addCondition(f, { slug: "frightened", value: 1, source: actor.id, feature: "spiral-of-horrors" });

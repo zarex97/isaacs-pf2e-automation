@@ -592,7 +592,11 @@ const { party, squad } = await squadSetup();
     check("catalogue: a hand mark wins, and coverage is between 0 and 1", [cat.find((e) => e.slug === "double-slice").status, catalogueCoverage(cat, 20) > 0 && catalogueCoverage(cat, 20) < 1], ["modelled", true]);
     check("catalogue: coverage over three entries scored 1, ½, 0", catalogueCoverage([{ level: 1, status: "inert" }, { level: 1, status: "partial" }, { level: 1, status: "unmodelled" }], 1), 0.5);
 
-    const { levelsFor } = await import("../sim/swaps.mjs");
+    const { heldAt, levelsFor, slotsOf } = await import("../sim/swaps.mjs");
+    const cleric = await import("../sim/classes/cleric.mjs");
+    const fourth = (sub) => { const s = slotsOf(cleric.meta, sub, heldAt(cleric, sub)).find((x) => x.slot === 4); return [s.default, s.alternatives.some((a) => a.pick === "divine-infusion"), s.alternatives.some((a) => a.pick === "restorative-strike")]; };
+    check("swaps: a Slot's default is what the subclass's Build holds, and the spec's first option is then an alternative", [fourth("cloistered"), fourth("warpriest")],
+        [["divine-infusion", false, true], ["restorative-strike", true, false]]);
     check("swaps: a Slot is measured at its first Benchmark level and the next", [levelsFor(1), levelsFor(4), levelsFor(12), levelsFor(20)], [[1, 5], [5, 10], [15, 20], [20]]);
 
     const { stable } = await import("../sim/cache.mjs");
