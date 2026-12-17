@@ -51,11 +51,14 @@ import { addEffect, removeCondition } from "../rules/conditions.mjs";
 import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { FAILURE, SUCCESS } from "../rules/degree.mjs";
 import { weaponStrike } from "../chassis.mjs";
-import { bestArmor, cantripRank, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, highestRank, primarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
+import { bestArmor, cantripRank, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, highestRank, primarySkill, secondarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
 import { ONE_MINUTE, castSpell, casterPlugin, casterPolicy, fill, preparedSlots, withShapes } from "./wizard.mjs";
-import { EXTRA_SPELLS, judgmentPlugin } from "./animist/spells.mjs";
+import { EXTRA_SPELLS as FIRST_SPELLS, judgmentPlugin } from "./animist/spells.mjs";
+import { battleForms, extraActions, extraGate, extraPlugin, variants } from "./animist/extras.mjs";
+import { MORE_SPELLS, MORE_VESSELS, vesselPlugin } from "./animist/vessels.mjs";
 
 const CLS = "animist";
+const EXTRA_SPELLS = { ...FIRST_SPELLS, ...MORE_SPELLS };
 
 /** Each apparition's repertoire (class-features/<slug>.json): its cantrip and its spell of each rank; its vessel spell. */
 const APPARITIONS = {
@@ -66,6 +69,12 @@ const APPARITIONS = {
     "witness-to-ancient-battles": { cantrip: "shield", spells: { 1: "sure-strike", 2: "enlarge", 3: "ghostly-weapon", 4: "weapon-storm", 5: "invoke-spirits", 6: "phantasmal-calamity", 7: "true-target", 8: "canticle-of-everlasting-grief", 9: "weapon-of-judgment" }, vessel: "embodiment-of-battle", lore: ["battlegrounds", "heraldry"] },
     "stalker-in-darkened-boughs": { cantrip: "gouging-claw", spells: { 1: "runic-body", 2: "vomit-swarm", 3: "wall-of-thorns", 4: "bestial-curse", 5: "moon-frenzy", 6: "tangling-creepers", 7: "unfettered-pack", 8: "monstrosity-form", 9: "wrathful-storm" }, vessel: "darkened-forest-form", lore: ["forest", "hunting"] },
     "speaker-in-sibilance": { cantrip: "puff-of-poison", spells: { 1: "ill-omen", 2: "stupefy", 3: "hypercognition", 4: "snake-fangs", 5: "slither", 6: "petrify", 7: "mask-of-terror", 8: "unrelenting-observation", 9: "unfathomable-song" }, vessel: "crown-of-prophets", lore: ["fortune-telling", "mountain"] },
+    "crafter-in-the-vault": { cantrip: "sigil", spells: { 1: "mending", 2: "knock", 3: "ghostly-weapon", 4: "creation", 5: "impaling-spike", 6: "wall-of-metal", 7: "beheading-buzz-saw", 8: "ferrous-form", 9: "resplendent-mansion" }, vessel: "traveling-workshop" },
+    "impostor-in-hidden-places": { cantrip: "telekinetic-hand", spells: { 1: "ill-omen", 2: "invisibility", 3: "veil-of-privacy", 4: "liminal-doorway", 5: "strange-geometry", 6: "mislead", 7: "planar-palace", 8: "disappearance", 9: "phantasmagoria" }, vessel: "discomfiting-whispers" },
+    "monarch-of-the-fey-courts": { cantrip: "tangle-vine", spells: { 1: "charm", 2: "create-food", 3: "enthrall", 4: "suggestion", 5: "hallucination", 6: "dominate", 7: "mask-of-terror", 8: "uncontrollable-dance", 9: "unfathomable-song" }, vessel: "nymphs-grace" },
+    "reveler-in-lost-glee": { cantrip: "prestidigitation", spells: { 1: "dizzying-colors", 2: "laughing-fit", 3: "hypnotize", 4: "confusion", 5: "illusory-scene", 6: "vibrant-pattern", 7: "warp-mind", 8: "quandary", 9: "wails-of-the-damned" }, vessel: "tricksters-mirrors" },
+    "shepherd-of-errant-winds": { cantrip: "slashing-gust", spells: { 1: "tailwind", 2: "propulsive-breeze", 3: "wall-of-wind", 4: "vapor-form", 5: "scouting-eye", 6: "mislead", 7: "vacuum", 8: "punishing-winds", 9: "wrathful-storm" }, vessel: "gift-of-the-anemos" },
+    "vanguard-of-roaring-waters": { cantrip: "rousing-splash", spells: { 1: "hydraulic-push", 2: "mist", 3: "crashing-wave", 4: "hydraulic-torrent", 5: "control-water", 6: "personal-ocean", 7: "dancing-fountain", 8: "whirlpool", 9: "wrathful-storm" }, vessel: "river-carving-mountains" },
 };
 const WITNESS = "witness-to-ancient-battles";
 
@@ -91,10 +100,13 @@ const PRACTICE_FEATURE = { liturgist: "liturgist", medium: "medium", seer: "seer
 
 const PLAYED = ["channelers-stance", "channeled-protection", "spiritual-expansion-spell", "blazing-spirit", "embodiment-of-the-balance", "cardinal-guardians",
     "apparition-stabilization", "echoing-channel", "true-channel-spell", "circle-of-spirits", "whispers-of-warning", "mediums-awareness", "grudge-strike",
-    "spirits-sacrifice", "cycle-of-souls"];
+    "spirits-sacrifice", "cycle-of-souls",
+    "relinquish-control", "instinctive-maneuvers", "spirit-walk", "apparitions-quickening", "apparitions-reflection", "roaring-heart", "forests-heart", "monstrous-inclinations"];
 const FEATURES_PLAYED = ["apparition-attunement", "animistic-practice", "animist-apparition-spellcasting", "liturgist", "medium", "seer", "shaman", "third-apparition",
     "fourth-apparition", "supreme-incarnation", "steward-of-stone-and-fire", "lurker-in-devouring-dark", "custodian-of-groves-and-gardens", "echo-of-lost-moments",
-    "witness-to-ancient-battles", "stalker-in-darkened-boughs", "speaker-in-sibilance"];
+    "witness-to-ancient-battles", "stalker-in-darkened-boughs", "speaker-in-sibilance",
+    "crafter-in-the-vault", "impostor-in-hidden-places", "monarch-of-the-fey-courts", "reveler-in-lost-glee", "shepherd-of-errant-winds", "vanguard-of-roaring-waters"];
+const NEW = ["crafter-in-the-vault", "impostor-in-hidden-places", "monarch-of-the-fey-courts", "reveler-in-lost-glee", "shepherd-of-errant-winds", "vanguard-of-roaring-waters"];
 
 export const meta = {
     id: CLS,
@@ -106,33 +118,46 @@ export const meta = {
     slots: {
         1: ["steward-of-stone-and-fire+lurker-in-devouring-dark", `${WITNESS}+custodian-of-groves-and-gardens`, "steward-of-stone-and-fire+custodian-of-groves-and-gardens", "lurker-in-devouring-dark+steward-of-stone-and-fire",
             "custodian-of-groves-and-gardens+steward-of-stone-and-fire", "steward-of-stone-and-fire+echo-of-lost-moments", `steward-of-stone-and-fire+${WITNESS}`,
-            "steward-of-stone-and-fire+stalker-in-darkened-boughs", "steward-of-stone-and-fire+speaker-in-sibilance"],
-        2: ["channelers-stance", "spiritual-expansion-spell", "embodiment-of-the-balance"],
+            "steward-of-stone-and-fire+stalker-in-darkened-boughs", "steward-of-stone-and-fire+speaker-in-sibilance",
+            "stalker-in-darkened-boughs+steward-of-stone-and-fire", "speaker-in-sibilance+steward-of-stone-and-fire", "echo-of-lost-moments+steward-of-stone-and-fire",
+            ...NEW.map((a) => `${a}+steward-of-stone-and-fire`)],
+        2: ["channelers-stance", "spiritual-expansion-spell", "embodiment-of-the-balance", "relinquish-control"],
         4: ["spiritual-expansion-spell", "channeled-protection"],
-        6: ["blazing-spirit", "apparition-stabilization", "mediums-awareness", "grudge-strike"],
-        7: ["echo-of-lost-moments", "lurker-in-devouring-dark", "custodian-of-groves-and-gardens", WITNESS, "steward-of-stone-and-fire", "stalker-in-darkened-boughs", "speaker-in-sibilance"],
-        8: ["channeled-protection", "apparitions-reflection"],
-        10: ["embodiment-of-the-balance"],
+        6: ["blazing-spirit", "apparition-stabilization", "mediums-awareness", "grudge-strike", "roaring-heart"],
+        7: ["echo-of-lost-moments", "lurker-in-devouring-dark", "custodian-of-groves-and-gardens", WITNESS, "steward-of-stone-and-fire", "stalker-in-darkened-boughs", "speaker-in-sibilance", ...NEW],
+        8: ["channeled-protection", "apparitions-reflection", "instinctive-maneuvers", "spirit-walk"],
+        10: ["embodiment-of-the-balance", "apparitions-quickening"],
         12: ["apparition-stabilization", "whispers-of-warning"],
         14: ["cardinal-guardians"],
-        15: [WITNESS, "echo-of-lost-moments", "custodian-of-groves-and-gardens", "lurker-in-devouring-dark", "stalker-in-darkened-boughs", "speaker-in-sibilance"],
-        16: ["spiritual-spellshape-stance", "apparition-stabilization"],
+        15: [WITNESS, "echo-of-lost-moments", "custodian-of-groves-and-gardens", "lurker-in-devouring-dark", "stalker-in-darkened-boughs", "speaker-in-sibilance", ...NEW],
+        16: ["spiritual-spellshape-stance", "apparition-stabilization", "forests-heart", "monstrous-inclinations"],
         18: ["spirits-sacrifice", "echoing-channel", "cycle-of-souls"],
         20: ["true-channel-spell"],
     },
     handles: [...PLAYED, ...FEATURES_PLAYED],
     partial: {
         liturgist: "Invocation of Praise (17th) is not played",
-        medium: "Relinquish Control's save bonus and Invocation of Synchronization (17th) are not played",
+        medium: "Invocation of Synchronization (17th) is not played",
         seer: "its bonus plays only against the bestiary's spirits and incorporeal undead; apparition sight is not played",
         shaman: "the spirit familiar never acts: a familiar cannot Strike, and its other abilities are utility",
-        "lurker-in-devouring-dark": "its vessel spell (a tentacle form) is not played; aqueous orb and wall of ice neither",
-        "echo-of-lost-moments": "store time (a bonus reaction) and its utility spells are not played",
+        "lurker-in-devouring-dark": "its vessel spell's battle forms are not worn, only the tentacles; aqueous orb and wall of ice are not played",
+        "echo-of-lost-moments": "its utility spells are not played",
         "witness-to-ancient-battles": "sure strike, ghostly weapon and true target are not played",
         "custodian-of-groves-and-gardens": "tangle vine, safe passage, peaceful bubble, truespeech, lifewood cage and nature's enmity are not played",
         "steward-of-stone-and-fire": "its walls and interposing earth are not played",
-        "stalker-in-darkened-boughs": "its vessel spell (battle forms) and its spells but the cantrip are not played",
-        "speaker-in-sibilance": "its vessel spell is not played",
+        "stalker-in-darkened-boughs": "wall of thorns, moon frenzy, tangling creepers and unfettered pack are not played",
+        "speaker-in-sibilance": "its vessel spell's fangs, hypercognition and snake fangs are not played",
+        "crafter-in-the-vault": "its vessel spell is tools and a workshop: nothing in a fight; two of its spells play",
+        "impostor-in-hidden-places": "its illusions and hiding spells are not played",
+        "monarch-of-the-fey-courts": "charm, enthrall, hallucination and unfathomable song are not played; dominate is read as confusion",
+        "reveler-in-lost-glee": "hypnotize and illusory scene are not played",
+        "shepherd-of-errant-winds": "its walls, storms and flight are not played",
+        "vanguard-of-roaring-waters": "the river's difficult terrain, control water and wrathful storm are not played",
+        "apparitions-quickening": "kept for the day's last fight, since the apparition is gone until morning",
+        "relinquish-control": "no Roster ability controls or confuses: taken for the maneuvers of Instinctive Maneuvers",
+        "instinctive-maneuvers": "Grapple, Shove and Trip, not Reposition",
+        "monstrous-inclinations": "the cave worm's form",
+        "spirit-walk": "the first round, read as each ally's first turn",
         "supreme-incarnation": "the avatar is not played; the 10th-rank slot casts the highest apparition spell",
         "spirits-sacrifice": "the apparition it disperses stays attuned",
     },
@@ -151,14 +176,7 @@ export const meta = {
             "the afterlife: nothing in a fight": ["eternal-guide"],
         },
         unmodelled: {
-            "not played: senses, lore and spirits": ["apparition-sense", "spirit-walk", "banish-falsehoods-of-flesh", "shadows-within-shadows"],
-            "not played: no benchmark creature controls or disguises": ["relinquish-control", "instinctive-maneuvers"],
-            "an apparition and vessel spell no Default pair attunes": ["crafter-in-the-vault", "impostor-in-hidden-places", "monarch-of-the-fey-courts", "reveler-in-lost-glee",
-                "shepherd-of-errant-winds", "vanguard-of-roaring-waters"],
-            "dispersing an apparition for a cheaper cast: the repertoire is fixed for the day": ["apparitions-quickening", "apparitions-reflection"],
-            "a two-Stride Shove run with temporary Hit Points": ["roaring-heart"],
-            "battle forms: polymorph spells are not played": ["monstrous-inclinations"],
-            "an unarmed stance with a 30-foot reach": ["forests-heart"],
+            "no Roster creature hides, Seeks, or wears another shape (#209)": ["apparition-sense", "shadows-within-shadows", "banish-falsehoods-of-flesh"],
         },
     }),
 };
@@ -292,7 +310,9 @@ function embodimentOfBattle(rank, app, circle) {
 }
 
 /** Each apparition's vessel spell the Simulator plays, by its name. */
-const VESSELS = { "earths-bile": earthsBile, "garden-of-healing": gardenOfHealing, "embodiment-of-battle": embodimentOfBattle };
+const K = { vessel, stateOf, spiritual };
+const VESSELS = { "earths-bile": earthsBile, "garden-of-healing": gardenOfHealing, "embodiment-of-battle": embodimentOfBattle,
+    ...Object.fromEntries(Object.entries(MORE_VESSELS).map(([name, make]) => [name, (rank, app, circle) => make(K, rank, app, circle)])) };
 
 /* ------------------------------------------------------------------------------------------------ */
 /*  Spells                                                                                           */
@@ -572,7 +592,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         blazingLore: attuned.some((a) => a === "steward-of-stone-and-fire" || a === WITNESS),
         dancing: practice === "liturgist" && level >= 9,
         garden: custodian && (primaries.includes("custodian-of-groves-and-gardens") || practice === "liturgist"),
-        breeze: custodian,
+        breeze: custodian, attuned, top, slots: apparitionSlots(level),
     };
 
     // The animist's own prepared divine slots.
@@ -604,7 +624,8 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const spells = [...cantrips, ...prepared, ...apparitions];
     const shaped = withShapes(spells, feats, { top });
     if (feats.has("spiritual-expansion-spell")) for (const a of spells) { const e = expanded(a); if (e) shaped.push(e); }
-    const actions = [...shaped, ...vessels];
+    const forms = battleForms(cfg, c, practice === "liturgist");
+    const actions = [...shaped, ...vessels, ...variants(cfg, spells, apparitions), ...extraActions(K, cfg, c), ...forms.flatMap((f) => f.actions)];
     if (club) {
         actions.push(club);
         // grudge-strike.json (6th, 2 actions): a Strike at +2 that deals 2d6 void more (vitality to the undead).
@@ -636,6 +657,10 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         });
     }
 
+    const more = extraGate(K, cfg, forms);
+    const STANDS = ["crown-of-prophets", "store-time", "discomfiting-whispers", "gift-of-the-anemos", "nymphs-grace", "river-carving-mountains", "tricksters-mirrors"];
+    const stands = attuned.some((a) => STANDS.includes(APPARITIONS[a].vessel) || a === "impostor-in-hidden-places" || a === "monarch-of-the-fey-courts");
+    const watches = ["relinquish-control", "spirit-walk", "apparitions-quickening", "apparitions-reflection"].some((f) => feats.has(f)) || forms.length > 0;
     const slots = { ...own, ...apparitionSlots(level) };
     const casterFeats = new Set(feats);
     if (feats.has("apparition-stabilization")) casterFeats.add("steady-spellcasting");     // its flat check, DC 15 (13 / 10 later)
@@ -647,13 +672,14 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         id: seat, name: `Animist (${practice})`, side: "party", level, formation: melee ? "front" : "back", backDistance: 10,
         hp: c.hp, ac: c.ac, speed: c.attr.str >= 2 || armor.category !== "medium" ? 25 : 20, perception: c.perception + awareness, saves: c.saves,
         spellDC: c.spellDC, classDC: c.classDC,
-        skills: { religion: skillModifier(c.attr.wis, primarySkill(level), level), medicine: skillModifier(c.attr.wis, 1, level) },
+        skills: { religion: skillModifier(c.attr.wis, primarySkill(level), level), medicine: skillModifier(c.attr.wis, 1, level),
+            athletics: skillModifier(c.attr.str, feats.has("roaring-heart") || feats.has("instinctive-maneuvers") ? secondarySkill(level) : 1, level), anemos: c.spellAttack },
         saveAdjustments: saveAdjustmentsAt(CLS, level),
         resources: { slots, focus },
         reactions: [],
         actions,
-        policy: casterPolicy((cand, ctx) => (cand.action.shape === "spiritual-expansion-spell" ? ctx.base - 0.8 * threatPerAction(ctx.fight, ctx.actor) : undefined)),
-        plugins: [animistPlugin(cfg), casterPlugin({ feats: casterFeats, label: "animist" }), ...(attuned.includes(WITNESS) && level >= 17 ? [judgmentPlugin()] : [])],
+        policy: casterPolicy((cand, ctx) => more(cand, ctx) ?? (cand.action.shape === "spiritual-expansion-spell" ? ctx.base - 0.8 * threatPerAction(ctx.fight, ctx.actor) : undefined)),
+        plugins: [animistPlugin(cfg), casterPlugin({ feats: casterFeats, label: "animist" }), ...(stands ? [vesselPlugin(K, cfg)] : []), ...(watches ? [extraPlugin(K, cfg)] : []), ...forms.flatMap((f) => f.plugins), ...(attuned.includes(WITNESS) && level >= 17 ? [judgmentPlugin()] : [])],
         ...(feats.has("cycle-of-souls") && practice === "liturgist" ? { freeSustain: { feature: "cycle-of-souls", spellsOnly: false } } : {}),
         coverage,
         notes: { practice, attuned, primaries, armor: armor.name, feats: [...feats] },

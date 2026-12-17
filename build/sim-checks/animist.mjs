@@ -20,4 +20,16 @@ export default async function ({ check, runBuild, seat }) {
     const circle = build(10).actions.filter((a) => a.vessel && a.id.endsWith("-circle"));
     check("animist: a liturgist's other vessel spells cost the Circle of Spirits action more", circle.every((a) => a.cost === 2) && circle.length > 0, true);
     check("animist: a seer's bonus against spirits is its own", build(10, { subclass: "seer" }).plugins.length, build(10, { subclass: "shaman" }).plugins.length);
+
+    const { build: make } = await import(seat("animist"));
+    const STONE = "steward-of-stone-and-fire";
+    const acts = (level, app, picks = {}) => make(level, { subclass: "medium", picks: { 1: `${app}+${STONE}`, ...picks } }).actions;
+    const VESSELS = { "speaker-in-sibilance": "crown-of-prophets", "lurker-in-devouring-dark": "devouring-dark-form", "echo-of-lost-moments": "store-time", "stalker-in-darkened-boughs": "darkened-forest-form", "impostor-in-hidden-places": "discomfiting-whispers",
+        "monarch-of-the-fey-courts": "nymphs-grace", "reveler-in-lost-glee": "tricksters-mirrors", "shepherd-of-errant-winds": "gift-of-the-anemos", "vanguard-of-roaring-waters": "river-carving-mountains" };
+    check("animist: every apparition's vessel spell is one action and a Focus Point", Object.entries(VESSELS).map(([app, id]) => { const a = acts(7, app).find((x) => x.id === id); return [id, a?.cost, a?.resource?.focus, !!a?.sustain]; }), Object.values(VESSELS).map((id) => [id, 1, 1, true]));
+    check("animist: the wandering feats ask for an apparition with the lore", [["roaring-heart", 6, "vanguard-of-roaring-waters", "reveler-in-lost-glee", "roaring-heart"], ["forests-heart", 16, "stalker-in-darkened-boughs", "reveler-in-lost-glee", "forests-heart-stance"]]
+        .map(([feat, l, yes, no, id]) => [yes, no].map((app) => make(l, { subclass: "medium", picks: { 1: `${app}+lurker-in-devouring-dark`, 7: "echo-of-lost-moments", 15: "crafter-in-the-vault", [l]: feat } }).actions.some((a) => a.id === id))), [[true, false], [true, false]]);
+    const quick = acts(10, "reveler-in-lost-glee", { 10: "apparitions-quickening" }).filter((a) => a.disperses);
+    check("animist: Apparition's Quickening shortens cantrips and spells two ranks under the highest", [quick.length > 0, quick.every((a) => a.cost >= 1 && (a.cantrip || a.rank <= 3))], [true, true]);
+    check("animist: Monstrosity Form comes with the sea's or the forest's lore", [make(16, { subclass: "medium", picks: { 16: "monstrous-inclinations" } }), make(16, { subclass: "medium", picks: { 16: "none" } })].map((s) => s.actions.some((a) => a.feature === "monstrosity-form")), [true, false]);
 }
