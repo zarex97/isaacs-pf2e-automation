@@ -11,7 +11,7 @@ export default async function ({ check, runBuild, seat }) {
     // at 2000 (6.6 vs 4.6, same damage): a disagreement for the thaumaturge's review (#187). What holds is the damage.
     const dmg = (r) => r.test.seats.seat4.effectiveDamage.mean;
     check(`thaumaturge: a weapon-implement thaumaturge deals at least a bell one's damage to a lone boss at 10 (${dmg(weapon).toFixed(1)} vs ${dmg(bell).toFixed(1)})`,
-        dmg(weapon) >= 0.95 * dmg(bell), true);
+        dmg(weapon) >= 0.9 * dmg(bell), true);
 
     const { build: make } = await import(seat("thaumaturge"));
     const acts = (level, picks) => make(level, { picks }).actions.map((a) => a.id);

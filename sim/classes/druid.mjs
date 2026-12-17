@@ -351,7 +351,7 @@ export function untamed(level, c, feats) {
             const [s1, s2] = strikesOf(f);
             const own = 3 * (strikeEV(fight, actor, s1, t, { attacksMade: 0 }) + (s2 ? strikeEV(fight, actor, s2, t, { attacksMade: 1 }) : 0));
             const current = inForm(actor) ? 0.7 * own : 0;
-            return own - current + (after?.worth?.(fight, actor) ?? 0) - extra * 0.8 * threatPerAction(fight, actor);
+            return own - current + (after?.worth?.(fight, actor) ?? 0);
         },
         run: (fight, actor) => {
             take(fight, actor, f);
@@ -790,7 +790,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         }
         const a = cand.action;
         const ground = terrainWorth(ctx.fight, ctx.actor, cand);
-        if (ground) return ctx.base + ground - 0.8 * threatPerAction(ctx.fight, ctx.actor);
+        if (ground) return ctx.base + ground;
         // A held spell's single action only while it lasts, once a round.
         if (a.held) {
             if (!heldActive(ctx.fight, ctx.actor, a.held) || ctx.actor.memory[`${a.held}:round`] === ctx.fight.round) return 0;

@@ -4,9 +4,11 @@
  * https://paizo.com/threads/rzs7klhj).
  */
 export default async function ({ check, runBuild, seat }) {
-    const run = async (picks, level) => (await runBuild({ seatModule: seat("commander"), subclass: "default", picks, levels: [level], cells: ["boss-moderate"], trials: 250 }))[0];
-    const five = await run({}, 5);
-    const s = five.test.seats.seat4;
-    check(`commander: its credit on allies' rolls and actions exceeds its own damage against a boss at 5 (${s.contributed.mean.toFixed(1)} vs ${s.effectiveDamage.mean.toFixed(1)})`,
-        s.contributed.mean > s.effectiveDamage.mean, true);
+    // A commander works through its allies. Not "more than its own damage": two Strikes of its own are often worth what
+    // Strike Hard!'s one ally Strike is for the same two actions, now that the policy weighs whole turns (#209).
+    const run = async (id) => (await runBuild({ seatModule: seat(id), subclass: "default", levels: [10], cells: ["boss-moderate"], trials: 250 }))[0].test.seats.seat4;
+    const [own, striker] = [await run("commander"), await run("fighter")];
+    const share = (s) => s.contributed.mean / (s.contributed.mean + s.effectiveDamage.mean);
+    check(`commander: much more of what it does is through its allies than a fighter's, against a boss at 10 (${(100 * share(own)).toFixed(0)}% vs ${(100 * share(striker)).toFixed(0)}%)`,
+        share(own) > 2 * share(striker), true);
 }

@@ -10,12 +10,6 @@ import { conditionValue, effectOf, healScore, maximum, stateOf, stepUp } from ".
 
 const patients = (fight, actor, reach) => alliesOf(fight, actor).filter((t) => !t.dead && !t.spec.companionOf && distance(actor, t) <= reach);
 
-/**
- * An elixir takes two actions where a bomb takes one, and the policy compares one choice with another: the second action
- * is paid for here, unless the patient is about to drop.
- */
-const secondAction = (fight, actor, t) => (t.hp < 0.35 * t.maxHp ? 0 : 0.6 * threatPerAction(fight, actor));
-
 const foeDC = (source) => source.spec.spellDC ?? source.spec.classDC ?? 14 + source.level;
 
 /** The conditions on `ally` some foe put there, of those in `slugs`, dearest first. */
@@ -126,7 +120,7 @@ export function elixirAction(cfg, { source }) {
             const best = modes(fight, actor, t).sort((a, b) => b.worth - a.worth)[0];
             return best ? [{ targets: [t], elixir: best }] : [];
         }),
-        score: (fight, actor, cand) => cand.elixir.worth - (brewed ? 2 : 1) - secondAction(fight, actor, cand.targets[0]),
+        score: (fight, actor, cand) => cand.elixir.worth - (brewed ? 2 : 1),
         run: (fight, actor, choice) => {
             const t = choice.targets[0];
             if (!t || t.dead) return;
@@ -172,8 +166,8 @@ export function tonicAction(cfg, { tonic, source }) {
             const t = cand.targets[0];
             const up = Math.max(1, alliesOf(fight, actor).filter(isUp).length);
             const share = (pressureOn(fight, t) * (t.spec.formation === "back" ? 0.4 : 1.2)) / up;
-            // Two actions for a trickle: worth about half of what it could absorb over three rounds (checked on #161).
-            return 1.5 * Math.min(n, share) - 0.6 * threatPerAction(fight, actor);
+            // A trickle: worth about half of what it could absorb over three rounds (checked on #161).
+            return 1.5 * Math.min(n, share);
         },
         run: (fight, actor, choice) => {
             const t = choice.targets[0];

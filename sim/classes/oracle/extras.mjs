@@ -120,7 +120,7 @@ export function extraGate(K, cfg) {
         // A fascinated foe cannot concentrate on others: worth about half a spellcaster's turn when the save is failed or the attack hits.
         if (a.shape === "portentous-spell") {
             const casters = cand.targets.filter((t) => t.spec.actions.some((x) => x.spell)).length;
-            return base - 0.8 * threatPerAction(fight, actor) + 0.4 * cand.targets.filter((t) => t.spec.actions.some((x) => x.spell)).reduce((s, t) => s + effectValue(fight, actor, t, { type: "condition", slug: "stunned", value: 1 }), 0) * (casters ? 1 : 0);
+            return base + 0.4 * cand.targets.filter((t) => t.spec.actions.some((x) => x.spell)).reduce((s, t) => s + effectValue(fight, actor, t, { type: "condition", slug: "stunned", value: 1 }), 0) * (casters ? 1 : 0);
         }
         return undefined;
     };

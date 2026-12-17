@@ -86,12 +86,12 @@ export function extraGate({ feats, c, form }) {
         if (a.fuses) {
             // The second slot is spent too: its own, and one more where the two share a rank.
             if ((actor.slots[a.fuses] ?? 0) < (a.resource?.slot === a.fuses ? 2 : 1)) return 0;
-            return base - 0.8 * threatPerAction(fight, actor) - 2 * a.fuses * (fight.fightsLeft > 1 ? 1 : 0.4);
+            return base - 2 * a.fuses * (fight.fightsLeft > 1 ? 1 : 0.4);
         }
         if (a.dispels && feats.has("interweave-dispel")) {
             if ((actor.slots[a.dispels] ?? 0) < (a.resource?.slot === a.dispels ? 2 : 1)) return 0;
             const worth = counteractValue(fight, actor, { modifier: c.spellAttack, rank: a.dispels, on: cand.targets[0] });
-            return worth > 0 ? base + 0.6 * worth - 0.8 * threatPerAction(fight, actor) : 0;
+            return worth > 0 ? base + 0.6 * worth : 0;
         }
         return undefined;
     };

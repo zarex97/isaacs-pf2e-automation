@@ -19,11 +19,11 @@ import { centreOf, distance as gridDistance, inReach, moveToward, retreat } from
 import { placeSides, setFight } from "./grid.mjs";
 import { addEffect, endOfTurnDecrements, has, tickExpiries, valueOf } from "../rules/conditions.mjs";
 import { applyIWR } from "../rules/damage.mjs";
-import { rollFormula } from "../rules/dice.mjs";
+import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS, judge } from "../rules/degree.mjs";
 import { bestSustain, choose as greedyChoose, conditionPrice, effectsWorth, planValue, priorityOf, threatPerAction } from "../policy/greedy.mjs";
 import { dealDamage, execute, strike as strikeAction, sustainSpell } from "./actions.mjs";
-import { Telemetry, alliesOf, foesOf, isRanged, isUp, makeCombatant, reachOf, saveOf, skillOf } from "./state.mjs";
+import { grantedBy, Telemetry, alliesOf, foesOf, isRanged, isUp, makeCombatant, reachOf, saveOf, skillOf } from "./state.mjs";
 import { dropAll, expire, lapse } from "./sustain.mjs";
 import { tickAfflictions } from "./affliction.mjs";
 
@@ -67,7 +67,13 @@ export class Fight {
     }
 
     emit(name, payload) {
-        for (const p of this.plugins) p.on?.[name]?.({ fight: this, ...payload, owner: p.owner });
+        for (const p of this.plugins) {
+            const fn = p.on?.[name];
+            if (!fn) continue;
+            const before = grantedBy(p.owner ?? null);
+            fn({ fight: this, ...payload, owner: p.owner });
+            grantedBy(before);
+        }
         if (this.log) this.log.push({ round: this.round, event: name, ...summarise(payload) });
     }
 
@@ -452,10 +458,15 @@ export class Fight {
         this.emit("turnEnd", { actor: c });
     }
 
-    /** Each persistent damage at the end of its bearer's turn, then a DC 15 flat check to end it. */
+    /**
+     * Each persistent damage at the end of its bearer's turn, then a DC 15 flat check to end it. Two of one type do
+     * not add up: the larger stays (#209).
+     */
     persistentDamage(c) {
         const keep = [];
-        for (const p of c.persistent) {
+        const largest = new Map();
+        for (const p of c.persistent) if (!largest.has(p.type) || averageOf(p.formula) > averageOf(largest.get(p.type).formula)) largest.set(p.type, p);
+        for (const p of largest.values()) {
             const amount = rollFormula(p.formula, this.rng);
             const actor = this.byId.get(p.source) ?? null;
             dealDamage(this, { actor, target: c, byType: new Map([[p.type, amount]]), feature: p.feature ?? null });
