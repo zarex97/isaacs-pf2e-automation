@@ -903,7 +903,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     return {
         id: seat, name: "Ranger", side: "party", level, ...line.formation,
         hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, classDC: c.classDC,
-        ...(wardens ? { spellDC: c.spellDC, resources: { focus: Math.min(3, wardens) } } : {}),
+        ...(wardens ? { tradition: "primal", spellDC: c.spellDC, resources: { focus: Math.min(3, wardens) } } : {}),
         skills,
         ...(feats.has("blind-fight") ? { blindFight: true } : {}),
         ...(feats.has("scouts-warning") ? { warnsAllies: 1 } : {}),

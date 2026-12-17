@@ -614,7 +614,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const focus = Math.min(3, 1 + focusSpells.length);
     return {
         id: seat, name: "Bard", side: "party", level, formation: melee ? "front" : "back",
-        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC,
+        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, tradition: "occult", spellDC: c.spellDC, classDC: c.classDC,
         skills: { performance, occultism: skillModifier(c.attr.int, primarySkill(level), level) },
         saveAdjustments: saveAdjustmentsAt("bard", level),
         // well-versed.json (1st): +1 circumstance to saves against auditory, illusion, linguistic, sonic and visual effects.

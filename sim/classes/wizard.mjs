@@ -1316,7 +1316,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     if (feats.has("advanced-school-spell") && !school.advanced) coverage.unmodelled.push({ item: `${subclass} advanced school spell`, what: "not modelled" });
     return {
         id: seat, name: "Wizard", side: "party", level, formation: "back",
-        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC,
+        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, tradition: "arcane", spellDC: c.spellDC, classDC: c.classDC,
         skills: { arcana: skillModifier(c.attr.int, primarySkill(level), level) },
         saveAdjustments: saveAdjustmentsAt("wizard", level),
         resources: { slots, focus: pool },

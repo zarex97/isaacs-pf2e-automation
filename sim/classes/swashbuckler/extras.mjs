@@ -23,7 +23,7 @@ const single = (list) => list.map((t) => ({ targets: [t] }));
 const near = (fight, c, feet) => foesOf(fight, c).filter((f) => isUp(f) && distance(c, f) <= feet);
 const vs = (save) => (t) => 10 + t.spec.saves[save];
 /** A creature a size category or more over a Medium swashbuckler. */
-const larger = (c) => ["lg", "huge", "grg"].includes(c.spec.bestiary?.size ?? c.spec.size) || sideOf(c) > 1;
+const larger = (c) => ["lg", "huge", "grg"].includes(c.spec.size) || sideOf(c) > 1;
 const held = (c) => ["grabbed", "immobilized", "restrained"].some((s) => has(c, s));
 
 /** Whether `second` stands directly behind `first`, seen from `from`: one straight line through the three. */

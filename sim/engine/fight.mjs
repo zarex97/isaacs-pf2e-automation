@@ -25,6 +25,7 @@ import { bestSustain, choose as greedyChoose, conditionPrice, effectsWorth, plan
 import { dealDamage, execute, strike as strikeAction, sustainSpell } from "./actions.mjs";
 import { grantedBy, Telemetry, alliesOf, foesOf, isRanged, isUp, makeCombatant, reachOf, saveOf, skillOf } from "./state.mjs";
 import { dropAll, expire, lapse } from "./sustain.mjs";
+import { grabbedFails } from "./holds.mjs";
 import { tickAfflictions } from "./affliction.mjs";
 
 export class Fight {
@@ -90,6 +91,7 @@ export class Fight {
         for (const c of this.combatants) {
             c.used = new Map();
             c.immuneTo = new Set();
+            c.recharging = new Map();
             c.sustaining = [];
         }
         const partyHpStart = this.party().reduce((s, c) => s + Math.max(0, c.hp), 0);
@@ -149,6 +151,7 @@ export class Fight {
         for (const o of this.combatants) tickExpiries(o, c.id, "start");
         tickAfflictions(this, c);
         if (c.sustaining?.length) expire(this, c);
+        for (const [id, left] of c.recharging) if (left <= 1) c.recharging.delete(id); else c.recharging.set(id, left - 1);
         c.reactionUsed = false;
         c.attacksMade = 0;
         c.actionsLeft = 3;
@@ -335,6 +338,16 @@ export class Fight {
         if (!cond || !action.spell) return false;
         if (judge(this.rng.die(20), 0, 5 + cond.value) >= SUCCESS) return false;
         const cost = action.cost ?? 1;
+        this.creditDenial(cond.source, cost, cost * threatPerAction(this, c), cond.feature);
+        this.emit("actionDisrupted", { actor: c, action });
+        return true;
+    }
+
+    /** Grabbed: a manipulate action lost to the flat check is denied, credited to whoever holds the creature. */
+    grabbedFails(c, action, traits) {
+        const cond = grabbedFails(this, c, traits);
+        if (!cond) return false;
+        const cost = typeof action.cost === "number" ? action.cost : 1;
         this.creditDenial(cond.source, cost, cost * threatPerAction(this, c), cond.feature);
         this.emit("actionDisrupted", { actor: c, action });
         return true;

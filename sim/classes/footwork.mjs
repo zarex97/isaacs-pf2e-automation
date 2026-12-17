@@ -21,7 +21,7 @@ const held = (c) => ["grabbed", "immobilized", "restrained"].some((s) => has(c, 
 const flankers = (fight, owner, target) => alliesOf(fight, owner, false).filter((a) => isUp(a) && reachOf(a) > 0 && distance(a, target) <= reachOf(a) && flanks(owner, a, target)).length;
 
 /** How many size categories over Medium (below it: 0). */
-export const outsizes = (c) => Math.max(0, ["med", "lg", "huge", "grg"].indexOf(c.spec.bestiary?.size ?? c.spec.size ?? "med"));
+export const outsizes = (c) => Math.max(0, ["med", "lg", "huge", "grg"].indexOf(c.spec.size ?? "med"));
 
 /** A creature whose Strikes are not all natural ones holds something to be knocked loose. */
 export const disarmable = (c) => c.spec.actions.some((a) => a.kind === "strike" && !a.spell && !traitsOf(a).has("unarmed"));

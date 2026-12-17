@@ -441,8 +441,9 @@ export function pathFeet(fight, c, target, { extra = [] } = {}) {
     for (const sq of extra) foes.set(key(sq.x, sq.y), WALL);
     const t = posOf(target);
     const goals = new Set();
-    for (let i = -2; i <= 2; i++) {
-        for (let j = -2; j <= 2; j++) {
+    const span = 1 + Math.max(sideOf(c), isCreature(target) ? sideOf(target) : 1);
+    for (let i = -span; i <= span; i++) {
+        for (let j = -span; j <= span; j++) {
             const x = t.x + i * SQUARE;
             const y = t.y + j * SQUARE;
             if (foes.has(key(x, y)) || !inReach({ spec: c.spec, position: { x, y } }, target, 5)) continue;

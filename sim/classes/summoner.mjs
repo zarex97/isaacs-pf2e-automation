@@ -793,7 +793,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     if (level >= 15) saveAdjustments.will = { success: "to-critical-success" };
     return {
         id: seat, name: "Summoner", side: "party", level, formation: "back",
-        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC,
+        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, tradition: e.tradition, spellDC: c.spellDC, classDC: c.classDC,
         attributes: c.attr, saveAdjustments,
         resources: { slots, focus: Math.min(3, focus) },
         actions,

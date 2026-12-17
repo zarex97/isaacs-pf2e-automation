@@ -1,5 +1,5 @@
 /**
- * The Simulator's bestiary snapshot (#153): every common, non-unique creature of Monster Core, Monster Core 2 and the
+ * The Simulator's bestiary snapshot (#153): every common creature (and, from 16th level, the uncommon and rare ones) of Monster Core, Monster Core 2 and the
  * three Bestiaries, read out of the pf2e system's packs into `sim/data/bestiary.json` — only what a fight reads, so
  * CI and cloud sessions need no pf2e source and a pf2e upgrade is a reviewed diff.
  *
@@ -19,6 +19,9 @@ const PACKS = path.join(PF2E, "packs", "pf2e");
 const OUT = path.join(ROOT, "sim", "data", "bestiary.json");
 /** In order of preference: a name met again later is the same creature, already kept. */
 const SOURCES = ["pathfinder-monster-core", "pathfinder-monster-core-2", "pathfinder-bestiary", "pathfinder-bestiary-2", "pathfinder-bestiary-3"];
+
+/** From this level on, fewer than ten common creatures a level (20th aside). */
+const FEW_COMMON = 16;
 
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
@@ -82,7 +85,7 @@ function castingOf(creature) {
 
 /** An ability's text with its HTML dropped and its inline rolls kept (`@Damage[…]`, `@Check[…]`, `@Template[…]`). */
 function textOf(html = "") {
-    return html.replace(/<[^>]+>/g, " ").replace(/\[\[\/gmr [^\]]*\]\]\{([^}]*)\}/g, "$1").replace(/\s+/g, " ").trim().slice(0, 700);
+    return html.replace(/<[^>]+>/g, " ").replace(/\[\[\/gmr [^\]]*\]\]\{([^}]*)\}/g, "$1").replace(/\s+/g, " ").trim().slice(0, 2400);
 }
 
 function iwrOf(a) {
@@ -107,7 +110,9 @@ for (const source of SOURCES) {
         const c = read(path.join(dir, file));
         if (c.type !== "npc") continue;
         const t = c.system.traits ?? {};
-        if (t.rarity !== "common") continue;
+        // Common creatures, and the uncommon and rare ones of the levels that have too few common ones to draw from.
+        const level = c.system.details.level.value;
+        if (t.rarity !== "common" && !(level >= FEW_COMMON && ["uncommon", "rare"].includes(t.rarity))) continue;
         const key = c.name.toLowerCase();
         if (seen.has(key)) continue;
         seen.add(key);
@@ -115,13 +120,16 @@ for (const source of SOURCES) {
         creatures.push({
             id: `${source.replace("pathfinder-", "")}/${path.basename(file, ".json")}`,
             name: c.name,
-            level: c.system.details.level.value,
+            level,
+            ...(t.rarity === "common" ? {} : { rarity: t.rarity }),
             size: t.size?.value ?? "med",
             traits: t.value ?? [],
             hp: a.hp?.max ?? 0,
             ac: a.ac?.value ?? 10,
             saves: { fortitude: c.system.saves.fortitude.value, reflex: c.system.saves.reflex.value, will: c.system.saves.will.value },
             perception: c.system.perception?.mod ?? 0,
+            skills: Object.fromEntries(Object.entries(c.system.skills ?? {}).map(([k, v]) => [k, num(v?.base)]).filter(([, v]) => v != null)),
+            mods: Object.fromEntries(Object.entries(c.system.abilities ?? {}).map(([k, v]) => [k, num(v?.mod) ?? 0])),
             speed: a.speed?.value ?? 0,
             otherSpeeds: Object.fromEntries((a.speed?.otherSpeeds ?? []).map((s) => [s.type, s.value])),
             iwr: iwrOf(a),

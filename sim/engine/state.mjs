@@ -61,6 +61,8 @@ export function makeCombatant(spec, position = 0) {
         slots: { ...(spec.resources?.slots ?? {}) },
         used: new Map(),
         dayUsed: new Map(),
+        // Rounds left before an action with a `recharge` may be used again, by action id.
+        recharging: new Map(),
         immuneTo: new Set(),
         displacedBy: null,
         // Sustained spells this combatant has running (engine/sustain.mjs): each lasts while it is Sustained.

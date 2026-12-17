@@ -955,7 +955,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         id: seat, name: `Necromancer (${method}, ${fascination})`, side: "party", level,
         ...(method === "puppeteer" ? { formation: "back" } : {}),
         hp, ac: c.ac, speed: 25 + (feats.has("reinforced-skeleton") ? 5 : 0), perception: c.perception, saves: c.saves,
-        spellDC: c.spellDC, classDC: c.classDC,
+        tradition: "occult", spellDC: c.spellDC, classDC: c.classDC,
         skills: { occultism: skillModifier(c.attr.int, primarySkill(level), level), ...(feats.has("desperate-surge") ? { "desperate-surge": c.spellAttack } : {}) },
         saveAdjustments,
         ...(standing.length ? { standing } : {}),

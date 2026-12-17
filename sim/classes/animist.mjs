@@ -671,7 +671,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     return {
         id: seat, name: `Animist (${practice})`, side: "party", level, formation: melee ? "front" : "back", backDistance: 10,
         hp: c.hp, ac: c.ac, speed: c.attr.str >= 2 || armor.category !== "medium" ? 25 : 20, perception: c.perception + awareness, saves: c.saves,
-        spellDC: c.spellDC, classDC: c.classDC,
+        tradition: "divine", spellDC: c.spellDC, classDC: c.classDC,
         skills: { religion: skillModifier(c.attr.wis, primarySkill(level), level), medicine: skillModifier(c.attr.wis, 1, level),
             athletics: skillModifier(c.attr.str, feats.has("roaring-heart") || feats.has("instinctive-maneuvers") ? secondarySkill(level) : 1, level), anemos: c.spellAttack },
         saveAdjustments: saveAdjustmentsAt(CLS, level),

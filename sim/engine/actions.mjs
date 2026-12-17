@@ -12,7 +12,7 @@
  *   sustain  the engine's own: Sustain one of the actor's running spells (choice.sustain, engine/sustain.mjs)
  *
  * Every action may carry `cost` (1–3, default 1), `traits` (attack, manipulate, move, …), `resource`
- * ({ focus: 1 } | { slot: rank }), `frequency` ({ per: "encounter" | "day", max }) and `sustain` (a sustained spell:
+ * ({ focus: 1 } | { slot: rank }), `frequency` ({ per: "encounter" | "day", max }), `recharge` ("1d4": rounds before it may be used again) and `sustain` (a sustained spell:
  * engine/sustain.mjs).
  *
  * Effects are `{ type: "condition", slug, value, duration?, self? }`, `{ type: "persistent", formula, damageType }`,
@@ -29,6 +29,7 @@ import { iwrAgainst } from "./iwr.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { alliesOf, distance, featureOf, foesOf, grantedBy, hasTrait, isRanged, isUp, reachOf, saveOf, skillOf } from "./state.mjs";
 import { cornerAt, centreOf, coverBetween, flanks, inArea, inFog, inReach, lineOfEffect, moveToward, pushAway, retreat } from "./grid.mjs";
+import { escape } from "./holds.mjs";
 import { fileCredits, resolveRoll } from "./resolve.mjs";
 import { begin as beginSustained, markSustained, restamp, snapshot, watch as watchSustained } from "./sustain.mjs";
 
@@ -161,8 +162,9 @@ const MAGIC = new Set(["magical", "arcane", "divine", "occult", "primal", "impul
 function saveBonusesAgainst(target, action, actor = null) {
     const list = [...(target.spec.saveBonuses ?? []), ...(target.effects ?? []).flatMap((e) => e.saveBonuses ?? [])];
     if (!list.length) return [];
-    // A spell carries the tradition it is cast in, as `tradition:primal` (Timeless Nature). A creature's own "vs. arcane" is not matched by it yet: that moves every baseline (#207).
-    const traits = new Set([...(action.traits ?? []), ...(action.tradition ? [`tradition:${action.tradition}`] : [])]);
+    // A spell is of the tradition it is cast in: its own (a Roster creature's entry) or its caster's (a class's).
+    const tradition = action.tradition ?? (action.spell ? actor?.spec.tradition : null);
+    const traits = new Set([...(action.traits ?? []), ...(tradition ? [tradition] : [])]);
     const magic = !!action.spell || [...traits].some((t) => MAGIC.has(t));
     return list.filter((b) => (b.vs === "magic" ? magic : traits.has(b.vs)))
         // `piercesMagicBonus` (Irresistible Magic): a status bonus to saves against magic, that much lower against its spells.
@@ -619,6 +621,8 @@ export function execute(fight, actor, choice) {
     const { action } = choice;
     actor.actionsLeft -= costOf(action);
     payResource(actor, action);
+    // "It can't use this again for 1d4 rounds": counted down as its turns start (fight.mjs).
+    if (action.recharge) actor.recharging.set(action.id, rollFormula(String(action.recharge), fight.rng));
     const traits = traitsOf(action);
     fight.emit("actionStart", { actor, action, choice });
     // A reaction (Counterspell) may have ended the spell as it began: `choice.countered`.
@@ -635,7 +639,7 @@ export function execute(fight, actor, choice) {
             return;
         }
     }
-    if (fight.stupefiedFails?.(actor, action)) return;
+    if (fight.stupefiedFails?.(actor, action) || fight.grabbedFails?.(actor, action, traits)) return;
     // A Step is a move action that triggers nothing; every other move action can be punished as it starts.
     if (traits.has("move") && action.kind !== "step") offerReactiveStrikes(fight, actor, "move");
     if (!isUp(actor)) return;
@@ -659,6 +663,7 @@ export function perform(fight, actor, choice) {
         case "check": checkAction(fight, actor, choice); break;
         case "heal": healAction(fight, actor, choice); break;
         case "buff": buffAction(fight, actor, choice); break;
+        case "escape": escape(fight, actor); break;
         case "stride": stride(fight, actor, choice.point, choice.stopAt ?? 0); break;
         case "step": {
             if (choice.away) {
@@ -722,6 +727,7 @@ export function affordable(actor, action) {
     const r = action.resource;
     if (r?.focus && actor.focus < r.focus) return false;
     if (r?.slot && !(actor.slots[r.slot] > 0)) return false;
+    if (action.recharge && (actor.recharging?.get(action.id) ?? 0) > 0) return false;
     const f = action.frequency;
     if (f) {
         const map = f.per === "day" ? actor.dayUsed : actor.used;

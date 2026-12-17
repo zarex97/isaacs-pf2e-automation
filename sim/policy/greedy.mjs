@@ -16,13 +16,15 @@ import { affordable, areaTargets, costOf, traitsOf } from "../engine/actions.mjs
 import { checkOdds, healAverage, saveEV, strikeEV, strikeOutlook } from "../engine/ev.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
 import { SUSTAIN, againAction, live, sustainable } from "../engine/sustain.mjs";
-import { lineOfEffect, pushAway } from "../engine/grid.mjs";
+import { escapeOdds, holdOn } from "../engine/holds.mjs";
+import { centreOf, cornerAt, lineOfEffect, pushAway } from "../engine/grid.mjs";
 
 export const BASICS = {
     stride: { id: "stride", kind: "stride", cost: 1, traits: ["move"] },
     stand: { id: "stand", kind: "stand", cost: 1, traits: ["move"] },
     raiseShield: { id: "raise-shield", kind: "raise-shield", cost: 1 },
     step: { id: "step", kind: "step", cost: 1, traits: ["move"] },
+    escape: { id: "escape", kind: "escape", cost: 1, traits: ["attack"] },
 };
 
 /**
@@ -172,6 +174,8 @@ export function candidates(fight, actor, state = actor) {
     if (has(actor, "prone") && state.actionsLeft >= 1) out.push({ action: BASICS.stand, targets: [] });
     if (actor.spec.shield && !actor.effects.some((e) => e.shieldRaised)) out.push({ action: BASICS.raiseShield, targets: [] });
     if (state.actionsLeft >= 1 && actor.sustaining?.length) out.push(...sustainCandidates(fight, actor, state));
+    const hold = state.actionsLeft >= 1 ? holdOn(fight, actor) : null;
+    if (hold) out.push({ action: BASICS.escape, targets: [], hold });
     const back = stepBack(fight, actor, state);
     if (back) out.push(back);
     const approach = approachFor(fight, actor);
@@ -238,6 +242,16 @@ export function effectsWorth(fight, actor, target, effects = []) {
     return total;
 }
 
+/** Points a burst aimed at `foe` could be set down on instead, straight away from the friends it would catch: half its radius off, and nearly all of it. */
+function setBack(foe, friends, size) {
+    const at = cornerAt(foe);
+    const mid = friends.map(centreOf).reduce((m, p) => ({ x: m.x + p.x / friends.length, y: m.y + p.y / friends.length }), { x: 0, y: 0 });
+    const dx = at.x - mid.x, dy = at.y - mid.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const snap = (v) => Math.round(v / 5) * 5;
+    return [0.5, 0.9].map((k) => ({ x: snap(at.x + (dx / len) * size * k), y: snap(at.y + (dy / len) * size * k) }));
+}
+
 /** The candidates one action offers now, pushed onto `out`. */
 function actionCandidates(fight, actor, action, state, out, foes = foesOf(fight, actor), allies = alliesOf(fight, actor).filter((a) => !a.dead)) {
         switch (action.kind) {
@@ -262,6 +276,13 @@ function actionCandidates(fight, actor, action, state, out, foes = foesOf(fight,
                         if (!inReach(actor, action, f)) continue;
                         const caught = areaTargets(fight, actor, action, f);
                         if (caught.some((c) => c.side !== actor.side)) out.push({ action, targets: caught, centre: f });
+                        // A burst that would catch friends may be set down further off them, its edge still on this foe (#204).
+                        const friends = caught.filter((c) => c.side === actor.side);
+                        if (friends.length) for (const point of setBack(f, friends, action.area.size)) {
+                            if (distance(actor, point) > (action.range ?? 30)) continue;
+                            const spared = areaTargets(fight, actor, action, point);
+                            if (spared.some((c) => c.side !== actor.side) && spared.filter((c) => c.side === actor.side).length < friends.length) out.push({ action, targets: spared, centre: point });
+                        }
                     }
                 }
                 break;
@@ -517,8 +538,9 @@ export function scoreOf(fight, actor, cand, state = actor) {
             for (const t of targets) {
                 const { ev, p } = saveEV(fight, actor, action, t);
                 // Friendly fire (#154): damage to an ally caught in the area counts against the cast, weighted above a
-                // foe's so a caster spares its own unless the trade is clearly worth it.
-                total += t.side === actor.side ? -1.5 * ev : ev;
+                // foe's so a caster spares its own unless the trade is clearly worth it. A character's companions have a
+                // day of fights to survive, a creature's only this one (#204).
+                total += t.side === actor.side ? -(actor.side === "party" ? 3 : 1.5) * ev : ev;
                 p.forEach((pd, deg) => (total += pd * effectsValue(fight, actor, t, action.effects?.[DEGREES[deg]])));
             }
             return total;
@@ -539,10 +561,26 @@ export function scoreOf(fight, actor, cand, state = actor) {
         case "stride": return cand.approach ? 0.8 * Math.max(1, threatPerAction(fight, actor)) : 0;
         // A Step back: about an action of each foe it leaves, which must close again (or find another target).
         case "step": return cand.leaves ? 0.6 * cand.leaves.reduce((sum, f) => sum + threatPerAction(fight, f), 0) : 0;
+        case "escape": return escapeOdds(actor, cand.hold, state.attacksMade) * holdCost(fight, actor, cand.hold);
         case "custom": return action.score?.(fight, actor, cand, state) ?? 0;
         case "sustain": return sustainValue(fight, actor, cand, state);
         default: return 0;
     }
+}
+
+/**
+ * What a hold costs the creature it is on until it gets loose: restrained, all its attacks; held from afar, the foe it
+ * cannot close on; at the back with a foe on it, the Step away; and, grabbed, being off-guard and one manipulate action in five.
+ */
+function holdCost(fight, actor, { slug }) {
+    const threat = threatPerAction(fight, actor);
+    const reach = reachOf(actor);
+    const foes = foesOf(fight, actor).filter(isUp);
+    const stuck = reach > 0 && foes.length && !foes.some((f) => distance(actor, f) <= reach);
+    const cornered = actor.spec.formation === "back" && foes.some((f) => reachOf(f) > 0 && distance(actor, f) <= reachOf(f));
+    return (slug === "restrained" ? 1.6 : stuck ? 1.6 : cornered ? 0.5 : 0) * threat
+        + (slug === "immobilized" ? 0 : 0.1 * pressureOn(fight, actor))
+        + (slug === "grabbed" && actor.spec.actions.some((a) => traitsOf(a).has("manipulate")) ? 0.2 * threat : 0);
 }
 
 /** A buff's worth: each target's extra damage (attack and damage modifiers) or damage avoided (AC), over its duration. */
@@ -641,7 +679,7 @@ function afterAttacks(fight, actor, x, made, attacks) {
  * nothing. A Stride may repeat: a creature out of reach is priced by it alone, each one standing for an action of the
  * offence it closes to make.
  */
-const ONCE = new Set(["buff", "raise-shield", "step", "check", "stand", "sustain"]);
+const ONCE = new Set(["buff", "raise-shield", "step", "check", "stand", "sustain", "escape"]);
 
 /**
  * The choice that begins the best turn (#209): each is worth its own score and what the actions it leaves over could

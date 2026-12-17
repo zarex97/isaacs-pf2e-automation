@@ -657,7 +657,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         id: seat, name: "Champion", side: "party", level, subclass: cause, traits: [unholy ? "unholy" : "holy"],
         hp: c.hp, ac: c.ac,
         speed: 25 + (blessings.has("blessed-swiftness") ? 5 : 0),
-        perception: c.perception, saves: c.saves, classDC: c.classDC, spellDC: c.spellDC,
+        perception: c.perception, saves: c.saves, classDC: c.classDC, tradition: "divine", spellDC: c.spellDC,
         shield: { ac: 2, hardness },
         reactions,
         saveAdjustments: saveAdjustmentsAt("champion", level),

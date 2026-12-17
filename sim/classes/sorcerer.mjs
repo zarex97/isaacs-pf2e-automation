@@ -669,7 +669,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     for (const s of line.focus) if (s && !bloodlineSpell(s, c, cr)) coverage.unmodelled.push({ item: paizoItem(s)?.name ?? s, what: "nothing in it reaches the benchmark's fights" });
     return {
         id: seat, name: "Sorcerer", side: "party", level, formation: "back",
-        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC, attributes: c.attr,
+        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, tradition, spellDC: c.spellDC, classDC: c.classDC, attributes: c.attr,
         skills: { [tradition === "arcane" ? "arcana" : tradition === "primal" ? "nature" : tradition === "divine" ? "religion" : "occultism"]: skillModifier(c.attr.int, primarySkill(level), level) },
         saveAdjustments: saveAdjustmentsAt("sorcerer", level),
         resources: { slots, focus: pool },
