@@ -37,8 +37,8 @@
  *     remaster deities page, https://rpgbot.net/p2/characters/deities-remastered — the healing font for a healer.
  *
  * Reviewed against RPGBOT's Cleric handbook, domains and deities pages (#166): Domain Initiate (blue) is a Slot option, with the sun
- * domain's Dazzling Flash as its focus spell (a deity with the sun domain, as Iomedae); the other blue
- * domain spells (Protector's Sacrifice, Sudden Shift, Charming Touch, Savor the Sting) and Advanced Domain are not played.
+ * domain's Dazzling Flash as its focus spell (a deity with the sun domain, as Iomedae); the domains of
+ * domains.mjs are Slot options too (#235). Of the blue domain spells, Protector's Sacrifice, Sudden Shift, Charming Touch and Savor the Sting are not played.
  *
  * Approximations: Divine Infusion's 1d6 (2d6, 3d6) is its average as a flat bonus; Divine Weapon's 1d4 is +2;
  * Eternal Blessing is Bless on every ally within 15 feet as each turn starts; Rapid Response moves the cleric up to
@@ -47,15 +47,18 @@
 import { weaponStrike, at } from "../chassis.mjs";
 import { addEffect } from "../rules/conditions.mjs";
 import { cond, steadyPlugin } from "./wizard.mjs";
-import { rollFormula } from "../rules/dice.mjs";
+import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { SUCCESS } from "../rules/degree.mjs";
 import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { moveToward, pushAway } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, hasTrait, isUp } from "../engine/state.mjs";
 import { counteractAilment, liftChance, patientsOf } from "./removal.mjs";
 import { FAILURE } from "../rules/degree.mjs";
-import { scoreOf, threatPerAction } from "../policy/greedy.mjs";
+import { effectValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
+import { strikeOutlook } from "../engine/ev.mjs";
 import { cantripRank, catalogueMarks, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, shieldHardness, skillModifier, spell, treatWounds } from "./paizo.mjs";
+import { directed, domainSpells, domainsOf, extraPlugin, harmArea, healShapes } from "./cleric/extras.mjs";
+import { DOMAINS } from "./domains.mjs";
 import { martialAllowed, martialPlugin, variant } from "./fighter.mjs";
 
 const DOCTRINES = ["cloistered", "warpriest", "battle-creed"];
@@ -91,18 +94,23 @@ const REFERENCE_LINE = { 3: "healing", 5: "mace" };
 
 const PLAYED = {
     1: ["healing-hands", "harming-hands", "domain-initiate", "divine-castigation"],
-    2: ["communal-healing", "emblazon-armament", "rapid-response", "sap-life", "warpriests-armor", "panic-the-dead"],
-    4: ["channel-smite", "divine-infusion", "raise-symbol", "restorative-strike", "directed-channel"],
-    6: ["cast-down", "divine-weapon", "magic-hands", "steady-spellcasting", "selective-energy"],
-    8: ["martyr", "surging-focus", "cremate-undead", "sanctify-armament", "restorative-channel", "void-siphon"],
+    2: ["communal-healing", "emblazon-armament", "rapid-response", "sap-life", "warpriests-armor", "panic-the-dead", "versatile-font"],
+    4: ["channel-smite", "divine-infusion", "raise-symbol", "restorative-strike", "directed-channel", "expanded-domain-initiate"],
+    6: ["cast-down", "divine-weapon", "magic-hands", "steady-spellcasting", "selective-energy", "divine-rebuttal"],
+    8: ["martyr", "surging-focus", "cremate-undead", "sanctify-armament", "restorative-channel", "void-siphon", "advanced-domain", "emblazon-energy"],
     10: ["heroic-recovery", "replenishment-of-war", "shield-of-faith", "castigating-weapon"],
-    12: ["defensive-recovery", "shared-replenishment", "fortunate-relief"],
-    14: ["fast-channel", "channeling-block", "lasting-armament", "premonition-of-clarity"],
-    16: ["eternal-blessing", "eternal-bane"],
-    18: ["inviolable", "shared-clarity"],
-    20: ["maker-of-miracles"],
+    12: ["defensive-recovery", "shared-replenishment", "fortunate-relief", "domain-focus", "emblazon-antimagic", "sapping-symbol"],
+    14: ["fast-channel", "channeling-block", "lasting-armament", "premonition-of-clarity", "deitys-protection", "ebb-and-flow", "swift-banishment"],
+    16: ["eternal-blessing", "eternal-bane", "rebounding-smite", "remediate", "resurrectionist"],
+    18: ["inviolable", "shared-clarity", "echoing-channel", "improved-swift-banishment"],
+    20: ["maker-of-miracles", "avatars-protection", "spellshape-channel"],
 };
 const ALL_PLAYED = Object.values(PLAYED).flat();
+/** The feats a feat is built on: without it, it does nothing. */
+const AFTER = {
+    "expanded-domain-initiate": "domain-initiate", "advanced-domain": "domain-initiate", "domain-focus": "domain-initiate", "deitys-protection": "advanced-domain", "emblazon-energy": "emblazon-armament", "emblazon-antimagic": "emblazon-armament",
+    "sapping-symbol": "raise-symbol", "rebounding-smite": "channel-smite", "improved-swift-banishment": "swift-banishment", "ebb-and-flow": "versatile-font",
+};
 const FEAT_LEVELS = [1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20];
 const playableAt = (slot) => Object.entries(PLAYED).filter(([l]) => Number(l) <= slot).flatMap(([, s]) => s);
 
@@ -111,6 +119,9 @@ function slotTable() {
     const out = Object.fromEntries(FEAT_LEVELS.map((l) => [l, [def[l], ...playableAt(l).filter((s) => s !== def[l]), "none"]]));
     out[3] = ["healing", "harmful"];
     out[5] = ["mace", "greatsword", "scimitar"];
+    // The domains of Domain Initiate and of Expanded Domain Initiate.
+    out[7] = ["sun", ...Object.keys(DOMAINS)];
+    out[9] = ["healing", ...Object.keys(DOMAINS).filter((d) => d !== "healing"), "sun"];
     return out;
 }
 
@@ -129,23 +140,11 @@ const MARKS = catalogueMarks({
     },
     inert: {
         "Heal is cast at 30 feet with two actions; more range changes nothing on the line": ["reach-spell"],
-        "the Build has one Focus Point (Domain Initiate), which a Refocus already refills": ["domain-focus"],
         "exploration, downtime or a choice of slots made between days": ["sacred-ground", "versatile-font", "cantrip-expansion", "splinter-faith", "miraculous-possibility", "divine-apex", "avatars-audience", "anathema-cleric"],
     },
     unmodelled: {
-        "a 60-foot cone in place of the area Heal's or Harm's emanation is not offered": ["directed-channel"],
-        "needs the Banishment spell, which no Build prepares, and a creature the Roster does not say is off its home plane": ["swift-banishment", "improved-swift-banishment"],
         "the Roster has no hazards to roll a save against": ["premonition-of-avoidance", "shared-avoidance"],
-        "counteracts one divine effect in the area of a 3-action Heal: the Roster's effects are not marked divine": ["remediate"],
-        "domain spells are not chosen": ["expanded-domain-initiate", "advanced-domain", "deitys-protection"],
-        "a Stride after a self-only spell (the Builds' self spells are few)": ["zealous-rush"],
-        "Divine Rebuttal and Sapping Symbol answer an ally's save and a melee blow with checks the engine has no seat for": ["divine-rebuttal", "sapping-symbol"],
-        "Emblazon Energy and Emblazon Antimagic's alternative emblazons": ["emblazon-energy", "emblazon-antimagic"],
-        "a second harm-or-heal target from one spell (Ebb and Flow, Echoing Channel)": ["ebb-and-flow", "echoing-channel"],
-        "Rebounding Smite needs Channel Smite to miss and a second target": ["rebounding-smite"],
-        "fast healing after a revival": ["resurrectionist"],
-        "Avatar is not among the Builds' spells": ["avatars-protection"],
-        "a spellshape action folded into Heal": ["spellshape-channel"],
+        "a Stride after a spell that affects only the cleric: no Build has one": ["zealous-rush"],
     },
 });
 
@@ -158,6 +157,19 @@ export const meta = {
     slots: slotTable(),
     handles: ALL_PLAYED,
     marks: MARKS,
+    partial: {
+        "domain-initiate": "the domain is the Slot's choice, whatever the deity; the sun's, or one of the ten in domains.mjs",
+        "advanced-domain": "cold, decay and the sun have no advanced spell written",
+        "ebb-and-flow": "a Heal that also harms; no ally is undead for the Harm to heal",
+        "echoing-channel": "on Heal",
+        "emblazon-energy": "the weapon's, 1d4 fire (1d6 with the fire domain)",
+        "directed-channel": "Heal's cone and Harm's; the smiting Heal keeps its emanation",
+        "divine-rebuttal": "for a save asked of an ally by a spell",
+        "swift-banishment": "any creature with a planar trait is read as away from home; one Banishment a day is prepared for it",
+        remediate: "only a spell of the divine tradition",
+        "avatars-protection": "the critical hit and the Hit Points; the avatar's own attacks are not played",
+        "sapping-symbol": "enfeebled for three rounds",
+    },
     lineFor,
 };
 
@@ -247,7 +259,9 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const pickAt = (l) => (doctrine === "battle-creed" && l === 2 ? "battle-harbinger-dedication" : picks[l] ?? line[l]);
     const chosen = new Set();
     for (const l of FEAT_LEVELS) if (l <= level && pickAt(l) && pickAt(l) !== "none") chosen.add(pickAt(l));
+    for (let i = 0; i < 2; i++) for (const [f, needs] of Object.entries(AFTER)) if (chosen.has(f) && !chosen.has(needs)) chosen.delete(f);
     const has = (slug) => chosen.has(slug);
+    const domains = domainsOf(has, picks);
     const font = pickAt(3) === "harmful" ? "harmful" : "healing";
     const deity = DEITIES[pickAt(5)] ?? DEITIES.mace;
     const warpriest = doctrine === "warpriest";
@@ -292,15 +306,17 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     actions.push(weapon);
     // spells/focus/dazzling-flash.json (the sun domain Domain Initiate gives the Iomedae-like deity; RPGBOT's blue pick for the domain):
     // 2 actions, a 15-foot cone (30 from the 3rd rank, heightened to half the level), Fortitude: dazzled on a success, blinded a round and dazzled a minute on a failure.
-    if (has("domain-initiate")) {
+    if (domains.some((d) => d.name === "sun")) {
         const dazzled = cond("dazzled", 1, 10);
         const blinded = [cond("blinded", 1, 1), dazzled];
         actions.push({
-            id: "dazzling-flash", name: "Dazzling Flash", feature: "dazzling-flash", kind: "save", cost: 2, spell: true, rank: cantripRank(level), dc: "spell", save: "fortitude",
+            id: "dazzling-flash", name: "Dazzling Flash", feature: "dazzling-flash", domain: true, kind: "save", cost: 2, spell: true, rank: cantripRank(level), dc: "spell", save: "fortitude",
             area: { type: "cone", size: cantripRank(level) >= 3 ? 30 : 15 }, resource: { focus: 1 }, traits: ["cleric", "concentrate", "focus", "light", "manipulate", "visual"],
             effects: { success: [dazzled], failure: blinded, criticalFailure: blinded },
         });
     }
+    const holy = domainSpells(domains, c, cantripRank(level), c.attr.wis);
+    actions.push(...holy.actions);
     const lance = spell("divine-lance", { rank: cantripRank(level), attack: c.spellAttack });
     actions.push(lance);
     const bless = {
@@ -332,11 +348,11 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         ].filter(Boolean);
         for (const h of heals) {
             const r = h.rank;
-            for (const shape of [null, ...extra(r), ...(has("martyr") ? [{ id: "martyr", martyr: true }] : [])]) {
+            for (const shape of [null, ...extra(r), ...(has("martyr") ? [{ id: "martyr", martyr: true }] : []), ...healShapes(r, die, has, { dc: "spell", opposed })]) {
                 actions.push({
-                    id: shape ? `${h.id}-${shape.id}` : h.id, kind: "custom", cost: shape ? 3 : 2, traits: ["healing", "manipulate", "vitality"], resource: { slot: r }, feature: shape ? shape.id : "heal",
+                    id: shape ? `${h.id}-${shape.id}` : h.id, kind: "custom", cost: shape && !has("spellshape-channel") ? 3 : 2, traits: ["healing", "manipulate", "vitality"], resource: { slot: r }, feature: shape ? shape.id : "heal",
                     candidates: (fight, actor) => alliesOf(fight, actor).filter((a) => !a.dead && a.hp < a.maxHp && distance(actor, a) <= 30 && (!shape?.martyr || a !== actor)).map((a) => ({ targets: [a] })),
-                    score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: { kind: "heal", formula: h.formula }, targets: cand.targets }, state) + (shape ? (shape.martyr ? 0 : 0.6 * Math.max(1, threatPerAction(fight, cand.targets[0]))) - 0.5 * Math.max(1, threatPerAction(fight, actor)) : 0),
+                    score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: { kind: "heal", formula: h.formula }, targets: cand.targets }, state) + (shape ? (!shape.mods ? shape.gain?.(fight, actor, cand.targets[0]) ?? 0 : 0.6 * Math.max(1, threatPerAction(fight, cand.targets[0]))) - 0.5 * Math.max(1, threatPerAction(fight, actor)) : 0),
                     run: (fight, actor, choice) => {
                         const t = choice.targets[0];
                         let amount = rollFormula(h.formula, fight.rng);
@@ -347,6 +363,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
                             amount += Math.max(0, lost);
                         }
                         heal(fight, actor, t, amount, shape?.id ?? "heal");
+                        shape?.then?.(fight, actor, t);
                         if (shape?.mods) addEffect(t, { slug: shape.id, feature: shape.id, modifiers: shape.mods, expiry: { of: t.id, phase: "end", turns: 1 } }, actor.id);
                         // Communal Healing (2nd): the cleric (or another) regains the spell's rank.
                         if (has("communal-healing") && t !== actor) heal(fight, actor, actor, r, "communal-healing");
@@ -358,8 +375,12 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             actions.push({
                 id: `${h.id}-area`, kind: "custom", cost: fast ? 2 : 3, traits: ["healing", "manipulate", "vitality"], resource: { slot: r }, feature: fast ? "fast-channel" : "heal",
                 candidates: (fight, actor) => {
-                    const hurt = alliesOf(fight, actor).filter((a) => !a.dead && a.hp < a.maxHp && distance(actor, a) <= 30);
-                    return hurt.length >= 2 ? [{ targets: hurt }] : [];
+                    const mend = (feet) => alliesOf(fight, actor).filter((a) => !a.dead && a.hp < a.maxHp && distance(actor, a) <= feet);
+                    const hurt = mend(30);
+                    // Directed Channel (4th): a 60-foot cone, where it reaches more of them.
+                    const cone = has("directed-channel") ? directed(fight, actor, mend(60)) : [];
+                    const best = cone.length > hurt.length ? cone : hurt;
+                    return best.length >= 2 ? [{ targets: best }] : [];
                 },
                 score: (fight, actor, cand, state) => cand.targets.reduce((s, t) => s + scoreOf(fight, actor, { action: { kind: "heal", formula: `${r}${die}` }, targets: [t] }, state), 0),
                 run: (fight, actor, choice) => {
@@ -372,13 +393,14 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         // Fortitude against the spell DC, 30 feet with two actions. Cast Down knocks a damaged target prone; Sap Life
         // returns the rank to the cleric.
         if (font === "harmful") {
+            if (has("directed-channel") || has("selective-energy")) actions.push(harmArea({ r: top, harmDie, has, fast: has("fast-channel") }));
             for (let r = 1; r <= top; r++) {
                 const harm = { id: `harm-${r}`, feature: "harm", kind: "save", cost: 2, dc: "spell", save: "fortitude", basic: true, damage: `${r}${harmDie}`, type: "void", range: 30, resource: { slot: r }, traits: ["manipulate", "void"], ...(has("void-siphon") ? { effects: { criticalFailure: [{ type: "condition", slug: "drained", value: 1 }] } } : {}) };
                 if (r === top) {
                     actions.push(sapping(harm, has("sap-life"), r));
                     if (has("cast-down")) {
                         const prone = [{ type: "condition", slug: "prone" }];
-                        actions.push(sapping({ ...harm, id: `harm-${r}-cast-down`, feature: "cast-down", cost: 3, effects: { success: prone, failure: prone, criticalFailure: prone } }, has("sap-life"), r));
+                        actions.push(sapping({ ...harm, id: `harm-${r}-cast-down`, feature: "cast-down", cost: has("spellshape-channel") ? 2 : 3, effects: { success: prone, failure: prone, criticalFailure: prone } }, has("sap-life"), r));
                     }
                 }
             }
@@ -441,34 +463,56 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     // Magic Hands (6th): Treat Wounds in d10s (+1 a die) and + the level.
     if (has("magic-hands")) tw.bonus += level + 2;
     const standing = [];
-    if (has("emblazon-armament") && martial) standing.push({ slug: "emblazon-armament", feature: "emblazon-armament", modifiers: [{ domains: ["strike-damage"], value: 1, type: "status" }] });
+    // emblazon-energy.json (8th): fire in place of the symbol's +1.
+    if (has("emblazon-energy") && martial) standing.push({ slug: "emblazon-energy", feature: "emblazon-energy", modifiers: [], extraDamage: [{ damage: domains.some((d) => d.name === "fire") ? "1d6" : "1d4", type: "fire" }] });
+    else if (has("emblazon-armament") && martial) standing.push({ slug: "emblazon-armament", feature: "emblazon-armament", modifiers: [{ domains: ["strike-damage"], value: 1, type: "status" }] });
     const cfg = {
         level, divineWeapon: has("divine-weapon"), replenishment: has("replenishment-of-war"), sharedReplenishment: has("shared-replenishment"),
         inviolable: has("inviolable"), eternalBless: has("eternal-blessing"), eternalBane: has("eternal-bane"), channelingBlock: has("channeling-block") && shielded,
         rapidResponse: has("rapid-response"), shieldOfFaith: has("shield-of-faith"), surgingFocus: has("surging-focus"), auraDC: creed ? "class" : "spell",
     };
+    const religion = skillModifier(c.attr.wis, has("sapping-symbol") ? primarySkill(level) : 1, level);
+    const extra = { has, level, harmDie, weapon, shielded, martial, top, spellAttack: c.spellAttack, religion };
+    const focus = domains.length + domains.filter((d) => d.advanced).length;
     const reactions = [...(shielded ? ["shield-block"] : []), ...(creed && level >= 9 ? ["reactive-strike"] : [])];
     return {
         id: seat, name: "Cleric", side: "party", level, subclass: doctrine, traits: [sanctity],
         formation: martial ? "front" : "back",
         hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC,
-        skills: { medicine: skillModifier(c.attr.wis, medicine, level), religion: skillModifier(c.attr.wis, 1, level) },
+        skills: { medicine: skillModifier(c.attr.wis, medicine, level), religion },
         medicine: tw,
         ...(shielded ? { shield: { ac: 2, hardness: shieldHardness(level) + (has("emblazon-armament") ? 1 : 0) } } : {}),
         ...(reactions.length ? { reactions } : {}),
         ...(standing.length ? { standing } : {}),
         saveAdjustments,
-        resources: { slots, ...(has("domain-initiate") ? { focus: 1 } : {}) },
+        resources: { slots, ...(focus ? { focus: Math.min(3, focus) } : {}) },
         // selective-energy.json (6th): a Heal or Harm area leaves out the creatures the cleric names: damaging areas catch foes alone.
         actions: has("selective-energy") ? actions.map((a) => (a.area && a.area.type !== "single" && (a.damage || a.kind === "save") ? { ...a, affects: "enemies" } : a)) : actions,
         ...(reference ? {} : {
-            plugins: [clericPlugin(cfg), martialPlugin({}), ...(has("premonition-of-clarity") ? [clarityPlugin({ shared: has("shared-clarity") })] : []), ...(has("steady-spellcasting") ? [steadyPlugin()] : [])],
-            policy: { score: (cand, { actor, state }) => (martialAllowed(actor, cand.action, cand.targets?.[0], state) ? undefined : 0) },
+            plugins: [clericPlugin(cfg), martialPlugin({}), ...holy.plugins, ...(WATCHES.some(has) ? [extraPlugin(extra)] : []), ...(has("premonition-of-clarity") ? [clarityPlugin({ shared: has("shared-clarity") })] : []), ...(has("steady-spellcasting") ? [steadyPlugin()] : [])],
+            policy: { score: (cand, { fight, actor, state, base }) => {
+                const a = cand.action;
+                if (!martialAllowed(actor, a, cand.targets?.[0], state)) return 0;
+                // The Harm a hit carries (Channel Smite): the generic read of a Strike prices its riders' conditions, not their damage.
+                if (a.feature === "channel-smite") {
+                    const { p } = strikeOutlook(fight, actor, a, cand.targets[0], { attacksMade: state.attacksMade });
+                    return base + Math.min(cand.targets[0].hp, (p[2] + 2 * p[3]) * averageOf(`${a.resource.slot}${harmDie}`));
+                }
+                // Raised with Sapping Symbol, the symbol waits for the next melee blow.
+                if (a.id === "raise-symbol" && has("sapping-symbol") && !actor.reactionUsed) {
+                    const by = foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= 10 && !actor.memory.sapped?.has(f.id))[0];
+                    return base + (by ? 0.6 * effectValue(fight, actor, by, { type: "condition", slug: "enfeebled", value: 1, duration: { turns: 3 } }) : 0);
+                }
+                return undefined;
+            } },
         }),
         coverage: { modelled: [`${doctrine} doctrine`, ...[...chosen].filter((s) => ALL_PLAYED.includes(s))], unmodelled: [] },
     };
 }
 
+
+/** The feats of cleric/extras.mjs that answer something, or last. */
+const WATCHES = ["domain-focus", "emblazon-antimagic", "sapping-symbol", "divine-rebuttal", "deitys-protection", "swift-banishment", "rebounding-smite", "remediate", "resurrectionist", "avatars-protection"];
 
 /** Harm as a save, with Sap Life's rank back to the cleric when it damages someone. */
 function sapping(harm, sap, rank) {
