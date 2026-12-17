@@ -47,10 +47,11 @@ import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { strikeEV } from "../engine/ev.mjs";
 import { moveToward, pushAway } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, saveOf } from "../engine/state.mjs";
-import { effectValue, threatPerAction, pressureOn } from "../policy/greedy.mjs";
+import { effectValue, threatPerAction, pressureOn, scoreOf } from "../policy/greedy.mjs";
 import { cantripRank, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
 import { EFFORTLESS, ONE_MINUTE, castSpell, forceBarrage, casterPlugin, casterPolicy, coverageOf, lineFor, markAll, quickenAllies, rounds, withShapes } from "./wizard.mjs";
 import { paizoItem } from "../catalogue.mjs";
+import { extraActions, extraCompositions, extraPlugin } from "./bard/extras.mjs";
 
 /** GM Core's DCs by level (Table 10–5), for Lingering Composition's "standard-difficulty DC of a level". */
 const LEVEL_DC = [14, 15, 16, 18, 19, 20, 22, 23, 24, 26, 27, 28, 30, 31, 32, 34, 35, 36, 38, 39, 40];
@@ -125,49 +126,54 @@ const PLAYED = [
     "inspirational-focus", "shared-assault", "allegro", "soothing-ballad", "vigorous-anthem", "courageous-onslaught",
     "studious-capacity", "earworm", "deep-lore", "discordant-voice", "eternal-composition", "fatal-aria", "perfect-encore",
     "symphony-of-the-muse", "effortless-concentration", "well-versed",
+    "song-of-strength", "emotional-push", "triple-time", "educate-allies", "accompany", "reflexive-courage", "house-of-imaginary-walls", "ode-to-ouroboros", "symphony-of-the-unfettered-heart",
+    "reverberate", "musical-summons", "triumphant-inspiration", "resounding-finale", "all-in-my-head", "pied-piping", "zoophonic-composition",
 ];
+/** The feats a feat is built on (a muse's, by the muse): without it, it does nothing. */
+const AFTER = { "educate-allies": "well-versed" };
+const MUSE_ONLY = { "song-of-strength": "warrior", "reflexive-courage": "warrior", "triumphant-inspiration": "warrior", "musical-summons": "zoophonia", "zoophonic-composition": "zoophonia", "resounding-finale": "maestro" };
 
 const INERT = (reason, slugs) => markAll("inert", reason, slugs);
-const UNMODELLED = (reason, slugs) => markAll("unmodelled", reason, slugs);
 
 export const meta = {
     id: "bard",
     catalogue: { class: "bard" }, name: "Bard",
     subclasses: Object.keys(MUSES), defaultSubclass: "enigma",
     slots: {
-        1: ["hymn-of-healing", "reach-spell"],
-        2: ["uplifting-overture", "multifarious-muse", "bestial-snarling", "cantrip-expansion"],
-        4: ["rallying-anthem", "courageous-advance"],
-        6: ["dirge-of-doom", "harmonize", "defensive-coordination", "steady-spellcasting"],
-        8: ["fortissimo-composition", "reflexive-courage", "songbirds-call", "call-and-response"],
-        10: ["quickened-casting", "courageous-assault"],
-        12: ["inspirational-focus", "shared-assault"],
-        14: ["earworm", "allegro", "soothing-ballad", "vigorous-anthem"],
-        16: ["effortless-concentration", "courageous-onslaught", "studious-capacity"],
-        18: ["eternal-composition", "discordant-voice", "deep-lore"],
-        20: ["perfect-encore", "symphony-of-the-muse", "fatal-aria"],
+        1: ["hymn-of-healing", "reach-spell", "well-versed"],
+        2: ["uplifting-overture", "multifarious-muse", "bestial-snarling", "cantrip-expansion", "song-of-strength", "emotional-push"],
+        4: ["rallying-anthem", "courageous-advance", "triple-time", "zoophonic-composition"],
+        6: ["dirge-of-doom", "harmonize", "defensive-coordination", "steady-spellcasting", "educate-allies"],
+        8: ["fortissimo-composition", "reflexive-courage", "songbirds-call", "call-and-response", "accompany"],
+        10: ["quickened-casting", "courageous-assault", "house-of-imaginary-walls", "ode-to-ouroboros", "symphony-of-the-unfettered-heart"],
+        12: ["inspirational-focus", "shared-assault", "reverberate"],
+        14: ["earworm", "allegro", "soothing-ballad", "vigorous-anthem", "musical-summons", "triumphant-inspiration"],
+        16: ["effortless-concentration", "courageous-onslaught", "studious-capacity", "resounding-finale"],
+        18: ["eternal-composition", "discordant-voice", "deep-lore", "all-in-my-head"],
+        20: ["perfect-encore", "symphony-of-the-muse", "fatal-aria", "pied-piping"],
     },
     handles: PLAYED,
+    partial: {
+        "song-of-strength": "the bonus to Athletics checks, not to the DCs against them",
+        "reflexive-courage": "a Strike with a rapier; a critical hit does not disrupt the action",
+        "triumphant-inspiration": "the warrior then fights in front, with a rapier",
+        "house-of-imaginary-walls": "believed for its round, and priced for the foes that would not",
+        "symphony-of-the-unfettered-heart": "one ally",
+        "musical-summons": "Summon Animal a rank under the highest, with Courageous Anthem",
+        "zoophonic-composition": "with the animal Musical Summons calls; no other is ever there",
+        "pied-piping": "30 feet; who fails loses a turn, or less if the party strikes it; nobody is turned into a minion",
+        "all-in-my-head": "a blow that would fell the bard leaves it out cold and not dying",
+        accompany: "with a Focus Point to spare, or a slot a rank above the ally's",
+    },
     marks: {
         ...INERT("a skill or exploration benefit: nothing in a fight", ["versatile-performance", "zoophonic-communication", "uplifting-overture", "song-of-marching", "ritual-researcher", "ears-of-the-forest", "eclectic-skill", "annotate-composition", "earworm", "esoteric-polymath", "eclectic-polymath", "impossible-polymath", "versatile-signature"]),
         ...INERT("its effect hides or reshapes a performance; a 60-ft emanation already reaches the whole party on the grid", ["melodious-spell", "directed-audience", "in-tune", "unusual-composition"]),
-        ...UNMODELLED("not played: «the benchmark's creatures use no auditory, visual or sonic effects, and impose no condition it would answer» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)", ["educate-allies", "reverberate", "resounding-finale", "symphony-of-the-unfettered-heart"]),
-        ...UNMODELLED("not played: «no benchmark ally rolls Athletics, and no benchmark creature Shoves or Trips» held only for the synthetic enemies; the bestiary's creatures make it matter (#195)", ["song-of-strength"]),
-        ...INERT("needs an animal companion or summon, which no bard Build here has", ["zoophonic-composition", "chorus-companion", "pack-performance"]),
+        ...INERT("needs an animal companion, or a foe that counteracts or disrupts the bard's spells (#299)", ["chorus-companion", "pack-performance"]),
         ...INERT("the repertoire table already heightens every combat spell it knows", ["ultimate-polymath"]),
         ...INERT("more cantrips known change no fight: three combat cantrips are already known", ["cantrip-expansion"]),
         ...INERT("a critical specialization for a bard who never Strikes in melee", ["bard-weapon-expertise"]),
         ...INERT("information only: a Recall Knowledge tells the party what the policy already reads straight from the creature, and no Build here is gated on a weakness it would reveal", ["bardic-lore", "loremasters-etude", "combat-reading", "assured-knowledge", "know-it-all", "enigmas-knowledge", "true-hypercognition"]),
         ...INERT("a sense for spirits and the unseen: the engine has no hidden or undetected creature for it to find", ["soulsight-bard"]),
-        ...UNMODELLED("the Default bard stands at the back and never fights in melee", ["reflexive-courage", "triumphant-inspiration"]),
-        ...UNMODELLED("summons are not modelled", ["musical-summons"]),
-        ...UNMODELLED("off-guard to one attacker only is not an engine condition", ["emotional-push"]),
-        ...UNMODELLED("a Speed bonus from an effect: the engine's Speed is the spec's", ["triple-time"]),
-        ...UNMODELLED("walls and terrain have no seat on the grid", ["house-of-imaginary-walls"]),
-        ...UNMODELLED("the engine has no hook before a creature dies of its dying value", ["ode-to-ouroboros"]),
-        ...UNMODELLED("nonlethal damage is not modelled", ["all-in-my-head"]),
-        ...UNMODELLED("fascination and control of a creature are not modelled", ["pied-piping"]),
-        ...UNMODELLED("supplying an ally's spell from the bard's slots is not modelled", ["accompany"]),
     },
 };
 
@@ -181,13 +187,18 @@ function featsFor(level, muse, picks) {
     }
     // Multifarious Muse (maestro): a 1st-level maestro feat (Lingering Composition) and the maestro's feats open.
     if (feats.has("multifarious-muse")) feats.add("lingering-composition");
+    for (const [f, needs] of Object.entries(AFTER)) if (feats.has(f) && !feats.has(needs)) feats.delete(f);
+    for (const [f, its] of Object.entries(MUSE_ONLY)) if (feats.has(f) && muse !== its && !(its === "maestro" && feats.has("multifarious-muse"))) feats.delete(f);
     // Fortissimo Composition needs the maestro muse; without it the Slot is empty.
     if (feats.has("fortissimo-composition") && muse !== "maestro" && !feats.has("multifarious-muse")) feats.delete("fortissimo-composition");
     return feats;
 }
 
+/** The feats of bard/extras.mjs that answer something, or must be taken down. */
+const WATCHES = ["emotional-push", "educate-allies", "accompany", "reflexive-courage", "house-of-imaginary-walls", "ode-to-ouroboros", "reverberate", "triumphant-inspiration", "resounding-finale", "all-in-my-head", "pied-piping"];
+
 /** Composition effects a bard leaves on allies; casting a composition ends the others (Composition Spells). */
-const COMPOSITION_EFFECTS = new Set(["courageous-anthem", "rallying-anthem"]);
+const COMPOSITION_EFFECTS = new Set(["courageous-anthem", "rallying-anthem", "song-of-strength", "triple-time"]);
 
 const COURAGEOUS = (value, turns) => ({
     slug: "courageous-anthem",
@@ -429,11 +440,24 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const comps = [anthem];
     if (has("rallying-anthem")) comps.push(rallying);
     if (has("dirge-of-doom")) comps.push(dirge);
+    comps.push(...extraCompositions({ has, rank: cr }));
+    // A warrior who takes Triumphant Inspiration fights in front, with a rapier (equipment/rapier.json: d6 piercing, deadly d8, finesse); Reflexive Courage swings one where the bard stands.
+    const melee = subclass === "warrior" && has("triumphant-inspiration");
+    const rapier = subclass === "warrior" && (melee || has("reflexive-courage")) ? weaponStrike(c, { id: "rapier", name: "Rapier", die: "d6", type: "piercing", traits: ["deadly-d8", "finesse"], attribute: "dex" }) : null;
+    const K = {
+        underMine: (fight, owner, a) => a.effects.some((e) => e.source === owner.id && COMPOSITION_EFFECTS.has(e.slug)),
+        sings: (fight, owner) => runningCompositions(fight, owner),
+        endMine: (fight, owner) => { for (const a of fight.combatants) a.effects = a.effects.filter((e) => !(e.source === owner.id && COMPOSITION_EFFECTS.has(e.slug))); },
+        anthem: (fight, owner, feature) => { for (const a of alliesOf(fight, owner)) if (isUp(a) && distance(owner, a) <= 60) addEffect(a, { feature, ...COURAGEOUS(1, 1), expiry: { of: owner.id, phase: "start", turns: 1 } }, owner.id); },
+        worth: (fight, owner) => scoreOf(fight, owner, { action: anthem, targets: alliesOf(fight, owner).filter(isUp) }),
+    };
+    const extra = { has, rank: cr, top, slots, level, performance, rapier };
+    const later = extraActions(K, extra);
     // spells/focus/allegro.json (14th): one ally quickened for 1 round.
     if (has("allegro")) comps.push(quickenAllies({ id: "allegro", name: "Allegro", cost: 1, rank: cr, turns: 1, traits: [...COMPOSITION_TRAITS], extra: { composition: true } }));
 
-    const actions = [...comps];
-    const focusSpells = [];
+    const actions = [...comps, ...later.actions, ...(melee ? [rapier] : [])];
+    const focusSpells = [...later.focus, ...(has("ode-to-ouroboros") ? ["ode-to-ouroboros"] : [])];
     // Lingering Composition (maestro's, or Multifarious Muse's): the anthem (and Rallying Anthem) for 1 action and a point.
     if (has("lingering-composition")) {
         for (const base of [anthem, ...(has("rallying-anthem") ? [rallying] : [])]) {
@@ -590,7 +614,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const coverage = coverageOf(feats, { handles: new Set(PLAYED), marks: meta.marks });
     const focus = Math.min(3, 1 + focusSpells.length);
     return {
-        id: seat, name: "Bard", side: "party", level, formation: "back",
+        id: seat, name: "Bard", side: "party", level, formation: melee ? "front" : "back",
         hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC,
         skills: { performance, occultism: skillModifier(c.attr.int, primarySkill(level), level) },
         saveAdjustments: saveAdjustmentsAt("bard", level),
@@ -604,6 +628,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         plugins: [
             compositions({ level, performance, feats, cha: c.attr.cha }),
             casterPlugin({ feats, refill: has("inspirational-focus"), label: "bard" }),
+            ...(WATCHES.some(has) ? [extraPlugin(K, extra)] : []), ...later.plugins,
         ],
         coverage: { ...coverage, modelled: [...coverage.modelled, paizoItem(MUSES[subclass].feature)?.name ?? subclass] },
         notes: { muse: subclass, feats: [...feats] },

@@ -584,12 +584,15 @@ export function buffAction(fight, actor, choice) {
     }
 }
 
+/** A creature's Speed now: its spec's, and the best `speedBonus` an effect gives it (Triple Time). */
+export const speedOf = (c) => (c.spec.speed ?? 25) + Math.max(0, ...c.effects.map((e) => e.speedBonus ?? 0));
+
 /** Move up to Speed toward (or away from) a point, stopping at `stopAt` feet from it. */
 /**
  * Stride toward `toward` — a creature, a creature's `position`, or a point — stopping within `stopAt` of it on a
  * free square, flanking if it can (engine/grid.mjs moveToward). `feet` defaults to the actor's Speed.
  */
-export function stride(fight, actor, toward, stopAt, feet = actor.spec.speed ?? 25) {
+export function stride(fight, actor, toward, stopAt, feet = speedOf(actor)) {
     if (cannotMove(actor)) return 0;
     const target = toward?.spec ? toward : fight.combatants.find((c) => c.position === toward) ?? toward;
     return moveToward(fight, actor, target, feet, stopAt);
