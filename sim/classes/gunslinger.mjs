@@ -727,7 +727,7 @@ function featActions(cfg) {
             candidates: (fight, actor) => (!stateOf(actor).loaded && !stateOf(actor).jammed ? foesOf(fight, actor).filter((f) => distance(actor, f) <= cfg.gun.range).map((f) => ({ targets: [f] })) : []),
             score: (fight, actor, cand, state) => {
                 const { p, damage } = strikeOutlook(fight, actor, cfg.gun, cand.targets[0], { attacksMade: state.attacksMade });
-                return (p[2] + p[3]) * damage[3] - 0.5 * threatPerAction(fight, actor);
+                return (p[2] + p[3]) * damage[3];
             },
             run: (fight, actor, choice) => {
                 stateOf(actor).loaded = true;

@@ -9,6 +9,7 @@
  * functions below so a class policy builds on them rather than starting again.
  */
 import { averageOf } from "../rules/dice.mjs";
+import { applyIWR } from "../rules/damage.mjs";
 import { FORBIDS, NO_TURN, cannotMove, has } from "../rules/conditions.mjs";
 import { DEGREES } from "../rules/degree.mjs";
 import { affordable, areaTargets, costOf, traitsOf } from "../engine/actions.mjs";
@@ -100,6 +101,14 @@ function pressureOf(fight, target) {
     return total;
 }
 
+/** A round of `effect`'s persistent damage past what its bearer already takes of that type (the larger stays), its immunities and the rest read. */
+function persistentGain(bearer, effect) {
+    const type = effect.damageType ?? "untyped";
+    const round = (formula) => applyIWR(new Map([[type, averageOf(formula)]]), bearer.spec.iwr).total;
+    const held = bearer.persistent.filter((p) => p.type === type).reduce((m, p) => Math.max(m, round(p.formula)), 0);
+    return Math.max(0, round(effect.formula) - held);
+}
+
 /**
  * Hit-point worth of putting `effect` on `target` (negative for a self-inflicted one). Heuristics, tuned to steer:
  * an action denied is worth the target's threat per action, a −1 to its numbers about a twentieth of what moves.
@@ -113,7 +122,7 @@ export function effectValue(fight, actor, target, effect, { held = false } = {})
     const pressure = pressureOn(fight, who);
     const v = effect.value ?? 1;
     const turns = effect.duration?.turns ?? 1;
-    if (effect.type === "persistent") return sign * Math.min(who.hp, averageOf(effect.formula) * 3.3);
+    if (effect.type === "persistent") return sign * Math.min(who.hp, persistentGain(who, effect) * 3.3);
     if (effect.type === "push") return sign * 0.5 * threat;
     if (effect.type === "effect") return 0;
     if (effect.type !== "condition" || (!held && has(who, effect.slug))) return 0;
@@ -224,7 +233,7 @@ export function effectsWorth(fight, actor, target, effects = []) {
         if (!bearer) continue;
         const sign = bearer.side === actor.side ? -1 : 1;
         if (e.type === "condition") total += sign * conditionPrice(fight, bearer, e.slug, e.value ?? 1) * roundsOf(e);
-        else if (e.type === "persistent") total += sign * Math.min(bearer.hp, 1.7 * averageOf(e.formula));
+        else if (e.type === "persistent") total += sign * Math.min(bearer.hp, 1.7 * persistentGain(bearer, e));
     }
     return total;
 }
@@ -604,10 +613,85 @@ function scored(fight, actor, state) {
     });
 }
 
+/** What an attack that is not a plain Strike keeps of its worth as the second and the third of a turn. */
+const MAP_KEEPS = { normal: [1, 0.55, 0.25], agile: [1, 0.65, 0.4] };
+
+const NONE = new Set();
+
+/** What an option is worth after `attacks` more attacks: a Strike reads its own odds at that penalty, anything else the usual share. */
+function afterAttacks(fight, actor, x, made, attacks) {
+    if (!x.attack || !attacks || made >= 2) return x.s;
+    x.later ??= [];
+    const n = Math.min(2, made + attacks);
+    if (x.later[n] == null) {
+        const { action, targets } = x.cand ?? {};
+        if (action?.kind === "strike") {
+            const now = strikeEV(fight, actor, action, targets[0], { attacksMade: made });
+            x.later[n] = now > 0 ? (x.s * strikeEV(fight, actor, action, targets[0], { attacksMade: n })) / now : 0;
+        } else {
+            const keeps = x.traits.has("agile") ? MAP_KEEPS.agile : MAP_KEEPS.normal;
+            x.later[n] = (x.s * keeps[n]) / keeps[made];
+        }
+    }
+    return x.later[n];
+}
+
+/**
+ * Choices a turn makes once: a second raised shield, the same buff again or another free action of the same kind adds
+ * nothing. A Stride may repeat: a creature out of reach is priced by it alone, each one standing for an action of the
+ * offence it closes to make.
+ */
+const ONCE = new Set(["buff", "raise-shield", "step", "check", "stand", "sustain"]);
+
+/**
+ * The choice that begins the best turn (#209): each is worth its own score and what the actions it leaves over could
+ * still do, so a three-action spell must beat a two-action one and a Strike, not the spell alone. The rest of the turn
+ * is filled from the same scores, read once: later attacks at what the multiple attack penalty leaves them, one
+ * flourish a turn, and what a turn does once counted once. Between turns worth the same, the bigger part goes first.
+ *
+ * Closing in deals nothing itself: it is worth the action it saves next turn (about a third attack) and the attacks it
+ * brings into reach now, when it gets there.
+ */
+function bestStart(fight, actor, list, state) {
+    const options = list.filter((x) => x.s > 0).map((x) => {
+        const traits = traitsOf(x.cand.action);
+        return { ...x, cost: costOf(x.cand.action), traits, attack: traits.has("attack"), counted: x.cand.action.attacksCounted ?? 1, flourish: traits.has("flourish"), key: x.cand.sustain?.key ?? x.cand.action, once: ONCE.has(x.cand.action.kind) || costOf(x.cand.action) === 0 };
+    });
+    if (options.length <= 1) return options[0] ?? null;
+    const left = state.actionsLeft;
+    const made = state.attacksMade ?? 0;
+    // Only the best few can fill what is left: of each length, three attacks and four others.
+    const pool = [];
+    for (const cost of [1, 2]) {
+        const same = options.filter((x) => x.cost === cost).sort((a, b) => b.s - a.s);
+        pool.push(...same.filter((x) => x.attack).slice(0, 3), ...same.filter((x) => !x.attack).slice(0, 4));
+    }
+    const fill = (actions, taken, attacks, flourished, closed = null) => {
+        let best = 0;
+        for (const x of closed ? [...pool, closed] : pool) {
+            if (closed && x.cand?.approach) continue;
+            if (x.cost > actions || (flourished && x.flourish) || (x.once && taken.some((t) => t.key === x.key))) continue;
+            const own = x.cand?.approach ? 0.5 * x.s : afterAttacks(fight, actor, x, made, attacks);
+            const v = own + (actions > x.cost ? fill(actions - x.cost, [...taken, x], attacks + (x.attack ? x.counted : 0), flourished || x.flourish, closed) : 0);
+            if (v > best) best = v;
+        }
+        return best;
+    };
+    let best = null;
+    for (const x of options) {
+        let closed = null;
+        if (x.cand.approach && distance(actor, x.cand.targets[0]) - (actor.spec.speed ?? 25) <= x.cand.stopAt) closed = { s: threatPerAction(fight, actor), cost: 1, traits: NONE, attack: true, counted: 1, key: "closed" };
+        const total = (x.cand.approach ? 0.5 * x.s : x.s) + (left > x.cost ? fill(left - x.cost, [x], x.attack ? x.counted : 0, x.flourish, closed) : 0);
+        if (!best || total > best.total + 1e-9 || (total > best.total - 1e-9 && x.s > best.x.s)) best = { x, total };
+    }
+    return best.x;
+}
+
 /**
  * The best candidate worth taking, or null to end the turn. Focus (#159) chooses the target, not the action: within
  * each action its candidates are ranked by score weighed by Priority, and the actions then compete on their own
- * scores — so a blast is aimed at the foe the side most wants gone without ever outranking a better area.
+ * scores, each with what it leaves the turn to do (`bestStart`) — so a blast is aimed at the foe the side most wants
+ * gone without ever outranking a better area.
  */
 export function choose(fight, actor) {
     const list = scored(fight, actor, actor);
@@ -619,9 +703,7 @@ export function choose(fight, actor) {
         const held = byAction.get(key);
         if (!held || w > held.w) byAction.set(key, { ...x, w });
     }
-    let best = null;
-    for (const x of byAction.values()) if (!best || x.s > best.s) best = x;
-    return best?.cand ?? null;
+    return bestStart(fight, actor, [...byAction.values()], actor)?.cand ?? null;
 }
 
 /**
@@ -641,12 +723,20 @@ export function planValue(fight, actor, actions, attacksMade = 0) {
 function planTurn(fight, actor, actions, attacksMade) {
     // `sustained`: the spells a plan has already Sustained, so a Sustain (or a free one) is counted once.
     const state = { actionsLeft: actions, attacksMade, sustained: new Set() };
+    const done = new Set();
     let total = 0;
     for (let guard = 0; guard < 6 && state.actionsLeft > 0; guard++) {
-        const list = scored(fight, actor, state).filter((x) => x.cand.action.kind !== "stand");
-        let best = null;
-        for (const x of list) if (x.s > 0 && (!best || x.s > best.s)) best = x;
+        // A plan rolls nothing, so what a turn does once is struck off as it is taken.
+        const byAction = new Map();
+        for (const x of scored(fight, actor, state)) {
+            const { action } = x.cand;
+            if (action.kind === "stand" || !(x.s > 0) || (done.has(action) && (costOf(action) === 0 || (ONCE.has(action.kind) && action.kind !== "sustain")))) continue;
+            const held = byAction.get(x.cand.sustain?.key ?? action);
+            if (!held || x.s > held.s) byAction.set(x.cand.sustain?.key ?? action, x);
+        }
+        const best = bestStart(fight, actor, [...byAction.values()], state);
         if (!best) break;
+        done.add(best.cand.action);
         total += best.s;
         state.actionsLeft -= costOf(best.cand.action);
         if (traitsOf(best.cand.action).has("attack")) state.attacksMade += best.cand.action.attacksCounted ?? 1;

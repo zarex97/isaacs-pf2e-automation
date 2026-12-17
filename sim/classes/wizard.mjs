@@ -665,8 +665,8 @@ export function withShapes(actions, feats, { top, mastery = false, level = null 
 
 /**
  * The casters' policy: the greedy one, with a lasting condition (slowed for a minute) valued over 3 rounds rather than
- * its full duration — a fight lasts about four, and buffs are already valued over three. A spellshape variant pays for
- * its extra action at the caster's own threat per action; a Quickened cast saves one, once a day. `gate(cand, ctx)`
+ * its full duration — a fight lasts about four, and buffs are already valued over three. What a
+ * spellshape's extra action costs, and a Quickened cast saves (once a day), is weighed by the turn's plan (greedy.mjs). `gate(cand, ctx)`
  * answers first for class rules (a number, or undefined to fall through).
  */
 export function casterPolicy(gate) {
@@ -693,11 +693,7 @@ export function casterPolicy(gate) {
                 changed = true;
             }
             if (a.shape) {
-                s += (SPELLSHAPES[a.shape]?.worth?.(fight, actor, cand) ?? 0) - (a.shapeCost ?? 1) * 0.8 * threatPerAction(fight, actor);
-                changed = true;
-            }
-            if (a.quickened) {
-                s += 0.5 * threatPerAction(fight, actor);
+                s += (SPELLSHAPES[a.shape]?.worth?.(fight, actor, cand) ?? 0);
                 changed = true;
             }
             return changed ? s : undefined;

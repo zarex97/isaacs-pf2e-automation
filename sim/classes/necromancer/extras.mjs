@@ -250,7 +250,7 @@ const damageOf = (a) => (Array.isArray(a.damage) ? a.damage.filter((d) => !d.per
 
 /** infuse-void.json (8th), 1 action: a grave spell's damage comes with its rank in void. `struck` names the grave spells that deal damage at once. */
 export function infused(actions, r, struck) {
-    const gain = (fight, owner, cand) => 0.8 * r * cand.targets.length - 0.8 * threatPerAction(fight, owner);
+    const gain = (fight, owner, cand) => 0.8 * r * cand.targets.length;
     return actions.filter((a) => struck.has(a.id) && (a.cost ?? 1) <= 2).map((a) => ({
         ...a, id: `${a.id}-infused`, name: `${a.name} [Infuse Void]`, cost: a.cost + 1, infused: r,
         ...(a.kind === "custom" ? { score: (fight, owner, cand, state) => a.score(fight, owner, cand, state) + gain(fight, owner, cand) } : { worth: gain }),

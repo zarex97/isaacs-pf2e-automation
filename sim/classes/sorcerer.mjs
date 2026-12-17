@@ -599,7 +599,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
                     const foes = foesOf(fight, actor).filter((f) => distance(actor, f) <= (a.range ?? 30));
                     return foes.length >= 2 ? [{ targets: foes.slice(0, 2) }] : [];
                 },
-                score: (fight, actor, cand) => strikeEV(fight, actor, a, cand.targets[0]) + 0.5 * strikeEV(fight, actor, a, cand.targets[1]) - 0.8 * threatPerAction(fight, actor),
+                score: (fight, actor, cand) => strikeEV(fight, actor, a, cand.targets[0]) + 0.5 * strikeEV(fight, actor, a, cand.targets[1]),
                 run: (fight, actor, choice) => {
                     const made = actor.attacksMade;
                     strike(fight, actor, { action: a, targets: [choice.targets[0]] }, { attacksMade: made });

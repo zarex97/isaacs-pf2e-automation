@@ -46,7 +46,7 @@
 import { AREA_CAP, dealDamage, heal, saveAction, sustainSpell } from "../engine/actions.mjs";
 import { alliesOf, distance, foesOf, isUp } from "../engine/state.mjs";
 import { endSustained } from "../engine/sustain.mjs";
-import { bestSustain, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
+import { bestSustain, pressureOn, scoreOf } from "../policy/greedy.mjs";
 import { addEffect, removeCondition } from "../rules/conditions.mjs";
 import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { FAILURE, SUCCESS } from "../rules/degree.mjs";
@@ -678,7 +678,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         resources: { slots, focus },
         reactions: [],
         actions,
-        policy: casterPolicy((cand, ctx) => more(cand, ctx) ?? (cand.action.shape === "spiritual-expansion-spell" ? ctx.base - 0.8 * threatPerAction(ctx.fight, ctx.actor) : undefined)),
+        policy: casterPolicy((cand, ctx) => more(cand, ctx)),
         plugins: [animistPlugin(cfg), casterPlugin({ feats: casterFeats, label: "animist" }), ...(stands ? [vesselPlugin(K, cfg)] : []), ...(watches ? [extraPlugin(K, cfg)] : []), ...forms.flatMap((f) => f.plugins), ...(attuned.includes(WITNESS) && level >= 17 ? [judgmentPlugin()] : [])],
         ...(feats.has("cycle-of-souls") && practice === "liturgist" ? { freeSustain: { feature: "cycle-of-souls", spellsOnly: false } } : {}),
         coverage,

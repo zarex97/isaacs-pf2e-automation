@@ -27,7 +27,7 @@ import { addCondition, addEffect, cannotMove, concealmentDC, has, modifiersOn, r
 import { applyIWR, instancesOf, readDamage, rollDamage } from "../rules/damage.mjs";
 import { iwrAgainst } from "./iwr.mjs";
 import { rollFormula } from "../rules/dice.mjs";
-import { alliesOf, distance, featureOf, foesOf, hasTrait, isRanged, isUp, reachOf, saveOf, skillOf } from "./state.mjs";
+import { alliesOf, distance, featureOf, foesOf, grantedBy, hasTrait, isRanged, isUp, reachOf, saveOf, skillOf } from "./state.mjs";
 import { cornerAt, centreOf, coverBetween, flanks, inArea, inFog, inReach, lineOfEffect, moveToward, pushAway, retreat } from "./grid.mjs";
 import { fileCredits, resolveRoll } from "./resolve.mjs";
 import { begin as beginSustained, markSustained, restamp, snapshot, watch as watchSustained } from "./sustain.mjs";
@@ -345,7 +345,9 @@ export function dealDamage(fight, { actor, target, byType, crit = false, physica
         fight.telemetry.add(actor.seat, "rawDamage", amount);
         fight.telemetry.add(actor.seat, "effectiveDamage", effective, feature);
     }
-    fight.telemetry.add(target.seat, "damageTaken", effective);
+    // Temporary Hit Points are not the party's own: what they absorb is no loss, but damage their giver kept off (#209).
+    fight.telemetry.add(target.seat, "damageTaken", effective - fromTemp);
+    fight.telemetry.add(target.tempFrom ?? target.seat, "mitigated", fromTemp, "temporary Hit Points");
     fight.emit("damage", { actor, target, amount, effective, crit, feature, byType });
     if (target.hp <= 0) knockOut(fight, target, crit, actor);
     else if (valueOf(target, "dying") > 0) worsenDying(fight, target, crit ? 2 : 1, actor);
@@ -640,7 +642,9 @@ export function execute(fight, actor, choice) {
     // A sustained spell: what it puts on the board is watched, so it can end with the spell (engine/sustain.mjs).
     const seen = watchSustained(fight, actor, action);
     actor.acting = action;
+    const granter = grantedBy(actor);
     perform(fight, actor, choice);
+    grantedBy(granter);
     actor.acting = null;
     if (seen) beginSustained(fight, actor, action, choice, seen);
     fight.emit("actionEnd", { actor, action, choice });

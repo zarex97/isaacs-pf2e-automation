@@ -602,7 +602,6 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             if (a.harmonized && n === 0 && runningCompositions(fight, actor, { harmonized: true })) return 0;
         }
         let s = base + (a.eternal ? 0.5 : 0);
-        if (a.cost === 2 && !a.harmonized) s -= 0.8 * threatPerAction(fight, actor);
         if (a.assault || a.onslaught) s += bestReactionStrike(fight, actor, cand.targets, a.onslaught ? 25 : 0)?.ev ?? 0;
         if (a.advance) s += cand.targets.some((x) => x !== actor && x.spec.actions.some((y) => y.kind === "strike" && !isRanged(y)) && foesOf(fight, x).every((f) => distance(x, f) > 5)) ? 0.8 * threatPerAction(fight, cand.targets[0]) : 0;
         if (a.vigorous) s += 0.5 * cand.targets.length * (3 + c.attr.cha);

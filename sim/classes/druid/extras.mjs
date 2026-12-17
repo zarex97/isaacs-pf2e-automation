@@ -85,7 +85,7 @@ export function formActions(u, { feats }) {
     return [{
         ...change, cost: 3, name: `${change.name} [Bizarre]`, feature: "bizarre-transformation",
         candidates: (fight, owner) => (best(fight, owner).v > 0 ? change.candidates(fight, owner) : []),
-        score: (fight, owner, cand) => change.score(fight, owner, cand) + 3 * best(fight, owner).v / Math.max(1, foesOf(fight, owner).length) - 0.8 * threatPerAction(fight, owner),
+        score: (fight, owner, cand) => change.score(fight, owner, cand) + 3 * best(fight, owner).v / Math.max(1, foesOf(fight, owner).length),
         run: (fight, owner, choice) => { owner.memory.formType = best(fight, owner).type; change.run(fight, owner, choice); },
     }, ...ENERGY.map((type) => ({ ...first, id: `${first.id}-${type}`, name: `${first.name} (${type})`, type, bizarre: type, feature: "bizarre-transformation" }))];
 }

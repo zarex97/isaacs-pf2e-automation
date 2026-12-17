@@ -20,7 +20,18 @@ export function asPosition(p) {
     return { x: 0, y: Math.round((p ?? 0) / 5) * 5 };
 }
 
+/** Whoever's ability is being resolved: temporary Hit Points gained meanwhile are its gift (`tempFrom`). */
+let granter = null;
+
+/** Name the granter, returning the one before it for the caller to put back. */
+export function grantedBy(c) {
+    const before = granter;
+    granter = c;
+    return before;
+}
+
 export function makeCombatant(spec, position = 0) {
+    let temp = 0;
     return {
         spec,
         id: spec.id,
@@ -30,7 +41,13 @@ export function makeCombatant(spec, position = 0) {
         level: spec.level ?? 1,
         maxHp: spec.hp,
         hp: spec.hp,
-        temp: 0,
+        // Temporary Hit Points, with who last raised them: what they absorb is damage that one kept off (#209).
+        get temp() { return temp; },
+        set temp(n) {
+            if (n > temp && granter) this.tempFrom = granter.seat;
+            temp = n;
+        },
+        tempFrom: null,
         position: asPosition(position),
         conditions: new Map(),
         effects: [],

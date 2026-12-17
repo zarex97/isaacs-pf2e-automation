@@ -631,6 +631,33 @@ const { party, squad } = await squadSetup();
     };
     check("rest: the medic who heals most treats, not the one with the higher modifier", restWith([treatWounds(25, 1), treatWounds(24, 3)]) > 10 + 30, true);
     check("party: an unknown party is refused, and the default is the whole party", [benchOf().party, (() => { try { benchOf({ party: "x" }); return "read"; } catch { return "refused"; } })()], ["full", "refused"]);
+    // Band v4's engine rules (#209).
+    {
+        const { Fight: F4 } = await import("../sim/engine/fight.mjs");
+        const { makeCombatant: mk, grantedBy } = await import("../sim/engine/state.mjs");
+        const { dealDamage: hurt } = await import("../sim/engine/actions.mjs");
+        const { choose: pickChoice } = await import("../sim/policy/greedy.mjs");
+        const { createRng: rngOf } = await import("../sim/lib/rng.mjs");
+        const man = (id, side, o = {}) => mk({ id, side, hp: 100, ac: 20, speed: 25, saves: { fortitude: 10, reflex: 10, will: 10 }, actions: [], ...o }, 0);
+        const a = man("a", "party"), giver = man("giver", "party"), foe = man("foe", "enemy");
+        const f = new F4({ party: [a, giver], enemies: [foe], rng: rngOf(1) });
+        a.persistent = [{ formula: "3", type: "fire", source: "foe" }, { formula: "7", type: "fire", source: "foe" }, { formula: "2", type: "bleed", source: "foe" }];
+        f.persistentDamage(a);
+        check("persistent damage: of one type only the larger counts; another type adds to it", 100 - a.hp, 9);
+        const before = f.telemetry.seat("a").damageTaken;
+        const was = grantedBy(giver);
+        a.temp = 10;
+        grantedBy(was);
+        hurt(f, { actor: foe, target: a, byType: new Map([["slashing", 15]]) });
+        check("temporary Hit Points: what they absorb is no loss of the party's, and is credited to who gave them",
+            [f.telemetry.seat("a").damageTaken - before, f.telemetry.seat("giver").mitigated, a.temp], [5, 10, 0]);
+        // Three one-action Strikes' worth against one long choice: the long one must beat the turn it displaces, not one action of it.
+        const blast = (cost, worth, id) => ({ id, kind: "custom", cost, traits: [], candidates: (fight, c) => [{ targets: [foe] }], score: () => worth, run: () => {} });
+        const turn = (actions) => { const c = man("c", "party", { actions }); c.actionsLeft = 3; const g = new F4({ party: [c], enemies: [foe], rng: rngOf(1) }); return pickChoice(g, c).action.id; };
+        check("policy: a long choice is weighed against the turn it displaces, not against one action of it",
+            [turn([blast(3, 25, "long"), blast(2, 20, "two"), blast(1, 10, "one")]), turn([blast(3, 35, "long"), blast(2, 20, "two"), blast(1, 10, "one")]), turn([blast(2, 11, "two"), blast(1, 10, "one"), blast(1, 9, "other")])],
+            ["two", "long", "one"]);
+    }
     // The bestiary Roster (#153).
     const B = await import("../sim/bestiary.mjs");
     const { MATRIX: M, cellFor } = await import("../sim/enemies.mjs");
