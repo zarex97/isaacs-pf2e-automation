@@ -172,7 +172,7 @@ export const meta = {
         "sprinting-spellstrike": "with Lightning Bolt, the line area spell it prepares",
         "arcane-shroud": "false vitality, or mountain resilience against three foes or more, as the fight starts",
         "stolen-spell": "spells that deal damage or need a save; cast on its own, not inside a Spellstrike",
-        "student-of-the-staff": "the staff's property runes are gear (#210)",
+        "student-of-the-staff": "the club group's critical specialization and the stance's deadly; which runes it bears is the standard gear's",
         "maelstrom-flow": "the frost rune's die",
         "raise-a-tome": "for the studies with a free hand, which lose what the free hand gave",
         "whirlpools-pull": "with the conflux spell, never a cantrip",
@@ -190,7 +190,7 @@ export const meta = {
             "nothing breaks a weapon but the maelstrom's own feats, which destroy it": ["surface-tension"],
         },
         unmodelled: {
-            "a bought scroll or staff: gear (#210)": ["strikers-scroll", "fused-staff"],
+            "a bought scroll or staff the standard gear does not hold": ["strikers-scroll", "fused-staff"],
         },
     }),
 };

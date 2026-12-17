@@ -159,7 +159,7 @@ export const meta = {
         "armament-paragon": "greater fearsome, of the five runes",
         "swift-paragon": "quickened for the champion's Stride or Step",
         "enforce-oath": "a foe of the oath's kind, or one the Avenger has sworn against",
-        redemption: "its exalted resistance is played for a tested champion; the Reference champion's waits for Band v4 (#207)",
+        redemption: "its exalted resistance is played, but for the cut-down champion of the older Reference parties",
     },
     lineFor,
 };

@@ -176,7 +176,7 @@ export const meta = {
             "the afterlife: nothing in a fight": ["eternal-guide"],
         },
         unmodelled: {
-            "no Roster creature hides, Seeks, or wears another shape (#209)": ["apparition-sense", "shadows-within-shadows", "banish-falsehoods-of-flesh"],
+            "no Roster creature Hides, Seeks, or wears another shape": ["apparition-sense", "shadows-within-shadows", "banish-falsehoods-of-flesh"],
         },
     }),
 };

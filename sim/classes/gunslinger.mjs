@@ -142,7 +142,7 @@ export const meta = {
         "munitions-crafter": "the day's bombs feed the shots that use one; none is thrown, and no alchemical ammunition is made",
         "munitions-machinist": "its vials are four more bombs for those shots",
         "alchemical-shot": "the bomb is always alchemist's fire",
-        "blood-in-the-air": "only fog and smoke hide a foe: no creature conceals itself yet (#209)",
+        "blood-in-the-air": "against fog, smoke and the few creatures that turn invisible",
         "shooters-camouflage": "Hide only, and every battlefield counts as its terrain",
         "redirecting-shot": "cover and concealment still count against the ally's new roll",
         "blast-tackle": "the foe held afterwards is shot and reloaded at as any other",
