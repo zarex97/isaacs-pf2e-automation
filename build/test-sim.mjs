@@ -826,6 +826,98 @@ const { party, squad } = await squadSetup();
         const all = BEASTS.flatMap((x) => { const s = specOf(x); return x.abilities.filter((y) => /Stage 1/i.test(y.text)).map((y) => s.modelled.includes(y.name)); });
         check("affliction: at least 120 of the Roster's are delivered by what its creatures do", all.filter(Boolean).length >= 120, true);
     }
+    // The Roster's abilities and control spells (#209).
+    {
+        const { outcomesOf, readAbility } = await import("../sim/roster/abilities.mjs");
+        const { ROSTER_SPELLS } = await import("../sim/roster/spells.mjs");
+        const { creatureSpec: specOf, rollsOf } = await import("../sim/bestiary.mjs");
+        const { Fight: F7 } = await import("../sim/engine/fight.mjs");
+        const { makeCombatant: mk, foesOf: foes } = await import("../sim/engine/state.mjs");
+        const { dealDamage: hurt, execute, saveAction: cast } = await import("../sim/engine/actions.mjs");
+        const { candidates: options } = await import("../sim/policy/greedy.mjs");
+        const { addCondition: put } = await import("../sim/rules/conditions.mjs");
+        const BEASTS = JSON.parse((await import("node:fs")).readFileSync(new URL("../sim/data/bestiary.json", import.meta.url), "utf8")).creatures;
+        const named = (name) => BEASTS.find((c) => c.name === name);
+        const fixed = (v) => ({ next: () => 0.5, die: (n) => Math.min(n, v), pick: (l) => l[0] });
+        const hero = (o = {}) => mk({ id: "hero", side: "party", level: 12, hp: 300, ac: 10, speed: 25, saves: { fortitude: 5, reflex: 5, will: 5 }, actions: [], ...o }, 0);
+        const versus = (spec, v = 12, o = {}) => {
+            const h = hero(o), friend = hero({ id: "friend" }), b = mk({ ...spec, id: "beast" }, 5);
+            const f = new F7({ party: [h, friend], enemies: [b], rng: fixed(v) });
+            h.position = { x: 0, y: 0 }; friend.position = { x: 25, y: 0 }; b.position = { x: 0, y: 5 };
+            b.actionsLeft = 3; h.actionsLeft = 3;
+            return { f, h, friend, b };
+        };
+        check("roster: a text's outcomes are read degree by degree",
+            outcomesOf("must attempt a @Check[will|dc:30] save. Critical Success The creature is unaffected. Success The creature is Frightened 1. Failure The creature is stupefied 1 for 1 minute and Frightened 2. Critical Failure As failure, but Frightened 3."),
+            { success: [{ type: "condition", slug: "frightened", value: 1 }], failure: [{ type: "condition", slug: "stupefied", value: 1, duration: { turns: 10, phase: "start" } }, { type: "condition", slug: "frightened", value: 2 }], criticalFailure: [{ type: "condition", slug: "stupefied", value: 1, duration: { turns: 10, phase: "start" } }, { type: "condition", slug: "frightened", value: 3 }] });
+        check("roster: so is a save a hit asks for; a text with no condition gives nothing", [outcomesOf("Any creature hit must succeed at a @Check[fortitude|dc:16] save or become Paralyzed."), outcomesOf("The dragon roars.")],
+            [{ criticalFailure: [{ type: "condition", slug: "paralyzed", value: 1 }], failure: [{ type: "condition", slug: "paralyzed", value: 1 }] }, null]);
+        check("roster: a ghast's paralysis is saved against each round", specOf(named("Ghast")).spec.actions.flatMap((a) => a.onHit ?? []).find((e) => e.type === "save")?.effects.failure.map((e) => [e.type, e.affliction?.stages[0].conditions[0].slug]), [["affliction", "paralyzed"]]);
+        {
+            // Swallow Whole: only what it holds; inside, the two reach only each other; a blow of the Rupture value lets it out.
+            const { f, h, friend, b } = versus(specOf(named("Adamantine Dragon (Adult)")).spec, 19);
+            const offer = () => options(f, b).find((c) => c.action.id === "swallow-whole");
+            const seen = [!!offer()];
+            put(h, { slug: "grabbed", source: "beast" });
+            execute(f, b, offer());
+            seen.push(h.inside === b, h.hp < 300, foes(f, h).map((x) => x.id).join(), foes(f, b).map((x) => x.id).join());
+            hurt(f, { actor: h, target: b, byType: new Map([["slashing", 20]]) });
+            seen.push(h.inside === b);
+            hurt(f, { actor: h, target: b, byType: new Map([["slashing", 60]]) });
+            seen.push(h.inside, h.conditions.has("grabbed"));
+            check("roster: Swallow Whole takes what it holds, and lets go at the Rupture value", seen, [false, true, true, "beast", "friend", true, null, false]);
+        }
+        {
+            const troll = specOf(named("Forest Troll")).spec;
+            const claw = troll.actions.find((a) => /claw/i.test(a.name));
+            const { f, h, b } = versus(troll, 15);
+            const offered = () => options(f, b).some((c) => c.action.id === "rend");
+            const seen = [offered()];
+            for (let i = 0; i < 2; i++) { execute(f, b, { action: claw, targets: [h] }); seen.push(offered()); }
+            check("roster: Rend comes after two hits in a row with its claws", seen, [false, false, true]);
+        }
+        {
+            const { f, h, friend, b } = versus(specOf(named("Ankylosaurus")).spec, 5);
+            friend.position = { x: 0, y: -10 };
+            const c = options(f, b).find((x) => x.action.id === "trample" && x.targets.length === 2);
+            if (c) execute(f, b, c);
+            check("roster: Trample runs over those in its way", [!!c, h.hp < 300, friend.hp < 300], [true, true, true]);
+        }
+        {
+            const { f, h, b } = versus(specOf(named("Boar")).spec);
+            const left = [];
+            for (let i = 0; i < 5 && !b.dead; i++) { hurt(f, { actor: h, target: b, byType: new Map([["slashing", 500]]) }); left.push(b.dead ? "dead" : b.hp); b.reactionUsed = false; }
+            check("roster: Ferocity holds it at 1 Hit Point until it is wounded 3", left, [1, 1, 1, "dead"]);
+        }
+        {
+            const wolf = specOf(named("Dire Wolf")).spec;
+            const { strikeEV: ev } = await import("../sim/engine/ev.mjs");
+            const h = hero({ ac: 20 });
+            const pack = [0, 1, 2].map((i) => mk({ ...wolf, id: `w${i}` }, 5));
+            const f = new F7({ party: [h], enemies: pack, rng: fixed(10) });
+            h.position = { x: 0, y: 0 };
+            pack.forEach((w, i) => (w.position = [{ x: -10, y: 0 }, { x: 0, y: 5 }, { x: 5, y: -5 }][i]));
+            const jaws = wolf.actions.find((a) => a.kind === "strike");
+            const together = ev(f, pack[1], jaws, h);
+            pack[2].position = { x: 100, y: 100 };
+            check("roster: Pack Attack needs two allies beside the target", together > ev(f, pack[1], jaws, h), true);
+        }
+        {
+            // A condition saved against each round: on at once, gone with the first success.
+            const { f, h, b } = versus({ level: 12, hp: 100, ac: 20, speed: 25, spellDC: 20, saves: { fortitude: 5, reflex: 5, will: 5 }, actions: [] }, 10);
+            const { tickAfflictions: tick } = await import("../sim/engine/affliction.mjs");
+            const confusion = { ...ROSTER_SPELLS.confusion(4), spell: true };
+            cast(f, b, { action: confusion, targets: [h] });
+            const seen = [h.conditions.has("confused")];
+            tick(f, b);
+            seen.push(h.conditions.has("confused"));
+            f.rng = fixed(18);
+            tick(f, b);
+            seen.push(h.conditions.has("confused"));
+            check("roster: a confused creature saves again each round, and is free once it succeeds", seen, [true, true, false]);
+        }
+        check("roster: an ability nobody reads stays unmodelled", readAbility({ name: "Reawaken!", text: "The creature returns.", actionType: "action", actions: 1, traits: [] }, { id: "x" }, [], rollsOf("")), null);
+    }
     // The bestiary Roster (#153).
     const B = await import("../sim/bestiary.mjs");
     const { MATRIX: M, cellFor } = await import("../sim/enemies.mjs");

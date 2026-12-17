@@ -46,6 +46,12 @@ function strikeOf(item) {
     };
 }
 
+/** The shield it holds: what Raise a Shield gives it, and its Hardness. */
+function shieldOf(c) {
+    const s = c.items.find((i) => i.type === "shield");
+    return s ? { shield: { ac: num(s.system.acBonus) ?? 2, hardness: num(s.system.hardness) ?? 0 } } : {};
+}
+
 function castingOf(creature) {
     const entries = creature.items.filter((i) => i.type === "spellcastingEntry");
     const spells = creature.items.filter((i) => i.type === "spell");
@@ -133,6 +139,7 @@ for (const source of SOURCES) {
             speed: a.speed?.value ?? 0,
             otherSpeeds: Object.fromEntries((a.speed?.otherSpeeds ?? []).map((s) => [s.type, s.value])),
             iwr: iwrOf(a),
+            ...shieldOf(c),
             strikes: c.items.filter((i) => i.type === "melee").map(strikeOf),
             casting: castingOf(c),
             abilities: c.items.filter((i) => i.type === "action").map((i) => ({
