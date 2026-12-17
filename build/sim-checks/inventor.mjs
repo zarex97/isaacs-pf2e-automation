@@ -19,6 +19,6 @@ export default async function ({ check, runBuild, seat }) {
     const acts = (subclass, level, picks) => build(level, { subclass, picks }).actions.map((a) => a.id);
     check("inventor: feats bring their actions only to the innovation that can use them", [
         acts("armor", 8, { 2: "oil-fire" }).includes("oil-fire"), acts("weapon", 8, { 2: "oil-fire" }).includes("oil-fire"),
-        acts("weapon", 8, { 1: "prototype-companion" }).includes("command-construct"), acts("weapon", 8, {}).includes("command-construct"),
+        acts("weapon", 8, { 1: "prototype-companion" }).includes("command-construct"), acts("weapon", 8, { 2: "reverse-engineer" }).includes("command-construct"),
     ], [true, false, true, false]);
 }
