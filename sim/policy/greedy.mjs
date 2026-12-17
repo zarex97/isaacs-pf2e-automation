@@ -59,12 +59,17 @@ function retreatProbe(fight, actor, from) {
 
 /** The most a combatant's single action is expected to deal, against the average of its foes, ignoring MAP. */
 /**
- * Threat and pressure are memoised for the length of one turn (the fight clears the memo as each turn starts): they
- * steer, and a steer a few actions stale costs far less than recomputing every foe's every Strike per candidate.
+ * Threat and pressure are memoised for a round, or until someone falls: they steer, and a steer a few turns stale costs
+ * far less than recomputing every foe's every Strike per candidate.
  */
 function memo(fight, key, compute) {
     const m = (fight.memo ??= new Map());
-    if (!m.has(key)) m.set(key, compute());
+    if (!m.has(key)) {
+        const v = compute();
+        m.set(key, v);
+        // Threat and pressure last the round (fight.mjs `turn`); Priority reads Hit Points and does not.
+        if (m.keep && (key.startsWith("t:") || key.startsWith("p:"))) m.keep.set(key, v);
+    }
     return m.get(key);
 }
 
@@ -458,9 +463,9 @@ function bestAttack(c) {
 export function priorityOf(fight, c) {
     return memo(fight, `pr:${c.id}`, () => {
         if (!isUp(c)) return 0;
-        // Its next turn's worth, read once a round (a plan is costly); how easily it drops, read live.
+        // Its next turn's worth, read every other round (a plan is costly); how easily it drops, read live.
         fight.contribution ??= new Map();
-        const key = `${fight.round}:${c.id}`;
+        const key = `${Math.ceil(fight.round / 2)}:${c.id}`;
         if (!fight.contribution.has(key)) fight.contribution.set(key, Math.max(0, planValue(fight, c, 3)));
         const dpr = fight.contribution.get(key);
         const foes = foesOf(fight, c).filter(isUp);
@@ -709,13 +714,15 @@ const ONCE = new Set(["buff", "raise-shield", "step", "check", "stand", "sustain
  *
  * Closing in deals nothing itself: it is worth the action it saves next turn (about a third attack) and the attacks it
  * brings into reach now, when it gets there.
+ *
+ * Returns `{ x, total }`: the choice, and what the whole turn it begins is worth.
  */
 function bestStart(fight, actor, list, state) {
     const options = list.filter((x) => x.s > 0).map((x) => {
         const traits = traitsOf(x.cand.action);
         return { ...x, cost: costOf(x.cand.action), traits, attack: traits.has("attack"), counted: x.cand.action.attacksCounted ?? 1, flourish: traits.has("flourish"), key: x.cand.sustain?.key ?? x.cand.action, once: ONCE.has(x.cand.action.kind) || costOf(x.cand.action) === 0 };
     });
-    if (options.length <= 1) return options[0] ?? null;
+    if (!options.length) return null;
     const left = state.actionsLeft;
     const made = state.attacksMade ?? 0;
     // Only the best few can fill what is left: of each length, three attacks and four others.
@@ -742,7 +749,7 @@ function bestStart(fight, actor, list, state) {
         const total = (x.cand.approach ? 0.5 * x.s : x.s) + (left > x.cost ? fill(left - x.cost, [x], x.attack ? x.counted : 0, x.flourish, closed) : 0);
         if (!best || total > best.total + 1e-9 || (total > best.total - 1e-9 && x.s > best.x.s)) best = { x, total };
     }
-    return best.x;
+    return best;
 }
 
 /**
@@ -761,44 +768,29 @@ export function choose(fight, actor) {
         const held = byAction.get(key);
         if (!held || w > held.w) byAction.set(key, { ...x, w });
     }
-    return bestStart(fight, actor, [...byAction.values()], actor)?.cand ?? null;
+    return bestStart(fight, actor, [...byAction.values()], actor)?.x.cand ?? null;
 }
 
 /**
- * What a turn with `actions` actions is worth to this combatant, planned greedily without rolling: the sum of the
- * scores it would take, MAP advancing as it attacks. The difference between two plans is a Shadow turn's price.
+ * What a turn with `actions` actions is worth to this combatant, planned without rolling: the best turn its choices now
+ * make up (`bestStart`), scored once. The difference between two plans is a Shadow turn's price.
  */
 export function planValue(fight, actor, actions, attacksMade = 0) {
+    if (actions <= 0) return 0;
     // Pricing a plan never asks for Priority (closing takes the nearest foe), so the two never call each other round.
     pricing++;
     try {
-        return planTurn(fight, actor, actions, attacksMade);
+        const state = { actionsLeft: actions, attacksMade, sustained: new Set() };
+        const byAction = new Map();
+        for (const x of scored(fight, actor, state)) {
+            const { action, sustain } = x.cand;
+            if (action.kind === "stand" || !(x.s > 0)) continue;
+            const key = sustain?.key ?? action;
+            const held = byAction.get(key);
+            if (!held || x.s > held.s) byAction.set(key, x);
+        }
+        return bestStart(fight, actor, [...byAction.values()], state)?.total ?? 0;
     } finally {
         pricing--;
     }
-}
-
-function planTurn(fight, actor, actions, attacksMade) {
-    // `sustained`: the spells a plan has already Sustained, so a Sustain (or a free one) is counted once.
-    const state = { actionsLeft: actions, attacksMade, sustained: new Set() };
-    const done = new Set();
-    let total = 0;
-    for (let guard = 0; guard < 6 && state.actionsLeft > 0; guard++) {
-        // A plan rolls nothing, so what a turn does once is struck off as it is taken.
-        const byAction = new Map();
-        for (const x of scored(fight, actor, state)) {
-            const { action } = x.cand;
-            if (action.kind === "stand" || !(x.s > 0) || (done.has(action) && (costOf(action) === 0 || (ONCE.has(action.kind) && action.kind !== "sustain")))) continue;
-            const held = byAction.get(x.cand.sustain?.key ?? action);
-            if (!held || x.s > held.s) byAction.set(x.cand.sustain?.key ?? action, x);
-        }
-        const best = bestStart(fight, actor, [...byAction.values()], state);
-        if (!best) break;
-        done.add(best.cand.action);
-        total += best.s;
-        state.actionsLeft -= costOf(best.cand.action);
-        if (traitsOf(best.cand.action).has("attack")) state.attacksMade += best.cand.action.attacksCounted ?? 1;
-        if (best.cand.sustain) state.sustained.add(best.cand.sustain.key);
-    }
-    return total;
 }
