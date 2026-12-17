@@ -79,6 +79,8 @@ gh run download <run id> -n report             # then commit the report as usual
       creature it holds, a Frenzy's Strikes, Sneak Attack, Regeneration and Fast Healing, a bonus to saves against
       magic or a trait, and void healing (read as immunity to void). Dispel Magic counteracts the party's most
       valuable running spell or spell effect (`sim/rules/counteract.mjs`).
+    - Its poisons, diseases and curses with stages are read from their text (`sim/roster/afflictions.mjs`, #205) and
+      come with the Strike or the save that delivers them. One whose first effect is a day away is Inert.
     - Senses, constant spells and spells with no damage, healing, save or attack are Inert. The rest is unmodelled,
       and every report built on this Roster says what share of its creatures' abilities it played — about half —
       and which are most often left out (Swallow Whole, Draconic Momentum, Rend, Trample, Pounce, charms).

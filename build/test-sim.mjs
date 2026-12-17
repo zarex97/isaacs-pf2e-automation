@@ -793,6 +793,39 @@ const { party, squad } = await squadSetup();
             check("saves: a bonus against arcane spells is had against a wizard's, not a druid's", [cast("arcane"), cast("primal")], [1, 0]);
         }
     }
+    // The Roster's afflictions (#205).
+    {
+        const { afflictionOf, exposedBy } = await import("../sim/roster/afflictions.mjs");
+        const { creatureSpec: specOf } = await import("../sim/bestiary.mjs");
+        const { Fight: F6 } = await import("../sim/engine/fight.mjs");
+        const { makeCombatant: mk } = await import("../sim/engine/state.mjs");
+        const { execute } = await import("../sim/engine/actions.mjs");
+        const { effectValue: worth } = await import("../sim/policy/greedy.mjs");
+        const BEASTS = JSON.parse((await import("node:fs")).readFileSync(new URL("../sim/data/bestiary.json", import.meta.url), "utf8")).creatures;
+        const c = BEASTS.find((x) => x.name === "Goliath Spider");
+        const a = afflictionOf(c.abilities.find((x) => /Stage 1/.test(x.text)));
+        check("affliction: a stat block's poison is read stage by stage", [a.save, a.dc, a.maxRounds, a.incapacitation, a.stages.map((s) => [s.damage[0].formula, s.conditions.map((x) => `${x.slug} ${x.value}`).join(), s.rounds])],
+            ["fortitude", 30, 6, true, [["3d6", "slowed 1", 1], ["3d8", "slowed 2", 1], ["3d10", "paralyzed 1", 1]]]);
+        check("affliction: one with an onset of a day is nothing in a fight", afflictionOf({ name: "Fever", traits: ["disease"], text: "Saving Throw @Check[fortitude|dc:20] Onset 1 day Stage 1 enfeebled 1 (1 day)" }), null);
+        const bite = specOf(c).spec.actions.find((x) => x.onHit?.some((e) => e.type === "affliction"));
+        const spider = mk({ ...specOf(c).spec, id: "spider" }, 5);
+        const hero = (o = {}) => mk({ id: "hero", side: "party", level: 10, hp: 300, ac: 10, speed: 25, saves: { fortitude: 5, reflex: 5, will: 5 }, actions: [], ...o }, 0);
+        const bitten = (o) => {
+            const h = hero(o);
+            const f = new F6({ party: [h], enemies: [spider], rng: { next: () => 0.5, die: (n) => Math.ceil(n / 2), pick: (l) => l[0] } });
+            h.position = { x: 0, y: 0 }; spider.position = { x: 0, y: 5 };
+            spider.actionsLeft = 3;
+            const v = worth(f, spider, h, bite.onHit.find((e) => e.type === "affliction"));
+            execute(f, spider, { action: bite, targets: [h] });
+            return [(h.afflictions ?? []).length, h.conditions.has("slowed"), v > 0];
+        };
+        check("affliction: the Strike that lists it exposes whom it hits; the immune shrug it off, and it is worth nothing there", [bitten({}), bitten({ iwr: { immunities: ["poison"] } })], [[1, true, true], [0, false, false]]);
+        const swarm = BEASTS.find((x) => x.name === "Wasp Swarm");
+        const sting = specOf(swarm).spec.actions.find((x) => x.id === "swarming-stings");
+        check("affliction: a swarm's venom comes with its failed save, on the foes it shares a space with", [sting.effects.failure.map((e) => e.type), sting.area.type, exposedBy("fails its save is exposed to wasp venom", new Map())], [["affliction"], "emanation", null]);
+        const all = BEASTS.flatMap((x) => { const s = specOf(x); return x.abilities.filter((y) => /Stage 1/i.test(y.text)).map((y) => s.modelled.includes(y.name)); });
+        check("affliction: at least 120 of the Roster's are delivered by what its creatures do", all.filter(Boolean).length >= 120, true);
+    }
     // The bestiary Roster (#153).
     const B = await import("../sim/bestiary.mjs");
     const { MATRIX: M, cellFor } = await import("../sim/enemies.mjs");
