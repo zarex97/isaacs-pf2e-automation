@@ -65,6 +65,7 @@ export function makeCombatant(spec, position = 0) {
         recharging: new Map(),
         immuneTo: new Set(),
         displacedBy: null,
+        inside: null,
         // Sustained spells this combatant has running (engine/sustain.mjs): each lasts while it is Sustained.
         sustaining: [],
         memory: {},
@@ -87,8 +88,10 @@ export function distance(a, b) {
     return gridDistance(a, b);
 }
 
+/** A swallowed creature (`inside`: its swallower) reaches nobody but what swallowed it, and nobody reaches it (roster/abilities.mjs). */
 export function foesOf(fight, c) {
-    return fight.combatants.filter((o) => o.side !== c.side && isUp(o));
+    if (c.inside) return isUp(c.inside) ? [c.inside] : [];
+    return fight.combatants.filter((o) => o.side !== c.side && isUp(o) && !o.inside);
 }
 
 export function alliesOf(fight, c, includeSelf = true) {

@@ -92,6 +92,16 @@ export function expose(fight, source, target, affliction, { clock = source, dcBo
     return degree;
 }
 
+/** Put an affliction on at `stage` with no save of its own: one just failed the save that gives it (a spell's lasting condition). */
+export function afflict(fight, source, target, affliction, stage = 1) {
+    if (!isUp(target) || immune(affliction, target)) return;
+    target.afflictions = (target.afflictions ?? []).filter((h) => h.affliction.slug !== affliction.slug || (leaveStage(target, h), false));
+    const held = { affliction, source, clock: source.id, stage: 0, left: 1, elapsed: 0, passes: 0 };
+    target.afflictions.push(held);
+    fight.afflicted = true;
+    enterStage(fight, target, held, stage);
+}
+
 /** End an affliction: its stage's conditions go with it. */
 export function endAffliction(target, held) {
     leaveStage(target, held);
@@ -142,7 +152,7 @@ function stageMove(held, degree) {
  * `conditionWorth(condition)` prices one round of a condition (the policy's own pricing). `successDamage` is damage a
  * successful first save still takes (Pernicious Poison).
  */
-export function afflictionValue(fight, source, target, affliction, { conditionWorth = () => 0, dcBonus = 0, worse = 0, rounds = 3, successDamage = 0 } = {}) {
+export function afflictionValue(fight, source, target, affliction, { conditionWorth = () => 0, dcBonus = 0, worse = 0, rounds = 3, successDamage = 0, sure = 0 } = {}) {
     if (!isUp(target) || immune(affliction, target)) return 0;
     const action = saveOfAffliction(affliction);
     const p = saveEV(fight, source, action, target).p;
@@ -165,7 +175,9 @@ export function afflictionValue(fight, source, target, affliction, { conditionWo
     let at = new Array(n + 1).fill(0);
     at[1] = first[FAILURE];
     at[Math.min(2, n)] += first[CRITICAL_FAILURE];
-    let total = first[SUCCESS] * successDamage;
+    // Put on with no first save (`afflict`): on that stage for certain.
+    if (sure) at = at.map((_, i) => (i === Math.min(sure, n) ? 1 : 0));
+    let total = sure ? 0 : first[SUCCESS] * successDamage;
     const horizon = Math.min(rounds, affliction.maxRounds);
     for (let r = 0; r < horizon; r++) {
         for (let s = 1; s <= n; s++) total += at[s] * worth[s - 1];

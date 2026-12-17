@@ -81,6 +81,7 @@ function settle(party) {
         c.effects = [];
         c.persistent = [];
         c.afflictions = [];
+        c.inside = null;
         c.temp = 0;
     }
 }

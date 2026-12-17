@@ -105,9 +105,9 @@ function pressureOf(fight, target) {
 }
 
 /** What exposing `who` to an affliction is worth: nothing much to a creature that already has it. */
-function afflictionWorth(fight, actor, who, affliction) {
+function afflictionWorth(fight, actor, who, { affliction, sure = 0 }) {
     if (who.afflictions?.some((h) => h.affliction.slug === affliction.slug)) return 0;
-    return afflictionValue(fight, actor, who, affliction, { conditionWorth: (c) => effectValue(fight, actor, who, { type: "condition", ...c, duration: { turns: 1 } }) });
+    return afflictionValue(fight, actor, who, affliction, { conditionWorth: (c) => effectValue(fight, actor, who, { type: "condition", ...c, duration: { turns: 1 } }), sure });
 }
 
 /** A round of `effect`'s persistent damage past what its bearer already takes of that type (the larger stays), its immunities and the rest read. */
@@ -133,7 +133,12 @@ export function effectValue(fight, actor, target, effect, { held = false } = {})
     const turns = effect.duration?.turns ?? 1;
     if (effect.type === "persistent") return sign * Math.min(who.hp, persistentGain(who, effect) * 3.3);
     if (effect.type === "push") return sign * 0.5 * threat;
-    if (effect.type === "affliction") return sign * afflictionWorth(fight, actor, who, effect.affliction);
+    if (effect.type === "affliction") return sign * afflictionWorth(fight, actor, who, effect);
+    if (effect.type === "save") {
+        // A rider's own save: its damage and what each degree lays on.
+        const { ev, p } = saveEV(fight, actor, { kind: "save", dc: effect.dc ?? "class", save: effect.save, basic: effect.basic, damage: effect.damage, type: effect.damageType, effects: effect.effects }, who);
+        return sign * ev + p.reduce((s, pd, deg) => s + pd * (effect.effects?.[DEGREES[deg]] ?? []).reduce((x, e) => x + effectValue(fight, actor, target, e), 0), 0);
+    }
     if (effect.type === "effect") return 0;
     if (effect.type !== "condition" || (!held && has(who, effect.slug))) return 0;
     switch (effect.slug) {
@@ -145,6 +150,9 @@ export function effectValue(fight, actor, target, effect, { held = false } = {})
         case "slowed": return sign * v * threat * turns;
         case "stunned": return sign * v * threat;
         case "grabbed": case "immobilized": case "restrained": return sign * (0.1 * pressure + 0.5 * threat) * turns;
+        case "paralyzed": case "petrified": case "fleeing": case "confused": return sign * 2.5 * threat * Math.min(3, turns);
+        case "stupefied": return sign * (who.spec.spellDC ? 0.08 * 3 * threat * v * Math.min(3, turns) : 0);
+        case "fascinated": return sign * 0.2 * threat * turns;
         case "dazzled": return sign * 0.2 * 3 * threat * turns;
         case "blinded": return sign * 0.45 * 3 * threat * turns;
         default: return 0;
@@ -245,7 +253,7 @@ export function effectsWorth(fight, actor, target, effects = []) {
         if (!bearer) continue;
         const sign = bearer.side === actor.side ? -1 : 1;
         if (e.type === "condition") total += sign * conditionPrice(fight, bearer, e.slug, e.value ?? 1) * roundsOf(e);
-        else if (e.type === "affliction") total += sign * afflictionWorth(fight, actor, bearer, e.affliction);
+        else if (e.type === "affliction") total += sign * afflictionWorth(fight, actor, bearer, e);
         else if (e.type === "persistent") total += sign * Math.min(bearer.hp, 1.7 * persistentGain(bearer, e));
     }
     return total;
@@ -547,6 +555,7 @@ export function scoreOf(fight, actor, cand, state = actor) {
         case "save": {
             let total = 0;
             for (const t of targets) {
+                if (action.oncePerTarget && t.immuneTo.has(`${action.id}:${actor.id}`)) continue;
                 const { ev, p } = saveEV(fight, actor, action, t);
                 // Friendly fire (#154): damage to an ally caught in the area counts against the cast, weighted above a
                 // foe's so a caster spares its own unless the trade is clearly worth it. A character's companions have a

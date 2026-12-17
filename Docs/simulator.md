@@ -61,29 +61,30 @@ gh run download <run id> -n report             # then commit the report as usual
 ## The benchmark
 
 - **Enemies** come from one of two Rosters (`--roster`, named in every report and Band):
-  - **bestiary**, the default since #153 (`sim/bestiary.mjs`): real creatures, the common and non-unique ones of
-    Monster Core, Monster Core 2 and the three Bestiaries (`sim/data/bestiary.json`, 1,049 creatures, written by
-    `npm run sim:extract-bestiary` from `../pf2e-14-dev`; a creature in Monster Core and a Bestiary keeps the
-    Monster Core version).
+  - **bestiary**, the default since #153 (`sim/bestiary.mjs`): real creatures of Monster Core, Monster Core 2 and the three
+    Bestiaries (`sim/data/bestiary.json`, 1,153 creatures, written by `npm run sim:extract-bestiary` from
+    `../pf2e-14-dev`; a creature in Monster Core and a Bestiary keeps the Monster Core version): the common ones, and
+    from 16th level the uncommon and rare ones too.
     - An encounter spends exactly GM Core's XP budget for four (Moderate 80, Severe 120) in the matrix's shapes: a
       boss 2 levels up (Severe 3); a squad of three to six creatures from 2 levels down to the party's; a swarm of
-      eight 4 levels down (Severe 3). A level no common creature has is filled by the Elite adjustment on one a
-      level down; a boss above every creature is the highest there is, the rest of its budget spent on a squad.
+      eight 4 levels down (Severe 3). A level with fewer than ten common creatures takes in its uncommon
+      ones, then its rare ones, then those a level down with the Elite adjustment; a boss above every creature is the
+      highest there is, the rest of its budget spent on a squad.
     - Each cell keeps twenty encounters per party level, drawn from a seed of its own; a fight picks one with the
       fight's random source, so a run repeats exactly.
-    - A creature plays its Strikes (agile, reach, range, persistent damage, Grab, Knockdown and Push), its spells
-      through the classes' own `castSpell` (prepared copies, spontaneous slots, innate uses; legacy names mapped to
-      the remaster's), Reactive Strike, its immunities, weaknesses and resistances, and abilities read from their
-      text's inline rolls: any activity that rolls damage against a save (a Breath Weapon, recharging twice an
-      encounter), Frightful Presence (an aura: one Will save per foe within it, at its first turn), Constrict on a
-      creature it holds, a Frenzy's Strikes, Sneak Attack, Regeneration and Fast Healing, a bonus to saves against
-      magic or a trait, and void healing (read as immunity to void). Dispel Magic counteracts the party's most
-      valuable running spell or spell effect (`sim/rules/counteract.mjs`).
+    - A creature plays its Strikes, its reactions, its spells through the classes' own `castSpell`, and its control
+      spells from `sim/roster/spells.mjs` (Paralyze, Confusion, Suggestion, walls…). An innate spell is once a day
+      unless it says at will. Grab, Knockdown and Push cost an action and an Athletics check, the Improved ones only the
+      check (`sim/roster/maneuvers.mjs`); whoever is held may Escape.
+    - Abilities are read from their names and texts: `sim/bestiary.mjs` for those that roll damage against a save (a
+      Breath Weapon, with its recharge), and `sim/roster/abilities.mjs` for the glossary's (Swallow Whole, Rend,
+      Trample, Ferocity, Shield Block…), auras, riders on a hit, and any save whose outcomes the text spells out.
     - Its poisons, diseases and curses with stages are read from their text (`sim/roster/afflictions.mjs`, #205) and
       come with the Strike or the save that delivers them. One whose first effect is a day away is Inert.
-    - Senses, constant spells and spells with no damage, healing, save or attack are Inert. The rest is unmodelled,
-      and every report built on this Roster says what share of its creatures' abilities it played — about half —
-      and which are most often left out (Swallow Whole, Draconic Momentum, Rend, Trample, Pounce, charms).
+    - Senses, constant spells and whatever changes nothing in a fight are Inert. The rest is unmodelled, and every report
+      built on this Roster says what share of its creatures' abilities it played (about seven in ten) and which are most
+      often left out. No creature Hides, as the open board gives it nothing to hide behind; invisibility of 4th rank
+      and up is played.
   - **synthetic**: GM Core's creature-building tables (`sim/data/gm-core-creatures.json`, read from Archives of
     Nethys), in four archetypes after GM Core's roadmaps:
     - the brute, with a two-action Brutal Sweep;

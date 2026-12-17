@@ -16,7 +16,7 @@
  * engine/sustain.mjs).
  *
  * Effects are `{ type: "condition", slug, value, duration?, self? }`, `{ type: "persistent", formula, damageType }`,
- * `{ type: "push", feet }`, `{ type: "affliction", affliction }` (engine/affliction.mjs: it exposes the target), `{ type: "effect", effect }`, `{ type: "damage", formula, damageType, multiplier? }` and
+ * `{ type: "push", feet }`, `{ type: "affliction", affliction }` (engine/affliction.mjs: it exposes the target, or with `sure: stage` puts it on), `{ type: "effect", effect }`, `{ type: "damage", formula, damageType, multiplier? }` and
  * `{ type: "save", save, dc, basic?, damage?, effects?, area? }` (a further save the target — and, with an area, the
  * foes around it — must make: a rider's save). A duration is `{ turns, phase, of: "actor" | "target" }`. A strike may
  * carry `effects` by degree too, as a save does.
@@ -29,7 +29,7 @@ import { iwrAgainst } from "./iwr.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { alliesOf, distance, featureOf, foesOf, grantedBy, hasTrait, isRanged, isUp, reachOf, saveOf, skillOf } from "./state.mjs";
 import { cornerAt, centreOf, coverBetween, flanks, inArea, inFog, inReach, lineOfEffect, moveToward, pushAway, retreat } from "./grid.mjs";
-import { expose } from "./affliction.mjs";
+import { afflict, expose } from "./affliction.mjs";
 import { escape } from "./holds.mjs";
 import { fileCredits, resolveRoll } from "./resolve.mjs";
 import { begin as beginSustained, markSustained, restamp, snapshot, watch as watchSustained } from "./sustain.mjs";
@@ -94,8 +94,8 @@ export function strikeSetup(fight, actor, action, target, { attacksMade = actor.
     // A creature that cannot see the attacker (hidden from it) is off-guard to the attack.
     if (actor.effects.some((e) => e.hidden && e.from?.has(target.id))) dcExtra.push({ slug: "off-guard", value: -2, type: "circumstance", source: null, domains: ["ac"], feature: "hidden" });
     // Dice that ride a Strike only against some creatures (Sanctify Armament's spirit against the opposed trait, a Bane's):
-    // `extraDamage: [{ traits?, damage, type }]` on the action or on an effect its actor carries; no `traits` means any target.
-    const rides = [...(action.extraDamage ?? []), ...actor.effects.flatMap((e) => e.extraDamage ?? [])].filter((e) => (!e.traits || hasTrait(target, e.traits)) && (!e.only || e.only === target.id));
+    // `extraDamage: [{ traits?, if?(fight, actor, target), damage, type }]` on the action or on an effect its actor carries; no `traits` means any target.
+    const rides = [...(action.extraDamage ?? []), ...actor.effects.flatMap((e) => e.extraDamage ?? [])].filter((e) => (!e.traits || hasTrait(target, e.traits)) && (!e.only || e.only === target.id) && (!e.if || e.if(fight, actor, target)));
     // What stands between: a ranged Strike or a spell attack across cover is harder to land (+2 to AC).
     if ((ranged || action.spell) && !action.ignoresCover) {
         const cover = coverBetween(actor, target);
@@ -263,7 +263,7 @@ export function areaTargets(fight, actor, action, centre) {
     }
     const affects = action.affects ?? area.affects ?? "enemies";
     const pool = affects === "all" ? fight.combatants : affects === "allies" ? alliesOf(fight, actor) : foes;
-    const caught = pool.filter((c) => isUp(c) && (shape.type !== "emanation" || c !== actor) && inArea(shape, c) && lineOfEffect(actor, c));
+    const caught = pool.filter((c) => isUp(c) && (!c.inside || c.inside === actor) && (shape.type !== "emanation" || c !== actor) && inArea(shape, c) && lineOfEffect(actor, c));
     const origin = shape.point ?? actor;
     caught.sort((a, b) => distance(origin, a) - distance(origin, b));
     return area.maxTargets ? caught.slice(0, area.maxTargets) : caught;
@@ -296,7 +296,8 @@ export function applyEffects(fight, actor, target, effects = [], feature = null)
         } else if (e.type === "persistent") {
             who.persistent.push({ formula: e.formula, type: e.damageType ?? "untyped", source: actor.id, feature: label });
         } else if (e.type === "affliction") {
-            expose(fight, actor, who, e.affliction);
+            if (e.sure) afflict(fight, actor, who, e.affliction, e.sure);
+            else expose(fight, actor, who, e.affliction);
         } else if (e.type === "push") {
             // A reaction may lower or stop a forced movement (Blade Brake): it edits `move.feet` or sets `move.cancelled`.
             const move = { feet: e.feet ?? 5, cancelled: false };
@@ -318,7 +319,7 @@ export function applyEffects(fight, actor, target, effects = [], feature = null)
         } else if (e.type === "save") {
             const area = e.area ?? { type: "single" };
             const targets = e.area ? areaTargets(fight, actor, { area }, who) : [who];
-            const action = { kind: "save", id: e.id ?? `${label ?? "rider"}-save`, feature: label, dc: e.dc ?? "class", save: e.save, basic: e.basic, damage: e.damage, damageMultiplier: e.damageMultiplier, effects: e.effects, area };
+            const action = { kind: "save", id: e.id ?? `${label ?? "rider"}-save`, feature: label, dc: e.dc ?? "class", save: e.save, basic: e.basic, damage: e.damage, type: e.damageType, damageMultiplier: e.damageMultiplier, effects: e.effects, area };
             saveAction(fight, actor, { action, targets });
         }
         fight.emit("effectApplied", { actor, target: who, effect: e });
@@ -374,6 +375,13 @@ function shieldBlock(fight, target, amount, actor = null) {
 /** 0 Hit Points: an enemy dies; a character falls unconscious and dying (1 + wounded, one more on a crit). */
 export function knockOut(fight, target, crit, actor) {
     target.hp = 0;
+    // Ferocity: it stays up at 1 Hit Point for its reaction, wounded 1 more, until it is wounded 3.
+    if (target.spec.ferocity && !target.reactionUsed && valueOf(target, "wounded") < 3) {
+        target.reactionUsed = true;
+        target.hp = 1;
+        addCondition(target, { slug: "wounded", value: valueOf(target, "wounded") + 1 });
+        return;
+    }
     if (target.side === "enemy" || target.spec.diesAtZero) {
         target.dead = true;
         fight.emit("died", { target, actor });
@@ -535,6 +543,12 @@ export function saveAction(fight, actor, choice) {
     const feature = featureOf(action);
     for (const target of choice.targets) {
         if (!isUp(target)) continue;
+        // Temporarily immune to it once it has saved (a Roster creature's display, a gaze).
+        if (action.oncePerTarget) {
+            const key = `${action.id}:${actor.id}`;
+            if (target.immuneTo.has(key)) continue;
+            target.immuneTo.add(key);
+        }
         const setup = saveSetup(fight, actor, action, target);
         const hpBefore = target.hp + target.temp;
         const value = (degree) => {

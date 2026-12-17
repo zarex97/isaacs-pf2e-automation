@@ -30,7 +30,9 @@ import { strikeEV, saveEV } from "./engine/ev.mjs";
 import { distance, foesOf, isUp } from "./engine/state.mjs";
 import { endSustained } from "./engine/sustain.mjs";
 import { buffValue, effectValue, sustainedWorth } from "./policy/greedy.mjs";
+import { readAbility, riderOf } from "./roster/abilities.mjs";
 import { afflictionsOf, exposedBy } from "./roster/afflictions.mjs";
+import { IDLE_SPELLS, OLD_NAMES, ROSTER_SPELLS, SEVERAL } from "./roster/spells.mjs";
 import { followUps, maneuverKit } from "./roster/maneuvers.mjs";
 import { counteractChance, rollCounteract } from "./rules/counteract.mjs";
 
@@ -46,7 +48,10 @@ const INERT = new Set([
     "telepathy", "tremorsense", "darkvision", "greater-darkvision", "low-light-vision", "scent", "lifesense", "wavesense",
     "all-around-vision", "smoke-vision", "change-shape", "swarm-mind", "earth-glide", "light-blindness", "thoughtsense",
     "echolocation", "motion-sense", "spiderwebs", "web-sense", "water-breathing", "amphibious", "aquatic-ambush",
+    "deep-breath", "throw-rock", "catch-rock", "statue", "compression", "personality-fragments", "trackless-step", "coven", "no-breath", "hover", "constrained",
 ]);
+/** The same, by what their names say: a sense, a bonus to a skill nothing here rolls, a way through terrain or between planes. */
+const IDLE = /\b(sense|senses|vision|telepath\w*|sense motive|to (perception|stealth|deception|survival|society|diplomacy|athletics) .*|stealth|passage|glide|archon's door|breach planar wards|easy to call|climb stone|forest step|speak with|languages?|disguise|infiltrate|tracking|tracker|swift tracker|mimicry|imitation|planar adaptation.*|skip between)\b/i;
 /** Abilities the engine plays: Reactive Strike, and the Strike riders read off the Strikes themselves. */
 const PLAYED = new Set(["reactive-strike", "attack-of-opportunity", "grab", "improved-grab", "knockdown", "improved-knockdown", "push", "improved-push"]);
 
@@ -215,7 +220,7 @@ function multiStrike({ id, name, cost, strikes }) {
 }
 
 /**
- * What the engine makes of one ability: `{ action?, plugin?, saveBonuses?, strikeExtra? }`, or null when it cannot
+ * What the engine makes of one ability: `{ action?, plugin?, saveBonuses?, strikeExtra?, strikes?, spec?, reaction? }`, or null when it cannot
  * play it. Read from the name (Regeneration 10, +1 Status to All Saves vs. Magic) and the text's inline rolls.
  */
 export function abilityOf(a, c, strikes, afflictions = new Map()) {
@@ -258,7 +263,7 @@ export function abilityOf(a, c, strikes, afflictions = new Map()) {
         const list = frenzyStrikes(text, strikes);
         if (list.length >= 2) return { action: multiStrike({ id: slugOf(name), name, cost: a.actions, strikes: list }) };
     }
-    if (/^constrict/i.test(name) && rolls.save && rolls.damage.length) {
+    if (/^(greater )?constrict/i.test(name) && rolls.save && rolls.damage.length) {
         const save = { id: "constrict", name, kind: "save", cost: 1, save: rolls.save.save, dc: rolls.save.dc, basic: true, damage: rolls.damage[0].formula, type: rolls.damage[0].type };
         const grabbed = (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && f.conditions.get("grabbed")?.source === actor.id);
         return { action: {
@@ -288,7 +293,7 @@ export function abilityOf(a, c, strikes, afflictions = new Map()) {
             ...(rolls.recharge ? { recharge: rolls.recharge } : {}), ...(rolls.frequency ? { frequency: rolls.frequency } : {}),
         } };
     }
-    return null;
+    return readAbility(a, c, strikes, rolls);
 }
 
 /**
@@ -385,7 +390,9 @@ function spellActions(c, unmodelled, inert) {
         const caster = { spellDC: entry.dc ?? 10 + (entry.attack ?? 0), spellAttack: entry.attack ?? (entry.dc ?? 10) - 10, level: c.level };
         if (entry.type === "spontaneous") for (const [rank, n] of Object.entries(entry.slots)) slots[rank] = (slots[rank] ?? 0) + n;
         for (const s of entry.spells) {
-            const slug = SPELL_ALIAS[s.slug] ?? s.slug;
+            // "Charm (At Will)" may keep its note in the slug; an old name reads as the remaster's.
+            const bare = s.slug.replace(/-(at-will|constant|animals-only|self-only|evil-only|good-only|plant-creatures-only).*$/, "");
+            const slug = SPELL_ALIAS[bare] ?? OLD_NAMES[bare] ?? bare;
             if (slug === "dispel-magic") {
                 const rank = Math.max(1, s.rank);
                 const id = `dispel-magic-${rank}-${entry.type}`;
@@ -395,7 +402,8 @@ function spellActions(c, unmodelled, inert) {
                 actions.push(dispelAction({ id, rank, modifier: caster.spellAttack, resource, frequency: copies ? { per: "day", max: copies } : null }));
                 continue;
             }
-            if (/\(constant\)/i.test(s.name) || isUtility(slug)) {
+            const own = ROSTER_SPELLS[slug]?.(Math.max(1, s.rank));
+            if (/\(constant\)/i.test(s.name) || IDLE_SPELLS.has(slug) || own === null || (!own && !SEVERAL[slug] && isUtility(slug))) {
                 inert.push(`spell: ${s.name}`);
                 continue;
             }
@@ -407,9 +415,14 @@ function spellActions(c, unmodelled, inert) {
                 // An innate spell is once a day unless its entry says more, or "at will" (pf2e's own reading, #204).
                 else if (!atWill(s)) opts.copies = s.uses ?? 1;
             }
+            if (SEVERAL[slug]) {
+                const id = `${slug}-${opts.rank}-${entry.type}`;
+                if (!actions.some((a) => a.id === id)) actions.push(...SEVERAL[slug](opts.rank, { slot: opts.slot, copies: opts.copies, id }).map((a) => ({ ...a, slug, ...(entry.tradition ? { tradition: entry.tradition } : {}) })));
+                continue;
+            }
             let action = null;
             try {
-                action = castSpell(slug, caster, opts);
+                action = own ? { ...own, rank: opts.rank, spell: true, slug, ...(opts.slot ? { resource: { slot: opts.slot } } : {}), ...(opts.copies ? { frequency: { per: "day", max: opts.copies } } : {}) } : castSpell(slug, caster, opts);
             } catch {
                 action = null;
             }
@@ -459,12 +472,31 @@ export function creatureSpec(c) {
     actions.push(...spells.actions);
     modelled.push(...actions.map((a) => a.name ?? a.id));
     const reactions = [];
+    const own = {};
+    // What a Strike's hit asks a save for, by the ability it names (a ghast's paralysis): its rider.
+    const ridden = new Set();
+    c.strikes.forEach((s) => {
+        const action = strikes.find((x) => x.name === s.name);
+        for (const e of action ? s.effects : []) {
+            const a = afflictions.has(e) ? null : c.abilities.find((x) => (x.slug ?? slugOf(x.name)) === e && x.actionType === "passive");
+            const rolls = a ? rollsOf(a.text) : null;
+            if (rolls?.save && c.elite) rolls.save.dc += 2;
+            const rider = a && !/Stage 1/i.test(a.text) ? riderOf(a, rolls) : null;
+            if (!rider) continue;
+            action.onHit = [...(action.onHit ?? []), rider];
+            ridden.add(a);
+        }
+    });
     const plugins = [];
     const saveBonuses = [];
     const immunities = [];
     for (const a of c.abilities) {
         const slug = a.slug ?? slugOf(a.name);
-        if (INERT.has(slug) || slug === "constant-spells" || slug === "at-will-spells") {
+        if (ridden.has(a)) {
+            modelled.push(a.name);
+            continue;
+        }
+        if (INERT.has(slug) || IDLE.test(a.name) || slug === "constant-spells" || slug === "at-will-spells") {
             inert.push(a.name);
             continue;
         }
@@ -488,6 +520,9 @@ export function creatureSpec(c) {
         if (read.carries) carried.add(read.carries);
         if (read.action) actions.push(read.action);
         if (read.plugin) plugins.push(read.plugin);
+        if (read.spec) Object.assign(own, read.spec);
+        if (read.reaction) reactions.push(read.reaction);
+        if (read.strikes) strikes.forEach((x, i) => { const next = read.strikes(x); actions[actions.indexOf(x)] = next; strikes[i] = next; });
         if (read.saveBonuses) saveBonuses.push(...read.saveBonuses);
         if (read.strikeExtra) for (const x of strikes) x.extra = [...(x.extra ?? []), read.strikeExtra];
         if (read.immune) immunities.push(...read.immune);
@@ -517,6 +552,7 @@ export function creatureSpec(c) {
         actions,
         ...(plugins.length ? { plugins } : {}),
         ...(saveBonuses.length ? { saveBonuses } : {}),
+        ...own,
         resources: Object.keys(spells.slots).length ? { slots: spells.slots } : undefined,
         formation: !melee ? "back" : casts && actions.filter((a) => a.kind === "strike" && !a.range).every((a) => a.attack < (c.casting[0]?.attack ?? 0)) ? "back" : "front",
         traits: c.traits ?? [],
