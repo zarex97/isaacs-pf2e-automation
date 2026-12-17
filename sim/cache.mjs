@@ -5,8 +5,8 @@
  * changes its own keys and runs again. `SIM_CACHE` moves the folder; `SIM_NO_CACHE=1` turns it off.
  *
  * A Spread run (Docs/simulator.md): with `SIM_SHARD=k/n` a cell missing from the cache is run only by the Shard its
- * key falls in, and every other Shard plays it for one trial, kept nowhere, so the command still walks every item
- * and its own output is meaningless. The Shards' caches, merged, hold each cell once. `SIM_CACHE_ONLY=1` then refuses
+ * key falls in. The command walks every item with a stand-in for each result (`STAND_IN`), so its own output is
+ * meaningless, while the Shard's own cells run side by side behind it; `settleShard` waits for them. The Shards' caches, merged, hold each cell once. `SIM_CACHE_ONLY=1` then refuses
  * to run anything, so a report written from the merge is the same as one run on a single machine, or an error.
  */
 import crypto from "node:crypto";
@@ -14,6 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import url from "node:url";
 import { runCellParallel } from "./parallel.mjs";
+import { PILLARS } from "./engine/state.mjs";
 import { buildSeat } from "./seat.mjs";
 
 const SIM = path.dirname(url.fileURLToPath(import.meta.url));
@@ -95,13 +96,38 @@ export async function runCellCached(opts) {
     const shard = shardOf();
     if (shard && shardOfKey(key, shard.n) !== shard.k) {
         cacheStats.deferred++;
-        return runCellParallel({ ...opts, trials: 1 });
+        return STAND_IN;
     }
+    if (shard && running.has(file)) return STAND_IN;
     cacheStats.ran++;
-    const result = await runCellParallel(opts);
+    const result = runCellParallel(opts).then((r) => store(file, r));
+    if (!shard) return result;
+    // A rejection is for `settleShard` to raise, not for the runtime to die of first.
+    result.catch(() => {});
+    running.set(file, result);
+    return STAND_IN;
+}
+
+function store(file, result) {
     fs.mkdirSync(CACHE_DIR, { recursive: true });
     const tmp = `${file}.${process.pid}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(result));
     fs.renameSync(tmp, file);
     return result;
 }
+
+/** A Shard's own cells, on their way, by cache file. */
+const running = new Map();
+
+/** Wait until every cell of this Shard is in the cache. */
+export async function settleShard() {
+    const done = await Promise.allSettled(running.values());
+    running.clear();
+    const failed = done.find((r) => r.status === "rejected");
+    if (failed) throw failed.reason;
+}
+
+/** What a Shard's walk is handed for every cell: a result's shape, with nothing in it. */
+const ZERO = { n: 0, mean: 0, median: 0, p10: 0, p90: 0, sd: 0 };
+const SEAT = Object.freeze(Object.fromEntries(PILLARS.map((p) => [p, ZERO])));
+export const STAND_IN = Object.freeze({ cell: "stand-in", trials: 0, kpis: { ttk: { ...ZERO, mean: 1 }, attrition: ZERO, failure: 0, tpk: 0 }, seats: { seat4: SEAT }, features: {} });

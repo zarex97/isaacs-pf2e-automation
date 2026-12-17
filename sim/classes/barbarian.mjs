@@ -184,7 +184,7 @@ const MARKS = catalogueMarks({
         "a skill or exploration benefit": ["adrenaline-rush", "raging-athlete", "spiritual-guides", "bashing-charge", "furious-sprint", "impressive-landing"],
         "Quick-Tempered already opens every fight raging": ["wounded-rage", "moment-of-clarity"],
         "flight changes nothing: the grid has no height": ["dragons-rage-wings"],
-        "a sense: the fields are lit and no Roster creature hides (#209)": ["acute-vision", "nocturnal-senses", "acute-scent"],
+        "a sense: the fields are lit, and the board has nothing to Hide behind": ["acute-vision", "nocturnal-senses", "acute-scent"],
         "a second Rage's temporary Hit Points: a barbarian rarely Rages twice in one fight here": ["second-wind"],
     },
 });

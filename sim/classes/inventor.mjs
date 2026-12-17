@@ -144,7 +144,7 @@ export const meta = {
         "duo-dragon-kick": "the two blows are not added together against resistances",
         "geobukseon-retaliation": "used on a blow of at least half the level from a creature beside its wearer",
         "distracting-explosion": "always with the unstable function while the innovation is stable",
-        "visual-fidelity": "what would blind; no creature turns invisible yet (#209)",
+        "visual-fidelity": "what would blind; seeing the invisible is not played",
         "gigavolt": "the bounce is read as one more creature in the line",
         "full-automation": "the extra action is read as a free Strike or Command",
         "construct-innovation": "only Accelerated Mobility, Antimagic Construction, Durable Construction and Resistant Coating among the construct modifications",

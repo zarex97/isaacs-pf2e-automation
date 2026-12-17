@@ -49,7 +49,7 @@ gh run download <run id> -n report             # then commit the report as usual
 
 - Each cell belongs to the one Shard its cache key falls in, so no two Shards run the same cell, and a cell shared
   by many items (a baseline) runs once.
-- A Shard walks the whole command, plays every cell not its own for one trial that is kept nowhere, and uploads its
+- A Shard walks the whole command, takes a stand-in for every result, plays its own cells side by side, and uploads its
   cache entries. The report job merges them and writes the report with `--cache-only`, so it is the same report a
   single machine would write, or an error naming a cell that is missing.
 - Swaps take two rounds: the screen (`--no-confirm`) first, because which picks are confirmed depends on it.

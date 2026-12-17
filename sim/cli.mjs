@@ -21,7 +21,7 @@ import { renderBuild, renderCatalogue, renderFamily, renderSwaps } from "./repor
 import { runSwaps } from "./swaps.mjs";
 import { catalogue, catalogueCounts, catalogueCoverage } from "./catalogue.mjs";
 import { BENCHMARK_LEVELS } from "./enemies.mjs";
-import { cacheStats } from "./cache.mjs";
+import { cacheStats, settleShard } from "./cache.mjs";
 import { bandWarnings, benchLine, benchOf, partyNote } from "./bench.mjs";
 import { rosterLine } from "./bestiary.mjs";
 import { MATRIX } from "./enemies.mjs";
@@ -45,7 +45,7 @@ if (!fs.existsSync(file)) {
 }
 if (flag("shard")) process.env.SIM_SHARD = flag("shard");
 if (args.includes("--cache-only")) process.env.SIM_CACHE_ONLY = "1";
-/** A Shard's results are its cache entries; what it would report is played from one-trial stand-ins. */
+/** A Shard's results are its cache entries; what it would report is made of stand-ins (cache.mjs). */
 const sharded = Boolean(process.env.SIM_SHARD);
 const seatModule = String(url.pathToFileURL(file));
 const mod = await import(seatModule);
@@ -113,6 +113,7 @@ if (md != null) {
 }
 const out = flag("out");
 if (sharded) {
+    await settleShard();
     console.error(`  Shard ${process.env.SIM_SHARD}: ran ${cacheStats.ran} cells, ${cacheStats.hits} from the cache, left ${cacheStats.deferred} to other Shards`);
 } else if (out) {
     fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });

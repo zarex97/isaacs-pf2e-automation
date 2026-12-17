@@ -11,6 +11,7 @@
 import { addEffect, has } from "../../rules/conditions.mjs";
 import { CRITICAL_FAILURE, FAILURE, SUCCESS } from "../../rules/degree.mjs";
 import { checkAction, dealDamage, saveAction } from "../../engine/actions.mjs";
+import { saveEV } from "../../engine/ev.mjs";
 import { retreat } from "../../engine/grid.mjs";
 import { rollFormula } from "../../rules/dice.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp } from "../../engine/state.mjs";
@@ -91,7 +92,8 @@ function nymphsGrace(K, rank, app, circle) {
     return K.vessel("nymphs-grace", "Nymph's Grace", {
         rank, app, circle, traits: ["aura", "emotion", "incapacitation", "mental", "visual"],
         candidates: (fight, actor) => (near(fight, actor, 35).length ? self(actor) : []),
-        worth: (fight, actor) => near(fight, actor, 10).reduce((s, f) => s + 0.4 * effectValue(fight, actor, f, { type: "condition", slug: "confused", value: 1 }), 0) + near(fight, actor, 35).length * 0.1 * pressureOn(fight, actor),
+        // At each foe's own odds: it seldom takes hold of one above the animist's level (incapacitation).
+        worth: (fight, actor) => near(fight, actor, 10).reduce((s, f) => { const { p } = saveEV(fight, actor, { kind: "save", dc: "spell", save: "will", incapacitation: true, rank, traits: ["emotion", "mental", "visual"] }, f); return s + (p[0] + p[1]) * effectValue(fight, actor, f, { type: "condition", slug: "confused", value: 1 }); }, 0) + near(fight, actor, 35).length * 0.1 * pressureOn(fight, actor),
         pulse: () => {},
     });
 }

@@ -85,7 +85,8 @@ export async function runCellParallel(o) {
     const seed = o.seed ?? 1;
     const blocks = [];
     for (let i = 0, left = trials; left > 0; i++, left -= BLOCK) blocks.push({ index: i, trials: Math.min(BLOCK, left), seed: blockSeed(seed, i) });
-    const limit = Math.max(1, o.workers ?? os.cpus().length - 1);
+    // A Shard's own thread only hands out work: every core may play.
+    const limit = Math.max(1, o.workers ?? os.cpus().length - (process.env.SIM_SHARD ? 0 : 1));
     const job = { module: String(o.module), exportName: o.export ?? "default", args: o.args, key: JSON.stringify([String(o.module), o.export ?? "default", o.args]) };
     const done = await Promise.all(blocks.map((s) => runBlock(job, s, limit)));
     return summarizeTrials(mergeTrials(done.map((d) => d.raw)), done[0]?.name);

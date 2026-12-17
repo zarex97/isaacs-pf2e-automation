@@ -167,7 +167,7 @@ export const meta = {
         "magical-onslaught": "the cantrip is the summoner's damage cantrip; off-guard applies to it on a hit",
         "twin-eidolon": "the summoner fights as a second copy of the eidolon's Strikes",
         "advanced-weaponry": "the grapple trait on the primary attack, and with it the Trip and Grapple its traits allow",
-        "grasping-limbs": "a hold lasts two of the eidolon's turns (no Escape)",
+        "grasping-limbs": "a hold lasts two of the eidolon's turns, or until the target Escapes",
         "piercing-jab": "the hold lasts to the end of the target's next turn",
         "guiding-retort": "the target is moved straight off",
         "summoners-call": "used when the pool is under two fifths and the eidolon is the one beset",

@@ -993,6 +993,19 @@ const { party, squad } = await squadSetup();
     check("spread run: every key falls in one Shard of seven, and none is left empty", [sizes.reduce((x, y) => x + y), Math.min(...sizes) > 0], [400, true]);
     check("spread run: SIM_SHARD reads k/n and refuses anything else", [shardOf("3/20"), shardOf(undefined), ["20/20", "x", "1/0"].map((v) => { try { shardOf(v); return "read"; } catch { return "refused"; } })], [{ k: 3, n: 20 }, null, ["refused", "refused", "refused"]]);
 
+    {
+        // A Shard walks past every cell with a stand-in and plays its own behind it: three Shards' caches hold each cell once.
+        const { spawnSync } = await import("node:child_process");
+        const [fs2, os2, path2, url2] = [await import("node:fs"), await import("node:os"), await import("node:path"), await import("node:url")];
+        const root = url2.fileURLToPath(new URL("..", import.meta.url));
+        const work = fs2.mkdtempSync(path2.join(os2.tmpdir(), "sim-shards-"));
+        const run = (args, cache) => spawnSync(process.execPath, ["sim/cli.mjs", "fighter", "--levels", "1", "--cells", "boss-moderate,squad-severe", "--trials", "8", "--no-band", "--workers", "2", ...args], { cwd: root, encoding: "utf8", env: { ...process.env, SIM_CACHE: cache, SIM_SHARD: "", SIM_CACHE_ONLY: "", SIM_NO_CACHE: "" } });
+        const merged = path2.join(work, "merged");
+        const counts = [0, 1, 2].map((k) => { run(["--shard", `${k}/3`], merged); return fs2.existsSync(merged) ? fs2.readdirSync(merged).filter((x) => x.endsWith(".json")).length : 0; });
+        const [whole, split] = [run([], path2.join(work, "whole")), run(["--cache-only"], merged)];
+        check("spread run: three Shards play each of the four cells once, and their report is the single run's", [counts[2], split.status, split.stdout === whole.stdout && whole.stdout.length > 500], [4, 0, true]);
+    }
+
     // A companion: commanded, it acts inside its owner's turn; its fall is not a character's.
     const { commandAction } = await import("../sim/engine/companions.mjs");
     const { runDay } = await import("../sim/engine/day.mjs");

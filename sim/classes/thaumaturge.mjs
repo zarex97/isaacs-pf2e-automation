@@ -137,7 +137,7 @@ export const meta = {
         inert: {
             "outside combat": ["haunt-ingenuity", "thaumaturges-demesne", "unlimited-demesne"],
             "Recall Knowledge: nothing in a fight": ["diverse-lore", "know-it-all"],
-            "the wealth curve buys no scrolls; the temporary ones are Scroll Esoterica's": ["scroll-thaumaturgy"],
+            "the standard gear holds no scrolls; the temporary ones are Scroll Esoterica's": ["scroll-thaumaturgy"],
             "the Build's weapon is never reloaded": ["ammunition-thaumaturgy"],
             "no implement is ever out of hand here": ["call-implement"],
             "the wealth curve's invested items have no activations": ["one-more-activation", "thaumaturges-investiture", "intensify-investiture"],
@@ -145,9 +145,9 @@ export const meta = {
             "flight changes nothing: the grid has no height": ["implements-flight"],
         },
         unmodelled: {
-            "no Roster creature hides, turns invisible or disguises itself until it uses its own magic for it (#209)": ["lantern", "initiate-benefit-lantern", "adept-benefit-lantern", "paragon-benefit-lantern"],
-            "the Roster's teleports are not cast (#209)": ["trespass-teleportation"],
-            "the few Roster abilities that put misfortune on a roll are not read (#209)": ["turn-away-misfortune"],
+            "its light is not played: a few Roster creatures turn invisible (4th-rank Invisibility), none Hides or disguises itself": ["lantern", "initiate-benefit-lantern", "adept-benefit-lantern", "paragon-benefit-lantern"],
+            "the Roster's teleports are Inert": ["trespass-teleportation"],
+            "misfortune is read as a penalty (Ill Omen), not as a second die": ["turn-away-misfortune"],
         },
     }),
 };
