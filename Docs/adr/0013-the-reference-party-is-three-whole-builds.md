@@ -1,12 +1,12 @@
 # The Reference party is three whole Builds that follow their classes' specs
 
-Every figure the Simulator reports is measured beside the same three characters, the Reference party. It will be three
+Every figure the Simulator reports is measured beside the same three characters, the Reference party. It is three
 different Paizo classes, each on its whole Default line and played as it would be under test: the two-handed fighter,
 the redemption champion (who also Treats Wounds) and the battle magic wizard. Nobody in it is a healer. The party
 follows those classes' current specs; no copy of them is frozen. The Replacement, which takes the tested seat for the
 baseline, stays a synthetic character with no class features.
 
-It is built for Band v4 (#207, #208). Until then the party is two fighters and a champion with one class feat each.
+Built for Band v4 (#207, #208). Band v3 had two fighters and a champion with one class feat each.
 
 ## Why
 

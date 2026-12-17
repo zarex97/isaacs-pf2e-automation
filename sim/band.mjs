@@ -8,7 +8,7 @@
  */
 import { runCellCached as runCellParallel } from "./cache.mjs";
 import { vorp } from "./run.mjs";
-import { benchOf } from "./bench.mjs";
+import { benchOf, partyVersion } from "./bench.mjs";
 import { BENCHMARK_LEVELS, MATRIX } from "./enemies.mjs";
 import { REPLACEMENT } from "./matrix.mjs";
 import fs from "node:fs";
@@ -66,7 +66,7 @@ export async function computeBand(o = {}) {
     let done = 0;
     const tick = (label) => o.onProgress?.(++done, total, label);
 
-    const out = { version: o.version ?? 3, generated: new Date().toISOString().slice(0, 10), trials: common.trials, seed: common.seed, bench, classes, levels, cells: {}, families: {}, tolerance: {} };
+    const out = { version: o.version ?? 4, generated: new Date().toISOString().slice(0, 10), trials: common.trials, seed: common.seed, bench, partyVersion: partyVersion(bench.party), classes, levels, cells: {}, families: {}, tolerance: {} };
     for (const level of levels) {
         out.cells[level] = {};
         out.tolerance[level] = {};
