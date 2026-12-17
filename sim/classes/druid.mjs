@@ -815,7 +815,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     return {
         id: seat, name: "Druid", side: "party", level, formation: "back",
         hp: c.hp, ac: c.ac, speed: c.attr.str >= 2 ? 25 : 20, perception: c.perception, saves: c.saves,
-        spellDC: c.spellDC, classDC: c.classDC,
+        tradition: "primal", spellDC: c.spellDC, classDC: c.classDC,
         skills: { nature: skillModifier(c.attr.wis, primarySkill(level), level), medicine: skillModifier(c.attr.wis, 1, level), intimidation, athletics: formAthletics ?? skillModifier(c.attr.str, 1, level) },
         saveAdjustments: saveAdjustmentsAt("druid", level),
         shield,
@@ -823,7 +823,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         resources: { slots, focus },
         // poison-resistance.json (2nd) and timeless-nature.json (14th).
         ...(has("poison-resistance") ? { iwr: { immunities: [], weaknesses: {}, resistances: { poison: Math.max(1, Math.floor(level / 2)) } } } : {}),
-        ...(has("poison-resistance") || has("timeless-nature") ? { saveBonuses: [...(has("poison-resistance") ? [{ value: 1, type: "status", vs: "poison" }] : []), ...(has("timeless-nature") ? ["disease", "tradition:primal"].map((vs) => ({ value: 2, type: "status", vs })) : [])] } : {}),
+        ...(has("poison-resistance") || has("timeless-nature") ? { saveBonuses: [...(has("poison-resistance") ? [{ value: 1, type: "status", vs: "poison" }] : []), ...(has("timeless-nature") ? ["disease", "primal"].map((vs) => ({ value: 2, type: "status", vs })) : [])] } : {}),
         actions: [...actions, ...shaped, ...summons],
         ...(companions.length ? { companions } : {}),
         ...(has("effortless-concentration") ? { freeSustain: EFFORTLESS } : {}),

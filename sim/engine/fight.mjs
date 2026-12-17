@@ -25,6 +25,7 @@ import { bestSustain, choose as greedyChoose, conditionPrice, effectsWorth, plan
 import { dealDamage, execute, strike as strikeAction, sustainSpell } from "./actions.mjs";
 import { grantedBy, Telemetry, alliesOf, foesOf, isRanged, isUp, makeCombatant, reachOf, saveOf, skillOf } from "./state.mjs";
 import { dropAll, expire, lapse } from "./sustain.mjs";
+import { grabbedFails } from "./holds.mjs";
 import { tickAfflictions } from "./affliction.mjs";
 
 export class Fight {
@@ -335,6 +336,16 @@ export class Fight {
         if (!cond || !action.spell) return false;
         if (judge(this.rng.die(20), 0, 5 + cond.value) >= SUCCESS) return false;
         const cost = action.cost ?? 1;
+        this.creditDenial(cond.source, cost, cost * threatPerAction(this, c), cond.feature);
+        this.emit("actionDisrupted", { actor: c, action });
+        return true;
+    }
+
+    /** Grabbed: a manipulate action lost to the flat check is denied, credited to whoever holds the creature. */
+    grabbedFails(c, action, traits) {
+        const cond = grabbedFails(this, c, traits);
+        if (!cond) return false;
+        const cost = typeof action.cost === "number" ? action.cost : 1;
         this.creditDenial(cond.source, cost, cost * threatPerAction(this, c), cond.feature);
         this.emit("actionDisrupted", { actor: c, action });
         return true;

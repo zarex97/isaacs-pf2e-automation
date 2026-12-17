@@ -16,6 +16,7 @@ import { affordable, areaTargets, costOf, traitsOf } from "../engine/actions.mjs
 import { checkOdds, healAverage, saveEV, strikeEV, strikeOutlook } from "../engine/ev.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
 import { SUSTAIN, againAction, live, sustainable } from "../engine/sustain.mjs";
+import { escapeOdds, holdOn } from "../engine/holds.mjs";
 import { lineOfEffect, pushAway } from "../engine/grid.mjs";
 
 export const BASICS = {
@@ -23,6 +24,7 @@ export const BASICS = {
     stand: { id: "stand", kind: "stand", cost: 1, traits: ["move"] },
     raiseShield: { id: "raise-shield", kind: "raise-shield", cost: 1 },
     step: { id: "step", kind: "step", cost: 1, traits: ["move"] },
+    escape: { id: "escape", kind: "escape", cost: 1, traits: ["attack"] },
 };
 
 /**
@@ -172,6 +174,8 @@ export function candidates(fight, actor, state = actor) {
     if (has(actor, "prone") && state.actionsLeft >= 1) out.push({ action: BASICS.stand, targets: [] });
     if (actor.spec.shield && !actor.effects.some((e) => e.shieldRaised)) out.push({ action: BASICS.raiseShield, targets: [] });
     if (state.actionsLeft >= 1 && actor.sustaining?.length) out.push(...sustainCandidates(fight, actor, state));
+    const hold = state.actionsLeft >= 1 ? holdOn(fight, actor) : null;
+    if (hold) out.push({ action: BASICS.escape, targets: [], hold });
     const back = stepBack(fight, actor, state);
     if (back) out.push(back);
     const approach = approachFor(fight, actor);
@@ -539,10 +543,26 @@ export function scoreOf(fight, actor, cand, state = actor) {
         case "stride": return cand.approach ? 0.8 * Math.max(1, threatPerAction(fight, actor)) : 0;
         // A Step back: about an action of each foe it leaves, which must close again (or find another target).
         case "step": return cand.leaves ? 0.6 * cand.leaves.reduce((sum, f) => sum + threatPerAction(fight, f), 0) : 0;
+        case "escape": return escapeOdds(actor, cand.hold, state.attacksMade) * holdCost(fight, actor, cand.hold);
         case "custom": return action.score?.(fight, actor, cand, state) ?? 0;
         case "sustain": return sustainValue(fight, actor, cand, state);
         default: return 0;
     }
+}
+
+/**
+ * What a hold costs the creature it is on until it gets loose: restrained, all its attacks; held from afar, the foe it
+ * cannot close on; at the back with a foe on it, the Step away; and, grabbed, being off-guard and one manipulate action in five.
+ */
+function holdCost(fight, actor, { slug }) {
+    const threat = threatPerAction(fight, actor);
+    const reach = reachOf(actor);
+    const foes = foesOf(fight, actor).filter(isUp);
+    const stuck = reach > 0 && foes.length && !foes.some((f) => distance(actor, f) <= reach);
+    const cornered = actor.spec.formation === "back" && foes.some((f) => reachOf(f) > 0 && distance(actor, f) <= reachOf(f));
+    return (slug === "restrained" ? 1.6 : stuck ? 1.6 : cornered ? 0.5 : 0) * threat
+        + (slug === "immobilized" ? 0 : 0.1 * pressureOn(fight, actor))
+        + (slug === "grabbed" && actor.spec.actions.some((a) => traitsOf(a).has("manipulate")) ? 0.2 * threat : 0);
 }
 
 /** A buff's worth: each target's extra damage (attack and damage modifiers) or damage avoided (AC), over its duration. */
@@ -641,7 +661,7 @@ function afterAttacks(fight, actor, x, made, attacks) {
  * nothing. A Stride may repeat: a creature out of reach is priced by it alone, each one standing for an action of the
  * offence it closes to make.
  */
-const ONCE = new Set(["buff", "raise-shield", "step", "check", "stand", "sustain"]);
+const ONCE = new Set(["buff", "raise-shield", "step", "check", "stand", "sustain", "escape"]);
 
 /**
  * The choice that begins the best turn (#209): each is worth its own score and what the actions it leaves over could

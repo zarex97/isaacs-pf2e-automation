@@ -1088,7 +1088,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const reactions = [...(shield ? ["shield-block"] : []), ...(feats.has("reactive-strike") ? ["reactive-strike"] : [])];
     return {
         id: seat, name: "Magus", side: "party", level,
-        hp: c.hp, ac: c.ac, speed: cfg.speed, perception: c.perception, saves: c.saves, classDC: c.classDC, spellDC: c.spellDC,
+        hp: c.hp, ac: c.ac, speed: cfg.speed, perception: c.perception, saves: c.saves, classDC: c.classDC, tradition: "arcane", spellDC: c.spellDC,
         attributes: c.attr, skills: cfg.skills,
         saveAdjustments: saveAdjustmentsAt(CLS, level),
         ...(RANGED.has(study) ? { formation: "back", backDistance: 25 } : {}),

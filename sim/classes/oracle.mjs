@@ -519,7 +519,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const coverage = coverageOf(meta, slugs);
     return {
         id: seat, name: "Oracle", side: "party", level, formation: "back",
-        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC, attributes: c.attr,
+        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, tradition: "divine", spellDC: c.spellDC, classDC: c.classDC, attributes: c.attr,
         skills: { religion: skillModifier(c.attr.wis, primarySkill(level), level) },
         saveAdjustments: saveAdjustmentsAt("oracle", level),
         resources: { slots, focus: pool },

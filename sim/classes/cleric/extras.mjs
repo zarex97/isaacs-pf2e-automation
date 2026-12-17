@@ -139,7 +139,7 @@ export function extraPlugin(cfg) {
                 for (const a of fight.combatants) if (a.side === owner.side) drop(a, "divine-rebuttal");
                 // remediate.json (16th), free, once an hour: the 3-action Heal of the font counteracts a divine effect as well.
                 if (actor !== owner || !has("remediate") || owner.memory.remediated || !/^heal-\d+-area$/.test(action.id) || action.resource?.slot !== cfg.top) return;
-                const best = dispellable(fight, owner, { full: true }).filter((t) => t.tradition === "divine").sort((a, b) => b.worth - a.worth)[0];
+                const best = dispellable(fight, owner).filter((t) => t.tradition === "divine").sort((a, b) => b.worth - a.worth)[0];
                 if (!best) return;
                 owner.memory.remediated = true;
                 counteractOne(fight, owner, best, { modifier: cfg.spellAttack, rank: cfg.top });

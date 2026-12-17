@@ -490,7 +490,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     const coverage = coverageOf(meta, slugs);
     return {
         id: seat, name: "Psychic", side: "party", level, formation: "back",
-        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC, attributes: c.attr,
+        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, tradition: "occult", spellDC: c.spellDC, classDC: c.classDC, attributes: c.attr,
         skills: { occultism },
         saveAdjustments: saveAdjustmentsAt("psychic", level),
         // Mental Buffer; Become Thought (20th): resistance 10 to physical damage, weakness 5 to mental.

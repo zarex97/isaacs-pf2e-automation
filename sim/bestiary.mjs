@@ -28,7 +28,8 @@ import { heal, saveAction, strike as strikeRun } from "./engine/actions.mjs";
 import { strikeEV, saveEV } from "./engine/ev.mjs";
 import { distance, foesOf, isUp } from "./engine/state.mjs";
 import { endSustained } from "./engine/sustain.mjs";
-import { buffValue, effectValue, heldValue, sustainedWorth } from "./policy/greedy.mjs";
+import { buffValue, effectValue, sustainedWorth } from "./policy/greedy.mjs";
+import { followUps, maneuverKit } from "./roster/maneuvers.mjs";
 import { counteractChance, rollCounteract } from "./rules/counteract.mjs";
 
 export const ENCOUNTERS_PER_CELL = 20;
@@ -75,6 +76,7 @@ export function elite(c) {
         perception: c.perception + 2,
         saves: { fortitude: c.saves.fortitude + 2, reflex: c.saves.reflex + 2, will: c.saves.will + 2 },
         strikes: c.strikes.map((s) => ({ ...s, attack: s.attack + 2, damage: s.damage.map((d, i) => (i === 0 ? { ...d, formula: `${d.formula}+2` } : d)) })),
+        skills: Object.fromEntries(Object.entries(c.skills ?? {}).map(([k, v]) => [k, v + 2])),
         casting: c.casting.map((e) => ({ ...e, dc: e.dc == null ? null : e.dc + 2, attack: e.attack == null ? null : e.attack + 2 })),
     };
 }
@@ -84,11 +86,7 @@ function strikeAction(s, i) {
     if (!main) return null;
     const persistent = s.damage.filter((d) => d.category === "persistent").map((d) => ({ type: "persistent", formula: d.formula, damageType: d.type }));
     const onHit = [...persistent];
-    for (const e of s.effects) {
-        if (e === "grab" || e === "improved-grab") onHit.push({ type: "condition", slug: "grabbed", value: 1, duration: { phase: "end", turns: 2 } });
-        else if (e === "knockdown" || e === "improved-knockdown") onHit.push({ type: "condition", slug: "prone", value: 1 });
-        else if (e === "push" || e === "improved-push") onHit.push({ type: "push", feet: 5 });
-    }
+    const opens = followUps(s.effects);
     const ranged = s.range != null;
     // Its reload is paid with the shot (one Interact, or two): the round loaded as the fight starts is not counted.
     const trait = (name) => Number(s.traits.find((t) => t.startsWith(`${name}-`))?.slice(name.length + 1) ?? 0);
@@ -104,6 +102,7 @@ function strikeAction(s, i) {
         traits: [...s.traits.filter((t) => !/^(range|reach)/.test(t)), ...(ranged ? ["ranged"] : [])],
         ...(ranged ? { range: s.range, ...(reload ? { reload, cost: 1 + reload } : {}), ...(trait("volley") ? { volley: trait("volley") } : {}) } : { reach: s.reach ?? 5 }),
         ...(onHit.length ? { onHit } : {}),
+        ...(opens.length ? { opens } : {}),
     };
 }
 
@@ -201,7 +200,7 @@ function multiStrike({ id, name, cost, strikes }) {
 }
 
 /**
- * What the engine makes of one ability: `{ action?, plugin?, saveBonus?, strikeExtra? }`, or null when it cannot
+ * What the engine makes of one ability: `{ action?, plugin?, saveBonuses?, strikeExtra? }`, or null when it cannot
  * play it. Read from the name (Regeneration 10, +1 Status to All Saves vs. Magic) and the text's inline rolls.
  */
 export function abilityOf(a, c, strikes) {
@@ -218,7 +217,8 @@ export function abilityOf(a, c, strikes) {
         } } } };
     }
     const bonus = /^\+(\d+) (status|circumstance) (?:bonus )?to all saves vs\.? (.+)$/i.exec(name);
-    if (bonus) return { saveBonus: { value: Number(bonus[1]), type: bonus[2].toLowerCase(), vs: slugOf(bonus[3].replace(/\(.*\)/, "")) } };
+    // "vs. Disease and Poison" is one bonus against either; "vs. Divine Magic" is the tradition's.
+    if (bonus) return { saveBonuses: bonus[3].replace(/\(.*\)/, "").split(/ and /i).map((x) => ({ value: Number(bonus[1]), type: bonus[2].toLowerCase(), vs: slugOf(x).replace(/^(arcane|divine|occult|primal)-magic$/, "$1") })) };
     const sneak = /(\d+d\d+) (?:extra )?precision damage/i.exec(text);
     if (/^sneak attack/i.test(name) && sneak) return { strikeExtra: { formula: sneak[1], type: "precision", precision: true, when: "off-guard" } };
     const rolls = rollsOf(text);
@@ -227,7 +227,8 @@ export function abilityOf(a, c, strikes) {
         // An aura, not an action: each foe within it rolls once, at the creature's first turn of the encounter.
         const save = {
             id: "frightful-presence", name, kind: "save", save: "will", dc: rolls.save.dc, traits: ["aura", "emotion", "fear", "mental"],
-            effects: { failure: [{ type: "condition", slug: "frightened", value: 1 }], criticalFailure: [{ type: "condition", slug: "frightened", value: 2 }] },
+            // The glossary: frightened 1 even on a success, 2 on a failure, 4 on a critical failure.
+            effects: { success: [{ type: "condition", slug: "frightened", value: 1 }], failure: [{ type: "condition", slug: "frightened", value: 2 }], criticalFailure: [{ type: "condition", slug: "frightened", value: 4 }] },
         };
         return { plugin: { id: `frightful-presence-${c.id}`, on: { turnStart: ({ fight, actor, owner }) => {
             if (actor !== owner || !isUp(owner) || owner.memory.frightfulPresence) return;
@@ -268,18 +269,14 @@ export function abilityOf(a, c, strikes) {
 /**
  * What a foe's magic has on the board that a counteract could end: its casters' running sustained spells, their spell
  * effects on their allies, and the conditions their spells put on ours — each with its rank, its DC and its worth to
- * the foes over about two more rounds.
- *
- * `full` (the classes' counteracts) also prices the condition a creature already has and the damage a held spell would
- * go on dealing. A creature's own Dispel Magic still reads both as nothing, and so is never cast: that is the creature
- * side, kept for Band v4 (#207), as it moves every class's baseline.
+ * the foes over about two more rounds, the damage a held spell would go on dealing included.
  */
-export function dispellable(fight, actor, { full = false } = {}) {
+export function dispellable(fight, actor) {
     const out = [];
     const spellOf = (source, feature) => source?.spec.actions.find((a) => a.spell && (a.id === feature || a.slug === feature));
     for (const foe of foesOf(fight, actor)) {
         for (const entry of foe.sustaining ?? []) {
-            out.push({ kind: "entry", owner: foe, entry, tradition: entry.action.tradition, rank: entry.action.rank ?? 1, dc: foe.spec.spellDC ?? 10, worth: 2 * (full ? sustainedWorth : heldValue)(fight, foe, entry) });
+            out.push({ kind: "entry", owner: foe, entry, tradition: entry.action.tradition, rank: entry.action.rank ?? 1, dc: foe.spec.spellDC ?? 10, worth: 2 * sustainedWorth(fight, foe, entry) });
         }
     }
     for (const bearer of fight.combatants) {
@@ -297,7 +294,7 @@ export function dispellable(fight, actor, { full = false } = {}) {
             if (!source || source.side === actor.side) continue;
             const spell = spellOf(source, cond.feature);
             if (!spell) continue;
-            out.push({ kind: "condition", bearer, slug, tradition: spell.tradition, rank: spell.rank ?? 1, dc: source.spec.spellDC ?? 10, worth: effectValue(fight, source, bearer, { type: "condition", slug, value: cond.value, duration: { turns: 2 } }, { held: full }) });
+            out.push({ kind: "condition", bearer, slug, tradition: spell.tradition, rank: spell.rank ?? 1, dc: source.spec.spellDC ?? 10, worth: effectValue(fight, source, bearer, { type: "condition", slug, value: cond.value, duration: { turns: 2 } }, { held: true }) });
         }
     }
     return out.filter((t) => t.worth > 0);
@@ -330,7 +327,7 @@ export function counteractOne(fight, actor, t, { modifier, rank }) {
  * one creature (a Strike that dispels what its target carries). Returns the worth it was aimed at, or 0 when there was nothing.
  */
 export function counteractBest(fight, actor, { modifier, rank, on = null }) {
-    const options = dispellable(fight, actor, { full: true }).filter((t) => !on || t.bearer === on || t.owner === on);
+    const options = dispellable(fight, actor).filter((t) => !on || t.bearer === on || t.owner === on);
     if (!options.length) return 0;
     const best = options.reduce((a, b) => (b.worth * counteractChance(modifier, b.dc, rank, b.rank) > a.worth * counteractChance(modifier, a.dc, rank, a.rank) ? b : a));
     counteractOne(fight, actor, best, { modifier, rank });
@@ -339,7 +336,7 @@ export function counteractBest(fight, actor, { modifier, rank, on = null }) {
 
 /** What a counteract of `modifier` at `rank` is worth now against the same target as `counteractBest`. */
 export function counteractValue(fight, actor, { modifier, rank, on = null }) {
-    return Math.max(0, ...dispellable(fight, actor, { full: true }).filter((t) => !on || t.bearer === on || t.owner === on).map((t) => t.worth * counteractChance(modifier, t.dc, rank, t.rank)));
+    return Math.max(0, ...dispellable(fight, actor).filter((t) => !on || t.bearer === on || t.owner === on).map((t) => t.worth * counteractChance(modifier, t.dc, rank, t.rank)));
 }
 
 /** A spell no benchmark fight tests: no damage, no healing, no save and no attack roll (Detect Magic, Translocate, Light). */
@@ -447,10 +444,14 @@ export function creatureSpec(c) {
         modelled.push(a.name);
         if (read.action) actions.push(read.action);
         if (read.plugin) plugins.push(read.plugin);
-        if (read.saveBonus) saveBonuses.push(read.saveBonus);
+        if (read.saveBonuses) saveBonuses.push(...read.saveBonuses);
         if (read.strikeExtra) for (const x of strikes) x.extra = [...(x.extra ?? []), read.strikeExtra];
         if (read.immune) immunities.push(...read.immune);
     }
+    const pushFeet = Number(/push[^0-9]*(\d+) feet/i.exec(c.abilities.map((a) => a.name).join("; "))?.[1] ?? 5);
+    const kit = maneuverKit(strikes, { pushFeet });
+    actions.push(...kit.actions);
+    plugins.push(...kit.plugins);
     const melee = actions.some((a) => a.kind === "strike" && !a.range);
     const casts = spells.actions.some((a) => a.damage || a.effects);
     const spec = {
@@ -474,8 +475,9 @@ export function creatureSpec(c) {
         resources: Object.keys(spells.slots).length ? { slots: spells.slots } : undefined,
         formation: !melee ? "back" : casts && actions.filter((a) => a.kind === "strike" && !a.range).every((a) => a.attack < (c.casting[0]?.attack ?? 0)) ? "back" : "front",
         traits: c.traits ?? [],
-        // Its size, for what asks (The Bigger They Are). `spec.size`, which the grid reads for the space a creature fills, waits for Band v4 (#207).
-        bestiary: { id: c.id, elite: !!c.elite, size: c.size },
+        skills: { athletics: c.mods?.str ?? 0, acrobatics: c.mods?.dex ?? 0, ...c.skills },
+        size: c.size,
+        bestiary: { id: c.id, elite: !!c.elite },
     };
     const out = { spec, modelled, unmodelled, inert, fights: actions.some((a) => a.kind === "strike" || a.damage || a.effects) };
     SPECS.set(c.id, out);

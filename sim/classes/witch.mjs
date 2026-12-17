@@ -570,7 +570,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     if (!hex) coverage.unmodelled.push({ item: paizoItem(patron.hex)?.name ?? patron.hex, what: "nothing in the hex reaches the benchmark's fights" });
     return {
         id: seat, name: "Witch", side: "party", level, formation: "back",
-        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC, attributes: c.attr,
+        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, tradition: patron.tradition, spellDC: c.spellDC, classDC: c.classDC, attributes: c.attr,
         skills: { occultism: skillModifier(c.attr.int, primarySkill(level), level) },
         saveAdjustments: saveAdjustmentsAt("witch", level),
         resources: { slots, focus: pool },

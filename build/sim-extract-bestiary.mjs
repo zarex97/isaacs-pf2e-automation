@@ -82,7 +82,7 @@ function castingOf(creature) {
 
 /** An ability's text with its HTML dropped and its inline rolls kept (`@Damage[…]`, `@Check[…]`, `@Template[…]`). */
 function textOf(html = "") {
-    return html.replace(/<[^>]+>/g, " ").replace(/\[\[\/gmr [^\]]*\]\]\{([^}]*)\}/g, "$1").replace(/\s+/g, " ").trim().slice(0, 700);
+    return html.replace(/<[^>]+>/g, " ").replace(/\[\[\/gmr [^\]]*\]\]\{([^}]*)\}/g, "$1").replace(/\s+/g, " ").trim().slice(0, 2400);
 }
 
 function iwrOf(a) {
@@ -122,6 +122,8 @@ for (const source of SOURCES) {
             ac: a.ac?.value ?? 10,
             saves: { fortitude: c.system.saves.fortitude.value, reflex: c.system.saves.reflex.value, will: c.system.saves.will.value },
             perception: c.system.perception?.mod ?? 0,
+            skills: Object.fromEntries(Object.entries(c.system.skills ?? {}).map(([k, v]) => [k, num(v?.base)]).filter(([, v]) => v != null)),
+            mods: Object.fromEntries(Object.entries(c.system.abilities ?? {}).map(([k, v]) => [k, num(v?.mod) ?? 0])),
             speed: a.speed?.value ?? 0,
             otherSpeeds: Object.fromEntries((a.speed?.otherSpeeds ?? []).map((s) => [s.type, s.value])),
             iwr: iwrOf(a),

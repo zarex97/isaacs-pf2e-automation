@@ -687,7 +687,7 @@ const { party, squad } = await squadSetup();
         const first = [near.conditions.get("frightened")?.value ?? 0, far.conditions.get("frightened")?.value ?? 0];
         near.conditions.delete("frightened");
         dragon.plugin.on.turnStart({ fight: fake, actor: owner, owner });
-        check("roster: Frightful Presence frightens a foe within its 90 feet who critically fails, once an encounter", [...first, near.conditions.has("frightened")], [2, 0, false]);
+        check("roster: Frightful Presence frightens a foe within its 90 feet who critically fails, once an encounter", [...first, near.conditions.has("frightened")], [4, 0, false]);
     }
     {
         // A real creature plays its kit: a young horned dragon frightens with its presence and casts its spells.

@@ -478,7 +478,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
     return {
         id: seat, name: "Cleric", side: "party", level, subclass: doctrine, traits: [sanctity],
         formation: martial ? "front" : "back",
-        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, spellDC: c.spellDC, classDC: c.classDC,
+        hp: c.hp, ac: c.ac, speed: 25, perception: c.perception, saves: c.saves, tradition: "divine", spellDC: c.spellDC, classDC: c.classDC,
         skills: { medicine: skillModifier(c.attr.wis, medicine, level), religion },
         medicine: tw,
         ...(shielded ? { shield: { ac: 2, hardness: shieldHardness(level) + (has("emblazon-armament") ? 1 : 0) } } : {}),
