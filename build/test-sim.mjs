@@ -599,6 +599,13 @@ const { party, squad } = await squadSetup();
         [["divine-infusion", false, true], ["restorative-strike", true, false]]);
     check("swaps: a Slot is measured at its first Benchmark level and the next", [levelsFor(1), levelsFor(4), levelsFor(12), levelsFor(20)], [[1, 5], [5, 10], [15, 20], [20]]);
 
+    const { checkLine, parseLines } = await import("../sim/swaps.mjs");
+    const refused = (fn) => { try { fn(); return false; } catch { return true; } };
+    check("lines: slots and picks, several lines parted by a slash", parseLines("2=a,6=b/-1=c"), [{ 2: "a", 6: "b" }, { "-1": "c" }]);
+    const warpriestSlots = slotsOf(cleric.meta, "warpriest", heldAt(cleric, "warpriest"));
+    check("lines: a pick the Slot does not offer is refused, as is a pick without a Slot; the default and an alternative are not",
+        [{ 4: "maker-of-miracles" }, { 99: "none" }, { 4: "restorative-strike" }, { 4: "divine-infusion" }].map((l) => refused(() => checkLine(warpriestSlots, l))).concat(refused(() => parseLines("a"))), [true, true, false, false, true]);
+
     const { stable } = await import("../sim/cache.mjs");
     check("cache: a spec's key text is stable across key order and holds its code", [stable({ b: 1, a: [2] }) === stable({ a: [2], b: 1 }), stable({ f: () => 1 }) !== stable({ f: () => 2 })], [true, true]);
     const { referenceParty } = await import("../sim/setup.mjs");

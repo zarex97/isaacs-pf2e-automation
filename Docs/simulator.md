@@ -13,6 +13,7 @@ npm run sim -- ../isaacsHBPF2e/sim/soulbound.mjs --subclass senbonzakura   # a s
 npm run sim -- rogue --family --out report.md   # every Subclass against one baseline: the family report
 npm run sim -- fighter --swaps [--subclass x]   # every Slot's alternatives against the Default line (300-trial screen, 2000 confirm)
 SIM_CACHE=dir / SIM_NO_CACHE=1                   # where finished cells are kept (default sim/.cache), or no cache
+npm run sim -- fighter --lines 14=desperate-finisher,16=multishot-stance/14=desperate-finisher   # whole lines, several Slots changed at once (Swaps' gains do not add up)
 npm run sim -- fighter --swaps --shard 3/20     # one Shard of a Spread run: its own cells into the cache, no report
 npm run sim -- fighter --swaps --cache-only     # the report from a merged cache; fails on any cell missing from it
 npm run sim:extract                          # re-read the Paizo snapshot from ../pf2e-14-dev (or PF2E_PATH)
