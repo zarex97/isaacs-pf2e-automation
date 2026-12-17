@@ -74,12 +74,13 @@ const UNHOLY = new Set(["desecration", "iniquity"]);
 /** Each cause's own 1st-level feat, where it plays; Defensive Advance otherwise. */
 const CAUSE_FEAT = { grandeur: "brilliant-flash", obedience: "iron-repercussions", desecration: "ongoing-selfishness", iniquity: "vicious-vengeance" };
 
+// Re-picked from the Swaps for Band v4 (#207): 1 Faithful Steed, 8 Reactive Strike and 12 Expand Aura, over Defensive Advance, Quick Shield Block and Blessed Counterstrike.
 function lineFor(cause) {
     const ally = ALLY.has(cause);
     return {
-        1: CAUSE_FEAT[cause] ?? "defensive-advance", 2: "divine-grace", 3: "blessed-shield", 4: UNHOLY.has(cause) ? "cruelty" : "aura-of-courage",
-        6: ally ? "shield-warden" : "smite", 8: "quick-shield-block", 10: ally ? "shield-of-reckoning" : "reactive-strike",
-        12: ally ? "blessed-counterstrike" : "gruesome-strike", 14: "divine-reflexes", 16: cause === "justice" ? "instrument-of-zeal" : ally ? "smite" : "instrument-of-slaughter",
+        1: CAUSE_FEAT[cause] ?? "faithful-steed", 2: "divine-grace", 3: "blessed-shield", 4: UNHOLY.has(cause) ? "cruelty" : "aura-of-courage",
+        6: ally ? "shield-warden" : "smite", 8: ally ? "reactive-strike" : "quick-shield-block", 10: ally ? "shield-of-reckoning" : "reactive-strike",
+        12: ally ? "expand-aura" : "gruesome-strike", 14: "divine-reflexes", 16: cause === "justice" ? "instrument-of-zeal" : ally ? "smite" : "instrument-of-slaughter",
         18: "swift-retribution", 20: "shield-paragon",
     };
 }

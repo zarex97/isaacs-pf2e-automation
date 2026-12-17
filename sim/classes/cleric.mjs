@@ -83,10 +83,11 @@ const DEITIES = {
     scimitar: { id: "scimitar", die: "d6", type: "slashing", traits: ["forceful", "sweep"], hands: 1 },
 };
 
+// Re-picked from the Swaps for Band v4 (#207): 6 Divine Rebuttal, over Divine Weapon; 20 Avatar's Protection, over Maker of Miracles.
 function lineFor(doctrine) {
-    if (doctrine === "warpriest") return { 1: "healing-hands", 2: "warpriests-armor", 3: "healing", 4: "restorative-strike", 5: "greatsword", 6: "divine-weapon", 8: "emblazon-armament", 10: "replenishment-of-war", 12: "defensive-recovery", 14: "fast-channel", 16: "eternal-blessing", 18: "inviolable", 20: "maker-of-miracles" };
-    if (doctrine === "battle-creed") return { 1: "healing-hands", 2: "battle-harbinger-dedication", 3: "healing", 4: "emblazon-armament", 5: "greatsword", 6: "divine-weapon", 8: "martyr", 10: "replenishment-of-war", 12: "defensive-recovery", 14: "fast-channel", 16: "eternal-blessing", 18: "inviolable", 20: "eternal-bane" };
-    return { 1: "healing-hands", 2: "rapid-response", 3: "healing", 4: "divine-infusion", 5: "mace", 6: "magic-hands", 8: "martyr", 10: "heroic-recovery", 12: "defensive-recovery", 14: "fast-channel", 16: "eternal-blessing", 18: "inviolable", 20: "maker-of-miracles" };
+    if (doctrine === "warpriest") return { 1: "healing-hands", 2: "warpriests-armor", 3: "healing", 4: "restorative-strike", 5: "greatsword", 6: "divine-rebuttal", 8: "emblazon-armament", 10: "replenishment-of-war", 12: "defensive-recovery", 14: "fast-channel", 16: "eternal-blessing", 18: "inviolable", 20: "avatars-protection" };
+    if (doctrine === "battle-creed") return { 1: "healing-hands", 2: "battle-harbinger-dedication", 3: "healing", 4: "emblazon-armament", 5: "greatsword", 6: "divine-rebuttal", 8: "martyr", 10: "replenishment-of-war", 12: "defensive-recovery", 14: "fast-channel", 16: "eternal-blessing", 18: "inviolable", 20: "avatars-protection" };
+    return { 1: "healing-hands", 2: "rapid-response", 3: "healing", 4: "divine-infusion", 5: "mace", 6: "magic-hands", 8: "martyr", 10: "heroic-recovery", 12: "defensive-recovery", 14: "fast-channel", 16: "eternal-blessing", 18: "inviolable", 20: "avatars-protection" };
 }
 
 /** The Reference cleric: cloistered, healing font, a mace, and no class feats (the Band rests on it). */

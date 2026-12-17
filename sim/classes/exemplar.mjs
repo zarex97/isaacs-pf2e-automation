@@ -129,8 +129,9 @@ const NAMES = {
 /*  Slots and the Default line                                                                       */
 /* ------------------------------------------------------------------------------------------------ */
 
+// Re-picked from the Swaps for Band v4 (#207): 15 the Healer of the World, over the Last Ruler.
 const DEFAULT = {
-    [-1]: "scar-of-the-survivor", 0: "victors-wreath", 3: "the-mournful", 7: "peerless-under-heaven", 15: "the-last-ruler",
+    [-1]: "scar-of-the-survivor", 0: "victors-wreath", 3: "the-mournful", 7: "peerless-under-heaven", 15: "healer-of-the-world",
     1: "energized-spark", 2: "lightning-swap", 4: "through-the-needles-eye", 6: "reactive-strike", 8: "battle-hymn-to-the-lost",
     10: "breath-of-vital-ash", 12: "compliant-gold", 14: "flow-of-war", 16: "crown-of-rule", 18: "eternity-incinerating-blaze", 20: "exult-in-violence",
 };

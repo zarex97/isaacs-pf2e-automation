@@ -110,7 +110,8 @@ const WEAPONS = {
 const ARMOR = { light: { name: "studded leather", category: "light", item: 2, dexCap: 3 }, medium: { name: "breastplate", category: "medium", item: 4, dexCap: 1 } };
 
 /** The Default line: one row per level, the studies' deviations after. */
-const COMMON = { 1: "maguss-analysis", 2: "expansive-spellstrike", 4: "running-recharge", 6: "reactive-strike", 8: "spell-swipe", 10: "rapid-recharge", 12: "conflux-focus", 14: "hasted-assault", 16: "resounding-cascade", 18: "versatile-spellstrike", 20: "supreme-spellstrike" };
+// Re-picked from the Swaps for Band v4 (#207): 4 Force Fang, over Running Recharge.
+const COMMON = { 1: "maguss-analysis", 2: "expansive-spellstrike", 4: "force-fang", 6: "reactive-strike", 8: "spell-swipe", 10: "rapid-recharge", 12: "conflux-focus", 14: "hasted-assault", 16: "resounding-cascade", 18: "versatile-spellstrike", 20: "supreme-spellstrike" };
 const DEVIATE = {
     "starlit-span": { 6: "conjurers-countermeasure", 8: "runic-impression", 16: "dispelling-spellstrike" },
     "volatile-spark": { 6: "conjurers-countermeasure", 8: "runic-impression", 16: "dispelling-spellstrike" },

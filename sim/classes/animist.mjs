@@ -89,7 +89,8 @@ const DIVINE = {
  * change is Cardinal Guardians, a 14th-level feat, moved from 12th). The guides are advisors here (#162): Whispers of Warning,
  * Medium's Awareness, Spirit's Sacrifice, Grudge Strike and the martial build on the Witness are Slot options, played.
  */
-const BLASTER = { 2: "channelers-stance", 4: "spiritual-expansion-spell", 6: "blazing-spirit", 8: "channeled-protection", 10: "embodiment-of-the-balance", 12: "apparition-stabilization", 14: "cardinal-guardians", 16: "spiritual-spellshape-stance", 18: "echoing-channel", 20: "true-channel-spell" };
+// Re-picked from the Swaps for Band v4 (#207): 10 Apparition's Quickening, over Embodiment of the Balance.
+const BLASTER = { 2: "channelers-stance", 4: "spiritual-expansion-spell", 6: "blazing-spirit", 8: "channeled-protection", 10: "apparitions-quickening", 12: "apparition-stabilization", 14: "cardinal-guardians", 16: "spiritual-spellshape-stance", 18: "echoing-channel", 20: "true-channel-spell" };
 const LINES = {
     liturgist: { 1: "steward-of-stone-and-fire+lurker-in-devouring-dark", 7: "echo-of-lost-moments", 15: WITNESS, ...BLASTER },
     medium: { 1: "steward-of-stone-and-fire+custodian-of-groves-and-gardens", 7: "lurker-in-devouring-dark", 15: "echo-of-lost-moments", ...BLASTER },

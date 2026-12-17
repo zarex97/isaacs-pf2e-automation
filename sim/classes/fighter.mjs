@@ -143,7 +143,7 @@ export function strikeThen(base, o, after, extraScore = null) {
 export function groupStrike({ id, cost, traits = [], plan, counted, attack = 0, inStance = null, needs = null }) {
     const adj = (a) => (attack ? { ...a, attack: a.attack + attack } : a);
     return {
-        id, kind: "custom", cost, traits: [...new Set(["attack", ...traits])], feature: id, attacksCounted: counted(2), inStance, needs,
+        id, kind: "custom", cost, traits: [...new Set(["attack", ...traits])], feature: id, attacksCounted: counted(2), inStance, needs, groups: true,
         candidates: (fight, actor, state) => plan(fight, actor, state).map((pairs) => ({ targets: pairs.map((p) => p[1]), pairs })),
         score: (fight, actor, cand, state) => cand.pairs.reduce((s, [a, t]) => s + scoreOf(fight, actor, { action: adj(a), targets: [t] }, state), 0),
         run: (fight, actor, choice) => {
@@ -337,18 +337,26 @@ export function martialPlugin(cfg = {}) {
                     let best = null;
                     for (const a of owner.spec.actions) {
                         if (!traitsOf(a).has("press") || (a.cost ?? 1) !== 1) continue;
+                        // A press that names its own targets (Quick Reversal's two foes) is asked for them.
+                        if (a.groups) {
+                            for (const cand of a.candidates(fight, owner, owner)) {
+                                const v = a.score(fight, owner, cand, owner);
+                                if (v > 0 && (!best || v > best.v)) best = { a, cand, v };
+                            }
+                            continue;
+                        }
                         for (const f of foesOf(fight, owner)) {
                             const sv = a.strikeVariant ?? a;
                             if (distance(owner, f) > (isRanged(sv) ? (sv.range ?? 30) * 6 : (sv.reach ?? 5))) continue;
                             if (!martialAllowed(owner, a, f)) continue;
                             const v = a.kind === "strike" ? scoreOf(fight, owner, { action: a, targets: [f] }) : a.score(fight, owner, { action: a, targets: [f] }, owner);
-                            if (v > 0 && (!best || v > best.v)) best = { a, f, v };
+                            if (v > 0 && (!best || v > best.v)) best = { a, cand: { action: a, targets: [f] }, v };
                         }
                     }
                     if (best) {
                         owner.reactionUsed = true;
-                        if (best.a.kind === "strike") strike(fight, owner, { action: best.a, targets: [best.f] });
-                        else best.a.run(fight, owner, { action: best.a, targets: [best.f] });
+                        if (best.a.kind === "strike") strike(fight, owner, best.cand);
+                        else best.a.run(fight, owner, best.cand);
                     }
                 }
             },
@@ -486,8 +494,9 @@ const STYLES = {
 };
 
 /** Each style's Default line, class feat Slot by Slot, with the two Combat Flexibility picks at 9 and 15. */
+// Re-picked from the Swaps for Band v4 (#207): the greatsword's 15 Desperate Finisher, over Disorienting Opening.
 const LINES = {
-    greatsword: { 1: "vicious-swing", 2: "brutish-shove", 4: "slam-down", 6: "furious-focus", 8: "swipe", 9: "intimidating-strike", 10: "crashing-slam", 12: "tactical-reflexes", 14: "whirlwind-strike", 15: "disorienting-opening", 16: "flinging-shove", 18: "savage-critical", 20: "boundless-reprisals" },
+    greatsword: { 1: "vicious-swing", 2: "brutish-shove", 4: "slam-down", 6: "furious-focus", 8: "swipe", 9: "intimidating-strike", 10: "crashing-slam", 12: "tactical-reflexes", 14: "whirlwind-strike", 15: "desperate-finisher", 16: "flinging-shove", 18: "savage-critical", 20: "boundless-reprisals" },
     shield: { 1: "reactive-shield", 2: "aggressive-block", 4: "swipe", 6: "reflexive-shield", 8: "quick-shield-block", 9: "intimidating-strike", 10: "tactical-reflexes", 12: "paragons-guard", 14: "shield-warden", 15: "disorienting-opening", 16: "desperate-finisher", 18: "savage-critical", 20: "boundless-reprisals" },
     duel: { 1: "snagging-strike", 2: "combat-grab", 4: "dual-handed-assault", 6: "dazing-blow", 8: "dueling-riposte", 9: "dueling-parry", 10: "tactical-reflexes", 12: "dueling-dance-fighter", 14: "improved-dueling-riposte", 15: "guardians-deflection-fighter", 16: "disorienting-opening", 18: "savage-critical", 20: "boundless-reprisals" },
     dual: { 1: "double-slice", 2: "lunge", 4: "twin-parry", 6: "intimidating-strike", 8: "disorienting-opening", 9: "sudden-charge", 10: "agile-grace", 12: "twin-riposte", 14: "two-weapon-flurry", 15: "improved-twin-riposte-fighter", 16: "twinned-defense-fighter", 18: "savage-critical", 20: "boundless-reprisals" },

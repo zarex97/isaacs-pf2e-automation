@@ -86,7 +86,8 @@ const DEFAULTS = {
     pistolero: { ...COMMON, 2: "pistol-twirl", 6: "pistoleros-challenge" },
     sniper: { ...COMMON },
     vanguard: { ...COMMON, 2: "defensive-armaments", 6: "phalanx-breaker" },
-    spellshot: { ...COMMON, 2: "spellshot-dedication" },
+    // Sniper's Aim is the Way of the Sniper's.
+    spellshot: { ...COMMON, 2: "spellshot-dedication", 6: "hit-the-dirt" },
 };
 
 const FEATS = {

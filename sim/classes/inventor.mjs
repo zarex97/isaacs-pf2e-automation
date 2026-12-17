@@ -83,9 +83,11 @@ const SECOND = { weapon: ["entangling-form", "razor-prongs", "blunt-shot"], armo
 /** The initial armor modifications that resist: [damage types, flat part]; half the level more, 2 more in Overdrive (not Otherworldly Protection). */
 const RESISTS = { "metallic-reactance": [["acid", "electricity"], 3, 2], "harmonic-oscillator": [["force", "sonic"], 3, 2], "otherworldly-protection": [["void", "spirit"], 3, 0], "phlogistonic-regulator": [["cold", "fire"], 0, 2] };
 
+// Re-picked from the Swaps for Band v4 (#207): 2 Prototype Companion, over Reverse Engineer (not with a construct innovation); the armor innovation keeps 10, 14 and 16 of the common line.
 const COMMON = { 1: "variable-core", 2: "reverse-engineer", 4: "megaton-strike", 6: "megavolt", 8: "manifold-modifications", 10: "distracting-explosion", 12: "gigavolt", 14: "unstable-redundancies", 16: "persistent-boost", 18: "devastating-weaponry", 20: "full-automation" };
 const DEVIATE = {
-    armor: { 10: "electrify-armor", 14: "soaring-armor", 16: "you-failed-to-account-for-this", 18: "negate-damage" },
+    weapon: { 2: "prototype-companion" },
+    armor: { 2: "prototype-companion", 18: "negate-damage" },
     construct: { 4: "advanced-construct-companion", 8: "incredible-construct-companion", 10: "lock-on", 14: "paragon-companion", 18: "engine-of-destruction" },
 };
 const line = (inn) => ({ ...COMMON, ...(DEVIATE[inn] ?? {}) });

@@ -115,11 +115,12 @@ const ORDERS = {
  *  18  primal aegis — untamed: perfect form control; storm: invoke disaster is the dissent.
  *  20  hierophant's power — untamed: true shapeshifter.
  */
+// Re-picked from the Swaps for Band v4 (#207): the cultivation order's 6 Reach Spell, over Hedge Prison.
 const CASTER = { 1: "widen-spell", 2: "order-explorer", 4: "order-magic", 6: "storm-retribution", 8: "wind-caller", 10: "overwhelming-energy", 12: "primal-focus", 14: "sow-spell", 16: "effortless-concentration", 18: "primal-aegis", 20: "hierophants-power" };
 const LINES = {
     storm: { ...CASTER },
     leaf: { ...CASTER, 6: "grown-of-oak", 8: "floral-restoration", 16: "impaling-briars" },
-    cultivation: { ...CASTER, 6: "hedge-prison" },
+    cultivation: { ...CASTER, 6: "reach-spell" },
     spore: { ...CASTER, 6: "fungal-exhalation" },
     animal: { ...CASTER, 4: "mature-animal-companion-druid", 6: "instinctive-support", 8: "incredible-companion-druid", 10: "side-by-side-druid", 14: "specialized-companion-druid" },
     untamed: { 1: "widen-spell", 2: "order-explorer", 4: "form-control", 6: "toppling-transformation", 8: "ferocious-shape", 10: "soaring-shape", 12: "dragon-shape", 14: "towering-transformation", 16: "monstrosity-shape", 18: "perfect-form-control", 20: "true-shapeshifter" },

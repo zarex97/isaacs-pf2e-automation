@@ -192,9 +192,10 @@ const STANCE_BY_FEAT = Object.fromEntries(Object.entries(STANCES).map(([k, s]) =
 /* ------------------------------------------------------------------------------------------------ */
 
 /** The generic line (see the sources above); each stance overrides its own Slots. */
+// Re-picked from the Swaps for Band v4 (#207): 10 Harmonize Self and 16 Winding Flow, over Prevailing Position and Reflexive Stance.
 const BASE_LINE = {
-    2: "stunning-blows", 4: "qi-spells", 6: "advanced-qi-spells", 8: "stand-still", 10: "prevailing-position",
-    12: "meditative-focus", 14: "peerless-form", 16: "reflexive-stance", 18: "diamond-fists", 20: "impossible-technique",
+    2: "stunning-blows", 4: "qi-spells", 6: "advanced-qi-spells", 8: "stand-still", 10: "harmonize-self",
+    12: "meditative-focus", 14: "peerless-form", 16: "winding-flow", 18: "diamond-fists", 20: "impossible-technique",
 };
 
 const LINE_OVERRIDES = {
@@ -208,12 +209,12 @@ const LINE_OVERRIDES = {
     "twisting-petal": { 8: "scattering-in-spring", 12: "whirling-in-the-summer-storm" },
     "reflective-ripple": { 8: "rippling-spin", 12: "wave-spiral" },
     // Flood holds its breath, and casting a spell ends it: no qi spells on this line.
-    flood: { 4: "stand-still", 6: "culverts-collapse", 8: "one-inch-punch", 12: "reflexive-stance", 16: "master-of-many-styles" },
+    flood: { 4: "stand-still", 6: "culverts-collapse", 8: "one-inch-punch", 10: "prevailing-position", 12: "reflexive-stance", 16: "master-of-many-styles" },
     cobra: { 1: "tiger-stance", 4: "cobra-stance", 6: "qi-spells", 8: "advanced-qi-spells", 10: "cobra-envenom", 12: "prevailing-position" },
     ironblood: { 1: "dragon-stance", 8: "ironblood-stance", 14: "ironblood-surge" },
     "tangled-forest": { 1: "tiger-stance", 8: "tangled-forest-stance" },
     kaiju: { 1: "dragon-stance", 8: "kaiju-stance", 14: "world-breaking-footfall" },
-    "monastic-archer": { 8: "harmonize-self", 12: "meditative-focus", 18: "triangle-shot" },
+    "monastic-archer": { 8: "harmonize-self", 10: "prevailing-position", 12: "meditative-focus", 18: "triangle-shot" },
     "shooting-stars": { 1: "tiger-stance", 2: "shooting-stars-stance", 4: "stunning-blows", 6: "qi-spells", 8: "advanced-qi-spells", 18: "grandmaster-qi-spells" },
 };
 

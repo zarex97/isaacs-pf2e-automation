@@ -176,8 +176,9 @@ function psiCantrips(mind, c, rank, level) {
  *  12  amp focus (new; Know Direction).   14 conscious spell specialization — shatter space.
  *  16  wandering thoughts (4★).   18 twin psyche (moved from 20th) — all in your head.   20 mind over matter (4★).
  */
+// Re-picked from the Swaps for Band v4 (#207): 10 Dark Persona's Presence, over the subconscious mind's feat.
 const LINE = {
-    0: "emotional-acceptance", 2: "psi-burst", 4: "violent-unleash", 6: "parallel-breakthrough", 8: "brain-drain", 10: "subconscious-feat",
+    0: "emotional-acceptance", 2: "psi-burst", 4: "violent-unleash", 6: "parallel-breakthrough", 8: "brain-drain", 10: "dark-personas-presence",
     12: "amp-focus", 14: "conscious-spell-specialization", 16: "wandering-thoughts", 18: "twin-psyche", 20: "mind-over-matter",
 };
 
