@@ -148,7 +148,7 @@ export const meta = {
     name: "Magus",
     catalogue: { class: CLS },
     subclasses: STUDIES,
-    defaultSubclass: "volatile-spark",
+    defaultSubclass: "twisting-tree",
     slots,
     handles: [
         "steady-spellcasting", "steady-spellcasting-magus", "spell-retaliation", "overwhelming-spellstrike", "devastating-spellstrike",

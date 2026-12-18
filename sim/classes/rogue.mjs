@@ -175,7 +175,7 @@ export const meta = {
     catalogue: { class: "rogue" },
     name: "Rogue",
     subclasses: ["thief", "ruffian", "scoundrel", "mastermind", "avenger"],
-    defaultSubclass: "avenger",
+    defaultSubclass: "ruffian",
     // The thief's default first, then every feat the spec plays of that level.
     // Slot 0 is the weapon: the racket's own, thrown starknives, a shortbow (the Dexterity rackets), or a polearm for its haft (the Strength ones).
     slots: { 0: WEAPON_SLOT, ...Object.fromEntries(Object.entries(PLAYED).map(([l, list]) => {

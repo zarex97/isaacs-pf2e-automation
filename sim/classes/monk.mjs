@@ -285,7 +285,7 @@ export const meta = {
     catalogue: { class: "monk" },
     name: "Monk",
     subclasses: Object.keys(STANCES),
-    defaultSubclass: "reflective-ripple",
+    defaultSubclass: "mountain",
     handles: [...FEATURES, ...Object.values(PLAYED).flat()],
     marks: MARKS,
     slots: {

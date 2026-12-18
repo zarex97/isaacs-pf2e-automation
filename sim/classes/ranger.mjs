@@ -153,7 +153,7 @@ export const meta = {
     catalogue: { class: "ranger" },
     name: "Ranger",
     subclasses: ["flurry", "precision", "outwit", "vindicator"],
-    defaultSubclass: "flurry",
+    defaultSubclass: "precision",
     // Slot 0 is the weapon: the line's own (a longbow, or two shortswords with a feat for them), an arbalest, or a halberd.
     slots: { 0: WEAPON_SLOT, ...Object.fromEntries(Object.entries(PLAYED).map(([l, list]) => {
         const def = LINES.flurry[l];

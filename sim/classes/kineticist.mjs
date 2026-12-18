@@ -256,7 +256,7 @@ export const meta = {
     catalogue: { class: SLUG },
     name: "Kineticist",
     subclasses: [...ELEMENTS],
-    defaultSubclass: "water",
+    defaultSubclass: "earth",
     /** Slot 0: single or dual gate. The class feat slots list the fire line's default first, then what else is played. */
     slots: (() => {
         const out = { 0: ["single", ...ELEMENTS.map((e) => `dual-${e}`)] };
