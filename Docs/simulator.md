@@ -121,11 +121,12 @@ gh run download <run id> -n report             # then commit the report as usual
   highest. Nothing in it is chosen to suit a class. `--gear none` is fundamental runes only, as before.
 - **The replacement** sits in the fourth seat for the baseline: a martial with no class features.
 - **The Band** (`sim/band.mjs`, `npm run sim:band`) is computed from Paizo's 29 classes, each in the fourth seat with
-  its default Build. For each cell and level the Band is their VORP from min to max. Band v3 is the current one: the
-  no-healer party, the bestiary Roster and Priority targeting. `Docs/sim/band-v3-settings.md` compares it with v2 and
-  with the other three combinations of party and targeting. `band-v1` and `band-v2` are kept beside it.
-- **Sibling tolerance** is the widest spread inside one Paizo class's subclasses: the barbarian's six instincts, the
-  kineticist's six gates, the rogue's four rackets and the cleric's two doctrines. A homebrew class's subclasses may
+  its default Build. For each cell and level the Band is their VORP from min to max. Band v4 is the current one: the
+  full party, the bestiary Roster, Priority targeting, standard gear and a healed rest.
+  `Docs/sim/band-v3-to-v4.md` compares it with v3, and `Docs/sim/band-v3-settings.md` compares v3 with v2 and with the
+  other combinations of party and targeting. `band-v1`, `band-v2` and `band-v3` are kept beside it.
+- **Sibling tolerance** is the widest spread inside one Paizo class's subclasses, over every class with two or more.
+  A homebrew class's subclasses may
   sit no further apart than that. Both live in `sim/data/band.json`. `npm run sim -- <class>` prints each cell's Band
   position beside its VORP.
 - **Paizo specs** live in `sim/classes/`, one module per class, with every number commented to its pf2e pack file. Each
