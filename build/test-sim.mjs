@@ -1206,6 +1206,14 @@ const { party, squad } = await squadSetup();
         const { f, runner, goal } = scene(0);
         const wall = Array.from({ length: 7 }, (_, i) => ({ x: (i - 3) * 5, y: 10 }));
         const direct = G.pathFeet(f, runner, goal);
+        const way = G.pathFeet(f, runner, goal, { route: true });
+        const aside = { id: "aside", owner: "x", kind: "wall", squares: [{ x: 200, y: 200 }] };
+        G.addObstacle(f, aside);
+        // #207: a wall worth is priced from each foe's way round, walked again only where a wall touches it.
+        check("obstacles: a way's route has its length, and a wall off it leaves the way as it was",
+            [way.feet, way.squares.has(`${runner.position.x},${runner.position.y}`), way.squares.has("200,200"), G.pathFeet(f, runner, goal)], [direct, true, false, direct]);
+        check("obstacles: a search held within fewer feet than the way finds none", G.pathFeet(f, runner, goal, { within: direct - 5 }), Infinity);
+        G.removeObstacles(f, "x", "aside");
         const before = [G.lineOfEffect(runner, goal), G.coverBetween(runner, goal)];
         G.addObstacle(f, { id: "wall", owner: "x", kind: "wall", squares: wall });
         const round = G.pathFeet(f, runner, goal);

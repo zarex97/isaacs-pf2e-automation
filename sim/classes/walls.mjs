@@ -9,7 +9,8 @@
  *   bestWall(fight, actor, { length, range })      the placement of a straight wall worth most: { squares, worth } or null
  *   bestMounds(fight, actor, { count, range })     cover squares between the allies and the foes
  *   bestFog(fight, actor, { radius, range })       a burst of fog round the allies, clear of the foes
- *   worthOf(fight, actor, obstacle)                what a placed obstacle is still worth (a Sustain's worth)
+ *   worthOf(fight, actor, obstacle, ways)          what a placed obstacle is still worth (a Sustain's worth); `ways`, a Map
+ *                                                  the caller keeps, holds each foe's way round with no obstacle there
  */
 import { addObstacle, centreOf, distance as gridDistance, pathFeet, removeObstacles, SQUARE } from "../engine/grid.mjs";
 import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
@@ -38,8 +39,24 @@ function free(fight, squares) {
 /** Whether a foe shoots, casts or throws from afar rather than only fighting in reach. */
 const farFighter = (f) => f.spec.actions.some((a) => (a.kind === "strike" && isRanged(a)) || a.spell || (a.range && a.range !== "touch" && a.range > 10));
 
-/** What `obstacle` is worth with its squares standing now: the foes' lost movement and lines of effect over the rounds it lasts. */
-export function worthOf(fight, actor, obstacle) {
+/**
+ * A foe's way to `target` with `obstacle` taken off the board: `{ feet, squares }` (pathFeet's route). The obstacle is
+ * put back, standing, as `worthOf` has always left it.
+ */
+function wayWithout(fight, f, target, obstacle) {
+    fight.obstacles = (fight.obstacles ?? []).filter((o) => o !== obstacle);
+    const way = pathFeet(fight, f, target, { route: true });
+    fight.obstacles.push(obstacle);
+    return way;
+}
+
+/**
+ * What `obstacle` is worth with its squares standing now: the foes' lost movement and lines of effect over the rounds it lasts.
+ * A wall that touches no square of a foe's way round leaves that way as it was, so only the foes whose way it cuts are
+ * walked again (#207: a 20th-level swarm against twelve trial placements made one Build's day take half a minute).
+ * `ways` (a Map by foe id) keeps each foe's way with no obstacle across a placement search, where only the probe moves.
+ */
+export function worthOf(fight, actor, obstacle, ways = null) {
     const foes = foesOf(fight, actor).filter(isUp);
     const allies = alliesOf(fight, actor).filter((a) => isUp(a));
     if (!foes.length || !allies.length) return 0;
@@ -49,10 +66,14 @@ export function worthOf(fight, actor, obstacle) {
             const nearest = allies.reduce((a, b) => (distance(b, f) < distance(a, f) ? b : a));
             const speed = Math.max(5, f.spec.speed ?? 25);
             const tpa = threatPerAction(fight, f);
-            const now = pathFeet(fight, f, nearest);
-            fight.obstacles = (fight.obstacles ?? []).filter((o) => o !== obstacle);
-            const before = pathFeet(fight, f, nearest);
-            fight.obstacles.push(obstacle);
+            const k = `${f.id}>${nearest.id}`;
+            const way = ways?.get(k) ?? wayWithout(fight, f, nearest, obstacle);
+            ways?.set(k, way);
+            const before = way.feet;
+            const cut = before !== Infinity && obstacle.squares.some((s) => way.squares.has(key(s.x, s.y)));
+            // Past three Strides more the delay counts as no way at all (both are capped below), so the search stops there.
+            const now = before === Infinity ? Infinity : cut ? pathFeet(fight, f, nearest, { within: before + 3 * speed }) : before;
+            if (!(fight.obstacles ?? []).includes(obstacle)) (fight.obstacles ??= []).push(obstacle);
             const delay = now === Infinity ? 3 * speed : Math.max(0, now - before);
             // A creature that fights from afar is stopped only where the wall cuts its line; a melee one is held by the way round.
             if (farFighter(f)) total += before === Infinity ? 0 : Math.min(1, delay / speed) * 0.5 * tpa * ROUNDS * 3;
@@ -90,6 +111,7 @@ function searchWall(fight, actor, { length, range = 120, kind = "wall", cover = 
     const dir = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
     const n = Math.max(1, Math.round(length / SQUARE));
     let best = null;
+    const ways = new Map();
     for (const d of [10, 15, 20, 30]) {
         if (d > range || d >= len - 5) continue;
         const cx = a.x + dir.x * d;
@@ -105,7 +127,7 @@ function searchWall(fight, actor, { length, range = 120, kind = "wall", cover = 
             if (!free(fight, unique) || unique.some((s) => gridDistance(actor, { x: s.x, y: s.y }) > range)) continue;
             const probe = { id: "probe", owner: actor.id, kind, cover, squares: unique };
             (fight.obstacles ??= []).push(probe);
-            const worth = worthOf(fight, actor, probe);
+            const worth = worthOf(fight, actor, probe, ways);
             fight.obstacles = fight.obstacles.filter((o) => o !== probe);
             if (!best || worth > best.worth) best = { squares: unique, worth };
         }
