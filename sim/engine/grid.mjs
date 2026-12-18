@@ -21,6 +21,8 @@
  *   lineOfEffect(a, b)     no wall between two spaces (a shot, a spell, an area needs it)
  *   coverBetween(a, b)     2 when a cover obstacle or a wall lies between them, else 0
  *   pathFeet(fight, c, target, { extra })   the way round to a target, with squares more walled off: Infinity if none
+ *   pathFeet(…, { route: true })            the same as { feet, squares }: every square the creature fills on the way
+ *   pathFeet(…, { within })                 Infinity for a way longer than `within` feet (300 at most), searched no further
  */
 
 export const SQUARE = 5;
@@ -435,7 +437,7 @@ export function inFog(fight, c) {
 }
 
 /** The feet `c` walks to stand beside `target`, round the walls and the foes in the way, with `extra` squares walled off too: Infinity if there is no way. */
-export function pathFeet(fight, c, target, { extra = [] } = {}) {
+export function pathFeet(fight, c, target, { extra = [], route: withRoute = false, within = 300 } = {}) {
     const start = { ...c.position };
     const { foes } = bodies(fight, c);
     for (const sq of extra) foes.set(key(sq.x, sq.y), WALL);
@@ -450,15 +452,24 @@ export function pathFeet(fight, c, target, { extra = [] } = {}) {
             goals.add(key(x, y));
         }
     }
-    if (!goals.size) return Infinity;
+    if (!goals.size) return withRoute ? { feet: Infinity, squares: new Set() } : Infinity;
     const box = { x0: Math.min(start.x, t.x) - 100, x1: Math.max(start.x, t.x) + 100, y0: Math.min(start.y, t.y) - 100, y1: Math.max(start.y, t.y) + 100 };
-    const map = paths(c, start, { budget: 300, foes, box, aim: t, slack: 5, goals, feet: 300, difficult: difficultKeys(fight, c) });
+    const reach = Math.min(300, within);
+    const map = paths(c, start, { budget: reach, foes, box, aim: t, slack: 5, goals, feet: reach, difficult: difficultKeys(fight, c) });
     let best = Infinity;
+    let goal = null;
     for (const g of goals) {
         const p = map.get(g);
-        if (p && p.cost < best) best = p.cost;
+        if (p && p.cost < best) {
+            best = p.cost;
+            goal = g;
+        }
     }
-    return best;
+    if (!withRoute) return best;
+    const squares = new Set();
+    const s = sideOf(c);
+    if (goal) for (const at of route(map, goal)) for (let i = 0; i < s; i++) for (let j = 0; j < s; j++) squares.add(key(at.x + i * SQUARE, at.y + j * SQUARE));
+    return { feet: best, squares };
 }
 
 /** Move `c` straight away from `from` by `feet` (a Shove, a push): stops at the first square it cannot stand on. */

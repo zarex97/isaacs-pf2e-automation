@@ -88,8 +88,9 @@ import { bestPartner, extraActions, extraPlugin } from "./ranger/extras.mjs";
 
 const ARCHER = { 1: "hunted-shot", 2: "hunters-aim", 4: "far-shot", 6: "skirmish-strike", 8: "deadly-aim", 10: "penetrating-shot", 12: "distracting-shot", 14: "sense-the-unseen", 16: "greater-distracting-shot", 18: "impossible-volley", 20: "legendary-shot" };
 
+// Re-picked from the Swaps for Band v4 (#207): flurry's 2, 6 and 10 the animal companion, over Hunter's Aim, Skirmish Strike and Penetrating Shot.
 const LINES = {
-    flurry: ARCHER,
+    flurry: { ...ARCHER, 2: "animal-companion-ranger", 6: "mature-animal-companion-ranger", 10: "incredible-companion-ranger" },
     precision: { 1: "animal-companion-ranger", 2: "hunters-aim", 4: "companions-cry", 6: "mature-animal-companion-ranger", 8: "wardens-boon", 10: "incredible-companion-ranger", 12: "double-prey", 14: "shared-prey", 16: "specialized-companion-ranger", 18: "masterful-companion", 20: "triple-threat" },
     outwit: { 1: "twin-takedown", 2: "favored-terrain", 4: "twin-parry", 6: "skirmish-strike", 8: "blind-fight", 10: "twin-riposte", 12: "double-prey", 14: "sense-the-unseen", 16: "improved-twin-riposte-ranger", 18: "impossible-flurry", 20: "ultimate-skirmisher" },
     vindicator: { ...ARCHER, 2: "vindicator-dedication" },
@@ -152,7 +153,7 @@ export const meta = {
     catalogue: { class: "ranger" },
     name: "Ranger",
     subclasses: ["flurry", "precision", "outwit", "vindicator"],
-    defaultSubclass: "flurry",
+    defaultSubclass: "precision",
     // Slot 0 is the weapon: the line's own (a longbow, or two shortswords with a feat for them), an arbalest, or a halberd.
     slots: { 0: WEAPON_SLOT, ...Object.fromEntries(Object.entries(PLAYED).map(([l, list]) => {
         const def = LINES.flurry[l];

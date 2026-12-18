@@ -92,7 +92,7 @@ import { CRITICAL_SUCCESS, SUCCESS } from "../rules/degree.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
 import { addObstacle, moveToward, pointToward, removeObstacles, retreat } from "../engine/grid.mjs";
 import { bestFog, bestMounds, bestWall, worthOf } from "./walls.mjs";
-import { alliesOf, distance, foesOf, hasTrait, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, hasTrait, isUp, reachOf } from "../engine/state.mjs";
 import { planValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { chassisFor, featureLevel, saveAdjustmentsAt } from "./paizo.mjs";
@@ -256,7 +256,7 @@ export const meta = {
     catalogue: { class: SLUG },
     name: "Kineticist",
     subclasses: [...ELEMENTS],
-    defaultSubclass: "water",
+    defaultSubclass: "earth",
     /** Slot 0: single or dual gate. The class feat slots list the fire line's default first, then what else is played. */
     slots: (() => {
         const out = { 0: ["single", ...ELEMENTS.map((e) => `dual-${e}`)] };
@@ -872,7 +872,7 @@ const STANCES = {
     "kindle-inner-flames": { cost: 1, worth: (cfg, fight, o) => alliesIn(cfg, fight, o) * (cfg.level >= 12 ? 4 : 2.5) },
     "ghosts-in-the-storm": { cost: 1, worth: (cfg, fight, o) => alliesIn(cfg, fight, o) * 4 },
     "crowned-in-tempests-fury": { cost: 1, worth: (cfg, fight, o) => foesIn(cfg, fight, o) * 13 + 6.5 },
-    "winter-sleet": { cost: 1, worth: (cfg, fight, o) => foesNear(cfg, fight, o) * 0.3 * avgThreat(fight, o) },
+    "winter-sleet": { cost: 1, worth: (cfg, fight, o) => foesComing(cfg, fight, o) * 0.15 * avgThreat(fight, o) },
     "drowning-mist": { cost: 2, worth: (cfg, fight, o) => foesIn(cfg, fight, o) * 0.3 * avgThreat(fight, o) },
     "sea-glass-guardians": { cost: 1, worth: (cfg, fight, o) => alliesIn(cfg, fight, o) * 2.5 },
     "ravel-of-thorns": { cost: 1, worth: (cfg, fight, o) => foesNear(cfg, fight, o) * (Math.floor((cfg.level - 4) / 4) + 2) },
@@ -886,6 +886,8 @@ const STANCES = {
 
 const foesIn = (cfg, fight, o) => foesOf(fight, o).filter((f) => distance(o, f) <= cfg.auraSize).length;
 const foesNear = (cfg, fight, o) => foesOf(fight, o).filter((f) => distance(o, f) <= cfg.auraSize + 25).length;
+/** The foes near that have nobody in reach yet: the ones that will move, and so cross the ice. A foe that fights where it stands never slips. */
+const foesComing = (cfg, fight, o) => foesOf(fight, o).filter((f) => distance(o, f) <= cfg.auraSize + 25 && !alliesOf(fight, o).some((a) => isUp(a) && distance(a, f) <= reachOf(f))).length;
 const alliesIn = (cfg, fight, o) => alliesOf(fight, o).filter((a) => isUp(a) && distance(o, a) <= cfg.auraSize).length;
 const avgThreat = (fight, o) => {
     const f = foesOf(fight, o);

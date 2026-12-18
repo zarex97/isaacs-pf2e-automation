@@ -109,15 +109,16 @@ import { TWIN_DISTRACTION, extraActions, extraPlugin, slipAway } from "./rogue/e
 /*  The Default lines, the Slots, the Catalogue                                                     */
 /* ------------------------------------------------------------------------------------------------ */
 
-const HIGH = { 16: "dispelling-slice", 18: "implausible-infiltration", 20: "hidden-paragon" };
+// Re-picked from the Swaps for Band v4 (#207): 12 Tactical Entry and 16 Spring from the Shadows, over Bloody Debilitation and Dispelling Slice; the avenger's 10 Inspired Stratagem.
+const HIGH = { 12: "tactical-entry", 16: "spring-from-the-shadows", 18: "implausible-infiltration", 20: "hidden-paragon" };
 
 /** Each racket's Default line: slot level → class feat. */
 const LINES = {
-    thief: { 1: "nimble-dodge", 2: "unbalancing-blow", 4: "poison-weapon", 6: "gang-up", 8: "opportune-backstab", 10: "precise-debilitations", 12: "bloody-debilitation", 14: "instant-opening", ...HIGH },
-    ruffian: { 1: "youre-next", 2: "brutal-beating", 4: "dread-striker", 6: "gang-up", 8: "opportune-backstab", 10: "vicious-debilitations", 12: "bloody-debilitation", 14: "instant-opening", ...HIGH },
-    scoundrel: { 1: "youre-next", 2: "distracting-feint", 4: "dread-striker", 6: "gang-up", 8: "opportune-backstab", 10: "tactical-debilitations", 12: "bloody-debilitation", 14: "instant-opening", ...HIGH },
-    mastermind: { 1: "nimble-dodge", 2: "clever-gambit", 4: "poison-weapon", 6: "analyze-weakness", 8: "opportune-backstab", 10: "methodical-debilitations", 12: "bloody-debilitation", 14: "instant-opening", ...HIGH },
-    avenger: { 1: "youre-next", 2: "avenger-dedication", 4: "dread-striker", 6: "gang-up", 8: "opportune-backstab", 10: "heartless-debilitations", 12: "bloody-debilitation", 14: "instant-opening", ...HIGH },
+    thief: { 1: "nimble-dodge", 2: "unbalancing-blow", 4: "poison-weapon", 6: "gang-up", 8: "opportune-backstab", 10: "precise-debilitations", 14: "instant-opening", ...HIGH },
+    ruffian: { 1: "youre-next", 2: "brutal-beating", 4: "dread-striker", 6: "gang-up", 8: "opportune-backstab", 10: "vicious-debilitations", 14: "instant-opening", ...HIGH },
+    scoundrel: { 1: "youre-next", 2: "distracting-feint", 4: "dread-striker", 6: "gang-up", 8: "opportune-backstab", 10: "tactical-debilitations", 14: "instant-opening", ...HIGH },
+    mastermind: { 1: "nimble-dodge", 2: "clever-gambit", 4: "poison-weapon", 6: "analyze-weakness", 8: "opportune-backstab", 10: "methodical-debilitations", 14: "instant-opening", ...HIGH },
+    avenger: { 1: "youre-next", 2: "avenger-dedication", 4: "dread-striker", 6: "gang-up", 8: "opportune-backstab", 10: "inspired-stratagem", 14: "instant-opening", ...HIGH },
 };
 
 /** Class feats this spec plays, by the Slot they first fit. */
@@ -174,7 +175,7 @@ export const meta = {
     catalogue: { class: "rogue" },
     name: "Rogue",
     subclasses: ["thief", "ruffian", "scoundrel", "mastermind", "avenger"],
-    defaultSubclass: "avenger",
+    defaultSubclass: "ruffian",
     // The thief's default first, then every feat the spec plays of that level.
     // Slot 0 is the weapon: the racket's own, thrown starknives, a shortbow (the Dexterity rackets), or a polearm for its haft (the Strength ones).
     slots: { 0: WEAPON_SLOT, ...Object.fromEntries(Object.entries(PLAYED).map(([l, list]) => {

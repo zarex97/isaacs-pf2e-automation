@@ -73,7 +73,8 @@ const PAIRS = {
     bell: [5, "weapon", "regalia", "weapon"],
 };
 
-const COMMON = { 1: "diverse-lore", 2: "esoteric-warden", 4: "paired-link", 6: "sympathetic-vulnerabilities", 8: "elaborate-talisman-esoterica", 10: "twin-weakness", 12: "shared-warding", 14: "esoteric-reflexes", 16: "implements-flight", 18: "implements-assault", 20: "wonder-worker" };
+// Re-picked from the Swaps for Band v4 (#207): 8 Root to Life, as Elaborate Talisman Esoterica needs Talisman Esoterica.
+const COMMON = { 1: "diverse-lore", 2: "esoteric-warden", 4: "paired-link", 6: "sympathetic-vulnerabilities", 8: "root-to-life", 10: "twin-weakness", 12: "shared-warding", 14: "esoteric-reflexes", 16: "implements-flight", 18: "implements-assault", 20: "wonder-worker" };
 const DEVIATE = { wand: { 8: "cursed-effigy" }, bell: { 8: "cursed-effigy" } };
 const line = (impl) => ({ ...COMMON, ...(DEVIATE[impl] ?? {}) });
 const PLAYS = {

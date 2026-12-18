@@ -599,6 +599,13 @@ const { party, squad } = await squadSetup();
         [["divine-infusion", false, true], ["restorative-strike", true, false]]);
     check("swaps: a Slot is measured at its first Benchmark level and the next", [levelsFor(1), levelsFor(4), levelsFor(12), levelsFor(20)], [[1, 5], [5, 10], [15, 20], [20]]);
 
+    const { checkLine, parseLines } = await import("../sim/swaps.mjs");
+    const refused = (fn) => { try { fn(); return false; } catch { return true; } };
+    check("lines: slots and picks, several lines parted by a slash", parseLines("2=a,6=b/-1=c"), [{ 2: "a", 6: "b" }, { "-1": "c" }]);
+    const warpriestSlots = slotsOf(cleric.meta, "warpriest", heldAt(cleric, "warpriest"));
+    check("lines: a pick the Slot does not offer is refused, as is a pick without a Slot; the default and an alternative are not",
+        [{ 4: "maker-of-miracles" }, { 99: "none" }, { 4: "restorative-strike" }, { 4: "divine-infusion" }].map((l) => refused(() => checkLine(warpriestSlots, l))).concat(refused(() => parseLines("a"))), [true, true, false, false, true]);
+
     const { stable } = await import("../sim/cache.mjs");
     check("cache: a spec's key text is stable across key order and holds its code", [stable({ b: 1, a: [2] }) === stable({ a: [2], b: 1 }), stable({ f: () => 1 }) !== stable({ f: () => 2 })], [true, true]);
     const { referenceParty } = await import("../sim/setup.mjs");
@@ -1199,6 +1206,14 @@ const { party, squad } = await squadSetup();
         const { f, runner, goal } = scene(0);
         const wall = Array.from({ length: 7 }, (_, i) => ({ x: (i - 3) * 5, y: 10 }));
         const direct = G.pathFeet(f, runner, goal);
+        const way = G.pathFeet(f, runner, goal, { route: true });
+        const aside = { id: "aside", owner: "x", kind: "wall", squares: [{ x: 200, y: 200 }] };
+        G.addObstacle(f, aside);
+        // #207: a wall worth is priced from each foe's way round, walked again only where a wall touches it.
+        check("obstacles: a way's route has its length, and a wall off it leaves the way as it was",
+            [way.feet, way.squares.has(`${runner.position.x},${runner.position.y}`), way.squares.has("200,200"), G.pathFeet(f, runner, goal)], [direct, true, false, direct]);
+        check("obstacles: a search held within fewer feet than the way finds none", G.pathFeet(f, runner, goal, { within: direct - 5 }), Infinity);
+        G.removeObstacles(f, "x", "aside");
         const before = [G.lineOfEffect(runner, goal), G.coverBetween(runner, goal)];
         G.addObstacle(f, { id: "wall", owner: "x", kind: "wall", squares: wall });
         const round = G.pathFeet(f, runner, goal);

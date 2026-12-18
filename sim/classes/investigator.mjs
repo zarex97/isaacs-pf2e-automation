@@ -68,7 +68,8 @@ const FEATURE = {
     "forensic-medicine": "forensic-medicine-methodology", interrogation: "interrogation-methodology", "palatine-detective": "palatine-detective",
 };
 
-const COMMON = { 1: "known-weaknesses", 2: "shared-stratagem", 4: "detectives-readiness", 6: "predictive-purchase-investigator", 8: "defensive-stratagem", 10: "suspect-of-opportunity", 12: "just-as-planned", 14: "sense-the-unseen", 16: "didactic-strike", 18: "tricksters-ace", 20: "just-the-facts" };
+// Re-picked from the Swaps for Band v4 (#207): 4 Person of Interest and 10 Ongoing Strategy, over Detective's Readiness and Suspect of Opportunity.
+const COMMON = { 1: "known-weaknesses", 2: "shared-stratagem", 4: "person-of-interest", 6: "predictive-purchase-investigator", 8: "defensive-stratagem", 10: "ongoing-strategy", 12: "just-as-planned", 14: "sense-the-unseen", 16: "didactic-strike", 18: "tricksters-ace", 20: "just-the-facts" };
 const DEFAULTS = {
     "alchemical-sciences": { ...COMMON, 4: "alchemical-discoveries", 12: "share-tincture" },
     empiricism: { ...COMMON },

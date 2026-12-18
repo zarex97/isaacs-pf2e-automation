@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * npm run sim -- <class> [--subclass id | --family [--subclasses a,b] | --swaps [--subclass id]] [--levels 1,5,10,15,20] [--cells boss-moderate,…]
+ * npm run sim -- <class> [--subclass id | --family [--subclasses a,b] | --swaps [--subclass id] | --lines 2=a,6=b/1=c [--subclass id]] [--levels 1,5,10,15,20] [--cells boss-moderate,…]
  *                        [--trials 2000] [--seed 1] [--workers n] [--out path.md] [--json path.json] [--no-band]
  *                        [--party full|no-healer|classic] [--roster bestiary|synthetic] [--targeting priority|expected] [--gear standard|none] [--rest healed|short] [--shard k/n | --cache-only]
  *
@@ -8,6 +8,8 @@
  * Writes the Build's report as Markdown — to --out, or to stdout. With --family, every Subclass of the spec runs
  * against one shared baseline and the report is the family's (sim/family.mjs, renderFamily); --json also keeps the
  * raw rows for a later re-render.
+ *
+ * `--lines` measures whole lines, several Slots changed at once (sim/swaps.mjs, runLines): picks parted by commas, lines by a slash.
  *
  * `--shard k/n` runs one Shard of a Spread run: only its own cells, into the cache, and no report. `--cache-only`
  * writes the report from a merged cache and fails on any cell missing from it (sim/cache.mjs).
@@ -17,8 +19,8 @@ import path from "node:path";
 import url from "node:url";
 import { runBuild } from "./matrix.mjs";
 import { coverageShare, runFamily, spreadOf } from "./family.mjs";
-import { renderBuild, renderCatalogue, renderFamily, renderSwaps } from "./report.mjs";
-import { runSwaps } from "./swaps.mjs";
+import { renderBuild, renderCatalogue, renderFamily, renderLines, renderSwaps } from "./report.mjs";
+import { parseLines, runLines, runSwaps } from "./swaps.mjs";
 import { catalogue, catalogueCounts, catalogueCoverage } from "./catalogue.mjs";
 import { BENCHMARK_LEVELS } from "./enemies.mjs";
 import { cacheStats, settleShard } from "./cache.mjs";
@@ -81,6 +83,10 @@ if (args.includes("--swaps")) {
     const swaps = await runSwaps({ ...common, subclass: flag("subclass", mod.meta?.defaultSubclass), trials: Number(flag("trials", 300)), confirmTrials: Number(flag("confirm-trials", 2000)), confirm: !args.includes("--no-confirm") });
     process.stderr.write(`\n  done in ${((Date.now() - started) / 1000).toFixed(0)} s\n`);
     if (!sharded) md = renderSwaps({ meta: mod.meta, swaps });
+} else if (flag("lines")) {
+    const result = await runLines({ ...common, subclass: flag("subclass", mod.meta?.defaultSubclass), lines: parseLines(flag("lines")), trials: Number(flag("trials", 600)) });
+    process.stderr.write(`\n  done in ${((Date.now() - started) / 1000).toFixed(0)} s\n`);
+    if (!sharded) md = renderLines({ meta: mod.meta, result });
 } else if (args.includes("--family")) {
     const family = await runFamily({ ...common, subclasses: flag("subclasses")?.split(",") });
     process.stderr.write(`\n  done in ${((Date.now() - started) / 1000).toFixed(0)} s\n`);

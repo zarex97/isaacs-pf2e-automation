@@ -119,10 +119,11 @@ const TACTIC_SLOTS = {
 /** Efficient Preparation's extra tactic: the first of these not already prepared. */
 const RESERVE = ["shields-up", "strike-hard", "pincer-attack", "tactical-takedown", "demoralizing-charge", "pop-drop-and-lock", "roaring-charge"];
 
+// Re-picked from the Swaps for Band v4 (#207): 1 Plant Banner, and the companion at 4, 6 and 10, which moves Reactive Strike to 8 and Drilled Reflexes to 18.
 const DEFAULT = {
-    1: "combat-assessment", 2: "set-up-strike", 4: "banner-twirl", 6: "reactive-strike", 8: "rallying-banner",
-    10: "drilled-reflexes", 12: "fortunate-blow", 14: "quickening-banner", 16: "efficient-preparation",
-    18: "practiced-reflexes", 20: "glorious-banner",
+    1: "plant-banner", 2: "set-up-strike", 4: "commanders-companion", 6: "battle-tested-companion", 8: "reactive-strike",
+    10: "battle-hardened-companion", 12: "fortunate-blow", 14: "quickening-banner", 16: "efficient-preparation",
+    18: "drilled-reflexes", 20: "glorious-banner",
 };
 
 /** Every class feat the code plays, by the level it can first be taken. */

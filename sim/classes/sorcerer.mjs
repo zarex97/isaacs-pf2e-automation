@@ -260,9 +260,10 @@ function bloodlineSpell(slug, c, rank) {
  *  14  reflect harm — interweave dispel, blood ascendancy.  16 greater vital evolution — effortless concentration.
  *  18  echoing spell — greater crossblooded evolution, which needs the one of 8th.  20 bloodline perfection — spellshape mastery.
  */
+// Re-picked from the Swaps for Band v4 (#207): 10 Quickened Casting and 12 Bloodline Resistance, over Greater Bloodline and Bloodline Focus.
 const LINE = {
-    1: "widen-spell", 2: "anoint-ally", 4: "evolution", 6: "advanced-bloodline", 8: "explosion-of-power", 10: "greater-bloodline",
-    12: "bloodline-focus", 14: "reflect-harm", 16: "greater-vital-evolution", 18: "echoing-spell", 20: "bloodline-perfection",
+    1: "widen-spell", 2: "anoint-ally", 4: "evolution", 6: "advanced-bloodline", 8: "explosion-of-power", 10: "quickened-casting",
+    12: "bloodline-resistance", 14: "reflect-harm", 16: "greater-vital-evolution", 18: "echoing-spell", 20: "bloodline-perfection",
 };
 
 /** Slugs this spec's code plays. */

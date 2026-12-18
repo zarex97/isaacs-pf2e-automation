@@ -141,10 +141,11 @@ const NINTH = ["trolistri", "cruonign"];
 /*  Slots and the Default line                                                                       */
 /* ------------------------------------------------------------------------------------------------ */
 
+// Re-picked from the Swaps for Band v4 (#207): 8 Vital and 14 Clashing Compound Invocation, over Swiping Trace and Dance of Bloody Ink.
 const DEFAULT = {
     [-4]: "maul", [-3]: "atryl", [-2]: "ranshu", [-1]: "esvadir", 0: "marssyl", 5: "thullax", [-5]: "ur-", 9: "trolistri", [-9]: "camonica",
-    1: "engraving-strike", 2: "runic-tattoo", 4: "terrifying-invocation", 6: "words-fly-free", 8: "swiping-trace", 10: "chain-of-words",
-    12: "distant-invocation", 14: "dance-of-bloody-ink", 16: "tracing-trance", 18: "unbounded-invocations", 20: "artists-attendance",
+    1: "engraving-strike", 2: "runic-tattoo", 4: "terrifying-invocation", 6: "words-fly-free", 8: "vital-compound-invocation", 10: "chain-of-words",
+    12: "distant-invocation", 14: "clashing-compound-invocation", 16: "tracing-trance", 18: "unbounded-invocations", 20: "artists-attendance",
 };
 
 const FEATS = {

@@ -102,7 +102,8 @@ const TYPES = Object.keys(EIDOLONS);
 const FEATURE = Object.fromEntries(TYPES.map((t) => [t, `${t}-eidolon`]));
 
 /** The Default line (every eidolon shares it: the guides' choices are the link spells and size evolutions). */
-const LINE = { 1: "extend-boost", 2: "reinforce-eidolon", 4: "lifelink-surge", 6: "eidolons-wrath", 8: "hulking-size", 10: "magical-onslaught", 12: "link-focus", 14: "resilient-shell", 16: "eidolons-trample", 18: "hobbling-criticals", 20: "eternal-boost" };
+// Re-picked from the Swaps for Band v4 (#207): 8 Eidolon's Retort, 10 Protective Bond and 12 Alacritous Action, over Hulking Size, Magical Onslaught and Link Focus.
+const LINE = { 1: "extend-boost", 2: "reinforce-eidolon", 4: "lifelink-surge", 6: "eidolons-wrath", 8: "eidolons-retort", 10: "protective-bond", 12: "alacritous-action", 14: "resilient-shell", 16: "eidolons-trample", 18: "hobbling-criticals", 20: "eternal-boost" };
 const PLAYS = {
     1: ["extend-boost", "advanced-weaponry", "energy-heart"],
     2: ["reinforce-eidolon", "ranged-combatant", "alacritous-action", "magical-understudy"],
@@ -139,7 +140,7 @@ export const meta = {
     name: "Summoner",
     catalogue: { class: CLS },
     subclasses: TYPES,
-    defaultSubclass: "ooze",
+    defaultSubclass: "swarm",
     slots,
     handles: [
         ...new Set(Object.values(PLAYS).flat()), ...Object.values(FEATURE),

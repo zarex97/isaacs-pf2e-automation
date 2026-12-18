@@ -6,6 +6,11 @@
  *   runSwaps({ seatModule, subclass, trials = 300, confirmTrials = 2000, confirmTop = 3, cells?, seed?, workers?, onProgress? })
  *     → { subclass, slots: [{ slot, default, levels, results: [{ pick, name, screen, confirm? }] }] }
  *
+ *   runLines({ seatModule, subclass, lines: [{ slot: pick, … }, …], levels?, cells?, trials = 600, seed?, … })
+ *     → { subclass, levels, cells, base: [by level], lines: [{ picks, by: [by level], delta }] }
+ *
+ * `runLines` measures several Slots changed together: Swaps are measured one at a time, and their gains do not add up.
+ *
  * A Slot's alternatives are the ones the spec lists (`meta.slots`), and — for a class with a Catalogue — every class
  * feat of that level or lower the feat compiler can play. An alternative the Simulator cannot play is left out: a
  * Swap to it would change nothing.
@@ -73,6 +78,58 @@ export function slotsOf(meta, subclass, held = (slot, listed) => listed[0] ?? nu
         if (alts.size) out.push({ slot, default: def, alternatives: [...alts].map(([pick, name]) => ({ pick, name })) });
     }
     return out;
+}
+
+/** `--lines "2=animal-companion-ranger,6=snap-shot/1=twin-takedown"`: each line's picks by Slot, lines parted by a slash. */
+export function parseLines(text) {
+    return String(text ?? "").split("/").map((l) => l.trim()).filter(Boolean).map((l) => Object.fromEntries(l.split(",").map((p) => {
+        const [slot, pick, more] = p.split("=").map((x) => x.trim());
+        if (!pick || more != null || !Number.isFinite(Number(slot || NaN))) throw new Error(`"${p}" is not <slot>=<pick>`);
+        return [slot, pick];
+    })));
+}
+
+/** Throws on a pick the Slot does not offer: the Build would ignore it, and the line would measure as no change. */
+export function checkLine(slots, picks) {
+    for (const [slot, pick] of Object.entries(picks)) {
+        const s = slots.find((x) => x.slot === Number(slot));
+        if (!s) throw new Error(`no Slot ${slot}`);
+        if (pick !== s.default && !s.alternatives.some((a) => a.pick === pick)) throw new Error(`Slot ${slot} does not offer ${pick}`);
+    }
+}
+
+export async function runLines(o) {
+    const mod = await import(o.seatModule);
+    const subclass = o.subclass ?? mod.meta?.defaultSubclass;
+    const cells = o.cells ?? MATRIX.map((m) => m.id);
+    const levels = o.levels ?? BENCHMARK_LEVELS;
+    const slots = slotsOf(mod.meta ?? {}, subclass, heldAt(mod, subclass));
+    for (const picks of o.lines) checkLine(slots, picks);
+    const common = { trials: o.trials ?? 600, seed: o.seed ?? 1, workers: o.workers };
+    let done = 0;
+    const by = async (picks) => {
+        const out = [];
+        for (const level of levels) {
+            let sum = 0;
+            for (const cellId of cells) {
+                const args = { level, cellId, subclass, picks, ...benchOf(o) };
+                const test = await runCellCached({ module: SETUP, args: { ...args, seatModule: o.seatModule }, ...common });
+                const base = await runCellCached({ module: SETUP, args: { ...args, seatModule: o.replacement ?? REPLACEMENT, subclass: undefined, picks: undefined }, ...common });
+                sum += vorp(test, base).score;
+                o.onProgress?.(++done, levels.length * cells.length * (o.lines.length + 1), `${cellId} @ ${level}`);
+            }
+            out.push(sum / cells.length);
+        }
+        return out;
+    };
+    const mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
+    const base = await by({});
+    const lines = [];
+    for (const picks of o.lines) {
+        const own = await by(picks);
+        lines.push({ picks, by: own, delta: mean(own) - mean(base) });
+    }
+    return { subclass, levels, cells, base, lines };
 }
 
 export async function runSwaps(o) {

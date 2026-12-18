@@ -84,9 +84,10 @@ const CLS = "necromancer";
 const FASCINATIONS = ["blood", "bone", "flesh", "spirit"];
 
 /** Each method's Default line (see the header): its fascination at Slot 1, then a feat at every even level. */
+// Re-picked from the Swaps for Band v4 (#207): the reaper's 4 Bony Barrage, 6 Bloody Tendrils and 16 Desperate Revival; without Bind Heroic Spirit, 20 is Instant Army.
 const LINES = {
     puppeteer: { 1: "blood", 2: "deathly-scream", 4: "bony-barrage", 6: "zombie-horde-necromancer", 8: "conglomerate-of-limbs", 10: "expanded-necromancy", 12: "endless-return", 14: "amalgamate", 16: "beckoning-dirge", 18: "ectoplasmic-aura", 20: "instant-army" },
-    reaper: { 1: "bone", 2: "draining-strike", 4: "body-shield", 6: "bind-heroic-spirit", 8: "final-spite", 10: "quickened-casting", 12: "reinforced-skeleton", 14: "amalgamate", 16: "anatomical-quartering", 18: "ectoplasmic-aura", 20: "final-union" },
+    reaper: { 1: "bone", 2: "draining-strike", 4: "bony-barrage", 6: "bloody-tendrils", 8: "final-spite", 10: "quickened-casting", 12: "reinforced-skeleton", 14: "amalgamate", 16: "desperate-revival", 18: "ectoplasmic-aura", 20: "instant-army" },
 };
 
 /** Feats this spec's code plays. */

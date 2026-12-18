@@ -133,10 +133,13 @@ function revelation(slug, c, rank) {
  *  12  greater revelation — domain fluency (tempest).  14 mysterious repertoire (4) — revelation's focus.
  *  16  diverse mystery — conduit of void and vitality.  18 divine effusion (4).  20 oracular providence (4) — mystery conduit.
  */
+// Re-picked from the Swaps for Band v4 (#207): 10 Quickened Casting, over On Borrowed Time.
 const LINE = {
     1: "reach-spell", 2: "domain-acumen", 4: "knowledge-of-shapes", 6: "advanced-revelation", 8: "debilitating-dichotomy",
-    10: "on-borrowed-time", 12: "greater-revelation", 14: "mysterious-repertoire", 16: "diverse-mystery", 18: "divine-effusion", 20: "oracular-providence",
+    10: "quickened-casting", 12: "greater-revelation", 14: "mysterious-repertoire", 16: "diverse-mystery", 18: "divine-effusion", 20: "oracular-providence",
 };
+/** On Borrowed Time is the time mystery's alone. */
+const lineFor = (mystery) => (mystery === "time" ? { ...LINE, 10: "on-borrowed-time" } : LINE);
 
 const MYSTERY_FEATS = ["foretell-harm", "nudge-the-scales", "oracular-warning", "whispers-of-weakness"];
 
@@ -217,7 +220,7 @@ export const meta = {
 /** The feats a Build holds at `level`: the Default line with any picks at their Slots, and its mystery's free feat. */
 function featsFor(level, mystery, picks) {
     const feats = new Set([MYSTERIES[mystery].feat]);
-    for (const [slot, def] of Object.entries(LINE)) {
+    for (const [slot, def] of Object.entries(lineFor(mystery))) {
         if (Number(slot) > level) continue;
         const pick = picks[slot] ?? def;
         if (pick && pick !== "none") feats.add(pick);

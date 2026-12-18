@@ -320,10 +320,13 @@ function cackle({ all = false } = {}) {
  *  14  patron's presence (RPGBOT) — reflect spell.  16 effortless concentration — siphon power (Mattrellen 4★).
  *  18  split hex (Mattrellen 4★, RPGBOT strong) — patron's claim.  20 patron's truth — hex master (both 4★).
  */
+// Re-picked from the Swaps for Band v4 (#207): 6 Lesson of Vengeance, over Ceremonial Knife.
 const LINE = {
-    1: "cackle", 2: "lesson-of-dreams", 4: "portents-of-the-haruspex", 6: "ceremonial-knife", 8: "spirit-familiar-witch",
+    1: "cackle", 2: "lesson-of-dreams", 4: "portents-of-the-haruspex", 6: "lesson-of-vengeance", 8: "spirit-familiar-witch",
     10: "lesson-of-death", 12: "coven-spell", 14: "patrons-presence", 16: "effortless-concentration", 18: "split-hex", 20: "patrons-truth",
 };
+/** Spirit Familiar asks for a divine or an occult patron; the rest hold their spells steady instead. */
+const featLine = (patron) => (["divine", "occult"].includes(PATRONS[patron]?.tradition) ? LINE : { ...LINE, 8: "steady-spellcasting" });
 
 /** Slugs this spec's code plays. */
 const PLAYED = [
@@ -400,10 +403,10 @@ export const meta = {
 };
 
 /** The feats and lessons a Build holds at `level`. */
-function featsFor(level, picks) {
+function featsFor(level, patron, picks) {
     const feats = new Set();
     const lessons = [];
-    for (const [slot, def] of Object.entries(LINE)) {
+    for (const [slot, def] of Object.entries(featLine(patron))) {
         const n = Number(slot);
         if (n > level) continue;
         const pick = picks[slot] ?? def;
@@ -464,7 +467,7 @@ function witchPlugin({ feats }) {
 export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat = "witch" } = {}) {
     const patron = PATRONS[subclass];
     if (!patron) throw new Error(`Unknown patron "${subclass}"; one of ${meta.subclasses.join(", ")}`);
-    const { feats, lessons } = featsFor(level, picks);
+    const { feats, lessons } = featsFor(level, subclass, picks);
     const has = (f) => feats.has(f);
     const c = chassisFor("witch", {
         level, key: "int",

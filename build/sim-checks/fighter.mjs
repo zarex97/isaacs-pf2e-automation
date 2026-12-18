@@ -23,4 +23,7 @@ export default async function ({ check, runBuild, seat }) {
     const { reachOf } = await import("../../sim/engine/state.mjs");
     const longer = make(12, { picks: { 2: "lunge", 12: "lunging-stance" } });
     check("fighter: Lunge is no part of the reach it threatens with", [reachOf({ spec: longer }), longer.actions.filter((a) => a.lunging).map((a) => [a.id, a.reach, !!a.reacts])], [5, [["lunge", 10, false], ["lunging-reaction", 10, true]]]);
+    // Desperate Finisher picks among the presses: Quick Reversal names its own two targets, and being handed one crashed it.
+    const reversal = await runBuild({ seatModule: seat("fighter"), picks: { 12: "quick-reversal", 15: "desperate-finisher" }, levels: [15], cells: ["squad-severe"], trials: 20, targeting: "priority", roster: "bestiary", party: "full", gear: "standard" });
+    check("fighter: Desperate Finisher beside Quick Reversal plays through a day", Number.isFinite(reversal[0].test.kpis.attrition.mean), true);
 }

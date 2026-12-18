@@ -105,14 +105,15 @@ const MUSES = {
  *  18  eternal composition (4★, all builds) — discordant voice.
  *  20  perfect encore — symphony of the muse (Tarondor's maestro), fatal aria.
  */
-const COMMON = { 1: "hymn-of-healing", 2: "multifarious-muse", 4: "rallying-anthem", 6: "dirge-of-doom", 8: "fortissimo-composition", 10: "quickened-casting", 12: "inspirational-focus", 14: "allegro", 16: "effortless-concentration", 18: "eternal-composition", 20: "perfect-encore" };
+// Re-picked from the Swaps for Band v4 (#207): 6 Harmonize and 20 Symphony of the Muse, over Dirge of Doom and Perfect Encore.
+const COMMON = { 1: "hymn-of-healing", 2: "multifarious-muse", 4: "rallying-anthem", 6: "harmonize", 8: "fortissimo-composition", 10: "quickened-casting", 12: "inspirational-focus", 14: "allegro", 16: "effortless-concentration", 18: "eternal-composition", 20: "symphony-of-the-muse" };
 const LINES = {
     maestro: { ...COMMON, 2: "uplifting-overture" },
     warrior: { ...COMMON, 4: "courageous-advance", 8: "reflexive-courage", 10: "courageous-assault", 12: "shared-assault", 16: "courageous-onslaught" },
     enigma: { ...COMMON, 16: "studious-capacity" },
     polymath: { ...COMMON },
-    // Eternal Composition needs the maestro muse, which a zoophonia bard has not taken (no Multifarious Muse): discordant voice instead.
-    zoophonia: { ...COMMON, 2: "bestial-snarling", 8: "songbirds-call", 18: "discordant-voice" },
+    // Harmonize (and so Symphony of the Muse) and Eternal Composition need the maestro muse, which a zoophonia bard has not taken (no Multifarious Muse).
+    zoophonia: { ...COMMON, 2: "bestial-snarling", 6: "dirge-of-doom", 8: "songbirds-call", 18: "discordant-voice", 20: "fatal-aria" },
 };
 
 /** Everything this spec's code plays. */

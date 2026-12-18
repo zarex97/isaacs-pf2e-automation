@@ -276,6 +276,22 @@ export function renderSwaps({ meta, swaps, catalogue = null }) {
     return lines.join("\n");
 }
 
+/** Whole lines (sim/swaps.mjs, runLines): several Slots changed together, against the Default line, best first. */
+export function renderLines({ meta, result }) {
+    const f = (n) => (Number.isFinite(n) ? `${n > 0 ? "+" : ""}${n.toFixed(1)}` : "—");
+    return [
+        `# ${meta?.name ?? meta?.id ?? "Class"} — ${result.subclass ?? "default"}: lines`,
+        "",
+        `Each row is the Default line with every Slot named changed at once. VORP by level, averaged over ${result.cells.join(", ")}.`,
+        "",
+        `| Line | ΔVORP | ${result.levels.join(" | ")} |`,
+        `| --- | --- | ${result.levels.map(() => "---").join(" | ")} |`,
+        `| Default | | ${result.base.map((x) => x.toFixed(1)).join(" | ")} |`,
+        ...[...result.lines].sort((a, b) => b.delta - a.delta).map((l) => `| ${Object.entries(l.picks).map(([s, p]) => `${s}: \`${p}\``).join(", ")} | ${f(l.delta)} | ${l.by.map((x) => x.toFixed(1)).join(" | ")} |`),
+        "",
+    ].join("\n");
+}
+
 /** The Catalogue's summary, for a family report: counts by status and Coverage per level. */
 export function renderCatalogue({ counts, coverage, levels }) {
     const pct = (n) => (n == null ? "—" : `${Math.round(100 * n)}%`);

@@ -8,8 +8,9 @@ export default async function ({ check, runBuild, seat }) {
     const run = async (subclass) => (await runBuild({ seatModule: seat("oracle"), subclass, levels: [10], cells: ["swarm-moderate"], trials: 300 }))[0];
     const [flames, battle] = [await run("flames"), await run("battle")];
     const [f, b] = [flames.test.seats.seat4.effectiveDamage.mean, battle.test.seats.seat4.effectiveDamage.mean];
-    // On the grid (#154) the flames oracle's areas spare its allies and meet a spread swarm: a near tie, held to 5%.
-    check(`oracle: a flames oracle damages a swarm about as much as a battle oracle at 10 (${f.toFixed(1)} vs ${b.toFixed(1)})`, f > 0.95 * b, true);
+    // On the grid (#154) the flames oracle's areas spare its allies and meet a spread swarm: a near tie, held to 10%: Quickened Casting (the 10th since Band v4)
+    // speeds both alike.
+    check(`oracle: a flames oracle damages a swarm about as much as a battle oracle at 10 (${f.toFixed(1)} vs ${b.toFixed(1)})`, f > 0.9 * b, true);
 
     // What a domain brings, and what each feat asks for.
     const { build } = await import(seat("oracle"));
