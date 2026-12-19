@@ -1263,6 +1263,56 @@ const { party, squad } = await squadSetup();
 }
 
 {
+    // Time rewound (engine/rewind.mjs): the board, the round, the telemetry and a plugin's memory go back; the dice do not.
+    const { Fight: Fr } = await import("../sim/engine/fight.mjs");
+    const { makeCombatant: mk } = await import("../sim/engine/state.mjs");
+    const { createRng: rngOf } = await import("../sim/lib/rng.mjs");
+    const { dealDamage: hurt } = await import("../sim/engine/actions.mjs");
+    const jab = { id: "jab", kind: "strike", attack: 12, damage: "1d8+4", type: "slashing", reach: 5, traits: [] };
+    const man = (id, side, o = {}) => mk({ id, side, hp: 60, ac: 18, speed: 25, perception: 0, saves: { fortitude: 8, reflex: 8, will: 8 }, actions: [jab], ...o }, 0);
+    const seen = [];
+    const seerSpec = (ask, rewinds) => ({ perception: 100, rewinds, plugins: [{ id: "seer", on: { turnStart: ask, rewound: ({ fight, owner }) => seen.push([fight.round, owner.memory.mark ?? null]) } }] });
+    {
+        let used = false;
+        const was = {};
+        const seer = man("seer", "party", seerSpec(({ fight, owner, actor }) => {
+            if (actor !== owner || used) return;
+            if (fight.round === 2) {
+                Object.assign(was, { hp: fight.combatants.map((c) => c.hp), dealt: fight.telemetry.seat("seer").effectiveDamage, at: JSON.stringify(fight.combatants.map((c) => c.position)) });
+                owner.memory.mark = "second";
+            }
+            if (fight.round !== 3) return;
+            used = true;
+            owner.memory.mark = "third";
+            hurt(fight, { actor: foe, target: owner, byType: new Map([["slashing", 5]]) });
+            fight.rewind({ of: owner.id, ago: 1, after: () => Object.assign(was, { back: fight.combatants.map((c) => c.hp), then: fight.telemetry.seat("seer").effectiveDamage, there: JSON.stringify(fight.combatants.map((c) => c.position)) }) });
+        }, {}));
+        const foe = man("foe", "enemy", { hp: 400 });
+        const f = new Fr({ party: [seer, man("ally", "party")], enemies: [foe], rng: rngOf(5), roundCap: 4 });
+        const r = f.run();
+        check("rewind: the board, the telemetry and the round are as they were when that turn began", [was.back, was.then, was.there, seen[0]], [was.hp, was.dealt, was.at, [2, null]]);
+        check("rewind: the fight plays on from that turn to its own end", [r.outcome, r.rounds], ["timeout", 4]);
+    }
+    {
+        // The whole encounter: a fallen ally stands again, and initiative is rolled anew with what an effect adds to it.
+        let used = false;
+        seen.length = 0;
+        const seer = man("seer", "party", { ...seerSpec(() => {}, { fight: true }), perception: -50 });
+        const ally = man("ally", "party", { hp: 1 });
+        seer.spec.plugins[0].on.died = ({ fight, owner, target }) => {
+            if (used || target !== ally) return;
+            used = fight.rewind({ start: true, after: () => { ally.hp = ally.maxHp = 1000; owner.effects.push({ slug: "warned", initiative: 500, modifiers: [] }); } });
+        };
+        ally.spec.diesAtZero = true;
+        const order = [];
+        const f = new Fr({ party: [seer, ally], enemies: [man("foe", "enemy", { perception: 60 })], rng: rngOf(2), roundCap: 3, plugins: [{ id: "order", on: { turnStart: ({ actor, fight }) => order.push(`${fight.round}${actor.id}`) } }] });
+        f.run();
+        check("rewind: the encounter starts over with the fallen on their feet", [used, ally.dead, seen[0]?.[0], order.filter((x) => x === "1seer").length], [true, false, 0, 1]);
+        check("initiative: an effect's bonus counts in the roll", order.at(-3), "3seer");
+    }
+}
+
+{
     // Afflictions (#161): a poison's stages, its clock, virulence, its longest life, a second dose, immunity, its worth.
     const { afflictionValue, expose, tickAfflictions } = await import("../sim/engine/affliction.mjs");
     const venom = (over = {}) => ({
