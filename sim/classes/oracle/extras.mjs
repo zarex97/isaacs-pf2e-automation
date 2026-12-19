@@ -13,7 +13,7 @@ import { CRITICAL_SUCCESS, judge } from "../../rules/degree.mjs";
 import { rollFormula } from "../../rules/dice.mjs";
 import { dealDamage, heal, saveAction, traitsOf } from "../../engine/actions.mjs";
 import { distance, foesOf, isUp, saveOf } from "../../engine/state.mjs";
-import { effectValue, threatPerAction } from "../../policy/greedy.mjs";
+import { effectValue, isPricing, threatPerAction } from "../../policy/greedy.mjs";
 import { castable } from "../casting.mjs";
 import { domain } from "../domains.mjs";
 import { cond } from "../wizard.mjs";
@@ -83,7 +83,8 @@ export function extraActions(K, cfg, actions) {
         out.push({
             id: "blaze-of-revelation", name: "Blaze of Revelation", kind: "custom", cost: 0, traits: ["oracle"], feature: "blaze-of-revelation",
             candidates: (fight, owner) => (K.cursebound(owner) >= 4 && !owner.memory.blaze && fight.fightsLeft <= 1 ? [{ targets: [] }] : []),
-            score: () => 1e4,
+            // It goes first as a turn is chosen; a plan being priced (what foes think the oracle is worth) leaves it out.
+            score: () => (isPricing() ? 0 : 1e4),
             run: (fight, owner) => { owner.memory.blaze = true; },
         });
         for (const a of actions) if (a.revelation && a.resource?.focus) out.push({ ...a, resource: undefined, blazing: true, name: `${a.name ?? a.id} [Blaze]` });
