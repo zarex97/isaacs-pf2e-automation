@@ -15,6 +15,7 @@
  * start of its turn once past their maximum. A spec's `freeSustain: { feature, spellsOnly }` Sustains its best running
  * spell for nothing as each of its turns begins (Effortless Concentration), and is credited with the action it saved.
  */
+import { restore, snapshot } from "./rewind.mjs";
 import { centreOf, distance as gridDistance, inReach, moveToward, retreat } from "./grid.mjs";
 import { placeSides, setFight } from "./grid.mjs";
 import { addEffect, endOfTurnDecrements, has, tickExpiries, valueOf } from "../rules/conditions.mjs";
@@ -98,11 +99,18 @@ export class Fight {
         // Standing effects (a spec's `standing`: compiled feats and features) are on from the first roll of every fight.
         for (const c of this.combatants) for (const s of c.spec.standing ?? []) addEffect(c, { ...s }, c.id);
         this.emit("encounterStart", {});
-        const order = this.initiative();
+        // A combatant that can turn time back (engine/rewind.mjs): the fight keeps the turns' starts it may go back to.
+        const rewinders = this.combatants.filter((c) => c.spec.rewinds);
+        const any = rewinders.some((c) => c.spec.rewinds.any);
+        this.history = rewinders.length ? new Map() : null;
+        if (rewinders.some((c) => c.spec.rewinds.fight)) this.history.set("start", [snapshot(this)]);
+        let order = this.initiative();
         let outcome = "timeout";
         while (this.round < this.roundCap) {
             this.round += 1;
-            for (const c of order) {
+            for (let i = 0; i < order.length; i++) {
+                const c = order[i];
+                if (this.history && !c.dead && (any || c.spec.rewinds)) this.history.set(c.id, [...(this.history.get(c.id) ?? []).slice(-1), snapshot(this, { of: c.id })]);
                 if (c.dead) {
                     // A dead caster sustains nothing.
                     if (c.sustaining?.length) dropAll(this, c);
@@ -110,6 +118,17 @@ export class Fight {
                     continue;
                 }
                 this.turn(c);
+                if (this.asked) {
+                    const back = this.unwind();
+                    if (back.of) i = order.findIndex((o) => o.id === back.of) - 1;
+                    else {
+                        // The encounter over again, from the roll for initiative.
+                        order = this.initiative();
+                        this.round = 1;
+                        i = -1;
+                    }
+                    continue;
+                }
                 if (!this.sideUp("enemy")) { outcome = "cleared"; break; }
                 if (!this.sideUp("party")) { outcome = "tpk"; break; }
             }
@@ -128,15 +147,39 @@ export class Fight {
         };
     }
 
+    /**
+     * Ask for time to go back (`spec.rewinds`): to the start of the last turn of `of` (`ago: 1` from inside that creature's own
+     * turn, whose start is the latest one kept), or with `start` to the roll for initiative. It happens once the action under
+     * way is over; `after()` then runs on the board as it was, before the turn is taken again. False if no such moment is kept.
+     */
+    rewind({ of = null, ago = 0, start = false, after = null }) {
+        const kept = this.history?.get(start ? "start" : of) ?? [];
+        const snap = kept[kept.length - 1 - ago];
+        if (!snap || this.asked) return false;
+        this.asked = { snap, after };
+        return true;
+    }
+
+    unwind() {
+        const { snap, after } = this.asked;
+        this.asked = null;
+        restore(this, snap);
+        // What was kept after that moment has not happened; the moment itself is spent (the turn keeps its own start again).
+        for (const [k, kept] of this.history) this.history.set(k, kept.filter((s) => s.n < snap.n));
+        this.emit("rewound", { to: snap });
+        after?.();
+        return snap;
+    }
+
     party() {
         return this.combatants.filter((c) => c.side === "party");
     }
 
-    /** Perception for everyone; ties go to the enemies, as pf2e breaks them for the GM's creatures. */
+    /** Perception for everyone, with what an effect adds to it (`initiative`); ties go to the enemies, as pf2e breaks them for the GM's creatures. */
     initiative() {
         // `warnsAllies` (Scout's Warning): the best such bonus of a side goes to its others.
         const warned = (c) => Math.max(0, ...this.combatants.filter((o) => o !== c && o.side === c.side).map((o) => o.spec.warnsAllies ?? 0));
-        const rolls = this.combatants.map((c) => ({ c, v: this.rng.die(20) + (c.spec.perception ?? 0) + warned(c) + (c.side === "enemy" ? 0.5 : 0) }));
+        const rolls = this.combatants.map((c) => ({ c, v: this.rng.die(20) + (c.spec.perception ?? 0) + (c.effects ?? []).reduce((s, e) => s + (e.initiative ?? 0), 0) + warned(c) + (c.side === "enemy" ? 0.5 : 0) }));
         // `goesLast` (After You): it rolls nothing that counts, and acts after everyone.
         for (const r of rolls) if (r.c.spec.goesLast) r.v = -Infinity;
         rolls.sort((a, b) => b.v - a.v);
@@ -168,6 +211,7 @@ export class Fight {
         this.loseActions(c);
         this.creditHeld(c);
         this.emit("turnStart", { actor: c });
+        if (this.asked) return;
         this.freeSustain(c);
         if (this.lostTurn(c)) return this.endTurn(c);
 
@@ -177,6 +221,7 @@ export class Fight {
             if (!choice) break;
             this.creditForcedStride(c, choice);
             execute(this, c, choice);
+            if (this.asked) return;
         }
         this.endTurn(c);
     }
