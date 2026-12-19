@@ -655,7 +655,7 @@ const { party, squad } = await squadSetup();
     {
         const { Fight: F4 } = await import("../sim/engine/fight.mjs");
         const { makeCombatant: mk, grantedBy } = await import("../sim/engine/state.mjs");
-        const { dealDamage: hurt } = await import("../sim/engine/actions.mjs");
+        const { dealDamage: hurt, applyEffects: applyRider } = await import("../sim/engine/actions.mjs");
         const { choose: pickChoice } = await import("../sim/policy/greedy.mjs");
         const { createRng: rngOf } = await import("../sim/lib/rng.mjs");
         const man = (id, side, o = {}) => mk({ id, side, hp: 100, ac: 20, speed: 25, saves: { fortitude: 10, reflex: 10, will: 10 }, actions: [], ...o }, 0);
@@ -664,6 +664,12 @@ const { party, squad } = await squadSetup();
         a.persistent = [{ formula: "3", type: "fire", source: "foe" }, { formula: "7", type: "fire", source: "foe" }, { formula: "2", type: "bleed", source: "foe" }];
         f.persistentDamage(a);
         check("persistent damage: of one type only the larger counts; another type adds to it", 100 - a.hp, 9);
+        // A persistent damage with its own DC: 21 is one no flat check ends (Hyōten's ice, while it holds), 1 ends at once.
+        const burns = man("burns", "enemy", { hp: 1e6 });
+        const g0 = new F4({ party: [a], enemies: [burns], rng: rngOf(3) });
+        applyRider(g0, a, burns, [{ type: "persistent", formula: "1", damageType: "cold", dc: 21 }, { type: "persistent", formula: "1", damageType: "fire", dc: 1 }], "test");
+        for (let i = 0; i < 60; i++) g0.persistentDamage(burns);
+        check("persistent: an effect's own DC replaces the 15", burns.persistent.map((p) => p.type), ["cold"]);
         const before = f.telemetry.seat("a").damageTaken;
         const was = grantedBy(giver);
         a.temp = 10;
@@ -1219,6 +1225,12 @@ const { party, squad } = await squadSetup();
         const round = G.pathFeet(f, runner, goal);
         check("obstacles: a wall cuts the line of effect, gives cover and lengthens the way round",
             [before, [G.lineOfEffect(runner, goal), G.coverBetween(runner, goal)], round > direct], [[true, 0], [false, 2], true]);
+        {
+            const { strikeSetup: setupOf } = await import("../sim/engine/actions.mjs");
+            const bolt = { id: "bolt", kind: "strike", attack: 10, damage: "1d8", type: "piercing", range: 60 };
+            const coverOn = (action) => setupOf(f, runner, action, goal).dcExtra.find((m) => m.slug === "cover")?.value ?? 0;
+            check("cover: +2 against a shot, one step less with coverEase on the action", [coverOn(bolt), coverOn({ ...bolt, coverEase: 1 }), coverOn({ ...bolt, coverEase: 2 })], [2, 1, 0]);
+        }
         G.moveToward(f, runner, goal, 60, 5);
         check("obstacles: a Stride goes round a wall and still arrives", [wall.some((s) => s.x === runner.position.x && s.y === runner.position.y), G.inReach(runner, goal, 5)], [false, true]);
         G.removeObstacles(f, "x", "wall");
