@@ -480,8 +480,8 @@ export class Fight {
     }
 
     /**
-     * Each persistent damage at the end of its bearer's turn, then a DC 15 flat check to end it. Two of one type do
-     * not add up: the larger stays (#209).
+     * Each persistent damage at the end of its bearer's turn, then a flat check to end it: DC 15, or the effect's own
+     * `dc` (21 for one no check ends). Two of one type do not add up: the larger stays (#209).
      */
     persistentDamage(c) {
         const keep = [];
@@ -491,7 +491,7 @@ export class Fight {
             const amount = rollFormula(p.formula, this.rng);
             const actor = this.byId.get(p.source) ?? null;
             dealDamage(this, { actor, target: c, byType: new Map([[p.type, amount]]), feature: p.feature ?? null });
-            if (this.rng.die(20) < 15) keep.push(p);
+            if (this.rng.die(20) < (p.dc ?? 15)) keep.push(p);
         }
         c.persistent = c.dead ? [] : keep;
     }

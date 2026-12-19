@@ -15,7 +15,7 @@
  * ({ focus: 1 } | { slot: rank }), `frequency` ({ per: "encounter" | "day", max }), `recharge` ("1d4": rounds before it may be used again) and `sustain` (a sustained spell:
  * engine/sustain.mjs).
  *
- * Effects are `{ type: "condition", slug, value, duration?, self? }`, `{ type: "persistent", formula, damageType }`,
+ * Effects are `{ type: "condition", slug, value, duration?, self? }`, `{ type: "persistent", formula, damageType, dc? }`,
  * `{ type: "push", feet }`, `{ type: "affliction", affliction }` (engine/affliction.mjs: it exposes the target, or with `sure: stage` puts it on), `{ type: "effect", effect }`, `{ type: "damage", formula, damageType, multiplier? }` and
  * `{ type: "save", save, dc, basic?, damage?, effects?, area? }` (a further save the target — and, with an area, the
  * foes around it — must make: a rider's save). A duration is `{ turns, phase, of: "actor" | "target" }`. A strike may
@@ -98,7 +98,8 @@ export function strikeSetup(fight, actor, action, target, { attacksMade = actor.
     const rides = [...(action.extraDamage ?? []), ...actor.effects.flatMap((e) => e.extraDamage ?? [])].filter((e) => (!e.traits || hasTrait(target, e.traits)) && (!e.only || e.only === target.id) && (!e.if || e.if(fight, actor, target)));
     // What stands between: a ranged Strike or a spell attack across cover is harder to land (+2 to AC).
     if ((ranged || action.spell) && !action.ignoresCover) {
-        const cover = coverBetween(actor, target);
+        // `coverEase`, on the action or on an effect its actor carries: cover counts for that much less (Blut Arterie: one step).
+        const cover = Math.max(0, coverBetween(actor, target) - Math.max(action.coverEase ?? 0, ...actor.effects.map((e) => e.coverEase ?? 0)));
         if (cover) dcExtra.push({ slug: "cover", value: cover, type: "circumstance", source: null, domains: ["ac"] });
     }
     // A choice of damage types (Versatile Blasts' second one): whichever does most to this target, the first on a tie.
@@ -294,7 +295,7 @@ export function applyEffects(fight, actor, target, effects = [], feature = null)
                 who.hp = Math.min(who.hp, who.maxHp);
             }
         } else if (e.type === "persistent") {
-            who.persistent.push({ formula: e.formula, type: e.damageType ?? "untyped", source: actor.id, feature: label });
+            who.persistent.push({ formula: e.formula, type: e.damageType ?? "untyped", source: actor.id, feature: label, ...(e.dc ? { dc: e.dc } : {}) });
         } else if (e.type === "affliction") {
             if (e.sure) afflict(fight, actor, who, e.affliction, e.sure);
             else expose(fight, actor, who, e.affliction);
