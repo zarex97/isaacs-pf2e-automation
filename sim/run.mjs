@@ -2,12 +2,12 @@
  * Many adventuring days, summarised: the Simulator's entry point.
  *
  *   runCell({ party, cell, trials, seed }) → { kpis, seats }
- *   vorp(test, baseline)                 → { tempo, attrition, safety, score }
+ *   vorp(test, baseline)                 → { tempo, depth, safety, score }
  *
  * A cell is one benchmark encounter repeated through a day: `{ name, fights, make(rng) → enemy specs,
  * startDistance?, severe? }`. The three KPIs are per day: rounds to clear (mean over its fights, a timeout counting
- * as the cap), party hit points lost (effective damage taken over the party's maximum, mean over fights), and
- * failure (a character went down at any point). Seats report their pillars per round fought.
+ * as the cap), the party's deepest Hit Point deficit (the largest share missing at any moment, mean over fights), and
+ * failure (a character went down at any point). All the damage it took is kept beside them. Seats report their pillars per round fought.
  */
 import { createKeyedRng, createRng } from "./lib/rng.mjs";
 import { rate, summarize } from "./lib/stats.mjs";
@@ -127,24 +127,22 @@ export function summarizeTrials(raw, name) {
 
 /**
  * Value over replacement: the same cell run with the class under test in the fourth seat and with the neutral
- * replacement there. Each KPI's improvement is a share (rounds saved over the baseline's rounds; party hit points
- * kept; days that ended with nobody down), and the score is their mean, in points out of 100.
+ * replacement there. Each KPI's improvement is a share (rounds saved over the baseline's rounds; how much shallower the
+ * party's deepest Hit Point deficit; days that ended with nobody down), and the score is their mean, in points out of 100.
+ * Healing in a fight counts, as it keeps the deficit down; healing after the last blow earns nothing (Docs/adr/0015).
  */
 export function vorp(test, baseline) {
     const tempo = (baseline.kpis.ttk.mean - test.kpis.ttk.mean) / baseline.kpis.ttk.mean;
-    const attrition = baseline.kpis.attrition.mean - test.kpis.attrition.mean;
+    const depth = baseline.kpis.peak.mean - test.kpis.peak.mean;
     const safety = baseline.kpis.failure - test.kpis.failure;
-    return { tempo, attrition, safety, score: (100 * (tempo + attrition + safety)) / 3 };
+    return { tempo, depth, safety, score: (100 * (tempo + depth + safety)) / 3 };
 }
 
-/**
- * The same score with the deepest cut into the party's Hit Points in place of all the damage it took, so that healing in a
- * fight counts: shown beside VORP, and never instead of it unless the Band says so. Healing after the last blow earns nothing.
- */
-export function vorpPeak(test, baseline) {
+/** The score Bands v1 to v4 used: all the damage the party took in place of its deepest deficit, so that healing never counts. Kept to compare with them. */
+export function vorpTaken(test, baseline) {
     const { tempo, safety } = vorp(test, baseline);
-    const depth = baseline.kpis.peak.mean - test.kpis.peak.mean;
-    return { tempo, depth, safety, score: (100 * (tempo + depth + safety)) / 3 };
+    const attrition = baseline.kpis.attrition.mean - test.kpis.attrition.mean;
+    return { tempo, attrition, safety, score: (100 * (tempo + attrition + safety)) / 3 };
 }
 
 /**
@@ -155,8 +153,8 @@ export function vorpPeak(test, baseline) {
 export function badDays(result, baseline) {
     const d = result.days;
     if (!d?.ttk.length) return null;
-    const [rounds, lost, down] = [baseline.kpis.ttk.mean, baseline.kpis.attrition.mean, baseline.kpis.failure];
-    const ran = d.ttk.map((t, i) => (rounds - t) / rounds + lost - d.attrition[i]);
+    const [rounds, lost, down] = [baseline.kpis.ttk.mean, baseline.kpis.peak.mean, baseline.kpis.failure];
+    const ran = d.ttk.map((t, i) => (rounds - t) / rounds + lost - d.peak[i]);
     const whole = ran.map((x, i) => (100 * (x + down - d.failed[i])) / 3).sort((a, b) => a - b);
     const tenth = whole.slice(0, Math.max(1, Math.round(whole.length / 10)));
     return { p10: summarize(ran.map((x) => (100 * x) / 2)).p10, worst: tenth.reduce((s, x) => s + x, 0) / tenth.length };
@@ -171,7 +169,7 @@ export function pairedDelta(test, base, rounds) {
     const b = base.days;
     if (!a || !b) throw new Error("pairedDelta needs two paired runs (--paired)");
     if (test.cell !== base.cell || a.ttk.length !== b.ttk.length) throw new Error(`pairedDelta: ${test.cell} over ${a.ttk.length} days is not ${base.cell} over ${b.ttk.length}`);
-    const d = summarize(a.ttk.map((t, i) => (100 * ((b.ttk[i] - t) / rounds + b.attrition[i] - a.attrition[i] + b.failed[i] - a.failed[i])) / 3));
+    const d = summarize(a.ttk.map((t, i) => (100 * ((b.ttk[i] - t) / rounds + b.peak[i] - a.peak[i] + b.failed[i] - a.failed[i])) / 3));
     return { delta: d.mean, se: d.sd / Math.sqrt(d.n), n: d.n };
 }
 

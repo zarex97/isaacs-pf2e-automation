@@ -210,8 +210,8 @@ Where a class sits against the Band — above, inside or below. The Simulator's 
 _Avoid_: "balanced" / "unbalanced" as a verdict; say which side of the Band.
 
 **VORP**:
-Value over replacement: what a party gains in clear speed, hit points kept and fights survived when the class
-under test fills the fourth seat instead of a neutral one.
+Value over replacement: what a party gains in clear speed, how far from defeat it stays and fights survived when the class
+under test fills the fourth seat instead of a neutral one. Healing in time counts.
 
 **Effective DPR**:
 Damage per round counting only the hit points a target actually had left. Overkill is not damage.

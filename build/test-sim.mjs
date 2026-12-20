@@ -16,7 +16,7 @@ import { dealDamage, heal, strike, saveAction, checkAction } from "../sim/engine
 import { strikeEV, saveEV } from "../sim/engine/ev.mjs";
 import { Fight } from "../sim/engine/fight.mjs";
 import { planValue } from "../sim/policy/greedy.mjs";
-import { pairedDelta, runCell, vorp } from "../sim/run.mjs";
+import { pairedDelta, runCell, vorp, vorpTaken } from "../sim/run.mjs";
 import { renderCell } from "../sim/report.mjs";
 import { runCellParallel } from "../sim/parallel.mjs";
 import squadSetup, { fighter as squadFighter } from "./fixtures/sim-squad.mjs";
@@ -343,6 +343,11 @@ const { party, squad } = await squadSetup();
     const plain = runCell({ party: [...party.slice(0, 3), squadFighter({ id: "seat4", hp: 60 })], cell: squad, trials: 200, seed: 5 });
     const v = vorp(a, plain);
     check("VORP: a finite score", Number.isFinite(v.score), true);
+    {
+        // Two parties that take the same damage: one is healed in time, so it never gets as deep.
+        const of = (peak) => ({ kpis: { ttk: { mean: 4 }, attrition: { mean: 0.6 }, peak: { mean: peak }, failure: 0.2 } });
+        check("VORP: healing in time counts, and the score of the first four Bands does not see it", [round(vorp(of(0.3), of(0.6)).score), round(vorpTaken(of(0.3), of(0.6)).score)], [10, 0]);
+    }
     check("report: renders the KPIs and every seat", /Rounds to clear/.test(renderCell(a, { vorp: v })) && /\| champion \|/.test(renderCell(a)), true);
 
     // Paired days (#334): the same Build twice is the same day by day; a better one gains what its score gains.
@@ -388,12 +393,12 @@ const { party, squad } = await squadSetup();
 {
     // Removals (#335), over hand-made rows: two cells at 5th and one at 10th, two days each.
     const { readRemovals, renderRemovals, verdictOf } = await import("../sim/removal.mjs");
-    const row = (level, cell, subclass, attrition, features = {}) => ({
+    const row = (level, cell, subclass, peak, features = {}) => ({
         level, cell, subclass, vorp: { tempo: 0.5, score: 10 },
         test: { cell: `${cell} @ ${level}`, trials: 2, kpis: { ttk: { mean: 2 } }, features: { seat4: Object.fromEntries(Object.entries(features).map(([f, credit]) => [f, { credit }])) },
-            days: { ttk: [2, 2], attrition, failed: [0, 0], tpk: [0, 0] } },
+            days: { ttk: [2, 2], peak, failed: [0, 0], tpk: [0, 0] } },
     });
-    // 3 points of attrition are one of VORP: a loss of 6 and 6 at 5th, 0 at 10th.
+    // 3 points of deficit are one of VORP: a loss of 6 and 6 at 5th, 0 at 10th.
     const rows = [
         row(5, "boss", "x~base", [0.2, 0.2], { Roar: 9, Strike: 2 }), row(5, "boss", "x~roar", [0.38, 0.38], { Strike: 10 }),
         row(5, "squad", "x~base", [0.2, 0.2], { Roar: 9, Strike: 2 }), row(5, "squad", "x~roar", [0.32, 0.44], { Strike: 10 }),

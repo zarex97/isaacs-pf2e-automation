@@ -18,13 +18,14 @@ export function renderCell(result, { title = result.cell, vorp = null } = {}) {
         "| KPI | Mean | Median | 10th pct | SD |",
         "| --- | --- | --- | --- | --- |",
         `| Rounds to clear | ${fmt(k.ttk.mean, 2)} | ${fmt(k.ttk.median, 2)} | ${fmt(k.ttk.p10, 2)} | ${fmt(k.ttk.sd, 2)} |`,
-        `| Party HP lost per fight | ${pct(k.attrition.mean)} | ${pct(k.attrition.median)} | ${pct(k.attrition.p10)} | ${pct(k.attrition.sd)} |`,
+        `| Deepest party HP deficit in a fight | ${pct(k.peak.mean)} | ${pct(k.peak.median)} | ${pct(k.peak.p10)} | ${pct(k.peak.sd)} |`,
+        `| Party HP lost per fight, before healing | ${pct(k.attrition.mean)} | ${pct(k.attrition.median)} | ${pct(k.attrition.p10)} | ${pct(k.attrition.sd)} |`,
         `| Days with someone down | ${pct(k.failure)} | | | |`,
         `| Days ending in a TPK | ${pct(k.tpk)} | | | |`,
         "",
     ];
     if (vorp) {
-        lines.push(`VORP **${fmt(vorp.score)}** (tempo ${pct(vorp.tempo)}, HP kept ${pct(vorp.attrition)}, safety ${pct(vorp.safety)}).`, "");
+        lines.push(`VORP **${fmt(vorp.score)}** (tempo ${pct(vorp.tempo)}, HP deficit ${pct(vorp.depth)}, safety ${pct(vorp.safety)}).`, "");
     }
     lines.push(
         "| Seat | Effective DPR | Raw DPR | Contributed | Mitigated | Healing | Denied actions | Denial value |",
@@ -63,18 +64,18 @@ export function renderBuild({ meta, subclass, rows, band = null }) {
         }).join(" | ")} |`),
         "",
         "VORP is the mean of three improvements over the replacement, in points out of 100: rounds saved (share of the",
-        "replacement's), party hit points kept, and days with nobody down.",
+        "replacement's), a shallower deepest deficit of the party's hit points (so healing in a fight counts), and days with nobody down.",
         ...(band ? ["", `Band position against Paizo's classes (\`sim/data/band.json\`, ${band.trials} trials, generated ${band.generated}); a cell reads inside when the score sits between the Band's min and max.`] : []),
         "",
         "## The fourth seat, per round",
         "",
-        "| Level | Cell | VORP | Eff. DPR | Raw DPR | Contributed | Mitigated | Healing | Denied | Rounds | HP lost | Someone down |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Level | Cell | VORP | Eff. DPR | Raw DPR | Contributed | Mitigated | Healing | Denied | Rounds | HP deficit | HP lost | Someone down |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ];
     for (const r of rows) {
         const s = r.test.seats.seat4;
         const k = r.test.kpis;
-        lines.push(`| ${r.level} | ${r.cell} | ${fmt(r.vorp.score)} | ${fmt(s.effectiveDamage.mean)} | ${fmt(s.rawDamage.mean)} | ${fmt(s.contributed.mean)} | ${fmt(s.mitigated.mean)} | ${fmt(s.effectiveHealing.mean)} | ${fmt(s.actionsDenied.mean, 2)} | ${fmt(k.ttk.mean, 2)} | ${pct(k.attrition.mean)} | ${pct(k.failure)} |`);
+        lines.push(`| ${r.level} | ${r.cell} | ${fmt(r.vorp.score)} | ${fmt(s.effectiveDamage.mean)} | ${fmt(s.rawDamage.mean)} | ${fmt(s.contributed.mean)} | ${fmt(s.mitigated.mean)} | ${fmt(s.effectiveHealing.mean)} | ${fmt(s.actionsDenied.mean, 2)} | ${fmt(k.ttk.mean, 2)} | ${pct(k.peak.mean)} | ${pct(k.attrition.mean)} | ${pct(k.failure)} |`);
     }
     if (rows.some((r) => r.entry?.roster.some(([, offset]) => r.level + offset < -1))) {
         lines.push("", "_At low levels some swarm and squad creatures would fall below level −1; they are clamped to −1, so those cells run a little harder than their XP budget._");
@@ -146,7 +147,7 @@ export function swings(family, detail = null) {
         for (const sub of family.subclasses) {
             const list = family.rows.filter((r) => r.level === level && r.subclass === sub).map((r) => {
                 const kept = detail?.baseline?.[level]?.[r.cell];
-                const baseline = r.baseline ?? (kept && { kpis: { ttk: { mean: kept.rounds }, attrition: { mean: kept.lost }, failure: kept.down } });
+                const baseline = r.baseline ?? (kept && { kpis: { ttk: { mean: kept.rounds }, peak: { mean: kept.peak }, failure: kept.down } });
                 const bad = baseline ? badDays(r.test, baseline) : null;
                 return bad && { ...bad, down: r.test.kpis.failure, tpk: r.test.kpis.tpk };
             });
@@ -223,7 +224,7 @@ export function renderFamily({ meta, family, band = null, detail = null, spreadO
 
     const swung = swings(family, detail);
     if (Object.keys(swung).length) {
-        lines.push("## Bad days", "", "How much a Build's days differ, averaged over the fights. None of it is part of the Band position. A *bad day* is one only a day in ten is", "worse than, by its rounds and Hit Points lost; *the worst tenth* is the mean score of the worst tenth of days.", "");
+        lines.push("## Bad days", "", "How much a Build's days differ, averaged over the fights. None of it is part of the Band position. A *bad day* is one only a day in ten is", "worse than, by its rounds and deepest Hit Point deficit; *the worst tenth* is the mean score of the worst tenth of days.", "");
         for (const [level, { own, range }] of Object.entries(swung)) {
             const row = (name, x) => `| ${name} | ${fmt(x.p10)} | ${fmt(x.worst)} | ${pct(x.down)} | ${pct(x.tpk)} |`;
             lines.push(`### Level ${level}`, "", "| Subclass | A bad day | The worst tenth | Someone down | Party wiped out |", "| --- | ---: | ---: | ---: | ---: |", ...Object.entries(own).map(([sub, x]) => row(sub, x)));

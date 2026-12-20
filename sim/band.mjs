@@ -8,7 +8,7 @@
  */
 import { runCellCached as runCellParallel } from "./cache.mjs";
 import { pillarsOf, standing } from "./atoms/rates.mjs";
-import { badDays, vorp, vorpPeak } from "./run.mjs";
+import { badDays, vorp, vorpTaken } from "./run.mjs";
 import { benchOf, partyVersion } from "./bench.mjs";
 import { BENCHMARK_LEVELS, MATRIX } from "./enemies.mjs";
 import { REPLACEMENT } from "./matrix.mjs";
@@ -82,7 +82,7 @@ export async function computeBand(o = {}) {
             const [own, floor] = [sheets.get(cls).build(level, { subclass: sub ?? undefined, seat: "seat4" }), sheets.get(level)];
             b.toughness[level] = standing(own.hp, own.ac, level) / standing(floor.hp, floor.ac, level) - 1;
         }
-        (b.at[level] ??= {})[cellId] = { score: vorp(test, baseline).score, scorePeak: vorpPeak(test, baseline).score, ...(badDays(test, baseline) ?? {}), down: test.kpis.failure, tpk: test.kpis.tpk, left: test.kpis.left.mean, pillars: pillarsOf(test.seats.seat4) };
+        (b.at[level] ??= {})[cellId] = { score: vorp(test, baseline).score, scoreTaken: vorpTaken(test, baseline).score, ...(badDays(test, baseline) ?? {}), down: test.kpis.failure, tpk: test.kpis.tpk, left: test.kpis.left.mean, pillars: pillarsOf(test.seats.seat4) };
     };
     for (const level of levels) {
         out.cells[level] = {};

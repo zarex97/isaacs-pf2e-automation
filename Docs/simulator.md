@@ -193,12 +193,14 @@ gh run download <run id> -n report             # then commit the report as usual
 
 ## What is measured, and how
 
-- **KPIs**, per day: rounds to clear (mean over its fights, a timeout counting as the cap), party hit points lost
-  (effective damage taken over the party's maximum, mean over fights), and whether anyone went down. Each is
-  reported as mean, median, 10th percentile and standard deviation.
+- **KPIs**, per day: rounds to clear (mean over its fights, a timeout counting as the cap), the party's deepest deficit
+  (the largest share of its hit points missing at any moment, mean over fights), and whether anyone went down. Each is
+  reported as mean, median, 10th percentile and standard deviation. All the damage taken, before healing, is told beside them.
 - **VORP**: the same cell with the class in the fourth seat and with the replacement there. The score is the mean of
-  three improvements, in points out of 100: rounds saved as a share of the baseline's rounds, party hit points kept,
-  and days that ended with nobody down.
+  three improvements, in points out of 100: rounds saved as a share of the baseline's rounds, a shallower deepest
+  deficit, and days that ended with nobody down. Healing in a fight counts, as it keeps the deficit down; after the last
+  blow it earns nothing. Bands v1 to v4 counted all the damage taken instead ([ADR 0015](adr/0015-healing-counts-in-the-score.md)), so
+  their scores are not to be set beside later ones, least of all a healer's.
 - **Pillars**, per seat, per round fought:
   - Effective DPR stops at the hit points a target had; Raw DPR does not.
   - Contributed is Counterfactual credit earned on allies' rolls.
@@ -456,11 +458,10 @@ unusual compares less well.
 
 None of these changes VORP or a Band position.
 
-- **The deepest cut** (`kpis.peak`): the largest share of the party's Hit Points missing at any moment of a fight, averaged
-  over the day's fights. VORP's attrition counts damage taken, so healing in a fight never lowers it; `vorpPeak` is the same
-  score with this in its place. Healing after the last blow earns nothing. `kpis.left` is the share still missing as the
-  later fights of a day begin.
-- **Bad days** (`badDays`, paired runs): `p10`, a day only one in ten is worse than, by its rounds and Hit Points lost; and
+- **The score without healing** (`vorpTaken`, `scoreTaken` in `band-detail.json`): VORP as Bands v1 to v4 had it, with all the
+  damage the party took in place of its deepest deficit. Beside VORP, it says how much of a class is its healing.
+  `kpis.left` is the share still missing as the later fights of a day begin.
+- **Bad days** (`badDays`, paired runs): `p10`, a day only one in ten is worse than, by its rounds and deepest deficit; and
   `worst`, the mean score of the worst tenth of days. `p10` leaves out whether someone went down: that is all or nothing and a
   third of a score, so 9% of such days and 11% would read as two different classes.
   A paired family's report gives both beside the official Builds' range, with how often someone went down and the party was wiped out.

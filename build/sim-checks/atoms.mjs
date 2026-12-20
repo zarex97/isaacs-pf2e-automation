@@ -303,9 +303,9 @@ export default async function ({ check, runBuild, seat }) {
         check("peak: healing after the last blow changes nothing", near(b.f.peak, 0.3, 1e-9), true);
         hurt(500);
         check("peak: nobody left is all of it", b.f.peak, 1);
-        const kpis = { ttk: { mean: 4 }, attrition: { mean: 0.5 }, failure: 0.4 };
+        const kpis = { ttk: { mean: 4 }, peak: { mean: 0.5 }, failure: 0.4 };
         // 200 days alike but for whether someone went down, on 9% of them or on 11%.
-        const of = (down) => ({ days: { ttk: Array.from({ length: 200 }, (_, i) => 3 + (i % 5) / 10), attrition: Array.from({ length: 200 }, (_, i) => 0.3 + (i % 7) / 100), failed: Array.from({ length: 200 }, (_, i) => (i < 2 * down ? 1 : 0)) } });
+        const of = (down) => ({ days: { ttk: Array.from({ length: 200 }, (_, i) => 3 + (i % 5) / 10), peak: Array.from({ length: 200 }, (_, i) => 0.3 + (i % 7) / 100), failed: Array.from({ length: 200 }, (_, i) => (i < 2 * down ? 1 : 0)) } });
         const [nine, eleven] = [badDays(of(9), { kpis }), badDays(of(11), { kpis })];
         check("bad days: 9% and 11% of days with someone down are close", [Math.abs(nine.p10 - eleven.p10) < 3, Math.abs(nine.worst - eleven.worst) < 5], [true, true]);
         check("bad days: the worst tenth is worse than the average day", nine.worst < 0, true);
@@ -338,7 +338,7 @@ export default async function ({ check, runBuild, seat }) {
         const detail = {};
         const band = await computeBand({ levels: [5], cells: ["boss-moderate"], classes: ["fighter", "cleric"], families: ["cleric"], trials: 20, workers: 2, paired: true, detail });
         const fighter = detail.builds.find((x) => x.cls === "fighter").at[5]["boss-moderate"];
-        check("band: its details hold each Build's own score, and the other one", [fighter.score === band.cells[5]["boss-moderate"].members.fighter, Number.isFinite(fighter.scorePeak), Number.isFinite(fighter.p10), fighter.pillars.damage > 0], [true, true, true, true]);
+        check("band: its details hold each Build's own score, and the other one", [fighter.score === band.cells[5]["boss-moderate"].members.fighter, Number.isFinite(fighter.scoreTaken), Number.isFinite(fighter.p10), fighter.pillars.damage > 0], [true, true, true, true]);
         check("band: a class with Subclasses is read by them", rowsOf(detail).map((r) => r.cls), ["fighter", ...Object.keys(band.families.cleric[5]["boss-moderate"].members).map(() => "cleric")]);
     }
 
@@ -490,7 +490,7 @@ export default async function ({ check, runBuild, seat }) {
         check("prices: a sweep changes one thing from its anchor, a corner two", [pass("sweeps").includes("warrior~off-guard;targets=2;every=round"), pass("corners").includes("warrior~off-guard;targets=burst;via=save;every=round"), pass("sweeps").includes("warrior~off-guard;duration=3")], [true, true, true]);
         // A made-up run: 200 days of 4 rounds and half the party's Hit Points, each form saving some of both.
         const fake = (gains) => {
-            const days = (gain) => ({ ttk: Array.from({ length: 200 }, (_, i) => 4 - gain * (1 + (i % 3) / 100)), attrition: Array.from({ length: 200 }, () => 0.5), failed: Array.from({ length: 200 }, () => 0) });
+            const days = (gain) => ({ ttk: Array.from({ length: 200 }, (_, i) => 4 - gain * (1 + (i % 3) / 100)), peak: Array.from({ length: 200 }, () => 0.5), failed: Array.from({ length: 200 }, () => 0) });
             const rows = Object.entries(gains).map(([cut, gain]) => ({ level: 5, cell: "boss-moderate", subclass: `warrior~${cut}`, vorp: { score: 0, tempo: 0 }, test: { cell: "boss", trials: 200, paired: true, kpis: { ttk: { mean: 4 } }, days: days(gain), features: {} } }));
             return { rows, levels: [5], cells: ["boss-moderate"] };
         };
@@ -587,8 +587,8 @@ export default async function ({ check, runBuild, seat }) {
     {
         // Two Builds of the same average: one the same every day, one that swings.
         const row = (subclass, spread) => ({
-            level: 5, cell: "boss-moderate", subclass, vorp: { score: 8, tempo: 0.1 }, baseline: { kpis: { ttk: { mean: 4 }, attrition: { mean: 0.5 }, failure: 0.4 } },
-            test: { trials: 200, kpis: { ttk: { mean: 3.5 }, failure: 0.2, tpk: 0.01 }, seats: {}, features: {}, days: { ttk: Array.from({ length: 200 }, (_, i) => 3.5 + (i % 2 ? spread : -spread)), attrition: Array(200).fill(0.4), failed: Array.from({ length: 200 }, (_, i) => (i < 40 ? 1 : 0)) } },
+            level: 5, cell: "boss-moderate", subclass, vorp: { score: 8, tempo: 0.1 }, baseline: { kpis: { ttk: { mean: 4 }, peak: { mean: 0.5 }, failure: 0.4 } },
+            test: { trials: 200, kpis: { ttk: { mean: 3.5 }, failure: 0.2, tpk: 0.01 }, seats: {}, features: {}, days: { ttk: Array.from({ length: 200 }, (_, i) => 3.5 + (i % 2 ? spread : -spread)), peak: Array(200).fill(0.4), failed: Array.from({ length: 200 }, (_, i) => (i < 40 ? 1 : 0)) } },
         });
         const family = { subclasses: ["steady", "wild"], levels: [5], cells: ["boss-moderate"], rows: [row("steady", 0.1), row("wild", 1.5)], coverage: {} };
         const detail = { baseline: {}, builds: [{ cls: "a", sub: null, at: { 5: { "boss-moderate": { p10: -9, worst: -30, down: 0.1, tpk: 0 } } } }, { cls: "b", sub: null, at: { 5: { "boss-moderate": { p10: 3, worst: -10, down: 0.5, tpk: 0.1 } } } }] };
@@ -600,7 +600,7 @@ export default async function ({ check, runBuild, seat }) {
         const without = { ...family, rows: family.rows.map((r) => ({ ...r, test: { ...r.test, days: undefined } })) };
         check("swings: the Band position is the same with and without them", [position(told(family)) === position(told(without)), told(family).includes("## Bad days"), told(without).includes("## Bad days")], [true, true, false]);
         const saved = { ...family, rows: family.rows.map(({ baseline, ...r }) => r) };
-        check("swings: a saved row takes the Band's baseline, and has no figure without one", [Math.round(swings(saved, { ...detail, baseline: { 5: { "boss-moderate": { rounds: 4, lost: 0.5, down: 0.4 } } } })[5].own.wild.p10 * 100), Object.keys(swings(saved, detail)).length], [Math.round(own.wild.p10 * 100), 0]);
+        check("swings: a saved row takes the Band's baseline, and has no figure without one", [Math.round(swings(saved, { ...detail, baseline: { 5: { "boss-moderate": { rounds: 4, lost: 0.5, peak: 0.5, down: 0.4 } } } })[5].own.wild.p10 * 100), Object.keys(swings(saved, detail)).length], [Math.round(own.wild.p10 * 100), 0]);
     }
 
     /* Official precedents: every feat of every class, against an empty Slot. */
