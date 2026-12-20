@@ -27,7 +27,8 @@ import { addCondition, addEffect, cannotMove, concealmentDC, has, modifiersOn, r
 import { applyIWR, instancesOf, readDamage, rollDamage } from "../rules/damage.mjs";
 import { iwrAgainst } from "./iwr.mjs";
 import { rollFormula } from "../rules/dice.mjs";
-import { aimOf, atom as makeAtom, atomKey, atomOf, damageAtoms, deliveryOf, modifierAtom } from "../atoms/atom.mjs";
+import { aimOf, atom as makeAtom, atomKey, atomOf, damageAtoms, deliveryOf, modifierAtom, plainAtom } from "../atoms/atom.mjs";
+import { waste } from "../atoms/ledger.mjs";
 import { alliesOf, distance, featureOf, foesOf, grantedBy, hasTrait, isRanged, isUp, keyOf, mark, reachOf, saveOf, skillOf } from "./state.mjs";
 import { cornerAt, centreOf, coverBetween, flanks, inArea, inFog, inReach, lineOfEffect, moveToward, pushAway, retreat } from "./grid.mjs";
 import { afflict, expose } from "./affliction.mjs";
@@ -142,7 +143,7 @@ export function strikeSetup(fight, actor, action, target, { attacksMade = actor.
 
 /** Whether the target counts as off-guard to this attack, given only the allowed sources' modifiers. */
 export function offGuardFrom(dcMods, allowed) {
-    return dcMods.some((m) => m.slug === "off-guard" && (m.source == null || allowed.has(m.source)));
+    return dcMods.some((m) => m.slug === "off-guard" && allowed.holds(m));
 }
 
 /** The instances a coalition gets: precision riders only against an off-guard target. */
@@ -360,7 +361,9 @@ export function dealDamage(fight, { actor, target, byType, crit = false, physica
     const effective = Math.min(before, amount);
     if (actor) {
         fight.telemetry.add(actor.seat, "rawDamage", amount);
-        fight.telemetry.add(actor.seat, "effectiveDamage", effective, feature, fight.telemetry.ledger ? atom ?? damageAtoms(action, byType) : null);
+        const atoms = fight.telemetry.ledger ? (atom ? [{ key: atom, share: 1 }] : damageAtoms(action, byType)) : null;
+        fight.telemetry.add(actor.seat, "effectiveDamage", effective, feature, atoms);
+        if (atoms && amount > effective) for (const { key, share } of atoms) waste(fight.telemetry.ledger, actor.seat, feature, key, "overkill", (amount - effective) * share);
     }
     // Temporary Hit Points are not the party's own: what they absorb is no loss, but damage their giver kept off (#209).
     fight.telemetry.add(target.seat, "damageTaken", effective - fromTemp);
@@ -473,6 +476,7 @@ export function heal(fight, actor, target, amount, feature = null, atom = null) 
     const effective = Math.min(missing, amount);
     fight.telemetry.add(actor.seat, "effectiveHealing", effective, feature, atom);
     fight.telemetry.add(actor.seat, "overheal", amount - effective);
+    if (fight.telemetry.ledger) waste(fight.telemetry.ledger, actor.seat, feature, atom ?? plainAtom("effectiveHealing", feature), "overheal", amount - effective);
     const wasDown = target.hp <= 0;
     target.hp += effective;
     if (wasDown && target.hp > 0) {
@@ -542,12 +546,13 @@ export function strike(fight, actor, choice, { attacksMade = actor.attacksMade, 
     const rolledMain = rollDamage(main, fight.rng, setup.traits);
     const rolledPrecision = precision.length ? rollDamage(precision, fight.rng, []) : null;
     const dmgMods = touching(modifiersOn(actor), setup.damageDomains);
+    // The target's off-guard, as the roll will have it: read there, so that a coalition without the flanker knows it.
     const dcMods = [...touching(modifiersOn(target), setup.dcDomains), ...setup.dcExtra];
     const hpBefore = target.hp + target.temp;
     const physical = main.some((i) => ["bludgeoning", "piercing", "slashing"].includes(i.type));
 
     const read = (degree, allowed) => {
-        const bonus = stack(dmgMods.filter((m) => m.source == null || allowed.has(m.source))).total;
+        const bonus = stack(dmgMods.filter((m) => allowed.holds(m))).total;
         const opts = { multiplier: STRIKE[degree], strikeCrit: degree === CRITICAL_SUCCESS };
         const out = readDamage(rolledMain, { ...opts, bonus });
         if (rolledPrecision && offGuardFrom(dcMods, allowed)) {
@@ -562,14 +567,13 @@ export function strike(fight, actor, choice, { attacksMade = actor.attacksMade, 
         ...setup,
         actor,
         kind: "strike",
-        valueSources: dmgMods.map((m) => m.source),
-        valueFeatures: dmgMods.map((m) => [m.source, m.feature, m]),
+        valueMods: dmgMods,
         value: (degree, allowed) => Math.min(hpBefore, applyIWR(read(degree, allowed).now, iwrAgainst(actor, target, action)).total) + riders(degree),
     });
     fileCredits(fight, actor, result);
     if (!reaction && traitsOf(action).has("attack")) actor.attacksMade += action.attacksCounted ?? 1;
 
-    const everyone = new Set(fight.combatants.map((c) => c.id));
+    const everyone = { holds: () => true };
     const { now, persistent } = read(result.degree, everyone);
     const feature = featureOf(action);
     if (result.degree >= SUCCESS) {

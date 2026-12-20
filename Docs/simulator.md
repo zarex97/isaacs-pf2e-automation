@@ -223,9 +223,13 @@ gh run download <run id> -n report             # then commit the report as usual
   (or its `feature` label), the `feature` an effect or condition carries from the action that applied it, a
   plugin's own label, `flanking`, `shield-block`, `resistances`. A roll's Counterfactual credit to a helper is filed
   under the first labelled modifier that helper brought to it. The family report's "top features" read this.
-- **Counterfactual credit** re-judges the same die without each helper's modifiers. Damage is rolled once and read at
-  any degree, so the credit is the exact marginal damage. When several helpers moved one roll, Shapley values split
-  it. Precision damage follows off-guard, so a flanker is credited the sneak attack it enabled.
+- **Counterfactual credit** re-judges the same roll without each helper. Damage is rolled once and read at any degree, so the
+  credit is the exact marginal damage. When several helpers moved one roll, Shapley values split it: what is shared is what
+  the roll gained, never more. Precision damage follows off-guard, so a flanker is credited the sneak attack it enabled.
+  - A helper is one feature of one creature (#340): a bard's anthem and the same bard's fear each have their share.
+  - Whoever changed the die is a helper too: a reroll, a misfortune, a Portent. Without it the roll falls on the die before
+    it. The fight sees whose plugin changed the die; a plugin that wants its feature's name on it adds
+    `{ source, feature, die }` to `rolled.changes`, or sets `rolled.by`.
 
 ## A homebrew class
 
@@ -312,12 +316,18 @@ unmodelled list. `--json` keeps the raw rows.
 | `changed` | Of those, the ones that came out otherwise because of it |
 | `credit` | Hit Points by pillar: the ones the pillars hold, split |
 | `rounds` | The same credit by when it was earned: between fights, 1st, 2nd, 3rd round, later |
+| `lasted` | Creature-rounds it was on somebody. Renewed early, a round still counts once |
+| `inside` | Hit Points of its owner's own damage that its own bonus or reroll made, or that a Stride saved by Speed or reach made room for. The totals hold them already, so they are told apart and added to nothing |
+| `waste.overkill`, `overheal` | Hit Points past 0, and past the maximum |
+| `waste.unused` | Rounds it had left when its bearer died or the fight ended |
+| `waste.stackedUnder`, `stackedOver` | Hit Points it would have earned had a better bonus of its type not covered it, by whose; and what it covered of others', by whose |
 
 - An Atom is read off the engine's own data (`atomOf`, `modifierAtom`, `damageAtoms`): a condition and its value, a modifier
   and its kind, a Strike's dice apart from its runes'. `describe(key)` says it in words.
 - Credit a plugin records itself (a champion's reaction) has no finer Atom: it is filed under its feature's name.
 - A feature's Atoms add up to its credit. Nothing is added to it, and the fights are the same with it on or off.
-- When one helper brings two modifiers to a roll, the first labelled one is credited, as the features report has it.
+- A saved Stride is read against 25 feet of Speed and 5 of reach. A spec may name where more comes from (`speedFrom`,
+  `reachFrom`).
 - It costs about 1% of a run's time.
 
 ## Removals
