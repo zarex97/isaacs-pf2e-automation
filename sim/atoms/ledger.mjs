@@ -7,6 +7,13 @@
  *                                           turn; and that roll's degree, or that turn, was another because of it
  *     credit: { [pillar]: hit points }      the same hit points the pillars hold, so a feature's Atoms add up to its credit
  *     rounds: [between, 1st, 2nd, 3rd, later]   the same credit by when it was earned
+ *     lasted                                creature-rounds it was on somebody
+ *     inside                                hit points of the owner's own damage that came from it (its own bonus, its own reroll), or
+ *                                           that a Stride it saved made room for: counted in the totals already, so told apart
+ *     waste: { overkill, overheal }         hit points past 0, or past the maximum
+ *            { unused }                     rounds it had left when its bearer died or the fight ended
+ *            { stackedUnder, stackedOver }  hit points it would have earned had a better one of its type not covered it, by whose;
+ *                                           and what it covered of others', by whose
  *   }
  *
  * It is plain data and nothing else. A telemetry is copied when time may be turned back (engine/rewind.mjs), and a class
@@ -24,7 +31,7 @@ const kept = (ledger, seat) => !ledger.seats || ledger.seats.includes(seat);
 function line(ledger, seat, feature, key) {
     const features = (ledger.books[seat] ??= {});
     const atoms = (features[feature ?? "unnamed"] ??= {});
-    return (atoms[key] ??= { used: 0, landed: 0, triggered: 0, changed: 0, credit: {}, rounds: new Array(ROUNDS).fill(0) });
+    return (atoms[key] ??= { used: 0, landed: 0, triggered: 0, changed: 0, lasted: 0, inside: 0, credit: {}, rounds: new Array(ROUNDS).fill(0), waste: {} });
 }
 
 const count = (stage) => (ledger, seat, feature, key, n = 1) => {
@@ -34,6 +41,16 @@ export const used = count("used");
 export const landed = count("landed");
 export const triggered = count("triggered");
 export const changed = count("changed");
+export const lasted = count("lasted");
+export const inside = count("inside");
+
+/** What an Atom did for nothing: `why` is a kind of waste, and `other` whose Atom covered it or was covered by it. */
+export function waste(ledger, seat, feature, key, why, amount, other = null) {
+    if (!ledger || !(amount > 0) || !kept(ledger, seat)) return;
+    const w = line(ledger, seat, feature, key).waste;
+    if (other == null) w[why] = (w[why] ?? 0) + amount;
+    else (w[why] ??= {})[other] = (w[why][other] ?? 0) + amount;
+}
 
 export function credit(ledger, seat, feature, key, pillar, amount, round = 0) {
     if (!ledger || !amount || !kept(ledger, seat)) return;
@@ -46,13 +63,17 @@ export function credit(ledger, seat, feature, key, pillar, amount, round = 0) {
 export function addBooks(into, books) {
     for (const [seat, features] of Object.entries(books ?? {})) for (const [feature, atoms] of Object.entries(features)) for (const [key, from] of Object.entries(atoms)) {
         const to = line({ books: into }, seat, feature, key);
-        for (const [k, v] of Object.entries(from)) {
-            if (typeof v === "number") to[k] = (to[k] ?? 0) + v;
-            else if (Array.isArray(v)) v.forEach((x, i) => (to[k][i] += x));
-            else for (const [p, x] of Object.entries(v)) (to[k] ??= {})[p] = (to[k][p] ?? 0) + x;
-        }
+        addInto(to, from);
     }
     return into;
+}
+
+/** Add every number of one entry to its namesake in another, however deep. */
+function addInto(to, from) {
+    for (const [k, v] of Object.entries(from)) {
+        if (typeof v === "number") to[k] = (to[k] ?? 0) + v;
+        else addInto((to[k] ??= Array.isArray(v) ? [] : {}), v);
+    }
 }
 
 /** The books a round fought: every figure over the rounds they were kept for. */

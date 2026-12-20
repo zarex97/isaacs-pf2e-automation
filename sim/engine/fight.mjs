@@ -16,15 +16,16 @@
  * spell for nothing as each of its turns begins (Effortless Concentration), and is credited with the action it saved.
  */
 import { restore, snapshot } from "./rewind.mjs";
-import { centreOf, distance as gridDistance, inReach, moveToward, retreat } from "./grid.mjs";
+import { centreOf, distance as gridDistance, inReach, moveToward, retreat, walk as feetBetween } from "./grid.mjs";
 import { placeSides, setFight } from "./grid.mjs";
 import { addEffect, endOfTurnDecrements, has, tickExpiries, valueOf } from "../rules/conditions.mjs";
 import { applyIWR } from "../rules/damage.mjs";
 import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS, judge } from "../rules/degree.mjs";
 import { bestSustain, choose as greedyChoose, conditionPrice, effectsWorth, isPricing, planValue, priorityOf, threatPerAction } from "../policy/greedy.mjs";
-import { dealDamage, execute, strike as strikeAction, sustainSpell } from "./actions.mjs";
-import { conditionAtom } from "../atoms/atom.mjs";
+import { dealDamage, execute, speedOf, strike as strikeAction, sustainSpell } from "./actions.mjs";
+import { atom as makeAtom, atomKey, conditionAtom, modifierAtom } from "../atoms/atom.mjs";
+import { waste } from "../atoms/ledger.mjs";
 import { grantedBy, mark, Telemetry, alliesOf, foesOf, isRanged, isUp, makeCombatant, reachOf, saveOf, skillOf } from "./state.mjs";
 import { dropAll, expire, lapse } from "./sustain.mjs";
 import { grabbedFails } from "./holds.mjs";
@@ -78,9 +79,17 @@ export class Fight {
             const fn = p.on?.[name];
             if (!fn) continue;
             const before = grantedBy(p.owner ?? null);
+            const die = name === "rollRolled" ? payload.rolled.die : null;
             fn({ fight: this, ...payload, owner: p.owner });
+            // Whoever's code changed the die is credited for it (resolve.mjs), by the name it gave or by its plugin's.
+            if (die != null && payload.rolled.die !== die) {
+                const changes = (payload.rolled.changes ??= []);
+                if (changes.at(-1)?.die !== payload.rolled.die) changes.push({ source: p.owner?.id ?? null, feature: payload.rolled.by ?? `${p.id ?? "a feature"}: a die changed`, die: payload.rolled.die });
+                payload.rolled.by = null;
+            }
             grantedBy(before);
         }
+        if (this.telemetry.ledger && name === "died") leftOver(this, payload.target);
         if (this.log) this.log.push({ round: this.round, event: name, ...summarise(payload) });
     }
 
@@ -141,6 +150,7 @@ export class Fight {
             if (outcome !== "timeout") break;
         }
         this.emit("encounterEnd", { outcome });
+        if (this.telemetry.ledger) for (const c of this.combatants) leftOver(this, c);
         const party = this.party();
         return {
             outcome,
@@ -478,6 +488,30 @@ export class Fight {
     }
 
     /**
+     * Where a Stride took `c` (engine/grid.mjs): with a Ledger, the Strides its Speed past 25 feet and its reach past 5 feet
+     * saved it, each worth the action it could spend on something else.
+     */
+    arrived(c, from, target) {
+        if (!this.telemetry.ledger || !target?.spec || isPricing() || c.actionsLeft < 1) return;
+        const speed = speedOf(c);
+        const walked = feetBetween(from, c.position);
+        const short = Math.max(0, gridDistance(c, target) - 5);
+        if (speed <= 25 && !short) return;
+        const turns = (feet, pace) => Math.max(1, Math.ceil(feet / pace));
+        const plain = turns(walked + short, 25);
+        const reached = turns(walked, 25);
+        const saved = [["reachFrom", "reach", plain - reached], ["speedFrom", "Speed", reached - turns(walked, speed)]].filter(([, , n]) => n > 0);
+        if (!saved.length) return;
+        const action = Math.max(0, planValue(this, c, c.actionsLeft) - planValue(this, c, c.actionsLeft - 1));
+        for (const [from2, name, n] of saved) {
+            const feature = c.spec[from2] ?? name;
+            const key = atomKey(makeAtom({ kind: "movement", slug: `${name} saves a Stride`, aim: "self" }));
+            mark(this, c, "changed", feature, key, n);
+            if (action) mark(this, c, "inside", feature, key, n * action);
+        }
+    }
+
+    /**
      * Bodies in the way (#199): a creature stopped short of a target a straight line would have reached loses about an
      * action of its offence, credited to the foes standing in the way, under Mitigated.
      */
@@ -537,6 +571,7 @@ export class Fight {
     }
 
     endTurn(c) {
+        if (this.telemetry.ledger) lastedTurn(this, c);
         c.kitedBy = null;
         if (!c.dead) this.persistentDamage(c);
         if (c.sustaining?.length) lapse(this, c);
@@ -561,6 +596,27 @@ export class Fight {
         }
         c.persistent = c.dead ? [] : keep;
     }
+}
+
+/** What a creature carries that somebody put there: each condition, and each modifier of each effect, as `[source, feature, key, rounds left]`. */
+function carried(fight, c) {
+    const out = [];
+    for (const cond of c.conditions.values()) if (cond.source != null) out.push([fight.byId.get(cond.source), cond.feature, conditionAtom(cond), cond.expiry?.turns ?? (cond.slug === "frightened" ? cond.value : null)]);
+    for (const e of c.effects) if (e.source != null) for (const m of e.modifiers ?? []) out.push([fight.byId.get(e.source), e.feature ?? e.slug, modifierAtom({ type: "untyped", ...m, of: e }), e.expiry?.turns ?? null]);
+    return out.filter(([by]) => by);
+}
+
+/** A turn of `c` ends: whatever is on it has lasted a round more. */
+function lastedTurn(fight, c) {
+    if (c.dead || c.hp <= 0) return;
+    for (const [by, feature, key] of carried(fight, c)) mark(fight, by, "lasted", feature, key);
+}
+
+/** `c` died, or the fight is over: the rounds its conditions and effects still had are spent on nobody. */
+function leftOver(fight, c) {
+    if (!c || c.told === fight) return;
+    c.told = fight;
+    for (const [by, feature, key, turns] of carried(fight, c)) if (turns > 0) waste(fight.telemetry.ledger, by.seat, feature, key, "unused", turns);
 }
 
 function summarise(payload) {

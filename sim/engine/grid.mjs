@@ -107,7 +107,7 @@ function fits(taken, c, x, y) {
 }
 
 /** Feet of a path straight from one square to another. */
-function walk(from, to) {
+export function walk(from, to) {
     return feetOf(Math.abs(to.x - from.x) / SQUARE, Math.abs(to.y - from.y) / SQUARE);
 }
 
@@ -301,6 +301,7 @@ export function moveToward(fight, c, target, feet, stopAt = 5) {
     const ideal = goals.reduce((a, b) => (b.straight - b.pref < a.straight - a.pref ? b : a));
     const moved = () => {
         if (c.position.x !== start.x || c.position.y !== start.y) fight?.afterMove?.(c, start);
+        if (near(c)) fight?.arrived?.(c, start, target);
         return walk(start, c.position);
     };
     // Nobody in the way: straight there, or as far as `feet` goes onto a free square.

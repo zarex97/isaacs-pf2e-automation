@@ -8,7 +8,9 @@ import { runDay } from "../../sim/engine/day.mjs";
 import { Fight } from "../../sim/engine/fight.mjs";
 import { restore, snapshot } from "../../sim/engine/rewind.mjs";
 import { CREDIT_PILLARS, Telemetry, makeCombatant } from "../../sim/engine/state.mjs";
-import { saveAction, strike } from "../../sim/engine/actions.mjs";
+import { applyEffects, dealDamage, heal as healUp, saveAction, stride, strike } from "../../sim/engine/actions.mjs";
+import { fileCredits, resolveRoll } from "../../sim/engine/resolve.mjs";
+import { addEffect } from "../../sim/rules/conditions.mjs";
 import { createRng } from "../../sim/lib/rng.mjs";
 import { runCell } from "../../sim/run.mjs";
 import squadSetup from "../fixtures/sim-squad.mjs";
@@ -90,6 +92,112 @@ export default async function ({ check, runBuild, seat }) {
         const [[key, l]] = Object.entries(telemetry.ledger.books.seat4.shout);
         check("ledger: frightened 2 is followed from the save to the hits it made", [describe(key), l.used, l.landed, l.triggered, l.changed > 10 && l.changed < 60], ["frightened 2, Will save, 1 target, 2 rounds", 1, 1, 200, true]);
         check("ledger: its credit is dated", [l.rounds[2] > 0, l.rounds[1]], [true, 0]);
+    }
+
+    /* Rolls by hand: who changed the die, who was covered, what was wasted. */
+    const bench = (seed = 3) => {
+        const telemetry = new Telemetry({ ledger: newLedger() });
+        const f = new Fight({ party: party.map((s) => makeCombatant(s)), enemies: cell.make(), rng: createRng(seed), telemetry, startDistance: 5 });
+        f.round = telemetry.round = 1;
+        const [hero, guard, medic, bard] = f.combatants;
+        const foe = f.combatants.find((c) => c.side === "enemy");
+        Object.assign(foe, { maxHp: 1000, hp: 1000, position: { x: hero.position.x, y: hero.position.y + 5 } });
+        return { f, telemetry, hero, guard, medic, bard, foe, book: (s) => telemetry.ledger.books[s] ?? {} };
+    };
+    const line = (book, feature) => Object.values(book[feature] ?? {})[0];
+    /** A roll of `die` at +`mod` against DC 12, worth `worth` on a success, with effects put on the roller and dice changed by the plugins given. */
+    const roll = (b, { die = 7, worth = 20, effects = [], plugins = [], mod = 0 }) => {
+        for (const [by, feature, value, type = "status"] of effects) addEffect(b.hero, { slug: feature, feature, modifiers: [{ domains: ["attack"], value, type }] }, by.id);
+        b.f.plugins = plugins.map(([owner, id, to, by]) => ({ id, owner, on: { rollRolled: ({ rolled }) => { if (by) rolled.by = by; rolled.die = to; } } }));
+        const result = resolveRoll(b.f, { actor: b.hero, roller: b.hero, rollBase: mod, rollDomains: ["attack"], dcOwner: b.foe, dcBase: 12, dcDomains: ["ac"], kind: "strike", die, value: (degree) => (degree >= 2 ? worth : 0) });
+        fileCredits(b.f, b.hero, result);
+        return result;
+    };
+    {
+        // A miss on 7; the reroll gives 11, and the bard's +1 makes it a hit for 20.
+        const b = bench();
+        roll(b, { effects: [[b.bard, "Anthem", 1]], plugins: [[b.medic, "stars", 11, "Second Look"]] });
+        check("reroll: shared with the bonus that made it hit", [line(b.book("cleric"), "Second Look").credit.contributed, line(b.book("seat4"), "Anthem").credit.contributed], [10, 10]);
+        check("reroll: it took part, and turned the roll", (({ triggered, changed }) => [triggered, changed])(line(b.book("cleric"), "Second Look")), [1, 1]);
+    }
+    {
+        const b = bench();
+        roll(b, { worth: 13, plugins: [[b.medic, "stars", 15]] });
+        check("reroll: alone, it earns the whole change, and goes by its plugin when it gives no name", line(b.book("cleric"), "stars: a die changed").credit.contributed, 13);
+        const c = bench();
+        roll(c, { plugins: [[c.medic, "stars", 8, "Second Look"]] });
+        check("reroll: a die that changes nothing earns nothing", line(c.book("cleric"), "Second Look").credit, {});
+        // Two dice, two bonuses, a worse and a better: whatever the mix, what is shared is what the roll gained.
+        const d = bench();
+        roll(d, { die: 5, mod: 1, effects: [[d.bard, "Anthem", 1], [d.guard, "Banner", 2, "circumstance"]], plugins: [[d.medic, "stars", 9, "Second Look"], [d.bard, "luck", 10, "Luck"]] });
+        const shared = [...d.telemetry.seats.values()].reduce((sum, s) => sum + s.contributed, 0);
+        check("credit: what is shared is what the roll gained, never more", near(shared, 20, 1e-9), true);
+    }
+    {
+        const b = bench();
+        roll(b, { die: 11, effects: [[b.hero, "Own Focus", 1]] });
+        const own = line(b.book("fighter"), "Own Focus");
+        check("own bonus: told apart, and added to no total", [own.inside, own.credit, b.telemetry.seat("fighter").contributed], [20, {}, 0]);
+    }
+    {
+        // The bard's +1 under the guard's +2 of the same kind, on a die where +1 alone would have hit.
+        const b = bench();
+        roll(b, { die: 11, worth: 13, effects: [[b.bard, "Anthem", 1], [b.guard, "Great Banner", 2]] });
+        check("stacking: both sides are told", [line(b.book("seat4"), "Anthem").waste.stackedUnder, line(b.book("champion"), "Great Banner").waste.stackedOver], [{ "champion: Great Banner": 13 }, { "seat4: Anthem": 13 }]);
+        const c = bench();
+        roll(c, { die: 3, effects: [[c.bard, "Anthem", 1], [c.guard, "Great Banner", 2]] });
+        check("stacking: a roll neither could change wastes nothing", line(c.book("seat4"), "Anthem").waste, {});
+    }
+    {
+        const b = bench();
+        b.foe.hp = 5;
+        b.foe.conditions.set("clumsy", { slug: "clumsy", value: 1, source: b.bard.id, feature: "Jinx", expiry: { of: b.foe.id, phase: "end", turns: 2 }, lasts: 3 });
+        dealDamage(b.f, { actor: b.hero, target: b.foe, byType: new Map([["fire", 12]]), feature: "Blast" });
+        check("waste: damage past 0 Hit Points", line(b.book("fighter"), "Blast").waste, { overkill: 7 });
+        check("waste: the rounds left on a creature that died, once", line(b.book("seat4"), "Jinx").waste, { unused: 2 });
+        b.guard.hp = b.guard.maxHp - 6;
+        healUp(b.f, b.medic, b.guard, 10, "Mend");
+        check("waste: healing past the maximum", line(b.book("cleric"), "Mend").waste, { overheal: 4 });
+    }
+    {
+        // Two rounds of it, put on again in the second: on for three rounds, not four.
+        const b = bench();
+        const put = () => addEffect(b.foe, { slug: "jinx", feature: "Jinx", modifiers: [{ domains: ["ac"], value: -1, type: "status" }], expiry: { of: b.foe.id, phase: "end", turns: 2 } }, b.bard.id);
+        put();
+        b.f.endTurn(b.foe);
+        put();
+        for (let i = 0; i < 4; i++) b.f.endTurn(b.foe);
+        check("a condition renewed in its second round counts its rounds once", line(b.book("seat4"), "Jinx").lasted, 3);
+    }
+    {
+        const b = bench();
+        b.foe.persistent.push({ formula: "5", type: "fire", source: b.hero.id, feature: "Burn", atom: "persistent::5|fire|strike|1|", dc: 21 });
+        for (let i = 0; i < 3; i++) b.f.endTurn(b.foe);
+        check("persistent damage: every tick goes to the Atom that set it", [line(b.book("fighter"), "Burn").credit.effectiveDamage, Object.keys(b.book("fighter").Burn)], [15, ["persistent::5|fire|strike|1|"]]);
+    }
+    {
+        // Two creatures, and a Stride of 45 feet between them.
+        const strideOf = (over, gap) => {
+            const b = bench();
+            b.f.combatants = [b.hero, b.foe];
+            b.hero.spec = { ...b.hero.spec, ...over };
+            b.foe.position = { x: b.hero.position.x, y: b.hero.position.y + gap };
+            b.hero.actionsLeft = 2;
+            stride(b.f, b.hero, b.foe, over.actions?.[0].reach ?? 5);
+            return b.book("fighter");
+        };
+        const fast = line(strideOf({ speed: 45, speedFrom: "Incredible Movement" }, 50), "Incredible Movement");
+        check("movement: permanent Speed that saves a Stride is credited by name", [fast.changed, fast.inside > 0, fast.credit], [1, true, {}]);
+        check("movement: Speed that saves nothing earns nothing", strideOf({ speed: 45 }, 20), {});
+        const long = strideOf({ actions: [{ ...party[0].actions[0], reach: 10 }] }, 35);
+        check("movement: reach that saves a Stride is credited", Object.keys(long), ["reach"]);
+        // Shoved away, the foe spends an action coming back.
+        const b = bench();
+        applyEffects(b.f, b.hero, b.foe, [{ type: "push", feet: 10 }], "Shove", { id: "shove", kind: "check" });
+        b.foe.actionsLeft = 3;
+        b.f.creditForcedStride(b.foe, { action: { kind: "stride" } });
+        const shove = line(b.book("fighter"), "Shove");
+        check("movement: a shoved foe's extra Stride is credited to the shove", [describe(Object.keys(b.book("fighter").Shove)[0]), shove.landed, shove.changed, shove.credit.denialValue === b.telemetry.seat("fighter").denialValue], ["pushed 10 feet, Check, 1 target", 1, 1, true]);
     }
 
     /* Real classes: the books add up, a companion's are its owner's. */
