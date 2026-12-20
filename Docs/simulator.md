@@ -14,6 +14,7 @@ npm run sim -- rogue --family --out report.md   # every Subclass against one bas
 npm run sim -- fighter --swaps [--subclass x]   # every Slot's alternatives against the Default line (300-trial screen, 2000 confirm)
 SIM_CACHE=dir / SIM_NO_CACHE=1                   # where finished cells are kept (default sim/.cache), or no cache
 npm run sim -- fighter --lines 14=desperate-finisher,16=multishot-stance/14=desperate-finisher   # whole lines, several Slots changed at once (Swaps' gains do not add up)
+npm run sim -- ../isaacsHBPF2e/sim/removal/saint.mjs --removal --out report.md   # what a class loses without each of its features
 npm run sim -- rogue --family --paired --json rows.json   # every day keeps its result and has dice of its own: two Builds compared day by day
 npm run sim -- fighter --swaps --shard 3/20     # one Shard of a Spread run: its own cells into the cache, no report
 npm run sim -- fighter --swaps --cache-only     # the report from a merged cache; fails on any cell missing from it
@@ -296,6 +297,18 @@ unmodelled list. `--json` keeps the raw rows.
     `choice.countered` on an `actionStart`.
 - **Per-class checks**: each class batch adds its ordering checks as `build/sim-checks/<class>.mjs`, which
   `build/test-sim.mjs` runs.
+
+## Removals
+
+What a feature is worth to its class is measured by taking it away (`sim/removal.mjs`). A removal spec is an ordinary class
+spec whose Subclasses are named `<subclass>~<what is gone>`, with the whole Build as `<subclass>~base`; `--removal` plays
+every version over the same paired days, 600 a cell by default, and writes what each one loses.
+
+- The loss is the base's VORP less the version's, averaged over the cells, with the margin that holds the true value nineteen
+  times in twenty. Under half a point, or under its margin, it reads "too small to measure": unknown, not zero.
+- **Instead** names the features whose credit rose once the thing was gone. A strong ability with a good second best loses little.
+- Losses do not add up. Two features that compete for the same actions each look cheap, as the other takes its place.
+- A negative loss is a finding: a default that hurts its Build, or something the policy plays badly.
 
 ## Known simplifications
 
