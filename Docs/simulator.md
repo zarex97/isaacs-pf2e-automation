@@ -421,6 +421,7 @@ None of these changes VORP or a Band position.
 - **Bad days** (`badDays`, paired runs): `p10`, a day only one in ten is worse than, by its rounds and Hit Points lost; and
   `worst`, the mean score of the worst tenth of days. `p10` leaves out whether someone went down: that is all or nothing and a
   third of a score, so 9% of such days and 11% would read as two different classes.
+  A paired family's report gives both beside the official Builds' range, with how often someone went down and the party was wiped out.
 - **Exchange rates** (`sim/atoms/rates.mjs`, `Docs/sim/rates.md`): what a Hit Point a round of each pillar is worth in VORP, at
   each level and in each fight. They are fitted on Paizo's own Builds, every class weighing the same, with an intercept and
   each Build's toughness from its sheet. A rate that falls to nothing when one class is left out is marked unreliable. They

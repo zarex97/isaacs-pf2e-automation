@@ -4,6 +4,7 @@
 import { PARTY_CLASSES, benchLine, benchOfBand } from "./bench.mjs";
 import { rosterLine } from "./bestiary.mjs";
 import { MATRIX } from "./enemies.mjs";
+import { badDays } from "./run.mjs";
 const fmt = (n, digits = 1) => (Number.isFinite(n) ? n.toFixed(digits) : "—");
 const pct = (n) => `${fmt(100 * n)}%`;
 
@@ -133,11 +134,39 @@ export function renderBand(band) {
 }
 
 /**
+ * How much a Build's days differ, beside its score and no part of it (#350): for paired runs, which keep every day. `detail` is what
+ * a Band keeps of the official Builds (`sim/data/band-detail.json`); a saved row has no baseline of its own, and takes that one's.
+ */
+export function swings(family, detail = null) {
+    const KEYS = ["p10", "worst", "down", "tpk"];
+    const mean = (list) => Object.fromEntries(KEYS.map((k) => [k, list.reduce((s, x) => s + x[k], 0) / list.length]));
+    const out = {};
+    for (const level of family.levels) {
+        const own = {};
+        for (const sub of family.subclasses) {
+            const list = family.rows.filter((r) => r.level === level && r.subclass === sub).map((r) => {
+                const kept = detail?.baseline?.[level]?.[r.cell];
+                const baseline = r.baseline ?? (kept && { kpis: { ttk: { mean: kept.rounds }, attrition: { mean: kept.lost }, failure: kept.down } });
+                const bad = baseline ? badDays(r.test, baseline) : null;
+                return bad && { ...bad, down: r.test.kpis.failure, tpk: r.test.kpis.tpk };
+            });
+            if (list.length && list.every(Boolean)) own[sub] = mean(list);
+        }
+        // Official Builds over the same fights: a class with Subclasses by each of them, as the exchange rates read it.
+        const builds = (detail?.builds ?? []).filter((b) => b.sub || !detail.builds.some((x) => x.cls === b.cls && x.sub));
+        const theirs = builds.map((b) => family.cells.map((c) => b.at[level]?.[c])).filter((list) => list.length && list.every((x) => x && Number.isFinite(x.p10))).map(mean);
+        const range = theirs.length ? Object.fromEntries(KEYS.map((k) => { const v = theirs.map((x) => x[k]).sort((a, b) => a - b); return [k, { min: v[0], max: v.at(-1) }]; })) : null;
+        if (Object.keys(own).length) out[level] = { own, range };
+    }
+    return out;
+}
+
+/**
  * A class family's report (sim/family.mjs): each Subclass's Band position, the sibling spread against the tolerance
  * Paizo's own subclasses set, Coverage, the five pillars, the features that earned the most credit, and every
  * unmodelled item.
  */
-export function renderFamily({ meta, family, band = null, spreadOf, coverageShare }) {
+export function renderFamily({ meta, family, band = null, detail = null, spreadOf, coverageShare }) {
     const { subclasses, levels, cells, rows, coverage } = family;
     const at = (level, cell, sub) => rows.find((r) => r.level === level && r.cell === cell && r.subclass === sub);
     const trials = rows[0]?.test.trials ?? 0;
@@ -190,6 +219,17 @@ export function renderFamily({ meta, family, band = null, spreadOf, coverageShar
         lines.push("Wider than the tolerance:", "");
         for (const f of flagged) lines.push(`- **${f.level} ${f.cell}**: ${f.top} ${f.high.toFixed(1)} to ${f.bottom} ${f.low.toFixed(1)} (spread ${f.spread.toFixed(1)}, tolerance ${f.tol.toFixed(1)})`);
         lines.push("");
+    }
+
+    const swung = swings(family, detail);
+    if (Object.keys(swung).length) {
+        lines.push("## Bad days", "", "How much a Build's days differ, averaged over the fights. None of it is part of the Band position. A *bad day* is one only a day in ten is", "worse than, by its rounds and Hit Points lost; *the worst tenth* is the mean score of the worst tenth of days.", "");
+        for (const [level, { own, range }] of Object.entries(swung)) {
+            const row = (name, x) => `| ${name} | ${fmt(x.p10)} | ${fmt(x.worst)} | ${pct(x.down)} | ${pct(x.tpk)} |`;
+            lines.push(`### Level ${level}`, "", "| Subclass | A bad day | The worst tenth | Someone down | Party wiped out |", "| --- | ---: | ---: | ---: | ---: |", ...Object.entries(own).map(([sub, x]) => row(sub, x)));
+            if (range) lines.push(`| *Official Builds* | *${["p10", "worst"].map((k) => `${fmt(range[k].min)} – ${fmt(range[k].max)}`).join("* | *")}* | *${["down", "tpk"].map((k) => `${pct(range[k].min)} – ${pct(range[k].max)}`).join("* | *")}* |`);
+            lines.push("");
+        }
     }
 
     lines.push("## Coverage", "", "The share of each Build its verdict rests on: items modelled whole count 1, partly ½, not at all 0.", "",

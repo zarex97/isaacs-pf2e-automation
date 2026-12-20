@@ -89,6 +89,12 @@ const started = Date.now();
 const bandFile = path.join(here, "data", "band.json");
 const band = fs.existsSync(bandFile) && !args.includes("--no-band") ? JSON.parse(fs.readFileSync(bandFile, "utf8")) : null;
 
+/** What the Band keeps of each official Build beside its score, for a paired family's bad days. */
+function bandDetail() {
+    const file = path.join(here, "data", "band-detail.json");
+    return band && common.paired && fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : null;
+}
+
 /** The Catalogue's summary for a spec: its default Subclass's Build at 20th names what its code played. */
 function catalogueSection(levels) {
     const built = mod.build(20, { subclass: mod.meta?.defaultSubclass, seat: "seat4" });
@@ -120,7 +126,7 @@ if (args.includes("--swaps")) {
     if (!sharded && args.includes("--layers")) md = renderLayers(readLayers(family), undefined, { trials: family.rows[0].test.trials });
     else if (!sharded && removal) md = renderRemovals({ meta: mod.meta, removals: readRemovals(family), levels: family.levels, cells: family.cells, trials: family.rows[0].test.trials });
     else if (!sharded && args.includes("--ledger")) md = renderLedger({ meta: mod.meta, family, rates: ratesOnFile()?.rates, version: ratesOnFile()?.version });
-    else if (!sharded) md = renderFamily({ meta: mod.meta, family, band, spreadOf, coverageShare }) + "\n" + catalogueSection(family.levels);
+    else if (!sharded) md = renderFamily({ meta: mod.meta, family, band, detail: bandDetail(), spreadOf, coverageShare }) + "\n" + catalogueSection(family.levels);
 } else {
     const subclass = flag("subclass", mod.meta?.defaultSubclass);
     const rows = await runBuild({ ...common, subclass });
