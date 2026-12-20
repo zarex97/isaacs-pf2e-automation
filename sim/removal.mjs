@@ -52,7 +52,7 @@ function insteadOf(pairs, most = 3) {
 }
 
 /**
- * What each removal cost its Build, the dearest first: `[{ subclass, cut, loss, margin, verdict, score, byLevel, byCell, instead }]`.
+ * What each removal cost its Build, the dearest first: `[{ subclass, cut, loss, margin, verdict, score, byLevel, byCell, cells, instead }]`.
  * `loss` is the base's score less the version's, in VORP points, averaged over every cell; `score` the base's own.
  */
 export function readRemovals(family) {
@@ -69,7 +69,7 @@ export function readRemovals(family) {
             return { level: row.level, cell: row.cell, loss: -delta, se, test: row.test, base: base.test, score: base.vorp.score };
         });
         const all = together(pairs);
-        out.push({ subclass, cut, ...all, verdict: verdictOf(all.loss, all.margin), score: mean(pairs.map((p) => p.score)), byLevel: by(pairs, "level"), byCell: by(pairs, "cell"), instead: insteadOf(pairs) });
+        out.push({ subclass, cut, ...all, verdict: verdictOf(all.loss, all.margin), score: mean(pairs.map((p) => p.score)), byLevel: by(pairs, "level"), byCell: by(pairs, "cell"), cells: pairs.map(({ level, cell, loss, se }) => ({ level, cell, loss, margin: MARGIN * se })), instead: insteadOf(pairs) });
     }
     return out.sort((a, b) => b.loss - a.loss);
 }

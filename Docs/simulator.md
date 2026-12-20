@@ -177,6 +177,7 @@ gh run download <run id> -n report             # then commit the report as usual
 | `sim/engine/fight.mjs` | Initiative, turns, action loss and Shadow turns, dying, persistent damage. **The plugin events are listed here** |
 | `sim/atoms/atom.mjs`, `ledger.mjs` | What an Atom is and how it reads; what each one did. **The Ledger's format is documented there** |
 | `sim/atoms/probe.mjs`, `probe-seat.mjs` | One effect put on a plain character, and the spec that plays them |
+| `sim/atoms/passes.mjs`, `prices.mjs` | What the Price book plays, and the book |
 | `sim/atoms/basics.mjs`, `audit.mjs`, `rates.mjs` | What the same actions were worth on the basics; abilities used too little or too much; Hit Points into VORP |
 | `sim/engine/sustain.mjs` | Sustained spells: what each keeps on the board, when it lapses, ends or expires. **The `sustain` block is documented here** |
 | `sim/engine/affliction.mjs` | Poisons and diseases with stages: exposure, saves, the worth of a dose. **The affliction format is documented here**; only the Alchemist's poisons use it so far (#205) |
@@ -357,6 +358,17 @@ used on a fixed schedule whatever the policy thinks of it, so a bad deal can sco
   in range. Bonuses to the character's own numbers are on all fight.
 - `sim/atoms/probe-seat.mjs` plays them like a class's removals: `npm run sim -- sim/atoms/probe-seat.mjs --removal --subclasses
   "warrior~base,warrior~off-guard"`. A price is a loss with its sign turned.
+
+### The Price book
+
+`--probes <pass>` plays a whole pass of probes (`sim/atoms/passes.mjs`): `base`, `double`, `tax`, `sweeps`, `corners` and `allies`. The
+rows each keeps with `--json` become the Price book: `node sim/atoms/prices.mjs base.json sweeps.json … martial=allies.json` writes
+`sim/data/prices.json` and `Docs/sim/price-book.md`.
+
+- The sweeps change one thing at a time from their Atom used every round, and give it as a factor. Used once a fight, most effects
+  are too small to tell one factor from another. Duration is the exception: it is measured on a single use, since what is put on
+  again every round gains nothing by lasting longer.
+- A factor is given only where the price it is of can be told from nothing.
 
 ### The Ledger report
 
