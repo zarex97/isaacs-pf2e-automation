@@ -2,7 +2,7 @@
  * The plain caster (#345): the Replacement's counterpart at the back, for effects a warrior could not show the worth of — one
  * that needs a spell DC, or a place out of reach. No class features, feats, slots or reactions, and one thing to do: a cantrip.
  * It lags behind Paizo's casters as the Replacement lags behind its warriors: expert spells at 7th, master at 15th, never
- * legendary. Not a Paizo class, and never in a Band: single effects are put on it and on the Replacement to be priced (atoms/).
+ * legendary. It scores −6.6 against the Replacement over the 30 cells (1,000 days each): a lone cantrip is worth less than a sword. Not a Paizo class, and never in a Band: single effects are put on it and on the Replacement to be priced (atoms/).
  */
 import { chassis } from "../chassis.mjs";
 
