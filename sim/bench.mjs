@@ -26,12 +26,14 @@ export const RESTS = {
 
 export const PARTIES = {
     full: "fighter, redemption champion (who Treats Wounds between fights) and battle magic wizard, each a whole Build",
+    martial: "fighter, barbarian and redemption champion (who Treats Wounds between fights), each a whole Build",
+    caster: "redemption champion (who Treats Wounds between fights), cloistered cleric and battle magic wizard, each a whole Build",
     classic: "fighter, champion and cleric",
     "no-healer": "two fighters and a champion who Treats Wounds between fights",
 };
 
-/** The classes whose own specs sit in a party. Only the whole party follows them past the cut-down lines (ADR 0013). */
-export const PARTY_CLASSES = { full: ["fighter", "champion", "wizard"] };
+/** The classes whose own specs sit in a party. Only a whole party follows them past the cut-down lines (ADR 0013). */
+export const PARTY_CLASSES = { full: ["fighter", "champion", "wizard"], martial: ["fighter", "champion", "barbarian"], caster: ["champion", "cleric", "wizard"] };
 
 /** Three whole Builds, one a caster and none a healer, since Band v4 (#208, ADR 0013). */
 export const BENCH_DEFAULTS = { party: "full", roster: "bestiary", targeting: "priority", gear: "standard", rest: "healed" };

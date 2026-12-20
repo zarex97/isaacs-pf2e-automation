@@ -270,6 +270,10 @@ Replacement.
 The neutral character with no class features who takes the class under test's seat for the baseline: the floor a class
 must beat. Not a class, and never in the Reference party.
 
+**Plain caster**:
+The Replacement's counterpart who casts: no class features, one cantrip, standing at the back. Single effects are put on one of the
+two to be priced. Not a class, and never in a Band.
+
 **Benchmark level**:
 One of the five levels a Build is measured at: 1, 5, 10, 15 and 20.
 _Avoid_: snapshot — a Snapshot is a rider's frozen origin.

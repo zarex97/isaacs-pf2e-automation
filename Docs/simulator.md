@@ -132,6 +132,10 @@ gh run download <run id> -n report             # then commit the report as usual
   raises Medicine second and Treats Wounds between fights, and the battle magic wizard. It follows those classes'
   current specs, so a Band keeps a hash of their files and a report warns when they have changed since. A report on one
   of the three says the party already has one.
+- **Two more whole parties** price what depends on allies: `--party martial` (fighter, champion, barbarian) and `--party caster`
+  (champion, cleric, wizard). The champion is the one who Treats Wounds in each. No Band is measured with them.
+- **The plain caster** (`sim/classes/plain-caster.mjs`) is the Replacement's counterpart at the back: no features, slots or
+  reactions, one cantrip. Effects that need a spell DC are priced on it. It is in no Band.
 - **Older parties** stay, to reproduce older Bands. Their characters are cut down to one class feat a level.
   `--party no-healer` (Band v3) is two fighters and the champion. `--party classic` (Bands v1 and v2) has the cleric
   (cloistered, healing font, Bless, Divine Lance) in the second fighter's place: beside it a tested healer's healing
