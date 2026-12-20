@@ -336,7 +336,7 @@ Beside it, `row.test.spent.seat4[feature]` says what a feature's uses cost, a ro
   could have played with Strides, plain Strikes and damaging cantrips alone, from where it stood and with the attacks it
   had made. It is in Hit Points of damage. A point healed is not a point dealt, so nothing is subtracted here.
 - A plain Strike costs one action, or one and its reload, and asks for nothing first. A class whose plain attack is code of
-  its own marks it `basic: true`.
+  its own marks it `plainAttack`.
 - `along` is what the character's other features earned during those uses, and an Atom's `lent` is what it earned inside another
   ability's use. A Strike's bonuses are credited to the features that gave them, and an arrow of Hunted Shot's to the bow.
 - Reactions, focus points and slots are counted and not priced. A reaction taken in a class's code goes by the feature it
