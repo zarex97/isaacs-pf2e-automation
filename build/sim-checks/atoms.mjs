@@ -4,7 +4,8 @@
  */
 import { readdirSync } from "node:fs";
 import { atomFrom, atomKey, atomOf, describe } from "../../sim/atoms/atom.mjs";
-import { runFamily } from "../../sim/family.mjs";
+import { coverageShare, runFamily, spreadOf } from "../../sim/family.mjs";
+import { renderFamily, swings } from "../../sim/report.mjs";
 import { compareWithRemovals, ledgerOf, netOf, rankAgreement, renderLedger, yieldOf } from "../../sim/atoms/report.mjs";
 import { overused, rarelyUsed } from "../../sim/atoms/audit.mjs";
 import { choose, planValue } from "../../sim/policy/greedy.mjs";
@@ -562,6 +563,26 @@ export default async function ({ check, runBuild, seat }) {
         check("layers: the steps add up to the whole", near(x.numbers.value + x.features.value + x.feats.value, x.whole.value, 1e-6), true);
         check("layers: a fighter is worth more whole than as bare numbers", x.whole.value > x.numbers.value, true);
         check("layers: a homebrew class outside every official one is marked", renderLayers({ ours: { levels: { 10: { ...x, whole: { value: 99 } } } }, fighter: { levels: { 10: x } } }, { fighter: { levels: { 10: x } } }).includes("99.0 ▲"), true);
+    }
+
+    /* Bad days in a family's report: beside the score, never in it. */
+    {
+        // Two Builds of the same average: one the same every day, one that swings.
+        const row = (subclass, spread) => ({
+            level: 5, cell: "boss-moderate", subclass, vorp: { score: 8, tempo: 0.1 }, baseline: { kpis: { ttk: { mean: 4 }, attrition: { mean: 0.5 }, failure: 0.4 } },
+            test: { trials: 200, kpis: { ttk: { mean: 3.5 }, failure: 0.2, tpk: 0.01 }, seats: {}, features: {}, days: { ttk: Array.from({ length: 200 }, (_, i) => 3.5 + (i % 2 ? spread : -spread)), attrition: Array(200).fill(0.4), failed: Array.from({ length: 200 }, (_, i) => (i < 40 ? 1 : 0)) } },
+        });
+        const family = { subclasses: ["steady", "wild"], levels: [5], cells: ["boss-moderate"], rows: [row("steady", 0.1), row("wild", 1.5)], coverage: {} };
+        const detail = { baseline: {}, builds: [{ cls: "a", sub: null, at: { 5: { "boss-moderate": { p10: -9, worst: -30, down: 0.1, tpk: 0 } } } }, { cls: "b", sub: null, at: { 5: { "boss-moderate": { p10: 3, worst: -10, down: 0.5, tpk: 0.1 } } } }] };
+        const { own, range } = swings(family, detail)[5];
+        check("swings: the same average with more spread has a worse bad day", own.wild.p10 < own.steady.p10 - 5, true);
+        check("swings: beside the official Builds' range", [range.p10, range.down], [{ min: -9, max: 3 }, { min: 0.1, max: 0.5 }]);
+        const told = (f) => renderFamily({ meta: {}, family: f, band: { trials: 1, generated: "", cells: { 5: { "boss-moderate": { min: 0, max: 10 } } } }, detail, spreadOf, coverageShare });
+        const position = (md) => md.slice(md.indexOf("## Band position"), md.indexOf("## Sibling spread"));
+        const without = { ...family, rows: family.rows.map((r) => ({ ...r, test: { ...r.test, days: undefined } })) };
+        check("swings: the Band position is the same with and without them", [position(told(family)) === position(told(without)), told(family).includes("## Bad days"), told(without).includes("## Bad days")], [true, true, false]);
+        const saved = { ...family, rows: family.rows.map(({ baseline, ...r }) => r) };
+        check("swings: a saved row takes the Band's baseline, and has no figure without one", [Math.round(swings(saved, { ...detail, baseline: { 5: { "boss-moderate": { rounds: 4, lost: 0.5, down: 0.4 } } } })[5].own.wild.p10 * 100), Object.keys(swings(saved, detail)).length], [Math.round(own.wild.p10 * 100), 0]);
     }
 
     /* Real classes: the books add up, a companion's are its owner's. */
