@@ -178,6 +178,7 @@ gh run download <run id> -n report             # then commit the report as usual
 | `sim/atoms/atom.mjs`, `ledger.mjs` | What an Atom is and how it reads; what each one did. **The Ledger's format is documented there** |
 | `sim/atoms/probe.mjs`, `probe-seat.mjs` | One effect put on a plain character, and the spec that plays them |
 | `sim/removal-official.mjs`, `official-seat.mjs` | Every official feat taken away; the official Builds as one family |
+| `sim/index/card.mjs`, `build.mjs` | Feature cards, and the index agents read |
 | `sim/layers.mjs`, `layer-seat.mjs` | A class as numbers, features and feats: the Power budget |
 | `sim/atoms/passes.mjs`, `prices.mjs`, `price.mjs` | What the Price book plays, the book, and the calculator |
 | `sim/atoms/basics.mjs`, `audit.mjs`, `rates.mjs` | What the same actions were worth on the basics; abilities used too little or too much; Hit Points into VORP |
@@ -388,6 +389,18 @@ limit, passive, atoms: [{ atom, size, targets, duration, via }] }`, its Atoms by
 levels it is held at, and `node sim/removal-official.mjs rows.json` keeps the figures in `sim/data/precedents.json`. They are against
 **an empty Slot**, which flatters a feat: something else would take its place. `sim/official-seat.mjs` is the same 29 Builds as one family,
 for their Ledgers.
+
+### Feature cards
+
+`npm run sim:index` writes what agents read instead of raw runs (`sim/index/`, into `sim/data/index/`): a card for every feature that was
+measured, the prices, the classes, and a brief of 6 KB at most.
+
+- A card's value comes from the most reliable source there is, and says which: a Removal, then a Swap, then the Ledger's estimate, then a
+  price. What is too small to measure has no figure, only what it is under.
+- Summaries and tags are read off the effects, never off flavour text.
+- Likeness is the distance between ten numbers, each in its own spread over the cards: what a feature's points come from, whom it is good
+  against, when, and how often it lands.
+- The same data gives the same files. Numbers of one Band are never mixed with another's exchange rates.
 
 ### The Power budget
 
