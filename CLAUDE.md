@@ -19,6 +19,8 @@ Every user-facing string lives in `lang/en.json` under `ISAACS_AUTOMATION` and i
 
 ## The Simulator
 
+Designing or adjusting a feature? Start from `Docs/agents/designing-with-the-simulator.md`.
+
 `sim/` is the offline balance engine and never ships in `module.zip` (`Docs/simulator.md`). It may import
 `scripts/lib`'s pure modules; nothing in `scripts/` imports `sim/`. `npm test` runs its checks too.
 

@@ -20,6 +20,7 @@
     "sim:band": "node sim/band-cli.mjs",
     "sim:price": "node sim/atoms/price.mjs",
     "sim:index": "node sim/index/build.mjs",
+    "sim:query": "node sim/index/query.mjs",
     "sim:extract-bestiary": "node build/sim-extract-bestiary.mjs"
   },
   "engines": {

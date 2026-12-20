@@ -4,6 +4,8 @@
  */
 import { atom, atomKey } from "../../sim/atoms/atom.mjs";
 import { BRIEF_BYTES, briefOf, buildIndex } from "../../sim/index/build.mjs";
+import { handle } from "../../sim/index/mcp.mjs";
+import { answer } from "../../sim/index/query.mjs";
 import { calibrate, checkInEngine, recordable } from "../../sim/index/check.mjs";
 import { unplayable, withDraft } from "../../sim/index/play.mjs";
 import { checkDraft } from "../../sim/index/draft.mjs";
@@ -98,6 +100,33 @@ export default async function ({ check }) {
         const tuned = sweep(draft({}), { "effects.0.value": [1, 2], limit: ["round"], cost: [2] }, world);
         check("sweep: weaker never costs more, one thing at a time", [tuned[0].total <= tuned[1].total, tuned[0].effect, tuned[2].change, tuned[3].effect], [true, 0, 'limit = "round"', -0.5]);
     }
+    /* The two doors. */
+    {
+        const book = (entries) => Object.fromEntries(Object.entries(entries).map(([name, v]) => [name, { form: parseForm(name), full: { value: v, margin: 0.1, verdict: verdictOf(v, 0.1), byLevel: { 5: [v, 0.1] }, at: {} } }]));
+        const world = { version: 5, miss: 1, prices: { warrior: book({ "frightened 1": 1 }) }, features: cards, band, classes: index.classes.trim().split("\n").map((l) => JSON.parse(l)) };
+        const draft = { name: "a draft", class: "knight", level: 5, cost: 1, effects: [{ type: "condition", slug: "frightened", value: 1 }] };
+        const asked = [["headroom", { class: "ours" }], ["search", { tags: ["frightened"], limit: 3 }], ["search", { like: "ours:only:demoralize" }], ["estimate", { draft }], ["sweep", { draft, axes: { cost: [1, 2] } }], ["search", { tags: ["no-such"] }], ["dance", {}]];
+        const differ = [];
+        const heavy = [];
+        for (const [name, args] of asked) {
+            const one = await answer(name, args, world);
+            const { result } = await handle({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }, world);
+            if (result.content[0].text !== JSON.stringify(one, null, 1) || result.isError !== !!one.error) differ.push(name);
+            if (Buffer.byteLength(JSON.stringify(one)) > 8192 || (!one.error && one.band !== 5)) heavy.push(name);
+        }
+        check("query: both doors give the same answer, each with its Band", [differ, heavy], [[], []]);
+        const said = async (name, args) => (await answer(name, args, world)).error;
+        check("query: a bad request explains itself", [(await said("dance", {})).includes("headroom, search"), await said("headroom", {}), (await said("search", { colour: "red" })).includes('takes no "colour"'), (await said("search", { tags: ["no-such"] })).includes("frightened"), (await said("headroom", { class: "jester" })).includes("knight")], [true, 'headroom needs "class"', true, true, true]);
+        const many = { ...world, features: Array.from({ length: 300 }, (_, i) => ({ ...card("knight:only:battle-cry"), id: `x:${i}`, summary: "a long summary ".repeat(40) })) };
+        const big = await answer("search", { limit: 30 }, many);
+        check("query: no answer is over 8 KB, and a cut one says so", [Buffer.byteLength(JSON.stringify(big)) <= 8192, big.cut > 0, big.found], [true, true, 300]);
+        const found = await answer("search", { tags: ["frightened"], origin: "official" }, world);
+        check("query: every figure has its margin and its source", found.cards.every((c) => c.margin != null && c.source), true);
+        check("query: what is too small has no figure", found.cards.find((c) => c.id === "knight:only:grim-look").vorp, null);
+        const tools = (await handle({ jsonrpc: "2.0", id: 2, method: "tools/list" })).result.tools;
+        check("mcp: it introduces itself, lists its five tools, and lets a notification pass", [(await handle({ id: 1, method: "initialize" })).result.serverInfo.name, tools.map((t) => t.name), await handle({ method: "notifications/initialized" })], ["simulator", ["headroom", "search", "estimate", "sweep", "check"], null]);
+    }
+
     /* Drafts in the engine. */
     {
         const scare = (value) => ({ type: "condition", slug: "frightened", value });
