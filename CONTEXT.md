@@ -246,6 +246,18 @@ _Avoid_: effect alone, which in pf2e is an item on a sheet.
 What each Atom of a Build did in its fights: how often it was used, landed, took part in a roll or a turn and changed it,
 and the credit it earned. It explains a score and never enters one.
 
+**Probe**:
+A plain character with one Atom put on it, used on a fixed schedule whatever the policy thinks of it, and measured against the same
+character without it over the same days.
+_Avoid_: test, which is a check on the code.
+
+**Price book**:
+What each Atom is worth by level, measured by Probes, with what changing its targets, duration, delivery or frequency does to it.
+
+**Action tax**:
+What a character loses by spending an action, a reaction or a whole turn on nothing. It is taken off a feature's price, never
+multiplied into it.
+
 **Removal**:
 A Build with one thing taken away, measured against the same Build whole over the same days. What a feature is worth to
 its class.
