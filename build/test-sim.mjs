@@ -386,6 +386,36 @@ const { party, squad } = await squadSetup();
 }
 
 {
+    // Removals (#335), over hand-made rows: two cells at 5th and one at 10th, two days each.
+    const { readRemovals, renderRemovals, verdictOf } = await import("../sim/removal.mjs");
+    const row = (level, cell, subclass, attrition, features = {}) => ({
+        level, cell, subclass, vorp: { tempo: 0.5, score: 10 },
+        test: { cell: `${cell} @ ${level}`, trials: 2, kpis: { ttk: { mean: 2 } }, features: { seat4: Object.fromEntries(Object.entries(features).map(([f, credit]) => [f, { credit }])) },
+            days: { ttk: [2, 2], attrition, failed: [0, 0], tpk: [0, 0] } },
+    });
+    // 3 points of attrition are one of VORP: a loss of 6 and 6 at 5th, 0 at 10th.
+    const rows = [
+        row(5, "boss", "x~base", [0.2, 0.2], { Roar: 9, Strike: 2 }), row(5, "boss", "x~roar", [0.38, 0.38], { Strike: 10 }),
+        row(5, "squad", "x~base", [0.2, 0.2], { Roar: 9, Strike: 2 }), row(5, "squad", "x~roar", [0.32, 0.44], { Strike: 10 }),
+        row(10, "boss", "x~base", [0.2, 0.2], { Strike: 2 }), row(10, "boss", "x~roar", [0.2, 0.2], { Strike: 10 }),
+    ];
+    const throws = (f) => { try { f(); return false; } catch { return true; } };
+    const [r] = readRemovals({ rows });
+    check("removal: the loss is base minus cut", round(r.loss), 4);
+    check("removal: cells weigh the same in the average", [round(r.byLevel[5].loss), round(r.byLevel[10].loss), round(r.byCell.boss.loss)], [6, 0, 3]);
+    // The one uneven cell: 4 and 8 points, a deviation of 2 over two days.
+    check("removal: the margin is 1.96 standard errors", near(r.margin, (1.96 * (2 / Math.sqrt(2))) / 3, 1e-9), true);
+    check("removal: what took its place is named", [r.instead[0].feature, round(r.instead[0].gain)], ["Strike", 8]);
+    check("removal: under half a point is not called zero", [verdictOf(0.3, 0.1), verdictOf(0.9, 1.2)], ["too small to measure", "too small to measure"]);
+    check("removal: a clear loss, or a clear gain, is measured", [verdictOf(3, 0.5), verdictOf(-3, 0.5)], ["measured", "measured"]);
+    check("removal: a run without its base is refused", throws(() => readRemovals({ rows: rows.filter((x) => x.subclass !== "x~base") })), true);
+    const text = renderRemovals({ meta: { name: "X" }, removals: [r], levels: [5, 10], cells: ["boss", "squad"], trials: 2 });
+    const idle = readRemovals({ rows: [...rows, ...rows.filter((x) => x.subclass === "x~base").map((x) => ({ ...x, subclass: "x~nothing" }))] });
+    check("removal: one that never changed a day is called out", /Not one day was different without: nothing\./.test(renderRemovals({ meta: {}, removals: idle, levels: [5, 10], cells: ["boss", "squad"], trials: 2 })), true);
+    check("removal: a level with nothing to lose reads —", /\| roar \| \*\*4\.0\*\* \| ±0\.9 \| 6\.0 \| — \| Strike \+8\.0 \|/.test(text), true);
+}
+
+{
     const fixture = new URL("./fixtures/sim-squad.mjs", import.meta.url);
     const one = await runCellParallel({ module: fixture, trials: 600, seed: 3, workers: 1 });
     const three = await runCellParallel({ module: fixture, trials: 600, seed: 3, workers: 3 });

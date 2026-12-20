@@ -236,6 +236,11 @@ second axis (a wizard's thesis, a cleric's deity, a sorcerer's tradition).
 A Build that differs from the Default line at one Slot only. Feats and second axes are measured by Swaps,
 never by searching whole lines.
 
+**Removal**:
+A Build with one thing taken away, measured against the same Build whole over the same days. What a feature is worth to
+its class.
+_Avoid_: Swap, which puts something else in its place; ablation.
+
 **Subclass**:
 The choice that splits a class into siblings — a Saint's Cloth, a Soulbound's Spirit, a Stargazer's Path, an
 Assimilator's Instinct, a Barbarian's instinct. Siblings are each placed against the Band, and their spread is

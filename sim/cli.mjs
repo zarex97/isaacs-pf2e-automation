@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * npm run sim -- <class> [--subclass id | --family [--subclasses a,b] | --swaps [--subclass id] | --lines 2=a,6=b/1=c [--subclass id]] [--levels 1,5,10,15,20] [--cells boss-moderate,…]
+ * npm run sim -- <class> [--subclass id | --family [--subclasses a,b] | --removal | --swaps [--subclass id] | --lines 2=a,6=b/1=c [--subclass id]] [--levels 1,5,10,15,20] [--cells boss-moderate,…]
  *                        [--trials 2000] [--seed 1] [--workers n] [--out path.md] [--json path.json] [--no-band]
  *                        [--party full|no-healer|classic] [--roster bestiary|synthetic] [--targeting priority|expected] [--gear standard|none] [--rest healed|short] [--shard k/n | --cache-only]
  *
@@ -14,6 +14,8 @@
  * `--paired` gives each simulated day a seed of its own and keeps every day's result (`--json`), so two Builds can be compared
  * day by day (run.mjs, pairedDelta): a small difference shows through the noise the two share.
  *
+ * `--removal` runs a removal spec (sim/removal.mjs): a Build without each of its features, over paired days, and what each loses.
+ *
  * `--shard k/n` runs one Shard of a Spread run: only its own cells, into the cache, and no report. `--cache-only`
  * writes the report from a merged cache and fails on any cell missing from it (sim/cache.mjs).
  */
@@ -23,6 +25,7 @@ import url from "node:url";
 import { runBuild } from "./matrix.mjs";
 import { coverageShare, runFamily, spreadOf } from "./family.mjs";
 import { renderBuild, renderCatalogue, renderFamily, renderLines, renderSwaps } from "./report.mjs";
+import { readRemovals, renderRemovals } from "./removal.mjs";
 import { parseLines, runLines, runSwaps } from "./swaps.mjs";
 import { catalogue, catalogueCounts, catalogueCoverage } from "./catalogue.mjs";
 import { BENCHMARK_LEVELS } from "./enemies.mjs";
@@ -36,7 +39,7 @@ const flag = (name, fallback) => {
     const i = args.indexOf(`--${name}`);
     return i >= 0 ? args[i + 1] : fallback;
 };
-const BARE = new Set(["--family", "--no-band", "--swaps", "--no-confirm", "--cache-only", "--paired"]);
+const BARE = new Set(["--family", "--no-band", "--swaps", "--no-confirm", "--cache-only", "--paired", "--removal"]);
 const target = args.find((a, i) => !a.startsWith("--") && (i === 0 || !args[i - 1].startsWith("--") || BARE.has(args[i - 1])));
 if (!target) {
     console.error("usage: npm run sim -- <class | path/to/spec.mjs> [--subclass id | --family] [--levels 1,5] [--cells …] [--trials n] [--out file.md]");
@@ -66,7 +69,7 @@ const common = {
     targeting: flag("targeting"),
     gear: flag("gear"),
     rest: flag("rest"),
-    paired: args.includes("--paired"),
+    paired: args.includes("--paired") || args.includes("--removal"),
     onProgress: (done, total, label) => process.stderr.write(`\r  ${done}/${total} ${label}`.padEnd(70)),
 };
 const started = Date.now();
@@ -91,8 +94,9 @@ if (args.includes("--swaps")) {
     const result = await runLines({ ...common, subclass: flag("subclass", mod.meta?.defaultSubclass), lines: parseLines(flag("lines")), trials: Number(flag("trials", 600)) });
     process.stderr.write(`\n  done in ${((Date.now() - started) / 1000).toFixed(0)} s\n`);
     if (!sharded) md = renderLines({ meta: mod.meta, result });
-} else if (args.includes("--family")) {
-    const family = await runFamily({ ...common, subclasses: flag("subclasses")?.split(",") });
+} else if (args.includes("--family") || args.includes("--removal")) {
+    const removal = args.includes("--removal");
+    const family = await runFamily({ ...common, trials: Number(flag("trials", removal ? 600 : 2000)), subclasses: flag("subclasses")?.split(",") });
     process.stderr.write(`\n  done in ${((Date.now() - started) / 1000).toFixed(0)} s\n`);
     const json = flag("json");
     if (json && !sharded) {
@@ -100,7 +104,8 @@ if (args.includes("--swaps")) {
         const slim = { ...family, rows: family.rows.map(({ entry, baseline, ...r }) => r) };
         fs.writeFileSync(json, `${JSON.stringify(slim)}\n`);
     }
-    if (!sharded) md = renderFamily({ meta: mod.meta, family, band, spreadOf, coverageShare }) + "\n" + catalogueSection(family.levels);
+    if (!sharded && removal) md = renderRemovals({ meta: mod.meta, removals: readRemovals(family), levels: family.levels, cells: family.cells, trials: family.rows[0].test.trials });
+    else if (!sharded) md = renderFamily({ meta: mod.meta, family, band, spreadOf, coverageShare }) + "\n" + catalogueSection(family.levels);
 } else {
     const subclass = flag("subclass", mod.meta?.defaultSubclass);
     const rows = await runBuild({ ...common, subclass });
