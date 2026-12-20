@@ -14,7 +14,8 @@
  * `--paired` gives each simulated day a seed of its own and keeps every day's result (`--json`), so two Builds can be compared
  * day by day (run.mjs, pairedDelta): a small difference shows through the noise the two share.
  *
- * `--ledger` keeps what each Atom of the class under test did (sim/atoms/): in the rows `--json` writes.
+ * `--ledger` keeps what each Atom of the class under test did (sim/atoms/): in the rows `--json` writes, and with `--family`
+ * as the report (atoms/report.mjs), in place of the family's own.
  *
  * `--removal` runs a removal spec (sim/removal.mjs): a Build without each of its features, over paired days, and what each loses.
  *
@@ -28,6 +29,8 @@ import { runBuild } from "./matrix.mjs";
 import { coverageShare, runFamily, spreadOf } from "./family.mjs";
 import { renderBuild, renderCatalogue, renderFamily, renderLines, renderSwaps } from "./report.mjs";
 import { readRemovals, renderRemovals } from "./removal.mjs";
+import { ratesOnFile } from "./atoms/rates.mjs";
+import { renderLedger } from "./atoms/report.mjs";
 import { parseLines, runLines, runSwaps } from "./swaps.mjs";
 import { catalogue, catalogueCounts, catalogueCoverage } from "./catalogue.mjs";
 import { BENCHMARK_LEVELS } from "./enemies.mjs";
@@ -104,10 +107,11 @@ if (args.includes("--swaps")) {
     const json = flag("json");
     if (json && !sharded) {
         fs.mkdirSync(path.dirname(path.resolve(json)), { recursive: true });
-        const slim = { ...family, rows: family.rows.map(({ entry, baseline, ...r }) => r) };
+        const slim = { name: mod.meta?.name, ...family, rows: family.rows.map(({ entry, baseline, ...r }) => r) };
         fs.writeFileSync(json, `${JSON.stringify(slim)}\n`);
     }
     if (!sharded && removal) md = renderRemovals({ meta: mod.meta, removals: readRemovals(family), levels: family.levels, cells: family.cells, trials: family.rows[0].test.trials });
+    else if (!sharded && args.includes("--ledger")) md = renderLedger({ meta: mod.meta, family, rates: ratesOnFile()?.rates, version: ratesOnFile()?.version });
     else if (!sharded) md = renderFamily({ meta: mod.meta, family, band, spreadOf, coverageShare }) + "\n" + catalogueSection(family.levels);
 } else {
     const subclass = flag("subclass", mod.meta?.defaultSubclass);

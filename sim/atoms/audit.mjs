@@ -15,7 +15,7 @@ export const OFTEN = 0.2;
 export const RARELY = 0.05;
 
 /** What every creature does to fight at all: not choices to audit. */
-const PLAIN = new Set(["stride", "stand", "step", "escape"]);
+export const PLAIN = new Set(["stride", "stand", "step", "escape"]);
 
 const rows = (choices) => Object.entries(choices?.actions ?? {}).filter(([action]) => !PLAIN.has(action)).map(([action, c]) => ({ action, offered: c.offered, chosen: c.chosen }));
 

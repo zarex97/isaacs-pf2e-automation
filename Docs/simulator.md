@@ -331,6 +331,8 @@ Beside it, `row.test.spent.seat4[feature]` says what a feature's uses cost, a ro
   had made. It is in Hit Points of damage. A point healed is not a point dealt, so nothing is subtracted here.
 - A plain Strike costs one action, or one and its reload, and asks for nothing first. A class whose plain attack is code of
   its own marks it `basic: true`.
+- `along` is what the character's other features earned during those uses, and an Atom's `lent` is what it earned inside another
+  ability's use. A Strike's bonuses are credited to the features that gave them, and an arrow of Hunted Shot's to the bow.
 - Reactions, focus points and slots are counted and not priced. A reaction taken in a class's code goes by the feature it
   was credited to, or by its plugin's name when it was credited with nothing.
 
@@ -339,13 +341,25 @@ Two lists come of it (`sim/atoms/audit.mjs`): abilities offered on a fifth of th
 those, and abilities taken on a fifth of the turns for less than the basics are worth. Either is a weak ability or one the
 policy misreads. The audit points; nothing changes the policy by itself.
 
+### The Ledger report
+
+`npm run sim -- <class> --family --ledger --paired` writes it (`sim/atoms/report.mjs`), and `node sim/atoms/report.mjs rows.json
+--out ledger.md` writes it again from the rows a run kept (`--removals removal.json` sets the two side by side).
+
+- **Gross** is a feature's own credit in VORP, through the exchange rates of each fight.
+- **Net** is all its uses earned, its owner's other bonuses included, less what the same actions would have earned on the basics.
+  The basics are held to what the plain Strikes of the same fights really earned, so a plain Strike nets nothing. A passive costs
+  nothing: its net is its gross. Nets overlap, as losses do, and are not to be added up.
+- A use that earns nothing itself (a move, a stance, a release) has no net. What it makes possible is credited elsewhere, and only a
+  Removal can tell what it was worth.
+
 - An Atom is read off the engine's own data (`atomOf`, `modifierAtom`, `damageAtoms`): a condition and its value, a modifier
   and its kind, a Strike's dice apart from its runes'. `describe(key)` says it in words.
 - Credit a plugin records itself (a champion's reaction) has no finer Atom: it is filed under its feature's name.
 - A feature's Atoms add up to its credit. Nothing is added to it, and the fights are the same with it on or off.
 - A saved Stride is read against 25 feet of Speed and 5 of reach. A spec may name where more comes from (`speedFrom`,
   `reachFrom`).
-- It costs about 7% of a run's time.
+- It costs about 9% of a run's time.
 
 ## Beside the score
 
