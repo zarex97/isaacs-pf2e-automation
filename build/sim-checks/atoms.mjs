@@ -2,8 +2,11 @@
  * Atoms and the Ledger (#339): an effect reads the same wherever it comes from, the books add up to the credit they explain,
  * and keeping them changes nothing in a fight.
  */
+import { readdirSync } from "node:fs";
 import { atomFrom, atomKey, atomOf, describe } from "../../sim/atoms/atom.mjs";
+import { basicWorth, basicsOf } from "../../sim/atoms/basics.mjs";
 import { creditOf, newLedger } from "../../sim/atoms/ledger.mjs";
+import { strikeEV } from "../../sim/engine/ev.mjs";
 import { runDay } from "../../sim/engine/day.mjs";
 import { Fight } from "../../sim/engine/fight.mjs";
 import { restore, snapshot } from "../../sim/engine/rewind.mjs";
@@ -198,6 +201,46 @@ export default async function ({ check, runBuild, seat }) {
         b.f.creditForcedStride(b.foe, { action: { kind: "stride" } });
         const shove = line(b.book("fighter"), "Shove");
         check("movement: a shoved foe's extra Stride is credited to the shove", [describe(Object.keys(b.book("fighter").Shove)[0]), shove.landed, shove.changed, shove.credit.denialValue === b.telemetry.seat("fighter").denialValue], ["pushed 10 feet, Check, 1 target", 1, 1, true]);
+    }
+
+    /* The basics: what the same actions were worth without the ability. */
+    {
+        const kinds = (spec) => basicsOf(spec).map((a) => a.id);
+        const of = async (id, level) => (await import(seat(id))).build(level, { seat: "seat4" });
+        const wizard = await of("wizard", 5);
+        check("basics: a wizard's are its cantrips", [basicsOf(wizard).length > 0, basicsOf(wizard).every((a) => !a.resource && [].concat(a.damage).length)], [true, true]);
+        const monk = await of("monk", 10);
+        check("basics: a focus spell, and a flourish, are not basic", [basicsOf(monk).length > 0, basicsOf(monk).some((a) => a.resource || (a.traits ?? []).includes("flourish"))], [true, false]);
+        const b = bench();
+        const plain = { ...party[0], actions: [party[0].actions[0], { ...party[0].actions[0], id: "big", cost: 2, damage: "6d8+4" }, { ...party[0].actions[0], id: "daily", frequency: { per: "day", max: 1 } }] };
+        check("basics: a Strike that costs two actions, or has a limit, is an ability", kinds(plain), ["longsword"]);
+        b.f.combatants = [b.hero, b.foe];
+        b.hero.actionsLeft = 3;
+        const one = strikeEV(b.f, b.hero, b.hero.spec.actions[0], b.foe, { attacksMade: 0 });
+        const two = strikeEV(b.f, b.hero, b.hero.spec.actions[0], b.foe, { attacksMade: 1 });
+        check("basics: in reach, two actions are a Strike and a second one", near(basicWorth(b.f, b.hero, 2), one + two, 1e-9), true);
+        b.hero.attacksMade = 1;
+        b.f.memo = new Map();
+        check("basics: a second attack is compared with a second attack", near(basicWorth(b.f, b.hero, 1), two, 1e-9), true);
+        b.hero.attacksMade = 0;
+        b.foe.position = { x: b.hero.position.x, y: b.hero.position.y + 25 };
+        b.f.memo = new Map();
+        const [near1, near2] = [basicWorth(b.f, b.hero, 1), basicWorth(b.f, b.hero, 2)];
+        check("basics: out of reach, the first action closes and the second strikes", [near1 > 0, near2 >= one], [true, true]);
+        check("basics: nothing costs nothing, and who has none is compared with nothing", [basicWorth(b.f, b.hero, 0), basicWorth(b.f, { ...b.hero, spec: { ...b.hero.spec, actions: [] } }, 2)], [0, 0]);
+    }
+    {
+        const spent = run({ ledger: ["seat4", "cleric", "fighter"] }).spent;
+        check("spent: a heal's slots and actions are counted, and its actions set beside two on the basics", (({ uses, actions, slots, basic }) => [near(actions, 2 * uses, 1e-9), near(slots[3], uses, 1e-9), basic > 0])(spent.cleric.heal), [true, true, true]);
+        check("spent: a reaction is counted, apart from actions", (({ reactions, actions }) => [reactions > 0, actions])(spent.fighter["Reactive Strike"]), [true, 0]);
+        const [{ test }] = await runBuild({ seatModule: seat("champion"), levels: [5], cells: ["squad-moderate"], trials: 40, ledger: true });
+        check("spent: a reaction taken in a class's own code goes by the feature it was credited to", [test.spent.seat4["liberation-reaction"].reactions > 0, "liberation-reaction" in test.ledger.seat4], [true, true]);
+        const bare = [];
+        for (const file of readdirSync(new URL("../../sim/classes/", import.meta.url)).filter((f) => f.endsWith(".mjs"))) {
+            const m = await import(new URL(`../../sim/classes/${file}`, import.meta.url));
+            if (m.meta && m.build) for (const sub of m.meta.subclasses ?? [undefined]) for (const l of [1, 5, 10, 15, 20]) if (!basicsOf(m.build(l, { subclass: sub, seat: "seat4" })).length) bare.push(`${m.meta.id} ${sub} ${l}`);
+        }
+        check("basics: every official Build has some", bare, []);
     }
 
     /* Real classes: the books add up, a companion's are its owner's. */

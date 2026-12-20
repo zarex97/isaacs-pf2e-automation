@@ -322,13 +322,24 @@ unmodelled list. `--json` keeps the raw rows.
 | `waste.unused` | Rounds it had left when its bearer died or the fight ended |
 | `waste.stackedUnder`, `stackedOver` | Hit Points it would have earned had a better bonus of its type not covered it, by whose; and what it covered of others', by whose |
 
+Beside it, `row.test.spent.seat4[feature]` says what a feature's uses cost, a round fought: `uses`, `actions`, `reactions`,
+`focus`, `slots` by rank, and `basic`.
+
+- **`basic`** is what the same actions were worth on the basics (`sim/atoms/basics.mjs`): the best part of a turn its user
+  could have played with Strides, plain Strikes and damaging cantrips alone, from where it stood and with the attacks it
+  had made. It is in Hit Points of damage. A point healed is not a point dealt, so nothing is subtracted here.
+- A plain Strike costs one action, or one and its reload, and asks for nothing first. A class whose plain attack is code of
+  its own marks it `basic: true`.
+- Reactions, focus points and slots are counted and not priced. A reaction taken in a class's code goes by the feature it
+  was credited to, or by its plugin's name when it was credited with nothing.
+
 - An Atom is read off the engine's own data (`atomOf`, `modifierAtom`, `damageAtoms`): a condition and its value, a modifier
   and its kind, a Strike's dice apart from its runes'. `describe(key)` says it in words.
 - Credit a plugin records itself (a champion's reaction) has no finer Atom: it is filed under its feature's name.
 - A feature's Atoms add up to its credit. Nothing is added to it, and the fights are the same with it on or off.
 - A saved Stride is read against 25 feet of Speed and 5 of reach. A spec may name where more comes from (`speedFrom`,
   `reachFrom`).
-- It costs about 1% of a run's time.
+- It costs about 7% of a run's time.
 
 ## Removals
 
