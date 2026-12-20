@@ -177,7 +177,7 @@ gh run download <run id> -n report             # then commit the report as usual
 | `sim/engine/fight.mjs` | Initiative, turns, action loss and Shadow turns, dying, persistent damage. **The plugin events are listed here** |
 | `sim/atoms/atom.mjs`, `ledger.mjs` | What an Atom is and how it reads; what each one did. **The Ledger's format is documented there** |
 | `sim/atoms/probe.mjs`, `probe-seat.mjs` | One effect put on a plain character, and the spec that plays them |
-| `sim/atoms/passes.mjs`, `prices.mjs` | What the Price book plays, and the book |
+| `sim/atoms/passes.mjs`, `prices.mjs`, `price.mjs` | What the Price book plays, the book, and the calculator |
 | `sim/atoms/basics.mjs`, `audit.mjs`, `rates.mjs` | What the same actions were worth on the basics; abilities used too little or too much; Hit Points into VORP |
 | `sim/engine/sustain.mjs` | Sustained spells: what each keeps on the board, when it lapses, ends or expires. **The `sustain` block is documented here** |
 | `sim/engine/affliction.mjs` | Poisons and diseases with stages: exposure, saves, the worth of a dose. **The affliction format is documented here**; only the Alchemist's poisons use it so far (#205) |
@@ -369,6 +369,16 @@ rows each keeps with `--json` become the Price book: `node sim/atoms/prices.mjs 
   are too small to tell one factor from another. Duration is the exception: it is measured on a single use, since what is put on
   again every round gains nothing by lasting longer.
 - A factor is given only where the price it is of can be told from nothing.
+
+### Pricing a feature
+
+`npm run sim:price -- feature.json --level 10` says what a feature would be worth (`sim/atoms/price.mjs`). It is written as `{ name, cost,
+limit, passive, atoms: [{ atom, size, targets, duration, via }] }`, its Atoms by the Price book's names.
+
+- A form that was measured gives its own price. Any other is its Atom's price times a factor for each thing that differs, its
+  kind's factors where it was not swept itself.
+- The action tax is taken off for every use. It is never a factor: an effect worth 1 for actions worth 3.5 is worth −2.5.
+- What was never measured, or lies outside it, is said in a warning.
 
 ### The Ledger report
 

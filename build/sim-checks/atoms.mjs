@@ -19,10 +19,11 @@ import { applyEffects, dealDamage, heal as healUp, saveAction, stride, strike } 
 import { fileCredits, resolveRoll } from "../../sim/engine/resolve.mjs";
 import { addEffect } from "../../sim/rules/conditions.mjs";
 import { createRng } from "../../sim/lib/rng.mjs";
-import { readRemovals } from "../../sim/removal.mjs";
-import { PASSES, pass } from "../../sim/atoms/passes.mjs";
+import { readRemovals, verdictOf } from "../../sim/removal.mjs";
+import { priceOf, typeOf } from "../../sim/atoms/price.mjs";
+import { PASSES, pass, SIX } from "../../sim/atoms/passes.mjs";
 import { cornersOf, factor, factorsOf, readPrices, renderPrices } from "../../sim/atoms/prices.mjs";
-import { nameOf, parseForm, withAtom } from "../../sim/atoms/probe.mjs";
+import { ATOMS, nameOf, parseForm, withAtom } from "../../sim/atoms/probe.mjs";
 import { REF, referenceParty } from "../../sim/setup.mjs";
 import { bandClasses, computeBand } from "../../sim/band.mjs";
 import { fitRates, rowsOf, standing, toVorp } from "../../sim/atoms/rates.mjs";
@@ -490,6 +491,40 @@ export default async function ({ check, runBuild, seat }) {
         check("prices: a corner is set beside its two factors multiplied", [near(corner.both.value, 1, 0.01), near(corner.product.value, 1, 0.01)], [true, true]);
         check("prices: nothing can be told against a price that is too small", factor({ value: 3, margin: 0.1 }, { value: 0.1, margin: 0.4 }), null);
         check("prices: the book is written from them", renderPrices(prices).includes("| 2 targets |"), true);
+    }
+
+    /* The price calculator, on a made-up book: 5th level, and half as much at 15th. */
+    {
+        const at = (value, margin = 0.1) => ({ value, margin, verdict: verdictOf(value, margin), byLevel: { 5: [value, margin], 15: [value / 2, margin] }, at: {} });
+        const book = (entries) => Object.fromEntries(Object.entries(entries).map(([name, v]) => [name, { form: parseForm(name), full: at(v) }]));
+        const prices = {
+            warrior: book({
+                "off-guard;every=round": 4, "off-guard": 1, "off-guard;targets=2;every=round": 6, "off-guard;targets=emanation;every=round": 8, "off-guard;via=save;every=round": 2, "off-guard;every=other": 2.4, "off-guard;duration=3": 3,
+                "clumsy 1": 0.8, prone: 10, "+1 AC": 1.5, "nothing;cost=1": -3.5,
+            }),
+            fighter: book({ "nothing;cost=reaction": -2 }),
+        };
+        const p = (feature, level = 5) => priceOf(feature, { level, prices });
+        const one = (atom, more = {}) => ({ name: "a feat", atoms: [{ atom, ...more.atom }], ...more });
+        check("price: a measured Atom gets its measured value back", near(p(one("off-guard", { limit: "round" })).perFight, 4, 1e-6), true);
+        check("price: once and every round come from their own measurements", [p(one("off-guard")).perFight, p(one("off-guard", { limit: "round" })).perFight], [1, 4]);
+        const [weak, strong] = [p(one("off-guard", { cost: 1 })), p(one("prone", { cost: 1 }))];
+        check("price: cost is taken off, not multiplied", [weak.perFight, strong.perFight], [-2.5, 6.5]);
+        check("price: a bad deal nobody must use costs the class nothing", [weak.toClass, strong.toClass], [0, 6.5]);
+        check("price: every use pays", p(one("off-guard", { cost: 1, limit: "other" })).tax, 7);
+        check("price: more targets never cost less than one", p(one("off-guard", { limit: "round", atom: { targets: 2 } })).perFight >= p(one("off-guard", { limit: "round" })).perFight, true);
+        check("price: what was not measured whole is its factors multiplied", near(p(one("off-guard", { limit: "round", atom: { targets: 2, via: "save" } })).perFight, 4 * 1.5 * 0.5, 1e-6), true);
+        check("price: one use that lasts three rounds, on two creatures", near(p(one("off-guard", { atom: { targets: 2, duration: 3 } })).perFight, 4 * 1.5 * 0.75, 1e-6), true);
+        check("price: an Atom that was not swept takes its kind's factors", near(p(one("clumsy 1", { atom: { targets: 2 } })).perFight, 0.8 * 1.5, 1e-6), true);
+        check("price: an Atom never measured is refused by name", [p(one("confused")).warnings, p(one("confused")).perFight], [["confused: not measured"], 0]);
+        check("price: outside what was measured is marked", p(one("off-guard", { limit: "round", atom: { targets: "60-foot emanation" } })).warnings, ["60-foot emanation: widest measured is 30"]);
+        check("price: between two levels, between their prices", near(p(one("off-guard", { limit: "round" }), 10).perFight, 3, 1e-6), true);
+        check("price: a passive is worth what it is worth, and pays nothing", (({ perFight, tax, uses }) => [perFight, tax, uses])(p(one("+1 AC", { passive: true }))), [1.5, 0, 0]);
+        check("price: a reaction costs what it costs a class that has one", p(one("prone", { cost: "reaction" })).perFight, 8);
+        const whole = p(one("off-guard", { cost: 1, limit: "round", atom: { targets: 2, via: "save" } }));
+        check("price: the range contains the value", whole.low < whole.perFight && whole.perFight < whole.high, true);
+        check("price: the calculator's own miss widens it", priceOf(one("prone"), { level: 5, prices, miss: 3 }).high > p(one("prone")).high + 2, true);
+        check("price: every Atom's kind is one that is swept", Object.keys(ATOMS).filter((a) => ["foe", "ally", "hurt"].includes(ATOMS[a].on)).filter((a) => !SIX.includes(typeOf(a))), []);
     }
 
     /* Real classes: the books add up, a companion's are its owner's. */

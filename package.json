@@ -18,6 +18,7 @@
     "sim:extract": "node build/sim-extract-paizo.mjs",
     "sim": "node sim/cli.mjs",
     "sim:band": "node sim/band-cli.mjs",
+    "sim:price": "node sim/atoms/price.mjs",
     "sim:extract-bestiary": "node build/sim-extract-bestiary.mjs"
   },
   "engines": {
