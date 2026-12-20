@@ -31,7 +31,6 @@ export function factor(a, b) {
 
 /** Prices the Simulator measured and should not be taken at their word, with why. */
 export const DOUBTS = {
-    "+5 reach": "too low, as the policy seems to stop short of a flank it could have taken (#377)",
     "push 10 feet": "measured as done every time, even when it spoils an ally's flank; somebody who may choose loses less",
 };
 
