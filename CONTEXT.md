@@ -258,6 +258,10 @@ What each Atom is worth by level, measured by Probes, with what changing its tar
 What a character loses by spending an action, a reaction or a whole turn on nothing. It is taken off a feature's price, never
 multiplied into it.
 
+**Feature card**:
+What the Simulator measured about one feature, short enough to read: its value with its source and margin, its effects, how often it was used
+and landed, and what it resembles.
+
 **Power budget**:
 What a class is worth in three steps: its numbers alone, its class features, its feats. Set beside the official classes' steps.
 
