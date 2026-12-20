@@ -33,10 +33,13 @@ export function runDay(o) {
     for (let i = 0; i < o.encounters.length; i++) {
         const alive = party.filter((c) => !c.dead);
         if (!alive.length) break;
+        // Keyed dice (a paired run): each fight, and the rest after it, starts from dice of its own.
+        o.rng.at?.(i + 1, 0, 0);
         const fight = new Fight({
             party: alive,
             enemies: o.encounters[i](o.rng),
             rng: o.rng,
+            number: i + 1,
             plugins: o.plugins,
             telemetry,
             roundCap: o.roundCap,
@@ -50,6 +53,7 @@ export function runDay(o) {
         fights.push(result);
         settle(party);
         if (result.outcome === "tpk") break;
+        o.rng.at?.(i + 1, 0, 2);
         if (i < o.encounters.length - 1) rest(party, o.rng, o.restMinutes ?? 10, fight, { untilHealed: o.untilHealed });
     }
     return { fights, telemetry, party };

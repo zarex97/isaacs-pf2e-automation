@@ -48,7 +48,7 @@ function copy(v, seen) {
 }
 
 /** A fight's own fields that are not its state: the dice, the rules, the bookkeeping of the rewind itself, and the steers. */
-const NOT_STATE = new Set(["rng", "telemetry", "plugins", "log", "allowance", "history", "asked", "order", "memo", "steers", "steersFor", "roundCap", "targeting"]);
+const NOT_STATE = new Set(["rng", "telemetry", "plugins", "log", "allowance", "history", "asked", "order", "memo", "steers", "steersFor", "roundCap", "targeting", "begun"]);
 
 const fields = (o, seen, skip = null) => Object.fromEntries(Object.keys(o).filter((k) => !skip?.has(k)).map((k) => [k, copy(o[k], seen)]));
 

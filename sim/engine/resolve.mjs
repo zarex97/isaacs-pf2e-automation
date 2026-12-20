@@ -41,7 +41,7 @@ export function resolveRoll(fight, o) {
     // A plugin may rewrite the die before it is judged (a feature that turns a natural 1 into something else). It is
     // told whose DC the roll is against and may ask what degree any face would give with every modifier in (a
     // substituted d20, a 19 that counts as a critical hit).
-    const rolled = { die: o.die ?? fight.rng.die(20) };
+    const rolled = { die: o.die ?? (fight.rng.d20 ? fight.rng.d20(fight.combatants.indexOf(o.roller)) : fight.rng.die(20)) };
     const fullModifier = o.rollBase + stack(rollMods).total;
     const fullDC = o.dcBase + stack(dcMods).total;
     const degreeAt = (die) => judge(die, fullModifier, fullDC, o.adjustments ?? null);

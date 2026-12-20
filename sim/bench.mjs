@@ -48,7 +48,8 @@ export function benchOf(o = {}) {
     if (!GEAR[gear]) throw new Error(`Unknown gear "${gear}": ${Object.keys(GEAR).join(", ")}`);
     const rest = o.rest ?? BENCH_DEFAULTS.rest;
     if (!RESTS[rest]) throw new Error(`Unknown rest "${rest}": ${Object.keys(RESTS).join(", ")}`);
-    return { party, roster, targeting, gear, rest };
+    // Paired days (run.mjs) are named only when asked for, so every other run's arguments stay as they were.
+    return { party, roster, targeting, gear, rest, ...(o.paired ? { paired: true } : {}) };
 }
 
 /**
