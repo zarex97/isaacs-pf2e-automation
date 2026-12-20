@@ -177,6 +177,7 @@ gh run download <run id> -n report             # then commit the report as usual
 | `sim/engine/fight.mjs` | Initiative, turns, action loss and Shadow turns, dying, persistent damage. **The plugin events are listed here** |
 | `sim/atoms/atom.mjs`, `ledger.mjs` | What an Atom is and how it reads; what each one did. **The Ledger's format is documented there** |
 | `sim/atoms/probe.mjs`, `probe-seat.mjs` | One effect put on a plain character, and the spec that plays them |
+| `sim/layers.mjs`, `layer-seat.mjs` | A class as numbers, features and feats: the Power budget |
 | `sim/atoms/passes.mjs`, `prices.mjs`, `price.mjs` | What the Price book plays, the book, and the calculator |
 | `sim/atoms/basics.mjs`, `audit.mjs`, `rates.mjs` | What the same actions were worth on the basics; abilities used too little or too much; Hit Points into VORP |
 | `sim/engine/sustain.mjs` | Sustained spells: what each keeps on the board, when it lapses, ends or expires. **The `sustain` block is documented here** |
@@ -379,6 +380,15 @@ limit, passive, atoms: [{ atom, size, targets, duration, via }] }`, its Atoms by
   kind's factors where it was not swept itself.
 - The action tax is taken off for every use. It is never a factor: an effect worth 1 for actions worth 3.5 is worth −2.5.
 - What was never measured, or lies outside it, is said in a warning.
+
+### The Power budget
+
+`npm run sim -- sim/layer-seat.mjs --layers` plays every official class in three layers over the same days (`sim/layers.mjs`): its
+**numbers** alone with one plain attack, its **class features** with every feat Slot empty, and its **whole** Default Build. The steps
+say how much of a class is its sheet, its features and its feats, and where a homebrew class's steps fall among the official ones.
+
+They describe a class and prove nothing against it: a feature that pays only with a feat looks small, and a class whose attack is
+unusual compares less well.
 
 ### The Ledger report
 

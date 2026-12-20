@@ -21,6 +21,9 @@ import { addEffect } from "../../sim/rules/conditions.mjs";
 import { createRng } from "../../sim/lib/rng.mjs";
 import { readRemovals, verdictOf } from "../../sim/removal.mjs";
 import { priceOf, typeOf } from "../../sim/atoms/price.mjs";
+import { featSlots, layerOf, plainAttackOf, readLayers, renderLayers } from "../../sim/layers.mjs";
+import { buildSeat } from "../../sim/seat.mjs";
+import { stable } from "../../sim/cache.mjs";
 import { PASSES, pass, SIX } from "../../sim/atoms/passes.mjs";
 import { cornersOf, factor, factorsOf, readPrices, renderPrices } from "../../sim/atoms/prices.mjs";
 import { ATOMS, nameOf, parseForm, withAtom } from "../../sim/atoms/probe.mjs";
@@ -531,6 +534,34 @@ export default async function ({ check, runBuild, seat }) {
         check("price: the range contains the value", whole.low < whole.perFight && whole.perFight < whole.high, true);
         check("price: the calculator's own miss widens it", priceOf(one("prone"), { level: 5, prices, miss: 3 }).high > p(one("prone")).high + 2, true);
         check("price: every Atom's kind is one that is swept", Object.keys(ATOMS).filter((a) => ["foe", "ally", "hurt"].includes(ATOMS[a].on)).filter((a) => !SIX.includes(typeOf(a))), []);
+    }
+
+    /* The Power budget's three layers. */
+    {
+        const wrong = [];
+        const richer = new Set();
+        for (const id of bandClasses()) {
+            const m = await import(`../../sim/classes/${id}.mjs`);
+            for (const l of [1, 5, 10, 15, 20]) {
+                const [n, f, w] = ["numbers", "features", "whole"].map((layer) => layerOf(m, l, layer));
+                if (stable(w) !== stable(buildSeat(m, l, { subclass: m.meta.defaultSubclass, seat: "seat4" }))) wrong.push(`${id} ${l}: whole is not its Default Build`);
+                if (n.actions.length !== 1 || n.plugins || n.reactions || n.resources || n.companions || n.policy) wrong.push(`${id} ${l}: numbers hold more than one attack`);
+                if (typeof n.actions[0].cost === "function" || ["onHit", "onCrit", "effects"].some((k) => n.actions[0][k])) wrong.push(`${id} ${l}: its attack has riders`);
+                if (n.hp !== f.hp || n.ac !== f.ac || stable(n.saves) !== stable(f.saves)) wrong.push(`${id} ${l}: the numbers are not its own`);
+                if (n.hp !== w.hp || n.ac !== w.ac) richer.add(id);
+            }
+        }
+        check("layers: one attack and its own sheet, for every official class at every level", wrong, []);
+        check("layers: only a barbarian's and a cleric's feats change their Hit Points or Armor Class", [...richer], ["barbarian", "cleric"]);
+        const { meta: wizard } = await import("../../sim/classes/wizard.mjs");
+        check("layers: a thesis is not a feat", ["0", "-1", "2"].map((s) => featSlots(wizard).includes(s)), [false, false, true]);
+        const { build: psychic, meta: psychicMeta } = await import("../../sim/classes/psychic.mjs");
+        check("layers: a psychic's plain attack is not its unleashed one", plainAttackOf(psychic(10, { subclass: psychicMeta.defaultSubclass, seat: "seat4" })).damage[0].formula.includes("+"), false);
+        const family = await runFamily({ seatModule: String(new URL("../../sim/layer-seat.mjs", import.meta.url)), subclasses: ["base", "features", "numbers"].map((x) => `fighter:default~${x}`), levels: [10], cells: ["boss-moderate", "squad-moderate"], trials: 60, workers: 2, paired: true });
+        const x = readLayers(family).fighter.levels[10];
+        check("layers: the steps add up to the whole", near(x.numbers.value + x.features.value + x.feats.value, x.whole.value, 1e-6), true);
+        check("layers: a fighter is worth more whole than as bare numbers", x.whole.value > x.numbers.value, true);
+        check("layers: a homebrew class outside every official one is marked", renderLayers({ ours: { levels: { 10: { ...x, whole: { value: 99 } } } }, fighter: { levels: { 10: x } } }, { fighter: { levels: { 10: x } } }).includes("99.0 ▲"), true);
     }
 
     /* Real classes: the books add up, a companion's are its owner's. */
