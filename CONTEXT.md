@@ -236,6 +236,16 @@ second axis (a wizard's thesis, a cleric's deity, a sorcerer's tradition).
 A Build that differs from the Default line at one Slot only. Feats and second axes are measured by Swaps,
 never by searching whole lines.
 
+**Atom**:
+One rule effect on one creature, with how it is delivered, whom it is aimed at and how long it lasts: frightened 1 on a
+Will save, +1 status to attack for a round. A feature is a bundle of Atoms, and the same effect from two classes is one.
+Its cost is not part of it.
+_Avoid_: effect alone, which in pf2e is an item on a sheet.
+
+**Ledger**:
+What each Atom of a Build did in its fights: how often it was used, landed, took part in a roll or a turn and changed it,
+and the credit it earned. It explains a score and never enters one.
+
 **Removal**:
 A Build with one thing taken away, measured against the same Build whole over the same days. What a feature is worth to
 its class.

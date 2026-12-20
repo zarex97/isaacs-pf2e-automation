@@ -11,6 +11,7 @@
  */
 import { createKeyedRng, createRng } from "./lib/rng.mjs";
 import { rate, summarize } from "./lib/stats.mjs";
+import { addBooks, perRound } from "./atoms/ledger.mjs";
 import { runDay } from "./engine/day.mjs";
 import { CREDIT_PILLARS, FEATURE_COUNTS, PILLARS } from "./engine/state.mjs";
 
@@ -50,6 +51,7 @@ export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins 
             budgetFights: cell.budgetFights,
             restMinutes: cell.restMinutes,
             untilHealed: cell.untilHealed,
+            ledger: cell.ledger,
         });
         const fights = day.fights;
         const rounds = fights.reduce((s, f) => s + f.rounds, 0);
@@ -62,6 +64,7 @@ export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins 
         raw.tpk.push(fights.some((f) => f.outcome === "tpk"));
         raw.rounds += rounds;
         addFeatures(raw.features, day.telemetry.features);
+        if (day.telemetry.ledger) addBooks((raw.ledger ??= {}), day.telemetry.ledger.books);
         for (const [seat, pillars] of day.telemetry.seats) {
             raw.seats[seat] ??= Object.fromEntries(PILLARS.map((p) => [p, []]));
             for (const p of PILLARS) raw.seats[seat][p].push(pillars[p] / Math.max(1, rounds));
@@ -77,6 +80,7 @@ export function mergeTrials(blocks) {
         out.trials += r.trials;
         out.rounds += r.rounds ?? 0;
         addFeatures(out.features, Object.entries(r.features ?? {}));
+        if (r.ledger) addBooks((out.ledger ??= {}), r.ledger);
         for (const k of ["ttk", "attrition", "failed", "tpk"]) out[k].push(...r[k]);
         for (const [seat, pillars] of Object.entries(r.seats)) {
             out.seats[seat] ??= Object.fromEntries(PILLARS.map((p) => [p, []]));
@@ -107,6 +111,7 @@ export function summarizeTrials(raw, name) {
         kpis: { ttk: summarize(raw.ttk), attrition: summarize(raw.attrition), failure: rate(raw.failed), tpk: rate(raw.tpk) },
         seats,
         features,
+        ...(raw.ledger ? { ledger: perRound(raw.ledger, rounds) } : {}),
         ...(raw.paired ? { days: { ttk: raw.ttk, attrition: raw.attrition, peak: [], left: [], failed: raw.failed.map(Number), tpk: raw.tpk.map(Number) } } : {}),
     };
 }
