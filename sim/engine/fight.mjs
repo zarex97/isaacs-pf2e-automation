@@ -181,7 +181,7 @@ export class Fight {
 
     /** Perception for everyone, with what an effect adds to it (`initiative`); ties go to the enemies, as pf2e breaks them for the GM's creatures. */
     initiative() {
-        this.rekey(0, 1);
+        if (this.rng.at) this.rekey(0, 1);
         // `warnsAllies` (Scout's Warning): the best such bonus of a side goes to its others.
         const warned = (c) => Math.max(0, ...this.combatants.filter((o) => o !== c && o.side === c.side).map((o) => o.spec.warnsAllies ?? 0));
         const rolls = this.combatants.map((c) => ({ c, v: this.rng.die(20) + (c.spec.perception ?? 0) + (c.effects ?? []).reduce((s, e) => s + (e.initiative ?? 0), 0) + warned(c) + (c.side === "enemy" ? 0.5 : 0) }));
@@ -193,7 +193,6 @@ export class Fight {
 
     /** Dice of their own for a moment of the fight. A turn taken again (a rewind) is begun again, with other dice. */
     rekey(round, slot) {
-        if (!this.rng.at) return;
         const key = `${round}:${slot}`;
         const times = (this.begun.get(key) ?? 0) + 1;
         this.begun.set(key, times);
@@ -201,7 +200,7 @@ export class Fight {
     }
 
     turn(c) {
-        this.rekey(this.round, 10 + this.combatants.indexOf(c));
+        if (this.rng.at) this.rekey(this.round, 10 + this.combatants.indexOf(c));
         // A companion acts when its owner commands it (`commandAction`), inside the owner's turn, unless it is
         // independent; its own turn only keeps its bookkeeping.
         if (c.spec.companionOf && !c.spec.independent) return this.endTurn(c);
