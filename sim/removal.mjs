@@ -9,10 +9,11 @@
  *   verdictOf(loss, margin) "measured", or "too small to measure" — never zero
  *   renderRemovals(…)       the table
  */
+import { SMALLEST, verdictOf } from "./atoms/price-core.mjs";
 import { pairedDelta } from "./run.mjs";
 
-/** The smallest effect worth a figure, in VORP points. */
-export const SMALLEST = 0.5;
+export { SMALLEST, verdictOf };
+
 /** Standard errors to either side that hold the true value nineteen times in twenty. */
 export const MARGIN = 1.96;
 
@@ -22,10 +23,6 @@ export const BASE = "base";
 export function partsOf(name) {
     const at = String(name).indexOf("~");
     return at < 0 ? { subclass: String(name), cut: BASE } : { subclass: name.slice(0, at), cut: name.slice(at + 1) };
-}
-
-export function verdictOf(loss, margin) {
-    return Math.abs(loss) >= SMALLEST && Math.abs(loss) > margin ? "measured" : "too small to measure";
 }
 
 const mean = (xs) => xs.reduce((s, x) => s + x, 0) / Math.max(1, xs.length);
