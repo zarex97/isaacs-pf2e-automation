@@ -27,7 +27,8 @@ import { addCondition, addEffect, cannotMove, concealmentDC, has, modifiersOn, r
 import { applyIWR, instancesOf, readDamage, rollDamage } from "../rules/damage.mjs";
 import { iwrAgainst } from "./iwr.mjs";
 import { rollFormula } from "../rules/dice.mjs";
-import { alliesOf, distance, featureOf, foesOf, grantedBy, hasTrait, isRanged, isUp, reachOf, saveOf, skillOf } from "./state.mjs";
+import { aimOf, atom as makeAtom, atomKey, atomOf, damageAtoms, deliveryOf, modifierAtom } from "../atoms/atom.mjs";
+import { alliesOf, distance, featureOf, foesOf, grantedBy, hasTrait, isRanged, isUp, keyOf, mark, reachOf, saveOf, skillOf } from "./state.mjs";
 import { cornerAt, centreOf, coverBetween, flanks, inArea, inFog, inReach, lineOfEffect, moveToward, pushAway, retreat } from "./grid.mjs";
 import { afflict, expose } from "./affliction.mjs";
 import { escape } from "./holds.mjs";
@@ -279,15 +280,20 @@ function durationFor(d, actor, target) {
     return { of: d.of === "target" ? target.id : actor.id, phase: d.phase ?? "end", turns: d.turns ?? 1 };
 }
 
-/** `feature` labels what the effects are credited to (an action's id, by default the effect's own `feature`). */
-export function applyEffects(fight, actor, target, effects = [], feature = null) {
+/**
+ * `feature` labels what the effects are credited to (an action's id, by default the effect's own `feature`), and `action` is what
+ * delivers them, for their Atoms: the one its actor is performing, if none is named.
+ */
+export function applyEffects(fight, actor, target, effects = [], feature = null, action = actor?.acting ?? null) {
     for (const e of effects ?? []) {
         const who = e.self ? actor : target;
         if (!who || who.dead) continue;
         const label = e.feature ?? feature;
+        const key = keyOf(fight, e, action, label);
         if (e.type === "condition") {
             const before = who.conditions.get(e.slug)?.value ?? 0;
-            const landed = addCondition(who, { slug: e.slug, value: e.value ?? 1, source: actor.id, expiry: durationFor(e.duration, actor, who), feature: label });
+            const landed = addCondition(who, { slug: e.slug, value: e.value ?? 1, source: actor.id, expiry: durationFor(e.duration, actor, who), feature: label, atom: key });
+            if (landed) mark(fight, actor, "landed", label, key);
             // Drained: Hit Points and maximum Hit Points fall by level × the rise in its value.
             if (landed && e.slug === "drained") {
                 const loss = Math.max(0, (who.level ?? 1) * ((e.value ?? 1) - before));
@@ -295,7 +301,8 @@ export function applyEffects(fight, actor, target, effects = [], feature = null)
                 who.hp = Math.min(who.hp, who.maxHp);
             }
         } else if (e.type === "persistent") {
-            who.persistent.push({ formula: e.formula, type: e.damageType ?? "untyped", source: actor.id, feature: label, ...(e.dc ? { dc: e.dc } : {}) });
+            who.persistent.push({ formula: e.formula, type: e.damageType ?? "untyped", source: actor.id, feature: label, ...(key ? { atom: key } : {}), ...(e.dc ? { dc: e.dc } : {}) });
+            mark(fight, actor, "landed", label, key);
         } else if (e.type === "affliction") {
             if (e.sure) afflict(fight, actor, who, e.affliction, e.sure);
             else expose(fight, actor, who, e.affliction);
@@ -307,8 +314,11 @@ export function applyEffects(fight, actor, target, effects = [], feature = null)
             pushAway(fight, who, actor, move.feet);
             who.displacedBy = actor.id;
             who.displacedFeature = label;
+            who.displacedAtom = key;
+            mark(fight, actor, "landed", label, key);
         } else if (e.type === "effect") {
-            addEffect(who, { feature: label, ...e.effect, expiry: durationFor(e.effect.duration, actor, who) }, actor.id);
+            addEffect(who, { feature: label, ...e.effect, expiry: durationFor(e.effect.duration, actor, who), ...viaOf(fight, action, e.effect, e.self) }, actor.id);
+            landedMods(fight, actor, e.effect.feature ?? label, who);
         } else if (e.type === "remove") {
             // Taking a condition off an ally before it ends is Condition averted, credited to who took it off (#155).
             const held = who.conditions.get(e.slug);
@@ -316,7 +326,7 @@ export function applyEffects(fight, actor, target, effects = [], feature = null)
             removeCondition(who, e.slug);
         } else if (e.type === "damage") {
             const amount = Math.floor(rollFormula(e.formula, fight.rng) * (e.multiplier ?? 1));
-            dealDamage(fight, { actor, target: who, byType: new Map([[e.damageType ?? "untyped", amount]]), feature: label });
+            dealDamage(fight, { actor, target: who, byType: new Map([[e.damageType ?? "untyped", amount]]), feature: label, atom: key });
         } else if (e.type === "save") {
             const area = e.area ?? { type: "single" };
             const targets = e.area ? areaTargets(fight, actor, { area }, who) : [who];
@@ -332,7 +342,7 @@ export function applyEffects(fight, actor, target, effects = [], feature = null)
  * seat with raw and effective damage (effective stops at the hit points the target had), the target's with what
  * it took, and its Shield Block with what that prevented. Returns the hit points actually lost.
  */
-export function dealDamage(fight, { actor, target, byType, crit = false, physical = false, feature = null, action = null }) {
+export function dealDamage(fight, { actor, target, byType, crit = false, physical = false, feature = null, action = null, atom = null }) {
     if (!target || target.dead) return 0;
     const { total, resisted } = applyIWR(byType, iwrAgainst(actor, target, action ?? actor?.acting));
     if (resisted) fight.telemetry.add(target.seat, "mitigated", resisted, "resistances");
@@ -350,7 +360,7 @@ export function dealDamage(fight, { actor, target, byType, crit = false, physica
     const effective = Math.min(before, amount);
     if (actor) {
         fight.telemetry.add(actor.seat, "rawDamage", amount);
-        fight.telemetry.add(actor.seat, "effectiveDamage", effective, feature);
+        fight.telemetry.add(actor.seat, "effectiveDamage", effective, feature, fight.telemetry.ledger ? atom ?? damageAtoms(action, byType) : null);
     }
     // Temporary Hit Points are not the party's own: what they absorb is no loss, but damage their giver kept off (#209).
     fight.telemetry.add(target.seat, "damageTaken", effective - fromTemp);
@@ -359,6 +369,44 @@ export function dealDamage(fight, { actor, target, byType, crit = false, physica
     if (target.hp <= 0) knockOut(fight, target, crit, actor);
     else if (valueOf(target, "dying") > 0) worsenDying(fight, target, crit ? 2 : 1, actor);
     return effective;
+}
+
+/** The Atom of an action's own persistent damage, for what it leaves on its target. */
+function persistentAtom(fight, action, { type }) {
+    if (!fight.telemetry?.ledger) return null;
+    const said = [].concat(action.damage ?? [], action.extra ?? []).find((d) => d?.persistent && d.type === type);
+    return { atom: atomKey(atomOf({ type: "persistent", formula: said?.formula ?? "", damageType: type }, action)) };
+}
+
+/** How an action's effect came to its bearer, kept on it for the Atoms of its modifiers (atoms/atom.mjs); nothing where no Ledger is kept. */
+function viaOf(fight, action, effect, self = false) {
+    if (!fight.telemetry?.ledger) return null;
+    return { atomVia: { delivery: deliveryOf(action), aim: self ? "self" : aimOf(action), duration: effect.duration?.turns ?? "open" } };
+}
+
+/** Count an effect's modifiers as landed on `who`, each an Atom of its own; a buff's were aimed at it too (`used`). */
+function landedMods(fight, actor, feature, who, used = false) {
+    if (!fight.telemetry?.ledger) return;
+    const e = who.effects.at(-1);
+    for (const m of e?.modifiers ?? []) {
+        const key = modifierAtom({ type: "untyped", ...m, of: e });
+        if (used) mark(fight, actor, "used", feature, key);
+        mark(fight, actor, "landed", feature, key);
+    }
+}
+
+/** Count an action's Atoms as aimed at `targets` creatures: its damage, and whatever any of its outcomes may put on one. */
+function countUsed(fight, actor, action, targets = 1) {
+    if (!fight.telemetry?.ledger || !targets) return;
+    const feature = featureOf(action);
+    const seen = new Set();
+    const damage = new Map([].concat(action.damage ?? [], action.extra ?? []).filter((d) => typeof d === "string" || !d.persistent).map((d) => [typeof d === "string" ? action.type ?? "untyped" : d.type, 1]));
+    for (const { key } of damageAtoms(action, damage)) if (!seen.has(key)) { seen.add(key); mark(fight, actor, "used", feature, key, targets); }
+    for (const e of [...(action.onHit ?? []), ...(action.onCrit ?? []), ...Object.values(action.effects ?? {}).flat()]) {
+        if (!e || e.type === "effect" || e.type === "save" || e.type === "remove") continue;
+        const key = keyOf(fight, e, action, e.feature ?? feature);
+        if (!seen.has(key)) { seen.add(key); mark(fight, actor, "used", e.feature ?? feature, key, targets); }
+    }
 }
 
 /** A raised shield blocks physical damage up to its Hardness, once per round, as a reaction. */
@@ -419,11 +467,11 @@ function checkDeath(fight, target) {
 }
 
 /** Healing: effective is what the target was missing; healing a dying creature brings it back. */
-export function heal(fight, actor, target, amount, feature = null) {
+export function heal(fight, actor, target, amount, feature = null, atom = null) {
     if (!target || target.dead || amount <= 0) return 0;
     const missing = target.maxHp - target.hp;
     const effective = Math.min(missing, amount);
-    fight.telemetry.add(actor.seat, "effectiveHealing", effective, feature);
+    fight.telemetry.add(actor.seat, "effectiveHealing", effective, feature, atom);
     fight.telemetry.add(actor.seat, "overheal", amount - effective);
     const wasDown = target.hp <= 0;
     target.hp += effective;
@@ -484,6 +532,7 @@ export function strike(fight, actor, choice, { attacksMade = actor.attacksMade, 
     if (!reaction && isRanged(action) && offerReactiveStrikes(fight, actor, "ranged")) return null;
     if (!isUp(actor)) return null;
     const setup = strikeSetup(fight, actor, action, target, { attacksMade });
+    countUsed(fight, actor, action);
     if (setup.flatDC && fight.rng.die(20) < setup.flatDC) return { degree: -1 };
 
     // The weapon's dice and the off-guard-only dice (sneak attack) are rolled apart, so a coalition that loses
@@ -514,7 +563,7 @@ export function strike(fight, actor, choice, { attacksMade = actor.attacksMade, 
         actor,
         kind: "strike",
         valueSources: dmgMods.map((m) => m.source),
-        valueFeatures: dmgMods.map((m) => [m.source, m.feature]),
+        valueFeatures: dmgMods.map((m) => [m.source, m.feature, m]),
         value: (degree, allowed) => Math.min(hpBefore, applyIWR(read(degree, allowed).now, iwrAgainst(actor, target, action)).total) + riders(degree),
     });
     fileCredits(fight, actor, result);
@@ -524,12 +573,13 @@ export function strike(fight, actor, choice, { attacksMade = actor.attacksMade, 
     const { now, persistent } = read(result.degree, everyone);
     const feature = featureOf(action);
     if (result.degree >= SUCCESS) {
+        if (fight.telemetry.ledger) for (const { key } of damageAtoms(action, now)) mark(fight, actor, "landed", feature, key);
         dealDamage(fight, { actor, target, byType: now, crit: result.degree === CRITICAL_SUCCESS, physical, feature, action });
-        for (const p of persistent) target.persistent.push({ formula: String(p.value), type: p.type, source: actor.id, feature });
-        applyEffects(fight, actor, target, action.onHit, feature);
-        if (result.degree === CRITICAL_SUCCESS) applyEffects(fight, actor, target, action.onCrit, feature);
+        for (const p of persistent) target.persistent.push({ formula: String(p.value), type: p.type, source: actor.id, feature, ...persistentAtom(fight, action, p) });
+        applyEffects(fight, actor, target, action.onHit, feature, action);
+        if (result.degree === CRITICAL_SUCCESS) applyEffects(fight, actor, target, action.onCrit, feature, action);
     }
-    applyEffects(fight, actor, target, action.effects?.[DEGREES[result.degree]], feature);
+    applyEffects(fight, actor, target, action.effects?.[DEGREES[result.degree]], feature, action);
     for (const e of actor.effects) if (e.hidden && e.from?.has(target.id) && !e.holdsAfterStrike) e.from.delete(target.id);
     actor.effects = actor.effects.filter((e) => !(e.hidden && e.from && e.from.size === 0));
     fight.emit("strike", { actor, target, action, degree: result.degree });
@@ -550,6 +600,7 @@ export function saveAction(fight, actor, choice) {
             if (target.immuneTo.has(key)) continue;
             target.immuneTo.add(key);
         }
+        countUsed(fight, actor, action);
         const setup = saveSetup(fight, actor, action, target);
         const hpBefore = target.hp + target.temp;
         const value = (degree) => {
@@ -563,16 +614,17 @@ export function saveAction(fight, actor, choice) {
         if (rolled) {
             const mult = (action.basic === false ? (result.degree <= 1 ? (result.degree === 0 ? 2 : 1) : 0) : BASIC_SAVE[result.degree]) * (action.damageMultiplier ?? 1);
             const { now } = readDamage(rolled, { multiplier: mult });
+            if (fight.telemetry.ledger) for (const { key } of damageAtoms(action, now)) mark(fight, actor, "landed", feature, key);
             dealDamage(fight, { actor, target, byType: now, crit: result.degree === 0, feature, action });
             // Persistent instances land on a failure, doubled on a critical failure.
             if (result.degree <= 1) {
                 for (const inst of instances.filter((i) => i.persistent)) {
                     const formula = result.degree === 0 ? `${inst.formula}+${inst.formula}` : inst.formula;
-                    target.persistent.push({ formula, type: inst.type, source: actor.id, feature });
+                    target.persistent.push({ formula, type: inst.type, source: actor.id, feature, ...persistentAtom(fight, action, inst) });
                 }
             }
         }
-        applyEffects(fight, actor, target, action.effects?.[DEGREES[result.degree]], feature);
+        applyEffects(fight, actor, target, action.effects?.[DEGREES[result.degree]], feature, action);
         results.push(result);
     }
     fight.emit("save", { actor, action, results });
@@ -583,26 +635,33 @@ export function checkAction(fight, actor, choice) {
     const { action } = choice;
     const target = choice.targets[0];
     if (!target || !isUp(target)) return null;
+    countUsed(fight, actor, action);
     const setup = checkSetup(fight, actor, action, target);
     const worth = effectsByDegree(fight, actor, target, (d) => action.effects?.[DEGREES[d]]);
     const result = resolveRoll(fight, { ...setup, actor, kind: "check", value: (degree) => worth(degree) });
     fileCredits(fight, actor, result);
     if (traitsOf(action).has("attack")) actor.attacksMade += 1;
     if (action.oncePerTarget) target.immuneTo.add(`${action.id}:${actor.id}`);
-    applyEffects(fight, actor, target, action.effects?.[DEGREES[result.degree]], featureOf(action));
+    applyEffects(fight, actor, target, action.effects?.[DEGREES[result.degree]], featureOf(action), action);
     fight.emit("check", { actor, target, action, degree: result.degree });
     return result;
 }
 
 export function healAction(fight, actor, choice) {
     const amount = rollFormula(choice.action.formula, fight.rng);
-    for (const t of choice.targets) heal(fight, actor, t, amount, featureOf(choice.action));
+    const { action } = choice;
+    const key = fight.telemetry.ledger ? atomKey(makeAtom({ kind: "healing", size: action.formula, aim: aimOf(action) })) : null;
+    for (const t of choice.targets) {
+        mark(fight, actor, "used", featureOf(action), key);
+        if (heal(fight, actor, t, amount, featureOf(action), key) > 0) mark(fight, actor, "landed", featureOf(action), key);
+    }
 }
 
 export function buffAction(fight, actor, choice) {
     const { effect } = choice.action;
     for (const t of choice.targets) {
-        addEffect(t, { feature: featureOf(choice.action), ...effect, expiry: durationFor(effect.duration, actor, t) }, actor.id);
+        addEffect(t, { feature: featureOf(choice.action), ...effect, expiry: durationFor(effect.duration, actor, t), ...viaOf(fight, choice.action, effect) }, actor.id);
+        landedMods(fight, actor, effect.feature ?? featureOf(choice.action), t, true);
     }
 }
 

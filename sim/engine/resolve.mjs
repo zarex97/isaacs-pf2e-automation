@@ -14,6 +14,8 @@
 import { judge } from "../rules/degree.mjs";
 import { stack, touching } from "../rules/modifiers.mjs";
 import { modifiersOn } from "../rules/conditions.mjs";
+import { modifierAtom } from "../atoms/atom.mjs";
+import { mark } from "./state.mjs";
 
 /** Beyond this many helpers on one roll, credit falls back to leave-one-out rather than 2^n coalitions. */
 const EXACT_LIMIT = 8;
@@ -87,11 +89,12 @@ export function resolveRoll(fight, o) {
 
     // The feature each helper's credit is filed under: the first labelled modifier it brought to this roll.
     const features = new Map();
-    for (const m of [...rollMods, ...dcMods]) if (m.source != null && m.feature && !features.has(m.source)) features.set(m.source, m.feature);
-    for (const [s, f] of o.valueFeatures ?? []) if (!features.has(s)) features.set(s, f);
+    const first = new Map();
+    for (const m of [...rollMods, ...dcMods]) if (m.source != null && m.feature && !features.has(m.source)) { features.set(m.source, m.feature); first.set(m.source, m); }
+    for (const [s, f, m] of o.valueFeatures ?? []) if (!features.has(s)) { features.set(s, f); if (m) first.set(s, m); }
 
     fight.emit("rollJudged", { actor: o.actor, roller: o.roller, die: rolled.die, degree, modifier, dc });
-    return { die: rolled.die, degree, modifier, dc, credits, shifts, rollMods, dcMods, features };
+    return { die: rolled.die, degree, modifier, dc, credits, shifts, rollMods, dcMods, features, first };
 }
 
 const FACTORIAL = [1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880];
@@ -126,15 +129,26 @@ export function shapley(players, worth) {
 
 /** File a roll's credits under the right pillar for each source's seat. */
 export function fileCredits(fight, actor, result) {
+    const kept = !!fight.telemetry.ledger;
+    const atomOfSource = (source) => { const m = kept && result.first?.get(source); return m ? modifierAtom(m) : null; };
     for (const [source, value] of result.credits) {
         const c = fight.byId.get(source);
         if (!c) continue;
         const feature = result.features?.get(source) ?? null;
-        if (c.side === actor.side) fight.telemetry.add(c.seat, "contributed", value, feature);
-        else fight.telemetry.add(c.seat, "mitigated", -value, feature);
+        if (c.side === actor.side) fight.telemetry.add(c.seat, "contributed", value, feature, atomOfSource(source));
+        else fight.telemetry.add(c.seat, "mitigated", -value, feature, atomOfSource(source));
     }
     for (const source of result.shifts.keys()) {
         const c = fight.byId.get(source);
         if (c) fight.telemetry.add(c.seat, "degreeShifts", 1);
+    }
+    if (!kept) return;
+    // Every modifier that was on the roll took part in it; the ones whose helper turned it, changed it.
+    for (const m of [...result.rollMods, ...result.dcMods]) {
+        const c = m.source != null && m.feature ? fight.byId.get(m.source) : null;
+        if (!c) continue;
+        const key = modifierAtom(m);
+        mark(fight, c, "triggered", m.feature, key);
+        if (result.shifts.has(m.source) && result.first.get(m.source) === m) mark(fight, c, "changed", m.feature, key);
     }
 }

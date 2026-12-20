@@ -13,6 +13,8 @@
  */
 import { has } from "../rules/conditions.mjs";
 import { distance as gridDistance } from "./grid.mjs";
+import { atomKey, atomOf, plainAtom } from "../atoms/atom.mjs";
+import * as L from "../atoms/ledger.mjs";
 
 /** A position on the grid (engine/grid.mjs); a bare number is feet along the y axis, as the line it replaced read. */
 export function asPosition(p) {
@@ -159,9 +161,13 @@ export const FEATURE_COUNTS = ["actionsSaved"];
  * effect's or condition's `feature`, a plugin's own label) — the report's "top features by Counterfactual credit".
  */
 export class Telemetry {
-    constructor() {
+    /** @param o.ledger the Ledger to keep (atoms/ledger.mjs), or null: which Atom did what, for a run that asks (`--ledger`) */
+    constructor({ ledger = null } = {}) {
         this.seats = new Map();
         this.features = new Map();
+        if (ledger) this.ledger = ledger;
+        // The round being fought, for when a credit was earned; 0 between fights.
+        this.round = 0;
     }
 
     seat(name) {
@@ -169,9 +175,13 @@ export class Telemetry {
         return this.seats.get(name);
     }
 
-    add(name, pillar, amount, feature = null) {
+    /** `atom` is the credit's Atom, as a key or a list of `{ key, share }`; without one it is filed under the feature's own name. */
+    add(name, pillar, amount, feature = null, atom = null) {
         if (!amount) return;
         this.seat(name)[pillar] += amount;
+        if (this.ledger && CREDIT_PILLARS.includes(pillar)) {
+            for (const { key, share } of Array.isArray(atom) && atom.length ? atom : [{ key: typeof atom === "string" ? atom : plainAtom(pillar, feature), share: 1 }]) L.credit(this.ledger, name, feature, key, pillar, amount * share, this.round);
+        }
         if (!feature || !(CREDIT_PILLARS.includes(pillar) || FEATURE_COUNTS.includes(pillar))) return;
         let byFeature = this.features.get(name);
         if (!byFeature) this.features.set(name, (byFeature = new Map()));
@@ -180,6 +190,15 @@ export class Telemetry {
         byFeature.set(feature, row);
     }
 }
+
+/** Count how far an Atom got (`used`, `landed`, `triggered`, `changed`), where a Ledger is kept. */
+export function mark(fight, c, stage, feature, key, n = 1) {
+    const ledger = fight.telemetry?.ledger;
+    if (ledger && c && key) L[stage](ledger, c.seat, feature, key, n);
+}
+
+/** The key of what an effect of `action` puts on a creature, or null where no Ledger is kept. */
+export const keyOf = (fight, effect, action, feature) => (fight.telemetry?.ledger ? atomKey(atomOf(effect, action, feature)) : null);
 
 /** The feature an action is credited to: its own `feature` label, or its id. */
 export function featureOf(action) {

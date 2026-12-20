@@ -11,6 +11,7 @@ import { rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_FAILURE, CRITICAL_SUCCESS, SUCCESS, degreeDistribution, judge } from "../rules/degree.mjs";
 import { Fight } from "./fight.mjs";
 import { Telemetry, makeCombatant } from "./state.mjs";
+import { newLedger } from "../atoms/ledger.mjs";
 
 /**
  * @param o.party       party specs
@@ -20,12 +21,13 @@ import { Telemetry, makeCombatant } from "./state.mjs";
  * @param o.restMinutes minutes of rest between fights (default 10)
  * @param o.untilHealed whether those minutes are a limit, the party resting until it is healed (see `rest`)
  * @param o.severe      whether the fights are Severe (an extra slot each)
+ * @param o.ledger      keep a Ledger (atoms/ledger.mjs): true for every seat, or the seats to keep it for
  * @param o.roundCap, o.startDistance, o.targeting — passed to each Fight
  */
 export function runDay(o) {
     // A companion (an animal companion, an eidolon, a construct) is an extra combatant on its owner's seat (#128).
     const party = o.party.flatMap((s) => [makeCombatant(s), ...(s.companions ?? []).map((c) => makeCombatant({ ...c, side: s.side, seat: s.seat ?? s.id, companionOf: s.id }))]);
-    const telemetry = new Telemetry();
+    const telemetry = new Telemetry({ ledger: o.ledger ? newLedger(Array.isArray(o.ledger) ? o.ledger : null) : null });
     // Every seat reports every day, zeros included, or a quiet day would drop out of the averages.
     for (const c of party) telemetry.seat(c.seat);
     telemetry.seat("enemies");
@@ -52,6 +54,7 @@ export function runDay(o) {
         const result = fight.run();
         fights.push(result);
         settle(party);
+        telemetry.round = 0;
         if (result.outcome === "tpk") break;
         o.rng.at?.(i + 1, 0, 2);
         if (i < o.encounters.length - 1) rest(party, o.rng, o.restMinutes ?? 10, fight, { untilHealed: o.untilHealed });

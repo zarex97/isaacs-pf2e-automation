@@ -171,6 +171,7 @@ gh run download <run id> -n report             # then commit the report as usual
 | `sim/engine/resolve.mjs` | One d20 against one DC, then Counterfactual credit over the helpers |
 | `sim/engine/ev.mjs` | Exact expected values over the d20, from the same setup the real roll uses |
 | `sim/engine/fight.mjs` | Initiative, turns, action loss and Shadow turns, dying, persistent damage. **The plugin events are listed here** |
+| `sim/atoms/atom.mjs`, `ledger.mjs` | What an Atom is and how it reads; what each one did. **The Ledger's format is documented there** |
 | `sim/engine/sustain.mjs` | Sustained spells: what each keeps on the board, when it lapses, ends or expires. **The `sustain` block is documented here** |
 | `sim/engine/affliction.mjs` | Poisons and diseases with stages: exposure, saves, the worth of a dose. **The affliction format is documented here**; only the Alchemist's poisons use it so far (#205) |
 | `sim/engine/day.mjs` | Fights in a row, slot rationing, Refocus and Treat Wounds between them |
@@ -297,6 +298,27 @@ unmodelled list. `--json` keeps the raw rows.
     `choice.countered` on an `actionStart`.
 - **Per-class checks**: each class batch adds its ordering checks as `build/sim-checks/<class>.mjs`, which
   `build/test-sim.mjs` runs.
+
+## The Ledger
+
+`--ledger` keeps what every Atom of the class under test did (`sim/atoms/`, ADR 0014), in the rows `--json` writes:
+`row.test.ledger.seat4[feature][atom]`, each figure a round fought.
+
+| Field | What it counts |
+| --- | --- |
+| `used` | Times it was aimed at a creature by an action |
+| `landed` | Times it was put on one, or hit |
+| `triggered` | Rolls it was part of, and turns it weighed on |
+| `changed` | Of those, the ones that came out otherwise because of it |
+| `credit` | Hit Points by pillar: the ones the pillars hold, split |
+| `rounds` | The same credit by when it was earned: between fights, 1st, 2nd, 3rd round, later |
+
+- An Atom is read off the engine's own data (`atomOf`, `modifierAtom`, `damageAtoms`): a condition and its value, a modifier
+  and its kind, a Strike's dice apart from its runes'. `describe(key)` says it in words.
+- Credit a plugin records itself (a champion's reaction) has no finer Atom: it is filed under its feature's name.
+- A feature's Atoms add up to its credit. Nothing is added to it, and the fights are the same with it on or off.
+- When one helper brings two modifiers to a roll, the first labelled one is credited, as the features report has it.
+- It costs about 1% of a run's time.
 
 ## Removals
 

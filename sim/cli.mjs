@@ -14,6 +14,8 @@
  * `--paired` gives each simulated day a seed of its own and keeps every day's result (`--json`), so two Builds can be compared
  * day by day (run.mjs, pairedDelta): a small difference shows through the noise the two share.
  *
+ * `--ledger` keeps what each Atom of the class under test did (sim/atoms/): in the rows `--json` writes.
+ *
  * `--removal` runs a removal spec (sim/removal.mjs): a Build without each of its features, over paired days, and what each loses.
  *
  * `--shard k/n` runs one Shard of a Spread run: only its own cells, into the cache, and no report. `--cache-only`
@@ -39,7 +41,7 @@ const flag = (name, fallback) => {
     const i = args.indexOf(`--${name}`);
     return i >= 0 ? args[i + 1] : fallback;
 };
-const BARE = new Set(["--family", "--no-band", "--swaps", "--no-confirm", "--cache-only", "--paired", "--removal"]);
+const BARE = new Set(["--family", "--no-band", "--swaps", "--no-confirm", "--cache-only", "--paired", "--removal", "--ledger"]);
 const target = args.find((a, i) => !a.startsWith("--") && (i === 0 || !args[i - 1].startsWith("--") || BARE.has(args[i - 1])));
 if (!target) {
     console.error("usage: npm run sim -- <class | path/to/spec.mjs> [--subclass id | --family] [--levels 1,5] [--cells …] [--trials n] [--out file.md]");
@@ -70,6 +72,7 @@ const common = {
     gear: flag("gear"),
     rest: flag("rest"),
     paired: args.includes("--paired") || args.includes("--removal"),
+    ledger: args.includes("--ledger"),
     onProgress: (done, total, label) => process.stderr.write(`\r  ${done}/${total} ${label}`.padEnd(70)),
 };
 const started = Date.now();

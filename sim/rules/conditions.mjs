@@ -66,11 +66,11 @@ export function cannotMove(c) {
 const VALUED = new Set(["frightened", "sickened", "clumsy", "enfeebled", "slowed", "stunned", "dying", "wounded", "doomed", "drained", "stupefied", "quickened"]);
 
 /** pf2e: the same condition at a higher value replaces it; a lower one changes nothing. */
-export function addCondition(c, { slug, value = 1, source = null, expiry = null, feature = null }) {
+export function addCondition(c, { slug, value = 1, source = null, expiry = null, feature = null, atom = null }) {
     const held = c.conditions.get(slug);
     const v = VALUED.has(slug) ? value : 1;
     if (held && held.value >= v) return false;
-    c.conditions.set(slug, { slug, value: v, source, expiry, feature });
+    c.conditions.set(slug, { slug, value: v, source, expiry, feature, ...(atom ? { atom } : {}), ...(expiry ? { lasts: expiry.turns } : {}) });
     return true;
 }
 
@@ -89,7 +89,8 @@ export function has(c, slug) {
 /** An effect with its own modifiers: `{ slug, modifiers: [{ domains, value, type }], expiry, concealed? }`. */
 export function addEffect(c, effect, source) {
     c.effects = c.effects.filter((e) => !(e.slug === effect.slug && e.source === source));
-    c.effects.push({ ...effect, source });
+    // `lasts` is the duration it came with: its expiry counts down.
+    c.effects.push({ ...effect, source, ...(effect.expiry ? { lasts: effect.expiry.turns } : {}) });
 }
 
 /** Every situational modifier on `c`, with its source. */
@@ -97,12 +98,12 @@ export function modifiersOn(c) {
     const out = [];
     for (const cond of c.conditions.values()) {
         const make = TABLE[cond.slug];
-        if (make) for (const m of make(cond.value)) out.push({ ...m, source: cond.source, feature: cond.feature ?? null });
+        if (make) for (const m of make(cond.value)) out.push({ ...m, source: cond.source, feature: cond.feature ?? null, of: { conditionOf: cond } });
     }
     for (const e of c.effects) {
         // A modifier that holds only while its owner carries another effect (a stance's, a rage's): ADR 0012's compiler.
         if (e.requiresEffect && !c.effects.some((x) => x.slug === e.requiresEffect)) continue;
-        for (const m of e.modifiers ?? []) out.push({ slug: e.slug, type: "untyped", ...m, source: e.source, feature: e.feature ?? e.slug });
+        for (const m of e.modifiers ?? []) out.push({ slug: e.slug, type: "untyped", ...m, source: e.source, feature: e.feature ?? e.slug, of: e });
     }
     return out;
 }

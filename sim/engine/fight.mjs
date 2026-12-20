@@ -24,7 +24,8 @@ import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS, judge } from "../rules/degree.mjs";
 import { bestSustain, choose as greedyChoose, conditionPrice, effectsWorth, isPricing, planValue, priorityOf, threatPerAction } from "../policy/greedy.mjs";
 import { dealDamage, execute, strike as strikeAction, sustainSpell } from "./actions.mjs";
-import { grantedBy, Telemetry, alliesOf, foesOf, isRanged, isUp, makeCombatant, reachOf, saveOf, skillOf } from "./state.mjs";
+import { conditionAtom } from "../atoms/atom.mjs";
+import { grantedBy, mark, Telemetry, alliesOf, foesOf, isRanged, isUp, makeCombatant, reachOf, saveOf, skillOf } from "./state.mjs";
 import { dropAll, expire, lapse } from "./sustain.mjs";
 import { grabbedFails } from "./holds.mjs";
 import { tickAfflictions } from "./affliction.mjs";
@@ -112,6 +113,7 @@ export class Fight {
         let outcome = "timeout";
         while (this.round < this.roundCap) {
             this.round += 1;
+            this.telemetry.round = this.round;
             for (let i = 0; i < order.length; i++) {
                 const c = order[i];
                 if (this.history && !c.dead && (any || c.spec.rewinds)) this.history.set(c.id, [...(this.history.get(c.id) ?? []).slice(-1), snapshot(this, { of: c.id })]);
@@ -297,7 +299,7 @@ export class Fight {
             stunned.value -= fromStun;
             if (stunned.value <= 0) c.conditions.delete("stunned");
         }
-        this.creditDenial(source, lost, shadow, by.feature);
+        this.creditDenial(source, lost, shadow, by.feature, by);
         this.emit("actionsLost", { actor: c, lost, source, shadow });
     }
 
@@ -318,7 +320,7 @@ export class Fight {
         const shadow = planValue(this, c, actions);
         c.conditions = held;
         this.memo = new Map();
-        this.creditDenial(cond.source, actions, shadow, cond.feature);
+        this.creditDenial(cond.source, actions, shadow, cond.feature, cond);
         this.emit("actionsLost", { actor: c, lost: actions, source: cond.source, shadow });
         if (slug === "fleeing") {
             const near = foesOf(this, c).filter(isUp).sort((a, b) => this.dist(c, a) - this.dist(c, b))[0];
@@ -369,7 +371,7 @@ export class Fight {
             const free = planValue(this, c, c.actionsLeft);
             c.conditions = held;
             this.memo = new Map();
-            if (free > now) this.creditDenial(cond.source, 0, free - now, cond.feature);
+            if (free > now) this.creditDenial(cond.source, 0, free - now, cond.feature, cond);
         }
     }
 
@@ -402,7 +404,7 @@ export class Fight {
         if (!cond || !action.spell) return false;
         if (judge(this.rng.die(20), 0, 5 + cond.value) >= SUCCESS) return false;
         const cost = action.cost ?? 1;
-        this.creditDenial(cond.source, cost, cost * threatPerAction(this, c), cond.feature);
+        this.creditDenial(cond.source, cost, cost * threatPerAction(this, c), cond.feature, cond);
         this.emit("actionDisrupted", { actor: c, action });
         return true;
     }
@@ -412,16 +414,20 @@ export class Fight {
         const cond = grabbedFails(this, c, traits);
         if (!cond) return false;
         const cost = typeof action.cost === "number" ? action.cost : 1;
-        this.creditDenial(cond.source, cost, cost * threatPerAction(this, c), cond.feature);
+        this.creditDenial(cond.source, cost, cost * threatPerAction(this, c), cond.feature, cond);
         this.emit("actionDisrupted", { actor: c, action });
         return true;
     }
 
-    creditDenial(source, actions, value, feature = null) {
+    /** `by` is the condition that took the actions, or an Atom's key: what the Ledger files it under. */
+    creditDenial(source, actions, value, feature = null, by = null) {
         const s = this.byId.get(source);
         if (!s || s.side === undefined) return;
         this.telemetry.add(s.seat, "actionsDenied", actions);
-        this.telemetry.add(s.seat, "denialValue", Math.max(0, value), feature);
+        const key = this.telemetry.ledger ? (typeof by === "string" ? by : by ? conditionAtom(by) : null) : null;
+        this.telemetry.add(s.seat, "denialValue", Math.max(0, value), feature, key);
+        mark(this, s, "triggered", feature, key);
+        if (value > 0) mark(this, s, "changed", feature, key);
     }
 
     /** Standing up from prone, or Striding back after a shove, is an action someone else made it spend. */
@@ -429,8 +435,9 @@ export class Fight {
         const kind = choice.action.kind;
         let source = null;
         let feature = null;
-        if (kind === "stand") ({ source = null, feature = null } = c.conditions.get("prone") ?? {});
-        else if (kind === "stride" && c.displacedBy) [source, feature] = [c.displacedBy, c.displacedFeature ?? null];
+        let by = null;
+        if (kind === "stand") ({ source = null, feature = null } = by = c.conditions.get("prone") ?? {});
+        else if (kind === "stride" && c.displacedBy) [source, feature, by] = [c.displacedBy, c.displacedFeature ?? null, c.displacedAtom ?? null];
         if (kind === "stride") c.displacedBy = null;
         // Kited (#156): a foe that stepped out of this creature's reach made it spend this Stride to close again —
         // the damage that action would have dealt is damage the foe avoided by where it stood.
@@ -444,7 +451,7 @@ export class Fight {
         }
         if (!source || source === c.id) return;
         const shadow = planValue(this, c, c.actionsLeft) - planValue(this, c, c.actionsLeft - 1);
-        this.creditDenial(source, 1, shadow, feature);
+        this.creditDenial(source, 1, shadow, feature, by);
         this.emit("actionsLost", { actor: c, lost: 1, source, shadow });
     }
 
@@ -549,7 +556,7 @@ export class Fight {
         for (const p of largest.values()) {
             const amount = rollFormula(p.formula, this.rng);
             const actor = this.byId.get(p.source) ?? null;
-            dealDamage(this, { actor, target: c, byType: new Map([[p.type, amount]]), feature: p.feature ?? null });
+            dealDamage(this, { actor, target: c, byType: new Map([[p.type, amount]]), feature: p.feature ?? null, atom: p.atom ?? null });
             if (this.rng.die(20) < (p.dc ?? 15)) keep.push(p);
         }
         c.persistent = c.dead ? [] : keep;
