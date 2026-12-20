@@ -10,14 +10,16 @@
  *     lasted                                creature-rounds it was on somebody
  *     inside                                hit points of the owner's own damage that came from it (its own bonus, its own reroll), or
  *                                           that a Stride it saved made room for: counted in the totals already, so told apart
+ *     lent                                  hit points of its credit that came of another ability's use: a shot fired by Hunted Shot
  *     waste: { overkill, overheal }         hit points past 0, or past the maximum
  *            { unused }                     rounds it had left when its bearer died or the fight ended
  *            { stackedUnder, stackedOver }  hit points it would have earned had a better one of its type not covered it, by whose;
  *                                           and what it covered of others', by whose
  *   }
  *
- * Beside the books, `spent[seat][feature] = { uses, actions, reactions, focus, slots: { [rank]: n }, basic }`: what its uses cost,
- * `basic` being what the same actions were worth on the basics (basics.mjs), in hit points of damage.
+ * Beside the books, `spent[seat][feature] = { uses, actions, reactions, focus, slots: { [rank]: n }, basic, plain, along }`: what its uses cost,
+ * `basic` being what the same actions were worth on the basics (basics.mjs), in hit points of damage (`plain` the part of it spent on the basics themselves), and `along: { [pillar]: hit
+ * points }` what the seat's other features earned during them (a Strike's bonuses are credited to whoever gave them).
  *
  * And `choices[seat] = { turns, actions: { [feature]: { offered, chosen } } }`: what its policy had to choose from and took, once
  * a turn each (audit.mjs).
@@ -37,7 +39,7 @@ const kept = (ledger, seat) => !ledger.seats || ledger.seats.includes(seat);
 function line(ledger, seat, feature, key) {
     const features = (ledger.books[seat] ??= {});
     const atoms = (features[feature ?? "unnamed"] ??= {});
-    return (atoms[key] ??= { used: 0, landed: 0, triggered: 0, changed: 0, lasted: 0, inside: 0, credit: {}, rounds: new Array(ROUNDS).fill(0), waste: {} });
+    return (atoms[key] ??= { used: 0, landed: 0, triggered: 0, changed: 0, lasted: 0, inside: 0, lent: 0, credit: {}, rounds: new Array(ROUNDS).fill(0), waste: {} });
 }
 
 const count = (stage) => (ledger, seat, feature, key, n = 1) => {
@@ -49,6 +51,7 @@ export const triggered = count("triggered");
 export const changed = count("changed");
 export const lasted = count("lasted");
 export const inside = count("inside");
+export const lent = count("lent");
 
 /** What an Atom did for nothing: `why` is a kind of waste, and `other` whose Atom covered it or was covered by it. */
 export function waste(ledger, seat, feature, key, why, amount, other = null) {
@@ -66,15 +69,24 @@ export function credit(ledger, seat, feature, key, pillar, amount, round = 0) {
 }
 
 /** A use of a feature, and what it cost. */
-export function spend(ledger, seat, feature, { actions = 0, reactions = 0, focus = 0, rank = null, basic = 0 }) {
+export function spend(ledger, seat, feature, { actions = 0, reactions = 0, focus = 0, rank = null, basic = 0, plain = false }) {
     if (!ledger || !kept(ledger, seat)) return;
-    const s = ((ledger.spent[seat] ??= {})[feature ?? "unnamed"] ??= { uses: 0, actions: 0, reactions: 0, focus: 0, slots: {}, basic: 0 });
+    const s = ((ledger.spent[seat] ??= {})[feature ?? "unnamed"] ??= { uses: 0, actions: 0, reactions: 0, focus: 0, slots: {}, basic: 0, plain: 0 });
     s.uses += 1;
     s.actions += actions;
     s.reactions += reactions;
     s.focus += focus;
     s.basic += basic;
+    if (plain) s.plain += basic;
     if (rank != null) s.slots[rank] = (s.slots[rank] ?? 0) + 1;
+}
+
+/** What another of the seat's features earned while `feature` was being used. */
+export function along(ledger, seat, feature, pillar, amount) {
+    const s = ledger?.spent[seat]?.[feature];
+    if (!s) return;
+    s.along ??= {};
+    s.along[pillar] = (s.along[pillar] ?? 0) + amount;
 }
 
 /** A seat's turn begins, or an action is offered to it or taken by it in that turn. */

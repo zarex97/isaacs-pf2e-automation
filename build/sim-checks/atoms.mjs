@@ -4,6 +4,8 @@
  */
 import { readdirSync } from "node:fs";
 import { atomFrom, atomKey, atomOf, describe } from "../../sim/atoms/atom.mjs";
+import { runFamily } from "../../sim/family.mjs";
+import { compareWithRemovals, ledgerOf, netOf, rankAgreement, renderLedger, yieldOf } from "../../sim/atoms/report.mjs";
 import { overused, rarelyUsed } from "../../sim/atoms/audit.mjs";
 import { choose, planValue } from "../../sim/policy/greedy.mjs";
 import { basicWorth, basicsOf } from "../../sim/atoms/basics.mjs";
@@ -318,6 +320,39 @@ export default async function ({ check, runBuild, seat }) {
         const fighter = detail.builds.find((x) => x.cls === "fighter").at[5]["boss-moderate"];
         check("band: its details hold each Build's own score, and the other one", [fighter.score === band.cells[5]["boss-moderate"].members.fighter, Number.isFinite(fighter.scorePeak), Number.isFinite(fighter.p10), fighter.pillars.damage > 0], [true, true, true, true]);
         check("band: a class with Subclasses is read by them", rowsOf(detail).map((r) => r.cls), ["fighter", ...Object.keys(band.families.cleric[5]["boss-moderate"].members).map(() => "cleric")]);
+    }
+
+    /* The Ledger report. */
+    {
+        const flat = { damage: 1, help: 1, protection: 1, healing: 0.5, denial: 1, toughness: 0, error: { damage: 0.1, help: 0.1, protection: 0.1, healing: 0.1, denial: 0.1, toughness: 0 } };
+        check("report: ten Hit Points healed and ten dealt are not the same", [netOf({ credit: { effectiveHealing: 10 } }, flat).value, netOf({ credit: { effectiveDamage: 10 } }, flat).value], [5, 10]);
+        const strike = netOf({ credit: { effectiveDamage: 6 }, along: { effectiveDamage: 3 }, basic: 9 }, flat);
+        check("report: a Strike is judged on its bonuses too, whoever gave them", [strike.gross, strike.value, strike.error], [6, 0, 0]);
+        const rates = { 5: { "boss-moderate": flat, "squad-moderate": flat } };
+        const family = await runFamily({ seatModule: seat("fighter"), subclasses: [undefined], levels: [5], cells: ["boss-moderate", "squad-moderate"], trials: 150, workers: 2, ledger: true, paired: true });
+        const l = ledgerOf(family.rows, rates)[undefined][5];
+        const nets = l.features.map((f) => f.net?.value ?? -Infinity);
+        check("report: features go by their net, the best first", nets, [...nets].sort((a, b) => b - a));
+        const seatCredit = (row) => Object.values(row.test.ledger.seat4).flatMap((atoms) => Object.values(atoms)).reduce((s, x) => s + creditOf(x), 0);
+        check("report: the Atoms hold the whole credit", near(l.atoms.reduce((s, x) => s + x.hp, 0), family.rows.reduce((s, r) => s + seatCredit(r), 0) / 2, 1e-6), true);
+        const md = renderLedger({ meta: { name: "Fighter" }, family, rates });
+        check("report: it says there are no rates when there are none", [md.includes("no exchange rates"), renderLedger({ meta: {}, family, rates: null }).includes("no exchange rates")], [false, true]);
+        check("report: every table row has its columns", md.split("\n").filter((x) => x.startsWith("|")).every((x) => [8, 10].includes(x.replaceAll("\\|", "").split("|").length - 1)), true);
+        check("report: a plain Strike nets nothing", Math.abs(l.features.find((f) => f.feature === "longsword" || f.feature === "greatsword").net.value) < 0.5, true);
+        const bow = await runFamily({ seatModule: seat("ranger"), subclasses: ["flurry"], levels: [5], cells: ["boss-moderate"], trials: 60, workers: 2, ledger: true, paired: true });
+        const { ledger: { seat4: books }, spent: { seat4: spent } } = bow.rows[0].test;
+        check("report: what Hunted Shot's arrows did is lent by the bow, and no more than the bow earned", (({ lent, all }) => [lent > 0, near(lent, spent["hunted-shot"].along.effectiveDamage, 1.5), lent <= all])({ lent: Object.values(books.longbow).reduce((s, x) => s + x.lent, 0), all: Object.values(books.longbow).reduce((s, x) => s + creditOf(x), 0) }), [true, true, true]);
+        check("report: a Stride has no net of its own", l.features.find((f) => f.feature === "stride").net, null);
+        check("report: with no basics played, they are taken as planned", yieldOf({}, {}), 1);
+    }
+    {
+        const ledger = { 5: { features: [["Alpha", 3], ["Beta Wave (Red)", 2], ["Gamma", 1], ["Delta One", 4], ["Delta Two", 4]].map(([feature, value]) => ({ feature, net: { value, error: 0 } })) } };
+        const cuts = (...losses) => ["alpha (1)", "beta-wave (4)", "Gamma"].map((cut, i) => ({ cut, loss: losses[i], margin: 0.5 }));
+        check("report: the same order as the removals agrees wholly, the reverse not at all", [compareWithRemovals(ledger, cuts(9, 5, 1)).agreement, compareWithRemovals(ledger, cuts(1, 5, 9)).agreement], [1, -1]);
+        check("report: the widest disagreement comes first", compareWithRemovals(ledger, cuts(3.5, 9, 1)).misses[0].feature, "beta-wave (4)");
+        const grouped = compareWithRemovals(ledger, [{ cut: "every Delta", loss: 8, margin: 1 }, { cut: "all feats", loss: 20, margin: 1 }], { "every Delta": ["Delta"] });
+        check("report: a cut may take several features, and one with none is said to have none", [grouped.misses[0].net, grouped.unmatched], [8, ["all feats"]]);
+        check("report: ties share their place", rankAgreement([1, 1, 2], [5, 5, 9]), 1);
     }
 
     /* Real classes: the books add up, a companion's are its owner's. */

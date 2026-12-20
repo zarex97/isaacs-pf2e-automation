@@ -28,7 +28,7 @@ import { applyIWR, instancesOf, readDamage, rollDamage } from "../rules/damage.m
 import { iwrAgainst } from "./iwr.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { aimOf, atom as makeAtom, atomKey, atomOf, damageAtoms, deliveryOf, modifierAtom, plainAtom } from "../atoms/atom.mjs";
-import { basicWorth } from "../atoms/basics.mjs";
+import { basicsOf, basicWorth } from "../atoms/basics.mjs";
 import { spend, waste } from "../atoms/ledger.mjs";
 import { alliesOf, distance, featureOf, foesOf, grantedBy, hasTrait, isRanged, isUp, keyOf, mark, reachOf, saveOf, skillOf } from "./state.mjs";
 import { cornerAt, centreOf, coverBetween, flanks, inArea, inFog, inReach, lineOfEffect, moveToward, pushAway, retreat } from "./grid.mjs";
@@ -523,7 +523,8 @@ export function offerReactiveStrikes(fight, mover, trigger, { reachFrom = mover.
         const reaction = { slug: "reactive-strike", trigger, cancelled: false };
         fight.emit("reacting", { actor: foe, target: mover, reaction });
         if (reaction.cancelled || !isUp(foe) || !isUp(mover)) continue;
-        const result = strike(fight, foe, { action: best, targets: [mover] }, { attacksMade: 0, reaction: true });
+        const blow = () => strike(fight, foe, { action: best, targets: [mover] }, { attacksMade: 0, reaction: true });
+        const result = fight.telemetry.ledger ? during(fight, foe.seat, "Reactive Strike", blow) : blow();
         if (result?.degree === CRITICAL_SUCCESS && trigger === "manipulate") disrupted = true;
     }
     return disrupted;
@@ -708,13 +709,32 @@ function countSpent(fight, actor, action) {
     if (ledger.seats && !ledger.seats.includes(actor.seat)) return;
     const actions = costOf(action);
     const r = action.resource;
-    spend(ledger, actor.seat, featureOf(action), { actions, focus: r?.focus ?? 0, rank: r?.slot ?? null, basic: basicWorth(fight, actor, actions) });
+    spend(ledger, actor.seat, featureOf(action), { actions, focus: r?.focus ?? 0, rank: r?.slot ?? null, basic: basicWorth(fight, actor, actions), plain: basicsOf(actor.spec).includes(action) });
+}
+
+/** Run something as one use of a feature, so that all it earned is known to be that use's (`spent.along`). */
+function during(fight, seat, feature, run) {
+    const t = fight.telemetry;
+    const outer = t.using;
+    t.using = [seat, feature];
+    try {
+        return run();
+    } finally {
+        t.using = outer;
+    }
 }
 
 /** Run one chosen action, paying its cost and resource. */
 export function execute(fight, actor, choice) {
+    if (!fight.telemetry.ledger) return carryOut(fight, actor, choice);
+    countSpent(fight, actor, choice.action);
+    // A companion's actions are part of whatever its owner is doing.
+    if (actor.spec.companionOf && !actor.spec.independent) return carryOut(fight, actor, choice);
+    return during(fight, actor.seat, featureOf(choice.action), () => carryOut(fight, actor, choice));
+}
+
+function carryOut(fight, actor, choice) {
     const { action } = choice;
-    if (fight.telemetry.ledger) countSpent(fight, actor, action);
     actor.actionsLeft -= costOf(action);
     payResource(actor, action);
     // "It can't use this again for 1d4 rounds": counted down as its turns start (fight.mjs).

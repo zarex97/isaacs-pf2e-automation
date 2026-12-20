@@ -160,6 +160,9 @@ export const FEATURE_COUNTS = ["actionsSaved"];
  * Per-seat counters for one fight, and the same counters split by the feature that earned them (an action's id, an
  * effect's or condition's `feature`, a plugin's own label) — the report's "top features by Counterfactual credit".
  */
+/** The pillars a use can earn for its owner's other features; a blow softened or a wound closed during it is no part of it. */
+const DURING = ["effectiveDamage", "contributed", "denialValue"];
+
 export class Telemetry {
     /** @param o.ledger the Ledger to keep (atoms/ledger.mjs), or null: which Atom did what, for a run that asks (`--ledger`) */
     constructor({ ledger = null } = {}) {
@@ -181,7 +184,13 @@ export class Telemetry {
         this.seat(name)[pillar] += amount;
         if (this.ledger && CREDIT_PILLARS.includes(pillar)) {
             this.last = [name, feature];
-            for (const { key, share } of Array.isArray(atom) && atom.length ? atom : [{ key: typeof atom === "string" ? atom : plainAtom(pillar, feature), share: 1 }]) L.credit(this.ledger, name, feature, key, pillar, amount * share, this.round);
+            // What else the use now being made earned: not what it kept off its own user on the way.
+            const other = this.using?.[0] === name && this.using[1] !== feature && DURING.includes(pillar);
+            if (other) L.along(this.ledger, name, this.using[1], pillar, amount);
+            for (const { key, share } of Array.isArray(atom) && atom.length ? atom : [{ key: typeof atom === "string" ? atom : plainAtom(pillar, feature), share: 1 }]) {
+                L.credit(this.ledger, name, feature, key, pillar, amount * share, this.round);
+                if (other && pillar === "effectiveDamage" && key.startsWith("damage:")) L.lent(this.ledger, name, feature, key, amount * share);
+            }
         }
         if (!feature || !(CREDIT_PILLARS.includes(pillar) || FEATURE_COUNTS.includes(pillar))) return;
         let byFeature = this.features.get(name);
