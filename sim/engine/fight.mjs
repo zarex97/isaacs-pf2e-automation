@@ -25,7 +25,7 @@ import { CRITICAL_SUCCESS, FAILURE, SUCCESS, judge } from "../rules/degree.mjs";
 import { bestSustain, choose as greedyChoose, conditionPrice, effectsWorth, isPricing, planValue, priorityOf, threatPerAction } from "../policy/greedy.mjs";
 import { dealDamage, execute, speedOf, strike as strikeAction, sustainSpell } from "./actions.mjs";
 import { atom as makeAtom, atomKey, conditionAtom, modifierAtom } from "../atoms/atom.mjs";
-import { spend, waste } from "../atoms/ledger.mjs";
+import { spend, turnOf, waste } from "../atoms/ledger.mjs";
 import { grantedBy, mark, Telemetry, alliesOf, foesOf, isRanged, isUp, makeCombatant, reachOf, saveOf, skillOf } from "./state.mjs";
 import { dropAll, expire, lapse } from "./sustain.mjs";
 import { grabbedFails } from "./holds.mjs";
@@ -251,6 +251,10 @@ export class Fight {
         this.freeSustain(c);
         if (this.lostTurn(c)) return this.endTurn(c);
 
+        if (this.telemetry.ledger) {
+            this.told = new Set();
+            if (!c.spec.companionOf) turnOf(this.telemetry.ledger, c.seat);
+        }
         const policy = c.spec.policy?.choose ?? greedyChoose;
         for (let guard = 0; guard < 8 && c.actionsLeft > 0 && isUp(c) && foesOf(this, c).length; guard++) {
             const choice = policy(this, c);

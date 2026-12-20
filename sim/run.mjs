@@ -67,6 +67,7 @@ export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins 
         if (day.telemetry.ledger) {
             addBooks((raw.ledger ??= {}), day.telemetry.ledger.books);
             addSpent((raw.spent ??= {}), day.telemetry.ledger.spent);
+            addSpent((raw.choices ??= {}), day.telemetry.ledger.choices);
         }
         for (const [seat, pillars] of day.telemetry.seats) {
             raw.seats[seat] ??= Object.fromEntries(PILLARS.map((p) => [p, []]));
@@ -85,6 +86,7 @@ export function mergeTrials(blocks) {
         addFeatures(out.features, Object.entries(r.features ?? {}));
         if (r.ledger) addBooks((out.ledger ??= {}), r.ledger);
         if (r.spent) addSpent((out.spent ??= {}), r.spent);
+        if (r.choices) addSpent((out.choices ??= {}), r.choices);
         for (const k of ["ttk", "attrition", "failed", "tpk"]) out[k].push(...r[k]);
         for (const [seat, pillars] of Object.entries(r.seats)) {
             out.seats[seat] ??= Object.fromEntries(PILLARS.map((p) => [p, []]));
@@ -115,7 +117,7 @@ export function summarizeTrials(raw, name) {
         kpis: { ttk: summarize(raw.ttk), attrition: summarize(raw.attrition), failure: rate(raw.failed), tpk: rate(raw.tpk) },
         seats,
         features,
-        ...(raw.ledger ? { ledger: perRound(raw.ledger, rounds), spent: perRound(raw.spent, rounds) } : {}),
+        ...(raw.ledger ? { ledger: perRound(raw.ledger, rounds), spent: perRound(raw.spent, rounds), choices: raw.choices } : {}),
         ...(raw.paired ? { days: { ttk: raw.ttk, attrition: raw.attrition, peak: [], left: [], failed: raw.failed.map(Number), tpk: raw.tpk.map(Number) } } : {}),
     };
 }

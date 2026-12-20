@@ -14,7 +14,8 @@ import { FORBIDS, NO_TURN, cannotMove, has } from "../rules/conditions.mjs";
 import { DEGREES } from "../rules/degree.mjs";
 import { affordable, areaTargets, costOf, traitsOf } from "../engine/actions.mjs";
 import { checkOdds, healAverage, saveEV, strikeEV, strikeOutlook } from "../engine/ev.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
+import { alliesOf, distance, featureOf, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
+import { choice as countChoice } from "../atoms/ledger.mjs";
 import { SUSTAIN, againAction, live, sustainable } from "../engine/sustain.mjs";
 import { afflictionValue } from "../engine/affliction.mjs";
 import { escapeOdds, holdOn } from "../engine/holds.mjs";
@@ -769,6 +770,8 @@ function bestStart(fight, actor, list, state) {
  */
 export function choose(fight, actor) {
     const list = scored(fight, actor, actor);
+    const audited = !!fight.telemetry?.ledger;
+    if (audited) for (const x of list) if (x.s !== 0) toldOnce(fight, actor, x.cand.action, "offered");
     const byAction = new Map();
     for (const x of list) {
         if (!(x.s > 0)) continue;
@@ -777,7 +780,18 @@ export function choose(fight, actor) {
         const held = byAction.get(key);
         if (!held || w > held.w) byAction.set(key, { ...x, w });
     }
-    return bestStart(fight, actor, [...byAction.values()], actor)?.x.cand ?? null;
+    const best = bestStart(fight, actor, [...byAction.values()], actor)?.x.cand ?? null;
+    if (audited && best) toldOnce(fight, actor, best.action, "chosen");
+    return best;
+}
+
+/** Tell the Ledger an action was offered or chosen, once a turn (`fight.told`, emptied as each turn begins). */
+function toldOnce(fight, actor, action, what) {
+    const feature = featureOf(action);
+    const key = `${what}|${actor.id}|${feature}`;
+    if ((fight.told ??= new Set()).has(key)) return;
+    fight.told.add(key);
+    countChoice(fight.telemetry.ledger, actor.seat, feature, what);
 }
 
 /**

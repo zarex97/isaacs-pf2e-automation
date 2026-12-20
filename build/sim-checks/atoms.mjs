@@ -4,6 +4,8 @@
  */
 import { readdirSync } from "node:fs";
 import { atomFrom, atomKey, atomOf, describe } from "../../sim/atoms/atom.mjs";
+import { overused, rarelyUsed } from "../../sim/atoms/audit.mjs";
+import { choose, planValue } from "../../sim/policy/greedy.mjs";
 import { basicWorth, basicsOf } from "../../sim/atoms/basics.mjs";
 import { creditOf, newLedger } from "../../sim/atoms/ledger.mjs";
 import { strikeEV } from "../../sim/engine/ev.mjs";
@@ -241,6 +243,25 @@ export default async function ({ check, runBuild, seat }) {
             if (m.meta && m.build) for (const sub of m.meta.subclasses ?? [undefined]) for (const l of [1, 5, 10, 15, 20]) if (!basicsOf(m.build(l, { subclass: sub, seat: "seat4" })).length) bare.push(`${m.meta.id} ${sub} ${l}`);
         }
         check("basics: every official Build has some", bare, []);
+    }
+
+    /* The audit: on offer and not taken, or taken for less than the basics. */
+    {
+        const cried = { turns: 100, actions: { "war-cry": { offered: 50, chosen: 1 }, Strike: { offered: 90, chosen: 80 }, stride: { offered: 60, chosen: 0 } } };
+        check("audit: offered on half the turns and hardly ever taken is flagged", rarelyUsed(cried).map((x) => x.action), ["war-cry"]);
+        check("audit: seldom offered is not flagged", rarelyUsed({ turns: 100, actions: { "war-cry": { offered: 10, chosen: 0 } } }), []);
+        const often = { turns: 100, actions: { flourish: { offered: 60, chosen: 40 }, roar: { offered: 60, chosen: 40 }, hum: { offered: 60, chosen: 5 } } };
+        check("audit: taken often and worth less than the basics is flagged, unless its error could explain it", overused(often, { flourish: { value: -2, error: 1 }, roar: { value: -2, error: 3 }, hum: { value: -9, error: 1 } }).map((x) => x.action), ["flourish"]);
+        const b = bench();
+        b.hero.actionsLeft = 3;
+        planValue(b.f, b.hero, 3);
+        const offers = () => b.telemetry.ledger.choices.fighter?.actions.longsword;
+        check("audit: pricing a turn is not an offer", offers(), undefined);
+        choose(b.f, b.hero);
+        choose(b.f, b.hero);
+        check("audit: an offer, and a choice, count once a turn", offers(), { offered: 1, chosen: 1 });
+        const r = run({ ledger: ["seat4"] });
+        check("audit: a whole cell keeps its turns", [r.choices.seat4.turns > 100, r.choices.seat4.actions.longsword.offered <= r.choices.seat4.turns], [true, true]);
     }
 
     /* Real classes: the books add up, a companion's are its owner's. */

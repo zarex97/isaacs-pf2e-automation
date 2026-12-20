@@ -333,6 +333,11 @@ Beside it, `row.test.spent.seat4[feature]` says what a feature's uses cost, a ro
 - Reactions, focus points and slots are counted and not priced. A reaction taken in a class's code goes by the feature it
   was credited to, or by its plugin's name when it was credited with nothing.
 
+`row.test.choices.seat4` counts the seat's `turns` and, for each action, how many of them it was `offered` and `chosen` on.
+Two lists come of it (`sim/atoms/audit.mjs`): abilities offered on a fifth of the turns and taken on fewer than one in twenty of
+those, and abilities taken on a fifth of the turns for less than the basics are worth. Either is a weak ability or one the
+policy misreads. The audit points; nothing changes the policy by itself.
+
 - An Atom is read off the engine's own data (`atomOf`, `modifierAtom`, `damageAtoms`): a condition and its value, a modifier
   and its kind, a Strike's dice apart from its runes'. `describe(key)` says it in words.
 - Credit a plugin records itself (a champion's reaction) has no finer Atom: it is filed under its feature's name.
