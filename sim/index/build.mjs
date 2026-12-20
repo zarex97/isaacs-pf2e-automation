@@ -13,7 +13,7 @@ import url from "node:url";
 import { atomFrom } from "../atoms/atom.mjs";
 import { pricesOnFile } from "../atoms/prices.mjs";
 import { ratesOnFile } from "../atoms/rates.mjs";
-import { ledgerOf } from "../atoms/report.mjs";
+import { ledgerOf, yieldOf } from "../atoms/report.mjs";
 import { rangesOf, readLayers } from "../layers.mjs";
 import { readRemovals } from "../removal.mjs";
 import { cardOf, r2, slugOf, toldValue } from "./card.mjs";
@@ -70,10 +70,17 @@ function removedOf(family) {
 }
 
 /** Where a class stands: its score by level and fight, its layers, what its reaction does, and the bonuses it keeps up. */
-function classCard({ version, who, rows, layers }) {
+function classCard({ version, who, rows, layers, rates }) {
     const levels = [...new Set(rows.map((r) => r.level))].sort((a, b) => a - b);
     const score = Object.fromEntries(levels.map((l) => [l, Object.fromEntries(rows.filter((r) => r.level === l).map((r) => [r.cell, r2(r.vorp.score)]))]));
     const perRound = (f) => mean(rows.map((r) => Object.values(r.test.spent?.seat4 ?? {}).reduce((s, x) => s + f(x), 0)));
+    // What one action a fight is worth to it, on its basics, by level: what a new ability's actions are taken from.
+    const action = {};
+    for (const l of rates ? levels : []) action[l] = r2(mean(rows.filter((r) => r.level === l && rates[l]?.[r.cell]).map((r) => {
+        const s = Object.values(r.test.spent?.seat4 ?? {});
+        const [basic, actions] = [s.reduce((x, y) => x + y.basic, 0), s.reduce((x, y) => x + y.actions, 0)];
+        return actions > 0 ? (basic * yieldOf(r.test.ledger.seat4 ?? {}, r.test.spent.seat4) * rates[l][r.cell].damage) / actions / r.test.kpis.ttk.mean : 0;
+    })));
     const bonuses = new Map();
     for (const r of rows) for (const atoms of Object.values(r.test.ledger?.seat4 ?? {})) for (const [key, l] of Object.entries(atoms)) {
         const a = atomFrom(key);
@@ -83,7 +90,7 @@ function classCard({ version, who, rows, layers }) {
     }
     return {
         id: [who.class, who.subclass].filter(Boolean).join(":"), version, ...who, mean: r2(mean(rows.map((r) => r.vorp.score))), score, layers: layers ?? null,
-        reactions: r2(perRound((x) => x.reactions)), bonuses: [...bonuses].map(([id, n]) => { const [to, type, size] = id.split("|"); return { to, type, size: Number(size), rolls: r2(n) }; }).filter((b) => b.rolls >= 0.05).sort((a, b) => b.rolls - a.rolls || (a.to < b.to ? -1 : 1)).slice(0, 12),
+        action, reactions: r2(perRound((x) => x.reactions)), bonuses: [...bonuses].map(([id, n]) => { const [to, type, size] = id.split("|"); return { to, type, size: Number(size), rolls: r2(n) }; }).filter((b) => b.rolls >= 0.05).sort((a, b) => b.rolls - a.rolls || (a.to < b.to ? -1 : 1)).slice(0, 12),
     };
 }
 
@@ -98,7 +105,7 @@ export function buildIndex({ version, rates = null, prices = null, band = null, 
         const who = { class: cls, subclass: own?.subclass ?? null, origin: "official" };
         const rows = rowsBy(official, cls);
         features.push(...cardsOf({ version, rates, rows, who, removed: (own?.feats ?? []).map((f) => ({ ...f, name: f.id })) }));
-        classes.push(classCard({ version, who, rows, layers: slim(layers.official?.[cls]?.levels) }));
+        classes.push(classCard({ version, who, rows, layers: slim(layers.official?.[cls]?.levels), rates }));
     }
     for (const { cls, family, removal } of homebrew) {
         const removed = removal ? removedOf(removal) : {};
@@ -106,7 +113,7 @@ export function buildIndex({ version, rates = null, prices = null, band = null, 
             const who = { class: cls, subclass: sub, origin: "homebrew" };
             const rows = rowsBy(family, sub);
             features.push(...cardsOf({ version, rates, rows, who, removed: removed[sub] }));
-            classes.push(classCard({ version, who, rows, layers: layers.homebrew?.[cls]?.subclass === sub ? slim(layers.homebrew[cls].levels) : null }));
+            classes.push(classCard({ version, who, rows, layers: layers.homebrew?.[cls]?.subclass === sub ? slim(layers.homebrew[cls].levels) : null, rates }));
         }
     }
     const atoms = Object.entries(prices?.prices ?? {}).flatMap(([on, forms]) => Object.entries(forms).map(([name, e]) => {

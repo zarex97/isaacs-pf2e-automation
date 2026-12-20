@@ -179,6 +179,7 @@ gh run download <run id> -n report             # then commit the report as usual
 | `sim/atoms/probe.mjs`, `probe-seat.mjs` | One effect put on a plain character, and the spec that plays them |
 | `sim/removal-official.mjs`, `official-seat.mjs` | Every official feat taken away; the official Builds as one family |
 | `sim/index/card.mjs`, `build.mjs` | Feature cards, and the index agents read |
+| `sim/index/draft.mjs`, `estimate.mjs` | A feature not built yet, and what it would be worth |
 | `sim/layers.mjs`, `layer-seat.mjs` | A class as numbers, features and feats: the Power budget |
 | `sim/atoms/passes.mjs`, `prices.mjs`, `price.mjs` | What the Price book plays, the book, and the calculator |
 | `sim/atoms/basics.mjs`, `audit.mjs`, `rates.mjs` | What the same actions were worth on the basics; abilities used too little or too much; Hit Points into VORP |
@@ -401,6 +402,13 @@ measured, the prices, the classes, and a brief of 6 KB at most.
 - Likeness is the distance between ten numbers, each in its own spread over the cards: what a feature's points come from, whom it is good
   against, when, and how often it lands.
 - The same data gives the same files. Numbers of one Band are never mixed with another's exchange rates.
+
+### Drafts
+
+A feature nobody has built yet is written as a draft (`Docs/agents/draft-format.md`) and estimated in steps that add up: its effects' prices,
+less what its actions earn its class, the rolls that already have such a bonus, the rounds its reaction is busy, and the feature it
+replaces (`sim/index/draft.mjs`, `estimate.mjs`). `sweep` changes one thing at a time. What has no price is listed, and the three
+nearest measured features stand beside every estimate.
 
 ### The Power budget
 

@@ -262,6 +262,9 @@ multiplied into it.
 What the Simulator measured about one feature, short enough to read: its value with its source and margin, its effects, how often it was used
 and landed, and what it resembles.
 
+**Draft**:
+A feature nobody has built yet, written as data, to be estimated, varied and tried. What cannot be played or priced is listed with it.
+
 **Power budget**:
 What a class is worth in three steps: its numbers alone, its class features, its feats. Set beside the official classes' steps.
 
