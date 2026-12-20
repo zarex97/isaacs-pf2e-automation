@@ -172,6 +172,7 @@ gh run download <run id> -n report             # then commit the report as usual
 | `sim/engine/ev.mjs` | Exact expected values over the d20, from the same setup the real roll uses |
 | `sim/engine/fight.mjs` | Initiative, turns, action loss and Shadow turns, dying, persistent damage. **The plugin events are listed here** |
 | `sim/atoms/atom.mjs`, `ledger.mjs` | What an Atom is and how it reads; what each one did. **The Ledger's format is documented there** |
+| `sim/atoms/basics.mjs`, `audit.mjs`, `rates.mjs` | What the same actions were worth on the basics; abilities used too little or too much; Hit Points into VORP |
 | `sim/engine/sustain.mjs` | Sustained spells: what each keeps on the board, when it lapses, ends or expires. **The `sustain` block is documented here** |
 | `sim/engine/affliction.mjs` | Poisons and diseases with stages: exposure, saves, the worth of a dose. **The affliction format is documented here**; only the Alchemist's poisons use it so far (#205) |
 | `sim/engine/day.mjs` | Fights in a row, slot rationing, Refocus and Treat Wounds between them |
@@ -345,6 +346,24 @@ policy misreads. The audit points; nothing changes the policy by itself.
 - A saved Stride is read against 25 feet of Speed and 5 of reach. A spec may name where more comes from (`speedFrom`,
   `reachFrom`).
 - It costs about 7% of a run's time.
+
+## Beside the score
+
+None of these changes VORP or a Band position.
+
+- **The deepest cut** (`kpis.peak`): the largest share of the party's Hit Points missing at any moment of a fight, averaged
+  over the day's fights. VORP's attrition counts damage taken, so healing in a fight never lowers it; `vorpPeak` is the same
+  score with this in its place. Healing after the last blow earns nothing. `kpis.left` is the share still missing as the
+  later fights of a day begin.
+- **Bad days** (`badDays`, paired runs): `p10`, a day only one in ten is worse than, by its rounds and Hit Points lost; and
+  `worst`, the mean score of the worst tenth of days. `p10` leaves out whether someone went down: that is all or nothing and a
+  third of a score, so 9% of such days and 11% would read as two different classes.
+- **Exchange rates** (`sim/atoms/rates.mjs`, `Docs/sim/rates.md`): what a Hit Point a round of each pillar is worth in VORP, at
+  each level and in each fight. They are fitted on Paizo's own Builds, every class weighing the same, with an intercept and
+  each Build's toughness from its sheet. A rate that falls to nothing when one class is left out is marked unreliable. They
+  turn an Atom's Hit Points into points of VORP, as an estimate: a Removal is the truth.
+- A Band writes each Build's share of all this to `sim/data/band-detail.json`, and the rates to `sim/data/rates.json`.
+  What runs write is left out of the run cache's engine hash (`OUTPUT`, `sim/cache.mjs`).
 
 ## Removals
 

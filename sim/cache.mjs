@@ -20,14 +20,18 @@ import { buildSeat } from "./seat.mjs";
 const SIM = path.dirname(url.fileURLToPath(import.meta.url));
 export const CACHE_DIR = process.env.SIM_CACHE ? path.resolve(process.env.SIM_CACHE) : path.join(SIM, ".cache");
 
+/** What runs write and no fight reads: a Band, the rates and prices read off one, and the cards built from them (sim/index/). */
+const OUTPUT = /^(band(-v\d+|-detail)?|rates|prices|precedents)\.json$/;
+
 let engineHash = null;
-/** The engine's own files: every module and data file under sim/, except the cache and the Band (an output). */
+/** The engine's own files: every module and data file under sim/, except the cache and what runs write. */
 export function engineVersion() {
     if (engineHash) return engineHash;
     const h = crypto.createHash("sha256");
     const walk = (dir) => {
         for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-            if (entry.name.startsWith(".") || /^band(-v\d+)?\.json$/.test(entry.name)) continue;
+            if (entry.name.startsWith(".") || OUTPUT.test(entry.name)) continue;
+            if (dir === SIM && entry.name === "index") continue;
             const full = path.join(dir, entry.name);
             if (entry.isDirectory()) walk(full);
             else if (/\.(mjs|json)$/.test(entry.name)) h.update(entry.name).update(fs.readFileSync(full));
@@ -130,4 +134,4 @@ export async function settleShard() {
 /** What a Shard's walk is handed for every cell: a result's shape, with nothing in it. */
 const ZERO = { n: 0, mean: 0, median: 0, p10: 0, p90: 0, sd: 0 };
 const SEAT = Object.freeze(Object.fromEntries(PILLARS.map((p) => [p, ZERO])));
-export const STAND_IN = Object.freeze({ cell: "stand-in", trials: 0, kpis: { ttk: { ...ZERO, mean: 1 }, attrition: ZERO, failure: 0, tpk: 0 }, seats: { seat4: SEAT }, features: {} });
+export const STAND_IN = Object.freeze({ cell: "stand-in", trials: 0, kpis: { ttk: { ...ZERO, mean: 1 }, attrition: ZERO, peak: ZERO, left: ZERO, failure: 0, tpk: 0 }, seats: { seat4: SEAT }, features: {} });

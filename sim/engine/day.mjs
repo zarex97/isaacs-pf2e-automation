@@ -32,6 +32,7 @@ export function runDay(o) {
     for (const c of party) telemetry.seat(c.seat);
     telemetry.seat("enemies");
     const fights = [];
+    const pool = party.filter((c) => !c.spec.companionOf || !c.spec.sharesHp);
     for (let i = 0; i < o.encounters.length; i++) {
         const alive = party.filter((c) => !c.dead);
         if (!alive.length) break;
@@ -42,6 +43,7 @@ export function runDay(o) {
             enemies: o.encounters[i](o.rng),
             rng: o.rng,
             number: i + 1,
+            pool,
             plugins: o.plugins,
             telemetry,
             roundCap: o.roundCap,
@@ -51,7 +53,8 @@ export function runDay(o) {
             fightsLeft: o.encounters.length - i,
             log: o.log,
         });
-        const result = fight.run();
+        const left = fight.missing();
+        const result = { ...fight.run(), left };
         fights.push(result);
         settle(party);
         telemetry.round = 0;
