@@ -19,6 +19,8 @@
  *
  * `--removal` runs a removal spec (sim/removal.mjs): a Build without each of its features, over paired days, and what each loses.
  *
+ * `--layers` plays classes in three layers (sim/layers.mjs): `<class>` is then sim/layer-seat.mjs.
+ *
  * `--probes base|double|tax|sweeps|corners|allies` plays a pass of the Price book (sim/atoms/passes.mjs): `<class>` is then
  * sim/atoms/probe-seat.mjs, with `--removal`. `node sim/atoms/prices.mjs` reads the prices off the rows `--json` kept.
  *
@@ -32,6 +34,7 @@ import { runBuild } from "./matrix.mjs";
 import { coverageShare, runFamily, spreadOf } from "./family.mjs";
 import { renderBuild, renderCatalogue, renderFamily, renderLines, renderSwaps } from "./report.mjs";
 import { readRemovals, renderRemovals } from "./removal.mjs";
+import { readLayers, renderLayers } from "./layers.mjs";
 import { pass } from "./atoms/passes.mjs";
 import { ratesOnFile } from "./atoms/rates.mjs";
 import { renderLedger } from "./atoms/report.mjs";
@@ -48,7 +51,7 @@ const flag = (name, fallback) => {
     const i = args.indexOf(`--${name}`);
     return i >= 0 ? args[i + 1] : fallback;
 };
-const BARE = new Set(["--family", "--no-band", "--swaps", "--no-confirm", "--cache-only", "--paired", "--removal", "--ledger"]);
+const BARE = new Set(["--family", "--no-band", "--swaps", "--no-confirm", "--cache-only", "--paired", "--removal", "--ledger", "--layers"]);
 const target = args.find((a, i) => !a.startsWith("--") && (i === 0 || !args[i - 1].startsWith("--") || BARE.has(args[i - 1])));
 if (!target) {
     console.error("usage: npm run sim -- <class | path/to/spec.mjs> [--subclass id | --family] [--levels 1,5] [--cells …] [--trials n] [--out file.md]");
@@ -78,7 +81,7 @@ const common = {
     targeting: flag("targeting"),
     gear: flag("gear"),
     rest: flag("rest"),
-    paired: args.includes("--paired") || args.includes("--removal"),
+    paired: ["--paired", "--removal", "--layers"].some((x) => args.includes(x)),
     ledger: args.includes("--ledger"),
     onProgress: (done, total, label) => process.stderr.write(`\r  ${done}/${total} ${label}`.padEnd(70)),
 };
@@ -104,8 +107,8 @@ if (args.includes("--swaps")) {
     const result = await runLines({ ...common, subclass: flag("subclass", mod.meta?.defaultSubclass), lines: parseLines(flag("lines")), trials: Number(flag("trials", 600)) });
     process.stderr.write(`\n  done in ${((Date.now() - started) / 1000).toFixed(0)} s\n`);
     if (!sharded) md = renderLines({ meta: mod.meta, result });
-} else if (args.includes("--family") || args.includes("--removal")) {
-    const removal = args.includes("--removal");
+} else if (args.includes("--family") || args.includes("--removal") || args.includes("--layers")) {
+    const removal = args.includes("--removal") || args.includes("--layers");
     const family = await runFamily({ ...common, trials: Number(flag("trials", removal ? 600 : 2000)), subclasses: flag("probes") ? pass(flag("probes")) : flag("subclasses")?.split(",") });
     process.stderr.write(`\n  done in ${((Date.now() - started) / 1000).toFixed(0)} s\n`);
     const json = flag("json");
@@ -114,7 +117,8 @@ if (args.includes("--swaps")) {
         const slim = { name: mod.meta?.name, ...family, rows: family.rows.map(({ entry, baseline, ...r }) => r) };
         fs.writeFileSync(json, `${JSON.stringify(slim)}\n`);
     }
-    if (!sharded && removal) md = renderRemovals({ meta: mod.meta, removals: readRemovals(family), levels: family.levels, cells: family.cells, trials: family.rows[0].test.trials });
+    if (!sharded && args.includes("--layers")) md = renderLayers(readLayers(family), undefined, { trials: family.rows[0].test.trials });
+    else if (!sharded && removal) md = renderRemovals({ meta: mod.meta, removals: readRemovals(family), levels: family.levels, cells: family.cells, trials: family.rows[0].test.trials });
     else if (!sharded && args.includes("--ledger")) md = renderLedger({ meta: mod.meta, family, rates: ratesOnFile()?.rates, version: ratesOnFile()?.version });
     else if (!sharded) md = renderFamily({ meta: mod.meta, family, band, spreadOf, coverageShare }) + "\n" + catalogueSection(family.levels);
 } else {

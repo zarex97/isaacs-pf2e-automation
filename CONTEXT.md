@@ -258,6 +258,9 @@ What each Atom is worth by level, measured by Probes, with what changing its tar
 What a character loses by spending an action, a reaction or a whole turn on nothing. It is taken off a feature's price, never
 multiplied into it.
 
+**Power budget**:
+What a class is worth in three steps: its numbers alone, its class features, its feats. Set beside the official classes' steps.
+
 **Removal**:
 A Build with one thing taken away, measured against the same Build whole over the same days. What a feature is worth to
 its class.
