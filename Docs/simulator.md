@@ -180,6 +180,7 @@ gh run download <run id> -n report             # then commit the report as usual
 | `sim/removal-official.mjs`, `official-seat.mjs` | Every official feat taken away; the official Builds as one family |
 | `sim/index/card.mjs`, `build.mjs` | Feature cards, and the index agents read |
 | `sim/index/draft.mjs`, `estimate.mjs` | A feature not built yet, and what it would be worth |
+| `sim/index/query.mjs`, `mcp.mjs` | The five questions an agent may ask, by a command or over MCP |
 | `sim/index/play.mjs`, `draft-seat.mjs`, `check.mjs` | A draft on its real class, the spec that plays it, and what it really gains |
 | `sim/layers.mjs`, `layer-seat.mjs` | A class as numbers, features and feats: the Power budget |
 | `sim/atoms/passes.mjs`, `prices.mjs`, `price.mjs` | What the Price book plays, the book, and the calculator |
@@ -414,6 +415,11 @@ nearest measured features stand beside every estimate.
 `sim/index/check.mjs` then tries a draft in the engine, on its real class with the normal policy (`play.mjs`), over the same days with and
 without it. What full runs measure is kept beside its estimate in `sim/data/index/calibration.jsonl`, and how far estimates have been is
 shown with new ones, never added to them in silence.
+
+### Asking it
+
+`npm run sim:query -- <command> <json>` and a local MCP server (`sim/index/mcp.mjs`) answer the same five questions: `headroom`, `search`,
+`estimate`, `sweep` and `check`. Agents start from `Docs/agents/designing-with-the-simulator.md`.
 
 ### The Power budget
 
