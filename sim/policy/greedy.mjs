@@ -189,8 +189,15 @@ export function candidates(fight, actor, state = actor) {
     const forbidden = Object.entries(FORBIDS).filter(([slug]) => has(actor, slug)).map(([, rule]) => rule);
     const can = (a) => affordable({ ...actor, actionsLeft: state.actionsLeft }, a) && fight.allows(actor, a) && !forbidden.some((rule) => rule(traitsOf(a)));
     for (const action of actor.spec.actions) {
+        if (state.allowed ? !state.allowed.has(action) : false) continue;
         if (!can(action)) continue;
         actionCandidates(fight, actor, action, state, out, foes, allies);
+    }
+    // A turn read with some of its actions only (atoms/basics.mjs): those, and closing in to use them.
+    if (state.allowed) {
+        const close = approachFor(fight, actor);
+        if (close) out.push(close);
+        return out;
     }
     if (has(actor, "prone") && state.actionsLeft >= 1) out.push({ action: BASICS.stand, targets: [] });
     if (actor.spec.shield && !actor.effects.some((e) => e.shieldRaised)) out.push({ action: BASICS.raiseShield, targets: [] });
@@ -775,14 +782,15 @@ export function choose(fight, actor) {
 
 /**
  * What a turn with `actions` actions is worth to this combatant, planned without rolling: the best turn its choices now
- * make up (`bestStart`), scored once. The difference between two plans is a Shadow turn's price.
+ * make up (`bestStart`), scored once. The difference between two plans is a Shadow turn's price. `allowed`, a Set of actions,
+ * reads it with those and a Stride alone.
  */
-export function planValue(fight, actor, actions, attacksMade = 0) {
+export function planValue(fight, actor, actions, attacksMade = 0, { allowed = null } = {}) {
     if (actions <= 0) return 0;
     // Pricing a plan never asks for Priority (closing takes the nearest foe), so the two never call each other round.
     pricing++;
     try {
-        const state = { actionsLeft: actions, attacksMade, sustained: new Set() };
+        const state = { actionsLeft: actions, attacksMade, sustained: new Set(), ...(allowed ? { allowed } : {}) };
         const byAction = new Map();
         for (const x of scored(fight, actor, state)) {
             const { action, sustain } = x.cand;

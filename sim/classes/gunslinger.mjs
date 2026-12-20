@@ -363,6 +363,8 @@ function inRange(actor, gun, f) {
 function shotAction(cfg, { id, feature, cost = 1, traits = [], variant = (t) => cfg.gun, when = () => true, bonus = () => 0, after = null, misfire = false, needsLoaded = true, reload = false, attacksCounted }) {
     return {
         id, kind: "custom", cost, traits: ["attack", ...traits, ...(reload ? ["manipulate"] : [])], feature, attacksCounted, shot: true,
+        // The weapon fired with nothing added is what its other shots are compared with (atoms/basics.mjs).
+        ...(id === cfg.gun.id && cost === 1 ? { basic: true } : {}),
         candidates: (fight, actor) => {
             const m = stateOf(actor);
             if (m.jammed || (needsLoaded && !m.loaded) || (reload && m.loaded)) return [];
@@ -396,7 +398,7 @@ function reloadActions(cfg) {
     const unloaded = (actor) => !stateOf(actor).loaded && !stateOf(actor).jammed;
     out.push({
         // dual-weapon-reload.json (1st): without it a hand must be freed first, an action more.
-        id: "reload", kind: "custom", cost: cfg.twoGuns && !cfg.feats.has("dual-weapon-reload") ? 2 : 1, traits: ["manipulate"], feature: "Reload", reloads: true,
+        id: "reload", basic: true, kind: "custom", cost: cfg.twoGuns && !cfg.feats.has("dual-weapon-reload") ? 2 : 1, traits: ["manipulate"], feature: "Reload", reloads: true,
         candidates: (fight, actor) => (unloaded(actor) ? [{ targets: [] }] : []),
         score: (fight, actor, cand, state) => reloadWorth(fight, actor, cfg, state),
         run: (fight, actor) => { stateOf(actor).loaded = true; },

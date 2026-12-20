@@ -16,6 +16,9 @@
  *                                           and what it covered of others', by whose
  *   }
  *
+ * Beside the books, `spent[seat][feature] = { uses, actions, reactions, focus, slots: { [rank]: n }, basic }`: what its uses cost,
+ * `basic` being what the same actions were worth on the basics (basics.mjs), in hit points of damage.
+ *
  * It is plain data and nothing else. A telemetry is copied when time may be turned back (engine/rewind.mjs), and a class
  * instance would be kept whole instead: what a rewound turn did would stay on the books.
  *
@@ -23,7 +26,7 @@
  */
 const ROUNDS = 5;
 
-export const newLedger = (seats = null) => ({ seats: seats ? [...seats] : null, books: {} });
+export const newLedger = (seats = null) => ({ seats: seats ? [...seats] : null, books: {}, spent: {} });
 
 const kept = (ledger, seat) => !ledger.seats || ledger.seats.includes(seat);
 
@@ -57,6 +60,24 @@ export function credit(ledger, seat, feature, key, pillar, amount, round = 0) {
     const l = line(ledger, seat, feature, key);
     l.credit[pillar] = (l.credit[pillar] ?? 0) + amount;
     l.rounds[Math.min(ROUNDS - 1, Math.max(0, round))] += amount;
+}
+
+/** A use of a feature, and what it cost. */
+export function spend(ledger, seat, feature, { actions = 0, reactions = 0, focus = 0, rank = null, basic = 0 }) {
+    if (!ledger || !kept(ledger, seat)) return;
+    const s = ((ledger.spent[seat] ??= {})[feature ?? "unnamed"] ??= { uses: 0, actions: 0, reactions: 0, focus: 0, slots: {}, basic: 0 });
+    s.uses += 1;
+    s.actions += actions;
+    s.reactions += reactions;
+    s.focus += focus;
+    s.basic += basic;
+    if (rank != null) s.slots[rank] = (s.slots[rank] ?? 0) + 1;
+}
+
+/** Add one day's spending into another's. */
+export function addSpent(into, spent) {
+    addInto(into, spent ?? {});
+    return into;
 }
 
 /** Add one day's books into another's. */

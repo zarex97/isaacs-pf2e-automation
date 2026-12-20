@@ -28,7 +28,8 @@ import { applyIWR, instancesOf, readDamage, rollDamage } from "../rules/damage.m
 import { iwrAgainst } from "./iwr.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { aimOf, atom as makeAtom, atomKey, atomOf, damageAtoms, deliveryOf, modifierAtom, plainAtom } from "../atoms/atom.mjs";
-import { waste } from "../atoms/ledger.mjs";
+import { basicWorth } from "../atoms/basics.mjs";
+import { spend, waste } from "../atoms/ledger.mjs";
 import { alliesOf, distance, featureOf, foesOf, grantedBy, hasTrait, isRanged, isUp, keyOf, mark, reachOf, saveOf, skillOf } from "./state.mjs";
 import { cornerAt, centreOf, coverBetween, flanks, inArea, inFog, inReach, lineOfEffect, moveToward, pushAway, retreat } from "./grid.mjs";
 import { afflict, expose } from "./affliction.mjs";
@@ -515,6 +516,7 @@ export function offerReactiveStrikes(fight, mover, trigger, { reachFrom = mover.
         const best = melee.find((a) => inReach(foe, from, a.reach ?? 5));
         if (!best || !isUp(mover)) continue;
         foe.reactionUsed = true;
+        if (fight.telemetry.ledger) spend(fight.telemetry.ledger, foe.seat, "Reactive Strike", { reactions: 1 });
         // Another reaction may stop this one (Reactive Interference) by setting `reaction.cancelled`.
         const reaction = { slug: "reactive-strike", trigger, cancelled: false };
         fight.emit("reacting", { actor: foe, target: mover, reaction });
@@ -697,9 +699,20 @@ function effectsByDegree(fight, actor, target, byDegree) {
     };
 }
 
+/** What a use of an action costs, and what its actions were worth on the basics. A commanded companion's are paid for by the command. */
+function countSpent(fight, actor, action) {
+    const { ledger } = fight.telemetry;
+    if (actor.spec.companionOf && !actor.spec.independent) return;
+    if (ledger.seats && !ledger.seats.includes(actor.seat)) return;
+    const actions = costOf(action);
+    const r = action.resource;
+    spend(ledger, actor.seat, featureOf(action), { actions, focus: r?.focus ?? 0, rank: r?.slot ?? null, basic: basicWorth(fight, actor, actions) });
+}
+
 /** Run one chosen action, paying its cost and resource. */
 export function execute(fight, actor, choice) {
     const { action } = choice;
+    if (fight.telemetry.ledger) countSpent(fight, actor, action);
     actor.actionsLeft -= costOf(action);
     payResource(actor, action);
     // "It can't use this again for 1d4 rounds": counted down as its turns start (fight.mjs).

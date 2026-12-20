@@ -180,6 +180,7 @@ export class Telemetry {
         if (!amount) return;
         this.seat(name)[pillar] += amount;
         if (this.ledger && CREDIT_PILLARS.includes(pillar)) {
+            this.last = [name, feature];
             for (const { key, share } of Array.isArray(atom) && atom.length ? atom : [{ key: typeof atom === "string" ? atom : plainAtom(pillar, feature), share: 1 }]) L.credit(this.ledger, name, feature, key, pillar, amount * share, this.round);
         }
         if (!feature || !(CREDIT_PILLARS.includes(pillar) || FEATURE_COUNTS.includes(pillar))) return;
@@ -194,7 +195,9 @@ export class Telemetry {
 /** Count how far an Atom got (`used`, `landed`, `triggered`, `changed`), where a Ledger is kept. */
 export function mark(fight, c, stage, feature, key, n = 1) {
     const ledger = fight.telemetry?.ledger;
-    if (ledger && c && key) L[stage](ledger, c.seat, feature, key, n);
+    if (!ledger || !c || !key) return;
+    L[stage](ledger, c.seat, feature, key, n);
+    if (stage === "used") fight.telemetry.last = [c.seat, feature];
 }
 
 /** The key of what an effect of `action` puts on a creature, or null where no Ledger is kept. */

@@ -25,7 +25,7 @@ import { CRITICAL_SUCCESS, FAILURE, SUCCESS, judge } from "../rules/degree.mjs";
 import { bestSustain, choose as greedyChoose, conditionPrice, effectsWorth, isPricing, planValue, priorityOf, threatPerAction } from "../policy/greedy.mjs";
 import { dealDamage, execute, speedOf, strike as strikeAction, sustainSpell } from "./actions.mjs";
 import { atom as makeAtom, atomKey, conditionAtom, modifierAtom } from "../atoms/atom.mjs";
-import { waste } from "../atoms/ledger.mjs";
+import { spend, waste } from "../atoms/ledger.mjs";
 import { grantedBy, mark, Telemetry, alliesOf, foesOf, isRanged, isUp, makeCombatant, reachOf, saveOf, skillOf } from "./state.mjs";
 import { dropAll, expire, lapse } from "./sustain.mjs";
 import { grabbedFails } from "./holds.mjs";
@@ -80,6 +80,9 @@ export class Fight {
             if (!fn) continue;
             const before = grantedBy(p.owner ?? null);
             const die = name === "rollRolled" ? payload.rolled.die : null;
+            const ready = !!this.telemetry.ledger && !!p.owner && !p.owner.reactionUsed;
+            const outer = this.telemetry.last;
+            if (ready) this.telemetry.last = null;
             fn({ fight: this, ...payload, owner: p.owner });
             // Whoever's code changed the die is credited for it (resolve.mjs), by the name it gave or by its plugin's.
             if (die != null && payload.rolled.die !== die) {
@@ -87,6 +90,13 @@ export class Fight {
                 if (changes.at(-1)?.die !== payload.rolled.die) changes.push({ source: p.owner?.id ?? null, feature: payload.rolled.by ?? `${p.id ?? "a feature"}: a die changed`, die: payload.rolled.die });
                 payload.rolled.by = null;
             }
+            // A reaction taken in a plugin's code is its feature's: the one it was credited to as it ran, or the plugin's own name.
+            if (ready && p.owner.reactionUsed) {
+                const [seat, feature] = this.telemetry.last ?? [];
+                spend(this.telemetry.ledger, p.owner.seat, seat === p.owner.seat && feature ? feature : p.id ?? "a reaction", { reactions: 1 });
+            }
+            // Code run inside other code leaves the outer one's name as it found it, unless it had none.
+            if (ready) this.telemetry.last ??= outer;
             grantedBy(before);
         }
         if (this.telemetry.ledger && name === "died") leftOver(this, payload.target);
