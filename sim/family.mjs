@@ -22,7 +22,9 @@ export async function runFamily(o) {
     const levels = o.levels ?? BENCHMARK_LEVELS;
     const cells = (o.cells ?? MATRIX.map((m) => m.id)).map((id) => MATRIX.find((m) => m.id === id));
     const common = { trials: o.trials ?? 2000, seed: o.seed ?? 1, workers: o.workers };
-    const total = levels.length * cells.length * (1 + subclasses.length);
+    // A spec may say at which levels each of its versions is worth playing (`meta.levels`, removal-official.mjs); all of them otherwise.
+    const plays = (sub, level) => !mod.meta?.levels?.[sub] || mod.meta.levels[sub].includes(level);
+    const total = cells.length * levels.reduce((s, l) => s + 1 + subclasses.filter((sub) => plays(sub, l)).length, 0);
     let done = 0;
 
     const coverage = {};
@@ -38,6 +40,7 @@ export async function runFamily(o) {
             const baseline = await run(o.replacement ?? REPLACEMENT);
             o.onProgress?.(++done, total, `${entry.id} @ ${level} replacement`);
             for (const subclass of subclasses) {
+                if (!plays(subclass, level)) continue;
                 const test = await run(o.seatModule, subclass);
                 o.onProgress?.(++done, total, `${entry.id} @ ${level} ${subclass}`);
                 rows.push({ level, cell: entry.id, entry, subclass, test, baseline, vorp: vorp(test, baseline) });

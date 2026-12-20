@@ -177,6 +177,7 @@ gh run download <run id> -n report             # then commit the report as usual
 | `sim/engine/fight.mjs` | Initiative, turns, action loss and Shadow turns, dying, persistent damage. **The plugin events are listed here** |
 | `sim/atoms/atom.mjs`, `ledger.mjs` | What an Atom is and how it reads; what each one did. **The Ledger's format is documented there** |
 | `sim/atoms/probe.mjs`, `probe-seat.mjs` | One effect put on a plain character, and the spec that plays them |
+| `sim/removal-official.mjs`, `official-seat.mjs` | Every official feat taken away; the official Builds as one family |
 | `sim/layers.mjs`, `layer-seat.mjs` | A class as numbers, features and feats: the Power budget |
 | `sim/atoms/passes.mjs`, `prices.mjs`, `price.mjs` | What the Price book plays, the book, and the calculator |
 | `sim/atoms/basics.mjs`, `audit.mjs`, `rates.mjs` | What the same actions were worth on the basics; abilities used too little or too much; Hit Points into VORP |
@@ -380,6 +381,13 @@ limit, passive, atoms: [{ atom, size, targets, duration, via }] }`, its Atoms by
   kind's factors where it was not swept itself.
 - The action tax is taken off for every use. It is never a factor: an effect worth 1 for actions worth 3.5 is worth −2.5.
 - What was never measured, or lies outside it, is said in a warning.
+
+### Official precedents
+
+`npm run sim -- sim/removal-official.mjs --removal` takes every class feat of every official class away, one at a time, at the first two
+levels it is held at, and `node sim/removal-official.mjs rows.json` keeps the figures in `sim/data/precedents.json`. They are against
+**an empty Slot**, which flatters a feat: something else would take its place. `sim/official-seat.mjs` is the same 29 Builds as one family,
+for their Ledgers.
 
 ### The Power budget
 
