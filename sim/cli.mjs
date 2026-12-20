@@ -19,6 +19,9 @@
  *
  * `--removal` runs a removal spec (sim/removal.mjs): a Build without each of its features, over paired days, and what each loses.
  *
+ * `--probes base|double|tax|sweeps|corners|allies` plays a pass of the Price book (sim/atoms/passes.mjs): `<class>` is then
+ * sim/atoms/probe-seat.mjs, with `--removal`. `node sim/atoms/prices.mjs` reads the prices off the rows `--json` kept.
+ *
  * `--shard k/n` runs one Shard of a Spread run: only its own cells, into the cache, and no report. `--cache-only`
  * writes the report from a merged cache and fails on any cell missing from it (sim/cache.mjs).
  */
@@ -29,6 +32,7 @@ import { runBuild } from "./matrix.mjs";
 import { coverageShare, runFamily, spreadOf } from "./family.mjs";
 import { renderBuild, renderCatalogue, renderFamily, renderLines, renderSwaps } from "./report.mjs";
 import { readRemovals, renderRemovals } from "./removal.mjs";
+import { pass } from "./atoms/passes.mjs";
 import { ratesOnFile } from "./atoms/rates.mjs";
 import { renderLedger } from "./atoms/report.mjs";
 import { parseLines, runLines, runSwaps } from "./swaps.mjs";
@@ -102,7 +106,7 @@ if (args.includes("--swaps")) {
     if (!sharded) md = renderLines({ meta: mod.meta, result });
 } else if (args.includes("--family") || args.includes("--removal")) {
     const removal = args.includes("--removal");
-    const family = await runFamily({ ...common, trials: Number(flag("trials", removal ? 600 : 2000)), subclasses: flag("subclasses")?.split(",") });
+    const family = await runFamily({ ...common, trials: Number(flag("trials", removal ? 600 : 2000)), subclasses: flag("probes") ? pass(flag("probes")) : flag("subclasses")?.split(",") });
     process.stderr.write(`\n  done in ${((Date.now() - started) / 1000).toFixed(0)} s\n`);
     const json = flag("json");
     if (json && !sharded) {

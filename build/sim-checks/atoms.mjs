@@ -20,6 +20,8 @@ import { fileCredits, resolveRoll } from "../../sim/engine/resolve.mjs";
 import { addEffect } from "../../sim/rules/conditions.mjs";
 import { createRng } from "../../sim/lib/rng.mjs";
 import { readRemovals } from "../../sim/removal.mjs";
+import { PASSES, pass } from "../../sim/atoms/passes.mjs";
+import { cornersOf, factor, factorsOf, readPrices, renderPrices } from "../../sim/atoms/prices.mjs";
 import { nameOf, parseForm, withAtom } from "../../sim/atoms/probe.mjs";
 import { REF, referenceParty } from "../../sim/setup.mjs";
 import { bandClasses, computeBand } from "../../sim/band.mjs";
@@ -461,6 +463,33 @@ export default async function ({ check, runBuild, seat }) {
         const run = await runFamily({ seatModule: String(new URL("../../sim/atoms/probe-seat.mjs", import.meta.url)), subclasses: ["warrior~base", "warrior~+1 attack;size=5", "warrior~nothing;cost=3;every=round"], levels: [5], cells: ["squad-moderate"], trials: 150, workers: 2, paired: true });
         const [good, bad] = ["+1 attack;size=5", "nothing;cost=3;every=round"].map((cut) => -readRemovals(run).find((r) => r.cut === cut).loss);
         check("probe: +5 to attack is worth something, and doing nothing all fight costs dear", [good > 2, bad < -5], [true, true]);
+    }
+
+    /* The Price book: passes, prices, factors. */
+    {
+        check("prices: every pass names forms that can be read, each beside its whole character", Object.keys(PASSES).flatMap((p) => {
+            const names = pass(p).map((n) => n.split("~"));
+            for (const [, form] of names) if (form !== "base") parseForm(form);
+            return names.filter(([who]) => !names.some(([w, form]) => w === who && form === "base"));
+        }), []);
+        check("prices: a sweep changes one thing from its anchor, a corner two", [pass("sweeps").includes("warrior~off-guard;targets=2;every=round"), pass("corners").includes("warrior~off-guard;targets=burst;via=save;every=round"), pass("sweeps").includes("warrior~off-guard;duration=3")], [true, true, true]);
+        // A made-up run: 200 days of 4 rounds and half the party's Hit Points, each form saving some of both.
+        const fake = (gains) => {
+            const days = (gain) => ({ ttk: Array.from({ length: 200 }, (_, i) => 4 - gain * (1 + (i % 3) / 100)), attrition: Array.from({ length: 200 }, () => 0.5), failed: Array.from({ length: 200 }, () => 0) });
+            const rows = Object.entries(gains).map(([cut, gain]) => ({ level: 5, cell: "boss-moderate", subclass: `warrior~${cut}`, vorp: { score: 0, tempo: 0 }, test: { cell: "boss", trials: 200, paired: true, kpis: { ttk: { mean: 4 } }, days: days(gain), features: {} } }));
+            return { rows, levels: [5], cells: ["boss-moderate"] };
+        };
+        const A = "off-guard;every=round";
+        const prices = readPrices([{ family: fake({ base: 0, [A]: 0.4, "off-guard;targets=2;every=round": 0.8, "off-guard;via=save;every=round": 0.2, "off-guard;targets=2;via=save;every=round": 0.4, "off-guard;duration=3": 0.3, prone: 0.001 }) }, { party: "martial", family: fake({ base: 0, [A]: 1.2 }) }]);
+        check("prices: what a form gains is its price, above zero", [near(prices.warrior[A].full.value, (100 * 0.4 * 1.01) / 4 / 3, 0.05), prices.warrior[A].full.verdict], [true, "measured"]);
+        check("prices: each party has its own", near(prices.warrior[A].martial.value / prices.warrior[A].full.value, 3, 0.01), true);
+        check("prices: next to nothing is too small to measure, never nothing", prices.warrior.prone.full.verdict, "too small to measure");
+        const factors = factorsOf(prices);
+        check("prices: two targets are worth twice one here, a save half, one use of three rounds three quarters", ["targets=2", "via=save", "duration=3"].map((c) => Math.round(factors["off-guard"].changes[c].factor.value * 100) / 100), [2, 0.5, 0.75]);
+        const [corner] = cornersOf(prices, factors);
+        check("prices: a corner is set beside its two factors multiplied", [near(corner.both.value, 1, 0.01), near(corner.product.value, 1, 0.01)], [true, true]);
+        check("prices: nothing can be told against a price that is too small", factor({ value: 3, margin: 0.1 }, { value: 0.1, margin: 0.4 }), null);
+        check("prices: the book is written from them", renderPrices(prices).includes("| 2 targets |"), true);
     }
 
     /* Real classes: the books add up, a companion's are its owner's. */
