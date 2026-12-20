@@ -18,7 +18,7 @@
 import fs from "node:fs";
 import url from "node:url";
 import { readRemovals, SMALLEST } from "../removal.mjs";
-import { ANCHOR, changed, CHANGES, cornersOf, factor, factorsOf } from "./price-core.mjs";
+import { ANCHOR, changed, CHANGES, cornersOf, DOUBTS, factor, factorsOf } from "./price-core.mjs";
 import { ATOMS, nameOf, parseForm } from "./probe.mjs";
 
 export { cornersOf, factor, factorsOf };
@@ -66,7 +66,9 @@ export function renderPrices(prices) {
         const own = Object.values(forms).filter((e) => plain(e.form, 1) && e.full).sort((a, b) => b.full.value - a.full.value);
         if (!own.length) continue;
         lines.push(`## One effect on ${WHO[who]}`, "", "Used once a fight, on one target, for one round, automatically and for nothing. Those marked † are on all the time.", "");
-        lines.push(...table([...head("Effect"), "Twice as large"], own.map((e) => [`${e.form.atom}${ATOMS[e.form.atom].on === "always" ? " †" : ""}`, told(e.full), ...perLevel(e.full), told(forms[nameOf({ ...e.form, size: 2 })]?.full)])));
+        lines.push(...table([...head("Effect"), "Twice as large"], own.map((e) => [`${e.form.atom}${ATOMS[e.form.atom].on === "always" ? " †" : ""}${DOUBTS[e.form.atom] ? " ‡" : ""}`, told(e.full), ...perLevel(e.full), told(forms[nameOf({ ...e.form, size: 2 })]?.full)])));
+        const doubted = own.filter((e) => DOUBTS[e.form.atom]);
+        if (doubted.length) lines.push("‡ Not to be quoted:", "", ...doubted.map((e) => `- **${e.form.atom}**: ${DOUBTS[e.form.atom]}.`), "");
     }
     const tax = Object.entries(prices).flatMap(([who, forms]) => Object.values(forms).filter((e) => e.form.atom === "nothing" && e.full && (e.full.value || e.full.margin)).map((e) => ({ who, cost: e.form.cost, p: e.full })).sort((a, b) => String(a.cost).localeCompare(String(b.cost))));
     if (tax.length) lines.push("## What an action costs", "", "Spent on nothing in the first round of each fight.", "", ...table(head("Who spends what"), tax.map((t) => [`${WHO[t.who]}: ${t.cost === "reaction" ? "its reaction" : `${t.cost} action${t.cost > 1 ? "s" : ""}`}`, told(t.p), ...perLevel(t.p)])));

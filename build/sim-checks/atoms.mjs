@@ -22,6 +22,7 @@ import { addEffect } from "../../sim/rules/conditions.mjs";
 import { createRng } from "../../sim/lib/rng.mjs";
 import { readRemovals, verdictOf } from "../../sim/removal.mjs";
 import { pageOf } from "../../sim/atoms/price-page.mjs";
+import { DOUBTS } from "../../sim/atoms/price-core.mjs";
 import { priceOf, typeOf } from "../../sim/atoms/price.mjs";
 import * as official from "../../sim/removal-official.mjs";
 import { precedentsOf } from "../../sim/removal-official.mjs";
@@ -537,6 +538,11 @@ export default async function ({ check, runBuild, seat }) {
         const whole = p(one("off-guard", { cost: 1, limit: "round", atom: { targets: 2, via: "save" } }));
         check("price: the range contains the value", whole.low < whole.perFight && whole.perFight < whole.high, true);
         check("price: the calculator's own miss widens it", priceOf(one("prone"), { level: 5, prices, miss: 3 }).high > p(one("prone")).high + 2, true);
+        {
+            const doubtful = { warrior: { ...prices.warrior, ...book({ "+5 reach": -1.3 }) }, fighter: prices.fighter };
+            check("price: a price not to be taken at its word says so, in the answer and in the book", [priceOf(one("+5 reach"), { level: 5, prices: doubtful }).warnings.length, p(one("prone")).warnings.length, /\| \+5 reach † ‡ \|/.test(renderPrices(doubtful)), /‡/.test(renderPrices(prices))], [1, 0, true, false]);
+            check("price: every doubt is about an Atom there is", Object.keys(DOUBTS).filter((a) => !ATOMS[a]), []);
+        }
         // The page carries the arithmetic as text: it must say what the command says.
         {
             const page = pageOf({ prices, miss: 1 });
