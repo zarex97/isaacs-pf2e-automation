@@ -17,7 +17,9 @@ import { applyEffects, dealDamage, heal as healUp, saveAction, stride, strike } 
 import { fileCredits, resolveRoll } from "../../sim/engine/resolve.mjs";
 import { addEffect } from "../../sim/rules/conditions.mjs";
 import { createRng } from "../../sim/lib/rng.mjs";
-import { runCell } from "../../sim/run.mjs";
+import { computeBand } from "../../sim/band.mjs";
+import { fitRates, rowsOf, standing, toVorp } from "../../sim/atoms/rates.mjs";
+import { badDays, runCell } from "../../sim/run.mjs";
 import squadSetup from "../fixtures/sim-squad.mjs";
 
 const near = (a, b, tolerance) => Math.abs(a - b) <= tolerance;
@@ -262,6 +264,60 @@ export default async function ({ check, runBuild, seat }) {
         check("audit: an offer, and a choice, count once a turn", offers(), { offered: 1, chosen: 1 });
         const r = run({ ledger: ["seat4"] });
         check("audit: a whole cell keeps its turns", [r.choices.seat4.turns > 100, r.choices.seat4.actions.longsword.offered <= r.choices.seat4.turns], [true, true]);
+    }
+
+    /* How deep a fight cut, and bad days. */
+    {
+        const b = bench();
+        b.f.pool = [b.hero];
+        b.f.poolMax = 100;
+        b.hero.maxHp = b.hero.hp = 100;
+        const hurt = (n) => dealDamage(b.f, { actor: b.foe, target: b.hero, byType: new Map([["fire", n]]) });
+        hurt(30);
+        healUp(b.f, b.medic, b.hero, 30);
+        hurt(30);
+        check("peak: 60 taken in two halves with 30 healed between is 30 of 100", near(b.f.peak, 0.3, 1e-9), true);
+        healUp(b.f, b.medic, b.hero, 30);
+        check("peak: healing after the last blow changes nothing", near(b.f.peak, 0.3, 1e-9), true);
+        hurt(500);
+        check("peak: nobody left is all of it", b.f.peak, 1);
+        const kpis = { ttk: { mean: 4 }, attrition: { mean: 0.5 }, failure: 0.4 };
+        // 200 days alike but for whether someone went down, on 9% of them or on 11%.
+        const of = (down) => ({ days: { ttk: Array.from({ length: 200 }, (_, i) => 3 + (i % 5) / 10), attrition: Array.from({ length: 200 }, (_, i) => 0.3 + (i % 7) / 100), failed: Array.from({ length: 200 }, (_, i) => (i < 2 * down ? 1 : 0)) } });
+        const [nine, eleven] = [badDays(of(9), { kpis }), badDays(of(11), { kpis })];
+        check("bad days: 9% and 11% of days with someone down are close", [Math.abs(nine.p10 - eleven.p10) < 3, Math.abs(nine.worst - eleven.worst) < 5], [true, true]);
+        check("bad days: the worst tenth is worse than the average day", nine.worst < 0, true);
+        check("bad days: an ordinary run has none to tell", badDays({}, { kpis }), null);
+    }
+
+    /* Exchange rates: made-up Builds whose rates are known. */
+    {
+        const rng = createRng(9);
+        const truth = { damage: 1, help: 2, protection: 0.5, healing: 0, denial: 1.5, toughness: 0 };
+        const build = (cls) => {
+            const pillars = Object.fromEntries(["damage", "help", "protection", "healing", "denial"].map((p) => [p, 10 * rng.next()]));
+            return { level: 5, cell: "boss", cls, pillars, toughness: rng.next(), y: 4 + Object.entries(pillars).reduce((sum, [p, x]) => sum + x * truth[p], 0) };
+        };
+        const rows = Array.from({ length: 36 }, (_, i) => build(`c${i % 12}`));
+        const fit = fitRates(rows)[5].boss;
+        check("rates: made-up data gives its own rates back", Object.fromEntries(Object.keys(truth).map((p) => [p, Math.abs(Math.round(fit[p] * 1e4) / 1e4)])), truth);
+        check("rates: and explains classes it was not shown", fit.r2 > 0.999, true);
+        check("rates: what earns nothing is named unreliable", fit.unreliable, ["healing", "toughness"]);
+        check("rates: an Atom that did nothing is worth nothing, whatever the chassis", toVorp({}, fit).value, 0);
+        check("rates: the engine's own names for the pillars do as well", near(toVorp({ effectiveDamage: 3, contributed: 1 }, fit).value, 5, 1e-3), true);
+        const noisy = rows.map((r, i) => ({ ...r, y: r.y - 3 * r.pillars.healing + (i % 3) }));
+        const copies = [...noisy, ...noisy.filter((r) => r.cls === "c0"), ...noisy.filter((r) => r.cls === "c0")];
+        const [one, many] = [fitRates(noisy)[5].boss, fitRates(copies)[5].boss];
+        check("rates: never under zero", [one.healing, ["damage", "help", "protection", "denial"].every((p) => one[p] >= 0)], [0, true]);
+        check("rates: a class counts once, however many Subclasses", near(one.damage, many.damage, 1e-6) && near(one.help, many.help, 1e-6), true);
+        check("rates: a sheet with more Hit Points, or a better Armor Class, stands longer", [standing(120, 20, 5) > standing(100, 20, 5), standing(100, 22, 5) > standing(100, 20, 5)], [true, true]);
+    }
+    {
+        const detail = {};
+        const band = await computeBand({ levels: [5], cells: ["boss-moderate"], classes: ["fighter", "cleric"], families: ["cleric"], trials: 20, workers: 2, paired: true, detail });
+        const fighter = detail.builds.find((x) => x.cls === "fighter").at[5]["boss-moderate"];
+        check("band: its details hold each Build's own score, and the other one", [fighter.score === band.cells[5]["boss-moderate"].members.fighter, Number.isFinite(fighter.scorePeak), Number.isFinite(fighter.p10), fighter.pillars.damage > 0], [true, true, true, true]);
+        check("band: a class with Subclasses is read by them", rowsOf(detail).map((r) => r.cls), ["fighter", ...Object.keys(band.families.cleric[5]["boss-moderate"].members).map(() => "cleric")]);
     }
 
     /* Real classes: the books add up, a companion's are its owner's. */

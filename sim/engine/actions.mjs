@@ -359,6 +359,8 @@ export function dealDamage(fight, { actor, target, byType, crit = false, physica
     target.temp -= fromTemp;
     const lost = Math.min(target.hp, amount - fromTemp);
     target.hp -= lost;
+    // The deepest the party's Hit Points fell in this fight (`peak`): read as they fall, whatever is healed later.
+    if (lost && target.side === "party" && fight.missing) fight.peak = Math.max(fight.peak, fight.missing());
     const effective = Math.min(before, amount);
     if (actor) {
         fight.telemetry.add(actor.seat, "rawDamage", amount);

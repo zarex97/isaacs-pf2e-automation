@@ -7,7 +7,8 @@
  * replacement baseline per cell, so their scores differ only by the class.
  */
 import { runCellCached as runCellParallel } from "./cache.mjs";
-import { vorp } from "./run.mjs";
+import { pillarsOf, standing } from "./atoms/rates.mjs";
+import { badDays, vorp, vorpPeak } from "./run.mjs";
 import { benchOf, partyVersion } from "./bench.mjs";
 import { BENCHMARK_LEVELS, MATRIX } from "./enemies.mjs";
 import { REPLACEMENT } from "./matrix.mjs";
@@ -50,6 +51,7 @@ function median(values) {
  * @param o.classes   default BAND_CLASSES
  * @param o.families  default FAMILIES (pass [] to skip the sibling spreads)
  * @param o.onProgress (done, total, label)
+ * @param o.detail    an object to fill with what the Band itself leaves out: each Build's other score, bad days and pillars
  */
 export async function computeBand(o = {}) {
     const levels = o.levels ?? BENCHMARK_LEVELS;
@@ -66,17 +68,36 @@ export async function computeBand(o = {}) {
     let done = 0;
     const tick = (label) => o.onProgress?.(++done, total, label);
 
-    const out = { version: o.version ?? 4, generated: new Date().toISOString().slice(0, 10), trials: common.trials, seed: common.seed, bench, partyVersion: partyVersion(bench.party), classes, levels, cells: {}, families: {}, tolerance: {} };
+    const out = { version: o.version ?? 5, generated: new Date().toISOString().slice(0, 10), trials: common.trials, seed: common.seed, bench, partyVersion: partyVersion(bench.party), classes, levels, cells: {}, families: {}, tolerance: {} };
+    // What each Build did beside its score (`sim/data/band-detail.json`): the exchange rates are read off it (atoms/rates.mjs).
+    const detail = o.detail ?? {};
+    Object.assign(detail, { version: out.version, generated: out.generated, trials: out.trials, seed: out.seed, bench, baseline: {}, builds: [] });
+    const sheets = new Map();
+    const keep = async (cls, sub, level, cellId, test, baseline) => {
+        let b = detail.builds.find((x) => x.cls === cls && x.sub === sub);
+        if (!b) detail.builds.push((b = { cls, sub, toughness: {}, at: {} }));
+        if (b.toughness[level] == null) {
+            if (!sheets.has(cls)) sheets.set(cls, await import(classUrl(cls)));
+            if (!sheets.has(level)) sheets.set(level, (await import(REPLACEMENT)).build(level, {}));
+            const [own, floor] = [sheets.get(cls).build(level, { subclass: sub ?? undefined, seat: "seat4" }), sheets.get(level)];
+            b.toughness[level] = standing(own.hp, own.ac, level) / standing(floor.hp, floor.ac, level) - 1;
+        }
+        (b.at[level] ??= {})[cellId] = { score: vorp(test, baseline).score, scorePeak: vorpPeak(test, baseline).score, ...(badDays(test, baseline) ?? {}), down: test.kpis.failure, tpk: test.kpis.tpk, left: test.kpis.left.mean, pillars: pillarsOf(test.seats.seat4) };
+    };
     for (const level of levels) {
         out.cells[level] = {};
+        detail.baseline[level] = {};
         out.tolerance[level] = {};
         for (const cellId of cells) {
             const run = (seatModule, subclass) => runCellParallel({ module: SETUP, args: { level, cellId, seatModule, subclass, ...bench }, ...common });
             const baseline = await run(REPLACEMENT);
             tick(`${cellId} @ ${level} replacement`);
+            detail.baseline[level][cellId] = { rounds: baseline.kpis.ttk.mean, lost: baseline.kpis.attrition.mean, peak: baseline.kpis.peak.mean, down: baseline.kpis.failure, tpk: baseline.kpis.tpk, left: baseline.kpis.left.mean, pillars: pillarsOf(baseline.seats.seat4) };
             const members = {};
             for (const id of classes) {
-                members[id] = vorp(await run(classUrl(id)), baseline).score;
+                const test = await run(classUrl(id));
+                members[id] = vorp(test, baseline).score;
+                await keep(id, null, level, cellId, test, baseline);
                 tick(`${cellId} @ ${level} ${id}`);
             }
             const scores = Object.values(members);
@@ -86,7 +107,9 @@ export async function computeBand(o = {}) {
             for (const [family, subclasses] of Object.entries(families)) {
                 const subs = {};
                 for (const sub of subclasses) {
-                    subs[sub] = vorp(await run(classUrl(family), sub), baseline).score;
+                    const test = await run(classUrl(family), sub);
+                    subs[sub] = vorp(test, baseline).score;
+                    await keep(family, sub, level, cellId, test, baseline);
                     tick(`${cellId} @ ${level} ${family}/${sub}`);
                 }
                 const v = Object.values(subs);

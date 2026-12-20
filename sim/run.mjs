@@ -34,7 +34,7 @@ export function runCell(o) {
 export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins = [], roundCap = 10 }) {
     const shared = createRng(seed);
     const paired = !!cell.paired;
-    const raw = { trials: 0, ...(paired ? { paired } : {}), ttk: [], attrition: [], failed: [], tpk: [], seats: {}, rounds: 0, features: {} };
+    const raw = { trials: 0, ...(paired ? { paired } : {}), ttk: [], attrition: [], peak: [], left: [], failed: [], tpk: [], seats: {}, rounds: 0, features: {} };
     const partyMax = party.reduce((s, c) => s + c.hp + (c.companions ?? []).reduce((t, x) => t + (x.sharesHp ? 0 : x.hp), 0), 0);
     for (let t = 0; t < trials; t++) {
         // Paired days: each has dice of its own, so two runs that differ in one thing meet the same encounters, day by day.
@@ -60,6 +60,9 @@ export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins 
         let taken = 0;
         for (const c of party) taken += day.telemetry.seat(c.seat ?? c.id).damageTaken;
         raw.attrition.push(taken / partyMax / fights.length);
+        // How deep each fight cut, and what was still missing as the later ones began.
+        raw.peak.push(fights.reduce((s, f) => s + f.peak, 0) / fights.length);
+        raw.left.push(fights.length > 1 ? fights.slice(1).reduce((s, f) => s + f.left, 0) / (fights.length - 1) : 0);
         raw.failed.push(fights.some((f) => f.downs > 0));
         raw.tpk.push(fights.some((f) => f.outcome === "tpk"));
         raw.rounds += rounds;
@@ -79,7 +82,7 @@ export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins 
 
 /** Concatenate trial blocks' raw samples, in block order. */
 export function mergeTrials(blocks) {
-    const out = { trials: 0, ...(blocks.some((r) => r.paired) ? { paired: true } : {}), ttk: [], attrition: [], failed: [], tpk: [], seats: {}, rounds: 0, features: {} };
+    const out = { trials: 0, ...(blocks.some((r) => r.paired) ? { paired: true } : {}), ttk: [], attrition: [], peak: [], left: [], failed: [], tpk: [], seats: {}, rounds: 0, features: {} };
     for (const r of blocks) {
         out.trials += r.trials;
         out.rounds += r.rounds ?? 0;
@@ -87,7 +90,7 @@ export function mergeTrials(blocks) {
         if (r.ledger) addBooks((out.ledger ??= {}), r.ledger);
         if (r.spent) addSpent((out.spent ??= {}), r.spent);
         if (r.choices) addSpent((out.choices ??= {}), r.choices);
-        for (const k of ["ttk", "attrition", "failed", "tpk"]) out[k].push(...r[k]);
+        for (const k of ["ttk", "attrition", "peak", "left", "failed", "tpk"]) out[k].push(...r[k]);
         for (const [seat, pillars] of Object.entries(r.seats)) {
             out.seats[seat] ??= Object.fromEntries(PILLARS.map((p) => [p, []]));
             for (const p of PILLARS) out.seats[seat][p].push(...pillars[p]);
@@ -114,11 +117,11 @@ export function summarizeTrials(raw, name) {
     return {
         cell: name,
         trials: raw.trials,
-        kpis: { ttk: summarize(raw.ttk), attrition: summarize(raw.attrition), failure: rate(raw.failed), tpk: rate(raw.tpk) },
+        kpis: { ttk: summarize(raw.ttk), attrition: summarize(raw.attrition), peak: summarize(raw.peak), left: summarize(raw.left), failure: rate(raw.failed), tpk: rate(raw.tpk) },
         seats,
         features,
         ...(raw.ledger ? { ledger: perRound(raw.ledger, rounds), spent: perRound(raw.spent, rounds), choices: raw.choices } : {}),
-        ...(raw.paired ? { days: { ttk: raw.ttk, attrition: raw.attrition, peak: [], left: [], failed: raw.failed.map(Number), tpk: raw.tpk.map(Number) } } : {}),
+        ...(raw.paired ? { days: { ttk: raw.ttk, attrition: raw.attrition, peak: raw.peak, left: raw.left, failed: raw.failed.map(Number), tpk: raw.tpk.map(Number) } } : {}),
     };
 }
 
@@ -132,6 +135,31 @@ export function vorp(test, baseline) {
     const attrition = baseline.kpis.attrition.mean - test.kpis.attrition.mean;
     const safety = baseline.kpis.failure - test.kpis.failure;
     return { tempo, attrition, safety, score: (100 * (tempo + attrition + safety)) / 3 };
+}
+
+/**
+ * The same score with the deepest cut into the party's Hit Points in place of all the damage it took, so that healing in a
+ * fight counts: shown beside VORP, and never instead of it unless the Band says so. Healing after the last blow earns nothing.
+ */
+export function vorpPeak(test, baseline) {
+    const { tempo, safety } = vorp(test, baseline);
+    const depth = baseline.kpis.peak.mean - test.kpis.peak.mean;
+    return { tempo, depth, safety, score: (100 * (tempo + depth + safety)) / 3 };
+}
+
+/**
+ * A Build's bad days, from a paired run: `p10`, a day only one in ten is worse than, by how long its fights took and what they
+ * cost; and `worst`, the mean score of the worst tenth of days. Someone going down is all or nothing and a third of a score, so
+ * `p10` leaves it out: with it, 9% of such days and 11% would read as two different classes.
+ */
+export function badDays(result, baseline) {
+    const d = result.days;
+    if (!d?.ttk.length) return null;
+    const [rounds, lost, down] = [baseline.kpis.ttk.mean, baseline.kpis.attrition.mean, baseline.kpis.failure];
+    const ran = d.ttk.map((t, i) => (rounds - t) / rounds + lost - d.attrition[i]);
+    const whole = ran.map((x, i) => (100 * (x + down - d.failed[i])) / 3).sort((a, b) => a - b);
+    const tenth = whole.slice(0, Math.max(1, Math.round(whole.length / 10)));
+    return { p10: summarize(ran.map((x) => (100 * x) / 2)).p10, worst: tenth.reduce((s, x) => s + x, 0) / tenth.length };
 }
 
 /**

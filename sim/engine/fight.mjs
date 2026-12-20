@@ -41,6 +41,7 @@ export class Fight {
      * @param o.roundCap     rounds before the fight counts as unfinished (default 10)
      * @param o.startDistance feet between the sides at the start (default 30)
      * @param o.allowance    (combatant, action) → may it be used in this fight (the day's resource plan)
+     * @param o.pool         whose Hit Points are the party's (default: the party), for how deep a fight cut into them
      * @param o.number       which fight of the day this is (1 for the first): a paired run's dice are its own
      * @param o.fightsLeft   fights left in the day, this one included (1 for the last; a spec may hold a use for it)
      */
@@ -53,6 +54,10 @@ export class Fight {
         this.plugins = [...(o.plugins ?? [])];
         this.allowance = o.allowance ?? (() => true);
         this.fightsLeft = o.fightsLeft ?? 1;
+        // Whose Hit Points are the party's, the dead and the down of earlier fights included: a shared pool counts once.
+        this.pool = (o.pool ?? o.party).filter((c) => c.spec && !c.spec.sharesHp);
+        this.poolMax = this.pool.reduce((s, c) => s + c.spec.hp, 0);
+        this.peak = 0;
         // Keyed dice (lib/rng.mjs, a paired run): which fight of the day this is, and how often each turn has been begun.
         this.number = o.number ?? 1;
         this.begun = new Map();
@@ -103,6 +108,11 @@ export class Fight {
         if (this.log) this.log.push({ round: this.round, event: name, ...summarise(payload) });
     }
 
+    /** The share of the party's Hit Points missing now. */
+    missing() {
+        return this.poolMax > 0 ? 1 - this.pool.reduce((s, c) => s + (c.dead ? 0 : Math.max(0, c.hp)), 0) / this.poolMax : 0;
+    }
+
     allows(actor, action) {
         return this.allowance(actor, action);
     }
@@ -113,6 +123,7 @@ export class Fight {
 
     run() {
         setFight(this);
+        this.peak = this.missing();
         for (const c of this.combatants) {
             c.used = new Map();
             c.immuneTo = new Set();
@@ -169,6 +180,7 @@ export class Fight {
             partyHpEnd: party.reduce((s, c) => s + Math.max(0, c.hp), 0),
             partyMaxHp: party.reduce((s, c) => s + c.maxHp, 0),
             downs: this.downs,
+            peak: this.peak,
             deaths: party.filter((c) => c.dead).length,
         };
     }

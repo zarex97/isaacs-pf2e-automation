@@ -150,6 +150,7 @@ jobs:
           node "isaacs-pf2e-automation/sim/$CLI" $COMMAND --cache-only
           if [[ "$CLI" == band-cli.mjs ]]; then
             cp isaacs-pf2e-automation/sim/data/band*.json isaacs-pf2e-automation/Docs/sim/band*.md report/
+            cp isaacs-pf2e-automation/sim/data/rates.json isaacs-pf2e-automation/Docs/sim/rates.md report/ || true
           fi
           ls -la report
       - uses: actions/upload-artifact@v4
