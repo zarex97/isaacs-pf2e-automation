@@ -21,6 +21,7 @@ import { fileCredits, resolveRoll } from "../../sim/engine/resolve.mjs";
 import { addEffect } from "../../sim/rules/conditions.mjs";
 import { createRng } from "../../sim/lib/rng.mjs";
 import { readRemovals, verdictOf } from "../../sim/removal.mjs";
+import { pageOf } from "../../sim/atoms/price-page.mjs";
 import { priceOf, typeOf } from "../../sim/atoms/price.mjs";
 import * as official from "../../sim/removal-official.mjs";
 import { precedentsOf } from "../../sim/removal-official.mjs";
@@ -536,6 +537,15 @@ export default async function ({ check, runBuild, seat }) {
         const whole = p(one("off-guard", { cost: 1, limit: "round", atom: { targets: 2, via: "save" } }));
         check("price: the range contains the value", whole.low < whole.perFight && whole.perFight < whole.high, true);
         check("price: the calculator's own miss widens it", priceOf(one("prone"), { level: 5, prices, miss: 3 }).high > p(one("prone")).high + 2, true);
+        // The page carries the arithmetic as text: it must say what the command says.
+        {
+            const page = pageOf({ prices, miss: 1 });
+            const script = page.slice(page.indexOf("<script>") + 8, page.lastIndexOf("</script>"));
+            const onPage = new Function(`${script.slice(0, script.indexOf("\nconst $="))}\nreturn (f, level) => priceOf(f, { level, prices: D.prices, kinds: D.kinds, miss: D.miss });`)();
+            const asked = [one("off-guard", { limit: "round", atom: { targets: 2, via: "save" } }), one("prone", { cost: "reaction" }), one("clumsy 1", { cost: 1, atom: { duration: 3 } })];
+            check("price page: it says what the command says", asked.map((f) => onPage(f, 10)), asked.map((f) => JSON.parse(JSON.stringify(priceOf(f, { level: 10, prices, miss: 1 })))));
+            check("price page: it is one file that asks nothing of the network", /(?:src|href)="|https?:|@import|fetch\(/.test(page), false);
+        }
         check("price: every Atom's kind is one that is swept", Object.keys(ATOMS).filter((a) => ["foe", "ally", "hurt"].includes(ATOMS[a].on)).filter((a) => !SIX.includes(typeOf(a))), []);
     }
 

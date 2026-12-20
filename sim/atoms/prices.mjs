@@ -17,12 +17,11 @@
  */
 import fs from "node:fs";
 import url from "node:url";
-import { readRemovals, SMALLEST, verdictOf } from "../removal.mjs";
-import { ANCHOR, SIX, WITNESSES } from "./passes.mjs";
+import { readRemovals, SMALLEST } from "../removal.mjs";
+import { ANCHOR, changed, CHANGES, cornersOf, factor, factorsOf } from "./price-core.mjs";
 import { ATOMS, nameOf, parseForm } from "./probe.mjs";
 
-const REFERENCE = parseForm("nothing");
-const CHANGES = ["duration", "targets", "via", "every"];
+export { cornersOf, factor, factorsOf };
 
 const round = (n) => Math.round(n * 1000) / 1000;
 
@@ -40,46 +39,6 @@ export function readPrices(runs) {
                 byLevel: Object.fromEntries(Object.entries(r.byLevel).map(([l, x]) => [l, [round(-x.loss), round(x.margin)]])), at,
             };
         }
-    }
-    return out;
-}
-
-/** a ÷ b with a margin: both relative margins together; null where b cannot be told from nothing. */
-export function factor(a, b) {
-    if (verdictOf(b.value, b.margin) !== "measured") return null;
-    const value = a.value / b.value;
-    return { value, margin: Math.sqrt(a.margin ** 2 + (value * b.margin) ** 2) / Math.abs(b.value) };
-}
-
-const anchorOf = (atom) => nameOf({ ...parseForm(atom), ...ANCHOR });
-/** What a form changes from its Atom's anchor: `[["targets", 2]]`. One use that lasts longer is one change (passes.mjs). */
-const changed = (form) => CHANGES.filter((k) => form[k] !== (ANCHOR[k] ?? REFERENCE[k]) && !(k === "every" && form.every === "once" && form.duration !== 1)).map((k) => [k, form[k]]);
-
-export function factorsOf(prices, who = "warrior", party = "full") {
-    const out = {};
-    for (const atom of [...SIX, ...WITNESSES]) {
-        const own = prices[who]?.[anchorOf(atom)]?.[party];
-        if (!own) continue;
-        const changes = {};
-        for (const entry of Object.values(prices[who])) {
-            const c = entry.form.atom === atom && entry[party] ? changed(entry.form) : [];
-            if (c.length !== 1 || entry.form.size !== 1 || entry.form.cost !== 0) continue;
-            changes[c[0].join("=")] = { price: entry[party], factor: factor(entry[party], own) };
-        }
-        out[atom] = { price: own, changes };
-    }
-    return out;
-}
-
-export function cornersOf(prices, factors, who = "warrior", party = "full") {
-    const out = [];
-    for (const [name, entry] of Object.entries(prices[who] ?? {})) {
-        const c = changed(entry.form);
-        const of = factors[entry.form.atom];
-        if (c.length !== 2 || entry.form.size !== 1 || entry.form.cost !== 0 || !of || !entry[party]) continue;
-        const [a, b] = c.map((x) => of.changes[x.join("=")]?.factor);
-        const both = factor(entry[party], of.price);
-        if (a && b && both) out.push({ name, both, product: { value: a.value * b.value, margin: Math.hypot(a.margin * b.value, b.margin * a.value) } });
     }
     return out;
 }

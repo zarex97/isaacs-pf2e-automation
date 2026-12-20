@@ -183,7 +183,7 @@ gh run download <run id> -n report             # then commit the report as usual
 | `sim/index/query.mjs`, `mcp.mjs` | The five questions an agent may ask, by a command or over MCP |
 | `sim/index/play.mjs`, `draft-seat.mjs`, `check.mjs` | A draft on its real class, the spec that plays it, and what it really gains |
 | `sim/layers.mjs`, `layer-seat.mjs` | A class as numbers, features and feats: the Power budget |
-| `sim/atoms/passes.mjs`, `prices.mjs`, `price.mjs` | What the Price book plays, the book, and the calculator |
+| `sim/atoms/passes.mjs`, `prices.mjs`, `price.mjs`, `price-core.mjs`, `price-page.mjs` | What the Price book plays, the book, the calculator, its arithmetic, and the page |
 | `sim/atoms/basics.mjs`, `audit.mjs`, `rates.mjs` | What the same actions were worth on the basics; abilities used too little or too much; Hit Points into VORP |
 | `sim/engine/sustain.mjs` | Sustained spells: what each keeps on the board, when it lapses, ends or expires. **The `sustain` block is documented here** |
 | `sim/engine/affliction.mjs` | Poisons and diseases with stages: exposure, saves, the worth of a dose. **The affliction format is documented here**; only the Alchemist's poisons use it so far (#205) |
@@ -385,6 +385,8 @@ limit, passive, atoms: [{ atom, size, targets, duration, via }] }`, its Atoms by
   kind's factors where it was not swept itself.
 - The action tax is taken off for every use. It is never a factor: an effect worth 1 for actions worth 3.5 is worth −2.5.
 - What was never measured, or lies outside it, is said in a warning.
+- `node sim/atoms/price-page.mjs out.html` writes the book as one offline page, where a feature is put together from menus. It carries the same
+  arithmetic (`price-core.mjs`) whole, so the two cannot disagree.
 
 ### Official precedents
 

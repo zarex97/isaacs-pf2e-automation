@@ -13,12 +13,10 @@
  * put on again every round gains nothing by lasting longer. So "3 rounds" is one use that lasts three, beside one use every round.
  */
 import { BASE } from "../removal.mjs";
+import { ANCHOR, SIX, WITNESSES } from "./price-core.mjs";
 import { ATOMS, nameOf, parseForm, PROBES } from "./probe.mjs";
 
-export const SIX = ["2d6 damage", "frightened 1", "off-guard", "slowed 1", "ally +1 attack", "healing"];
-/** Two that must follow the six if the six speak for their kinds: a condition, and protection. */
-export const WITNESSES = ["sickened 1", "temporary HP"];
-export const ANCHOR = { every: "round" };
+export { ANCHOR, SIX, WITNESSES };
 
 const lasts = (atom) => ["foe", "ally"].includes(ATOMS[atom].on) && !!ATOMS[atom].effect;
 const hostile = (atom) => ATOMS[atom].on === "foe";
