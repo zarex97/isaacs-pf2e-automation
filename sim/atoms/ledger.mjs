@@ -19,6 +19,9 @@
  * Beside the books, `spent[seat][feature] = { uses, actions, reactions, focus, slots: { [rank]: n }, basic }`: what its uses cost,
  * `basic` being what the same actions were worth on the basics (basics.mjs), in hit points of damage.
  *
+ * And `choices[seat] = { turns, actions: { [feature]: { offered, chosen } } }`: what its policy had to choose from and took, once
+ * a turn each (audit.mjs).
+ *
  * It is plain data and nothing else. A telemetry is copied when time may be turned back (engine/rewind.mjs), and a class
  * instance would be kept whole instead: what a rewound turn did would stay on the books.
  *
@@ -26,7 +29,7 @@
  */
 const ROUNDS = 5;
 
-export const newLedger = (seats = null) => ({ seats: seats ? [...seats] : null, books: {}, spent: {} });
+export const newLedger = (seats = null) => ({ seats: seats ? [...seats] : null, books: {}, spent: {}, choices: {} });
 
 const kept = (ledger, seat) => !ledger.seats || ledger.seats.includes(seat);
 
@@ -74,7 +77,18 @@ export function spend(ledger, seat, feature, { actions = 0, reactions = 0, focus
     if (rank != null) s.slots[rank] = (s.slots[rank] ?? 0) + 1;
 }
 
-/** Add one day's spending into another's. */
+/** A seat's turn begins, or an action is offered to it or taken by it in that turn. */
+const choicesOf = (ledger, seat) => (ledger.choices[seat] ??= { turns: 0, actions: {} });
+export function turnOf(ledger, seat) {
+    if (ledger && kept(ledger, seat)) choicesOf(ledger, seat).turns += 1;
+}
+export function choice(ledger, seat, feature, what) {
+    if (!ledger || !kept(ledger, seat)) return;
+    const a = (choicesOf(ledger, seat).actions[feature ?? "unnamed"] ??= { offered: 0, chosen: 0 });
+    a[what] += 1;
+}
+
+/** Add one day's spending, or its choices, into another's. */
 export function addSpent(into, spent) {
     addInto(into, spent ?? {});
     return into;
