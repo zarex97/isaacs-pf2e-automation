@@ -11,6 +11,9 @@
  *
  * `--lines` measures whole lines, several Slots changed at once (sim/swaps.mjs, runLines): picks parted by commas, lines by a slash.
  *
+ * `--paired` gives each simulated day a seed of its own and keeps every day's result (`--json`), so two Builds can be compared
+ * day by day (run.mjs, pairedDelta): a small difference shows through the noise the two share.
+ *
  * `--shard k/n` runs one Shard of a Spread run: only its own cells, into the cache, and no report. `--cache-only`
  * writes the report from a merged cache and fails on any cell missing from it (sim/cache.mjs).
  */
@@ -33,7 +36,7 @@ const flag = (name, fallback) => {
     const i = args.indexOf(`--${name}`);
     return i >= 0 ? args[i + 1] : fallback;
 };
-const BARE = new Set(["--family", "--no-band", "--swaps", "--no-confirm", "--cache-only"]);
+const BARE = new Set(["--family", "--no-band", "--swaps", "--no-confirm", "--cache-only", "--paired"]);
 const target = args.find((a, i) => !a.startsWith("--") && (i === 0 || !args[i - 1].startsWith("--") || BARE.has(args[i - 1])));
 if (!target) {
     console.error("usage: npm run sim -- <class | path/to/spec.mjs> [--subclass id | --family] [--levels 1,5] [--cells …] [--trials n] [--out file.md]");
@@ -63,6 +66,7 @@ const common = {
     targeting: flag("targeting"),
     gear: flag("gear"),
     rest: flag("rest"),
+    paired: args.includes("--paired"),
     onProgress: (done, total, label) => process.stderr.write(`\r  ${done}/${total} ${label}`.padEnd(70)),
 };
 const started = Date.now();

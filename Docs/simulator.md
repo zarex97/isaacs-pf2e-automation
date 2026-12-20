@@ -14,6 +14,7 @@ npm run sim -- rogue --family --out report.md   # every Subclass against one bas
 npm run sim -- fighter --swaps [--subclass x]   # every Slot's alternatives against the Default line (300-trial screen, 2000 confirm)
 SIM_CACHE=dir / SIM_NO_CACHE=1                   # where finished cells are kept (default sim/.cache), or no cache
 npm run sim -- fighter --lines 14=desperate-finisher,16=multishot-stance/14=desperate-finisher   # whole lines, several Slots changed at once (Swaps' gains do not add up)
+npm run sim -- rogue --family --paired --json rows.json   # every day keeps its result and has dice of its own: two Builds compared day by day
 npm run sim -- fighter --swaps --shard 3/20     # one Shard of a Spread run: its own cells into the cache, no report
 npm run sim -- fighter --swaps --cache-only     # the report from a merged cache; fails on any cell missing from it
 npm run sim:extract                          # re-read the Paizo snapshot from ../pf2e-14-dev (or PF2E_PATH)
@@ -36,6 +37,26 @@ A **cell** is one benchmark encounter repeated through an adventuring day:
 cell comes from a module whose export returns `{ party, cell, plugins?, roundCap? }`, because specs carry functions
 and functions cannot be posted to a worker. Trial blocks have fixed seeds, so the result depends on the seed and
 the trial count, not on how many workers ran.
+
+### Paired days
+
+Two runs that differ in one small thing are mostly noise apart: each rolls its own days. With `--paired`, day 7 of one run
+is day 7 of the other.
+
+- The dice are keyed (`createKeyedRng`, `sim/lib/rng.mjs`): every fight, every creature's turn and every rest starts a
+  sequence of its own, with d20s apart from damage dice. Both runs meet the same monsters, and an extra roll in one turn
+  leaves the next turn's dice as they were.
+- A turn taken again after a rewind (`sim/engine/rewind.mjs`) gets other dice, or undoing it would change nothing.
+- `result.days` keeps each day's rounds, Hit Points lost, and whether someone went down or the party was wiped out.
+- `pairedDelta(test, base, rounds)` (`sim/run.mjs`) gives the difference in VORP and its standard error. It refuses two
+  runs of different fights or lengths.
+- Within a turn each creature rolls its attacks, checks and saves from a sequence of its own, so one that rolls more leaves the
+  others' alone.
+- How much it helps depends on the change. Measured on the fighter over six cells, two paired runs have this many times less
+  variance than two ordinary ones: +1 to Reflex 16 to 89, +1 AC 4 to 74, +1 to attack 4 to 14, +10 Speed 3 to 5.
+
+An ordinary run keeps one sequence for a whole trial block, as before, and gives the same numbers as before. A paired run's
+dice are not an ordinary run's: compare paired runs with paired runs.
 
 ### A Spread run
 

@@ -19,7 +19,7 @@ const orc = (i) => ({
 const anthem = { id: "anthem", kind: "buff", cost: 1, radius: 60, effect: { slug: "anthem", modifiers: [{ domains: ["attack", "damage"], value: 1, type: "status" }], duration: { turns: 1, phase: "start" } } };
 const healSpell = { id: "heal", kind: "heal", cost: 2, formula: "3d8+8", range: 30, resource: { slot: 3 } };
 
-export default function squadSetup({ fights = 3 } = {}) {
+export default function squadSetup({ fights = 3, paired = false } = {}) {
     return {
         party: [
             fighter({ id: "fighter", reactions: ["reactive-strike"], medicine: { modifier: 9, dc: 15, bonus: 0 } }),
@@ -27,7 +27,7 @@ export default function squadSetup({ fights = 3 } = {}) {
             fighter({ id: "cleric", hp: 55, ac: 20, spellDC: 21, resources: { slots: { 3: 2 } }, actions: [longsword, healSpell] }),
             fighter({ id: "seat4", hp: 60, actions: [longsword, anthem] }),
         ],
-        squad: { name: "squad", fights, startDistance: 30, make: () => Array.from({ length: 4 }, (_, i) => orc(i)) },
+        squad: { name: "squad", fights, startDistance: 30, ...(paired ? { paired } : {}), make: () => Array.from({ length: 4 }, (_, i) => orc(i)) },
         get cell() { return this.squad; },
     };
 }

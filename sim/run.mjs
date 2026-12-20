@@ -9,7 +9,7 @@
  * as the cap), party hit points lost (effective damage taken over the party's maximum, mean over fights), and
  * failure (a character went down at any point). Seats report their pillars per round fought.
  */
-import { createRng } from "./lib/rng.mjs";
+import { createKeyedRng, createRng } from "./lib/rng.mjs";
 import { rate, summarize } from "./lib/stats.mjs";
 import { runDay } from "./engine/day.mjs";
 import { CREDIT_PILLARS, FEATURE_COUNTS, PILLARS } from "./engine/state.mjs";
@@ -31,10 +31,13 @@ export function runCell(o) {
 
 /** The raw per-day samples, before summarising: what a worker sends back, and what trial blocks merge from. */
 export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins = [], roundCap = 10 }) {
-    const rng = createRng(seed);
-    const raw = { trials: 0, ttk: [], attrition: [], failed: [], tpk: [], seats: {}, rounds: 0, features: {} };
+    const shared = createRng(seed);
+    const paired = !!cell.paired;
+    const raw = { trials: 0, ...(paired ? { paired } : {}), ttk: [], attrition: [], failed: [], tpk: [], seats: {}, rounds: 0, features: {} };
     const partyMax = party.reduce((s, c) => s + c.hp + (c.companions ?? []).reduce((t, x) => t + (x.sharesHp ? 0 : x.hp), 0), 0);
     for (let t = 0; t < trials; t++) {
+        // Paired days: each has dice of its own, so two runs that differ in one thing meet the same encounters, day by day.
+        const rng = paired ? createKeyedRng(seed, t) : shared;
         const day = runDay({
             party,
             encounters: Array.from({ length: cell.fights ?? 3 }, () => cell.make),
@@ -69,7 +72,7 @@ export function simulateTrials({ party, cell, trials = 10000, seed = 1, plugins 
 
 /** Concatenate trial blocks' raw samples, in block order. */
 export function mergeTrials(blocks) {
-    const out = { trials: 0, ttk: [], attrition: [], failed: [], tpk: [], seats: {}, rounds: 0, features: {} };
+    const out = { trials: 0, ...(blocks.some((r) => r.paired) ? { paired: true } : {}), ttk: [], attrition: [], failed: [], tpk: [], seats: {}, rounds: 0, features: {} };
     for (const r of blocks) {
         out.trials += r.trials;
         out.rounds += r.rounds ?? 0;
@@ -104,6 +107,7 @@ export function summarizeTrials(raw, name) {
         kpis: { ttk: summarize(raw.ttk), attrition: summarize(raw.attrition), failure: rate(raw.failed), tpk: rate(raw.tpk) },
         seats,
         features,
+        ...(raw.paired ? { days: { ttk: raw.ttk, attrition: raw.attrition, peak: [], left: [], failed: raw.failed.map(Number), tpk: raw.tpk.map(Number) } } : {}),
     };
 }
 
@@ -117,6 +121,19 @@ export function vorp(test, baseline) {
     const attrition = baseline.kpis.attrition.mean - test.kpis.attrition.mean;
     const safety = baseline.kpis.failure - test.kpis.failure;
     return { tempo, attrition, safety, score: (100 * (tempo + attrition + safety)) / 3 };
+}
+
+/**
+ * Two paired runs of one cell, day against day: how far `test` is from `base` in VORP points, and the standard error of
+ * that difference. `rounds` is the Replacement's mean rounds, which tempo is a share of.
+ */
+export function pairedDelta(test, base, rounds) {
+    const a = test.days;
+    const b = base.days;
+    if (!a || !b) throw new Error("pairedDelta needs two paired runs (--paired)");
+    if (test.cell !== base.cell || a.ttk.length !== b.ttk.length) throw new Error(`pairedDelta: ${test.cell} over ${a.ttk.length} days is not ${base.cell} over ${b.ttk.length}`);
+    const d = summarize(a.ttk.map((t, i) => (100 * ((b.ttk[i] - t) / rounds + b.attrition[i] - a.attrition[i] + b.failed[i] - a.failed[i])) / 3));
+    return { delta: d.mean, se: d.sd / Math.sqrt(d.n), n: d.n };
 }
 
 /** Where a score sits against the Band — the spread Paizo's classes reach in the same cell. */

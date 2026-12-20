@@ -39,6 +39,7 @@ export class Fight {
      * @param o.roundCap     rounds before the fight counts as unfinished (default 10)
      * @param o.startDistance feet between the sides at the start (default 30)
      * @param o.allowance    (combatant, action) → may it be used in this fight (the day's resource plan)
+     * @param o.number       which fight of the day this is (1 for the first): a paired run's dice are its own
      * @param o.fightsLeft   fights left in the day, this one included (1 for the last; a spec may hold a use for it)
      */
     constructor(o) {
@@ -50,6 +51,9 @@ export class Fight {
         this.plugins = [...(o.plugins ?? [])];
         this.allowance = o.allowance ?? (() => true);
         this.fightsLeft = o.fightsLeft ?? 1;
+        // Keyed dice (lib/rng.mjs, a paired run): which fight of the day this is, and how often each turn has been begun.
+        this.number = o.number ?? 1;
+        this.begun = new Map();
         // How creatures pick targets (#159): "priority" (focus and protection by Priority) or "expected" (the most
         // expected damage, closing on the nearest foe — the targeting before #159).
         this.targeting = o.targeting ?? "priority";
@@ -177,6 +181,7 @@ export class Fight {
 
     /** Perception for everyone, with what an effect adds to it (`initiative`); ties go to the enemies, as pf2e breaks them for the GM's creatures. */
     initiative() {
+        if (this.rng.at) this.rekey(0, 1);
         // `warnsAllies` (Scout's Warning): the best such bonus of a side goes to its others.
         const warned = (c) => Math.max(0, ...this.combatants.filter((o) => o !== c && o.side === c.side).map((o) => o.spec.warnsAllies ?? 0));
         const rolls = this.combatants.map((c) => ({ c, v: this.rng.die(20) + (c.spec.perception ?? 0) + (c.effects ?? []).reduce((s, e) => s + (e.initiative ?? 0), 0) + warned(c) + (c.side === "enemy" ? 0.5 : 0) }));
@@ -186,7 +191,16 @@ export class Fight {
         return rolls.map((r) => r.c);
     }
 
+    /** Dice of their own for a moment of the fight. A turn taken again (a rewind) is begun again, with other dice. */
+    rekey(round, slot) {
+        const key = `${round}:${slot}`;
+        const times = (this.begun.get(key) ?? 0) + 1;
+        this.begun.set(key, times);
+        this.rng.at(this.number, round, slot, times);
+    }
+
     turn(c) {
+        if (this.rng.at) this.rekey(this.round, 10 + this.combatants.indexOf(c));
         // A companion acts when its owner commands it (`commandAction`), inside the owner's turn, unless it is
         // independent; its own turn only keeps its bookkeeping.
         if (c.spec.companionOf && !c.spec.independent) return this.endTurn(c);

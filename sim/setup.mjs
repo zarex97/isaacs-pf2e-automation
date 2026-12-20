@@ -35,6 +35,6 @@ export default async function setup(args) {
     if (!entry) throw new Error(`No matrix cell "${args.cellId}"`);
     return {
         party: [...referenceParty(args.level, args.party), seat].map((s) => equip(s)),
-        cell: { ...cellFor(entry, args.level, { fights: args.fights, startDistance: args.startDistance, roster: args.roster ?? "synthetic" }), targeting: args.targeting ?? "priority", ...RESTS[args.rest ?? "short"].cell },
+        cell: { ...cellFor(entry, args.level, { fights: args.fights, startDistance: args.startDistance, roster: args.roster ?? "synthetic" }), targeting: args.targeting ?? "priority", ...(args.paired ? { paired: true } : {}), ...RESTS[args.rest ?? "short"].cell },
     };
 }

@@ -3,7 +3,7 @@
  * expected values, and Counterfactual credit against the difference it claims to measure.
  */
 import { check, report } from "./lib/check.mjs";
-import { createRng } from "../sim/lib/rng.mjs";
+import { createKeyedRng, createRng } from "../sim/lib/rng.mjs";
 import { summarize } from "../sim/lib/stats.mjs";
 import { averageOf, parseFormula, rollFormula } from "../sim/rules/dice.mjs";
 import { BASIC_SAVE, degreeDistribution, incapacitation, mapPenalty, ONE_BETTER } from "../sim/rules/degree.mjs";
@@ -16,7 +16,7 @@ import { dealDamage, heal, strike, saveAction, checkAction } from "../sim/engine
 import { strikeEV, saveEV } from "../sim/engine/ev.mjs";
 import { Fight } from "../sim/engine/fight.mjs";
 import { planValue } from "../sim/policy/greedy.mjs";
-import { runCell, vorp } from "../sim/run.mjs";
+import { pairedDelta, runCell, vorp } from "../sim/run.mjs";
 import { renderCell } from "../sim/report.mjs";
 import { runCellParallel } from "../sim/parallel.mjs";
 import squadSetup, { fighter as squadFighter } from "./fixtures/sim-squad.mjs";
@@ -344,6 +344,45 @@ const { party, squad } = await squadSetup();
     const v = vorp(a, plain);
     check("VORP: a finite score", Number.isFinite(v.score), true);
     check("report: renders the KPIs and every seat", /Rounds to clear/.test(renderCell(a, { vorp: v })) && /\| champion \|/.test(renderCell(a)), true);
+
+    // Paired days (#334): the same Build twice is the same day by day; a better one gains what its score gains.
+    const throws = (f) => { try { f(); return false; } catch { return true; } };
+    const paired = { ...squad, paired: true };
+    const over = (who, cell = paired, trials = 400) => runCell({ party: who, cell, trials, seed: 5 });
+    const p1 = over(party);
+    const p2 = over([...party.slice(0, 3), { ...party[3], ac: party[3].ac + 1 }]);
+    const rounds = p1.kpis.ttk.mean;
+    const same = pairedDelta(over(party), p1, rounds);
+    const gain = pairedDelta(p2, p1, rounds);
+    check("paired days: a Build against itself differs by nothing", [same.delta, same.se, same.n], [0, 0, 400]);
+    check("paired days: the gain is the difference of the two scores", near(gain.delta, vorp(p2, p1).score, 1e-9), true);
+    check("paired days: an ordinary run keeps no days", "days" in a, false);
+    check("paired days: another length, another fight or an ordinary run is refused", [over(party, paired, 200), runCell({ party, cell: { ...paired, name: "other" }, trials: 400, seed: 5 }), a].map((x) => throws(() => pairedDelta(x, p1, rounds))), [true, true, true]);
+
+    // Keyed dice (lib/rng.mjs): a turn's dice are its own, whatever was rolled before it; a turn begun again rolls anew.
+    const dice = (rng, n = 5) => Array.from({ length: n }, () => rng.die(20));
+    const turns = (spare) => {
+        const rng = createKeyedRng(5, 3);
+        rng.at(1, 1, 10, 1);
+        dice(rng, spare);
+        rng.at(1, 1, 11, 1);
+        return dice(rng);
+    };
+    check("keyed dice: extra rolls in one turn leave the next turn's alone", turns(7), turns(0));
+    const d = createKeyedRng(5, 3);
+    const after = (n) => { d.at(1, 2, 10, 1); for (let x = 0; x < n; x++) d.die(8); return dice(d); };
+    check("keyed dice: damage dice leave the d20s alone", after(6), after(0));
+    const others = (spare) => { d.at(1, 3, 10, 1); for (let x = 0; x < spare; x++) d.d20(0); return Array.from({ length: 5 }, () => d.d20(1)); };
+    check("keyed dice: a creature's extra rolls leave the others' alone", others(6), others(0));
+    const monsters = (who) => {
+        const met = [];
+        runCell({ party: who, cell: { ...paired, make: (rng) => { const all = squad.make(); const n = 1 + Math.floor(rng.next() * 4); met.push(n); return all.slice(0, n); } }, trials: 40, seed: 5 });
+        return met;
+    };
+    check("keyed dice: both runs meet the same monsters", monsters([...party.slice(0, 3), { ...party[3], hp: 200 }]).slice(0, 60), monsters([...party.slice(0, 3), { ...party[3], hp: 190 }]).slice(0, 60));
+    const f = new Fight({ party: party.map((x) => makeCombatant(x)), enemies: squad.make(), rng: createKeyedRng(5, 3), startDistance: 30 });
+    const begin = () => { f.rekey(1, 10); return dice(f.rng); };
+    check("keyed dice: a turn taken again after a rewind rolls anew", JSON.stringify(begin()) === JSON.stringify(begin()), false);
 }
 
 {
@@ -352,6 +391,8 @@ const { party, squad } = await squadSetup();
     const three = await runCellParallel({ module: fixture, trials: 600, seed: 3, workers: 3 });
     check("parallel: the result does not depend on the number of workers", JSON.stringify(one) === JSON.stringify(three), true);
     check("parallel: every trial is counted", one.trials, 600);
+    const days = async (workers) => (await runCellParallel({ module: fixture, args: { paired: true }, trials: 600, seed: 3, workers })).days;
+    check("paired days: the worker count changes nothing", JSON.stringify(await days(1)) === JSON.stringify(await days(3)), true);
 
     // The speed target (10,000 fights in seconds) is measured on demand, not on every run: SIM_TIMING=1 npm run test:sim
     if (process.env.SIM_TIMING) {
