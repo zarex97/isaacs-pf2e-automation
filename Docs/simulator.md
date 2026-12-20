@@ -180,6 +180,7 @@ gh run download <run id> -n report             # then commit the report as usual
 | `sim/removal-official.mjs`, `official-seat.mjs` | Every official feat taken away; the official Builds as one family |
 | `sim/index/card.mjs`, `build.mjs` | Feature cards, and the index agents read |
 | `sim/index/draft.mjs`, `estimate.mjs` | A feature not built yet, and what it would be worth |
+| `sim/index/play.mjs`, `draft-seat.mjs`, `check.mjs` | A draft on its real class, the spec that plays it, and what it really gains |
 | `sim/layers.mjs`, `layer-seat.mjs` | A class as numbers, features and feats: the Power budget |
 | `sim/atoms/passes.mjs`, `prices.mjs`, `price.mjs` | What the Price book plays, the book, and the calculator |
 | `sim/atoms/basics.mjs`, `audit.mjs`, `rates.mjs` | What the same actions were worth on the basics; abilities used too little or too much; Hit Points into VORP |
@@ -409,6 +410,10 @@ A feature nobody has built yet is written as a draft (`Docs/agents/draft-format.
 less what its actions earn its class, the rolls that already have such a bonus, the rounds its reaction is busy, and the feature it
 replaces (`sim/index/draft.mjs`, `estimate.mjs`). `sweep` changes one thing at a time. What has no price is listed, and the three
 nearest measured features stand beside every estimate.
+
+`sim/index/check.mjs` then tries a draft in the engine, on its real class with the normal policy (`play.mjs`), over the same days with and
+without it. What full runs measure is kept beside its estimate in `sim/data/index/calibration.jsonl`, and how far estimates have been is
+shown with new ones, never added to them in silence.
 
 ### The Power budget
 

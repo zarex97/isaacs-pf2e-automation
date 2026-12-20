@@ -13,7 +13,7 @@ export const TRIGGERS = ["own hit", "own failed roll", "ally hit", "ally down", 
 export const DEGREES = ["criticalSuccess", "success", "failure", "criticalFailure"];
 const DELIVERIES = ["auto", "strike", "save", "check"];
 const LIMITS = ["once", "other", "round"];
-const FIELDS = new Set(["name", "class", "subclass", "level", "replaces", "cost", "limit", "traits", "passive", "trigger", "range", "area", "targets", "duration", "sustain", "stance", "delivery", "save", "outcomes", "effects", "notCovered"]);
+const FIELDS = new Set(["name", "class", "subclass", "level", "replaces", "cost", "limit", "traits", "passive", "trigger", "range", "area", "targets", "duration", "sustain", "stance", "delivery", "save", "outcomes", "effects", "notCovered", "slot", "module"]);
 
 /** Degrees against a creature of one's level, about as likely to fail as not: what weighs an effect that only one degree has. */
 const ODDS = { best: 0.15, good: 0.35 };
@@ -90,7 +90,9 @@ export function featureOf(draft) {
     const atoms = [];
     const unpriced = [];
     const via = draft.delivery ?? "auto";
-    for (const { e, degree } of effectsOf(draft)) {
+    // Frightened 2 is frightened 1 a round later, unless the draft says how long it lasts; the Price book's lasts one round.
+    const tails = effectsOf(draft).flatMap(({ e, degree }) => (e.type === "condition" && e.slug === "frightened" && draft.duration == null ? Array.from({ length: Math.max(0, (e.value ?? 1) - 1) }, (_, i) => ({ e: { ...e, value: i + 1 }, degree })) : []));
+    for (const { e, degree } of [...effectsOf(draft), ...tails]) {
         const list = atomsOfEffect(e, { level: draft.level });
         if (typeof list === "string") { unpriced.push(list); continue; }
         for (const { atom, size, modifier } of list) {
