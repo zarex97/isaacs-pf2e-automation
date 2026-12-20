@@ -23,6 +23,7 @@ import { areaTargets, applyEffects, checkAction, heal, saveAction } from "../eng
 import { distance, foesOf, isUp } from "../engine/state.mjs";
 import { FAILURE, SUCCESS } from "../rules/degree.mjs";
 import { effectsWorth, pressureOn, priorityOf, threatPerAction } from "../policy/greedy.mjs";
+import { KEYS, nameOf, REFERENCE } from "./price-core.mjs";
 
 export const FEATURE = "probe";
 const RANGE = 60;
@@ -81,11 +82,11 @@ export const ATOMS = {
     nothing: { on: "self", give: () => {} },
 };
 
-const REFERENCE = { size: 1, targets: 1, duration: 1, via: "auto", every: "once", cost: 0 };
-const KEYS = Object.keys(REFERENCE);
+export { nameOf };
+/** What each Atom is, as data, for the arithmetic (price-core.mjs). */
+export const KINDS = Object.fromEntries(Object.entries(ATOMS).map(([name, a]) => [name, { on: a.on, ...(a.damage ? { damage: true } : {}), ...(a.who ? { who: a.who } : {}) }]));
 
-/** A form as text, and text as a form: what is not its reference is said. */
-export const nameOf = (form) => [form.atom, ...KEYS.filter((k) => form[k] != null && form[k] !== REFERENCE[k]).map((k) => `${k}=${form[k]}`)].join(";");
+/** A form by its name. */
 export function parseForm(name) {
     const [atom, ...rest] = String(name).split(";");
     if (!ATOMS[atom]) throw new Error(`No Atom "${atom}" to put on a character; there are ${Object.keys(ATOMS).join(", ")}`);
