@@ -176,6 +176,7 @@ gh run download <run id> -n report             # then commit the report as usual
 | `sim/engine/ev.mjs` | Exact expected values over the d20, from the same setup the real roll uses |
 | `sim/engine/fight.mjs` | Initiative, turns, action loss and Shadow turns, dying, persistent damage. **The plugin events are listed here** |
 | `sim/atoms/atom.mjs`, `ledger.mjs` | What an Atom is and how it reads; what each one did. **The Ledger's format is documented there** |
+| `sim/atoms/probe.mjs`, `probe-seat.mjs` | One effect put on a plain character, and the spec that plays them |
 | `sim/atoms/basics.mjs`, `audit.mjs`, `rates.mjs` | What the same actions were worth on the basics; abilities used too little or too much; Hit Points into VORP |
 | `sim/engine/sustain.mjs` | Sustained spells: what each keeps on the board, when it lapses, ends or expires. **The `sustain` block is documented here** |
 | `sim/engine/affliction.mjs` | Poisons and diseases with stages: exposure, saves, the worth of a dose. **The affliction format is documented here**; only the Alchemist's poisons use it so far (#205) |
@@ -344,6 +345,18 @@ Beside it, `row.test.spent.seat4[feature]` says what a feature's uses cost, a ro
 Two lists come of it (`sim/atoms/audit.mjs`): abilities offered on a fifth of the turns and taken on fewer than one in twenty of
 those, and abilities taken on a fifth of the turns for less than the basics are worth. Either is a weak ability or one the
 policy misreads. The audit points; nothing changes the policy by itself.
+
+### Probes
+
+`sim/atoms/probe.mjs` puts one effect on a plain character: the Replacement, or the plain caster. What it adds is its price. It is
+used on a fixed schedule whatever the policy thinks of it, so a bad deal can score below zero.
+
+- A bare name is the reference form: used once a fight, on the first turn it can be, on one target, for one round, automatically and
+  for free. `frightened 1;targets=2;via=save;cost=2` says what differs: `size`, `targets`, `duration`, `via`, `every` and `cost`.
+- A round runs from the start of its user's turn to the next. Nothing is renewed while it lasts, and nothing is spent with nobody
+  in range. Bonuses to the character's own numbers are on all fight.
+- `sim/atoms/probe-seat.mjs` plays them like a class's removals: `npm run sim -- sim/atoms/probe-seat.mjs --removal --subclasses
+  "warrior~base,warrior~off-guard"`. A price is a loss with its sign turned.
 
 ### The Ledger report
 

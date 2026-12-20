@@ -19,6 +19,8 @@ import { applyEffects, dealDamage, heal as healUp, saveAction, stride, strike } 
 import { fileCredits, resolveRoll } from "../../sim/engine/resolve.mjs";
 import { addEffect } from "../../sim/rules/conditions.mjs";
 import { createRng } from "../../sim/lib/rng.mjs";
+import { readRemovals } from "../../sim/removal.mjs";
+import { nameOf, parseForm, withAtom } from "../../sim/atoms/probe.mjs";
 import { REF, referenceParty } from "../../sim/setup.mjs";
 import { bandClasses, computeBand } from "../../sim/band.mjs";
 import { fitRates, rowsOf, standing, toVorp } from "../../sim/atoms/rates.mjs";
@@ -377,6 +379,88 @@ export default async function ({ check, runBuild, seat }) {
         check("party: every seat names a subclass its class has", unknown, []);
         const row = await runBuild({ seatModule: seat("plain-caster"), levels: [10], cells: ["squad-moderate"], trials: 10, party: "caster" });
         check("party: a cell runs in another party, plain caster and all", row[0].test.trials, 10);
+    }
+
+    /* Probes: one Atom on a plain character, on a schedule. */
+    {
+        const plain = (await import("../../sim/classes/replacement.mjs")).build(5);
+        const text = (spec) => JSON.stringify(spec);
+        check("probe: nothing added is the plain warrior", text(withAtom(plain, null)), text(plain));
+        check("probe: a form's name and back", [nameOf(parseForm("frightened 1;targets=2;via=save")), nameOf(parseForm("off-guard"))], ["frightened 1;targets=2;via=save", "off-guard"]);
+        const refused = (name) => { try { parseForm(name); return false; } catch { return true; } };
+        check("probe: a form it does not know is refused", ["frightned 1", "prone;target=2", "prone;via=magic", "prone;every=2", "healing;via=save"].map(refused), [true, true, true, true, true]);
+        /** A warrior with a form, its friends and four foes; `turns` of its own are begun, its policy doing nothing but look. */
+        const stage = (name, { foes = 4, gap = 20 } = {}) => {
+            const seen = [];
+            const spec = { ...withAtom(plain, parseForm(name)), policy: { choose: (fight, c) => { seen.push({ left: c.actionsLeft, on: fight.combatants.map((x) => [x.id, [...x.conditions.keys()], x.effects.filter((e) => e.slug === "probe").length]) }); return null; } } };
+            const still = (id, side) => ({ ...plain, id, side, hp: 1000, level: 5, actions: [], policy: { choose: () => null } });
+            const f = new Fight({ party: [spec, still("friend", "party"), still("friend-2", "party")].map((x) => makeCombatant(x)), enemies: Array.from({ length: foes }, (_, i) => still(`foe-${i}`, "enemy")), rng: createRng(5), startDistance: gap });
+            f.emit("encounterStart", {});
+            const [me, friend] = f.combatants;
+            const round = () => { f.round += 1; for (const c of f.combatants) f.turn(c); };
+            return { f, me, friend, seen, round, foesWith: (slug) => f.combatants.filter((c) => c.side === "enemy" && c.conditions.has(slug)).length };
+        };
+        {
+            const x = stage("frightened 1");
+            x.round();
+            check("probe: it is on before its user's first action, on one creature", x.seen[0].on.filter(([, conditions]) => conditions.includes("frightened")).length, 1);
+            check("probe: frightened 1 wears off with its bearer's turn", x.foesWith("frightened"), 0);
+            x.round();
+            check("probe: once a fight is once a fight", x.seen[1].on.filter(([, conditions]) => conditions.includes("frightened")).length, 0);
+            x.f.emit("encounterStart", {});
+            x.round();
+            check("probe: and once again in the next one", x.seen[2].on.filter(([, conditions]) => conditions.includes("frightened")).length, 1);
+        }
+        {
+            const x = stage("frightened 1;duration=3");
+            const after = [0, 1, 2, 3].map(() => { x.round(); return x.foesWith("frightened"); });
+            check("probe: three rounds are three rounds, frightened or not", after, [1, 1, 1, 0]);
+        }
+        {
+            const x = stage("off-guard;duration=2;every=round");
+            const on = [0, 1, 2, 3].map(() => { x.round(); return x.foesWith("off-guard"); });
+            check("probe: nothing is renewed while it lasts, nor missed after", on, [1, 1, 1, 1]);
+        }
+        {
+            const x = stage("slowed 1;targets=2;cost=2");
+            x.round();
+            check("probe: two targets are two creatures, and two actions leave one", [x.seen[0].on.filter(([, conditions]) => conditions.includes("slowed")).length, x.seen[0].left], [2, 1]);
+        }
+        {
+            const x = stage("prone", { gap: 200 });
+            x.round();
+            check("probe: with nobody in range it is not spent", [x.foesWith("prone"), x.me.memory.probe.next], [0, 1]);
+        }
+        {
+            const x = stage("sickened 1;every=other");
+            const uses = [];
+            x.f.plugins.push({ id: "watch", on: { effectApplied: () => uses.push(x.f.round) } });
+            for (let i = 0; i < 5; i++) x.round();
+            check("probe: every other round is every other round", uses, [1, 3, 5]);
+        }
+        {
+            const x = stage("ally +1 attack");
+            x.round();
+            check("probe: a bonus goes to an ally and not to its giver", [x.seen[0].on.find(([id]) => id === x.me.id)[2], x.seen[0].on.filter(([, , n]) => n).length], [0, 1]);
+            const all = stage("ally +1 attack;targets=emanation");
+            all.round();
+            check("probe: an emanation is everyone near, its giver too", all.seen[0].on.filter(([, , n]) => n).length, 3);
+        }
+        {
+            const x = stage("healing");
+            x.round();
+            check("probe: healing waits for a wound", x.me.memory.probe.next, 1);
+            x.friend.hp -= 8;
+            x.round();
+            check("probe: and then heals twice its level at most", [x.friend.hp, x.me.memory.probe.next], [1000, Infinity]);
+        }
+        check("probe: an extra action is there for the turn it is given", (() => { const x = stage("an extra action"); x.round(); x.round(); return x.seen.map((o) => o.left); })(), [4, 3]);
+        check("probe: temporary Hit Points are its level", (() => { const x = stage("temporary HP"); x.round(); return x.me.temp; })(), 5);
+        check("probe: a reaction spent on nothing is spent", (() => { const x = stage("nothing;cost=reaction"); x.f.round = 1; x.f.turn(x.me); return x.me.reactionUsed; })(), true);
+        check("probe: what is always on is on the sheet", [withAtom(plain, parseForm("+10 Speed")).speed, withAtom(plain, parseForm("+5 reach")).actions[0].reach, withAtom(plain, parseForm("+1 damage;size=2")).actions[0].damage, withAtom(plain, parseForm("resist half level")).iwr.resistances.physical], [35, 10, `${plain.actions[0].damage}+2`, 2]);
+        const run = await runFamily({ seatModule: String(new URL("../../sim/atoms/probe-seat.mjs", import.meta.url)), subclasses: ["warrior~base", "warrior~+1 attack;size=5", "warrior~nothing;cost=3;every=round"], levels: [5], cells: ["squad-moderate"], trials: 150, workers: 2, paired: true });
+        const [good, bad] = ["+1 attack;size=5", "nothing;cost=3;every=round"].map((cut) => -readRemovals(run).find((r) => r.cut === cut).loss);
+        check("probe: +5 to attack is worth something, and doing nothing all fight costs dear", [good > 2, bad < -5], [true, true]);
     }
 
     /* Real classes: the books add up, a companion's are its owner's. */
