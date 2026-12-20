@@ -12,7 +12,7 @@ import { addCondition, addEffect, has } from "../../rules/conditions.mjs";
 import { parseFormula, rollFormula } from "../../rules/dice.mjs";
 import { applyEffects, checkAction, dealDamage, flankers, heal, strike, stride } from "../../engine/actions.mjs";
 import { moveToward, retreat } from "../../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp } from "../../engine/state.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, withinReach } from "../../engine/state.mjs";
 import { scoreOf, threatPerAction } from "../../policy/greedy.mjs";
 import { summonPlugin, summonSpell, sustainSummon } from "../summons.mjs";
 import { maneuversOf } from "../weapon-traits.mjs";
@@ -112,11 +112,11 @@ export function eidolonActions(cfg, eidolon, { c, line, cantrips }) {
         // surprising-leap.json (8th), 2 actions: a Leap of up to twice its Speed with a Strike in it, through nobody's reach.
         eidolon.actions.push({
             id: "surprising-leap", kind: "custom", cost: 2, traits: ["eidolon", "move"], feature: "surprising-leap",
-            candidates: (fight, eid) => single(near(fight, eid, 2 * eid.spec.speed + primary.reach).filter((t) => distance(eid, t) > primary.reach)),
+            candidates: (fight, eid) => single(near(fight, eid, 2 * eid.spec.speed + primary.reach).filter((t) => !withinReach(eid, t, primary.reach))),
             score: (fight, eid, cand, state) => scoreOf(fight, eid, { action: primary, targets: cand.targets }, state),
             run: (fight, eid, choice) => {
                 moveToward(null, eid, choice.targets[0], 2 * eid.spec.speed, primary.reach);
-                if (distance(eid, choice.targets[0]) <= primary.reach) strike(fight, eid, { action: primary, targets: choice.targets });
+                if (withinReach(eid, choice.targets[0], primary.reach)) strike(fight, eid, { action: primary, targets: choice.targets });
             },
         });
     }
@@ -134,7 +134,7 @@ export function ownActions(K, cfg, { slots }) {
         // tandem-strike.json (6th), 2 actions: the eidolon's melee Strike and then the summoner's at a creature both reach, the penalty after both.
         out.push({
             id: "tandem-strike", kind: "custom", cost: 2, traits: ["attack", "summoner", "tandem"], feature: "tandem-strike", attacksCounted: 2,
-            candidates: (fight, owner) => { const e = eidOf(fight, owner); return e ? single(near(fight, owner, 5).filter((t) => distance(e, t) <= e.spec.actions[0].reach)) : []; },
+            candidates: (fight, owner) => { const e = eidOf(fight, owner); return e ? single(near(fight, owner, 5).filter((t) => withinReach(e, t, e.spec.actions[0].reach))) : []; },
             score: (fight, owner, cand, state) => { const e = eidOf(fight, owner); return scoreOf(fight, e, { action: e.spec.actions[0], targets: cand.targets }, { ...state, attacksMade: owner.attacksMade }) + scoreOf(fight, owner, { action: cfg.fist, targets: cand.targets }, state); },
             run: (fight, owner, choice) => {
                 const e = eidOf(fight, owner);
@@ -149,7 +149,7 @@ export function ownActions(K, cfg, { slots }) {
     }
     if (f.has("tandem-movement")) {
         // tandem-movement.json (4th), 1 action: both Stride: the eidolon to its foe, the summoner away from its own.
-        const away = (fight, e) => { const t = near(fight, e, 1000).sort((a, b) => distance(e, a) - distance(e, b))[0]; return t && distance(e, t) > e.spec.actions[0].reach ? t : null; };
+        const away = (fight, e) => { const t = near(fight, e, 1000).sort((a, b) => distance(e, a) - distance(e, b))[0]; return t && !withinReach(e, t, e.spec.actions[0].reach) ? t : null; };
         out.push({
             id: "tandem-movement", kind: "custom", cost: 1, traits: ["move", "summoner", "tandem"], feature: "tandem-movement",
             candidates: (fight, owner) => { const e = eidOf(fight, owner); return e && (away(fight, e) || near(fight, owner, 10).length) ? [{ targets: [] }] : []; },

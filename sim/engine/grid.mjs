@@ -269,7 +269,7 @@ function inTheWay(fight, c, to, except) {
 /**
  * Stride `c` toward `target` (a creature or a point) by up to `feet`, ending within `stopAt` of it on a free square
  * (#199): along a real path, around its foes' bodies (an ally's it may cross). Among the squares that reach, it takes
- * one opposite an ally already beside the target — a flank — and, for the fight's own preference (a party line,
+ * one opposite an ally who already reaches the target — a flank — and, for the fight's own preference (a party line,
  * `fight.squareBonus`), one that shields a friend, before the nearest. With nobody in the way it walks straight; too
  * long a way round, it Tumbles Through the foe in the way (`fight.tumble`); a body that stops it short of a square a
  * straight line would have reached is credited (`fight.creditBlocked`). Returns the feet moved.
@@ -281,7 +281,7 @@ export function moveToward(fight, c, target, feet, stopAt = 5) {
     if (near(c)) return 0;
     const { foes, anyone } = bodies(fight, c);
     const t = posOf(target);
-    const allies = isCreature(target) ? (fight?.combatants ?? []).filter((o) => o !== c && o.side === c.side && !o.dead && o.hp > 0 && inReach(o, target, 5)) : [];
+    const allies = isCreature(target) ? (fight?.combatants ?? []).filter((o) => o !== c && o.side === c.side && !o.dead && o.hp > 0 && inReach(o, target, Math.max(5, ...(o.spec?.actions ?? []).filter((a) => a.kind === "strike" && !(a.range > 0) && !a.lunging).map((a) => a.reach ?? 5)))) : [];
     const goals = [];
     const span = Math.ceil((stopAt + SQUARE * sideOf(c) + (isCreature(target) ? SQUARE * sideOf(target) : SQUARE)) / SQUARE) + 1;
     for (let i = -span; i <= span; i++) {

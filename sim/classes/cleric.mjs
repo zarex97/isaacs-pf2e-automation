@@ -51,7 +51,7 @@ import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { SUCCESS } from "../rules/degree.mjs";
 import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { moveToward, pushAway } from "../engine/grid.mjs";
-import { alliesOf, distance, foesOf, hasTrait, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, hasTrait, isUp, withinReach } from "../engine/state.mjs";
 import { counteractAilment, liftChance, patientsOf } from "./removal.mjs";
 import { FAILURE } from "../rules/degree.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
@@ -438,7 +438,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             const r = top;
             actions.push({
                 id: "restorative-strike", kind: "custom", cost: 2, traits: ["attack"], resource: { slot: r }, feature: "restorative-strike",
-                candidates: (fight, actor) => (actor.hp < actor.maxHp ? foesOf(fight, actor).filter((f) => distance(actor, f) <= (weapon.reach ?? 5)).map((f) => ({ targets: [f] })) : []),
+                candidates: (fight, actor) => (actor.hp < actor.maxHp ? foesOf(fight, actor).filter((f) => withinReach(actor, f, weapon.reach ?? 5)).map((f) => ({ targets: [f] })) : []),
                 score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: { ...weapon, attack: weapon.attack + 1 }, targets: cand.targets }, state) + Math.min(actor.maxHp - actor.hp, r * (die === "d10" ? 5.5 : 4.5)) * 0.4,
                 run: (fight, actor, choice) => {
                     const amount = rollFormula(`${r}${die}`, fight.rng);

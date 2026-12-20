@@ -6,7 +6,7 @@
  */
 import { strike } from "../engine/actions.mjs";
 import { retreat } from "../engine/grid.mjs";
-import { distance, isUp } from "../engine/state.mjs";
+import { distance, isUp, withinReach } from "../engine/state.mjs";
 import { cannotMove } from "../rules/conditions.mjs";
 
 export function fightOrFlight({ melee = null } = {}) {
@@ -16,7 +16,7 @@ export function fightOrFlight({ melee = null } = {}) {
             effectApplied: ({ fight, owner, actor, target, effect }) => {
                 if (target !== owner || !actor || actor.side === owner.side || effect.type !== "condition" || effect.slug !== "frightened") return;
                 if (owner.reactionUsed || !isUp(owner) || !isUp(actor)) return;
-                if (melee && distance(owner, actor) <= (melee.reach ?? 5)) {
+                if (melee && withinReach(owner, actor, melee.reach ?? 5)) {
                     owner.reactionUsed = true;
                     strike(fight, owner, { action: { ...melee, feature: "fight-or-flight" }, targets: [actor] }, { attacksMade: 0, reaction: true });
                 } else if (!cannotMove(owner) && distance(owner, actor) <= 30) {

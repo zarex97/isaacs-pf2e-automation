@@ -8,7 +8,7 @@
  */
 import { applyEffects, checkSetup } from "../engine/actions.mjs";
 import { fileCredits, resolveRoll } from "../engine/resolve.mjs";
-import { distance, foesOf, isUp } from "../engine/state.mjs";
+import { distance, foesOf, isUp, withinReach } from "../engine/state.mjs";
 import { checkOdds } from "../engine/ev.mjs";
 import { effectValue } from "../policy/greedy.mjs";
 import { has, removeCondition } from "../rules/conditions.mjs";
@@ -103,7 +103,7 @@ export function maneuverKit(strikes, { pushFeet = 5 } = {}) {
         turnEnd: ({ owner, actor }) => { if (actor === owner) owner.memory.opened = null; },
         moved: ({ fight, owner, actor }) => {
             if (actor !== owner) return;
-            for (const f of heldBy(fight, owner)) if (distance(owner, f) > Math.max(5, ...strikes.map((s) => s.reach ?? 5))) for (const s of ["grabbed", "restrained"]) if (f.conditions.get(s)?.source === owner.id) removeCondition(f, s);
+            for (const f of heldBy(fight, owner)) if (!withinReach(owner, f, Math.max(5, ...strikes.map((s) => s.reach ?? 5)))) for (const s of ["grabbed", "restrained"]) if (f.conditions.get(s)?.source === owner.id) removeCondition(f, s);
         },
     } };
     return { actions, plugins: [plugin], names: actions.map((a) => a.name) };

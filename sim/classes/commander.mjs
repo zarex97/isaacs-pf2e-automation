@@ -77,7 +77,7 @@ import { commandAction, companionOf } from "../engine/companions.mjs";
 import { animalCompanion } from "./companion.mjs";
 import { saveEV, strikeEV } from "../engine/ev.mjs";
 import { moveToward as gridMove } from "../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, reachOf, withinReach } from "../engine/state.mjs";
 import { effectValue, threatPerAction } from "../policy/greedy.mjs";
 import { bestTreatWounds, catalogueMarks, checkOddsOf, chassisFor, classFeatureSlugs, coverageOf, featureLevel, primarySkill, rollCheck, saveAdjustmentsAt, skillModifier } from "./paizo.mjs";
 
@@ -457,7 +457,7 @@ function tacticalTakedown(cfg) {
                 answer(fight, owner, cfg, a, true);
                 moveToward(a, p.f, (a.spec.speed ?? 25) / 2, reachOf(a));
             }
-            if (p.pair.every((a) => distance(a, p.f) <= reachOf(a))) saveAction(fight, owner, { action: save, targets: [p.f] });
+            if (p.pair.every((a) => withinReach(a, p.f, reachOf(a)))) saveAction(fight, owner, { action: save, targets: [p.f] });
         },
     });
 }
@@ -501,7 +501,7 @@ function demoralizingCharge(cfg) {
             for (const c of pick(fight, owner)) {
                 answer(fight, owner, cfg, c.ally, true);
                 moveToward(c.ally, c.target, c.ally.spec.speed ?? 25, c.action.reach ?? 5);
-                if (distance(c.ally, c.target) > (c.action.reach ?? 5)) continue;
+                if (!withinReach(c.ally, c.target, c.action.reach ?? 5)) continue;
                 const r = grantStrike(fight, owner, c.ally, c.action, c.target, "Demoralizing Charge");
                 const e = hits.get(c.target) ?? { tries: 0, hits: 0 };
                 e.tries += 1;
@@ -556,7 +556,7 @@ function popDropAndLock(cfg) {
     const plan = (fight, owner) => {
         let best = null;
         for (const f of foesOf(fight, owner)) {
-            const near = squad(fight, owner, cfg, { self: true }).filter((a) => reachOf(a) > 0 && distance(a, f) <= reachOf(a));
+            const near = squad(fight, owner, cfg, { self: true }).filter((a) => reachOf(a) > 0 && withinReach(a, f, reachOf(a)));
             if (near.length < 2) continue;
             const strikes = near.map((a) => bestStrikeOf(fight, a, { target: f, ranged: false })).filter(Boolean).sort((x, y) => y.ev - x.ev);
             if (!strikes.length) continue;
@@ -619,7 +619,7 @@ function valkyriesCharge(cfg) {
                 if (!b || (cmd(owner).answered.get(a.id) ?? -1) === fight.round) continue;
                 answer(fight, owner, cfg, a, true);
                 moveToward(a, b.target, 2 * (a.spec.speed ?? 25), b.action.reach ?? 5);
-                if (distance(a, b.target) <= (b.action.reach ?? 5)) grantStrike(fight, owner, a, b.action, b.target, "Valkyrie's Charge");
+                if (withinReach(a, b.target, b.action.reach ?? 5)) grantStrike(fight, owner, a, b.action, b.target, "Valkyrie's Charge");
             }
         },
     });
@@ -646,7 +646,7 @@ function cryHavoc(cfg) {
                 answer(fight, owner, cfg, a, true);
                 if (target) moveToward(a, target, 2 * (a.spec.speed ?? 25), reachOf(a));
             }
-            const caught = foesOf(fight, owner).filter((f) => ms.some((a) => distance(a, f) <= Math.max(5, reachOf(a))));
+            const caught = foesOf(fight, owner).filter((f) => ms.some((a) => withinReach(a, f, Math.max(5, reachOf(a)))));
             if (caught.length) saveAction(fight, owner, { action: action(ms.length), targets: caught });
         },
     });

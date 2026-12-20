@@ -13,7 +13,7 @@ import { DOMAINS } from "../../rules/modifiers.mjs";
 import { applyEffects, areaTargets, dealDamage, heal, saveAction, strike, stride } from "../../engine/actions.mjs";
 import { saveEV } from "../../engine/ev.mjs";
 import { moveToward } from "../../engine/grid.mjs";
-import { alliesOf, distance, foesOf, hasTrait, isRanged, isUp, reachOf } from "../../engine/state.mjs";
+import { alliesOf, distance, foesOf, hasTrait, isRanged, isUp, reachOf, withinReach } from "../../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../../policy/greedy.mjs";
 import { rollCheck } from "../paizo.mjs";
 import { ailments, foeDC } from "../removal.mjs";
@@ -82,7 +82,7 @@ export function extraActions(E, cfg) {
         }
         if (worn === "thousand-league-sandals") {
             // marathon-dash.json, 1 action: a Stride, and each ally within 10 feet as it starts may Stride as a reaction.
-            const far = (fight, c) => { const t = near(fight, c, 1000).sort((x, y) => distance(c, x) - distance(c, y))[0]; return t && reachOf(c) > 0 && distance(c, t) > reachOf(c) ? t : null; };
+            const far = (fight, c) => { const t = near(fight, c, 1000).sort((x, y) => distance(c, x) - distance(c, y))[0]; return t && reachOf(c) > 0 && !withinReach(c, t, reachOf(c)) ? t : null; };
             const behind = (fight, owner) => alliesOf(fight, owner, false).filter((a) => isUp(a) && !a.reactionUsed && distance(a, owner) <= 10 && far(fight, a));
             out.push(transcend(cfg, worn, {
                 id: "marathon-dash", name: "Marathon Dash", cost: 1, traits: ["move"],
@@ -394,7 +394,7 @@ export function extraPlugin(E, cfg) {
                     dealDamage(fight, { actor, target: owner, byType: new Map([["spirit", 10]]), feature: "A Challenge for Heroes" });
                     for (const a of alliesOf(fight, owner, false)) {
                         if (!isUp(actor) || !isUp(a) || a.reactionUsed) continue;
-                        const w = a.spec.actions.find((x) => x.kind === "strike" && !x.spell && !isRanged(x) && distance(a, actor) <= (x.reach ?? 5));
+                        const w = a.spec.actions.find((x) => x.kind === "strike" && !x.spell && !isRanged(x) && withinReach(a, actor, x.reach ?? 5));
                         if (!w) continue;
                         a.reactionUsed = true;
                         const before = actor.hp + actor.temp;

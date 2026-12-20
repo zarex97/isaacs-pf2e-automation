@@ -50,7 +50,7 @@ import { AREA_CAP, areaTargets, dealDamage, heal, saveAction, strike } from "../
 import { commandAction } from "../engine/companions.mjs";
 import { saveEV } from "../engine/ev.mjs";
 import { addObstacle } from "../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isSpellAction, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isSpellAction, isUp, withinReach } from "../engine/state.mjs";
 import { scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { constructStatistics } from "../../scripts/dependents/construct-statistics.mjs";
 import { catalogueMarks, checkOddsOf, chassisFor, classFeatureSlugs, coverageOf, primarySkill, rollCheck, saveAdjustmentsAt, secondarySkill, shieldHardness, skillModifier } from "./paizo.mjs";
@@ -553,7 +553,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         const silk = { id: "silk-bracelet-save", kind: "save", dc: "class", save: "fortitude", feature: "silk-bracelet", effects: { failure: [{ type: "persistent", formula: `${poison}d4`, damageType: "poison" }], criticalFailure: [{ type: "persistent", formula: `${poison}d4`, damageType: "poison" }, { type: "condition", slug: "immobilized", duration: { turns: 2, phase: "end", of: "actor" } }] } };
         actions.push({
             id: "silk-bracelet", kind: "custom", cost: 2, traits: ["inventor", "manipulate", "attack"], feature: "silk-bracelet",
-            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= (weapon.reach ?? 5)).map((f) => ({ targets: [f] })),
+            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && withinReach(actor, f, weapon.reach ?? 5)).map((f) => ({ targets: [f] })),
             score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: weapon, targets: cand.targets }, state) + 0.5 * saveEV(fight, actor, silk, cand.targets[0]).ev + 0.4 * threatPerAction(fight, cand.targets[0]),
             run: (fight, actor, choice) => {
                 const r = strike(fight, actor, { action: weapon, targets: choice.targets });

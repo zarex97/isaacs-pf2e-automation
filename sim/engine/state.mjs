@@ -12,7 +12,7 @@
  * `seat` is the name results are filed under; it defaults to `id`, and every enemy files under "enemies".
  */
 import { has } from "../rules/conditions.mjs";
-import { distance as gridDistance } from "./grid.mjs";
+import { distance as gridDistance, inReach } from "./grid.mjs";
 import { atomKey, atomOf, plainAtom } from "../atoms/atom.mjs";
 import * as L from "../atoms/ledger.mjs";
 
@@ -88,6 +88,14 @@ export function isUp(c) {
 /** Feet between two creatures' spaces (or a creature and a point), as pf2e counts them on a grid (engine/grid.mjs). */
 export function distance(a, b) {
     return gridDistance(a, b);
+}
+
+/**
+ * Whether `b` is within `a`'s melee reach of `feet`. Never `distance(a, b) <= reach`: 10 feet of reach takes in two squares diagonally,
+ * which count as 15 feet away (Player Core, Reach).
+ */
+export function withinReach(a, b, feet) {
+    return inReach(a, b, feet);
 }
 
 /** A swallowed creature (`inside`: its swallower) reaches nobody but what swallowed it, and nobody reaches it (roster/abilities.mjs). */

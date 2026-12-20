@@ -54,7 +54,7 @@ import { averageOf, rollFormula } from "../rules/dice.mjs";
 import { DOMAINS } from "../rules/modifiers.mjs";
 import { dealDamage, heal, strike, traitsOf } from "../engine/actions.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, withinReach } from "../engine/state.mjs";
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import {
     PERCEPTION_DC, cantripRank, checkOddsOf, chassisFor, classFeatureSlugs, coverageOf, featureLevel, primarySkill, rollCheck,
@@ -257,7 +257,7 @@ function devise(fight, actor, cfg, t) {
 }
 
 function inReachOf(actor, action, f) {
-    return isRanged(action) ? distance(actor, f) <= (action.range ?? 30) * 2 : distance(actor, f) <= (action.reach ?? 5);
+    return isRanged(action) ? distance(actor, f) <= (action.range ?? 30) * 2 : withinReach(actor, f, action.reach ?? 5);
 }
 
 /** The Strike with the stratagem's die: Intelligence to hit, Strategic Strike's dice. */

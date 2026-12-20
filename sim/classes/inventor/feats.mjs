@@ -13,7 +13,7 @@ import { DOMAINS, stack, touching } from "../../rules/modifiers.mjs";
 import { checkAction, dealDamage, heal, saveAction, strike, traitsOf } from "../../engine/actions.mjs";
 import { checkOdds, saveEV } from "../../engine/ev.mjs";
 import { moveToward } from "../../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isUp } from "../../engine/state.mjs";
+import { alliesOf, distance, foesOf, isUp, withinReach } from "../../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../../policy/greedy.mjs";
 import { checkOddsOf, rollCheck } from "../paizo.mjs";
 import { maneuversOf } from "../weapon-traits.mjs";
@@ -22,7 +22,7 @@ import { constructOf, instability, levelDC, stateOf, unstableCheck } from "./cor
 const moreDice = (action, n) => ({ ...action, damage: action.damage.replace(/^(\d+)d(\d+)/, (all, d, f) => `${Number(d) + n}d${f}`) });
 const single = (list) => list.map((f) => ({ targets: [f] }));
 const reachOf = (w) => (w.range ? w.range : w.reach ?? 5);
-const within = (fight, actor, w) => foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= reachOf(w));
+const within = (fight, actor, w) => foesOf(fight, actor).filter((f) => isUp(f) && withinReach(actor, f, reachOf(w)));
 
 /**
  * megaton-strike.json's unstable function: one more die than the plain one; gigaton-strike.json (8th): on a hit, Fortitude
@@ -165,7 +165,7 @@ export function featActions(cfg, W) {
         };
         out.push({
             id: "explosive-maneuver", kind: "custom", cost: 1, traits: ["attack", "inventor"], feature: "explosive-maneuver",
-            candidates: (fight, actor) => { const h = stateOf(actor).hit; return h && isUp(h.target) && distance(actor, h.target) <= reachOf(W(actor)) && moves(actor).length ? [{ targets: [h.target] }] : []; },
+            candidates: (fight, actor) => { const h = stateOf(actor).hit; return h && isUp(h.target) && withinReach(actor, h.target, reachOf(W(actor))) && moves(actor).length ? [{ targets: [h.target] }] : []; },
             score: (fight, actor, cand) => { const h = stateOf(actor).hit; return h ? Math.max(...moves(actor).map((m) => worth(fight, actor, m, cand.targets[0], h.made))) : 0; },
             run: (fight, actor, choice) => {
                 const h = stateOf(actor).hit;
@@ -234,7 +234,7 @@ export function featPlugin(cfg, W) {
                 if (took("distracting-explosion") && traits.has("concentrate")) {
                     const who = cfg.innovation === "construct" ? constructOf(fight, owner) : owner;
                     const w = who === owner ? W(owner) : who?.spec.actions[0];
-                    if (who && isUp(who) && w && !w.range && distance(who, actor) <= (w.reach ?? 5)) {
+                    if (who && isUp(who) && w && !w.range && withinReach(who, actor, w.reach ?? 5)) {
                         owner.reactionUsed = true;
                         const r = strike(fight, who, { action: { ...w, feature: "distracting-explosion" }, targets: [actor] }, { attacksMade: 0, reaction: true });
                         if (m.stable) {

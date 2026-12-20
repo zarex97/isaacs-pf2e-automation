@@ -14,7 +14,7 @@ import { FORBIDS, NO_TURN, cannotMove, has } from "../rules/conditions.mjs";
 import { DEGREES } from "../rules/degree.mjs";
 import { affordable, areaTargets, costOf, traitsOf } from "../engine/actions.mjs";
 import { checkOdds, healAverage, saveEV, strikeEV, strikeOutlook } from "../engine/ev.mjs";
-import { alliesOf, distance, featureOf, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
+import { alliesOf, distance, featureOf, foesOf, isRanged, isUp, reachOf, withinReach } from "../engine/state.mjs";
 import { choice as countChoice } from "../atoms/ledger.mjs";
 import { SUSTAIN, againAction, live, sustainable } from "../engine/sustain.mjs";
 import { afflictionValue } from "../engine/affliction.mjs";
@@ -38,12 +38,12 @@ function stepBack(fight, actor, state) {
     if (state.actionsLeft < 1 || cannotMove(actor)) return null;
     const ranged = actor.spec.formation === "back" || reachOf(actor) === 0;
     if (!ranged) return null;
-    const threats = foesOf(fight, actor).filter((f) => isUp(f) && reachOf(f) > 0 && distance(actor, f) <= reachOf(f));
+    const threats = foesOf(fight, actor).filter((f) => isUp(f) && reachOf(f) > 0 && withinReach(actor, f, reachOf(f)));
     if (!threats.length) return null;
     const near = threats.sort((a, b) => distance(actor, a) - distance(actor, b))[0];
     const from = actor.position;
     retreatProbe(fight, actor, near);
-    const left = threats.filter((f) => distance(actor, f) > reachOf(f));
+    const left = threats.filter((f) => !withinReach(actor, f, reachOf(f)));
     actor.position = from;
     if (!left.length) return null;
     return { action: BASICS.step, targets: [], away: near, leaves: left };
@@ -175,9 +175,9 @@ function effectsValue(fight, actor, target, effects = []) {
 
 function inReach(actor, action, target) {
     const d = distance(actor, target);
-    if (action.kind === "strike") return (isRanged(action) ? d <= (action.range ?? 30) * 6 && lineOfEffect(actor, target) : d <= (action.reach ?? 5));
+    if (action.kind === "strike") return (isRanged(action) ? d <= (action.range ?? 30) * 6 && lineOfEffect(actor, target) : withinReach(actor, target, action.reach ?? 5));
     if (action.range === "touch") return d <= 5;
-    if (action.reach) return d <= action.reach;
+    if (action.reach) return withinReach(actor, target, action.reach);
     return d <= (action.range ?? 30) && lineOfEffect(actor, target);
 }
 
@@ -535,7 +535,7 @@ function approachFor(fight, actor) {
     const nearest = approachTarget(fight, actor, foes);
     const melee = actor.spec.actions.filter((a) => a.kind === "strike" && !isRanged(a));
     const reach = reachOf(actor);
-    if (melee.length && distance(actor, nearest) > reach) {
+    if (melee.length && !withinReach(actor, nearest, reach)) {
         return { action: BASICS.stride, targets: [nearest], point: nearest.position, stopAt: reach, approach: true };
     }
     const offence = actor.spec.actions.filter((a) => ["strike", "save", "check"].includes(a.kind));
@@ -611,8 +611,8 @@ function holdCost(fight, actor, { slug }) {
     const threat = threatPerAction(fight, actor);
     const reach = reachOf(actor);
     const foes = foesOf(fight, actor).filter(isUp);
-    const stuck = reach > 0 && foes.length && !foes.some((f) => distance(actor, f) <= reach);
-    const cornered = actor.spec.formation === "back" && foes.some((f) => reachOf(f) > 0 && distance(actor, f) <= reachOf(f));
+    const stuck = reach > 0 && foes.length && !foes.some((f) => withinReach(actor, f, reach));
+    const cornered = actor.spec.formation === "back" && foes.some((f) => reachOf(f) > 0 && withinReach(actor, f, reachOf(f)));
     return (slug === "restrained" ? 1.6 : stuck ? 1.6 : cornered ? 0.5 : 0) * threat
         + (slug === "immobilized" ? 0 : 0.1 * pressureOn(fight, actor))
         + (slug === "grabbed" && actor.spec.actions.some((a) => traitsOf(a).has("manipulate")) ? 0.2 * threat : 0);

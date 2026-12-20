@@ -56,7 +56,7 @@ import { addCondition, addEffect, has, removeCondition } from "../rules/conditio
 import { DOMAINS } from "../rules/modifiers.mjs";
 import { dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
-import { alliesOf, distance, foesOf, isUp, reachOf, isSpellAction } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isUp, reachOf, isSpellAction, withinReach } from "../engine/state.mjs";
 import { scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { aimed, extraActions, extraPlugin, linked, scrolls } from "./thaumaturge/extras.mjs";
 import { stupefied } from "./wizard.mjs";
@@ -329,7 +329,7 @@ function implementActions(cfg) {
     if (cfg.has("mirror")) {
         out.push({
             id: "mirrors-reflection", kind: "custom", cost: 1, traits: ["illusion", "magical", "manipulate", "thaumaturge"], feature: "mirrors-reflection",
-            candidates: (fight, actor) => { const t = stateOf(actor).target; return t && isUp(t) && !has(t, "off-guard") && distance(actor, t) <= reachOf(actor) ? [{ targets: [t] }] : []; },
+            candidates: (fight, actor) => { const t = stateOf(actor).target; return t && isUp(t) && !has(t, "off-guard") && withinReach(actor, t, reachOf(actor)) ? [{ targets: [t] }] : []; },
             score: (fight, actor, cand, state) => {
                 const t = cand.targets[0];
                 const a = strikeOutlook(fight, actor, cfg.weapon, t, { attacksMade: state.attacksMade }).p;
@@ -355,7 +355,7 @@ function implementActions(cfg) {
     if (cfg.feats.has("twin-weakness")) {
         out.push({
             id: "twin-weakness", kind: "custom", cost: 2, traits: ["esoterica", "thaumaturge", "attack"], attacksCounted: 2, feature: "twin-weakness",
-            candidates: (fight, actor) => { const t = stateOf(actor).target; return t && isUp(t) && distance(actor, t) <= reachOf(actor) ? [{ targets: [t] }] : []; },
+            candidates: (fight, actor) => { const t = stateOf(actor).target; return t && isUp(t) && withinReach(actor, t, reachOf(actor)) ? [{ targets: [t] }] : []; },
             score: (fight, actor, cand, state) => { const p = strikeOutlook(fight, actor, cfg.weapon, cand.targets[0], { attacksMade: state.attacksMade }).p; return scoreOf(fight, actor, { action: cfg.weapon, targets: cand.targets }, state) + (p[2] + p[3]) * cfg.weakness + (1 - p[0]) * cfg.weakness; },
             run: (fight, actor, choice) => {
                 const t = choice.targets[0];
@@ -445,7 +445,7 @@ function thaumPlugin(cfg) {
                 m.foeAction = action;
                 const traits = new Set(action.traits ?? []);
                 // Implement's Interruption: the target moves, manipulates or concentrates within reach.
-                if (cfg.has("weapon") && (traits.has("move") || traits.has("manipulate") || traits.has("concentrate")) && distance(owner, actor) <= reachOf(owner) && takeReaction(owner, cfg)) {
+                if (cfg.has("weapon") && (traits.has("move") || traits.has("manipulate") || traits.has("concentrate")) && withinReach(owner, actor, reachOf(owner)) && takeReaction(owner, cfg)) {
                     m.striking = true;
                     strike(fight, owner, { action: cfg.weapon, targets: [actor] }, { attacksMade: 0, reaction: true });
                     m.striking = false;

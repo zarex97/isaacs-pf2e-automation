@@ -67,7 +67,7 @@ import { rollFormula } from "../rules/dice.mjs";
 import { applyEffects, areaTargets, dealDamage, offerReactiveStrikes, saveAction, strike, stride, traitsOf } from "../engine/actions.mjs";
 import { saveEV, strikeOutlook } from "../engine/ev.mjs";
 import { addObstacle, moveToward, removeObstacles } from "../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, withinReach } from "../engine/state.mjs";
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { checkOddsOf, chassisFor, classData, classFeatureSlugs, coverageOf, featureLevel, primarySkill, rollCheck, saveAdjustmentsAt, shieldHardness, skillModifier } from "./paizo.mjs";
 import { DOMAINS } from "../rules/modifiers.mjs";
@@ -272,7 +272,7 @@ function allowedNow(actor, action) {
 }
 
 function inReach(actor, s, f) {
-    return distance(actor, f) <= (s.reach ?? 5);
+    return withinReach(actor, f, s.reach ?? 5);
 }
 
 /** A custom action that makes one Strike with `variant(target)` and then does `after`. */
@@ -413,7 +413,7 @@ function buildActions(cfg, main) {
             candidates: (fight, actor) => {
                 if (actor.effects.some((e) => e.shieldRaised)) return [];
                 const near = foesOf(fight, actor).sort((a, b) => distance(actor, a) - distance(actor, b))[0];
-                return near && distance(actor, near) > (main.reach ?? 5) && distance(actor, near) <= (main.reach ?? 5) + 10 ? [{ targets: [near] }] : [];
+                return near && !withinReach(actor, near, main.reach ?? 5) && distance(actor, near) <= (main.reach ?? 5) + 10 ? [{ targets: [near] }] : [];
             },
             score: (fight, actor) => shieldWorth(fight, actor, cfg) + 0.8 * threatPerAction(fight, actor),
             run: (fight, actor, choice) => {
@@ -533,14 +533,14 @@ function advanceAction({ id, feature, cost, traits, main, cfg, raise = false, re
         candidates: (fight, actor) => {
             if (has(actor, "immobilized") || has(actor, "grabbed")) return [];
             const reach = main.reach ?? 5;
-            return foesOf(fight, actor).filter((f) => distance(actor, f) > reach && distance(actor, f) <= (actor.spec.speed ?? 25) + reach).map((f) => ({ targets: [f] }));
+            return foesOf(fight, actor).filter((f) => !withinReach(actor, f, reach) && distance(actor, f) <= (actor.spec.speed ?? 25) + reach).map((f) => ({ targets: [f] }));
         },
         score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: main, targets: cand.targets }, state) + (raise ? shieldWorth(fight, actor, cfg) : 0) + 2,
         run: (fight, actor, choice) => {
             const t = choice.targets[0];
             if (raise) raiseShield(actor, cfg);
             stride(fight, actor, t, main.reach ?? 5);
-            if (!isUp(actor) || !isUp(t) || distance(actor, t) > (main.reach ?? 5)) return;
+            if (!isUp(actor) || !isUp(t) || !withinReach(actor, t, main.reach ?? 5)) return;
             const ally = rescue && alliesOf(fight, actor, false).some((a) => isUp(a) && distance(a, t) <= 5);
             strike(fight, actor, { action: { ...main, feature, attack: main.attack + (ally ? 2 : 0) }, targets: [t] });
         },
@@ -668,7 +668,7 @@ function guardianPlugin(cfg, main) {
     const took = (slug) => cfg.feats.has(slug);
     const hostileToParty = (owner, choice) => (choice?.targets ?? []).filter((t) => t && t.side === owner.side);
     const reactionStrike = (fight, owner, target, feature) => {
-        if (!isUp(owner) || !isUp(target) || distance(owner, target) > (main.reach ?? 5)) return null;
+        if (!isUp(owner) || !isUp(target) || !withinReach(owner, target, main.reach ?? 5)) return null;
         return strike(fight, owner, { action: { ...main, feature }, targets: [target] }, { attacksMade: 0, reaction: true });
     };
     return {
@@ -767,7 +767,7 @@ function guardianPlugin(cfg, main) {
             strike: ({ fight, owner, actor, target, action, degree }) => {
                 // Clang: an enemy critically misses a Strike against the guardian.
                 if (took("clang") && target === owner && actor.side !== owner.side && degree === 0 && isUp(owner) && !isRanged(action) && guardianReaction(owner, { peek: true })) {
-                    if (distance(owner, actor) <= (main.reach ?? 5)) {
+                    if (withinReach(owner, actor, main.reach ?? 5)) {
                         guardianReaction(owner);
                         reactionStrike(fight, owner, actor, "Clang");
                     }

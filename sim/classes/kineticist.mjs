@@ -92,7 +92,7 @@ import { CRITICAL_SUCCESS, SUCCESS } from "../rules/degree.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
 import { addObstacle, moveToward, pointToward, removeObstacles, retreat } from "../engine/grid.mjs";
 import { bestFog, bestMounds, bestWall, worthOf } from "./walls.mjs";
-import { alliesOf, distance, foesOf, hasTrait, isUp, reachOf } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, hasTrait, isUp, reachOf, withinReach } from "../engine/state.mjs";
 import { planValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { chassisFor, featureLevel, saveAdjustmentsAt } from "./paizo.mjs";
@@ -887,7 +887,7 @@ const STANCES = {
 const foesIn = (cfg, fight, o) => foesOf(fight, o).filter((f) => distance(o, f) <= cfg.auraSize).length;
 const foesNear = (cfg, fight, o) => foesOf(fight, o).filter((f) => distance(o, f) <= cfg.auraSize + 25).length;
 /** The foes near that have nobody in reach yet: the ones that will move, and so cross the ice. A foe that fights where it stands never slips. */
-const foesComing = (cfg, fight, o) => foesOf(fight, o).filter((f) => distance(o, f) <= cfg.auraSize + 25 && !alliesOf(fight, o).some((a) => isUp(a) && distance(a, f) <= reachOf(f))).length;
+const foesComing = (cfg, fight, o) => foesOf(fight, o).filter((f) => distance(o, f) <= cfg.auraSize + 25 && !alliesOf(fight, o).some((a) => isUp(a) && withinReach(a, f, reachOf(f)))).length;
 const alliesIn = (cfg, fight, o) => alliesOf(fight, o).filter((a) => isUp(a) && distance(o, a) <= cfg.auraSize).length;
 const avgThreat = (fight, o) => {
     const f = foesOf(fight, o);
@@ -966,7 +966,7 @@ function channelAction(cfg, blasts, stances) {
     const best = (fight, actor, state) => {
         let pick = null;
         for (const b of blasts) for (const f of foesOf(fight, actor)) {
-            if (distance(actor, f) > b.maxRange || (b.minRange != null && distance(actor, f) <= b.minRange) || (b.reach && distance(actor, f) > b.reach)) continue;
+            if (distance(actor, f) > b.maxRange || (b.minRange != null && distance(actor, f) <= b.minRange) || (b.reach && !withinReach(actor, f, b.reach))) continue;
             const v = scoreOf(fight, actor, { action: b, targets: [f] }, state);
             if (!pick || v > pick.v) pick = { b, f, v };
         }
@@ -1154,7 +1154,7 @@ function pinnacleAction(blasts) {
     const best = (fight, actor, state) => {
         let pick = null;
         for (const b of blasts) for (const f of foesOf(fight, actor)) {
-            if (distance(actor, f) > b.maxRange || (b.minRange != null && distance(actor, f) <= b.minRange) || (b.reach && distance(actor, f) > b.reach)) continue;
+            if (distance(actor, f) > b.maxRange || (b.minRange != null && distance(actor, f) <= b.minRange) || (b.reach && !withinReach(actor, f, b.reach))) continue;
             const v = scoreOf(fight, actor, { action: b, targets: [f] }, state);
             if (!pick || v > pick.v) pick = { b, f, v };
         }

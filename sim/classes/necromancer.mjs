@@ -70,7 +70,7 @@ import { summonPlugin, summonSpell, sustainSummon } from "./summons.mjs";
 import { extraActions, extraPlugin, infused, vampiric } from "./necromancer/extras.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
 import { moveToward } from "../engine/grid.mjs";
-import { alliesOf, distance, foesOf, hasTrait, isUp, makeCombatant } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, hasTrait, isUp, makeCombatant, withinReach } from "../engine/state.mjs";
 import { pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { addEffect } from "../rules/conditions.mjs";
 import { averageOf, rollFormula } from "../rules/dice.mjs";
@@ -352,7 +352,7 @@ function commandThrall() {
             const out = [];
             for (const t of thrallsOf(fight, owner)) {
                 if (t.spec.tendril) continue;
-                for (const f of foesOf(fight, owner)) if (distance(t, f) <= (t.spec.actions[0].reach ?? 5)) out.push({ targets: [f], thrall: t });
+                for (const f of foesOf(fight, owner)) if (withinReach(t, f, t.spec.actions[0].reach ?? 5)) out.push({ targets: [f], thrall: t });
             }
             return out.slice(0, 8);
         },
@@ -670,7 +670,7 @@ function featActions(cfg) {
     if (has("anatomical-quartering") && cfg.weapon) out.push({
         id: "anatomical-quartering", name: "Anatomical Quartering", kind: "custom", cost: 3, traits: ["necromancer"],
         candidates: (fight, owner) => {
-            const t = foesOf(fight, owner).filter((f) => distance(owner, f) <= (cfg.weapon.reach ?? 5));
+            const t = foesOf(fight, owner).filter((f) => withinReach(owner, f, cfg.weapon.reach ?? 5));
             return t.length >= 2 ? [{ targets: t.slice(0, 4) }] : [];
         },
         score: (fight, owner, cand, state) => cand.targets.reduce((s, t) => s + scoreOf(fight, owner, { action: cfg.weapon, targets: [t] }, state), 0),

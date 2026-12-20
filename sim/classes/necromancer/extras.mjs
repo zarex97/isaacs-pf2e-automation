@@ -16,7 +16,7 @@ import { checkAction, dealDamage, heal, saveAction, strike } from "../../engine/
 import { endAffliction, expose } from "../../engine/affliction.mjs";
 import { saveEV, strikeEV } from "../../engine/ev.mjs";
 import { moveToward } from "../../engine/grid.mjs";
-import { alliesOf, distance, foesOf, hasTrait, isRanged, isUp, makeCombatant } from "../../engine/state.mjs";
+import { alliesOf, distance, foesOf, hasTrait, isRanged, isUp, makeCombatant, withinReach } from "../../engine/state.mjs";
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../../policy/greedy.mjs";
 import { levelDC } from "../inventor/core.mjs";
 import { maneuversOf } from "../weapon-traits.mjs";
@@ -113,7 +113,7 @@ export function extraActions(K, cfg) {
         const reach = cfg.weapon.reach ?? 5;
         out.push({
             id: "ghostly-stride", name: "Ghostly Stride", kind: "custom", cost: 1, traits: [], feature: "ghostly-stride",
-            candidates: (fight, owner) => (held(owner) || foesOf(fight, owner).some((f) => isUp(f) && distance(owner, f) <= reach) ? [] : foesOf(fight, owner).filter((f) => isUp(f) && distance(owner, f) <= reach + 10).map((f) => ({ targets: [f] }))),
+            candidates: (fight, owner) => (held(owner) || foesOf(fight, owner).some((f) => isUp(f) && withinReach(owner, f, reach)) ? [] : foesOf(fight, owner).filter((f) => isUp(f) && distance(owner, f) <= reach + 10).map((f) => ({ targets: [f] }))),
             score: (fight, owner, cand, state) => (state.actionsLeft < 2 ? 0 : 0.92 * scoreOf(fight, owner, { action: cfg.weapon, targets: cand.targets }, state)),
             run: (fight, owner, choice) => {
                 fight.tumble = () => true;

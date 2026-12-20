@@ -56,7 +56,7 @@ import { addCondition, addEffect } from "../rules/conditions.mjs";
 import { rollFormula } from "../rules/dice.mjs";
 import { BASIC_SAVE, CRITICAL_SUCCESS, SUCCESS, judge } from "../rules/degree.mjs";
 import { dealDamage, heal, strike, stride, offerReactiveStrikes } from "../engine/actions.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, withinReach } from "../engine/state.mjs";
 import { threatPerAction, scoreOf } from "../policy/greedy.mjs";
 import { bestTreatWounds, catalogueMarks, chassisFor, highestRank, saveAdjustmentsAt, secondarySkill, shieldHardness, skillModifier } from "./paizo.mjs";
 import { commandAction, companionOf } from "../engine/companions.mjs";
@@ -336,7 +336,7 @@ function championPlugin(cfg) {
                         liberate(cfg.K, cfg, fight, owner, actor, target);
                     } else if (cause === "justice") {
                         const s = cfg.strike;
-                        if (distance(owner, actor) <= (s.reach ?? 5) && isUp(actor)) {
+                        if (withinReach(owner, actor, s.reach ?? 5) && isUp(actor)) {
                             const r = strike(fight, owner, { action: { ...s, id: "retributive-strike", feature: "retributive-strike", ...(cfg.zeal ? { onCrit: cfg.zealCrit } : {}) }, targets: [actor] }, { attacksMade: 0, reaction: true });
                             if (r?.degree >= SUCCESS && level >= 9) persistent(fight, owner, actor);
                         }
@@ -344,7 +344,7 @@ function championPlugin(cfg) {
                             for (const a of alliesOf(fight, owner, false)) {
                                 if (!isUp(a) || a.reactionUsed || !inAura(owner, a) || a.spec.companionOf) continue;
                                 const s2 = a.spec.actions.find((x) => x.kind === "strike" && !isRanged(x));
-                                if (!s2 || distance(a, actor) > (s2.reach ?? 5) || !isUp(actor)) continue;
+                                if (!s2 || !withinReach(a, actor, s2.reach ?? 5) || !isUp(actor)) continue;
                                 a.reactionUsed = true;
                                 strike(fight, a, { action: { ...s2, id: "exalted-retribution", feature: "justice-exalted", attack: s2.attack - (cfg.greatness ? 2 : 5) }, targets: [actor] }, { attacksMade: 0, reaction: true });
                             }

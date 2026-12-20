@@ -141,7 +141,7 @@ export default async function ({ check }) {
         // Every kind of draft plays a day to its end, and is used.
         const heals = { type: "heal", formula: "4d8" }, boost = { type: "effect", effect: { modifiers: [{ domains: ["attack"], value: 2, type: "status" }] } }, burn = { type: "damage", formula: "3d6" };
         const kinds = [
-            { cost: 2, delivery: "save", save: "reflex", area: "10-foot burst", effects: [{ type: "damage", formula: "8d6" }] }, { cost: 1, area: "30-foot emanation", effects: [boost] }, { cost: 1, effects: [heals] }, { cost: 1, delivery: "check", save: "will", outcomes: { success: [scare(1)] } },
+            { cost: 2, delivery: "save", save: "reflex", area: "10-foot burst", effects: [{ type: "damage", formula: "8d6" }] }, { cost: 1, area: "30-foot emanation", effects: [boost] }, { cost: 1, effects: [heals] }, { cost: 1, delivery: "check", save: "will", outcomes: { success: [scare(2)], criticalSuccess: [scare(3)] } },
             ...["own hit", "own failed roll", "ally hit", "enemy enters reach", "turn start", "turn end"].map((trigger) => ({ cost: "reaction", trigger, effects: [burn] })),
         ].map((d, i) => ({ name: `kind ${i}`, class: "fighter", level: 10, limit: "round", ...d }));
         const idle = [];

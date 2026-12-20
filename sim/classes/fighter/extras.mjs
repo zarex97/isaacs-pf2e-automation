@@ -10,7 +10,7 @@ import { concealmentDC } from "../../rules/conditions.mjs";
 import { CRITICAL_FAILURE, CRITICAL_SUCCESS, FAILURE, SUCCESS } from "../../rules/degree.mjs";
 import { applyEffects, strike } from "../../engine/actions.mjs";
 import { moveToward } from "../../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isUp } from "../../engine/state.mjs";
+import { alliesOf, distance, foesOf, isUp, withinReach } from "../../engine/state.mjs";
 import { effectValue, threatPerAction } from "../../policy/greedy.mjs";
 import { mstate, stanceAction, strikeThen, variant } from "../fighter.mjs";
 import { barrelingCharge, disarmable, outsizes, reposition, repositionWorth, suddenLeap } from "../footwork.mjs";
@@ -76,8 +76,8 @@ export function extraActions({ has, main, bow, melee, athletics, strength }) {
             id: "shielded-stride", name: "Shielded Stride", kind: "custom", cost: 1, traits: [], feature: "shielded-stride",
             candidates: (fight, owner) => {
                 if (!shieldUp(owner) || owner.conditions.has("grabbed") || owner.conditions.has("immobilized") || owner.conditions.has("restrained")) return [];
-                const next = foesOf(fight, owner).filter((f) => isUp(f) && distance(owner, f) > reach && distance(owner, f) <= reach + 10);
-                return next.length && !foesOf(fight, owner).some((f) => isUp(f) && distance(owner, f) <= reach) ? next.map((f) => ({ targets: [f] })) : [];
+                const next = foesOf(fight, owner).filter((f) => isUp(f) && !withinReach(owner, f, reach) && distance(owner, f) <= reach + 10);
+                return next.length && !foesOf(fight, owner).some((f) => isUp(f) && withinReach(owner, f, reach)) ? next.map((f) => ({ targets: [f] })) : [];
             },
             score: (fight, owner) => 0.8 * Math.max(1, threatPerAction(fight, owner)) + 0.1,
             run: (fight, owner, choice) => moveToward(fight, owner, choice.targets[0], 10, reach),
