@@ -593,6 +593,28 @@ const { party, squad } = await squadSetup();
     check("grid: a Stride toward a foe an ally already holds ends on the far side, flanking", flankers(f, a, d).length, 1);
     b.position = { x: 0, y: 35 };
     check("flanking: the same pair agrees within a round, whichever of them asks", flankers(f, a, d).length, flankers(f, b, d).length);
+    // Ten feet of reach takes in two squares diagonally, though they count as 15 feet away (#377).
+    {
+        const { candidates: options } = await import("../sim/policy/greedy.mjs");
+        const long = (spec) => ({ ...spec, actions: spec.actions.map((x) => (x.kind === "strike" && !(x.range > 0) ? { ...x, reach: 10 } : x)) });
+        const g = fightOf([long(fighter({ id: "a" })), fighter({ id: "b" })], [dummy()], 11);
+        g.round = 3;
+        for (const c of g.combatants) c.actionsLeft = 3;
+        const [p, q, t] = g.combatants;
+        t.position = { x: 0, y: 30 };
+        p.position = { x: 10, y: 20 };
+        q.position = { x: 60, y: 0 };
+        const said = options(g, p);
+        check("reach: from two squares diagonally it may Strike, and does not Stride closer", [said.some((x) => x.action.kind === "strike"), said.some((x) => x.approach)], [true, false]);
+        p.spec = fighter({ id: "a" });
+        const short = options(g, p);
+        check("reach: five feet of it may not, and closes", [short.some((x) => x.action.kind === "strike" && !(x.action.range > 0)), short.some((x) => x.approach)], [false, true]);
+        p.spec = long(fighter({ id: "a" }));
+        p.position = { x: 0, y: 20 };
+        q.position = { x: 20, y: 20 };
+        G.moveToward(g, q, t, 30, 5);
+        check("flanking: an ally who reaches the foe from 10 feet is one to flank with", flankers(g, q, t).length, 1);
+    }
 }
 
 {

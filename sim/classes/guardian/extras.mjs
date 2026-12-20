@@ -12,7 +12,7 @@ import { CRITICAL_SUCCESS, SUCCESS } from "../../rules/degree.mjs";
 import { DOMAINS } from "../../rules/modifiers.mjs";
 import { checkAction, strike, stride, traitsOf } from "../../engine/actions.mjs";
 import { pushAway } from "../../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../../engine/state.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, reachOf, withinReach } from "../../engine/state.mjs";
 import { effectValue, pressureOn, scoreOf } from "../../policy/greedy.mjs";
 import { martialPlugin } from "../fighter.mjs";
 import { reposition } from "../footwork.mjs";
@@ -99,9 +99,9 @@ export function extraActions(K, cfg, main) {
             run: (fight, owner) => {
                 K.raiseShield(owner, cfg);
                 const t = near(fight, owner, 1000).sort((a, b) => distance(owner, a) - distance(owner, b))[0];
-                const before = wary(fight, owner).filter((x) => distance(x, owner) <= reachOf(x));
-                if (t && distance(owner, t) > (main.reach ?? 5)) stride(fight, owner, t, main.reach ?? 5, Math.floor((owner.spec.speed ?? 25) / 10) * 5);
-                K.stateOf(owner).attrited = new Set([...before, ...wary(fight, owner).filter((x) => distance(x, owner) <= reachOf(x))].map((x) => x.id));
+                const before = wary(fight, owner).filter((x) => withinReach(x, owner, reachOf(x)));
+                if (t && !withinReach(owner, t, main.reach ?? 5)) stride(fight, owner, t, main.reach ?? 5, Math.floor((owner.spec.speed ?? 25) / 10) * 5);
+                K.stateOf(owner).attrited = new Set([...before, ...wary(fight, owner).filter((x) => withinReach(x, owner, reachOf(x)))].map((x) => x.id));
             },
         });
     }

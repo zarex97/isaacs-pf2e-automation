@@ -63,7 +63,7 @@ import { rollFormula } from "../rules/dice.mjs";
 import { DOMAINS } from "../rules/modifiers.mjs";
 import { applyEffects, dealDamage, flankers, saveAction, strike, strike as strikeRun, stride, traitsOf } from "../engine/actions.mjs";
 import { strikeOutlook } from "../engine/ev.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, withinReach } from "../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import {
     PERCEPTION_DC, bestArmor, checkOddsOf, chassisFor, classFeatureSlugs, coverageOf, featureLevel, primarySkill, rollCheck,
@@ -266,7 +266,7 @@ function bravadoAction({ id, feature, skill, base, dc, dcDomains, attack = false
     return {
         id, kind: "custom", cost: 1, traits: [...traits, "bravado", ...(attack ? ["attack"] : [])], feature, bravado: true,
         candidates: (fight, actor) => foesOf(fight, actor)
-            .filter((f) => distance(actor, f) <= reach && !(oncePerTarget && f.immuneTo.has(`${id}:${actor.id}`)))
+            .filter((f) => withinReach(actor, f, reach) && !(oncePerTarget && f.immuneTo.has(`${id}:${actor.id}`)))
             .map((f) => ({ targets: [f] })),
         score: (fight, actor, cand, state) => {
             const t = cand.targets[0];
@@ -397,7 +397,7 @@ function finisherAction(cfg, { id, feature, cost = 1, traits = [], rider = null,
     const base = cfg.finisherStrike;
     return {
         id, kind: "custom", cost, traits: ["attack", "finisher", ...traits], feature, finisher: true,
-        candidates: candidates ?? ((fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= cfg.finisherReach).map((f) => ({ targets: [f] }))),
+        candidates: candidates ?? ((fight, actor) => foesOf(fight, actor).filter((f) => withinReach(actor, f, cfg.finisherReach)).map((f) => ({ targets: [f] }))),
         score: (fight, actor, cand, state) => {
             const t = cand.targets[0];
             const action = thrownTo(actor, t, variantFor(cfg, state.attacksMade, fortune));
@@ -412,7 +412,7 @@ function finisherAction(cfg, { id, feature, cost = 1, traits = [], rider = null,
             const m = stateOf(actor);
             let t = choice.targets[0];
             if (pre) t = pre(fight, actor, t);
-            if (!t || !isUp(t) || distance(actor, t) > cfg.finisherReach) return;
+            if (!t || !isUp(t) || !withinReach(actor, t, cfg.finisherReach)) return;
             m.fortune = fortune;
             losePanache(actor);
             m.finished = true;

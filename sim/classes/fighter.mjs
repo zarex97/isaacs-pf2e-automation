@@ -50,7 +50,7 @@ import { addCondition, addEffect, has, valueOf } from "../rules/conditions.mjs";
 import { parseFormula, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_FAILURE, CRITICAL_SUCCESS, FAILURE, STRIKE, SUCCESS, judge } from "../rules/degree.mjs";
 import { checkAction, dealDamage, saveAction, strike, stride, offerReactiveStrikes, traitsOf } from "../engine/actions.mjs";
-import { distance, foesOf, isRanged, isUp } from "../engine/state.mjs";
+import { distance, foesOf, isRanged, isUp, withinReach } from "../engine/state.mjs";
 import { retreat } from "../engine/grid.mjs";
 import { extraActions, extraPlugin } from "./fighter/extras.mjs";
 import { outsizes } from "./footwork.mjs";
@@ -124,7 +124,7 @@ export function strikeThen(base, o, after, extraScore = null) {
         attacksCounted: o.attacksCounted ?? 1, needs: o.needs, inStance: o.inStance, strikeVariant: v,
         // A spec's own gates on the Strike it was built from (a barbarian's rage, reach and stature) carry over.
         ...Object.fromEntries(["rage", "stature", "lunge"].filter((k) => v[k] !== undefined).map((k) => [k, v[k]])),
-        candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= (v.reach ?? 5) * (isRanged(v) ? 0 : 1) + (isRanged(v) ? (v.range ?? 30) * 6 : 0) && (!o.needs || o.needs(actor, f))).map((f) => ({ targets: [f] })),
+        candidates: (fight, actor) => foesOf(fight, actor).filter((f) => (isRanged(v) ? distance(actor, f) <= (v.range ?? 30) * 6 : withinReach(actor, f, v.reach ?? 5)) && (!o.needs || o.needs(actor, f))).map((f) => ({ targets: [f] })),
         score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: v, targets: cand.targets }, state) + (extraScore?.(fight, actor, cand.targets[0], state) ?? 0),
         run: (fight, actor, choice) => {
             const target = choice.targets[0];
@@ -156,7 +156,7 @@ export function groupStrike({ id, cost, traits = [], plan, counted, attack = 0, 
 
 /** Foes in a Strike's reach, best first by that Strike's worth. */
 function rankedInReach(fight, actor, s, state) {
-    return foesOf(fight, actor).filter((f) => distance(actor, f) <= (s.reach ?? 5))
+    return foesOf(fight, actor).filter((f) => withinReach(actor, f, s.reach ?? 5))
         .map((f) => ({ f, v: scoreOf(fight, actor, { action: s, targets: [f] }, state) }))
         .sort((a, b) => b.v - a.v).map((x) => x.f);
 }
@@ -171,18 +171,18 @@ export function suddenCharge(pick, { id = "sudden-charge", strides = 2, traits =
             if (!s) return [];
             const reach = s.reach ?? 5;
             const far = strides * (actor.spec.speed ?? 25) + reach;
-            return foesOf(fight, actor).filter((f) => distance(actor, f) > reach && distance(actor, f) <= far).map((f) => ({ targets: [f] }));
+            return foesOf(fight, actor).filter((f) => !withinReach(actor, f, reach) && distance(actor, f) <= far).map((f) => ({ targets: [f] }));
         },
         score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: pick(actor), targets: cand.targets }, state),
         run: (fight, actor, choice) => {
             const s = pick(actor);
             const target = choice.targets[0];
             const reach = s.reach ?? 5;
-            for (let i = 0; i < strides && isUp(actor) && isUp(target) && distance(actor, target) > reach; i++) {
+            for (let i = 0; i < strides && isUp(actor) && isUp(target) && !withinReach(actor, target, reach); i++) {
                 if (provokes) offerReactiveStrikes(fight, actor, "move");
                 if (isUp(actor)) stride(fight, actor, target, reach);
             }
-            if (isUp(actor) && isUp(target) && distance(actor, target) <= reach) strike(fight, actor, { action: s, targets: [target] });
+            if (isUp(actor) && isUp(target) && withinReach(actor, target, reach)) strike(fight, actor, { action: s, targets: [target] });
         },
     };
 }
@@ -313,7 +313,7 @@ export function martialPlugin(cfg = {}) {
                 const t = traitsOf(action);
                 const triggers = t.has("move") || t.has("manipulate") || (cfg.disruptiveStance && m.stance === cfg.disruptiveStance && t.has("concentrate"));
                 const s = meleeStrike(owner);
-                if (!triggers || !s || distance(owner, actor) > (s.reach ?? 5)) return;
+                if (!triggers || !s || !withinReach(owner, actor, s.reach ?? 5)) return;
                 const concentrateOnly = !t.has("move") && !t.has("manipulate");
                 if (concentrateOnly && !owner.reactionUsed) {
                     owner.reactionUsed = true;
@@ -347,7 +347,7 @@ export function martialPlugin(cfg = {}) {
                         }
                         for (const f of foesOf(fight, owner)) {
                             const sv = a.strikeVariant ?? a;
-                            if (distance(owner, f) > (isRanged(sv) ? (sv.range ?? 30) * 6 : (sv.reach ?? 5))) continue;
+                            if ((isRanged(sv) ? distance(owner, f) > (sv.range ?? 30) * 6 : !withinReach(owner, f, sv.reach ?? 5))) continue;
                             if (!martialAllowed(owner, a, f)) continue;
                             const v = a.kind === "strike" ? scoreOf(fight, owner, { action: a, targets: [f] }) : a.score(fight, owner, { action: a, targets: [f] }, owner);
                             if (v > 0 && (!best || v > best.v)) best = { a, cand: { action: a, targets: [f] }, v };
@@ -428,7 +428,7 @@ export function martialPlugin(cfg = {}) {
                 if (cfg.riposte && actor.side !== owner.side && target === owner && degree === CRITICAL_FAILURE && isUp(owner) && isUp(actor)) {
                     const parrying = owner.effects.some((e) => e.slug === cfg.riposte.parry || e.slug === `stance:${cfg.riposte.stance}`);
                     const s = meleeStrike(owner);
-                    if (!s || distance(owner, actor) > (s.reach ?? 5)) return;
+                    if (!s || !withinReach(owner, actor, s.reach ?? 5)) return;
                     if (!parrying && !cfg.riposte.improved) return;
                     if (!owner.reactionUsed) owner.reactionUsed = true;
                     else if (m.extraRiposte) m.extraRiposte = false;
@@ -857,7 +857,7 @@ export function build(level, { picks = {}, seat = "fighter" } = {}) {
     if (has("reflexive-shield")) cfg.reflexiveShield = true;
     if (has("shield-warden")) cfg.shieldWarden = true;
     if (has("guardians-deflection-fighter")) {
-        cfg.acReactions.push({ id: "guardians-deflection-fighter", bonus: 2, when: (fight, owner, attacker, target) => target !== owner && distance(owner, target) <= (main.reach ?? 5) });
+        cfg.acReactions.push({ id: "guardians-deflection-fighter", bonus: 2, when: (fight, owner, attacker, target) => target !== owner && withinReach(owner, target, main.reach ?? 5) });
     }
 
     /* -------- 8th -------- */

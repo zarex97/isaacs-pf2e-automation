@@ -82,7 +82,7 @@ import { addDice } from "../extract.mjs";
 import { areaTargets, dealDamage, heal, saveAction, strike } from "../engine/actions.mjs";
 import { saveEV, strikeEV } from "../engine/ev.mjs";
 import { moveToward } from "../engine/grid.mjs";
-import { alliesOf, distance, foesOf, hasTrait, isRanged, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, hasTrait, isRanged, isUp, withinReach } from "../engine/state.mjs";
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import {
     PERCEPTION_DC, shieldHardness, bestArmor, catalogueMarks, chassisFor, classFeatureSlugs, coverageOf, primarySkill, rollCheck, saveAdjustmentsAt, skillModifier,
@@ -452,14 +452,14 @@ function afterTranscend(fight, owner, cfg, affected = []) {
     });
     if (b.root === "the-brave") tries.push(() => {
         const reach = cfg.main.reach ?? 5;
-        const f = foesOf(fight, owner).filter((x) => distance(x, owner) > reach && !s.onceFoes.has(`brave:${x.id}`)).sort((x, y) => distance(x, owner) - distance(y, owner))[0];
+        const f = foesOf(fight, owner).filter((x) => !withinReach(x, owner, reach) && !s.onceFoes.has(`brave:${x.id}`)).sort((x, y) => distance(x, owner) - distance(y, owner))[0];
         if (!f || cfg.b.ikon.ranged) return false;
         s.onceFoes.add(`brave:${f.id}`);
         moveToward(fight, owner, f, (owner.spec.speed ?? 25) / 2, reach);
         return true;
     });
     if (b.root === "the-cunning") tries.push(() => {
-        const t = foesOf(fight, owner).filter((f) => distance(f, owner) <= (cfg.main.reach ?? 5))[0];
+        const t = foesOf(fight, owner).filter((f) => withinReach(f, owner, cfg.main.reach ?? 5))[0];
         if (!t || cfg.b.ikon.ranged) return false;
         const r = rollCheck(fight, owner, { base: cfg.deception, domains: DOMAINS.skill("deception"), target: t, dcBase: 10 + (t.spec.perception ?? 0), dcDomains: PERCEPTION_DC });
         if (r.degree >= SUCCESS) s.feinted = { target: t.id, until: fight.round + 1 };
@@ -498,7 +498,7 @@ function transcend(cfg, ikon, o) {
     };
 }
 
-const inReach = (owner, a, f) => distance(owner, f) <= (isRanged(a) ? (a.range ?? 30) * 2 : (a.reach ?? 5));
+const inReach = (owner, a, f) => (isRanged(a) ? distance(owner, f) <= (a.range ?? 30) * 2 : withinReach(owner, f, a.reach ?? 5));
 
 function weaponTranscendences(cfg) {
     const main = () => cfg.main;
@@ -586,7 +586,7 @@ function weaponTranscendences(cfg) {
                     const t = choice.targets[0];
                     const reach = cfgStrike(owner, cfg).reach ?? 5;
                     moveToward(fight, owner, t, (owner.spec.speed ?? 25) / 2, reach);
-                    if (distance(owner, t) <= reach) strike(fight, owner, { action: cfgStrike(owner, cfg), targets: [t] }, { attacksMade: ex(owner).last.made });
+                    if (withinReach(owner, t, reach)) strike(fight, owner, { action: cfgStrike(owner, cfg), targets: [t] }, { attacksMade: ex(owner).last.made });
                 },
             }));
             break;

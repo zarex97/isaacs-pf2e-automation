@@ -15,7 +15,7 @@ import { instancesOf } from "../../rules/damage.mjs";
 import { areaTargets, heal, saveAction, strike as strikeAction, stride } from "../../engine/actions.mjs";
 import { saveEV } from "../../engine/ev.mjs";
 import { retreat } from "../../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../../engine/state.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, reachOf, withinReach } from "../../engine/state.mjs";
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../../policy/greedy.mjs";
 import { companionOf } from "../../engine/companions.mjs";
 import { hideAnywhere } from "../hide.mjs";
@@ -80,12 +80,12 @@ export function extraActions(H, cfg) {
             // running-reload.json (4th, 1 action): a Stride, then the reload; taken to get clear of a foe, or into range.
             out.push(reload({
                 id: "running-reload", feature: "running-reload", traits: ["manipulate", "move"],
-                score: (fight, actor) => plain.score(fight, actor) + 0.3 * foesOf(fight, actor).filter((f) => isUp(f) && reachOf(f) > 0 && distance(actor, f) <= reachOf(f)).reduce((s, f) => s + threatPerAction(fight, f), 0),
+                score: (fight, actor) => plain.score(fight, actor) + 0.3 * foesOf(fight, actor).filter((f) => isUp(f) && reachOf(f) > 0 && withinReach(actor, f, reachOf(f))).reduce((s, f) => s + threatPerAction(fight, f), 0),
                 run: (fight, actor) => {
                     const near = foesOf(fight, actor).filter(isUp).sort((a, b) => distance(actor, a) - distance(actor, b))[0];
                     const held = ["grabbed", "immobilized", "restrained"].some((s) => carries(actor, s));
                     if (near && !held) {
-                        if (distance(actor, near) <= Math.max(5, reachOf(near))) retreat(fight, actor, near, actor.spec.speed ?? 25);
+                        if (withinReach(actor, near, Math.max(5, reachOf(near)))) retreat(fight, actor, near, actor.spec.speed ?? 25);
                         else if (distance(actor, near) > weapon.range) stride(fight, actor, near, weapon.range - 5);
                     }
                     plain.run(fight, actor);

@@ -85,7 +85,7 @@ import { applyEffects, areaTargets, checkSetup, dealDamage, flankers, heal, save
 import { fileCredits, resolveRoll } from "../engine/resolve.mjs";
 import { checkOdds, saveEV, strikeEV, strikeOutlook } from "../engine/ev.mjs";
 import { moveToward } from "../engine/grid.mjs";
-import { distance, foesOf, isRanged, isUp, reachOf, saveOf } from "../engine/state.mjs";
+import { distance, foesOf, isRanged, isUp, reachOf, saveOf, withinReach } from "../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { addDice } from "../extract.mjs";
 import { chassisFor, classData, featureLevel, primarySkill, secondarySkill, skillModifier, spell } from "./paizo.mjs";
@@ -411,7 +411,7 @@ function bestStrike(fight, actor, strikes, cfg, target, attacksMade, maxRange = 
     let best = null;
     let value = -1;
     for (const s of strikes) {
-        if (!allowedNow(actor, s, cfg) || distance(actor, target) > Math.min(reachOfStrike(s), maxRange)) continue;
+        if (!allowedNow(actor, s, cfg) || !withinReach(actor, target, Math.min(reachOfStrike(s), maxRange))) continue;
         const v = withMark(actor, target, markApplies(actor, target, s, cfg), () => strikeEV(fight, actor, dress(actor, s, target, cfg), target, { attacksMade }));
         if (v > value) [best, value] = [s, v];
     }
@@ -420,7 +420,7 @@ function bestStrike(fight, actor, strikes, cfg, target, attacksMade, maxRange = 
 
 /** Foes some allowed Strike reaches. */
 function reachable(fight, actor, strikes, cfg, maxRange = Infinity) {
-    return foesOf(fight, actor).filter((f) => strikes.some((s) => allowedNow(actor, s, cfg) && distance(actor, f) <= Math.min(reachOfStrike(s), maxRange)));
+    return foesOf(fight, actor).filter((f) => strikes.some((s) => allowedNow(actor, s, cfg) && withinReach(actor, f, Math.min(reachOfStrike(s), maxRange))));
 }
 
 /** A copy of a Strike with extra weapon dice (One-Inch Punch, Tiger Slash). */
@@ -711,7 +711,7 @@ function monkPlugin(cfg, strikes) {
     const level = cfg.level;
     const ironResist = () => at({ 8: 2, 12: 3, 16: 4, 20: 5 }, level);
     const melee = strikes.filter((s) => !isRanged(s));
-    const bestMelee = (fight, owner, target) => melee.find((s) => allowedNow(owner, s, cfg) && distance(owner, target) <= (s.reach ?? 5));
+    const bestMelee = (fight, owner, target) => melee.find((s) => allowedNow(owner, s, cfg) && withinReach(owner, target, s.reach ?? 5));
 
     /** The reaction against an attack on the monk, if any: its AC bonus, decided as the attack starts. */
     const attackReaction = (fight, owner, attacker, action) => {
@@ -720,7 +720,7 @@ function monkPlugin(cfg, strikes) {
         const melee = !isRanged(action);
         if (feats.has("impossible-technique")) return null; // kept for the roll itself
         if (feats.has("crane-flutter") && st.inStance && cfg.stanceKey === "crane" && attacker.attacksMade === 0) return { slug: "crane-flutter", value: 3, counter: true };
-        if (feats.has("scattering-in-spring") && st.inStance && cfg.stanceKey === "twisting-petal" && melee && distance(owner, attacker) <= reachOf(owner) && attacker.attacksMade === 0) {
+        if (feats.has("scattering-in-spring") && st.inStance && cfg.stanceKey === "twisting-petal" && melee && withinReach(owner, attacker, reachOf(owner)) && attacker.attacksMade === 0) {
             return { slug: "scattering-in-spring", value: 2, feint: true };
         }
         if (feats.has("prevailing-position") && st.inStance && attacker.attacksMade === 0 && owner.hp < 0.5 * owner.maxHp && cfg.stanceAC <= 1) {
@@ -856,7 +856,7 @@ function monkPlugin(cfg, strikes) {
                 // A foe in reach starting a move: Tangled Forest holds it; Stand Still strikes it.
                 if ((action.traits ?? []).includes("move") && action.kind !== "step" && isUp(actor)) {
                     const reach = reachOf(owner);
-                    if (!reach || distance(owner, actor) > reach) return;
+                    if (!reach || !withinReach(owner, actor, reach)) return;
                     const pos = { ...actor.position };
                     if (cfg.stance?.hold && st.inStance && choice.point != null && distance(owner, choice.point) > distance(owner, actor)) {
                         const setup = saveSetup(fight, owner, { dc: "class", save: "reflex" }, actor);
@@ -1525,7 +1525,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             effects: { success: [{ type: "condition", slug: "sickened", value: 1 }], failure: [{ type: "condition", slug: "sickened", value: 2 }], criticalFailure: [{ type: "condition", slug: "sickened", value: 2 }] } };
         actions.push({
             id: "wake-to-strife", kind: "custom", cost: 2, traits: ["occult", "water"],
-            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= reachOf(actor) && has(f, "prone")).map((f) => ({ targets: [f] })),
+            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => withinReach(actor, f, reachOf(actor)) && has(f, "prone")).map((f) => ({ targets: [f] })),
             score: (fight, actor, cand) => {
                 const t = cand.targets[0];
                 const { p } = saveEV(fight, actor, ws, t);

@@ -63,7 +63,7 @@ import { addObstacle, centreOf, inArea, moveToward, removeObstacles, retreat } f
 import { DOMAINS } from "../rules/modifiers.mjs";
 import { martialPlugin } from "./fighter.mjs";
 import { levelDC } from "./inventor/core.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp, isSpellAction } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, isSpellAction, withinReach } from "../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { autoHit, castSpell, casterPolicy, steadyPlugin } from "./wizard.mjs";
 import { PERCEPTION_DC, cantripRank, catalogueMarks, chassisFor, checkOddsOf, classFeatureSlugs, coverageOf, featureLevel, primarySkill, rollCheck, saveAdjustmentsAt, secondarySkill, shieldHardness, skillModifier } from "./paizo.mjs";
@@ -838,14 +838,14 @@ function variantActions(cfg, carried) {
             const long = s.area.size;
             out.push(spellstrikeAction(cfg, s, { variant: {
                 id: "sprinting-spellstrike",
-                reaches: (actor, weapon, t) => !has(actor, "immobilized") && !has(actor, "grabbed") && !has(actor, "restrained") && distance(actor, t) > (weapon.reach ?? 5) && distance(actor, t) <= long,
+                reaches: (actor, weapon, t) => !has(actor, "immobilized") && !has(actor, "grabbed") && !has(actor, "restrained") && !withinReach(actor, t, weapon.reach ?? 5) && distance(actor, t) <= long,
                 bonus: () => 1,
                 before: (fight, actor, t, spellAct) => {
                     const run = areaTargets(fight, actor, spellAct, t);
                     moveToward(null, actor, t, long, 5);
                     return run.includes(t) ? run : [t, ...run];
                 },
-                arrives: (actor, t) => distance(actor, t) <= (cfg.weapon.reach ?? 5),
+                arrives: (actor, t) => withinReach(actor, t, cfg.weapon.reach ?? 5),
             } }));
         }
     }

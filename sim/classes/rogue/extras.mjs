@@ -14,7 +14,7 @@ import { rollFormula } from "../../rules/dice.mjs";
 import { applyEffects, heal, saveAction } from "../../engine/actions.mjs";
 import { saveEV } from "../../engine/ev.mjs";
 import { coverBetween, inFog, moveToward, retreat } from "../../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../../engine/state.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, reachOf, withinReach } from "../../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../../policy/greedy.mjs";
 import { levelDC } from "../inventor/core.mjs";
 
@@ -217,13 +217,13 @@ export function extraActions(R, strikes, cfg) {
         // fantastic-leap.json (12th, 2 actions): a Long Jump (Athletics, DC 15; a failure is a 10-foot Leap) over what lies between, and a Strike where it lands.
         out.push({
             id: "fantastic-leap", kind: "custom", cost: 2, traits: ["attack", "move"], feature: "fantastic-leap",
-            candidates: (fight, actor) => (free(actor) ? single(near(fight, actor, (actor.spec.speed ?? 25) + reachOf(actor)).filter((f) => distance(actor, f) > reachOf(actor))) : []),
+            candidates: (fight, actor) => (free(actor) ? single(near(fight, actor, (actor.spec.speed ?? 25) + reachOf(actor)).filter((f) => !withinReach(actor, f, reachOf(actor)))) : []),
             score: (fight, actor, cand, state) => 0.85 * R.withMark(fight, actor, cand.targets[0], main, () => scoreOf(fight, actor, { action: R.adjust(fight, actor, main, cand.targets[0]), targets: cand.targets }, state)),
             run: (fight, actor, choice) => {
                 const t = choice.targets[0];
                 const r = roll(fight, actor, "athletics", { target: null, dcBase: 15, dcDomains: [], action: choice.action });
                 moveToward(fight, actor, t, r.degree >= 2 ? actor.spec.speed ?? 25 : 10, reachOf(actor));
-                if (distance(actor, t) <= reachOf(actor)) R.rogueStrike(fight, actor, main, t);
+                if (withinReach(actor, t, reachOf(actor))) R.rogueStrike(fight, actor, main, t);
             },
         });
     }
@@ -287,7 +287,7 @@ export function extraPlugin(R, strikes, cfg) {
     /** Where a flank on `foe` opens for the rogue: the square across it from an ally, if it stands free and in reach of a Stride. */
     const across = (fight, owner, foe) => {
         for (const a of alliesOf(fight, owner, false)) {
-            if (!isUp(a) || distance(a, foe) > reachOf(a)) continue;
+            if (!isUp(a) || !withinReach(a, foe, reachOf(a))) continue;
             const to = { x: 2 * foe.position.x - a.position.x, y: 2 * foe.position.y - a.position.y };
             if (Math.max(Math.abs(to.x - foe.position.x), Math.abs(to.y - foe.position.y)) > 5) continue;
             if (!fight.combatants.some((x) => isUp(x) && x !== owner && Math.abs(x.position.x - to.x) < 5 && Math.abs(x.position.y - to.y) < 5)) return to;
@@ -309,7 +309,7 @@ export function extraPlugin(R, strikes, cfg) {
                 }
                 if (actor.side === owner.side || !isUp(owner)) return;
                 // stay-down.json (14th, reaction): a prone foe in reach Stands: Athletics against its Fortitude DC, and it stays down.
-                if (R.has("stay-down") && action.id === "stand" && distance(owner, actor) <= reachOf(owner) && R.reactionLeft(owner)) {
+                if (R.has("stay-down") && action.id === "stand" && withinReach(owner, actor, reachOf(owner)) && R.reactionLeft(owner)) {
                     R.useReaction(owner);
                     if (R.rollSkill(fight, owner, { skill: "athletics", base: R.skills.athletics, ...against(actor, "fortitude") }).degree >= 2) choice.countered = true;
                     return;

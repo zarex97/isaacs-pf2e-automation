@@ -68,7 +68,7 @@ import { affordable, areaTargets, costOf, dealDamage, execute, heal, knockOut, s
 import { strikeOutlook } from "../engine/ev.mjs";
 import { companionOf } from "../engine/companions.mjs";
 import { moveToward } from "../engine/grid.mjs";
-import { distance, foesOf, isUp } from "../engine/state.mjs";
+import { distance, foesOf, isUp, withinReach } from "../engine/state.mjs";
 import { candidates, choose as greedyChoose, effectValue, planValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { castSpell, casterPolicy } from "./wizard.mjs";
 import { waveSlots } from "./magus.mjs";
@@ -268,7 +268,7 @@ function typeActions(type, level, cfg, { primary, secondary }) {
     if (type === "beast") {
         out.push({
             id: "beasts-charge", kind: "custom", cost: 2, traits: ["eidolon"], feature: "beasts-charge",
-            candidates: (fight, eid) => foesOf(fight, eid).filter((f) => distance(eid, f) > primary.reach && distance(eid, f) <= 2 * eid.spec.speed + primary.reach).map((f) => ({ targets: [f] })),
+            candidates: (fight, eid) => foesOf(fight, eid).filter((f) => !withinReach(eid, f, primary.reach) && distance(eid, f) <= 2 * eid.spec.speed + primary.reach).map((f) => ({ targets: [f] })),
             score: (fight, eid, cand, state) => scoreOf(fight, eid, { action: { ...primary, attack: primary.attack + 1 }, targets: cand.targets }, state),
             run: (fight, eid, choice) => {
                 const t = choice.targets[0];
@@ -302,7 +302,7 @@ function typeActions(type, level, cfg, { primary, secondary }) {
         if (level >= 7) {
             out.push({
                 id: "draconic-frenzy", kind: "custom", cost: 2, traits: ["eidolon"], feature: "draconic-frenzy",
-                candidates: (fight, eid) => foesOf(fight, eid).filter((f) => distance(eid, f) <= primary.reach).map((f) => ({ targets: [f] })),
+                candidates: (fight, eid) => foesOf(fight, eid).filter((f) => withinReach(eid, f, primary.reach)).map((f) => ({ targets: [f] })),
                 score: (fight, eid, cand, state) => scoreOf(fight, eid, { action: primary, targets: cand.targets }, state) + scoreOf(fight, eid, { action: secondary, targets: cand.targets }, { ...state, attacksMade: state.attacksMade + 1 }) + scoreOf(fight, eid, { action: secondary, targets: cand.targets }, { ...state, attacksMade: state.attacksMade + 2 }),
                 run: (fight, eid, choice) => {
                     for (const a of [primary, secondary, secondary]) {
@@ -333,7 +333,7 @@ function typeActions(type, level, cfg, { primary, secondary }) {
     } else if (type === "undead" && level >= 7) {
         out.push({
             id: "drain-life", kind: "custom", cost: 2, traits: ["divine", "eidolon", "void"], feature: "drain-life",
-            candidates: (fight, eid) => foesOf(fight, eid).filter((f) => distance(eid, f) <= primary.reach).map((f) => ({ targets: [f] })),
+            candidates: (fight, eid) => foesOf(fight, eid).filter((f) => withinReach(eid, f, primary.reach)).map((f) => ({ targets: [f] })),
             score: (fight, eid, cand, state) => { const { p } = strikeOutlook(fight, eid, primary, cand.targets[0], { attacksMade: state.attacksMade }); return scoreOf(fight, eid, { action: primary, targets: cand.targets }, state) + (p[2] + p[3]) * (Math.floor(level / 2) * 0.7 + cand.targets[0].level * 0.4); },
             run: (fight, eid, choice) => {
                 const t = choice.targets[0];
@@ -636,7 +636,7 @@ function summonerPlugin(cfg) {
                 if (target === owner && owner.hp <= 0) unmanifest(eid);
                 // Reactions the eidolon makes with the shared reaction.
                 if (!actor || actor.side === owner.side || owner.reactionUsed || !isUp(eid) || !isUp(actor)) return;
-                if (cfg.type === "aberrant" && target === eid && distance(eid, actor) <= eid.spec.actions[0].reach) {
+                if (cfg.type === "aberrant" && target === eid && withinReach(eid, actor, eid.spec.actions[0].reach)) {
                     owner.reactionUsed = true;
                     strike(fight, eid, { action: eid.spec.actions[0], targets: [actor] }, { attacksMade: 0, reaction: true });
                 } else if (cfg.type === "devotion-phantom" && target === owner && distance(owner, actor) <= 15 && distance(owner, eid) <= 15 && stateOf(owner).foeAction?.kind === "strike") {
@@ -763,7 +763,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         // Magical Onslaught (10th): the eidolon Strikes, then the summoner's damage cantrip at the same creature, off-guard to it on a hit.
         actions.push({
             id: "magical-onslaught", kind: "custom", cost: 2, own: false, traits: ["summoner", "tandem"], feature: "magical-onslaught",
-            candidates: (fight, owner) => { const eid = eidolonOf(fight, owner); return eid && isUp(eid) ? foesOf(fight, eid).filter((f) => distance(eid, f) <= eid.spec.actions[0].reach && distance(owner, f) <= (cantrip.range ?? 30)).map((f) => ({ targets: [f] })) : []; },
+            candidates: (fight, owner) => { const eid = eidolonOf(fight, owner); return eid && isUp(eid) ? foesOf(fight, eid).filter((f) => withinReach(eid, f, eid.spec.actions[0].reach) && distance(owner, f) <= (cantrip.range ?? 30)).map((f) => ({ targets: [f] })) : []; },
             score: (fight, owner, cand, state) => { const eid = eidolonOf(fight, owner); return scoreOf(fight, eid, { action: eid.spec.actions[0], targets: cand.targets }, { ...state, attacksMade: owner.attacksMade }) + scoreOf(fight, owner, { action: cantrip, targets: cand.targets }, state) * 1.1; },
             run: (fight, owner, choice) => {
                 const eid = eidolonOf(fight, owner);

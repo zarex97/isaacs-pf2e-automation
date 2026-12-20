@@ -14,7 +14,7 @@ import { CRITICAL_SUCCESS, FAILURE, SUCCESS } from "../../rules/degree.mjs";
 import { DOMAINS as ROLL } from "../../rules/modifiers.mjs";
 import { applyEffects, heal, knockOut, saveAction, strike } from "../../engine/actions.mjs";
 import { inArea } from "../../engine/grid.mjs";
-import { alliesOf, distance, foesOf, hasTrait, isRanged, isSpellAction, isUp } from "../../engine/state.mjs";
+import { alliesOf, distance, foesOf, hasTrait, isRanged, isSpellAction, isUp, withinReach } from "../../engine/state.mjs";
 import { scoreOf } from "../../policy/greedy.mjs";
 import { counteractBest, counteractOne, dispellable } from "../../bestiary.mjs";
 import { DOMAINS, domain } from "../domains.mjs";
@@ -129,7 +129,7 @@ export function extraPlugin(cfg) {
                 if (antimagicShield && owner.effects.some((e) => e.shieldRaised)) addEffect(owner, { slug: "emblazon-antimagic", feature: "emblazon-antimagic", modifiers: [{ domains: ["saving-throw"], value: 2, type: "circumstance" }] }, owner.id);
                 // divine-rebuttal.json (6th), a reaction: a foe beside the cleric asks an ally for a save: a Strike that hits gives the party +2 to it, +3 on a critical hit.
                 const asked = action.save && (choice?.targets ?? []).some((t) => t && t !== owner && t.side === owner.side);
-                if (!has("divine-rebuttal") || !cfg.martial || !asked || distance(owner, actor) > (weapon.reach ?? 5) || !react(owner)) return;
+                if (!has("divine-rebuttal") || !cfg.martial || !asked || !withinReach(owner, actor, weapon.reach ?? 5) || !react(owner)) return;
                 const r = strike(fight, owner, { action: { ...weapon, feature: "divine-rebuttal" }, targets: [actor] }, { attacksMade: 0, reaction: true });
                 if (!(r?.degree >= SUCCESS)) return;
                 for (const a of alliesOf(fight, owner, false)) addEffect(a, { slug: "divine-rebuttal", feature: "divine-rebuttal", modifiers: [{ domains: ["saving-throw"], value: r.degree === CRITICAL_SUCCESS ? 3 : 2, type: "circumstance" }] }, owner.id);

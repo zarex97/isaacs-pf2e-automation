@@ -14,7 +14,7 @@ import { SUCCESS } from "../../rules/degree.mjs";
 import { DOMAINS } from "../../rules/modifiers.mjs";
 import { flankers, strike } from "../../engine/actions.mjs";
 import { strikeOutlook } from "../../engine/ev.mjs";
-import { alliesOf, distance, foesOf, hasTrait, isUp, reachOf } from "../../engine/state.mjs";
+import { alliesOf, distance, foesOf, hasTrait, isUp, reachOf, withinReach } from "../../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../../policy/greedy.mjs";
 import { counteractBest, counteractValue } from "../../bestiary.mjs";
 import { spellAt } from "../casting.mjs";
@@ -94,7 +94,7 @@ export function extraActions(K, cfg) {
         const gem = strikeThen(weapon, { id: "fear-gem", feature: "talisman-esoterica", cost: 2 }, (fight, owner, t, r) => {
             if (r?.degree >= SUCCESS && isUp(t)) addCondition(t, { slug: "frightened", value: r.degree > SUCCESS ? 2 : 1, source: owner.id, feature: "talisman-esoterica" });
         }, (fight, owner, t) => 0.6 * effectValue(fight, owner, t, { type: "condition", slug: "frightened", value: 1 }));
-        out.push({ ...gem, strikes: true, candidates: (fight, owner) => (worn(owner, "fear-gem") ? single(foesOf(fight, owner).filter((f) => isUp(f) && distance(owner, f) <= reach && !has(f, "frightened"))) : []), run: (fight, owner, choice) => { spend(owner, "fear-gem"); gem.run(fight, owner, choice); } });
+        out.push({ ...gem, strikes: true, candidates: (fight, owner) => (worn(owner, "fear-gem") ? single(foesOf(fight, owner).filter((f) => isUp(f) && withinReach(owner, f, reach) && !has(f, "frightened"))) : []), run: (fight, owner, choice) => { spend(owner, "fear-gem"); gem.run(fight, owner, choice); } });
     }
     if (kinds.includes("gallows-tooth")) {
         out.push({
@@ -114,7 +114,7 @@ export function extraActions(K, cfg) {
         const roll = (t) => ({ base: cfg.intimidation + (devout(t) ? 2 : 0), domains: DOMAINS.skill("intimidation"), dcBase: 10 + t.spec.saves.will });
         out.push({
             id: "divine-disharmony", name: "Divine Disharmony", kind: "custom", cost: 1, traits: ["divine", "esoterica", "manipulate", "thaumaturge"], feature: "divine-disharmony",
-            candidates: (fight, owner) => single(foesOf(fight, owner).filter((f) => isUp(f) && distance(owner, f) <= reachOf(owner) && K.stateOf(owner).jarred?.id !== f.id && !has(f, "off-guard") && !flankers(fight, owner, f).length)),
+            candidates: (fight, owner) => single(foesOf(fight, owner).filter((f) => isUp(f) && withinReach(owner, f, reachOf(owner)) && K.stateOf(owner).jarred?.id !== f.id && !has(f, "off-guard") && !flankers(fight, owner, f).length)),
             score: (fight, owner, cand, state) => {
                 const p = checkOddsOf(owner, roll(cand.targets[0]));
                 const one = edge(fight, owner, weapon, cand.targets[0], state);

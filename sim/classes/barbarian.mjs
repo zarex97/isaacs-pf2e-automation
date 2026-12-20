@@ -60,7 +60,7 @@ import { addCondition, addEffect, has } from "../rules/conditions.mjs";
 import { parseFormula, rollFormula } from "../rules/dice.mjs";
 import { CRITICAL_SUCCESS, FAILURE, SUCCESS } from "../rules/degree.mjs";
 import { applyEffects, checkAction, dealDamage, heal, saveAction, strike, traitsOf } from "../engine/actions.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp, isSpellAction } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, isSpellAction, withinReach } from "../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { catalogueMarks, chassisFor, featureLevel, primarySkill, saveAdjustmentsAt, secondarySkill, skillModifier } from "./paizo.mjs";
 import { extraActions, extraPlugin, extraStrikes, towering } from "./barbarian/extras.mjs";
@@ -317,7 +317,7 @@ function barbarianPlugin(cfg, strikes) {
     const cleaveFrom = (fight, owner, dead, depth) => {
         if (!isUp(owner)) return;
         const s = primaryStrike(owner, strikes);
-        const next = foesOf(fight, owner).find((f) => distance(f, dead) <= 5 && distance(owner, f) <= (s.reach ?? 5));
+        const next = foesOf(fight, owner).find((f) => distance(f, dead) <= 5 && withinReach(owner, f, s.reach ?? 5));
         if (!next) return;
         const r = strike(fight, owner, { action: { ...s, id: "cleave", feature: "cleave" }, targets: [next] }, { attacksMade: owner.attacksMade, reaction: true });
         if (cfg.greatCleave && depth < 6 && r && !isUp(next)) cleaveFrom(fight, owner, next, depth + 1);
@@ -412,7 +412,7 @@ function barbarianPlugin(cfg, strikes) {
                 // Furious Vengeance (16th): an enemy in reach critically hits you in melee; Strike it.
                 if (cfg.furiousVengeance && actor.side !== owner.side && target === owner && degree === CRITICAL_SUCCESS && !isRanged(action) && !owner.reactionUsed && isUp(owner)) {
                     const s = primaryStrike(owner, strikes);
-                    if (distance(owner, actor) <= (s.reach ?? 5)) {
+                    if (withinReach(owner, actor, s.reach ?? 5)) {
                         owner.reactionUsed = true;
                         strike(fight, owner, { action: { ...s, id: "furious-vengeance", feature: "furious-vengeance" }, targets: [actor] }, { attacksMade: 0, reaction: true });
                     }
@@ -865,7 +865,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             id: "unbalancing-sweep", kind: "custom", cost: 3, traits: ["barbarian", "flourish", "attack"], attacksCounted: 3, feature: "unbalancing-sweep",
             candidates: (fight, actor) => {
                 const s = pick(actor);
-                const near = foesOf(fight, actor).filter((f) => distance(actor, f) <= (s.reach ?? 5) && !has2(f, "prone"));
+                const near = foesOf(fight, actor).filter((f) => withinReach(actor, f, s.reach ?? 5) && !has2(f, "prone"));
                 return near.length >= 2 ? [{ targets: near.slice(0, 3) }] : [];
             },
             score: (fight, actor, cand) => cand.targets.reduce((s, f) => s + 0.5 * Math.max(1, threatPerAction(fight, f)), 0),

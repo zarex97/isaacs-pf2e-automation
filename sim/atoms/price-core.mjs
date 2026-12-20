@@ -29,6 +29,11 @@ export function factor(a, b) {
     return { value, margin: Math.sqrt(a.margin ** 2 + (value * b.margin) ** 2) / Math.abs(b.value) };
 }
 
+/** Prices the Simulator measured and should not be taken at their word, with why. */
+export const DOUBTS = {
+    "push 10 feet": "measured as done every time, even when it spoils an ally's flank; somebody who may choose loses less",
+};
+
 const anchorOf = (atom) => nameOf({ atom, ...REFERENCE, ...ANCHOR });
 /** What a form changes from its Atom's anchor: `[["targets", 2]]`. One use that lasts longer is one change (passes.mjs). */
 export const changed = (form) => CHANGES.filter((k) => form[k] !== (ANCHOR[k] ?? REFERENCE[k]) && !(k === "every" && form.every === "once" && form.duration !== 1)).map((k) => [k, form[k]]);
@@ -132,6 +137,7 @@ export function priceOf(feature, { level, prices, kinds, miss = null }) {
         }
         const size = given.size ?? 1;
         const always = own.on === "always";
+        if (DOUBTS[given.atom]) warnings.push(`${given.atom}: ${DOUBTS[given.atom]}`);
         const targets = areaOf(given.targets ?? 1, warnings);
         const form = { atom: given.atom, ...REFERENCE, size, ...(always ? {} : { targets, duration: given.duration ?? 1, via: given.via ?? "auto", every: often }) };
         const measured = (forms[nameOf(form)] ?? prices.caster?.[nameOf(form)])?.full;

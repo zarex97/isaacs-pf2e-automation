@@ -11,7 +11,7 @@ import { addCondition, addEffect, has } from "../../rules/conditions.mjs";
 import { CRITICAL_SUCCESS, SUCCESS } from "../../rules/degree.mjs";
 import { applyEffects, saveAction, strike, stride, traitsOf } from "../../engine/actions.mjs";
 import { inArea, inReach, moveToward } from "../../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../../engine/state.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, reachOf, withinReach } from "../../engine/state.mjs";
 import { effectValue, scoreOf, threatPerAction } from "../../policy/greedy.mjs";
 import { weaponStrike } from "../../chassis.mjs";
 import { diceOf, strikeThen, variant } from "../fighter.mjs";
@@ -98,14 +98,14 @@ export function extraActions(K, cfg, c, strikes, pick) {
         out.push({
             id: "friendly-toss", name: "Friendly Toss", kind: "custom", cost: 2, traits: ["barbarian", "manipulate", "rage"], rage: "raging", feature: "friendly-toss",
             candidates: (fight, o) => alliesOf(fight, o, false).filter((a) => isUp(a) && distance(o, a) <= 5 && !outsizes(a) && !a.reactionUsed && !a.spec.thrall && blow(a) && !held(a))
-                .flatMap((a) => near(fight, o, 35).filter((f) => distance(a, f) > reachOf(a)).map((f) => ({ targets: [f], ally: a }))).slice(0, 6),
+                .flatMap((a) => near(fight, o, 35).filter((f) => !withinReach(a, f, reachOf(a))).map((f) => ({ targets: [f], ally: a }))).slice(0, 6),
             // The Strike, and the Stride the ally is spared.
             score: (fight, o, cand) => scoreOf(fight, cand.ally, { action: blow(cand.ally), targets: cand.targets }, { actionsLeft: 1, attacksMade: 0 }) + 0.6 * threatPerAction(fight, cand.ally),
             run: (fight, o, choice) => {
                 const { ally } = choice;
                 const t = choice.targets[0];
                 moveToward(fight, ally, t, 30, reachOf(ally));
-                if (!isUp(t) || distance(ally, t) > reachOf(ally) || ally.reactionUsed) return;
+                if (!isUp(t) || !withinReach(ally, t, reachOf(ally)) || ally.reactionUsed) return;
                 ally.reactionUsed = true;
                 const before = t.hp + t.temp;
                 strike(fight, ally, { action: { ...blow(ally), feature: "friendly-toss" }, targets: [t] }, { attacksMade: 0, reaction: true });

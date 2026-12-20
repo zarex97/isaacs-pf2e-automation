@@ -99,7 +99,7 @@ import { dealDamage, flankers, saveAction, strike as strikeAction } from "../eng
 import { saveEV } from "../engine/ev.mjs";
 import { fileCredits, resolveRoll } from "../engine/resolve.mjs";
 import { coverBetween, inFog, moveToward } from "../engine/grid.mjs";
-import { distance, foesOf, isRanged, isUp, reachOf, saveOf } from "../engine/state.mjs";
+import { distance, foesOf, isRanged, isUp, reachOf, saveOf, withinReach } from "../engine/state.mjs";
 import { effectValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { chassisFor, classData, featureLevel, primarySkill, saveAdjustmentsAt, secondarySkill, skillModifier } from "./paizo.mjs";
@@ -360,8 +360,8 @@ function makeRogue(cfg) {
         if (surprise && fight.round === 1 && !mem(owner).acted.has(target)) return true;
         if (mem(owner).hidden?.has(target)) return true;
         if (has("dread-striker") && target.conditions.has("frightened")) return true;
-        if (has("gang-up") && !isRanged(action) && distance(owner, target) <= reachOf(owner)
-            && fight.combatants.some((a) => a !== owner && a.side === owner.side && isUp(a) && reachOf(a) > 0 && distance(a, target) <= reachOf(a))) return true;
+        if (has("gang-up") && !isRanged(action) && withinReach(owner, target, reachOf(owner))
+            && fight.combatants.some((a) => a !== owner && a.side === owner.side && isUp(a) && reachOf(a) > 0 && withinReach(a, target, reachOf(a)))) return true;
         return false;
     };
 
@@ -411,7 +411,7 @@ function makeRogue(cfg) {
     /** The policy's worth of one of the rogue's Strikes against `target` at a MAP, as it would be rolled. */
     const strikeScore = (fight, owner, action, target, attacksMade, actionsLeft = 3, force = false) =>
         // A melee Strike at a foe out of reach is worth nothing now: the Stride to reach it is another action.
-        !ready(owner, action) || (!isRanged(action) && distance(owner, target) > (action.reach ?? 5)) ? 0 : withMark(fight, owner, target, action, () => scoreOf(fight, owner, { action: adjust(fight, owner, action, target), targets: [target] }, { attacksMade, actionsLeft }), force);
+        !ready(owner, action) || (!isRanged(action) && !withinReach(owner, target, action.reach ?? 5)) ? 0 : withMark(fight, owner, target, action, () => scoreOf(fight, owner, { action: adjust(fight, owner, action, target), targets: [target] }, { attacksMade, actionsLeft }), force);
 
     /** A Strike outside the engine's own executor (a reaction, a feat's two Strikes): adjusted and marked like any other. */
     const rogueStrike = (fight, owner, action, target, { reaction = false, force = false } = {}) => {
@@ -494,7 +494,7 @@ function feintAction(R, strikes) {
         id: "feint", kind: "custom", cost: 1, traits: ["mental"],
         // ricochet-feint.json (12th): in Ricochet Stance, within the thrown weapon's first range increment.
         candidates: (fight, actor) => foesOf(fight, actor)
-            .filter((f) => distance(actor, f) <= Math.max(reachOf(actor), R.has("ricochet-feint") && mem(actor).ricochet ? strikes.find((s) => s.thrown)?.range ?? 0 : 0))
+            .filter((f) => withinReach(actor, f, reachOf(actor)) || (R.has("ricochet-feint") && mem(actor).ricochet && distance(actor, f) <= (strikes.find((s) => s.thrown)?.range ?? 0)))
             .filter((f) => { const m = mem(actor).marks.get(f); return !m || m.once || (m.phase === "end" && m.turns < 2); })
             .map((f) => ({ targets: [f] })),
         score: (fight, actor, cand, state) => {
@@ -586,7 +586,7 @@ function tripAction(R, strikes) {
     };
     return {
         id: "trip", kind: "custom", cost: 1, traits: ["attack"],
-        candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= reachOf(actor) && !f.conditions.has("prone")).map((f) => ({ targets: [f] })),
+        candidates: (fight, actor) => foesOf(fight, actor).filter((f) => withinReach(actor, f, reachOf(actor)) && !f.conditions.has("prone")).map((f) => ({ targets: [f] })),
         score: (fight, actor, cand, state) => {
             const t = cand.targets[0];
             const map = state.attacksMade === 0 ? 0 : state.attacksMade === 1 ? -5 : -10;
@@ -648,7 +648,7 @@ function huntPreyAction(R, strikes) {
 function twinFeintAction(R, main, off) {
     return {
         id: "twin-feint", kind: "custom", cost: 2, traits: ["attack"], attacksCounted: 2,
-        candidates: (fight, actor) => (R.ready(actor, off) ? foesOf(fight, actor).filter((f) => distance(actor, f) <= Math.min(main.reach ?? 5, off.reach ?? 5)).map((f) => ({ targets: [f] })) : []),
+        candidates: (fight, actor) => (R.ready(actor, off) ? foesOf(fight, actor).filter((f) => withinReach(actor, f, Math.min(main.reach ?? 5, off.reach ?? 5))).map((f) => ({ targets: [f] })) : []),
         score: (fight, actor, cand, state) => {
             const t = cand.targets[0];
             return R.strikeScore(fight, actor, main, t, state.attacksMade, state.actionsLeft) + R.strikeScore(fight, actor, off, t, state.attacksMade + 1, state.actionsLeft, true) + (R.has("twin-distraction") ? 0.1 * threatPerAction(fight, t) : 0);
@@ -681,7 +681,7 @@ function openingCheck({ id, skill, save, traits, cost = 1, range, attack = false
         },
         run: (fight, actor, choice) => {
             const t = choice.targets[0];
-            if (distance(actor, t) > reachOf(actor)) moveToward(null, actor, t, 1000, 5);
+            if (!withinReach(actor, t, reachOf(actor))) moveToward(null, actor, t, 1000, 5);
             const m = mapOf(actor.attacksMade);
             const rollExtra = m ? [{ slug: "map", value: m, type: "untyped", source: null, domains: [] }] : [];
             const r = rollSkill(fight, actor, { skill, base: R.skills[skill], target: t, dcBase: saveDC(t, save), dcDomains: DC, rollExtra, action: choice.action });
@@ -697,7 +697,7 @@ function openingCheck({ id, skill, save, traits, cost = 1, range, attack = false
 /** Underhanded Assault: Sneak up to a foe beside an ally and Strike it as though hidden. */
 function underhandedAction(R, strikes) {
     const main = strikes[0];
-    const allyBeside = (fight, actor, f) => fight.combatants.some((a) => a !== actor && a.side === actor.side && isUp(a) && distance(a, f) <= Math.max(5, reachOf(a)));
+    const allyBeside = (fight, actor, f) => fight.combatants.some((a) => a !== actor && a.side === actor.side && isUp(a) && withinReach(a, f, Math.max(5, reachOf(a))));
     return {
         id: "underhanded-assault", kind: "custom", cost: 2, traits: ["move"],
         candidates: (fight, actor) => foesOf(fight, actor)
@@ -710,7 +710,7 @@ function underhandedAction(R, strikes) {
         },
         run: (fight, actor, choice) => {
             const t = choice.targets[0];
-            if (distance(actor, t) > reachOf(actor)) moveToward(null, actor, t, 1000, reachOf(actor));
+            if (!withinReach(actor, t, reachOf(actor))) moveToward(null, actor, t, 1000, reachOf(actor));
             const rollExtra = [{ slug: "underhanded", value: -2, type: "untyped", source: null, domains: [] }];
             const r = rollSkill(fight, actor, { skill: "stealth", base: R.skills.stealth, target: t, dcBase: perceptionDC(t), dcDomains: PERCEPTION_DC, rollExtra, action: choice.action });
             // Sneak Adept (10th): a failure is a success.
@@ -725,7 +725,7 @@ function analyzeWeaknessAction(R, strikes) {
         id: "analyze-weakness", kind: "custom", cost: 1, traits: [],
         candidates: (fight, actor, state) => {
             if (state.actionsLeft < 2 || mem(actor).analyzed) return [];
-            return foesOf(fight, actor).filter((f) => mem(actor).identified.has(f) && distance(actor, f) <= reachOf(actor)).map((f) => ({ targets: [f] }));
+            return foesOf(fight, actor).filter((f) => mem(actor).identified.has(f) && withinReach(actor, f, reachOf(actor))).map((f) => ({ targets: [f] }));
         },
         score: (fight, actor, cand, state) => {
             const t = cand.targets[0];
@@ -778,9 +778,9 @@ function instantOpeningAction(R, strikes) {
 function poisonAction(R, strikes) {
     return {
         id: "poison-weapon", kind: "custom", cost: 1, traits: ["manipulate"],
-        candidates: (fight, actor) => (mem(actor).poisoned || !foesOf(fight, actor).some((f) => distance(actor, f) <= reachOf(actor)) ? [] : [{ targets: [] }]),
+        candidates: (fight, actor) => (mem(actor).poisoned || !foesOf(fight, actor).some((f) => withinReach(actor, f, reachOf(actor))) ? [] : [{ targets: [] }]),
         score: (fight, actor, cand, state) => {
-            const t = foesOf(fight, actor).find((f) => distance(actor, f) <= reachOf(actor));
+            const t = foesOf(fight, actor).find((f) => withinReach(actor, f, reachOf(actor)));
             if (!t) return 0;
             const m = mem(actor);
             const ev = () => R.strikeScore(fight, actor, strikes[0], t, state.attacksMade, state.actionsLeft - 1);
@@ -804,7 +804,7 @@ function preparationAction(R, strikes) {
         score: (fight, actor, cand, state) => {
             let v = 0;
             if (R.has("opportune-backstab") || R.has("nimble-strike")) {
-                const near = foesOf(fight, actor).filter((f) => distance(actor, f) <= reachOf(actor));
+                const near = foesOf(fight, actor).filter((f) => withinReach(actor, f, reachOf(actor)));
                 if (near.length) v += 0.5 * Math.max(0, ...near.map((f) => R.strikeScore(fight, actor, strikes[0], f, 0, 3)));
             }
             if (R.has("nimble-dodge")) v += 0.05 * pressureOn(fight, actor);
@@ -867,7 +867,7 @@ function debilitationOptions(fight, owner, R, target, crit) {
     }
     if (R.has("methodical-debilitations")) {
         // methodical-debilitations.json (10th): the target neither flanks nor helps an ally flank; worth the −2 its side loses on the attacks of those beside a friend of the rogue's.
-        const beside = fight.combatants.filter((f) => f.side === target.side && f !== target && isUp(f) && fight.combatants.some((a) => a.side === owner.side && isUp(a) && distance(a, f) <= reachOf(f) && distance(a, target) <= reachOf(target)));
+        const beside = fight.combatants.filter((f) => f.side === target.side && f !== target && isUp(f) && fight.combatants.some((a) => a.side === owner.side && isUp(a) && withinReach(a, f, reachOf(f)) && withinReach(a, target, reachOf(target))));
         out.flanks = {
             worth: beside.length ? 0.1 * 2 * 2 * (threatPerAction(fight, target) + beside.reduce((s, f) => s + threatPerAction(fight, f), 0)) : 0,
             apply: () => addEffect(target, { slug: "rogue-debil-flank", feature: "methodical-debilitations", cannotFlank: true, expiry: expiry() }, owner.id),
@@ -980,7 +980,7 @@ function roguePlugin(R, strikes) {
                 // Gang Up: an ally's melee Strike on a foe the rogue also threatens has it off-guard.
                 if (R.has("gang-up") && actor.side === owner.side && action.kind === "strike" && !isRanged(action) && isUp(owner)) {
                     const t = targets[0];
-                    if (t && distance(owner, t) <= reachOf(owner)) {
+                    if (t && withinReach(owner, t, reachOf(owner))) {
                         addEffect(t, { slug: "gang-up", feature: "gang-up", modifiers: [{ slug: "off-guard", domains: ["ac"], value: -2, type: "circumstance" }] }, owner.id);
                     }
                     return;
@@ -1011,7 +1011,7 @@ function roguePlugin(R, strikes) {
                 for (const c of fight.combatants) c.effects = c.effects.filter((e) => !(e.slug === "gang-up" && e.source === owner.id));
                 owner.effects = owner.effects.filter((e) => !(["deny-advantage", "nimble-dodge"].includes(e.slug) && e.source === owner.id));
                 // Nimble Strike: a melee Strike at the dodged attacker, at no multiple attack penalty.
-                if (mem(owner).dodged === actor && R.has("nimble-strike") && meleeStrike() && isUp(owner) && isUp(actor) && distance(owner, actor) <= reachOf(owner)) {
+                if (mem(owner).dodged === actor && R.has("nimble-strike") && meleeStrike() && isUp(owner) && isUp(actor) && withinReach(owner, actor, reachOf(owner))) {
                     R.rogueStrike(fight, owner, meleeStrike(), actor, { reaction: true });
                 }
                 mem(owner).dodged = null;
@@ -1046,7 +1046,7 @@ function roguePlugin(R, strikes) {
                 if (actor !== owner) {
                     // Opportune Backstab: an ally's melee hit on a creature in the rogue's reach.
                     if (R.has("opportune-backstab") && meleeStrike() && actor.side === owner.side && degree >= 2 && !isRanged(action) && isUp(target)
-                        && isUp(owner) && distance(owner, target) <= reachOf(owner) && R.reactionLeft(owner)) {
+                        && isUp(owner) && withinReach(owner, target, reachOf(owner)) && R.reactionLeft(owner)) {
                         R.useReaction(owner);
                         R.rogueStrike(fight, owner, meleeStrike(), target, { reaction: true });
                     }
@@ -1079,8 +1079,8 @@ function roguePlugin(R, strikes) {
                 // Leave an Opening: a critical melee hit on an off-guard foe draws an ally's Reactive Strike.
                 if (crit && R.has("leave-an-opening") && !isRanged(action) && isUp(target)) {
                     const ally = fight.combatants.find((a) => a !== owner && a.side === owner.side && isUp(a) && !a.reactionUsed
-                        && (a.spec.reactions ?? []).includes("reactive-strike") && distance(a, target) <= reachOf(a));
-                    const s = ally?.spec.actions.find((x) => x.kind === "strike" && !isRanged(x) && distance(ally, target) <= (x.reach ?? 5));
+                        && (a.spec.reactions ?? []).includes("reactive-strike") && withinReach(a, target, reachOf(a)));
+                    const s = ally?.spec.actions.find((x) => x.kind === "strike" && !isRanged(x) && withinReach(ally, target, x.reach ?? 5));
                     if (s) {
                         ally.reactionUsed = true;
                         strikeAction(fight, ally, { action: s, targets: [target] }, { attacksMade: 0, reaction: true });
@@ -1207,7 +1207,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             candidates: (fight, actor) => foesOf(fight, actor).filter((f) => distance(actor, f) <= (base.reach ?? 5) + 5).map((f) => ({ targets: [f] })),
             score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: base, targets: cand.targets }, state) + 0.3 * threatPerAction(fight, actor),
             run: (fight, actor, choice) => {
-                if (distance(actor, choice.targets[0]) > (base.reach ?? 5)) moveToward(fight, actor, choice.targets[0], 5, 5);
+                if (!withinReach(actor, choice.targets[0], base.reach ?? 5)) moveToward(fight, actor, choice.targets[0], 5, 5);
                 strikeAction(fight, actor, { action: base, targets: choice.targets });
             },
         });
@@ -1237,7 +1237,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             score: (fight, actor, cand, state) => R.strikeScore(fight, actor, strikes[0], cand.targets[0], state.attacksMade, state.actionsLeft - 1, true) + 1,
             run: (fight, actor, choice) => {
                 const t = choice.targets[0];
-                if (distance(actor, t) > reachOf(actor)) moveToward(null, actor, t, actor.spec.speed ?? 25, reachOf(actor));
+                if (!withinReach(actor, t, reachOf(actor))) moveToward(null, actor, t, actor.spec.speed ?? 25, reachOf(actor));
                 R.rogueStrike(fight, actor, strikes[0], t, { force: true });
             },
         });
@@ -1261,7 +1261,7 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
         const modifier = c.classDC - 10;
         actions.push({
             id: "dispelling-slice", name: "Dispelling Slice", feature: "dispelling-slice", kind: "custom", cost: 2, traits: ["attack"],
-            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && f.conditions.has("off-guard") && distance(actor, f) <= (strikes[0].reach ?? 5) && counteractValue(fight, actor, { modifier, rank, on: f }) > 0).map((f) => ({ targets: [f] })),
+            candidates: (fight, actor) => foesOf(fight, actor).filter((f) => isUp(f) && f.conditions.has("off-guard") && withinReach(actor, f, strikes[0].reach ?? 5) && counteractValue(fight, actor, { modifier, rank, on: f }) > 0).map((f) => ({ targets: [f] })),
             score: (fight, actor, cand, state) => scoreOf(fight, actor, { action: strikes[0], targets: cand.targets }, state) + counteractValue(fight, actor, { modifier, rank, on: cand.targets[0] }),
             run: (fight, actor, choice) => {
                 const r = strikeAction(fight, actor, { action: strikes[0], targets: choice.targets });

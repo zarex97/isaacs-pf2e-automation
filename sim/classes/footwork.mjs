@@ -13,12 +13,12 @@ import { CRITICAL_SUCCESS, SUCCESS } from "../rules/degree.mjs";
 import { DOMAINS } from "../rules/modifiers.mjs";
 import { dealDamage, offerReactiveStrikes, strike, stride, traitsOf } from "../engine/actions.mjs";
 import { flanks } from "../engine/grid.mjs";
-import { alliesOf, distance, foesOf, isRanged, isUp, reachOf } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isRanged, isUp, reachOf, withinReach } from "../engine/state.mjs";
 import { effectValue, scoreOf } from "../policy/greedy.mjs";
 import { rollCheck } from "./paizo.mjs";
 
 const held = (c) => ["grabbed", "immobilized", "restrained"].some((s) => has(c, s));
-const flankers = (fight, owner, target) => alliesOf(fight, owner, false).filter((a) => isUp(a) && reachOf(a) > 0 && distance(a, target) <= reachOf(a) && flanks(owner, a, target)).length;
+const flankers = (fight, owner, target) => alliesOf(fight, owner, false).filter((a) => isUp(a) && reachOf(a) > 0 && withinReach(a, target, reachOf(a)) && flanks(owner, a, target)).length;
 
 /** How many size categories over Medium (below it: 0). */
 export const outsizes = (c) => Math.max(0, ["med", "lg", "huge", "grg"].indexOf(c.spec.size ?? "med"));
@@ -34,7 +34,7 @@ export function reposition(fight, owner, target, feet, reach = 5) {
         const at = { x: from.x + dx, y: from.y + dy };
         if (taken.has(`${at.x},${at.y}`)) continue;
         target.position = at;
-        if (distance(owner, target) > reach || distance(owner, target) < 5) continue;
+        if (!withinReach(owner, target, reach) || distance(owner, target) < 5) continue;
         const n = flankers(fight, owner, target);
         if (n > best.n) best = { at, n };
     }
@@ -48,7 +48,7 @@ export function repositionWorth(fight, owner, target) {
 }
 
 /** Foes a move could reach and a Strike follow: out of reach now, within `feet` of it. */
-const reachable = (fight, actor, s, feet) => foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) > (s.reach ?? 5) && distance(actor, f) <= feet + (s.reach ?? 5));
+const reachable = (fight, actor, s, feet) => foesOf(fight, actor).filter((f) => isUp(f) && !withinReach(actor, f, s.reach ?? 5) && distance(actor, f) <= feet + (s.reach ?? 5));
 
 /** Run a move with the bodies in its way answered by `through(foe)` instead of Tumble Through. */
 function crossing(fight, through, move) {
@@ -80,7 +80,7 @@ export function barrelingCharge(pick, { athletics, trample = 0, gates = null } =
                 }
                 return r.degree >= SUCCESS;
             }, () => stride(fight, actor, t, s.reach ?? 5));
-            if (isUp(actor) && isUp(t) && distance(actor, t) <= (s.reach ?? 5)) strike(fight, actor, { action: { ...s, feature: "barreling-charge" }, targets: [t] });
+            if (isUp(actor) && isUp(t) && withinReach(actor, t, s.reach ?? 5)) strike(fight, actor, { action: { ...s, feature: "barreling-charge" }, targets: [t] });
         },
     };
 }
@@ -103,7 +103,7 @@ export function suddenLeap(pick, { athletics, gates = null } = {}) {
             if (!isUp(actor)) return;
             const feet = Math.max(10, Math.min(2 * (actor.spec.speed ?? 25), 5 * Math.floor((fight.rng.die(20) + athletics) / 5)));
             crossing(fight, () => true, () => stride(fight, actor, t, s.reach ?? 5, feet));
-            if (isUp(actor) && isUp(t) && distance(actor, t) <= (s.reach ?? 5)) strike(fight, actor, { action: { ...s, feature: "sudden-leap" }, targets: [t] });
+            if (isUp(actor) && isUp(t) && withinReach(actor, t, s.reach ?? 5)) strike(fight, actor, { action: { ...s, feature: "sudden-leap" }, targets: [t] });
         },
     };
 }

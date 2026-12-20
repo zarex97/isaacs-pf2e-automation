@@ -60,7 +60,7 @@ import { checkAction, heal, saveAction } from "../engine/actions.mjs";
 import { empowered, extraGate, extraPlugins, formActions, howl, terrainShapes, terrainWorth } from "./druid/extras.mjs";
 import { commandAction, companionOf } from "../engine/companions.mjs";
 import { strikeEV } from "../engine/ev.mjs";
-import { alliesOf, distance, foesOf, isSpellAction, isUp } from "../engine/state.mjs";
+import { alliesOf, distance, foesOf, isSpellAction, isUp, withinReach } from "../engine/state.mjs";
 import { pressureOn, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
 import { cantripRank, chassisFor, fullCasterSlots, highestRank, primarySkill, saveAdjustmentsAt, shieldHardness, skillModifier } from "./paizo.mjs";
@@ -319,7 +319,7 @@ export function untamed(level, c, feats) {
         const foes = foesOf(fight, actor);
         if (LARGE.has(f.size) && feats.has("toppling-transformation") && !actor.reactionUsed) {
             // toppling-transformation.json: Trip an adjacent creature (Athletics, the form's modifier) as a reaction.
-            const t = foes.find((x) => distance(actor, x) <= f.reach);
+            const t = foes.find((x) => withinReach(actor, x, f.reach));
             if (t) {
                 actor.reactionUsed = true;
                 checkAction(fight, actor, { action: { id: "toppling-transformation", kind: "check", skill: "athletics", against: "reflex", traits: ["attack"], effects: { criticalSuccess: [cond("prone")], success: [cond("prone")] } }, targets: [t] });
@@ -364,9 +364,9 @@ export function untamed(level, c, feats) {
     // explosive-metamorphosis.json (12th): +1 action, a 5-ft emanation of (rank)d6 fire, basic Reflex.
     if (feats.has("explosive-metamorphosis")) {
         actions.push(transform(form, { id: "untamed-form", extra: 1, name: `Untamed Form (${form.name}) [Explosive]`, after: {
-            worth: (fight, actor) => foesOf(fight, actor).filter((x) => distance(actor, x) <= form.reach).length * 0.6 * averageOf(`${rank}d6`),
+            worth: (fight, actor) => foesOf(fight, actor).filter((x) => withinReach(actor, x, form.reach)).length * 0.6 * averageOf(`${rank}d6`),
             run: (fight, actor) => {
-                const caught = foesOf(fight, actor).filter((x) => distance(actor, x) <= Math.max(5, form.reach));
+                const caught = foesOf(fight, actor).filter((x) => withinReach(actor, x, Math.max(5, form.reach)));
                 if (caught.length) saveAction(fight, actor, { action: { id: "explosive-metamorphosis", kind: "save", dc: "spell", save: "reflex", basic: true, damage: [{ formula: `${rank}d6`, type: "fire" }], area: { type: "emanation", size: 5 } }, targets: caught });
             },
         } }));

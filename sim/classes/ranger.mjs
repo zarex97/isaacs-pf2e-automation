@@ -75,7 +75,7 @@ import { AREA_CAP, dealDamage, strike as strikeAction } from "../engine/actions.
 import { strikeOutlook } from "../engine/ev.mjs";
 import { commandAction, companionOf } from "../engine/companions.mjs";
 import { fileCredits, resolveRoll } from "../engine/resolve.mjs";
-import { distance, foesOf, hasTrait, isRanged, isUp } from "../engine/state.mjs";
+import { distance, foesOf, hasTrait, isRanged, isUp, withinReach } from "../engine/state.mjs";
 import { moveToward as gridMove, retreat } from "../engine/grid.mjs";
 import { planValue, pressureOn, scoreOf, threatPerAction } from "../policy/greedy.mjs";
 import { paizoItem } from "../catalogue.mjs";
@@ -833,13 +833,13 @@ export function build(level, { subclass = meta.defaultSubclass, picks = {}, seat
             // The Step is worth something when it closes a melee weapon's gap, or opens one from a foe beside an archer.
             score: (fight, actor, cand, state) => {
                 const t = cand.targets[0];
-                const beside = isRanged(weapon) ? foesOf(fight, actor).some((f) => isUp(f) && distance(actor, f) <= 5) : distance(actor, t) > (weapon.reach ?? 5);
+                const beside = isRanged(weapon) ? foesOf(fight, actor).some((f) => isUp(f) && distance(actor, f) <= 5) : !withinReach(actor, t, weapon.reach ?? 5);
                 return scoreOf(fight, actor, { action: hunter.adjusted(actor, weapon, t, state.attacksMade), targets: [t] }, state) + (beside ? 0.3 * threatPerAction(fight, actor) : 0.01);
             },
             run: (fight, actor, choice) => {
                 huntOf(actor).flourished = true;
                 const t = choice.targets[0];
-                if (!isRanged(weapon) && distance(actor, t) > (weapon.reach ?? 5)) gridMove(fight, actor, t, 5, 5);
+                if (!isRanged(weapon) && !withinReach(actor, t, weapon.reach ?? 5)) gridMove(fight, actor, t, 5, 5);
                 strikeAction(fight, actor, { action: hunter.adjusted(actor, weapon, t, actor.attacksMade), targets: choice.targets });
                 const near = isRanged(weapon) && foesOf(fight, actor).filter((f) => isUp(f) && distance(actor, f) <= 5)[0];
                 if (near && isUp(actor)) retreat(null, actor, near, 5);
