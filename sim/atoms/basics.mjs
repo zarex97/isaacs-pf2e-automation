@@ -25,8 +25,9 @@ const spellLike = (a) => !!a.spell || a.spellAttack || (a.traits ?? []).includes
 function isBasic(a) {
     const cost = a.cost ?? 1;
     if (typeof cost !== "number" || !free(a)) return false;
-    // A class whose plain attack is code of its own (a gunslinger's shot and Reload) marks it `basic: true`.
-    if (a.basic) return true;
+    // A class whose plain attack is code of its own (a gunslinger's shot and Reload) marks it: `plainAttack`, the Strike it comes to,
+    // or true for what only serves it. Not `basic`, which is how a save says it is a basic save.
+    if (a.plainAttack) return true;
     if (a.kind === "strike") return spellLike(a) ? cost <= 2 : cost === 1 || !!a.reload;
     return a.kind === "save" && spellLike(a) && cost <= 2 && [].concat(a.damage ?? []).length > 0;
 }

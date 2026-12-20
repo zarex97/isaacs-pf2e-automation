@@ -248,11 +248,17 @@ export default async function ({ check, runBuild, seat }) {
         const [{ test }] = await runBuild({ seatModule: seat("champion"), levels: [5], cells: ["squad-moderate"], trials: 40, ledger: true });
         check("spent: a reaction taken in a class's own code goes by the feature it was credited to", [test.spent.seat4["liberation-reaction"].reactions > 0, "liberation-reaction" in test.ledger.seat4], [true, true]);
         const bare = [];
+        const dear = [];
         for (const file of readdirSync(new URL("../../sim/classes/", import.meta.url)).filter((f) => f.endsWith(".mjs"))) {
             const m = await import(new URL(`../../sim/classes/${file}`, import.meta.url));
-            if (m.meta && m.build) for (const sub of m.meta.subclasses ?? [undefined]) for (const l of [1, 5, 10, 15, 20]) if (!basicsOf(m.build(l, { subclass: sub, seat: "seat4" })).length) bare.push(`${m.meta.id} ${sub} ${l}`);
+            if (m.meta && m.build) for (const sub of m.meta.subclasses ?? [undefined]) for (const l of [1, 5, 10, 15, 20]) {
+                const basics = basicsOf(m.build(l, { subclass: sub, seat: "seat4" }));
+                if (!basics.length) bare.push(`${m.meta.id} ${sub} ${l}`);
+                for (const a of basics) if (a.kind === "save" && ((a.cost ?? 1) > 2 || !(a.spell || (a.traits ?? []).includes("cantrip")))) dear.push(`${m.meta.id} ${a.id}`);
+            }
         }
         check("basics: every official Build has some", bare, []);
+        check("basics: a basic save is not a basic, unless it is a cantrip of two actions at most", [...new Set(dear)], []);
     }
 
     /* The audit: on offer and not taken, or taken for less than the basics. */
