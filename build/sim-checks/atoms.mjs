@@ -22,6 +22,8 @@ import { addEffect } from "../../sim/rules/conditions.mjs";
 import { createRng } from "../../sim/lib/rng.mjs";
 import { readRemovals, verdictOf } from "../../sim/removal.mjs";
 import { priceOf, typeOf } from "../../sim/atoms/price.mjs";
+import * as official from "../../sim/removal-official.mjs";
+import { precedentsOf } from "../../sim/removal-official.mjs";
 import { featSlots, layerOf, plainAttackOf, readLayers, renderLayers } from "../../sim/layers.mjs";
 import { buildSeat } from "../../sim/seat.mjs";
 import { stable } from "../../sim/cache.mjs";
@@ -583,6 +585,31 @@ export default async function ({ check, runBuild, seat }) {
         check("swings: the Band position is the same with and without them", [position(told(family)) === position(told(without)), told(family).includes("## Bad days"), told(without).includes("## Bad days")], [true, true, false]);
         const saved = { ...family, rows: family.rows.map(({ baseline, ...r }) => r) };
         check("swings: a saved row takes the Band's baseline, and has no figure without one", [Math.round(swings(saved, { ...detail, baseline: { 5: { "boss-moderate": { rounds: 4, lost: 0.5, down: 0.4 } } } })[5].own.wild.p10 * 100), Object.keys(swings(saved, detail)).length], [Math.round(own.wild.p10 * 100), 0]);
+    }
+
+    /* Official precedents: every feat of every class, against an empty Slot. */
+    {
+        const { meta, build } = official;
+        const versions = meta.subclasses.map((s) => ({ name: s, cls: s.split(":")[0], cut: s.split("~")[1] }));
+        const classes = bandClasses();
+        check("precedents: every official class has its feats, and its whole Build to compare them with", classes.filter((c) => !versions.some((v) => v.cls === c && v.cut === "base") || versions.filter((v) => v.cls === c).length < 9), []);
+        const wrong = [];
+        for (const v of versions.filter((x) => x.cut !== "base")) {
+            const slot = /\(([\d.]+)\)$/.exec(v.cut)[1];
+            const { meta: own } = await import(`../../sim/classes/${v.cls}.mjs`);
+            if (!featSlots(own).includes(slot)) wrong.push(`${v.name}: not a feat Slot`);
+            if (v.cut.startsWith("unnamed") && v.cls !== "rogue") wrong.push(`${v.name}: no name`);
+            if (meta.levels[v.name].length < 1 || meta.levels[v.name].length > 2) wrong.push(`${v.name}: ${meta.levels[v.name].length} levels`);
+            const l = meta.levels[v.name][0];
+            const text = ({ cut, ...spec }) => stable(spec);
+            if (text(build(l, { subclass: v.name, seat: "seat4" })) === text(build(l, { subclass: `${v.name.split("~")[0]}~base`, seat: "seat4" }))) wrong.push(`${v.name}: nothing is gone`);
+        }
+        check("precedents: each takes one class feat away, and changes the Build where it is played", wrong, []);
+        check("precedents: a thesis is never offered", versions.some((v) => v.cls === "wizard" && /\((0|-1)\)$/.test(v.cut)), false);
+        const family = await runFamily({ seatModule: String(new URL("../../sim/removal-official.mjs", import.meta.url)), subclasses: ["fighter:default~base", "fighter:default~slam-down (4)"], levels: [5, 10, 20], cells: ["boss-moderate", "squad-moderate"], trials: 30, workers: 2, paired: true });
+        check("precedents: a feat is played at its own levels only", family.rows.filter((r) => r.subclass.includes("slam-down")).map((r) => r.level), [5, 5, 10, 10]);
+        const [feat] = precedentsOf(family).fighter.feats;
+        check("precedents: each says what it was measured against", [feat.id, feat.slot, feat.against, Object.keys(feat.byShape), Object.keys(feat.byLevel)], ["slam-down", 4, "an empty Slot", ["boss", "squad"], ["5", "10"]]);
     }
 
     /* Real classes: the books add up, a companion's are its owner's. */
