@@ -4,6 +4,8 @@
  */
 import { atom, atomKey } from "../../sim/atoms/atom.mjs";
 import { BRIEF_BYTES, briefOf, buildIndex } from "../../sim/index/build.mjs";
+import { calibrate, checkInEngine, recordable } from "../../sim/index/check.mjs";
+import { unplayable, withDraft } from "../../sim/index/play.mjs";
 import { checkDraft } from "../../sim/index/draft.mjs";
 import { estimate, sweep } from "../../sim/index/estimate.mjs";
 import { parseForm } from "../../sim/atoms/probe.mjs";
@@ -92,8 +94,37 @@ export default async function ({ check }) {
         check("estimate: its own bonus counts for the rounds it is on", est({ effects: [{ type: "effect", self: true, effect: { modifiers: [{ domains: ["ac"], value: 1, type: "status" }] } }], duration: 2 }).raw, 0.75);
         check("estimate: it stands beside what was measured, and says where its class would be", [e.precedents.every((p) => p.vorp === null || typeof p.vorp === "number"), e.precedents.length > 0, e.position.now, e.position.high], [true, true, 8, 10]);
         check("estimate: a class it does not know is said", est({ class: "jester" }).warnings.some((w) => w.includes('no class "jester"')), true);
+        check("estimate: frightened 2 is frightened 1 a round later, unless it says how long it lasts", [est({ cost: 0, effects: [scare(2)] }).raw, est({ cost: 0, effects: [scare(2)], duration: 1 }).raw], [3, 2]);
         const tuned = sweep(draft({}), { "effects.0.value": [1, 2], limit: ["round"], cost: [2] }, world);
         check("sweep: weaker never costs more, one thing at a time", [tuned[0].total <= tuned[1].total, tuned[0].effect, tuned[2].change, tuned[3].effect], [true, 0, 'limit = "round"', -0.5]);
+    }
+    /* Drafts in the engine. */
+    {
+        const scare = (value) => ({ type: "condition", slug: "frightened", value });
+        const copy = { name: "a copy", class: "barbarian", subclass: "decay", level: 5, slot: 2, cost: 2, limit: "round", delivery: "strike", outcomes: { success: [scare(1)], criticalSuccess: [scare(2)] } };
+        const two = { cells: ["boss-moderate", "squad-moderate"], workers: 2 };
+        const same = await checkInEngine(copy, { ...two, trials: 250 });
+        check("check: a copy of an official feat is worth what the feat is", [Math.abs(same.gain) <= same.margin + 0.5, same.credit > 0, same.problems], [true, true, []]);
+        const blessing = { name: "a blessing", class: "fighter", level: 5, cost: 0, limit: "round", effects: [scare(2)] };
+        const free = await checkInEngine(blessing, { ...two, trials: 60 });
+        check("check: something good and free is a gain", free.gain > 2, true);
+        check("check: a margin past 1 settles nothing", [free.margin > 1, free.verdict, free.conclusive], [true, "not conclusive", false]);
+        // Every kind of draft plays a day to its end, and is used.
+        const heals = { type: "heal", formula: "4d8" }, boost = { type: "effect", effect: { modifiers: [{ domains: ["attack"], value: 2, type: "status" }] } }, burn = { type: "damage", formula: "3d6" };
+        const kinds = [
+            { cost: 2, delivery: "save", save: "reflex", area: "10-foot burst", effects: [{ type: "damage", formula: "8d6" }] }, { cost: 1, area: "30-foot emanation", effects: [boost] }, { cost: 1, effects: [heals] }, { cost: 1, delivery: "check", save: "will", outcomes: { success: [scare(1)] } },
+            ...["own hit", "own failed roll", "ally hit", "enemy enters reach", "turn start", "turn end"].map((trigger) => ({ cost: "reaction", trigger, effects: [burn] })),
+        ].map((d, i) => ({ name: `kind ${i}`, class: "fighter", level: 10, limit: "round", ...d }));
+        const idle = [];
+        for (const d of kinds) if (!((await checkInEngine(d, { ...two, trials: 12 })).credit > 0)) idle.push(d.trigger ?? d.name);
+        check("check: every kind of draft is played", idle, []);
+        const standing = withDraft({ level: 5, actions: [], speed: 25, hp: 50 }, { name: "swift", level: 5, passive: true, effects: [{ type: "speed", feet: 10 }, { type: "effect", self: true, effect: { modifiers: [{ domains: ["ac"], value: 1, type: "status" }] } }] });
+        check("check: a passive is on the sheet, its bonus of its own type", [standing.speed, standing.standing[0].modifiers[0].type, standing.actions.length], [35, "status", 0]);
+        check("check: what the engine plays only for good is said", unplayable({ cost: 1, effects: [{ type: "speed", feet: 10 }] }).length, 1);
+
+        const row = (n, more = {}) => ({ name: `f${n}`, kind: "active", estimate: 1, measured: 2, margin: 0.4, source: "full", ...more });
+        check("calibrate: a bias is told only from five results up", [calibrate([1, 2, 3, 4].map((n) => row(n))).active, calibrate([1, 2, 3, 4, 5].map((n) => row(n))).active], [{ n: 4, error: 1, bias: null }, { n: 5, error: 1, bias: 1 }]);
+        check("calibrate: quick checks and wide margins teach nothing", [row(1, { source: "quick" }), row(2, { margin: 1.4 }), row(3), row(4, { source: "removal" })].map(recordable), [false, false, true, true]);
     }
     check("index: a class says where it stands", JSON.parse(index.classes.split("\n").find((l) => l.includes('"ours"'))).mean, 8);
 }

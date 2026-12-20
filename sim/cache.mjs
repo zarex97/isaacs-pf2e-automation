@@ -31,7 +31,8 @@ export function engineVersion() {
     const walk = (dir) => {
         for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
             if (entry.name.startsWith(".") || OUTPUT.test(entry.name)) continue;
-            if (dir === SIM && entry.name === "index") continue;
+            // Nor does a fight read a draft but as its seat's spec, which is in the key itself.
+            if ((dir === SIM && entry.name === "index") || entry.name === "drafts") continue;
             const full = path.join(dir, entry.name);
             if (entry.isDirectory()) walk(full);
             else if (/\.(mjs|json)$/.test(entry.name)) h.update(entry.name).update(fs.readFileSync(full));
