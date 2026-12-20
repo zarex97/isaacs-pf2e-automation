@@ -20,12 +20,12 @@ const classUrl = (id) => String(new URL(`./classes/${id}.mjs`, import.meta.url))
 /** Band v1's eight classes (kept to recompute it; Band v2 is every Paizo class with a spec). */
 export const BAND_CLASSES = ["fighter", "barbarian", "rogue", "ranger", "monk", "bard", "wizard", "druid"];
 
-/** Band v2 (#135): every Paizo class spec in sim/classes — all but the shared helpers and the replacement. */
+/** Band v2 (#135): every Paizo class spec in sim/classes — all but the shared helpers, the replacement and the plain caster. */
 export function bandClasses() {
     const dir = new URL("./classes/", import.meta.url);
-    // A class spec exports `build`; the shared helpers (paizo, casting) and the replacement are not classes.
+    // A class spec exports `build`; the shared helpers (paizo, casting), the replacement and the plain caster are not classes.
     return fs.readdirSync(dir)
-        .filter((f) => f.endsWith(".mjs") && !["paizo.mjs", "replacement.mjs", "casting.mjs"].includes(f))
+        .filter((f) => f.endsWith(".mjs") && !["paizo.mjs", "replacement.mjs", "plain-caster.mjs", "casting.mjs"].includes(f))
         .filter((f) => /export\s+function\s+build\b/.test(fs.readFileSync(new URL(f, dir), "utf8")))
         .map((f) => f.replace(/\.mjs$/, "")).sort();
 }

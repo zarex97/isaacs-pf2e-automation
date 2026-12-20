@@ -19,7 +19,8 @@ import { applyEffects, dealDamage, heal as healUp, saveAction, stride, strike } 
 import { fileCredits, resolveRoll } from "../../sim/engine/resolve.mjs";
 import { addEffect } from "../../sim/rules/conditions.mjs";
 import { createRng } from "../../sim/lib/rng.mjs";
-import { computeBand } from "../../sim/band.mjs";
+import { REF, referenceParty } from "../../sim/setup.mjs";
+import { bandClasses, computeBand } from "../../sim/band.mjs";
 import { fitRates, rowsOf, standing, toVorp } from "../../sim/atoms/rates.mjs";
 import { badDays, runCell } from "../../sim/run.mjs";
 import squadSetup from "../fixtures/sim-squad.mjs";
@@ -353,6 +354,29 @@ export default async function ({ check, runBuild, seat }) {
         const grouped = compareWithRemovals(ledger, [{ cut: "every Delta", loss: 8, margin: 1 }, { cut: "all feats", loss: 20, margin: 1 }], { "every Delta": ["Delta"] });
         check("report: a cut may take several features, and one with none is said to have none", [grouped.misses[0].net, grouped.unmatched], [8, ["all feats"]]);
         check("report: ties share their place", rankAgreement([1, 1, 2], [5, 5, 9]), 1);
+    }
+
+    /* The plain caster, and the two other whole parties. */
+    {
+        const plain = await import("../../sim/classes/plain-caster.mjs");
+        // By hand: 8 + (6 + con) a level; 10 + 2 + 3 + armor + its potency; 10 + wis + spell.
+        const numbers = (level) => { const s = plain.build(level); return [s.hp, s.ac, s.spellDC, s.actions[0].damage[0].formula, s.saves.fortitude, s.saves.reflex, s.saves.will, s.perception]; };
+        check("plain caster: its numbers at 1st level", numbers(1), [16, 18, 17, "2d4", 5, 6, 7, 7]);
+        check("plain caster: its numbers at 5th level", numbers(5), [53, 23, 21, "4d4", 10, 11, 11, 11]);
+        check("plain caster: its numbers at 20th level", numbers(20), [228, 42, 43, "11d4", 32, 32, 34, 31]);
+        const bare = plain.build(20);
+        check("plain caster: one action, and no slots, reactions or code of its own", [bare.actions.length, bare.resources, bare.reactions, bare.plugins, bare.formation], [1, undefined, undefined, undefined, "back"]);
+        check("plain caster: in no Band, nor is the Replacement", bandClasses().filter((id) => ["plain-caster", "replacement"].includes(id)), []);
+        check("plain caster: its bolt is its basic", basicsOf(bare).length, 1);
+        for (const party of ["martial", "caster"]) {
+            const three = referenceParty(10, party);
+            check(`party: ${party} is three different classes with one medic, the champion`, [new Set(three.map((c) => c.id)).size, three.filter((c) => c.medicine).map((c) => c.id), three.every((c) => c.id.startsWith("party-"))], [3, ["party-champion"], true]);
+        }
+        const unknown = [];
+        for (const [id, sub] of Object.entries(REF)) { const { meta } = await import(`../../sim/classes/${id}.mjs`); if (!meta.subclasses.includes(sub)) unknown.push(`${id} ${sub}`); }
+        check("party: every seat names a subclass its class has", unknown, []);
+        const row = await runBuild({ seatModule: seat("plain-caster"), levels: [10], cells: ["squad-moderate"], trials: 10, party: "caster" });
+        check("party: a cell runs in another party, plain caster and all", row[0].test.trials, 10);
     }
 
     /* Real classes: the books add up, a companion's are its owner's. */
