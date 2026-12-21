@@ -147,3 +147,56 @@ Used every round.
 | ally +1 damage | too small (0.4 ±0.1) | too small (0.3 ±0.1) | too small (0.3 ±0.0) |
 | ally +1 AC | too small (0.5 ±0.1) | too small (0.1 ±0.1) | too small (0.5 ±0.1) |
 
+## How far off a price is
+
+40 measurements of 12 official feats, each priced from its Atoms and set beside what its class lost without it (600 days, against an empty Slot). The calculator misses by **1.2 VORP** on average, and that miss is in the range of every price it gives. On average it reads high by 0.1.
+
+| How it is used | Measurements | Average miss | Reads high (+) or low (−) |
+| --- | ---: | ---: | ---: |
+| a reaction, when it comes | 18 | 1.0 | +0.6 |
+| used once, early | 14 | 1.4 | −0.3 |
+| always on | 2 | 0.7 | −0.7 |
+| chosen turn by turn | 6 | 1.2 | +0.1 |
+
+| Feat | Build | Level | Priced | Lost without it | Miss |
+| --- | --- | ---: | ---: | ---: | ---: |
+| reactive-strike | barbarian:decay | 10 | 3.5 | 4.6 ±0.5 | −1.1 |
+| reactive-strike | barbarian:decay | 15 | 2.5 | 3.6 ±0.4 | −1.1 |
+| reactive-strike | magus:twisting-tree | 10 | 3.5 | 4.2 ±0.5 | −0.7 |
+| reactive-strike | magus:twisting-tree | 15 | 2.5 | 2.5 ±0.4 | 0.0 |
+| reactive-strike | exemplar:barrows-edge | 10 | 3.5 | 4.0 ±0.5 | −0.5 |
+| reactive-strike | exemplar:barrows-edge | 15 | 2.5 | 2.7 ±0.4 | −0.2 |
+| reactive-strike | commander:default | 10 | 3.5 | 2.2 ±0.4 | +1.3 |
+| reactive-strike | commander:default | 15 | 2.5 | 1.6 ±0.3 | +0.9 |
+| reactive-strike | guardian:default | 10 | 3.5 | 2.2 ±0.4 | +1.2 |
+| reactive-strike | guardian:default | 15 | 2.5 | 1.6 ±0.3 | +0.9 |
+| reactive-strike | champion:liberation | 10 | 3.5 | 1.9 ±0.4 | +1.6 |
+| reactive-strike | champion:liberation | 15 | 2.5 | 1.7 ±0.3 | +0.8 |
+| reactive-strike | swashbuckler:wit | 10 | 2.5 | 1.3 ±0.3 | +1.2 |
+| reactive-strike | swashbuckler:wit | 15 | 1.8 | 0.8 ±0.2 | +1.0 |
+| opportune-backstab | rogue:ruffian | 10 | 7.5 | 6.6 ±0.5 | +0.9 |
+| opportune-backstab | rogue:ruffian | 15 | 5.2 | 4.3 ±0.4 | +0.9 |
+| quickened-casting | bard:enigma | 10 | 1.2 | 0.7 ±0.6 | +0.5 |
+| quickened-casting | bard:enigma | 15 | 0.5 | 1.6 ±0.6 | −1.1 |
+| quickened-casting | oracle:ancestors | 10 | 1.2 | 3.7 ±0.6 | −2.6 |
+| quickened-casting | oracle:ancestors | 15 | 0.5 | 3.8 ±0.6 | −3.2 |
+| quickened-casting | sorcerer:undead | 10 | 1.2 | 2.8 ±0.6 | −1.7 |
+| quickened-casting | sorcerer:undead | 15 | 0.5 | 2.7 ±0.6 | −2.1 |
+| bloodline-resistance | sorcerer:undead | 15 | 1.0 | 1.2 ±0.4 | −0.2 |
+| bloodline-resistance | sorcerer:undead | 20 | 0.6 | 1.8 ±0.4 | −1.2 |
+| megavolt | inventor:armor | 10 | 0.0 | 1.7 ±0.7 | −1.7 |
+| megavolt | inventor:armor | 15 | 0.0 | 1.1 ±0.6 | −1.1 |
+| mountain-quake | monk:mountain | 15 | 0.2 | 1.4 ±0.6 | −1.2 |
+| mountain-quake | monk:mountain | 20 | 0.3 | 0.8 ±0.5 | −0.5 |
+| explosion-of-power | sorcerer:undead | 10 | 3.1 | 0.9 ±0.2 | +2.2 |
+| explosion-of-power | sorcerer:undead | 15 | 2.4 | 0.2 ±0.1 | +2.2 |
+| eidolons-wrath | summoner:swarm | 10 | 2.9 | 2.9 ±0.5 | 0.0 |
+| eidolons-wrath | summoner:swarm | 15 | 3.4 | 1.2 ±0.3 | +2.2 |
+| quick-bomber | alchemist:toxicologist | 1 | 4.3 | 1.7 ±0.4 | +2.6 |
+| quick-bomber | alchemist:toxicologist | 5 | 2.9 | 3.4 ±0.4 | −0.5 |
+| violent-unleash | psychic:the-infinite-eye | 5 | 2.4 | 1.9 ±0.2 | +0.5 |
+| violent-unleash | psychic:the-infinite-eye | 10 | 2.5 | 2.3 ±0.4 | +0.2 |
+| divine-rebuttal | cleric:warpriest | 10 | 3.2 | 0.5 ±0.2 | +2.7 |
+| divine-rebuttal | cleric:warpriest | 15 | 2.3 | 0.6 ±0.3 | +1.6 |
+| silencing-strike | barbarian:decay | 10 | 1.4 | 0.4 ±0.5 | +0.9 |
+| silencing-strike | barbarian:decay | 15 | 1.0 | 0.9 ±0.5 | +0.1 |

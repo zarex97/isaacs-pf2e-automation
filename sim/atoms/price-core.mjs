@@ -216,9 +216,13 @@ export function priceOf(feature, { level, prices, kinds, miss = null }) {
     const uses = feature.passive ? 0 : USES[often];
     const cost = feature.cost ?? 0;
     let tax = { value: 0, margin: 0 };
-    if (uses && cost) {
+    if (uses && cost === "reaction") {
+        // A reaction costs what the class's other reactions would have done, which the calculator can't know. The fighter's
+        // measured reaction is its Reactive Strike: charging that would price every reaction against itself (the trial, #348).
+        warnings.push("a reaction: nothing taken off; it costs what this class's other reactions would have done");
+    } else if (uses && cost) {
         // A use in the first round, where an action is dearest, for each of them: a ceiling.
-        const spent = forms[nameOf({ atom: "nothing", ...REFERENCE, cost })] && cost !== "reaction" ? forms[nameOf({ atom: "nothing", ...REFERENCE, cost })] : prices.fighter?.[nameOf({ atom: "nothing", ...REFERENCE, cost })];
+        const spent = forms[nameOf({ atom: "nothing", ...REFERENCE, cost })] ?? prices.fighter?.[nameOf({ atom: "nothing", ...REFERENCE, cost })];
         if (spent?.full) {
             const t = atLevel(spent.full.byLevel, level);
             tax = { value: Math.max(0, -t.value) * uses, margin: t.margin * uses };

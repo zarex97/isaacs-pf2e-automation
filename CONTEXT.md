@@ -319,7 +319,9 @@ The kind of enemies a benchmark encounter is built from: the synthetic creatures
 sample of real bestiary creatures. A Band names the Roster and the Reference party it was measured against.
 
 **Mispricing**:
-A feature whose credited value in the Simulator disagrees with the points price its class guide gives it.
+A feature whose value in the Simulator disagrees with the points price its class guide gives it. The value is what the
+class loses without it (a removal), set against the class's going rate of VORP per point; credit was used before removals
+existed.
 
 **Catalogue**:
 Every class feat and class feature a class can take, each named in its spec and marked modelled, Inert or

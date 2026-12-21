@@ -1,0 +1,468 @@
+{
+ "note": "Task 15's trial (#348): 20 official feats whose effect is one or two Atoms, each written as the calculator reads it, beside what its class lost without it at `levels` (the precedents run: 600 days, Band v5; trial.mjs reads it). A Strike's size is its average damage over 2d6's 7: 2.0 at 5th level, 2.8 at 10th, 4.2 at 15th, 5.6 at 20th, for a martial with a two-hander; a rogue's adds its sneak attack. Sizes are the trial's own reading of the rules, not measured.",
+ "feats": [
+  {
+   "feat": "reactive-strike",
+   "build": "barbarian:decay",
+   "timing": "triggered",
+   "feature": {
+    "name": "Reactive Strike",
+    "cost": "reaction",
+    "limit": "other",
+    "atoms": [
+     {
+      "atom": "2d6 damage",
+      "via": "strike",
+      "size": {
+       "10": 2.8,
+       "15": 4.2
+      }
+     }
+    ]
+   },
+   "levels": [
+    10,
+    15
+   ]
+  },
+  {
+   "feat": "reactive-strike",
+   "build": "magus:twisting-tree",
+   "timing": "triggered",
+   "feature": {
+    "name": "Reactive Strike",
+    "cost": "reaction",
+    "limit": "other",
+    "atoms": [
+     {
+      "atom": "2d6 damage",
+      "via": "strike",
+      "size": {
+       "10": 2.8,
+       "15": 4.2
+      }
+     }
+    ]
+   },
+   "levels": [
+    10,
+    15
+   ]
+  },
+  {
+   "feat": "reactive-strike",
+   "build": "exemplar:barrows-edge",
+   "timing": "triggered",
+   "feature": {
+    "name": "Reactive Strike",
+    "cost": "reaction",
+    "limit": "other",
+    "atoms": [
+     {
+      "atom": "2d6 damage",
+      "via": "strike",
+      "size": {
+       "10": 2.8,
+       "15": 4.2
+      }
+     }
+    ]
+   },
+   "levels": [
+    10,
+    15
+   ]
+  },
+  {
+   "feat": "reactive-strike",
+   "build": "commander:default",
+   "timing": "triggered",
+   "feature": {
+    "name": "Reactive Strike",
+    "cost": "reaction",
+    "limit": "other",
+    "atoms": [
+     {
+      "atom": "2d6 damage",
+      "via": "strike",
+      "size": {
+       "10": 2.8,
+       "15": 4.2
+      }
+     }
+    ]
+   },
+   "levels": [
+    10,
+    15
+   ]
+  },
+  {
+   "feat": "reactive-strike",
+   "build": "guardian:default",
+   "timing": "triggered",
+   "feature": {
+    "name": "Reactive Strike",
+    "cost": "reaction",
+    "limit": "other",
+    "atoms": [
+     {
+      "atom": "2d6 damage",
+      "via": "strike",
+      "size": {
+       "10": 2.8,
+       "15": 4.2
+      }
+     }
+    ]
+   },
+   "levels": [
+    10,
+    15
+   ]
+  },
+  {
+   "feat": "reactive-strike",
+   "build": "champion:liberation",
+   "timing": "triggered",
+   "feature": {
+    "name": "Reactive Strike",
+    "cost": "reaction",
+    "limit": "other",
+    "atoms": [
+     {
+      "atom": "2d6 damage",
+      "via": "strike",
+      "size": {
+       "10": 2.8,
+       "15": 4.2
+      }
+     }
+    ]
+   },
+   "levels": [
+    10,
+    15
+   ]
+  },
+  {
+   "feat": "reactive-strike",
+   "build": "swashbuckler:wit",
+   "timing": "triggered",
+   "feature": {
+    "name": "Reactive Strike",
+    "cost": "reaction",
+    "limit": "other",
+    "atoms": [
+     {
+      "atom": "2d6 damage",
+      "via": "strike",
+      "size": {
+       "10": 2,
+       "15": 3
+      }
+     }
+    ]
+   },
+   "levels": [
+    10,
+    15
+   ]
+  },
+  {
+   "feat": "opportune-backstab",
+   "build": "rogue:ruffian",
+   "timing": "triggered",
+   "feature": {
+    "name": "Opportune Backstab",
+    "cost": "reaction",
+    "limit": "round",
+    "atoms": [
+     {
+      "atom": "2d6 damage",
+      "via": "strike",
+      "size": {
+       "10": 3.5,
+       "15": 5
+      }
+     }
+    ]
+   },
+   "levels": [
+    10,
+    15
+   ]
+  },
+  {
+   "feat": "quickened-casting",
+   "build": "bard:enigma",
+   "timing": "fixed",
+   "feature": {
+    "name": "Quickened Casting",
+    "cost": 0,
+    "limit": "once",
+    "atoms": [
+     {
+      "atom": "an extra action"
+     }
+    ]
+   },
+   "levels": [
+    10,
+    15
+   ]
+  },
+  {
+   "feat": "quickened-casting",
+   "build": "oracle:ancestors",
+   "timing": "fixed",
+   "feature": {
+    "name": "Quickened Casting",
+    "cost": 0,
+    "limit": "once",
+    "atoms": [
+     {
+      "atom": "an extra action"
+     }
+    ]
+   },
+   "levels": [
+    10,
+    15
+   ]
+  },
+  {
+   "feat": "quickened-casting",
+   "build": "sorcerer:undead",
+   "timing": "fixed",
+   "feature": {
+    "name": "Quickened Casting",
+    "cost": 0,
+    "limit": "once",
+    "atoms": [
+     {
+      "atom": "an extra action"
+     }
+    ]
+   },
+   "levels": [
+    10,
+    15
+   ]
+  },
+  {
+   "feat": "bloodline-resistance",
+   "build": "sorcerer:undead",
+   "timing": "passive",
+   "feature": {
+    "name": "Bloodline Resistance",
+    "passive": true,
+    "atoms": [
+     {
+      "atom": "+1 saves"
+     }
+    ]
+   },
+   "levels": [
+    15,
+    20
+   ]
+  },
+  {
+   "feat": "megavolt",
+   "build": "inventor:armor",
+   "timing": "chosen",
+   "feature": {
+    "name": "Megavolt",
+    "cost": 2,
+    "limit": "round",
+    "atoms": [
+     {
+      "atom": "2d6 damage",
+      "targets": 2,
+      "via": "save",
+      "size": {
+       "10": 1.8,
+       "15": 2.5
+      }
+     }
+    ]
+   },
+   "levels": [
+    10,
+    15
+   ]
+  },
+  {
+   "feat": "mountain-quake",
+   "build": "monk:mountain",
+   "timing": "fixed",
+   "feature": {
+    "name": "Mountain Quake",
+    "cost": 1,
+    "limit": "once",
+    "atoms": [
+     {
+      "atom": "2d6 damage",
+      "targets": "20-foot emanation",
+      "via": "save",
+      "size": {
+       "15": 0.7,
+       "20": 0.9
+      }
+     },
+     {
+      "atom": "prone",
+      "targets": "20-foot emanation",
+      "via": "save"
+     }
+    ]
+   },
+   "levels": [
+    15,
+    20
+   ]
+  },
+  {
+   "feat": "explosion-of-power",
+   "build": "sorcerer:undead",
+   "timing": "fixed",
+   "feature": {
+    "name": "Explosion of Power",
+    "passive": true,
+    "limit": "once",
+    "atoms": [
+     {
+      "atom": "2d6 damage",
+      "via": "save",
+      "size": {
+       "10": 2.5,
+       "15": 4
+      }
+     }
+    ]
+   },
+   "levels": [
+    10,
+    15
+   ]
+  },
+  {
+   "feat": "eidolons-wrath",
+   "build": "summoner:swarm",
+   "timing": "fixed",
+   "feature": {
+    "name": "Eidolon's Wrath",
+    "cost": 2,
+    "limit": "once",
+    "atoms": [
+     {
+      "atom": "2d6 damage",
+      "targets": "20-foot emanation",
+      "via": "save",
+      "size": {
+       "10": 4.5,
+       "15": 7.5
+      }
+     }
+    ]
+   },
+   "levels": [
+    10,
+    15
+   ]
+  },
+  {
+   "feat": "quick-bomber",
+   "build": "alchemist:toxicologist",
+   "timing": "chosen",
+   "feature": {
+    "name": "Quick Bomber",
+    "cost": 0,
+    "limit": "round",
+    "atoms": [
+     {
+      "atom": "an extra action"
+     }
+    ]
+   },
+   "levels": [
+    1,
+    5
+   ]
+  },
+  {
+   "feat": "violent-unleash",
+   "build": "psychic:the-infinite-eye",
+   "timing": "fixed",
+   "feature": {
+    "name": "Violent Unleash",
+    "cost": 1,
+    "limit": "once",
+    "atoms": [
+     {
+      "atom": "2d6 damage",
+      "targets": "20-foot emanation",
+      "via": "save",
+      "size": {
+       "5": 2,
+       "10": 3
+      }
+     }
+    ]
+   },
+   "levels": [
+    5,
+    10
+   ]
+  },
+  {
+   "feat": "divine-rebuttal",
+   "build": "cleric:warpriest",
+   "timing": "triggered",
+   "feature": {
+    "name": "Divine Rebuttal",
+    "cost": "reaction",
+    "limit": "other",
+    "atoms": [
+     {
+      "atom": "2d6 damage",
+      "via": "strike",
+      "size": {
+       "10": 2.5,
+       "15": 3.5
+      }
+     },
+     {
+      "atom": "ally +1 saves",
+      "size": 2
+     }
+    ]
+   },
+   "levels": [
+    10,
+    15
+   ]
+  },
+  {
+   "feat": "silencing-strike",
+   "build": "barbarian:decay",
+   "timing": "chosen",
+   "feature": {
+    "name": "Silencing Strike",
+    "cost": 0,
+    "limit": "round",
+    "atoms": [
+     {
+      "atom": "stunned 1",
+      "via": "strike"
+     }
+    ]
+   },
+   "levels": [
+    10,
+    15
+   ]
+  }
+ ]
+}
