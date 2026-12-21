@@ -449,6 +449,10 @@ say how much of a class is its sheet, its features and its feats, and where a ho
 They describe a class and prove nothing against it: a feature that pays only with a feat looks small, and a class whose attack is
 unusual compares less well.
 
+`node sim/layers.mjs official.json homebrew.json` writes `Docs/sim/power-budget.md` from the two runs' rows (`--json`). It
+starts with the mean of each step over the levels, with how many official classes are above each homebrew class in each one,
+then gives a table per level. The one on file (2026-12-21) is Band v5's, at 1,000 days a fight.
+
 ### The Ledger report
 
 `npm run sim -- <class> --family --ledger --paired` writes it (`sim/atoms/report.mjs`), and `node sim/atoms/report.mjs rows.json
