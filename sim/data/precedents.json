@@ -1,0 +1,9157 @@
+{
+ "generated": "2026-12-21",
+ "days": 600,
+ "against": "an empty Slot",
+ "classes": {
+  "commander": {
+   "subclass": "default",
+   "feats": [
+    {
+     "id": "plant-banner",
+     "slot": 1,
+     "vorp": 4.05,
+     "margin": 0.46,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       4.04,
+       0.71
+      ],
+      "5": [
+       4.05,
+       0.6
+      ]
+     },
+     "byShape": {
+      "boss": 6.2,
+      "squad": 3.27,
+      "swarm": 2.66
+     },
+     "instead": [
+      {
+       "feature": "Strike Hard!",
+       "gain": 0.95
+      },
+      {
+       "feature": "halberd",
+       "gain": 0.36
+      }
+     ]
+    },
+    {
+     "id": "set-up-strike",
+     "slot": 2,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0,
+       0
+      ],
+      "10": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "commanders-companion",
+     "slot": 4,
+     "vorp": 3.11,
+     "margin": 0.62,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       1.17,
+       0.76
+      ],
+      "10": [
+       5.06,
+       0.99
+      ]
+     },
+     "byShape": {
+      "boss": 2.12,
+      "squad": 3.9,
+      "swarm": 3.32
+     },
+     "instead": [
+      {
+       "feature": "halberd",
+       "gain": 2.17
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.31
+      }
+     ]
+    },
+    {
+     "id": "battle-tested-companion",
+     "slot": 6,
+     "vorp": 1.82,
+     "margin": 0.43,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       1.3,
+       0.63
+      ],
+      "15": [
+       2.34,
+       0.59
+      ]
+     },
+     "byShape": {
+      "boss": 2.44,
+      "squad": 1.61,
+      "swarm": 1.42
+     },
+     "instead": [
+      {
+       "feature": "halberd",
+       "gain": 1.44
+      },
+      {
+       "feature": "temporary Hit Points",
+       "gain": 0.22
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.17
+      }
+     ]
+    },
+    {
+     "id": "reactive-strike",
+     "slot": 8,
+     "vorp": 1.94,
+     "margin": 0.25,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       2.23,
+       0.38
+      ],
+      "15": [
+       1.64,
+       0.34
+      ]
+     },
+     "byShape": {
+      "boss": 0.56,
+      "squad": 1.74,
+      "swarm": 3.51
+     },
+     "instead": [
+      {
+       "feature": "temporary Hit Points",
+       "gain": 0.1
+      }
+     ]
+    },
+    {
+     "id": "battle-hardened-companion",
+     "slot": 10,
+     "vorp": 0.47,
+     "margin": 0.47,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       -0.27,
+       0.75
+      ],
+      "15": [
+       1.2,
+       0.56
+      ]
+     },
+     "byShape": {
+      "boss": -0.03,
+      "squad": 1.51,
+      "swarm": -0.07
+     },
+     "instead": [
+      {
+       "feature": "halberd",
+       "gain": 3.47
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.5
+      },
+      {
+       "feature": "Tactical Takedown",
+       "gain": 0.16
+      }
+     ]
+    },
+    {
+     "id": "fortunate-blow",
+     "slot": 12,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0,
+       0
+      ],
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "quickening-banner",
+     "slot": 14,
+     "vorp": 2.59,
+     "margin": 0.34,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       1.73,
+       0.46
+      ],
+      "20": [
+       3.44,
+       0.51
+      ]
+     },
+     "byShape": {
+      "boss": 0.03,
+      "squad": 1.37,
+      "swarm": 6.35
+     },
+     "instead": [
+      {
+       "feature": "temporary Hit Points",
+       "gain": 4.46
+      },
+      {
+       "feature": "halberd",
+       "gain": 2.4
+      },
+      {
+       "feature": "Tactical Takedown",
+       "gain": 0.2
+      }
+     ]
+    },
+    {
+     "id": "efficient-preparation",
+     "slot": 16,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "drilled-reflexes",
+     "slot": 18,
+     "vorp": 0.77,
+     "margin": 0.35,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.77,
+       0.35
+      ]
+     },
+     "byShape": {
+      "boss": 1.03,
+      "squad": 1.26,
+      "swarm": 0.04
+     },
+     "instead": [
+      {
+       "feature": "Tactical Takedown",
+       "gain": 2.47
+      },
+      {
+       "feature": "halberd",
+       "gain": 0.49
+      },
+      {
+       "feature": "flanking",
+       "gain": 0.18
+      }
+     ]
+    },
+    {
+     "id": "glorious-banner",
+     "slot": 20,
+     "vorp": 8.84,
+     "margin": 0.67,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       8.84,
+       0.67
+      ]
+     },
+     "byShape": {
+      "boss": 4.64,
+      "squad": 11.17,
+      "swarm": 10.7
+     },
+     "instead": [
+      {
+       "feature": "healing potion",
+       "gain": 0.7
+      },
+      {
+       "feature": "halberd",
+       "gain": 0.57
+      },
+      {
+       "feature": "resistances",
+       "gain": 0.22
+      }
+     ]
+    }
+   ]
+  },
+  "bard": {
+   "subclass": "enigma",
+   "feats": [
+    {
+     "id": "hymn-of-healing",
+     "slot": 1,
+     "vorp": 0.05,
+     "margin": 0.14,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       -0.1,
+       0.05
+      ],
+      "5": [
+       0.2,
+       0.28
+      ]
+     },
+     "byShape": {
+      "boss": 0.35,
+      "squad": -0.09,
+      "swarm": -0.11
+     },
+     "instead": []
+    },
+    {
+     "id": "multifarious-muse",
+     "slot": 2,
+     "vorp": 2.75,
+     "margin": 0.44,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       2.66,
+       0.54
+      ],
+      "10": [
+       2.85,
+       0.7
+      ]
+     },
+     "byShape": {
+      "boss": 4.66,
+      "squad": 2.13,
+      "swarm": 1.47
+     },
+     "instead": [
+      {
+       "feature": "courageous-anthem",
+       "gain": 3.67
+      },
+      {
+       "feature": "vision-of-death-5",
+       "gain": 0.35
+      },
+      {
+       "feature": "soothe-4",
+       "gain": 0.34
+      }
+     ]
+    },
+    {
+     "id": "rallying-anthem",
+     "slot": 4,
+     "vorp": 0.22,
+     "margin": 0.1,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.16,
+       0.15
+      ],
+      "10": [
+       0.28,
+       0.13
+      ]
+     },
+     "byShape": {
+      "boss": -0.05,
+      "squad": 0.31,
+      "swarm": 0.39
+     },
+     "instead": []
+    },
+    {
+     "id": "harmonize",
+     "slot": 6,
+     "vorp": 0,
+     "margin": 0.01,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.01,
+       0.02
+      ],
+      "15": [
+       0,
+       0.01
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "fortissimo-composition",
+     "slot": 8,
+     "vorp": -0.12,
+     "margin": 0.17,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.1,
+       0.26
+      ],
+      "15": [
+       -0.34,
+       0.22
+      ]
+     },
+     "byShape": {
+      "boss": 0.11,
+      "squad": -0.32,
+      "swarm": -0.15
+     },
+     "instead": [
+      {
+       "feature": "phantasmal-calamity-8",
+       "gain": 0.69
+      },
+      {
+       "feature": "synesthesia-5",
+       "gain": 0.11
+      }
+     ]
+    },
+    {
+     "id": "quickened-casting",
+     "slot": 10,
+     "vorp": 1.14,
+     "margin": 0.4,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.65,
+       0.57
+      ],
+      "15": [
+       1.63,
+       0.56
+      ]
+     },
+     "byShape": {
+      "boss": 0.66,
+      "squad": 0.36,
+      "swarm": 2.4
+     },
+     "instead": [
+      {
+       "feature": "phantasmal-calamity-8",
+       "gain": 0.95
+      },
+      {
+       "feature": "lingering-courageous-anthem",
+       "gain": 0.53
+      },
+      {
+       "feature": "soothe-7",
+       "gain": 0.41
+      }
+     ]
+    },
+    {
+     "id": "inspirational-focus",
+     "slot": 12,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0,
+       0
+      ],
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "allegro",
+     "slot": 14,
+     "vorp": 0.82,
+     "margin": 0.21,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       -0.03,
+       0.05
+      ],
+      "20": [
+       1.66,
+       0.42
+      ]
+     },
+     "byShape": {
+      "boss": 0.64,
+      "squad": 0.38,
+      "swarm": 1.43
+     },
+     "instead": [
+      {
+       "feature": "lingering-rallying-anthem",
+       "gain": 0.84
+      },
+      {
+       "feature": "rallying-anthem",
+       "gain": 0.37
+      },
+      {
+       "feature": "force-barrage-1",
+       "gain": 0.14
+      }
+     ]
+    },
+    {
+     "id": "studious-capacity",
+     "slot": 16,
+     "vorp": 0,
+     "margin": 0.02,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0.02
+      ]
+     },
+     "byShape": {
+      "boss": -0.02,
+      "squad": 0,
+      "swarm": 0.01
+     },
+     "instead": []
+    },
+    {
+     "id": "eternal-composition",
+     "slot": 18,
+     "vorp": 6.38,
+     "margin": 0.65,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       6.38,
+       0.65
+      ]
+     },
+     "byShape": {
+      "boss": 3.51,
+      "squad": 6.51,
+      "swarm": 9.13
+     },
+     "instead": [
+      {
+       "feature": "slow-6",
+       "gain": 0.33
+      },
+      {
+       "feature": "phantasmal-calamity-6",
+       "gain": 0.24
+      }
+     ]
+    },
+    {
+     "id": "symphony-of-the-muse",
+     "slot": 20,
+     "vorp": 6.4,
+     "margin": 0.53,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       6.4,
+       0.53
+      ]
+     },
+     "byShape": {
+      "boss": 3.7,
+      "squad": 5.39,
+      "swarm": 10.1
+     },
+     "instead": [
+      {
+       "feature": "force-barrage-1",
+       "gain": 0.3
+      },
+      {
+       "feature": "soothe-8",
+       "gain": 0.2
+      },
+      {
+       "feature": "slow-6",
+       "gain": 0.16
+      }
+     ]
+    }
+   ]
+  },
+  "rogue": {
+   "subclass": "ruffian",
+   "feats": [
+    {
+     "id": "youre-next",
+     "slot": 1,
+     "vorp": 0.18,
+     "margin": 0.07,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       0.18,
+       0.11
+      ],
+      "5": [
+       0.18,
+       0.1
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0.32,
+      "swarm": 0.21
+     },
+     "instead": []
+    },
+    {
+     "id": "brutal-beating",
+     "slot": 2,
+     "vorp": 0.17,
+     "margin": 0.07,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.09,
+       0.05
+      ],
+      "10": [
+       0.24,
+       0.13
+      ]
+     },
+     "byShape": {
+      "boss": 0.22,
+      "squad": 0.2,
+      "swarm": 0.08
+     },
+     "instead": []
+    },
+    {
+     "id": "dread-striker",
+     "slot": 4,
+     "vorp": 0.68,
+     "margin": 0.16,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.78,
+       0.22
+      ],
+      "10": [
+       0.58,
+       0.23
+      ]
+     },
+     "byShape": {
+      "boss": -0.02,
+      "squad": 0.78,
+      "swarm": 1.29
+     },
+     "instead": [
+      {
+       "feature": "trip",
+       "gain": 0.13
+      }
+     ]
+    },
+    {
+     "id": "gang-up",
+     "slot": 6,
+     "vorp": 1.15,
+     "margin": 0.19,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       1.32,
+       0.29
+      ],
+      "15": [
+       0.99,
+       0.24
+      ]
+     },
+     "byShape": {
+      "boss": 1.22,
+      "squad": 1.32,
+      "swarm": 0.91
+     },
+     "instead": [
+      {
+       "feature": "trip",
+       "gain": 0.48
+      },
+      {
+       "feature": "flanking",
+       "gain": 0.42
+      }
+     ]
+    },
+    {
+     "id": "opportune-backstab",
+     "slot": 8,
+     "vorp": 5.46,
+     "margin": 0.34,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       6.62,
+       0.51
+      ],
+      "15": [
+       4.31,
+       0.44
+      ]
+     },
+     "byShape": {
+      "boss": 6.46,
+      "squad": 5.99,
+      "swarm": 3.95
+     },
+     "instead": [
+      {
+       "feature": "trip",
+       "gain": 0.27
+      },
+      {
+       "feature": "gang-up",
+       "gain": 0.22
+      }
+     ]
+    },
+    {
+     "id": "vicious-debilitations",
+     "slot": 10,
+     "vorp": 0.55,
+     "margin": 0.14,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.02,
+       0.03
+      ],
+      "15": [
+       1.08,
+       0.27
+      ]
+     },
+     "byShape": {
+      "boss": 0.75,
+      "squad": 0.59,
+      "swarm": 0.32
+     },
+     "instead": []
+    },
+    {
+     "id": "tactical-entry",
+     "slot": 12,
+     "vorp": 0.48,
+     "margin": 0.51,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       1.26,
+       0.72
+      ],
+      "20": [
+       -0.3,
+       0.73
+      ]
+     },
+     "byShape": {
+      "boss": 0.61,
+      "squad": 1.36,
+      "swarm": -0.53
+     },
+     "instead": [
+      {
+       "feature": "demoralize",
+       "gain": 0.71
+      },
+      {
+       "feature": "master-strike",
+       "gain": 0.54
+      },
+      {
+       "feature": "gang-up",
+       "gain": 0.17
+      }
+     ]
+    },
+    {
+     "id": "instant-opening",
+     "slot": 14,
+     "vorp": 0.01,
+     "margin": 0.09,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       -0.02,
+       0.13
+      ],
+      "20": [
+       0.04,
+       0.12
+      ]
+     },
+     "byShape": {
+      "boss": -0.01,
+      "squad": 0.1,
+      "swarm": -0.06
+     },
+     "instead": []
+    },
+    {
+     "id": "spring-from-the-shadows",
+     "slot": 16,
+     "vorp": -0.34,
+     "margin": 0.27,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       -0.34,
+       0.27
+      ]
+     },
+     "byShape": {
+      "boss": -0.39,
+      "squad": -0.64,
+      "swarm": 0.02
+     },
+     "instead": [
+      {
+       "feature": "trip",
+       "gain": 0.3
+      },
+      {
+       "feature": "pick",
+       "gain": 0.16
+      }
+     ]
+    },
+    {
+     "id": "unnamed",
+     "slot": 18,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "hidden-paragon",
+     "slot": 20,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    }
+   ]
+  },
+  "guardian": {
+   "subclass": "default",
+   "feats": [
+    {
+     "id": "defensive-advance",
+     "slot": 1,
+     "vorp": 0.24,
+     "margin": 0.13,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       0.5,
+       0.24
+      ],
+      "5": [
+       -0.01,
+       0.09
+      ]
+     },
+     "byShape": {
+      "boss": 0.46,
+      "squad": 0.09,
+      "swarm": 0.17
+     },
+     "instead": [
+      {
+       "feature": "longsword",
+       "gain": 0.2
+      }
+     ]
+    },
+    {
+     "id": "shielding-taunt",
+     "slot": 2,
+     "vorp": -0.03,
+     "margin": 0.3,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.4,
+       0.34
+      ],
+      "10": [
+       -0.46,
+       0.49
+      ]
+     },
+     "byShape": {
+      "boss": 1.83,
+      "squad": -0.72,
+      "swarm": -1.2
+     },
+     "instead": [
+      {
+       "feature": "Defensive Advance",
+       "gain": 1.1
+      },
+      {
+       "feature": "Proud Nail",
+       "gain": 0.31
+      },
+      {
+       "feature": "temporary Hit Points",
+       "gain": 0.21
+      }
+     ]
+    },
+    {
+     "id": "proud-nail",
+     "slot": 4,
+     "vorp": 0.06,
+     "margin": 0.25,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       -0.79,
+       0.26
+      ],
+      "10": [
+       0.91,
+       0.42
+      ]
+     },
+     "byShape": {
+      "boss": 0.36,
+      "squad": -0.07,
+      "swarm": -0.11
+     },
+     "instead": [
+      {
+       "feature": "longsword",
+       "gain": 2.94
+      },
+      {
+       "feature": "Defensive Advance",
+       "gain": 0.32
+      },
+      {
+       "feature": "Taunt",
+       "gain": 0.13
+      }
+     ]
+    },
+    {
+     "id": "reactive-strike",
+     "slot": 6,
+     "vorp": 1.91,
+     "margin": 0.25,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       2.25,
+       0.4
+      ],
+      "15": [
+       1.56,
+       0.31
+      ]
+     },
+     "byShape": {
+      "boss": 1.97,
+      "squad": 1.49,
+      "swarm": 2.26
+     },
+     "instead": [
+      {
+       "feature": "shield-block",
+       "gain": 0.5
+      },
+      {
+       "feature": "Proud Nail",
+       "gain": 0.17
+      },
+      {
+       "feature": "Intercept Attack",
+       "gain": 0.12
+      }
+     ]
+    },
+    {
+     "id": "group-taunt",
+     "slot": 8,
+     "vorp": 4.98,
+     "margin": 0.36,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       6.56,
+       0.55
+      ],
+      "15": [
+       3.4,
+       0.46
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 7.85,
+      "swarm": 7.08
+     },
+     "instead": [
+      {
+       "feature": "shield-block",
+       "gain": 0.39
+      },
+      {
+       "feature": "Raise a Shield",
+       "gain": 0.16
+      }
+     ]
+    },
+    {
+     "id": "tough-cookie",
+     "slot": 10,
+     "vorp": 0,
+     "margin": 0.15,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.08,
+       0.22
+      ],
+      "15": [
+       -0.09,
+       0.2
+      ]
+     },
+     "byShape": {
+      "boss": 0.22,
+      "squad": -0.16,
+      "swarm": -0.07
+     },
+     "instead": [
+      {
+       "feature": "longsword",
+       "gain": 0.25
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.17
+      },
+      {
+       "feature": "Proud Nail",
+       "gain": 0.11
+      }
+     ]
+    },
+    {
+     "id": "paragons-guard",
+     "slot": 12,
+     "vorp": -0.82,
+     "margin": 0.36,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       -0.47,
+       0.48
+      ],
+      "20": [
+       -1.17,
+       0.54
+      ]
+     },
+     "byShape": {
+      "boss": -1.89,
+      "squad": -0.61,
+      "swarm": 0.05
+     },
+     "instead": [
+      {
+       "feature": "longsword",
+       "gain": 1.06
+      },
+      {
+       "feature": "Clobber",
+       "gain": 0.84
+      },
+      {
+       "feature": "temporary Hit Points",
+       "gain": 0.63
+      }
+     ]
+    },
+    {
+     "id": "keep-up-the-good-fight",
+     "slot": 14,
+     "vorp": -0.05,
+     "margin": 0.03,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       -0.02,
+       0.04
+      ],
+      "20": [
+       -0.08,
+       0.04
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": -0.12,
+      "swarm": -0.04
+     },
+     "instead": []
+    },
+    {
+     "id": "clobber",
+     "slot": 16,
+     "vorp": 0.47,
+     "margin": 0.27,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.47,
+       0.27
+      ]
+     },
+     "byShape": {
+      "boss": 1.62,
+      "squad": -0.14,
+      "swarm": -0.08
+     },
+     "instead": [
+      {
+       "feature": "Demolish Defenses",
+       "gain": 4.2
+      },
+      {
+       "feature": "longsword",
+       "gain": 0.93
+      },
+      {
+       "feature": "Proud Nail",
+       "gain": 0.38
+      }
+     ]
+    },
+    {
+     "id": "demolish-defenses",
+     "slot": 18,
+     "vorp": -0.26,
+     "margin": 0.29,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       -0.26,
+       0.29
+      ]
+     },
+     "byShape": {
+      "boss": -0.27,
+      "squad": -0.37,
+      "swarm": -0.13
+     },
+     "instead": [
+      {
+       "feature": "Clobber",
+       "gain": 7.32
+      },
+      {
+       "feature": "Proud Nail",
+       "gain": 0.98
+      },
+      {
+       "feature": "longsword",
+       "gain": 0.62
+      }
+     ]
+    },
+    {
+     "id": "boundless-reprisals",
+     "slot": 20,
+     "vorp": 0.89,
+     "margin": 0.29,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.89,
+       0.29
+      ]
+     },
+     "byShape": {
+      "boss": 0.52,
+      "squad": 0.87,
+      "swarm": 1.27
+     },
+     "instead": [
+      {
+       "feature": "healing potion",
+       "gain": 0.24
+      },
+      {
+       "feature": "Defensive Advance",
+       "gain": 0.23
+      },
+      {
+       "feature": "Raise a Shield",
+       "gain": 0.22
+      }
+     ]
+    }
+   ]
+  },
+  "inventor": {
+   "subclass": "armor",
+   "feats": [
+    {
+     "id": "variable-core",
+     "slot": 1,
+     "vorp": 0.04,
+     "margin": 0.06,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       0.03,
+       0.04
+      ],
+      "5": [
+       0.05,
+       0.12
+      ]
+     },
+     "byShape": {
+      "boss": 0.02,
+      "squad": 0.04,
+      "swarm": 0.07
+     },
+     "instead": []
+    },
+    {
+     "id": "prototype-companion",
+     "slot": 2,
+     "vorp": 0.97,
+     "margin": 0.62,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.66,
+       0.78
+      ],
+      "10": [
+       1.28,
+       0.97
+      ]
+     },
+     "byShape": {
+      "boss": -0.55,
+      "squad": 1.33,
+      "swarm": 2.12
+     },
+     "instead": [
+      {
+       "feature": "shield-block",
+       "gain": 0.15
+      },
+      {
+       "feature": "raise-shield",
+       "gain": 0.12
+      },
+      {
+       "feature": "megavolt",
+       "gain": 0.11
+      }
+     ]
+    },
+    {
+     "id": "megaton-strike",
+     "slot": 4,
+     "vorp": -0.12,
+     "margin": 0.3,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       -0.1,
+       0.36
+      ],
+      "10": [
+       -0.13,
+       0.48
+      ]
+     },
+     "byShape": {
+      "boss": -0.35,
+      "squad": 0.55,
+      "swarm": -0.55
+     },
+     "instead": [
+      {
+       "feature": "longsword",
+       "gain": 0.96
+      },
+      {
+       "feature": "megavolt",
+       "gain": 0.27
+      },
+      {
+       "feature": "construct-fist",
+       "gain": 0.14
+      }
+     ]
+    },
+    {
+     "id": "megavolt",
+     "slot": 6,
+     "vorp": 1.42,
+     "margin": 0.47,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       1.73,
+       0.71
+      ],
+      "15": [
+       1.1,
+       0.61
+      ]
+     },
+     "byShape": {
+      "boss": 0.03,
+      "squad": 1.32,
+      "swarm": 2.89
+     },
+     "instead": [
+      {
+       "feature": "explode",
+       "gain": 8.89
+      },
+      {
+       "feature": "longsword",
+       "gain": 2.91
+      },
+      {
+       "feature": "distracting-explosion",
+       "gain": 0.45
+      }
+     ]
+    },
+    {
+     "id": "manifold-modifications",
+     "slot": 8,
+     "vorp": 0.15,
+     "margin": 0.09,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.3,
+       0.19
+      ],
+      "15": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0.02,
+      "squad": 0.37,
+      "swarm": 0.07
+     },
+     "instead": []
+    },
+    {
+     "id": "distracting-explosion",
+     "slot": 10,
+     "vorp": 0.7,
+     "margin": 0.18,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.7,
+       0.21
+      ],
+      "15": [
+       0.71,
+       0.29
+      ]
+     },
+     "byShape": {
+      "boss": 0.72,
+      "squad": 0.92,
+      "swarm": 0.47
+     },
+     "instead": [
+      {
+       "feature": "megavolt",
+       "gain": 0.52
+      },
+      {
+       "feature": "explode",
+       "gain": 0.41
+      }
+     ]
+    },
+    {
+     "id": "gigavolt",
+     "slot": 12,
+     "vorp": 0.03,
+     "margin": 0.12,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0,
+       0.06
+      ],
+      "20": [
+       0.07,
+       0.23
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0.07,
+      "swarm": 0.03
+     },
+     "instead": [
+      {
+       "feature": "megavolt",
+       "gain": 0.28
+      }
+     ]
+    },
+    {
+     "id": "unstable-redundancies",
+     "slot": 14,
+     "vorp": 2.24,
+     "margin": 0.33,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       1.19,
+       0.4
+      ],
+      "20": [
+       3.29,
+       0.51
+      ]
+     },
+     "byShape": {
+      "boss": 1.03,
+      "squad": 2.17,
+      "swarm": 3.51
+     },
+     "instead": [
+      {
+       "feature": "longsword",
+       "gain": 2.88
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.43
+      },
+      {
+       "feature": "distracting-explosion",
+       "gain": 0.27
+      }
+     ]
+    },
+    {
+     "id": "persistent-boost",
+     "slot": 16,
+     "vorp": 0.23,
+     "margin": 0.11,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.23,
+       0.11
+      ]
+     },
+     "byShape": {
+      "boss": 0.17,
+      "squad": 0.23,
+      "swarm": 0.29
+     },
+     "instead": []
+    },
+    {
+     "id": "negate-damage",
+     "slot": 18,
+     "vorp": 1.72,
+     "margin": 0.46,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       1.72,
+       0.46
+      ]
+     },
+     "byShape": {
+      "boss": 3.73,
+      "squad": 1.6,
+      "swarm": -0.18
+     },
+     "instead": [
+      {
+       "feature": "megavolt",
+       "gain": 5.06
+      },
+      {
+       "feature": "explode",
+       "gain": 0.96
+      },
+      {
+       "feature": "distracting-explosion",
+       "gain": 0.42
+      }
+     ]
+    },
+    {
+     "id": "full-automation",
+     "slot": 20,
+     "vorp": 4.58,
+     "margin": 0.59,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       4.58,
+       0.59
+      ]
+     },
+     "byShape": {
+      "boss": 3.56,
+      "squad": 4.85,
+      "swarm": 5.34
+     },
+     "instead": [
+      {
+       "feature": "negate-damage",
+       "gain": 0.72
+      }
+     ]
+    }
+   ]
+  },
+  "necromancer": {
+   "subclass": "reaper",
+   "feats": [
+    {
+     "id": "draining-strike",
+     "slot": 2,
+     "vorp": 0.07,
+     "margin": 0.06,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.09,
+       0.08
+      ],
+      "10": [
+       0.04,
+       0.08
+      ]
+     },
+     "byShape": {
+      "boss": 0.14,
+      "squad": 0.06,
+      "swarm": -0.01
+     },
+     "instead": []
+    },
+    {
+     "id": "bony-barrage",
+     "slot": 4,
+     "vorp": 1.53,
+     "margin": 0.28,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       1.44,
+       0.3
+      ],
+      "10": [
+       1.61,
+       0.46
+      ]
+     },
+     "byShape": {
+      "boss": 0.08,
+      "squad": 1.47,
+      "swarm": 3.02
+     },
+     "instead": [
+      {
+       "feature": "bone-spear",
+       "gain": 1.29
+      },
+      {
+       "feature": "necrotic-bomb",
+       "gain": 0.95
+      },
+      {
+       "feature": "spiritual-torrent-5",
+       "gain": 0.31
+      }
+     ]
+    },
+    {
+     "id": "bloody-tendrils",
+     "slot": 6,
+     "vorp": 0.95,
+     "margin": 0.29,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.63,
+       0.37
+      ],
+      "15": [
+       1.26,
+       0.46
+      ]
+     },
+     "byShape": {
+      "boss": 1.62,
+      "squad": 0.21,
+      "swarm": 1
+     },
+     "instead": [
+      {
+       "feature": "command-a-thrall",
+       "gain": 0.5
+      },
+      {
+       "feature": "bone-spear",
+       "gain": 0.2
+      },
+      {
+       "feature": "scythe",
+       "gain": 0.1
+      }
+     ]
+    },
+    {
+     "id": "final-spite",
+     "slot": 8,
+     "vorp": 0.33,
+     "margin": 0.14,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.29,
+       0.2
+      ],
+      "15": [
+       0.36,
+       0.19
+      ]
+     },
+     "byShape": {
+      "boss": 0.31,
+      "squad": 0.27,
+      "swarm": 0.4
+     },
+     "instead": []
+    },
+    {
+     "id": "quickened-casting",
+     "slot": 10,
+     "vorp": 0.02,
+     "margin": 0.47,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       -0.35,
+       0.64
+      ],
+      "15": [
+       0.38,
+       0.69
+      ]
+     },
+     "byShape": {
+      "boss": 0.74,
+      "squad": -1.26,
+      "swarm": 0.58
+     },
+     "instead": [
+      {
+       "feature": "bony-barrage",
+       "gain": 2.04
+      },
+      {
+       "feature": "resistances",
+       "gain": 0.78
+      },
+      {
+       "feature": "spirit-song-8",
+       "gain": 0.73
+      }
+     ]
+    },
+    {
+     "id": "reinforced-skeleton",
+     "slot": 12,
+     "vorp": 4.42,
+     "margin": 0.34,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       4.46,
+       0.46
+      ],
+      "20": [
+       4.37,
+       0.49
+      ]
+     },
+     "byShape": {
+      "boss": 1.76,
+      "squad": 4.71,
+      "swarm": 6.78
+     },
+     "instead": [
+      {
+       "feature": "desperate-revival",
+       "gain": 1.13
+      }
+     ]
+    },
+    {
+     "id": "amalgamate",
+     "slot": 14,
+     "vorp": 0.02,
+     "margin": 0.18,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       -0.03,
+       0.1
+      ],
+      "20": [
+       0.08,
+       0.35
+      ]
+     },
+     "byShape": {
+      "boss": -0.03,
+      "squad": 0.03,
+      "swarm": 0.06
+     },
+     "instead": [
+      {
+       "feature": "voracious-gestalt-9",
+       "gain": 0.21
+      },
+      {
+       "feature": "bloody-tendrils",
+       "gain": 0.2
+      },
+      {
+       "feature": "resistances",
+       "gain": 0.2
+      }
+     ]
+    },
+    {
+     "id": "desperate-revival",
+     "slot": 16,
+     "vorp": 3.02,
+     "margin": 0.34,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       3.02,
+       0.34
+      ]
+     },
+     "byShape": {
+      "boss": 2.55,
+      "squad": 3.97,
+      "swarm": 2.52
+     },
+     "instead": []
+    },
+    {
+     "id": "ectoplasmic-aura",
+     "slot": 18,
+     "vorp": 0.09,
+     "margin": 0.09,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.09,
+       0.09
+      ]
+     },
+     "byShape": {
+      "boss": 0.01,
+      "squad": 0.28,
+      "swarm": -0.01
+     },
+     "instead": []
+    },
+    {
+     "id": "instant-army",
+     "slot": 20,
+     "vorp": 0.95,
+     "margin": 0.67,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.95,
+       0.67
+      ]
+     },
+     "byShape": {
+      "boss": -1.45,
+      "squad": 1.11,
+      "swarm": 3.18
+     },
+     "instead": [
+      {
+       "feature": "voracious-gestalt-9",
+       "gain": 2.83
+      },
+      {
+       "feature": "command-a-thrall",
+       "gain": 1.67
+      },
+      {
+       "feature": "resistances",
+       "gain": 1.55
+      }
+     ]
+    }
+   ]
+  },
+  "ranger": {
+   "subclass": "precision",
+   "feats": [
+    {
+     "id": "animal-companion-ranger",
+     "slot": 1,
+     "vorp": 4.1,
+     "margin": 0.59,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       4.32,
+       0.86
+      ],
+      "5": [
+       3.88,
+       0.8
+      ]
+     },
+     "byShape": {
+      "boss": 8.33,
+      "squad": 1.94,
+      "swarm": 2.03
+     },
+     "instead": [
+      {
+       "feature": "longbow",
+       "gain": 1
+      }
+     ]
+    },
+    {
+     "id": "hunters-aim",
+     "slot": 2,
+     "vorp": -0.19,
+     "margin": 0.14,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       -0.13,
+       0.19
+      ],
+      "10": [
+       -0.24,
+       0.19
+      ]
+     },
+     "byShape": {
+      "boss": -0.13,
+      "squad": -0.17,
+      "swarm": -0.26
+     },
+     "instead": []
+    },
+    {
+     "id": "companions-cry",
+     "slot": 4,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0,
+       0
+      ],
+      "10": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "mature-animal-companion-ranger",
+     "slot": 6,
+     "vorp": 4.38,
+     "margin": 0.53,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       5.9,
+       0.8
+      ],
+      "15": [
+       2.86,
+       0.71
+      ]
+     },
+     "byShape": {
+      "boss": 6.01,
+      "squad": 4.37,
+      "swarm": 2.78
+     },
+     "instead": [
+      {
+       "feature": "longbow",
+       "gain": 1.97
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.36
+      }
+     ]
+    },
+    {
+     "id": "wardens-boon",
+     "slot": 8,
+     "vorp": 0.02,
+     "margin": 0.03,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       -0.01,
+       0.04
+      ],
+      "15": [
+       0.05,
+       0.04
+      ]
+     },
+     "byShape": {
+      "boss": 0.02,
+      "squad": 0.01,
+      "swarm": 0.03
+     },
+     "instead": []
+    },
+    {
+     "id": "incredible-companion-ranger",
+     "slot": 10,
+     "vorp": 1.7,
+     "margin": 0.43,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       2.53,
+       0.66
+      ],
+      "15": [
+       0.87,
+       0.55
+      ]
+     },
+     "byShape": {
+      "boss": 1.35,
+      "squad": 1.67,
+      "swarm": 2.08
+     },
+     "instead": [
+      {
+       "feature": "longbow",
+       "gain": 1.62
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.25
+      }
+     ]
+    },
+    {
+     "id": "double-prey",
+     "slot": 12,
+     "vorp": 0.02,
+     "margin": 0.18,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.05,
+       0.36
+      ],
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0.07,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "shared-prey",
+     "slot": 14,
+     "vorp": 0.21,
+     "margin": 0.07,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.21,
+       0.09
+      ],
+      "20": [
+       0.2,
+       0.11
+      ]
+     },
+     "byShape": {
+      "boss": 0.59,
+      "squad": 0.03,
+      "swarm": 0.01
+     },
+     "instead": []
+    },
+    {
+     "id": "specialized-companion-ranger",
+     "slot": 16,
+     "vorp": 0.91,
+     "margin": 0.56,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.91,
+       0.56
+      ]
+     },
+     "byShape": {
+      "boss": 1.35,
+      "squad": 1.07,
+      "swarm": 0.3
+     },
+     "instead": [
+      {
+       "feature": "longbow",
+       "gain": 1.01
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.17
+      }
+     ]
+    },
+    {
+     "id": "masterful-companion",
+     "slot": 18,
+     "vorp": 0.02,
+     "margin": 0.03,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.02,
+       0.03
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0.05
+     },
+     "instead": []
+    },
+    {
+     "id": "triple-threat",
+     "slot": 20,
+     "vorp": 0.04,
+     "margin": 0.26,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.04,
+       0.26
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0.35,
+      "swarm": -0.22
+     },
+     "instead": []
+    }
+   ]
+  },
+  "kineticist": {
+   "subclass": "earth",
+   "feats": [
+    {
+     "id": "weapon-infusion",
+     "slot": 1,
+     "vorp": 0.04,
+     "margin": 0.14,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       0.06,
+       0.19
+      ],
+      "5": [
+       0.03,
+       0.21
+      ]
+     },
+     "byShape": {
+      "boss": 0.01,
+      "squad": 0.12,
+      "swarm": 0
+     },
+     "instead": [
+      {
+       "feature": "blast-earth",
+       "gain": 0.73
+      },
+      {
+       "feature": "blast-earth-2",
+       "gain": 0.1
+      },
+      {
+       "feature": "tremor",
+       "gain": 0.1
+      }
+     ]
+    },
+    {
+     "id": "geologic-attunement",
+     "slot": 2,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0,
+       0
+      ],
+      "10": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "calcifying-sand",
+     "slot": 4,
+     "vorp": 0.08,
+     "margin": 0.08,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.05,
+       0.08
+      ],
+      "10": [
+       0.11,
+       0.15
+      ]
+     },
+     "byShape": {
+      "boss": 0.01,
+      "squad": 0.13,
+      "swarm": 0.1
+     },
+     "instead": []
+    },
+    {
+     "id": "weight-of-stone",
+     "slot": 6,
+     "vorp": 0.24,
+     "margin": 0.16,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.47,
+       0.31
+      ],
+      "15": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0.26,
+      "swarm": 0.45
+     },
+     "instead": [
+      {
+       "feature": "tremor",
+       "gain": 0.63
+      },
+      {
+       "feature": "blast-earth-infused",
+       "gain": 0.18
+      }
+     ]
+    },
+    {
+     "id": "spike-skin",
+     "slot": 8,
+     "vorp": 4.13,
+     "margin": 0.3,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       5.43,
+       0.49
+      ],
+      "15": [
+       2.83,
+       0.35
+      ]
+     },
+     "byShape": {
+      "boss": 5.4,
+      "squad": 4.51,
+      "swarm": 2.48
+     },
+     "instead": [
+      {
+       "feature": "blast-earth-melee",
+       "gain": 0.1
+      }
+     ]
+    },
+    {
+     "id": "chain-infusion",
+     "slot": 10,
+     "vorp": 0.02,
+     "margin": 0.03,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.03,
+       0.06
+      ],
+      "15": [
+       0.02,
+       0.02
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0.02,
+      "swarm": 0.05
+     },
+     "instead": []
+    },
+    {
+     "id": "rock-rampart",
+     "slot": 12,
+     "vorp": -1.52,
+     "margin": 0.29,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       -0.61,
+       0.4
+      ],
+      "20": [
+       -2.42,
+       0.42
+      ]
+     },
+     "byShape": {
+      "boss": -2.82,
+      "squad": -1.49,
+      "swarm": -0.25
+     },
+     "instead": [
+      {
+       "feature": "the-shattered-mountain-weeps",
+       "gain": 3.44
+      },
+      {
+       "feature": "rattle-the-earth",
+       "gain": 0.72
+      },
+      {
+       "feature": "spike-skin",
+       "gain": 0.24
+      }
+     ]
+    },
+    {
+     "id": "assume-earths-mantle",
+     "slot": 14,
+     "vorp": -0.03,
+     "margin": 0.04,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       -0.09,
+       0.07
+      ],
+      "20": [
+       0.02,
+       0.03
+      ]
+     },
+     "byShape": {
+      "boss": -0.1,
+      "squad": -0.01,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "effortless-impulse",
+     "slot": 16,
+     "vorp": 0.04,
+     "margin": 0.26,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.04,
+       0.26
+      ]
+     },
+     "byShape": {
+      "boss": 0.04,
+      "squad": 0.13,
+      "swarm": -0.06
+     },
+     "instead": [
+      {
+       "feature": "rattle-the-earth",
+       "gain": 0.5
+      },
+      {
+       "feature": "blast-earth",
+       "gain": 0.36
+      },
+      {
+       "feature": "blast-earth-infused",
+       "gain": 0.17
+      }
+     ]
+    },
+    {
+     "id": "the-shattered-mountain-weeps",
+     "slot": 18,
+     "vorp": 4.01,
+     "margin": 0.58,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       4.01,
+       0.58
+      ]
+     },
+     "byShape": {
+      "boss": 2.26,
+      "squad": 4.79,
+      "swarm": 4.98
+     },
+     "instead": [
+      {
+       "feature": "rattle-the-earth",
+       "gain": 32.59
+      },
+      {
+       "feature": "blast-earth-infused",
+       "gain": 5.75
+      },
+      {
+       "feature": "tremor",
+       "gain": 5.16
+      }
+     ]
+    },
+    {
+     "id": "kinetic-pinnacle",
+     "slot": 20,
+     "vorp": 0.67,
+     "margin": 0.27,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.67,
+       0.27
+      ]
+     },
+     "byShape": {
+      "boss": 1.12,
+      "squad": 0.57,
+      "swarm": 0.33
+     },
+     "instead": [
+      {
+       "feature": "sand-snatcher",
+       "gain": 0.24
+      },
+      {
+       "feature": "rattle-the-earth",
+       "gain": 0.14
+      }
+     ]
+    }
+   ]
+  },
+  "barbarian": {
+   "subclass": "decay",
+   "feats": [
+    {
+     "id": "sudden-charge",
+     "slot": 1,
+     "vorp": 0.49,
+     "margin": 0.18,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       1.12,
+       0.31
+      ],
+      "5": [
+       -0.13,
+       0.19
+      ]
+     },
+     "byShape": {
+      "boss": 1.04,
+      "squad": 0.31,
+      "swarm": 0.12
+     },
+     "instead": [
+      {
+       "feature": "intimidating-strike",
+       "gain": 0.13
+      }
+     ]
+    },
+    {
+     "id": "intimidating-strike",
+     "slot": 2,
+     "vorp": 0.1,
+     "margin": 0.1,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.21,
+       0.2
+      ],
+      "10": [
+       0,
+       0.04
+      ]
+     },
+     "byShape": {
+      "boss": 0.42,
+      "squad": -0.06,
+      "swarm": -0.04
+     },
+     "instead": [
+      {
+       "feature": "greatsword",
+       "gain": 0.88
+      }
+     ]
+    },
+    {
+     "id": "swipe",
+     "slot": 4,
+     "vorp": 0.27,
+     "margin": 0.13,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.36,
+       0.13
+      ],
+      "10": [
+       0.18,
+       0.21
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0.38,
+      "swarm": 0.43
+     },
+     "instead": [
+      {
+       "feature": "silencing-strike",
+       "gain": 1.27
+      }
+     ]
+    },
+    {
+     "id": "reactive-strike",
+     "slot": 6,
+     "vorp": 4.11,
+     "margin": 0.32,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       4.61,
+       0.48
+      ],
+      "15": [
+       3.61,
+       0.41
+      ]
+     },
+     "byShape": {
+      "boss": 3.52,
+      "squad": 4,
+      "swarm": 4.8
+     },
+     "instead": [
+      {
+       "feature": "healing potion",
+       "gain": 0.11
+      },
+      {
+       "feature": "flanking",
+       "gain": 0.1
+      }
+     ]
+    },
+    {
+     "id": "invulnerable-rager",
+     "slot": 8,
+     "vorp": 0.94,
+     "margin": 0.31,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       1.3,
+       0.49
+      ],
+      "15": [
+       0.58,
+       0.37
+      ]
+     },
+     "byShape": {
+      "boss": 0.94,
+      "squad": 1.34,
+      "swarm": 0.54
+     },
+     "instead": [
+      {
+       "feature": "resistances",
+       "gain": 0.1
+      }
+     ]
+    },
+    {
+     "id": "silencing-strike",
+     "slot": 10,
+     "vorp": 0.68,
+     "margin": 0.35,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.44,
+       0.52
+      ],
+      "15": [
+       0.92,
+       0.47
+      ]
+     },
+     "byShape": {
+      "boss": 0.07,
+      "squad": 1.25,
+      "swarm": 0.72
+     },
+     "instead": [
+      {
+       "feature": "greatsword",
+       "gain": 35.33
+      },
+      {
+       "feature": "intimidating-strike",
+       "gain": 3.16
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.59
+      }
+     ]
+    },
+    {
+     "id": "terrifying-howl",
+     "slot": 12,
+     "vorp": -0.13,
+     "margin": 0.22,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       -0.1,
+       0.31
+      ],
+      "20": [
+       -0.17,
+       0.3
+      ]
+     },
+     "byShape": {
+      "boss": -0.49,
+      "squad": 0.01,
+      "swarm": 0.08
+     },
+     "instead": [
+      {
+       "feature": "silencing-strike",
+       "gain": 1.19
+      },
+      {
+       "feature": "greatsword",
+       "gain": 0.46
+      },
+      {
+       "feature": "barbarian: a die changed",
+       "gain": 0.19
+      }
+     ]
+    },
+    {
+     "id": "whirlwind-strike",
+     "slot": 14,
+     "vorp": 0.03,
+     "margin": 0.04,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.04,
+       0.06
+      ],
+      "20": [
+       0.03,
+       0.04
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": -0.01,
+      "swarm": 0.11
+     },
+     "instead": []
+    },
+    {
+     "id": "desperate-wrath",
+     "slot": 16,
+     "vorp": 0.23,
+     "margin": 0.21,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.23,
+       0.21
+      ]
+     },
+     "byShape": {
+      "boss": 0.46,
+      "squad": 0.12,
+      "swarm": 0.12
+     },
+     "instead": [
+      {
+       "feature": "desperate-wrath",
+       "gain": 0.75
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.52
+      }
+     ]
+    },
+    {
+     "id": "perfect-clarity",
+     "slot": 18,
+     "vorp": 0.5,
+     "margin": 0.36,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.5,
+       0.36
+      ]
+     },
+     "byShape": {
+      "boss": 0.58,
+      "squad": 0.84,
+      "swarm": 0.09
+     },
+     "instead": [
+      {
+       "feature": "temporary Hit Points",
+       "gain": 0.63
+      },
+      {
+       "feature": "greatsword",
+       "gain": 0.15
+      }
+     ]
+    }
+   ]
+  },
+  "oracle": {
+   "subclass": "ancestors",
+   "feats": [
+    {
+     "id": "reach-spell",
+     "slot": 1,
+     "vorp": -0.14,
+     "margin": 0.32,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       -0.3,
+       0.39
+      ],
+      "5": [
+       0.01,
+       0.51
+      ]
+     },
+     "byShape": {
+      "boss": 1.44,
+      "squad": -0.61,
+      "swarm": -1.27
+     },
+     "instead": [
+      {
+       "feature": "sudden-blight-3",
+       "gain": 1.75
+      },
+      {
+       "feature": "needle-darts-1",
+       "gain": 0.4
+      },
+      {
+       "feature": "oracular-curse",
+       "gain": 0.13
+      }
+     ]
+    },
+    {
+     "id": "domain-acumen",
+     "slot": 2,
+     "vorp": 0.95,
+     "margin": 0.17,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.24,
+       0.16
+      ],
+      "10": [
+       1.66,
+       0.31
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0.98,
+      "swarm": 1.88
+     },
+     "instead": []
+    },
+    {
+     "id": "knowledge-of-shapes",
+     "slot": 4,
+     "vorp": 0.38,
+     "margin": 0.35,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       1.05,
+       0.38
+      ],
+      "10": [
+       -0.3,
+       0.6
+      ]
+     },
+     "byShape": {
+      "boss": 1.38,
+      "squad": 0.45,
+      "swarm": -0.7
+     },
+     "instead": [
+      {
+       "feature": "divine-wrath-5",
+       "gain": 1.04
+      },
+      {
+       "feature": "oracular-curse",
+       "gain": 0.63
+      },
+      {
+       "feature": "heal-4",
+       "gain": 0.34
+      }
+     ]
+    },
+    {
+     "id": "advanced-revelation",
+     "slot": 6,
+     "vorp": 0.26,
+     "margin": 0.11,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.53,
+       0.23
+      ],
+      "15": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": -0.01,
+      "squad": 0.15,
+      "swarm": 0.65
+     },
+     "instead": []
+    },
+    {
+     "id": "debilitating-dichotomy",
+     "slot": 8,
+     "vorp": 0.05,
+     "margin": 0.05,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.1,
+       0.09
+      ],
+      "15": [
+       0,
+       0.04
+      ]
+     },
+     "byShape": {
+      "boss": 0.04,
+      "squad": 0.13,
+      "swarm": -0.01
+     },
+     "instead": []
+    },
+    {
+     "id": "quickened-casting",
+     "slot": 10,
+     "vorp": 3.74,
+     "margin": 0.45,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       3.72,
+       0.64
+      ],
+      "15": [
+       3.76,
+       0.63
+      ]
+     },
+     "byShape": {
+      "boss": 3.48,
+      "squad": 3.33,
+      "swarm": 4.41
+     },
+     "instead": [
+      {
+       "feature": "ancestral-touch-8",
+       "gain": 0.31
+      },
+      {
+       "feature": "heal-7",
+       "gain": 0.26
+      },
+      {
+       "feature": "heal-6",
+       "gain": 0.23
+      }
+     ]
+    },
+    {
+     "id": "greater-revelation",
+     "slot": 12,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0,
+       0
+      ],
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "mysterious-repertoire",
+     "slot": 14,
+     "vorp": 0.91,
+     "margin": 0.22,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       1.15,
+       0.35
+      ],
+      "20": [
+       0.67,
+       0.25
+      ]
+     },
+     "byShape": {
+      "boss": 0.57,
+      "squad": 1.37,
+      "swarm": 0.78
+     },
+     "instead": [
+      {
+       "feature": "divine-decree-8",
+       "gain": 2.21
+      },
+      {
+       "feature": "eclipse-burst-7",
+       "gain": 2.09
+      },
+      {
+       "feature": "divine-armageddon-8",
+       "gain": 0.72
+      }
+     ]
+    },
+    {
+     "id": "diverse-mystery",
+     "slot": 16,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "divine-effusion",
+     "slot": 18,
+     "vorp": 0.06,
+     "margin": 0.07,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.06,
+       0.07
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0.06,
+      "swarm": 0.13
+     },
+     "instead": [
+      {
+       "feature": "heal-8",
+       "gain": 0.5
+      },
+      {
+       "feature": "heal-7",
+       "gain": 0.19
+      },
+      {
+       "feature": "divine-decree-7",
+       "gain": 0.18
+      }
+     ]
+    },
+    {
+     "id": "oracular-providence",
+     "slot": 20,
+     "vorp": 0.04,
+     "margin": 0.09,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.04,
+       0.09
+      ]
+     },
+     "byShape": {
+      "boss": 0.01,
+      "squad": 0.01,
+      "swarm": 0.11
+     },
+     "instead": [
+      {
+       "feature": "divine-armageddon-9",
+       "gain": 0.8
+      },
+      {
+       "feature": "eclipse-burst-7",
+       "gain": 0.45
+      },
+      {
+       "feature": "mysterious-repertoire",
+       "gain": 0.1
+      }
+     ]
+    }
+   ]
+  },
+  "magus": {
+   "subclass": "twisting-tree",
+   "feats": [
+    {
+     "id": "maguss-analysis",
+     "slot": 1,
+     "vorp": 0,
+     "margin": 0.01,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       0,
+       0
+      ],
+      "5": [
+       0.01,
+       0.02
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0.02
+     },
+     "instead": []
+    },
+    {
+     "id": "expansive-spellstrike",
+     "slot": 2,
+     "vorp": 0.58,
+     "margin": 0.12,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.27,
+       0.1
+      ],
+      "10": [
+       0.89,
+       0.22
+      ]
+     },
+     "byShape": {
+      "boss": -0.02,
+      "squad": 0.8,
+      "swarm": 0.96
+     },
+     "instead": []
+    },
+    {
+     "id": "force-fang",
+     "slot": 4,
+     "vorp": 0.87,
+     "margin": 0.23,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.67,
+       0.26
+      ],
+      "10": [
+       1.06,
+       0.39
+      ]
+     },
+     "byShape": {
+      "boss": 1.17,
+      "squad": 1.03,
+      "swarm": 0.4
+     },
+     "instead": [
+      {
+       "feature": "spellstrike",
+       "gain": 0.2
+      }
+     ]
+    },
+    {
+     "id": "reactive-strike",
+     "slot": 6,
+     "vorp": 3.39,
+     "margin": 0.32,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       4.23,
+       0.46
+      ],
+      "15": [
+       2.54,
+       0.43
+      ]
+     },
+     "byShape": {
+      "boss": 2.84,
+      "squad": 2.78,
+      "swarm": 4.54
+     },
+     "instead": [
+      {
+       "feature": "spellstrike",
+       "gain": 0.11
+      }
+     ]
+    },
+    {
+     "id": "spell-swipe",
+     "slot": 8,
+     "vorp": 0.77,
+     "margin": 0.16,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.32,
+       0.18
+      ],
+      "15": [
+       1.21,
+       0.27
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0.58,
+      "swarm": 1.72
+     },
+     "instead": []
+    },
+    {
+     "id": "rapid-recharge",
+     "slot": 10,
+     "vorp": 0.48,
+     "margin": 0.21,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.4,
+       0.33
+      ],
+      "15": [
+       0.56,
+       0.25
+      ]
+     },
+     "byShape": {
+      "boss": 0.2,
+      "squad": 0.58,
+      "swarm": 0.67
+     },
+     "instead": []
+    },
+    {
+     "id": "conflux-focus",
+     "slot": 12,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0,
+       0
+      ],
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "hasted-assault",
+     "slot": 14,
+     "vorp": -0.69,
+     "margin": 0.43,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       -1.48,
+       0.67
+      ],
+      "20": [
+       0.09,
+       0.56
+      ]
+     },
+     "byShape": {
+      "boss": -2.27,
+      "squad": -0.72,
+      "swarm": 0.91
+     },
+     "instead": [
+      {
+       "feature": "staff",
+       "gain": 0.18
+      },
+      {
+       "feature": "force-fang",
+       "gain": 0.14
+      }
+     ]
+    },
+    {
+     "id": "resounding-cascade",
+     "slot": 16,
+     "vorp": 0.08,
+     "margin": 0.08,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.08,
+       0.08
+      ]
+     },
+     "byShape": {
+      "boss": 0.06,
+      "squad": 0.05,
+      "swarm": 0.12
+     },
+     "instead": []
+    },
+    {
+     "id": "versatile-spellstrike",
+     "slot": 18,
+     "vorp": -0.01,
+     "margin": 0.02,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       -0.01,
+       0.02
+      ]
+     },
+     "byShape": {
+      "boss": -0.03,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "supreme-spellstrike",
+     "slot": 20,
+     "vorp": 2.1,
+     "margin": 0.49,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       2.1,
+       0.49
+      ]
+     },
+     "byShape": {
+      "boss": 2.44,
+      "squad": 1.73,
+      "swarm": 2.12
+     },
+     "instead": []
+    }
+   ]
+  },
+  "exemplar": {
+   "subclass": "barrows-edge",
+   "feats": [
+    {
+     "id": "energized-spark",
+     "slot": 1,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       0,
+       0
+      ],
+      "5": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "lightning-swap",
+     "slot": 2,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0,
+       0
+      ],
+      "10": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "through-the-needles-eye",
+     "slot": 4,
+     "vorp": 0.3,
+     "margin": 0.28,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.39,
+       0.31
+      ],
+      "10": [
+       0.21,
+       0.46
+      ]
+     },
+     "byShape": {
+      "boss": 0.57,
+      "squad": 0.16,
+      "swarm": 0.16
+     },
+     "instead": [
+      {
+       "feature": "Drink of my Foes",
+       "gain": 0.37
+      },
+      {
+       "feature": "No Scar but This",
+       "gain": 0.22
+      },
+      {
+       "feature": "Battle Hymn to the Lost",
+       "gain": 0.11
+      }
+     ]
+    },
+    {
+     "id": "reactive-strike",
+     "slot": 6,
+     "vorp": 3.34,
+     "margin": 0.3,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       4.03,
+       0.47
+      ],
+      "15": [
+       2.65,
+       0.37
+      ]
+     },
+     "byShape": {
+      "boss": 3.34,
+      "squad": 2.89,
+      "swarm": 3.8
+     },
+     "instead": []
+    },
+    {
+     "id": "battle-hymn-to-the-lost",
+     "slot": 8,
+     "vorp": 0.5,
+     "margin": 0.26,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.8,
+       0.39
+      ],
+      "15": [
+       0.19,
+       0.36
+      ]
+     },
+     "byShape": {
+      "boss": 0.05,
+      "squad": 0.28,
+      "swarm": 1.17
+     },
+     "instead": [
+      {
+       "feature": "temporary Hit Points",
+       "gain": 0.25
+      },
+      {
+       "feature": "Barrow's Edge",
+       "gain": 0.24
+      }
+     ]
+    },
+    {
+     "id": "breath-of-vital-ash",
+     "slot": 10,
+     "vorp": -0.01,
+     "margin": 0.08,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0,
+       0.15
+      ],
+      "15": [
+       -0.02,
+       0.05
+      ]
+     },
+     "byShape": {
+      "boss": 0.04,
+      "squad": 0,
+      "swarm": -0.06
+     },
+     "instead": []
+    },
+    {
+     "id": "compliant-gold",
+     "slot": 12,
+     "vorp": 0.19,
+     "margin": 0.43,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       -0.65,
+       0.6
+      ],
+      "20": [
+       1.04,
+       0.61
+      ]
+     },
+     "byShape": {
+      "boss": -1.06,
+      "squad": -0.27,
+      "swarm": 1.92
+     },
+     "instead": [
+      {
+       "feature": "Barrow's Edge",
+       "gain": 4.46
+      },
+      {
+       "feature": "Heavy is the Crown",
+       "gain": 1.74
+      },
+      {
+       "feature": "No Scar but This",
+       "gain": 0.75
+      }
+     ]
+    },
+    {
+     "id": "flow-of-war",
+     "slot": 14,
+     "vorp": 0.28,
+     "margin": 0.29,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.28,
+       0.41
+      ],
+      "20": [
+       0.28,
+       0.4
+      ]
+     },
+     "byShape": {
+      "boss": 0.29,
+      "squad": 0.34,
+      "swarm": 0.2
+     },
+     "instead": []
+    },
+    {
+     "id": "crown-of-rule",
+     "slot": 16,
+     "vorp": 1.85,
+     "margin": 0.51,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       1.85,
+       0.51
+      ]
+     },
+     "byShape": {
+      "boss": 0.82,
+      "squad": 1.31,
+      "swarm": 3.4
+     },
+     "instead": [
+      {
+       "feature": "Barrow's Edge",
+       "gain": 4.3
+      },
+      {
+       "feature": "healing potion",
+       "gain": 1.76
+      },
+      {
+       "feature": "Topple the Pillar of Heaven",
+       "gain": 1.5
+      }
+     ]
+    },
+    {
+     "id": "eternity-incinerating-blaze",
+     "slot": 18,
+     "vorp": 0.13,
+     "margin": 0.28,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.13,
+       0.28
+      ]
+     },
+     "byShape": {
+      "boss": -0.01,
+      "squad": -0.14,
+      "swarm": 0.55
+     },
+     "instead": [
+      {
+       "feature": "Topple the Pillar of Heaven",
+       "gain": 1.74
+      },
+      {
+       "feature": "Drink of my Foes",
+       "gain": 0.16
+      },
+      {
+       "feature": "Heavy is the Crown",
+       "gain": 0.14
+      }
+     ]
+    },
+    {
+     "id": "exult-in-violence",
+     "slot": 20,
+     "vorp": 0.15,
+     "margin": 0.15,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.15,
+       0.15
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0.2,
+      "swarm": 0.24
+     },
+     "instead": []
+    }
+   ]
+  },
+  "psychic": {
+   "subclass": "the-infinite-eye",
+   "feats": [
+    {
+     "id": "psi-burst",
+     "slot": 2,
+     "vorp": 0.02,
+     "margin": 0.06,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.09,
+       0.06
+      ],
+      "10": [
+       -0.04,
+       0.11
+      ]
+     },
+     "byShape": {
+      "boss": 0.11,
+      "squad": 0.02,
+      "swarm": -0.06
+     },
+     "instead": [
+      {
+       "feature": "restore-the-mind",
+       "gain": 0.12
+      }
+     ]
+    },
+    {
+     "id": "violent-unleash",
+     "slot": 4,
+     "vorp": 2.07,
+     "margin": 0.24,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       1.89,
+       0.24
+      ],
+      "10": [
+       2.25,
+       0.41
+      ]
+     },
+     "byShape": {
+      "boss": 0.07,
+      "squad": 1.83,
+      "swarm": 4.32
+     },
+     "instead": [
+      {
+       "feature": "psi-burst",
+       "gain": 0.26
+      },
+      {
+       "feature": "restore-the-mind",
+       "gain": 0.26
+      },
+      {
+       "feature": "dark-personas-presence",
+       "gain": 0.16
+      }
+     ]
+    },
+    {
+     "id": "parallel-breakthrough",
+     "slot": 6,
+     "vorp": 0.04,
+     "margin": 0.04,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.05,
+       0.08
+      ],
+      "15": [
+       0.03,
+       0.04
+      ]
+     },
+     "byShape": {
+      "boss": -0.02,
+      "squad": 0.06,
+      "swarm": 0.07
+     },
+     "instead": []
+    },
+    {
+     "id": "brain-drain",
+     "slot": 8,
+     "vorp": -0.01,
+     "margin": 0.02,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       -0.01,
+       0.02
+      ],
+      "15": [
+       -0.01,
+       0.03
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": -0.01,
+      "swarm": -0.02
+     },
+     "instead": []
+    },
+    {
+     "id": "dark-personas-presence",
+     "slot": 10,
+     "vorp": 3.26,
+     "margin": 0.32,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       3.5,
+       0.48
+      ],
+      "15": [
+       3.01,
+       0.44
+      ]
+     },
+     "byShape": {
+      "boss": 0.63,
+      "squad": 3.15,
+      "swarm": 5.99
+     },
+     "instead": [
+      {
+       "feature": "fear-4",
+       "gain": 1.82
+      },
+      {
+       "feature": "soothe-5",
+       "gain": 0.12
+      }
+     ]
+    },
+    {
+     "id": "amp-focus",
+     "slot": 12,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0,
+       0
+      ],
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "conscious-spell-specialization",
+     "slot": 14,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0,
+       0
+      ],
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "wandering-thoughts",
+     "slot": 16,
+     "vorp": -0.01,
+     "margin": 0.32,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       -0.01,
+       0.32
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": -0.02,
+      "swarm": -0.03
+     },
+     "instead": [
+      {
+       "feature": "violent-unleash",
+       "gain": 0.55
+      },
+      {
+       "feature": "restore-the-mind",
+       "gain": 0.38
+      },
+      {
+       "feature": "dark-personas-presence",
+       "gain": 0.12
+      }
+     ]
+    },
+    {
+     "id": "twin-psyche",
+     "slot": 18,
+     "vorp": 0.33,
+     "margin": 0.18,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.33,
+       0.18
+      ]
+     },
+     "byShape": {
+      "boss": 0.21,
+      "squad": 0.32,
+      "swarm": 0.47
+     },
+     "instead": [
+      {
+       "feature": "violent-unleash",
+       "gain": 0.4
+      },
+      {
+       "feature": "fear-4",
+       "gain": 0.12
+      }
+     ]
+    },
+    {
+     "id": "mind-over-matter",
+     "slot": 20,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    }
+   ]
+  },
+  "druid": {
+   "subclass": "cultivation",
+   "feats": [
+    {
+     "id": "widen-spell",
+     "slot": 1,
+     "vorp": 0.15,
+     "margin": 0.06,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       0,
+       0
+      ],
+      "5": [
+       0.3,
+       0.13
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0.05,
+      "swarm": 0.41
+     },
+     "instead": [
+      {
+       "feature": "lightning-bolt-3",
+       "gain": 0.12
+      }
+     ]
+    },
+    {
+     "id": "order-explorer",
+     "slot": 2,
+     "vorp": 1.23,
+     "margin": 0.25,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.82,
+       0.25
+      ],
+      "10": [
+       1.64,
+       0.44
+      ]
+     },
+     "byShape": {
+      "boss": 1.97,
+      "squad": 1.23,
+      "swarm": 0.49
+     },
+     "instead": [
+      {
+       "feature": "electric-arc-5",
+       "gain": 0.44
+      },
+      {
+       "feature": "electric-arc-3",
+       "gain": 0.28
+      },
+      {
+       "feature": "lightning-bolt-3",
+       "gain": 0.26
+      }
+     ]
+    },
+    {
+     "id": "order-magic",
+     "slot": 4,
+     "vorp": 1.23,
+     "margin": 0.25,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.82,
+       0.25
+      ],
+      "10": [
+       1.64,
+       0.44
+      ]
+     },
+     "byShape": {
+      "boss": 1.97,
+      "squad": 1.23,
+      "swarm": 0.49
+     },
+     "instead": [
+      {
+       "feature": "electric-arc-5",
+       "gain": 0.44
+      },
+      {
+       "feature": "electric-arc-3",
+       "gain": 0.28
+      },
+      {
+       "feature": "lightning-bolt-3",
+       "gain": 0.26
+      }
+     ]
+    },
+    {
+     "id": "reach-spell",
+     "slot": 6,
+     "vorp": 1.55,
+     "margin": 0.38,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       2.14,
+       0.6
+      ],
+      "15": [
+       0.96,
+       0.48
+      ]
+     },
+     "byShape": {
+      "boss": 3.35,
+      "squad": 1.28,
+      "swarm": 0.03
+     },
+     "instead": [
+      {
+       "feature": "chain-lightning-6",
+       "gain": 0.52
+      },
+      {
+       "feature": "sunburst-7",
+       "gain": 0.45
+      },
+      {
+       "feature": "lightning-bolt-3",
+       "gain": 0.4
+      }
+     ]
+    },
+    {
+     "id": "wind-caller",
+     "slot": 8,
+     "vorp": 0.12,
+     "margin": 0.06,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.23,
+       0.1
+      ],
+      "15": [
+       0,
+       0.05
+      ]
+     },
+     "byShape": {
+      "boss": 0.11,
+      "squad": 0.23,
+      "swarm": 0.01
+     },
+     "instead": []
+    },
+    {
+     "id": "overwhelming-energy",
+     "slot": 10,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0,
+       0.01
+      ],
+      "15": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "primal-focus",
+     "slot": 12,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0,
+       0
+      ],
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "sow-spell",
+     "slot": 14,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0,
+       0
+      ],
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "effortless-concentration",
+     "slot": 16,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "primal-aegis",
+     "slot": 18,
+     "vorp": 3.13,
+     "margin": 0.56,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       3.13,
+       0.56
+      ]
+     },
+     "byShape": {
+      "boss": 1.84,
+      "squad": 3.75,
+      "swarm": 3.81
+     },
+     "instead": [
+      {
+       "feature": "heal-8",
+       "gain": 0.14
+      }
+     ]
+    },
+    {
+     "id": "hierophants-power",
+     "slot": 20,
+     "vorp": 0.33,
+     "margin": 0.22,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.33,
+       0.22
+      ]
+     },
+     "byShape": {
+      "boss": 0.16,
+      "squad": 0.22,
+      "swarm": 0.6
+     },
+     "instead": [
+      {
+       "feature": "sunburst-7",
+       "gain": 0.62
+      },
+      {
+       "feature": "howling-blizzard-5",
+       "gain": 0.48
+      },
+      {
+       "feature": "tempest-surge-10",
+       "gain": 0.43
+      }
+     ]
+    }
+   ]
+  },
+  "thaumaturge": {
+   "subclass": "chalice",
+   "feats": [
+    {
+     "id": "diverse-lore",
+     "slot": 1,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       0,
+       0
+      ],
+      "5": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "esoteric-warden",
+     "slot": 2,
+     "vorp": 0.97,
+     "margin": 0.24,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.48,
+       0.21
+      ],
+      "10": [
+       1.46,
+       0.42
+      ]
+     },
+     "byShape": {
+      "boss": 0.49,
+      "squad": 1.59,
+      "swarm": 0.82
+     },
+     "instead": []
+    },
+    {
+     "id": "paired-link",
+     "slot": 4,
+     "vorp": 0,
+     "margin": 0.09,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.03,
+       0.13
+      ],
+      "10": [
+       -0.03,
+       0.13
+      ]
+     },
+     "byShape": {
+      "boss": -0.07,
+      "squad": 0.07,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "sympathetic-vulnerabilities",
+     "slot": 6,
+     "vorp": 0.08,
+     "margin": 0.08,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.03,
+       0.08
+      ],
+      "15": [
+       0.14,
+       0.14
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0.05,
+      "swarm": 0.19
+     },
+     "instead": []
+    },
+    {
+     "id": "root-to-life",
+     "slot": 8,
+     "vorp": -0.11,
+     "margin": 0.09,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       -0.03,
+       0.11
+      ],
+      "15": [
+       -0.18,
+       0.15
+      ]
+     },
+     "byShape": {
+      "boss": 0.02,
+      "squad": -0.19,
+      "swarm": -0.16
+     },
+     "instead": [
+      {
+       "feature": "longsword",
+       "gain": 0.33
+      }
+     ]
+    },
+    {
+     "id": "twin-weakness",
+     "slot": 10,
+     "vorp": 0.36,
+     "margin": 0.12,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.5,
+       0.2
+      ],
+      "15": [
+       0.22,
+       0.14
+      ]
+     },
+     "byShape": {
+      "boss": 1.2,
+      "squad": -0.09,
+      "swarm": -0.04
+     },
+     "instead": [
+      {
+       "feature": "temporary Hit Points",
+       "gain": 0.24
+      }
+     ]
+    },
+    {
+     "id": "shared-warding",
+     "slot": 12,
+     "vorp": 2.77,
+     "margin": 0.34,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       2.53,
+       0.48
+      ],
+      "20": [
+       3.02,
+       0.47
+      ]
+     },
+     "byShape": {
+      "boss": 0.44,
+      "squad": 2.95,
+      "swarm": 4.94
+     },
+     "instead": [
+      {
+       "feature": "longsword",
+       "gain": 0.25
+      },
+      {
+       "feature": "amulets-abeyance",
+       "gain": 0.17
+      }
+     ]
+    },
+    {
+     "id": "esoteric-reflexes",
+     "slot": 14,
+     "vorp": 1.38,
+     "margin": 0.21,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       1.31,
+       0.3
+      ],
+      "20": [
+       1.45,
+       0.29
+      ]
+     },
+     "byShape": {
+      "boss": 2.12,
+      "squad": 1.4,
+      "swarm": 0.61
+     },
+     "instead": [
+      {
+       "feature": "drink-from-the-chalice",
+       "gain": 0.14
+      }
+     ]
+    },
+    {
+     "id": "implements-flight",
+     "slot": 16,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "implements-assault",
+     "slot": 18,
+     "vorp": 0.15,
+     "margin": 0.35,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.15,
+       0.35
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0.48,
+      "swarm": -0.04
+     },
+     "instead": [
+      {
+       "feature": "esoteric-warden",
+       "gain": 2.77
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.53
+      },
+      {
+       "feature": "amulets-abeyance",
+       "gain": 0.4
+      }
+     ]
+    },
+    {
+     "id": "wonder-worker",
+     "slot": 20,
+     "vorp": 3.05,
+     "margin": 0.64,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       3.05,
+       0.64
+      ]
+     },
+     "byShape": {
+      "boss": 0.49,
+      "squad": 3.25,
+      "swarm": 5.41
+     },
+     "instead": [
+      {
+       "feature": "longsword",
+       "gain": 12.48
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.65
+      },
+      {
+       "feature": "twin-weakness",
+       "gain": 0.41
+      }
+     ]
+    }
+   ]
+  },
+  "champion": {
+   "subclass": "liberation",
+   "feats": [
+    {
+     "id": "faithful-steed",
+     "slot": 1,
+     "vorp": 0.31,
+     "margin": 0.56,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       -0.08,
+       0.83
+      ],
+      "5": [
+       0.71,
+       0.75
+      ]
+     },
+     "byShape": {
+      "boss": 0.79,
+      "squad": 0.51,
+      "swarm": -0.36
+     },
+     "instead": [
+      {
+       "feature": "longsword",
+       "gain": 0.93
+      }
+     ]
+    },
+    {
+     "id": "divine-grace",
+     "slot": 2,
+     "vorp": 0.06,
+     "margin": 0.09,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.09,
+       0.1
+      ],
+      "10": [
+       0.03,
+       0.16
+      ]
+     },
+     "byShape": {
+      "boss": 0.12,
+      "squad": -0.03,
+      "swarm": 0.1
+     },
+     "instead": []
+    },
+    {
+     "id": "aura-of-courage",
+     "slot": 4,
+     "vorp": 0.24,
+     "margin": 0.12,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.07,
+       0.09
+      ],
+      "10": [
+       0.4,
+       0.22
+      ]
+     },
+     "byShape": {
+      "boss": 0.19,
+      "squad": 0.37,
+      "swarm": 0.15
+     },
+     "instead": []
+    },
+    {
+     "id": "shield-warden",
+     "slot": 6,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0,
+       0
+      ],
+      "15": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "reactive-strike",
+     "slot": 8,
+     "vorp": 1.78,
+     "margin": 0.27,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       1.86,
+       0.42
+      ],
+      "15": [
+       1.7,
+       0.33
+      ]
+     },
+     "byShape": {
+      "boss": 2.11,
+      "squad": 1.78,
+      "swarm": 1.47
+     },
+     "instead": [
+      {
+       "feature": "liberation-reaction",
+       "gain": 0.86
+      }
+     ]
+    },
+    {
+     "id": "shield-of-reckoning",
+     "slot": 10,
+     "vorp": 0.11,
+     "margin": 0.06,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.14,
+       0.1
+      ],
+      "15": [
+       0.07,
+       0.06
+      ]
+     },
+     "byShape": {
+      "boss": 0.1,
+      "squad": 0.13,
+      "swarm": 0.09
+     },
+     "instead": []
+    },
+    {
+     "id": "expand-aura",
+     "slot": 12,
+     "vorp": 1.34,
+     "margin": 0.36,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.9,
+       0.51
+      ],
+      "20": [
+       1.77,
+       0.51
+      ]
+     },
+     "byShape": {
+      "boss": 0.76,
+      "squad": 1.46,
+      "swarm": 1.8
+     },
+     "instead": [
+      {
+       "feature": "longsword",
+       "gain": 2.37
+      },
+      {
+       "feature": "divine-grace",
+       "gain": 0.23
+      },
+      {
+       "feature": "shield-block",
+       "gain": 0.11
+      }
+     ]
+    },
+    {
+     "id": "divine-reflexes",
+     "slot": 14,
+     "vorp": 3,
+     "margin": 0.29,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       2.98,
+       0.41
+      ],
+      "20": [
+       3.02,
+       0.42
+      ]
+     },
+     "byShape": {
+      "boss": 2.08,
+      "squad": 2.73,
+      "swarm": 4.19
+     },
+     "instead": []
+    },
+    {
+     "id": "smite",
+     "slot": 16,
+     "vorp": -0.03,
+     "margin": 0.05,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       -0.03,
+       0.05
+      ]
+     },
+     "byShape": {
+      "boss": -0.08,
+      "squad": 0,
+      "swarm": 0.01
+     },
+     "instead": [
+      {
+       "feature": "longsword",
+       "gain": 0.13
+      }
+     ]
+    },
+    {
+     "id": "swift-retribution",
+     "slot": 18,
+     "vorp": 1.9,
+     "margin": 0.38,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       1.9,
+       0.38
+      ]
+     },
+     "byShape": {
+      "boss": 0.95,
+      "squad": 1.76,
+      "swarm": 3
+     },
+     "instead": []
+    },
+    {
+     "id": "shield-paragon",
+     "slot": 20,
+     "vorp": 1.28,
+     "margin": 0.4,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       1.28,
+       0.4
+      ]
+     },
+     "byShape": {
+      "boss": 0.78,
+      "squad": 0.85,
+      "swarm": 2.21
+     },
+     "instead": [
+      {
+       "feature": "liberation-reaction",
+       "gain": 0.21
+      },
+      {
+       "feature": "divine-grace",
+       "gain": 0.15
+      }
+     ]
+    }
+   ]
+  },
+  "sorcerer": {
+   "subclass": "undead",
+   "feats": [
+    {
+     "id": "widen-spell",
+     "slot": 1,
+     "vorp": 0.34,
+     "margin": 0.16,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       0,
+       0
+      ],
+      "5": [
+       0.67,
+       0.33
+      ]
+     },
+     "byShape": {
+      "boss": 0.06,
+      "squad": 0.14,
+      "swarm": 0.81
+     },
+     "instead": []
+    },
+    {
+     "id": "anoint-ally",
+     "slot": 2,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0,
+       0
+      ],
+      "10": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "evolution",
+     "slot": 4,
+     "vorp": 0.28,
+     "margin": 0.11,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.36,
+       0.17
+      ],
+      "10": [
+       0.19,
+       0.14
+      ]
+     },
+     "byShape": {
+      "boss": 0.59,
+      "squad": 0.13,
+      "swarm": 0.11
+     },
+     "instead": [
+      {
+       "feature": "heal-4",
+       "gain": 1.17
+      },
+      {
+       "feature": "heal-2",
+       "gain": 0.45
+      }
+     ]
+    },
+    {
+     "id": "advanced-bloodline",
+     "slot": 6,
+     "vorp": 1.48,
+     "margin": 0.25,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       1.81,
+       0.39
+      ],
+      "15": [
+       1.15,
+       0.31
+      ]
+     },
+     "byShape": {
+      "boss": 0.73,
+      "squad": 1.92,
+      "swarm": 1.78
+     },
+     "instead": []
+    },
+    {
+     "id": "explosion-of-power",
+     "slot": 8,
+     "vorp": 0.55,
+     "margin": 0.14,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.91,
+       0.24
+      ],
+      "15": [
+       0.19,
+       0.15
+      ]
+     },
+     "byShape": {
+      "boss": 0.01,
+      "squad": 0.31,
+      "swarm": 1.34
+     },
+     "instead": [
+      {
+       "feature": "blood-magic-undead",
+       "gain": 0.29
+      }
+     ]
+    },
+    {
+     "id": "quickened-casting",
+     "slot": 10,
+     "vorp": 2.76,
+     "margin": 0.43,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       2.85,
+       0.62
+      ],
+      "15": [
+       2.67,
+       0.61
+      ]
+     },
+     "byShape": {
+      "boss": 2.87,
+      "squad": 1.93,
+      "swarm": 3.48
+     },
+     "instead": [
+      {
+       "feature": "drain-life-8",
+       "gain": 0.38
+      },
+      {
+       "feature": "eclipse-burst-7",
+       "gain": 0.35
+      },
+      {
+       "feature": "heal-evolution-8",
+       "gain": 0.33
+      }
+     ]
+    },
+    {
+     "id": "bloodline-resistance",
+     "slot": 12,
+     "vorp": 1.51,
+     "margin": 0.27,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       1.22,
+       0.36
+      ],
+      "20": [
+       1.81,
+       0.41
+      ]
+     },
+     "byShape": {
+      "boss": 0.6,
+      "squad": 1.64,
+      "swarm": 2.31
+     },
+     "instead": []
+    },
+    {
+     "id": "reflect-harm",
+     "slot": 14,
+     "vorp": -0.04,
+     "margin": 0.03,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       -0.03,
+       0.04
+      ],
+      "20": [
+       -0.05,
+       0.06
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": -0.01,
+      "swarm": -0.11
+     },
+     "instead": []
+    },
+    {
+     "id": "greater-vital-evolution",
+     "slot": 16,
+     "vorp": 0.03,
+     "margin": 0.07,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.03,
+       0.07
+      ]
+     },
+     "byShape": {
+      "boss": 0.17,
+      "squad": -0.09,
+      "swarm": 0
+     },
+     "instead": [
+      {
+       "feature": "divine-decree-7",
+       "gain": 0.54
+      },
+      {
+       "feature": "heal-evolution-9",
+       "gain": 0.23
+      },
+      {
+       "feature": "revival-10",
+       "gain": 0.14
+      }
+     ]
+    },
+    {
+     "id": "echoing-spell",
+     "slot": 18,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "bloodline-perfection",
+     "slot": 20,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    }
+   ]
+  },
+  "cleric": {
+   "subclass": "warpriest",
+   "feats": [
+    {
+     "id": "healing-hands",
+     "slot": 1,
+     "vorp": 0.14,
+     "margin": 0.13,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       0.09,
+       0.13
+      ],
+      "5": [
+       0.18,
+       0.22
+      ]
+     },
+     "byShape": {
+      "boss": 0.39,
+      "squad": -0.02,
+      "swarm": 0.04
+     },
+     "instead": []
+    },
+    {
+     "id": "warpriests-armor",
+     "slot": 2,
+     "vorp": 1.58,
+     "margin": 0.32,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.78,
+       0.32
+      ],
+      "10": [
+       2.38,
+       0.55
+      ]
+     },
+     "byShape": {
+      "boss": 1.6,
+      "squad": 1.85,
+      "swarm": 1.29
+     },
+     "instead": [
+      {
+       "feature": "restorative-strike",
+       "gain": 0.24
+      }
+     ]
+    },
+    {
+     "id": "restorative-strike",
+     "slot": 4,
+     "vorp": 0.13,
+     "margin": 0.11,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.14,
+       0.13
+      ],
+      "10": [
+       0.13,
+       0.19
+      ]
+     },
+     "byShape": {
+      "boss": 0.18,
+      "squad": 0.17,
+      "swarm": 0.04
+     },
+     "instead": [
+      {
+       "feature": "heal",
+       "gain": 0.43
+      },
+      {
+       "feature": "greatsword",
+       "gain": 0.31
+      }
+     ]
+    },
+    {
+     "id": "divine-rebuttal",
+     "slot": 6,
+     "vorp": 0.57,
+     "margin": 0.16,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.5,
+       0.21
+      ],
+      "15": [
+       0.63,
+       0.25
+      ]
+     },
+     "byShape": {
+      "boss": 0.48,
+      "squad": 0.69,
+      "swarm": 0.52
+     },
+     "instead": []
+    },
+    {
+     "id": "emblazon-armament",
+     "slot": 8,
+     "vorp": 0.25,
+     "margin": 0.15,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.43,
+       0.28
+      ],
+      "15": [
+       0.06,
+       0.13
+      ]
+     },
+     "byShape": {
+      "boss": 0.22,
+      "squad": 0.18,
+      "swarm": 0.34
+     },
+     "instead": [
+      {
+       "feature": "defensive-recovery",
+       "gain": 0.1
+      }
+     ]
+    },
+    {
+     "id": "replenishment-of-war",
+     "slot": 10,
+     "vorp": 0.63,
+     "margin": 0.17,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.76,
+       0.27
+      ],
+      "15": [
+       0.5,
+       0.19
+      ]
+     },
+     "byShape": {
+      "boss": 0.26,
+      "squad": 0.63,
+      "swarm": 0.99
+     },
+     "instead": []
+    },
+    {
+     "id": "defensive-recovery",
+     "slot": 12,
+     "vorp": 0.1,
+     "margin": 0.15,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.19,
+       0.23
+      ],
+      "20": [
+       0,
+       0.2
+      ]
+     },
+     "byShape": {
+      "boss": -0.23,
+      "squad": -0.08,
+      "swarm": 0.61
+     },
+     "instead": [
+      {
+       "feature": "heal",
+       "gain": 3.3
+      },
+      {
+       "feature": "fast-channel",
+       "gain": 1.13
+      },
+      {
+       "feature": "greatsword",
+       "gain": 0.55
+      }
+     ]
+    },
+    {
+     "id": "fast-channel",
+     "slot": 14,
+     "vorp": 0.63,
+     "margin": 0.21,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.68,
+       0.29
+      ],
+      "20": [
+       0.58,
+       0.29
+      ]
+     },
+     "byShape": {
+      "boss": 0.7,
+      "squad": 1.09,
+      "swarm": 0.1
+     },
+     "instead": [
+      {
+       "feature": "heal",
+       "gain": 14.25
+      },
+      {
+       "feature": "defensive-recovery",
+       "gain": 1.26
+      },
+      {
+       "feature": "restorative-strike",
+       "gain": 0.44
+      }
+     ]
+    },
+    {
+     "id": "eternal-blessing",
+     "slot": 16,
+     "vorp": 0.76,
+     "margin": 0.3,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.76,
+       0.3
+      ]
+     },
+     "byShape": {
+      "boss": 1.12,
+      "squad": 0.91,
+      "swarm": 0.24
+     },
+     "instead": [
+      {
+       "feature": "defensive-recovery",
+       "gain": 0.71
+      },
+      {
+       "feature": "fast-channel",
+       "gain": 0.38
+      },
+      {
+       "feature": "bless",
+       "gain": 0.12
+      }
+     ]
+    },
+    {
+     "id": "inviolable",
+     "slot": 18,
+     "vorp": 1.31,
+     "margin": 0.31,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       1.31,
+       0.31
+      ]
+     },
+     "byShape": {
+      "boss": 1.65,
+      "squad": 0.89,
+      "swarm": 1.38
+     },
+     "instead": [
+      {
+       "feature": "greatsword",
+       "gain": 0.12
+      }
+     ]
+    },
+    {
+     "id": "avatars-protection",
+     "slot": 20,
+     "vorp": 2.75,
+     "margin": 0.38,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       2.75,
+       0.38
+      ]
+     },
+     "byShape": {
+      "boss": 4.22,
+      "squad": 2.46,
+      "swarm": 1.58
+     },
+     "instead": [
+      {
+       "feature": "divine-rebuttal",
+       "gain": 0.33
+      },
+      {
+       "feature": "restorative-strike",
+       "gain": 0.11
+      }
+     ]
+    }
+   ]
+  },
+  "gunslinger": {
+   "subclass": "pistolero",
+   "feats": [
+    {
+     "id": "cover-fire",
+     "slot": 1,
+     "vorp": 0.27,
+     "margin": 0.09,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       0.31,
+       0.11
+      ],
+      "5": [
+       0.24,
+       0.13
+      ]
+     },
+     "byShape": {
+      "boss": 0.42,
+      "squad": 0.21,
+      "swarm": 0.2
+     },
+     "instead": [
+      {
+       "feature": "dueling-pistol",
+       "gain": 1.8
+      }
+     ]
+    },
+    {
+     "id": "pistol-twirl",
+     "slot": 2,
+     "vorp": 0,
+     "margin": 0.02,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       -0.01,
+       0.05
+      ],
+      "10": [
+       0,
+       0.01
+      ]
+     },
+     "byShape": {
+      "boss": -0.01,
+      "squad": 0,
+      "swarm": 0.01
+     },
+     "instead": []
+    },
+    {
+     "id": "running-reload",
+     "slot": 4,
+     "vorp": 0.04,
+     "margin": 0.06,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.07,
+       0.08
+      ],
+      "10": [
+       0,
+       0.09
+      ]
+     },
+     "byShape": {
+      "boss": 0.02,
+      "squad": 0.08,
+      "swarm": 0.03
+     },
+     "instead": []
+    },
+    {
+     "id": "pistoleros-challenge",
+     "slot": 6,
+     "vorp": 0.01,
+     "margin": 0.03,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.01,
+       0.05
+      ],
+      "15": [
+       0,
+       0.02
+      ]
+     },
+     "byShape": {
+      "boss": -0.01,
+      "squad": 0.03,
+      "swarm": -0.01
+     },
+     "instead": []
+    },
+    {
+     "id": "grit-and-tenacity",
+     "slot": 8,
+     "vorp": 0.52,
+     "margin": 0.17,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.34,
+       0.21
+      ],
+      "15": [
+       0.7,
+       0.26
+      ]
+     },
+     "byShape": {
+      "boss": 0.44,
+      "squad": 0.35,
+      "swarm": 0.76
+     },
+     "instead": []
+    },
+    {
+     "id": "called-shot",
+     "slot": 10,
+     "vorp": -2.07,
+     "margin": 0.43,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       -2.92,
+       0.62
+      ],
+      "15": [
+       -1.23,
+       0.59
+      ]
+     },
+     "byShape": {
+      "boss": -0.41,
+      "squad": -2.4,
+      "swarm": -3.4
+     },
+     "instead": [
+      {
+       "feature": "dueling-pistol",
+       "gain": 14.2
+      },
+      {
+       "feature": "Cover Fire",
+       "gain": 5.81
+      },
+      {
+       "feature": "Dance of Thunder",
+       "gain": 2.6
+      }
+     ]
+    },
+    {
+     "id": "unshakable-grit",
+     "slot": 12,
+     "vorp": 0.06,
+     "margin": 0.06,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.08,
+       0.09
+      ],
+      "20": [
+       0.03,
+       0.08
+      ]
+     },
+     "byShape": {
+      "boss": 0.02,
+      "squad": 0.07,
+      "swarm": 0.08
+     },
+     "instead": []
+    },
+    {
+     "id": "dance-of-thunder",
+     "slot": 14,
+     "vorp": 0.12,
+     "margin": 0.16,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.14,
+       0.22
+      ],
+      "20": [
+       0.09,
+       0.23
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0.34
+     },
+     "instead": [
+      {
+       "feature": "Called Shot",
+       "gain": 1.95
+      },
+      {
+       "feature": "dueling-pistol",
+       "gain": 0.87
+      },
+      {
+       "feature": "Cover Fire",
+       "gain": 0.57
+      }
+     ]
+    },
+    {
+     "id": "hair-trigger",
+     "slot": 16,
+     "vorp": 0.9,
+     "margin": 0.52,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.9,
+       0.52
+      ]
+     },
+     "byShape": {
+      "boss": 0.84,
+      "squad": 1.31,
+      "swarm": 0.56
+     },
+     "instead": [
+      {
+       "feature": "Cover Fire",
+       "gain": 2.23
+      },
+      {
+       "feature": "dueling-pistol",
+       "gain": 1.52
+      }
+     ]
+    },
+    {
+     "id": "piercing-critical",
+     "slot": 18,
+     "vorp": 0.36,
+     "margin": 0.11,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.36,
+       0.11
+      ]
+     },
+     "byShape": {
+      "boss": 0.96,
+      "squad": 0.1,
+      "swarm": 0.03
+     },
+     "instead": []
+    },
+    {
+     "id": "perfect-readiness",
+     "slot": 20,
+     "vorp": 2.71,
+     "margin": 0.49,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       2.71,
+       0.49
+      ]
+     },
+     "byShape": {
+      "boss": 2.11,
+      "squad": 1.94,
+      "swarm": 4.09
+     },
+     "instead": [
+      {
+       "feature": "Called Shot",
+       "gain": 1.73
+      },
+      {
+       "feature": "Raconteur's Reload",
+       "gain": 1.04
+      },
+      {
+       "feature": "gunslinger-pistolero: a die changed",
+       "gain": 0.16
+      }
+     ]
+    }
+   ]
+  },
+  "alchemist": {
+   "subclass": "toxicologist",
+   "feats": [
+    {
+     "id": "quick-bomber",
+     "slot": 1,
+     "vorp": 2.52,
+     "margin": 0.29,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       1.67,
+       0.4
+      ],
+      "5": [
+       3.36,
+       0.43
+      ]
+     },
+     "byShape": {
+      "boss": 3.56,
+      "squad": 2.08,
+      "swarm": 1.92
+     },
+     "instead": [
+      {
+       "feature": "toxic-shot",
+       "gain": 0.51
+      },
+      {
+       "feature": "elixir-of-life",
+       "gain": 0.21
+      }
+     ]
+    },
+    {
+     "id": "pernicious-poison",
+     "slot": 2,
+     "vorp": 0.2,
+     "margin": 0.14,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.09,
+       0.14
+      ],
+      "10": [
+       0.31,
+       0.23
+      ]
+     },
+     "byShape": {
+      "boss": 0.18,
+      "squad": 0.25,
+      "swarm": 0.15
+     },
+     "instead": []
+    },
+    {
+     "id": "efficient-alchemy-alchemist",
+     "slot": 4,
+     "vorp": 0.11,
+     "margin": 0.17,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.08,
+       0.19
+      ],
+      "10": [
+       0.13,
+       0.27
+      ]
+     },
+     "byShape": {
+      "boss": 0.22,
+      "squad": 0.26,
+      "swarm": -0.16
+     },
+     "instead": [
+      {
+       "feature": "versatile-vials",
+       "gain": 0.3
+      },
+      {
+       "feature": "toxic-shot",
+       "gain": 0.17
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.13
+      }
+     ]
+    },
+    {
+     "id": "sticky-poison",
+     "slot": 6,
+     "vorp": 0.12,
+     "margin": 0.14,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.19,
+       0.23
+      ],
+      "15": [
+       0.06,
+       0.16
+      ]
+     },
+     "byShape": {
+      "boss": 0.06,
+      "squad": 0.08,
+      "swarm": 0.23
+     },
+     "instead": [
+      {
+       "feature": "versatile-vials",
+       "gain": 0.11
+      }
+     ]
+    },
+    {
+     "id": "pinpoint-poisoner",
+     "slot": 8,
+     "vorp": 0.02,
+     "margin": 0.07,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0,
+       0
+      ],
+      "15": [
+       0.04,
+       0.14
+      ]
+     },
+     "byShape": {
+      "boss": 0.02,
+      "squad": 0.06,
+      "swarm": -0.02
+     },
+     "instead": []
+    },
+    {
+     "id": "advanced-efficient-alchemy",
+     "slot": 10,
+     "vorp": 0.09,
+     "margin": 0.13,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.04,
+       0.19
+      ],
+      "15": [
+       0.14,
+       0.18
+      ]
+     },
+     "byShape": {
+      "boss": 0.16,
+      "squad": 0.12,
+      "swarm": -0.02
+     },
+     "instead": [
+      {
+       "feature": "clubhead-poison",
+       "gain": 0.26
+      },
+      {
+       "feature": "pummel-growth-toxin",
+       "gain": 0.12
+      }
+     ]
+    },
+    {
+     "id": "tenacious-toxins",
+     "slot": 12,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0,
+       0
+      ],
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "double-poison",
+     "slot": 14,
+     "vorp": 0.53,
+     "margin": 0.31,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       -0.17,
+       0.47
+      ],
+      "20": [
+       1.22,
+       0.41
+      ]
+     },
+     "byShape": {
+      "boss": 0.28,
+      "squad": 0.53,
+      "swarm": 0.76
+     },
+     "instead": [
+      {
+       "feature": "pale-fade",
+       "gain": 3.28
+      },
+      {
+       "feature": "skunk-bomb",
+       "gain": 1.59
+      },
+      {
+       "feature": "clubhead-poison",
+       "gain": 1.29
+      }
+     ]
+    },
+    {
+     "id": "debilitating-bomb",
+     "slot": 16,
+     "vorp": 0.14,
+     "margin": 0.25,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.14,
+       0.25
+      ]
+     },
+     "byShape": {
+      "boss": -0.09,
+      "squad": 0.06,
+      "swarm": 0.46
+     },
+     "instead": [
+      {
+       "feature": "mega-bomb",
+       "gain": 0.52
+      }
+     ]
+    },
+    {
+     "id": "miracle-worker",
+     "slot": 18,
+     "vorp": 0,
+     "margin": 0.02,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0.02
+      ]
+     },
+     "byShape": {
+      "boss": 0.02,
+      "squad": -0.01,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "mega-bomb",
+     "slot": 20,
+     "vorp": 1.05,
+     "margin": 0.44,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       1.05,
+       0.44
+      ]
+     },
+     "byShape": {
+      "boss": -0.12,
+      "squad": 0.95,
+      "swarm": 2.32
+     },
+     "instead": [
+      {
+       "feature": "toxic-shot",
+       "gain": 2.2
+      },
+      {
+       "feature": "pale-fade",
+       "gain": 1.63
+      },
+      {
+       "feature": "skunk-bomb",
+       "gain": 0.93
+      }
+     ]
+    }
+   ]
+  },
+  "monk": {
+   "subclass": "mountain",
+   "feats": [
+    {
+     "id": "mountain-stance",
+     "slot": 1,
+     "vorp": -1.77,
+     "margin": 0.47,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       -3.93,
+       0.72
+      ],
+      "5": [
+       0.38,
+       0.6
+      ]
+     },
+     "byShape": {
+      "boss": -2.24,
+      "squad": -2.03,
+      "swarm": -1.05
+     },
+     "instead": [
+      {
+       "feature": "fist",
+       "gain": 9.44
+      }
+     ]
+    },
+    {
+     "id": "stunning-blows",
+     "slot": 2,
+     "vorp": 0.23,
+     "margin": 0.22,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.22,
+       0.19
+      ],
+      "10": [
+       0.24,
+       0.39
+      ]
+     },
+     "byShape": {
+      "boss": 0.1,
+      "squad": 0.3,
+      "swarm": 0.29
+     },
+     "instead": [
+      {
+       "feature": "advanced-qi-spells",
+       "gain": 0.46
+      }
+     ]
+    },
+    {
+     "id": "qi-spells",
+     "slot": 4,
+     "vorp": 1.45,
+     "margin": 0.3,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.92,
+       0.24
+      ],
+      "10": [
+       1.98,
+       0.55
+      ]
+     },
+     "byShape": {
+      "boss": 1.93,
+      "squad": 1.57,
+      "swarm": 0.85
+     },
+     "instead": [
+      {
+       "feature": "advanced-qi-spells",
+       "gain": 0.57
+      }
+     ]
+    },
+    {
+     "id": "mountain-stronghold",
+     "slot": 6,
+     "vorp": 1.61,
+     "margin": 0.25,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       3.21,
+       0.5
+      ],
+      "15": [
+       0.02,
+       0.03
+      ]
+     },
+     "byShape": {
+      "boss": 0.62,
+      "squad": 1.37,
+      "swarm": 2.86
+     },
+     "instead": [
+      {
+       "feature": "harmonize-self",
+       "gain": 0.11
+      }
+     ]
+    },
+    {
+     "id": "advanced-qi-spells",
+     "slot": 8,
+     "vorp": 2.18,
+     "margin": 0.48,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       2.26,
+       0.73
+      ],
+      "15": [
+       2.1,
+       0.63
+      ]
+     },
+     "byShape": {
+      "boss": 0.07,
+      "squad": 1.51,
+      "swarm": 4.95
+     },
+     "instead": [
+      {
+       "feature": "falling-stone",
+       "gain": 7.58
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.68
+      },
+      {
+       "feature": "stunning-blows",
+       "gain": 0.58
+      }
+     ]
+    },
+    {
+     "id": "harmonize-self",
+     "slot": 10,
+     "vorp": 2.5,
+     "margin": 0.37,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       3.76,
+       0.56
+      ],
+      "15": [
+       1.24,
+       0.47
+      ]
+     },
+     "byShape": {
+      "boss": 2.94,
+      "squad": 2.02,
+      "swarm": 2.54
+     },
+     "instead": [
+      {
+       "feature": "healing potion",
+       "gain": 0.48
+      },
+      {
+       "feature": "falling-stone",
+       "gain": 0.15
+      }
+     ]
+    },
+    {
+     "id": "meditative-focus",
+     "slot": 12,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0,
+       0
+      ],
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "mountain-quake",
+     "slot": 14,
+     "vorp": 1.11,
+     "margin": 0.39,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       1.42,
+       0.57
+      ],
+      "20": [
+       0.8,
+       0.52
+      ]
+     },
+     "byShape": {
+      "boss": 0.45,
+      "squad": 1.27,
+      "swarm": 1.61
+     },
+     "instead": [
+      {
+       "feature": "advanced-qi-spells",
+       "gain": 4.27
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.59
+      },
+      {
+       "feature": "stunning-blows",
+       "gain": 0.22
+      }
+     ]
+    },
+    {
+     "id": "winding-flow",
+     "slot": 16,
+     "vorp": 0.41,
+     "margin": 0.39,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.41,
+       0.39
+      ]
+     },
+     "byShape": {
+      "boss": 0.72,
+      "squad": 0.16,
+      "swarm": 0.33
+     },
+     "instead": [
+      {
+       "feature": "advanced-qi-spells",
+       "gain": 2.14
+      },
+      {
+       "feature": "harmonize-self",
+       "gain": 0.15
+      }
+     ]
+    },
+    {
+     "id": "diamond-fists",
+     "slot": 18,
+     "vorp": 1.01,
+     "margin": 0.41,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       1.01,
+       0.41
+      ]
+     },
+     "byShape": {
+      "boss": 1.41,
+      "squad": 0.96,
+      "swarm": 0.66
+     },
+     "instead": [
+      {
+       "feature": "advanced-qi-spells",
+       "gain": 1.72
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.41
+      },
+      {
+       "feature": "stunning-blows",
+       "gain": 0.12
+      }
+     ]
+    },
+    {
+     "id": "impossible-technique",
+     "slot": 20,
+     "vorp": 2.08,
+     "margin": 0.39,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       2.08,
+       0.39
+      ]
+     },
+     "byShape": {
+      "boss": 2.18,
+      "squad": 2.03,
+      "swarm": 2.04
+     },
+     "instead": [
+      {
+       "feature": "harmonize-self",
+       "gain": 2.66
+      },
+      {
+       "feature": "resistances",
+       "gain": 0.23
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.13
+      }
+     ]
+    }
+   ]
+  },
+  "summoner": {
+   "subclass": "swarm",
+   "feats": [
+    {
+     "id": "extend-boost",
+     "slot": 1,
+     "vorp": 0.29,
+     "margin": 0.33,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       0.46,
+       0.57
+      ],
+      "5": [
+       0.11,
+       0.33
+      ]
+     },
+     "byShape": {
+      "boss": 1.65,
+      "squad": -0.38,
+      "swarm": -0.41
+     },
+     "instead": [
+      {
+       "feature": "thunderstrike-1",
+       "gain": 0.27
+      },
+      {
+       "feature": "fireball-3",
+       "gain": 0.16
+      },
+      {
+       "feature": "electric-arc-3",
+       "gain": 0.13
+      }
+     ]
+    },
+    {
+     "id": "reinforce-eidolon",
+     "slot": 2,
+     "vorp": -0.7,
+     "margin": 0.29,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       -0.74,
+       0.35
+      ],
+      "10": [
+       -0.65,
+       0.45
+      ]
+     },
+     "byShape": {
+      "boss": -2.23,
+      "squad": 0.14,
+      "swarm": 0
+     },
+     "instead": [
+      {
+       "feature": "eidolons-wrath",
+       "gain": 0.5
+      },
+      {
+       "feature": "boost-eidolon",
+       "gain": 0.44
+      }
+     ]
+    },
+    {
+     "id": "lifelink-surge",
+     "slot": 4,
+     "vorp": 0.39,
+     "margin": 0.22,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       -0.04,
+       0.21
+      ],
+      "10": [
+       0.83,
+       0.39
+      ]
+     },
+     "byShape": {
+      "boss": 0.18,
+      "squad": 0.18,
+      "swarm": 0.82
+     },
+     "instead": [
+      {
+       "feature": "electric-arc-5",
+       "gain": 0.24
+      },
+      {
+       "feature": "fireball-4",
+       "gain": 0.22
+      },
+      {
+       "feature": "howling-blizzard-5",
+       "gain": 0.21
+      }
+     ]
+    },
+    {
+     "id": "eidolons-wrath",
+     "slot": 6,
+     "vorp": 2.02,
+     "margin": 0.29,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       2.88,
+       0.49
+      ],
+      "15": [
+       1.16,
+       0.33
+      ]
+     },
+     "byShape": {
+      "boss": 0.19,
+      "squad": 1.19,
+      "swarm": 4.67
+     },
+     "instead": [
+      {
+       "feature": "eidolon-primary",
+       "gain": 2.09
+      },
+      {
+       "feature": "eidolon-secondary",
+       "gain": 1.12
+      },
+      {
+       "feature": "howling-blizzard-5",
+       "gain": 0.97
+      }
+     ]
+    },
+    {
+     "id": "eidolons-retort",
+     "slot": 8,
+     "vorp": 2.24,
+     "margin": 0.27,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       2.71,
+       0.4
+      ],
+      "15": [
+       1.78,
+       0.37
+      ]
+     },
+     "byShape": {
+      "boss": 2.63,
+      "squad": 1.92,
+      "swarm": 2.18
+     },
+     "instead": [
+      {
+       "feature": "protective-bond",
+       "gain": 0.33
+      },
+      {
+       "feature": "eidolons-wrath",
+       "gain": 0.17
+      }
+     ]
+    },
+    {
+     "id": "protective-bond",
+     "slot": 10,
+     "vorp": 0.99,
+     "margin": 0.21,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.58,
+       0.24
+      ],
+      "15": [
+       1.4,
+       0.33
+      ]
+     },
+     "byShape": {
+      "boss": 0.72,
+      "squad": 1.33,
+      "swarm": 0.92
+     },
+     "instead": [
+      {
+       "feature": "lifelink-surge",
+       "gain": 0.17
+      }
+     ]
+    },
+    {
+     "id": "alacritous-action",
+     "slot": 12,
+     "vorp": 0.85,
+     "margin": 0.31,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.88,
+       0.46
+      ],
+      "20": [
+       0.82,
+       0.42
+      ]
+     },
+     "byShape": {
+      "boss": 1.15,
+      "squad": 1.02,
+      "swarm": 0.39
+     },
+     "instead": [
+      {
+       "feature": "eidolons-wrath",
+       "gain": 0.8
+      },
+      {
+       "feature": "protective-bond",
+       "gain": 0.15
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.11
+      }
+     ]
+    },
+    {
+     "id": "resilient-shell",
+     "slot": 14,
+     "vorp": 0.46,
+     "margin": 0.25,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.53,
+       0.38
+      ],
+      "20": [
+       0.38,
+       0.32
+      ]
+     },
+     "byShape": {
+      "boss": 0.15,
+      "squad": 0.58,
+      "swarm": 0.64
+     },
+     "instead": [
+      {
+       "feature": "healing potion",
+       "gain": 0.12
+      }
+     ]
+    },
+    {
+     "id": "eidolons-trample",
+     "slot": 16,
+     "vorp": 0,
+     "margin": 0.01,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0.01
+      ]
+     },
+     "byShape": {
+      "boss": -0.01,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "hobbling-criticals",
+     "slot": 18,
+     "vorp": 0.11,
+     "margin": 0.12,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.11,
+       0.12
+      ]
+     },
+     "byShape": {
+      "boss": 0.09,
+      "squad": 0.08,
+      "swarm": 0.17
+     },
+     "instead": []
+    },
+    {
+     "id": "eternal-boost",
+     "slot": 20,
+     "vorp": 1.54,
+     "margin": 0.44,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       1.54,
+       0.44
+      ]
+     },
+     "byShape": {
+      "boss": 3.17,
+      "squad": 0.44,
+      "swarm": 1
+     },
+     "instead": [
+      {
+       "feature": "reinforce-eidolon",
+       "gain": 1.57
+      },
+      {
+       "feature": "boost-eidolon",
+       "gain": 0.89
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.23
+      }
+     ]
+    }
+   ]
+  },
+  "witch": {
+   "subclass": "faiths-flamekeeper",
+   "feats": [
+    {
+     "id": "cackle",
+     "slot": 1,
+     "vorp": 0.17,
+     "margin": 0.17,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       0.13,
+       0.19
+      ],
+      "5": [
+       0.22,
+       0.29
+      ]
+     },
+     "byShape": {
+      "boss": 0.44,
+      "squad": 0.03,
+      "swarm": 0.05
+     },
+     "instead": []
+    },
+    {
+     "id": "lesson-of-dreams",
+     "slot": 2,
+     "vorp": -0.01,
+     "margin": 0.08,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0,
+       0.15
+      ],
+      "10": [
+       -0.02,
+       0.04
+      ]
+     },
+     "byShape": {
+      "boss": 0.14,
+      "squad": -0.03,
+      "swarm": -0.14
+     },
+     "instead": []
+    },
+    {
+     "id": "portents-of-the-haruspex",
+     "slot": 4,
+     "vorp": 0.22,
+     "margin": 0.1,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.16,
+       0.1
+      ],
+      "10": [
+       0.28,
+       0.17
+      ]
+     },
+     "byShape": {
+      "boss": 0.01,
+      "squad": 0.2,
+      "swarm": 0.45
+     },
+     "instead": []
+    },
+    {
+     "id": "lesson-of-vengeance",
+     "slot": 6,
+     "vorp": 1.08,
+     "margin": 0.26,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       1.14,
+       0.38
+      ],
+      "15": [
+       1.01,
+       0.35
+      ]
+     },
+     "byShape": {
+      "boss": 0.49,
+      "squad": 1.05,
+      "swarm": 1.69
+     },
+     "instead": [
+      {
+       "feature": "stoke-the-heart",
+       "gain": 0.49
+      },
+      {
+       "feature": "curse-of-death",
+       "gain": 0.17
+      }
+     ]
+    },
+    {
+     "id": "spirit-familiar-witch",
+     "slot": 8,
+     "vorp": 2.24,
+     "margin": 0.4,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       2.66,
+       0.6
+      ],
+      "15": [
+       1.82,
+       0.51
+      ]
+     },
+     "byShape": {
+      "boss": 1.26,
+      "squad": 2.86,
+      "swarm": 2.6
+     },
+     "instead": [
+      {
+       "feature": "needle-of-vengeance",
+       "gain": 0.97
+      },
+      {
+       "feature": "stoke-the-heart",
+       "gain": 0.25
+      },
+      {
+       "feature": "patrons-presence",
+       "gain": 0.17
+      }
+     ]
+    },
+    {
+     "id": "lesson-of-death",
+     "slot": 10,
+     "vorp": 0,
+     "margin": 0.02,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.01,
+       0.04
+      ],
+      "15": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0.01
+     },
+     "instead": []
+    },
+    {
+     "id": "coven-spell",
+     "slot": 12,
+     "vorp": 0.45,
+     "margin": 0.15,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.59,
+       0.22
+      ],
+      "20": [
+       0.31,
+       0.2
+      ]
+     },
+     "byShape": {
+      "boss": 0.75,
+      "squad": 0.23,
+      "swarm": 0.38
+     },
+     "instead": [
+      {
+       "feature": "portents-of-the-haruspex",
+       "gain": 0.34
+      }
+     ]
+    },
+    {
+     "id": "patrons-presence",
+     "slot": 14,
+     "vorp": -0.15,
+     "margin": 0.36,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       -0.52,
+       0.55
+      ],
+      "20": [
+       0.21,
+       0.47
+      ]
+     },
+     "byShape": {
+      "boss": -0.11,
+      "squad": -0.08,
+      "swarm": -0.26
+     },
+     "instead": [
+      {
+       "feature": "needle-of-vengeance",
+       "gain": 0.85
+      },
+      {
+       "feature": "stoke-the-heart",
+       "gain": 0.48
+      },
+      {
+       "feature": "divine-wrath-4",
+       "gain": 0.25
+      }
+     ]
+    },
+    {
+     "id": "effortless-concentration",
+     "slot": 16,
+     "vorp": 0.18,
+     "margin": 0.15,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.18,
+       0.15
+      ]
+     },
+     "byShape": {
+      "boss": 0.1,
+      "squad": 0.24,
+      "swarm": 0.19
+     },
+     "instead": []
+    },
+    {
+     "id": "split-hex",
+     "slot": 18,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "patrons-truth",
+     "slot": 20,
+     "vorp": 0.08,
+     "margin": 0.09,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.08,
+       0.09
+      ]
+     },
+     "byShape": {
+      "boss": 0.2,
+      "squad": 0.06,
+      "swarm": -0.01
+     },
+     "instead": [
+      {
+       "feature": "heal-6",
+       "gain": 0.4
+      },
+      {
+       "feature": "heal-5",
+       "gain": 0.2
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.12
+      }
+     ]
+    }
+   ]
+  },
+  "wizard": {
+   "subclass": "kalistrade",
+   "feats": [
+    {
+     "id": "reach-spell",
+     "slot": 1,
+     "vorp": -0.69,
+     "margin": 0.3,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       -1.64,
+       0.41
+      ],
+      "5": [
+       0.27,
+       0.43
+      ]
+     },
+     "byShape": {
+      "boss": 0.66,
+      "squad": -1.18,
+      "swarm": -1.54
+     },
+     "instead": [
+      {
+       "feature": "needle-darts-1",
+       "gain": 0.57
+      },
+      {
+       "feature": "needle-darts-3",
+       "gain": 0.23
+      },
+      {
+       "feature": "force-barrage-1",
+       "gain": 0.21
+      }
+     ]
+    },
+    {
+     "id": "cantrip-expansion",
+     "slot": 2,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0,
+       0
+      ],
+      "10": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "linked-focus",
+     "slot": 4,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0,
+       0
+      ],
+      "10": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "explosive-arrival",
+     "slot": 6,
+     "vorp": -0.2,
+     "margin": 0.16,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.02,
+       0.18
+      ],
+      "15": [
+       -0.41,
+       0.26
+      ]
+     },
+     "byShape": {
+      "boss": -0.05,
+      "squad": -0.38,
+      "swarm": -0.16
+     },
+     "instead": []
+    },
+    {
+     "id": "advanced-school-spell",
+     "slot": 8,
+     "vorp": 2.03,
+     "margin": 0.21,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       1.02,
+       0.23
+      ],
+      "15": [
+       3.04,
+       0.34
+      ]
+     },
+     "byShape": {
+      "boss": 1.82,
+      "squad": 2.67,
+      "swarm": 1.6
+     },
+     "instead": []
+    },
+    {
+     "id": "scroll-adept",
+     "slot": 10,
+     "vorp": 0.93,
+     "margin": 0.19,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.31,
+       0.21
+      ],
+      "15": [
+       1.55,
+       0.33
+      ]
+     },
+     "byShape": {
+      "boss": 0.47,
+      "squad": 0.51,
+      "swarm": 1.81
+     },
+     "instead": [
+      {
+       "feature": "slow-6",
+       "gain": 0.39
+      },
+      {
+       "feature": "electric-arc-8",
+       "gain": 0.35
+      },
+      {
+       "feature": "electric-arc-5",
+       "gain": 0.2
+      }
+     ]
+    },
+    {
+     "id": "forcible-energy",
+     "slot": 12,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0,
+       0
+      ],
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "secondary-detonation-array",
+     "slot": 14,
+     "vorp": 1.47,
+     "margin": 0.37,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       1.7,
+       0.54
+      ],
+      "20": [
+       1.24,
+       0.5
+      ]
+     },
+     "byShape": {
+      "boss": 1.85,
+      "squad": 1.59,
+      "swarm": 0.98
+     },
+     "instead": [
+      {
+       "feature": "slow-6",
+       "gain": 0.94
+      },
+      {
+       "feature": "chain-lightning-6",
+       "gain": 0.32
+      },
+      {
+       "feature": "slow-3",
+       "gain": 0.27
+      }
+     ]
+    },
+    {
+     "id": "effortless-concentration",
+     "slot": 16,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "second-thoughts",
+     "slot": 18,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "archwizards-might",
+     "slot": 20,
+     "vorp": 0.39,
+     "margin": 0.17,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.39,
+       0.17
+      ]
+     },
+     "byShape": {
+      "boss": 0.41,
+      "squad": 0.15,
+      "swarm": 0.63
+     },
+     "instead": [
+      {
+       "feature": "eclipse-burst-7",
+       "gain": 1.21
+      },
+      {
+       "feature": "chain-lightning-6",
+       "gain": 0.82
+      },
+      {
+       "feature": "falling-stars-9",
+       "gain": 0.64
+      }
+     ]
+    }
+   ]
+  },
+  "animist": {
+   "subclass": "liturgist",
+   "feats": [
+    {
+     "id": "channelers-stance",
+     "slot": 2,
+     "vorp": 0.97,
+     "margin": 0.41,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       1.32,
+       0.48
+      ],
+      "10": [
+       0.62,
+       0.66
+      ]
+     },
+     "byShape": {
+      "boss": 2.29,
+      "squad": 0.23,
+      "swarm": 0.39
+     },
+     "instead": [
+      {
+       "feature": "app-fireball-5",
+       "gain": 0.81
+      },
+      {
+       "feature": "app-fireball-3",
+       "gain": 0.4
+      },
+      {
+       "feature": "divine-immolation-5",
+       "gain": 0.28
+      }
+     ]
+    },
+    {
+     "id": "spiritual-expansion-spell",
+     "slot": 4,
+     "vorp": 0,
+     "margin": 0.07,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.02,
+       0.03
+      ],
+      "10": [
+       -0.02,
+       0.14
+      ]
+     },
+     "byShape": {
+      "boss": 0.01,
+      "squad": -0.07,
+      "swarm": 0.06
+     },
+     "instead": []
+    },
+    {
+     "id": "blazing-spirit",
+     "slot": 6,
+     "vorp": 0.82,
+     "margin": 0.18,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       1.07,
+       0.29
+      ],
+      "15": [
+       0.58,
+       0.22
+      ]
+     },
+     "byShape": {
+      "boss": 0.17,
+      "squad": 1.15,
+      "swarm": 1.16
+     },
+     "instead": []
+    },
+    {
+     "id": "channeled-protection",
+     "slot": 8,
+     "vorp": -0.01,
+     "margin": 0.09,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       -0.1,
+       0.14
+      ],
+      "15": [
+       0.08,
+       0.11
+      ]
+     },
+     "byShape": {
+      "boss": -0.05,
+      "squad": -0.02,
+      "swarm": 0.05
+     },
+     "instead": []
+    },
+    {
+     "id": "apparitions-quickening",
+     "slot": 10,
+     "vorp": 2.01,
+     "margin": 0.42,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       1.34,
+       0.58
+      ],
+      "15": [
+       2.68,
+       0.61
+      ]
+     },
+     "byShape": {
+      "boss": 1,
+      "squad": 1.58,
+      "swarm": 3.45
+     },
+     "instead": [
+      {
+       "feature": "earths-bile",
+       "gain": 1.97
+      },
+      {
+       "feature": "app-vision-of-death-4",
+       "gain": 0.94
+      },
+      {
+       "feature": "divine-armageddon-8",
+       "gain": 0.91
+      }
+     ]
+    },
+    {
+     "id": "apparition-stabilization",
+     "slot": 12,
+     "vorp": 0.1,
+     "margin": 0.06,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.01,
+       0.05
+      ],
+      "20": [
+       0.19,
+       0.11
+      ]
+     },
+     "byShape": {
+      "boss": 0.16,
+      "squad": 0.07,
+      "swarm": 0.08
+     },
+     "instead": []
+    },
+    {
+     "id": "cardinal-guardians",
+     "slot": 14,
+     "vorp": 0.13,
+     "margin": 0.07,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.16,
+       0.11
+      ],
+      "20": [
+       0.1,
+       0.09
+      ]
+     },
+     "byShape": {
+      "boss": 0.09,
+      "squad": 0.11,
+      "swarm": 0.18
+     },
+     "instead": []
+    },
+    {
+     "id": "spiritual-spellshape-stance",
+     "slot": 16,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "echoing-channel",
+     "slot": 18,
+     "vorp": -1.57,
+     "margin": 0.42,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       -1.57,
+       0.42
+      ]
+     },
+     "byShape": {
+      "boss": -1.02,
+      "squad": -1.28,
+      "swarm": -2.43
+     },
+     "instead": [
+      {
+       "feature": "heal-7",
+       "gain": 2.61
+      },
+      {
+       "feature": "heal-9",
+       "gain": 1.84
+      },
+      {
+       "feature": "heal-6",
+       "gain": 1.44
+      }
+     ]
+    },
+    {
+     "id": "true-channel-spell",
+     "slot": 20,
+     "vorp": 0.05,
+     "margin": 0.22,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.05,
+       0.22
+      ]
+     },
+     "byShape": {
+      "boss": 0.06,
+      "squad": 0.38,
+      "swarm": -0.3
+     },
+     "instead": [
+      {
+       "feature": "heal-7",
+       "gain": 0.52
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.41
+      },
+      {
+       "feature": "app-falling-stars-10",
+       "gain": 0.39
+      }
+     ]
+    }
+   ]
+  },
+  "runesmith": {
+   "subclass": "default",
+   "feats": [
+    {
+     "id": "engraving-strike",
+     "slot": 1,
+     "vorp": 1.31,
+     "margin": 0.22,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       1.2,
+       0.3
+      ],
+      "5": [
+       1.42,
+       0.33
+      ]
+     },
+     "byShape": {
+      "boss": 1.59,
+      "squad": 1.16,
+      "swarm": 1.18
+     },
+     "instead": [
+      {
+       "feature": "Esvadir, Rune of Whetstones",
+       "gain": 0.14
+      }
+     ]
+    },
+    {
+     "id": "runic-tattoo",
+     "slot": 2,
+     "vorp": -0.14,
+     "margin": 0.19,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0,
+       0
+      ],
+      "10": [
+       -0.29,
+       0.39
+      ]
+     },
+     "byShape": {
+      "boss": -0.29,
+      "squad": 0.02,
+      "swarm": -0.17
+     },
+     "instead": [
+      {
+       "feature": "Maul",
+       "gain": 0.38
+      },
+      {
+       "feature": "Ranshu, Rune of Thunder",
+       "gain": 0.22
+      }
+     ]
+    },
+    {
+     "id": "terrifying-invocation",
+     "slot": 4,
+     "vorp": 0.34,
+     "margin": 0.17,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.05,
+       0.14
+      ],
+      "10": [
+       0.64,
+       0.3
+      ]
+     },
+     "byShape": {
+      "boss": 0.36,
+      "squad": 0.43,
+      "swarm": 0.24
+     },
+     "instead": []
+    },
+    {
+     "id": "words-fly-free",
+     "slot": 6,
+     "vorp": -0.16,
+     "margin": 0.26,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       -0.29,
+       0.39
+      ],
+      "15": [
+       -0.03,
+       0.36
+      ]
+     },
+     "byShape": {
+      "boss": -0.69,
+      "squad": 0.15,
+      "swarm": 0.05
+     },
+     "instead": [
+      {
+       "feature": "Maul",
+       "gain": 1.01
+      },
+      {
+       "feature": "Ranshu, Rune of Thunder",
+       "gain": 0.66
+      },
+      {
+       "feature": "flanking",
+       "gain": 0.22
+      }
+     ]
+    },
+    {
+     "id": "vital-compound-invocation",
+     "slot": 8,
+     "vorp": 1.48,
+     "margin": 0.29,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       3.03,
+       0.51
+      ],
+      "15": [
+       -0.07,
+       0.3
+      ]
+     },
+     "byShape": {
+      "boss": 1.11,
+      "squad": 1.66,
+      "swarm": 1.67
+     },
+     "instead": [
+      {
+       "feature": "Clashing Compound Invocation",
+       "gain": 1
+      }
+     ]
+    },
+    {
+     "id": "chain-of-words",
+     "slot": 10,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0,
+       0
+      ],
+      "15": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "distant-invocation",
+     "slot": 12,
+     "vorp": 0.54,
+     "margin": 0.3,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.6,
+       0.43
+      ],
+      "20": [
+       0.49,
+       0.4
+      ]
+     },
+     "byShape": {
+      "boss": 0.55,
+      "squad": 0.45,
+      "swarm": 0.63
+     },
+     "instead": []
+    },
+    {
+     "id": "clashing-compound-invocation",
+     "slot": 14,
+     "vorp": 0.38,
+     "margin": 0.28,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.33,
+       0.43
+      ],
+      "20": [
+       0.42,
+       0.37
+      ]
+     },
+     "byShape": {
+      "boss": 1.03,
+      "squad": 0.55,
+      "swarm": -0.46
+     },
+     "instead": [
+      {
+       "feature": "Vital Compound Invocation",
+       "gain": 3.14
+      }
+     ]
+    },
+    {
+     "id": "tracing-trance",
+     "slot": 16,
+     "vorp": 0.16,
+     "margin": 0.33,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.16,
+       0.33
+      ]
+     },
+     "byShape": {
+      "boss": 0.58,
+      "squad": 0.08,
+      "swarm": -0.17
+     },
+     "instead": [
+      {
+       "feature": "Trolistri, Rune of Forlorn Sorrow",
+       "gain": 0.73
+      },
+      {
+       "feature": "Terrifying Invocation",
+       "gain": 0.3
+      },
+      {
+       "feature": "Ranshu, Rune of Thunder",
+       "gain": 0.18
+      }
+     ]
+    },
+    {
+     "id": "unbounded-invocations",
+     "slot": 18,
+     "vorp": 0.02,
+     "margin": 0.2,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.02,
+       0.2
+      ]
+     },
+     "byShape": {
+      "boss": -0.27,
+      "squad": -0.13,
+      "swarm": 0.47
+     },
+     "instead": [
+      {
+       "feature": "Clashing Compound Invocation",
+       "gain": 0.5
+      },
+      {
+       "feature": "Vital Compound Invocation",
+       "gain": 0.43
+      }
+     ]
+    },
+    {
+     "id": "artists-attendance",
+     "slot": 20,
+     "vorp": -0.26,
+     "margin": 0.22,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       -0.26,
+       0.22
+      ]
+     },
+     "byShape": {
+      "boss": 0.05,
+      "squad": -0.1,
+      "swarm": -0.72
+     },
+     "instead": [
+      {
+       "feature": "Atryl, Rune of Fire",
+       "gain": 0.16
+      },
+      {
+       "feature": "Maul",
+       "gain": 0.12
+      },
+      {
+       "feature": "Esvadir, Rune of Whetstones",
+       "gain": 0.1
+      }
+     ]
+    }
+   ]
+  },
+  "fighter": {
+   "subclass": "default",
+   "feats": [
+    {
+     "id": "vicious-swing",
+     "slot": 1,
+     "vorp": -0.44,
+     "margin": 0.27,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       -0.57,
+       0.47
+      ],
+      "5": [
+       -0.3,
+       0.27
+      ]
+     },
+     "byShape": {
+      "boss": 0.06,
+      "squad": -0.48,
+      "swarm": -0.9
+     },
+     "instead": [
+      {
+       "feature": "greatsword",
+       "gain": 0.82
+      }
+     ]
+    },
+    {
+     "id": "brutish-shove",
+     "slot": 2,
+     "vorp": -0.01,
+     "margin": 0.13,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       -0.01,
+       0.11
+      ],
+      "10": [
+       0,
+       0.23
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": -0.2,
+      "swarm": 0.18
+     },
+     "instead": [
+      {
+       "feature": "greatsword",
+       "gain": 1.57
+      }
+     ]
+    },
+    {
+     "id": "slam-down",
+     "slot": 4,
+     "vorp": 0.34,
+     "margin": 0.22,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.03,
+       0.29
+      ],
+      "10": [
+       0.65,
+       0.33
+      ]
+     },
+     "byShape": {
+      "boss": 0.9,
+      "squad": 0.12,
+      "swarm": 0
+     },
+     "instead": [
+      {
+       "feature": "greatsword",
+       "gain": 1.49
+      },
+      {
+       "feature": "vicious-swing",
+       "gain": 0.99
+      },
+      {
+       "feature": "intimidating-strike",
+       "gain": 0.63
+      }
+     ]
+    },
+    {
+     "id": "furious-focus",
+     "slot": 6,
+     "vorp": 0.05,
+     "margin": 0.11,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.12,
+       0.2
+      ],
+      "15": [
+       -0.02,
+       0.07
+      ]
+     },
+     "byShape": {
+      "boss": 0.09,
+      "squad": -0.07,
+      "swarm": 0.13
+     },
+     "instead": [
+      {
+       "feature": "intimidating-strike",
+       "gain": 0.71
+      },
+      {
+       "feature": "greatsword",
+       "gain": 0.52
+      },
+      {
+       "feature": "slam-down",
+       "gain": 0.13
+      }
+     ]
+    },
+    {
+     "id": "swipe",
+     "slot": 8,
+     "vorp": 0.19,
+     "margin": 0.19,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.11,
+       0.31
+      ],
+      "15": [
+       0.27,
+       0.23
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0.03,
+      "swarm": 0.54
+     },
+     "instead": [
+      {
+       "feature": "brutish-shove",
+       "gain": 0.59
+      },
+      {
+       "feature": "vicious-swing",
+       "gain": 0.53
+      },
+      {
+       "feature": "intimidating-strike",
+       "gain": 0.25
+      }
+     ]
+    },
+    {
+     "id": "crashing-slam",
+     "slot": 10,
+     "vorp": 0.89,
+     "margin": 0.15,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.98,
+       0.24
+      ],
+      "15": [
+       0.79,
+       0.2
+      ]
+     },
+     "byShape": {
+      "boss": 2.2,
+      "squad": 0.45,
+      "swarm": 0
+     },
+     "instead": [
+      {
+       "feature": "slam-down",
+       "gain": 2.27
+      }
+     ]
+    },
+    {
+     "id": "tactical-reflexes",
+     "slot": 12,
+     "vorp": 1.4,
+     "margin": 0.2,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       2.62,
+       0.39
+      ],
+      "20": [
+       0.18,
+       0.11
+      ]
+     },
+     "byShape": {
+      "boss": 1.61,
+      "squad": 1.53,
+      "swarm": 1.07
+     },
+     "instead": [
+      {
+       "feature": "slam-down",
+       "gain": 0.1
+      }
+     ]
+    },
+    {
+     "id": "whirlwind-strike",
+     "slot": 14,
+     "vorp": 0.02,
+     "margin": 0.04,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.06,
+       0.05
+      ],
+      "20": [
+       -0.02,
+       0.06
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0.01,
+      "swarm": 0.05
+     },
+     "instead": []
+    },
+    {
+     "id": "flinging-shove",
+     "slot": 16,
+     "vorp": 0.03,
+     "margin": 0.14,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.03,
+       0.14
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": -0.04,
+      "swarm": 0.14
+     },
+     "instead": [
+      {
+       "feature": "greatsword",
+       "gain": 0.13
+      }
+     ]
+    },
+    {
+     "id": "savage-critical",
+     "slot": 18,
+     "vorp": 0.39,
+     "margin": 0.14,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.39,
+       0.14
+      ]
+     },
+     "byShape": {
+      "boss": 0.79,
+      "squad": 0.26,
+      "swarm": 0.13
+     },
+     "instead": []
+    },
+    {
+     "id": "boundless-reprisals",
+     "slot": 20,
+     "vorp": 0.39,
+     "margin": 0.25,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.39,
+       0.25
+      ]
+     },
+     "byShape": {
+      "boss": 0.41,
+      "squad": 0.52,
+      "swarm": 0.24
+     },
+     "instead": []
+    }
+   ]
+  },
+  "investigator": {
+   "subclass": "interrogation",
+   "feats": [
+    {
+     "id": "known-weaknesses",
+     "slot": 1,
+     "vorp": 0.16,
+     "margin": 0.24,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       0.22,
+       0.37
+      ],
+      "5": [
+       0.11,
+       0.32
+      ]
+     },
+     "byShape": {
+      "boss": 0.57,
+      "squad": 0.13,
+      "swarm": -0.2
+     },
+     "instead": [
+      {
+       "feature": "shortbow",
+       "gain": 0.12
+      }
+     ]
+    },
+    {
+     "id": "shared-stratagem",
+     "slot": 2,
+     "vorp": 0.14,
+     "margin": 0.17,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.26,
+       0.18
+      ],
+      "10": [
+       0.01,
+       0.29
+      ]
+     },
+     "byShape": {
+      "boss": 0.86,
+      "squad": -0.05,
+      "swarm": -0.41
+     },
+     "instead": [
+      {
+       "feature": "shortbow",
+       "gain": 0.33
+      },
+      {
+       "feature": "Strategic Strike",
+       "gain": 0.11
+      }
+     ]
+    },
+    {
+     "id": "person-of-interest",
+     "slot": 4,
+     "vorp": 0.83,
+     "margin": 0.26,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.78,
+       0.29
+      ],
+      "10": [
+       0.89,
+       0.44
+      ]
+     },
+     "byShape": {
+      "boss": 1.08,
+      "squad": 0.82,
+      "swarm": 0.6
+     },
+     "instead": [
+      {
+       "feature": "Strategic Strike",
+       "gain": 0.55
+      }
+     ]
+    },
+    {
+     "id": "predictive-purchase-investigator",
+     "slot": 6,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0,
+       0
+      ],
+      "15": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "defensive-stratagem",
+     "slot": 8,
+     "vorp": 1.1,
+     "margin": 0.22,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       1.34,
+       0.3
+      ],
+      "15": [
+       0.86,
+       0.32
+      ]
+     },
+     "byShape": {
+      "boss": 2.59,
+      "squad": 0.54,
+      "swarm": 0.16
+     },
+     "instead": [
+      {
+       "feature": "Make 'Em Sweat",
+       "gain": 0.52
+      },
+      {
+       "feature": "Strategic Strike",
+       "gain": 0.4
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.21
+      }
+     ]
+    },
+    {
+     "id": "ongoing-strategy",
+     "slot": 10,
+     "vorp": 0.73,
+     "margin": 0.23,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.87,
+       0.35
+      ],
+      "15": [
+       0.59,
+       0.31
+      ]
+     },
+     "byShape": {
+      "boss": 0.86,
+      "squad": 0.98,
+      "swarm": 0.35
+     },
+     "instead": [
+      {
+       "feature": "Strategic Strike",
+       "gain": 0.26
+      },
+      {
+       "feature": "healing potion",
+       "gain": 0.13
+      }
+     ]
+    },
+    {
+     "id": "make-em-sweat",
+     "slot": 12,
+     "vorp": 0.03,
+     "margin": 0.03,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.02,
+       0.02
+      ],
+      "20": [
+       0.03,
+       0.06
+      ]
+     },
+     "byShape": {
+      "boss": 0.01,
+      "squad": 0.08,
+      "swarm": -0.01
+     },
+     "instead": []
+    },
+    {
+     "id": "sense-the-unseen",
+     "slot": 14,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0,
+       0
+      ],
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "didactic-strike",
+     "slot": 16,
+     "vorp": 0.61,
+     "margin": 0.2,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.61,
+       0.2
+      ]
+     },
+     "byShape": {
+      "boss": 1.11,
+      "squad": 0.33,
+      "swarm": 0.39
+     },
+     "instead": [
+      {
+       "feature": "Shared Stratagem",
+       "gain": 1.29
+      }
+     ]
+    },
+    {
+     "id": "tricksters-ace",
+     "slot": 18,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "just-the-facts",
+     "slot": 20,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    }
+   ]
+  },
+  "swashbuckler": {
+   "subclass": "wit",
+   "feats": [
+    {
+     "id": "extravagant-parry",
+     "slot": 1,
+     "vorp": -0.05,
+     "margin": 0.05,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "1": [
+       -0.05,
+       0.07
+      ],
+      "5": [
+       -0.04,
+       0.06
+      ]
+     },
+     "byShape": {
+      "boss": -0.15,
+      "squad": 0.01,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "charmed-life",
+     "slot": 2,
+     "vorp": 0.13,
+     "margin": 0.22,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.07,
+       0.16
+      ],
+      "10": [
+       0.19,
+       0.41
+      ]
+     },
+     "byShape": {
+      "boss": 0.45,
+      "squad": 0.12,
+      "swarm": -0.16
+     },
+     "instead": [
+      {
+       "feature": "rapier",
+       "gain": 3.06
+      }
+     ]
+    },
+    {
+     "id": "swaggering-initiative",
+     "slot": 4,
+     "vorp": 0.23,
+     "margin": 0.15,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "5": [
+       0.26,
+       0.19
+      ],
+      "10": [
+       0.21,
+       0.23
+      ]
+     },
+     "byShape": {
+      "boss": 0.14,
+      "squad": 0.31,
+      "swarm": 0.25
+     },
+     "instead": [
+      {
+       "feature": "rapier",
+       "gain": 0.85
+      }
+     ]
+    },
+    {
+     "id": "reactive-strike",
+     "slot": 6,
+     "vorp": 1.01,
+     "margin": 0.19,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       1.25,
+       0.3
+      ],
+      "15": [
+       0.77,
+       0.22
+      ]
+     },
+     "byShape": {
+      "boss": 1.71,
+      "squad": 0.71,
+      "swarm": 0.62
+     },
+     "instead": [
+      {
+       "feature": "Bleeding Finisher",
+       "gain": 0.43
+      }
+     ]
+    },
+    {
+     "id": "bleeding-finisher",
+     "slot": 8,
+     "vorp": 0.12,
+     "margin": 0.29,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.08,
+       0.43
+      ],
+      "15": [
+       0.16,
+       0.38
+      ]
+     },
+     "byShape": {
+      "boss": -0.06,
+      "squad": 0.28,
+      "swarm": 0.14
+     },
+     "instead": [
+      {
+       "feature": "Confident Finisher",
+       "gain": 12.59
+      },
+      {
+       "feature": "rapier",
+       "gain": 4.38
+      }
+     ]
+    },
+    {
+     "id": "reflexive-riposte",
+     "slot": 10,
+     "vorp": 0.21,
+     "margin": 0.08,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "10": [
+       0.28,
+       0.12
+      ],
+      "15": [
+       0.14,
+       0.11
+      ]
+     },
+     "byShape": {
+      "boss": 0.01,
+      "squad": 0.28,
+      "swarm": 0.35
+     },
+     "instead": []
+    },
+    {
+     "id": "cheat-death",
+     "slot": 12,
+     "vorp": 0.52,
+     "margin": 0.11,
+     "verdict": "measured",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0.57,
+       0.16
+      ],
+      "20": [
+       0.48,
+       0.15
+      ]
+     },
+     "byShape": {
+      "boss": 0.89,
+      "squad": 0.59,
+      "swarm": 0.09
+     },
+     "instead": []
+    },
+    {
+     "id": "perfect-finisher",
+     "slot": 14,
+     "vorp": 0,
+     "margin": 0,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "15": [
+       0,
+       0
+      ],
+      "20": [
+       0,
+       0
+      ]
+     },
+     "byShape": {
+      "boss": 0,
+      "squad": 0,
+      "swarm": 0
+     },
+     "instead": []
+    },
+    {
+     "id": "deadly-grace",
+     "slot": 16,
+     "vorp": 0.4,
+     "margin": 0.22,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.4,
+       0.22
+      ]
+     },
+     "byShape": {
+      "boss": 0.34,
+      "squad": 0.28,
+      "swarm": 0.59
+     },
+     "instead": []
+    },
+    {
+     "id": "parry-and-riposte",
+     "slot": 18,
+     "vorp": 0.01,
+     "margin": 0.02,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.01,
+       0.02
+      ]
+     },
+     "byShape": {
+      "boss": 0.03,
+      "squad": 0.03,
+      "swarm": -0.01
+     },
+     "instead": []
+    },
+    {
+     "id": "inexhaustible-countermoves",
+     "slot": 20,
+     "vorp": 0.01,
+     "margin": 0.04,
+     "verdict": "too small to measure",
+     "against": "an empty Slot",
+     "byLevel": {
+      "20": [
+       0.01,
+       0.04
+      ]
+     },
+     "byShape": {
+      "boss": -0.03,
+      "squad": -0.05,
+      "swarm": 0.1
+     },
+     "instead": []
+    }
+   ]
+  }
+ }
+}
