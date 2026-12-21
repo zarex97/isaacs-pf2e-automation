@@ -1,0 +1,675 @@
+{
+ "note": "Task 22's blind trial (#355): ten official feats rebuilt as drafts from their rules text, each estimated with its own card hidden from the index, beside what its class lost without it (precedents.json, against an empty Slot). Strike damage is the trial's own reading of a typical weapon at that level.",
+ "feats": [
+  {
+   "feat": "reactive-strike",
+   "build": "barbarian:decay",
+   "levels": [
+    10,
+    15
+   ],
+   "drafts": {
+    "10": {
+     "name": "Reactive Strike",
+     "cost": "reaction",
+     "trigger": "enemy leaves reach",
+     "limit": "other",
+     "delivery": "strike",
+     "effects": [
+      {
+       "type": "damage",
+       "formula": "2d12+10"
+      }
+     ],
+     "class": "barbarian",
+     "subclass": "decay",
+     "level": 10
+    },
+    "15": {
+     "name": "Reactive Strike",
+     "cost": "reaction",
+     "trigger": "enemy leaves reach",
+     "limit": "other",
+     "delivery": "strike",
+     "effects": [
+      {
+       "type": "damage",
+       "formula": "3d12+14"
+      }
+     ],
+     "class": "barbarian",
+     "subclass": "decay",
+     "level": 15
+    }
+   }
+  },
+  {
+   "feat": "opportune-backstab",
+   "build": "rogue:ruffian",
+   "levels": [
+    10,
+    15
+   ],
+   "drafts": {
+    "10": {
+     "name": "Opportune Backstab",
+     "cost": "reaction",
+     "trigger": "ally hit",
+     "limit": "round",
+     "delivery": "strike",
+     "effects": [
+      {
+       "type": "damage",
+       "formula": "2d8+3d6+4"
+      }
+     ],
+     "class": "rogue",
+     "subclass": "ruffian",
+     "level": 10
+    },
+    "15": {
+     "name": "Opportune Backstab",
+     "cost": "reaction",
+     "trigger": "ally hit",
+     "limit": "round",
+     "delivery": "strike",
+     "effects": [
+      {
+       "type": "damage",
+       "formula": "3d8+4d6+6"
+      }
+     ],
+     "class": "rogue",
+     "subclass": "ruffian",
+     "level": 15
+    }
+   }
+  },
+  {
+   "feat": "quickened-casting",
+   "build": "oracle:ancestors",
+   "levels": [
+    10,
+    15
+   ],
+   "drafts": {
+    "10": {
+     "name": "Quickened Casting",
+     "cost": 0,
+     "limit": "once",
+     "effects": [
+      {
+       "type": "actions",
+       "value": 1
+      }
+     ],
+     "class": "oracle",
+     "subclass": "ancestors",
+     "level": 10
+    },
+    "15": {
+     "name": "Quickened Casting",
+     "cost": 0,
+     "limit": "once",
+     "effects": [
+      {
+       "type": "actions",
+       "value": 1
+      }
+     ],
+     "class": "oracle",
+     "subclass": "ancestors",
+     "level": 15
+    }
+   }
+  },
+  {
+   "feat": "bloodline-resistance",
+   "build": "sorcerer:undead",
+   "levels": [
+    15,
+    20
+   ],
+   "drafts": {
+    "15": {
+     "name": "Bloodline Resistance",
+     "passive": true,
+     "effects": [
+      {
+       "type": "effect",
+       "self": true,
+       "effect": {
+        "modifiers": [
+         {
+          "domains": [
+           "saving-throw"
+          ],
+          "value": 1,
+          "type": "status"
+         }
+        ]
+       }
+      }
+     ],
+     "notCovered": [
+      "only against spells and magical effects"
+     ],
+     "class": "sorcerer",
+     "subclass": "undead",
+     "level": 15
+    },
+    "20": {
+     "name": "Bloodline Resistance",
+     "passive": true,
+     "effects": [
+      {
+       "type": "effect",
+       "self": true,
+       "effect": {
+        "modifiers": [
+         {
+          "domains": [
+           "saving-throw"
+          ],
+          "value": 1,
+          "type": "status"
+         }
+        ]
+       }
+      }
+     ],
+     "notCovered": [
+      "only against spells and magical effects"
+     ],
+     "class": "sorcerer",
+     "subclass": "undead",
+     "level": 20
+    }
+   }
+  },
+  {
+   "feat": "mountain-quake",
+   "build": "monk:mountain",
+   "levels": [
+    15,
+    20
+   ],
+   "drafts": {
+    "15": {
+     "name": "Mountain Quake",
+     "cost": 1,
+     "limit": "once",
+     "area": "20-foot emanation",
+     "delivery": "save",
+     "save": "fortitude",
+     "outcomes": {
+      "criticalSuccess": [],
+      "success": [
+       {
+        "type": "damage",
+        "formula": "2"
+       }
+      ],
+      "failure": [
+       {
+        "type": "damage",
+        "formula": "5"
+       },
+       {
+        "type": "condition",
+        "slug": "prone"
+       }
+      ],
+      "criticalFailure": [
+       {
+        "type": "damage",
+        "formula": "10"
+       },
+       {
+        "type": "condition",
+        "slug": "prone"
+       }
+      ]
+     },
+     "notCovered": [
+      "only in Mountain Stance; only creatures on the ground"
+     ],
+     "class": "monk",
+     "subclass": "mountain",
+     "level": 15
+    },
+    "20": {
+     "name": "Mountain Quake",
+     "cost": 1,
+     "limit": "once",
+     "area": "20-foot emanation",
+     "delivery": "save",
+     "save": "fortitude",
+     "outcomes": {
+      "criticalSuccess": [],
+      "success": [
+       {
+        "type": "damage",
+        "formula": "2"
+       }
+      ],
+      "failure": [
+       {
+        "type": "damage",
+        "formula": "6"
+       },
+       {
+        "type": "condition",
+        "slug": "prone"
+       }
+      ],
+      "criticalFailure": [
+       {
+        "type": "damage",
+        "formula": "12"
+       },
+       {
+        "type": "condition",
+        "slug": "prone"
+       }
+      ]
+     },
+     "notCovered": [
+      "only in Mountain Stance; only creatures on the ground"
+     ],
+     "class": "monk",
+     "subclass": "mountain",
+     "level": 20
+    }
+   }
+  },
+  {
+   "feat": "violent-unleash",
+   "build": "psychic:the-infinite-eye",
+   "levels": [
+    5,
+    10
+   ],
+   "drafts": {
+    "5": {
+     "name": "Violent Unleash",
+     "cost": 1,
+     "limit": "once",
+     "area": "20-foot emanation",
+     "delivery": "save",
+     "save": "reflex",
+     "outcomes": {
+      "criticalSuccess": [],
+      "success": [
+       {
+        "type": "damage",
+        "formula": "2d6"
+       }
+      ],
+      "failure": [
+       {
+        "type": "damage",
+        "formula": "4d6"
+       }
+      ],
+      "criticalFailure": [
+       {
+        "type": "damage",
+        "formula": "8d6"
+       }
+      ]
+     },
+     "notCovered": [
+      "only right after Unleash Psyche"
+     ],
+     "class": "psychic",
+     "subclass": "the-infinite-eye",
+     "level": 5
+    },
+    "10": {
+     "name": "Violent Unleash",
+     "cost": 1,
+     "limit": "once",
+     "area": "20-foot emanation",
+     "delivery": "save",
+     "save": "reflex",
+     "outcomes": {
+      "criticalSuccess": [],
+      "success": [
+       {
+        "type": "damage",
+        "formula": "3d6"
+       }
+      ],
+      "failure": [
+       {
+        "type": "damage",
+        "formula": "6d6"
+       }
+      ],
+      "criticalFailure": [
+       {
+        "type": "damage",
+        "formula": "12d6"
+       }
+      ]
+     },
+     "notCovered": [
+      "only right after Unleash Psyche"
+     ],
+     "class": "psychic",
+     "subclass": "the-infinite-eye",
+     "level": 10
+    }
+   }
+  },
+  {
+   "feat": "divine-rebuttal",
+   "build": "cleric:warpriest",
+   "levels": [
+    10,
+    15
+   ],
+   "drafts": {
+    "10": {
+     "name": "Divine Rebuttal",
+     "cost": "reaction",
+     "trigger": "enemy casts",
+     "limit": "other",
+     "delivery": "strike",
+     "effects": [
+      {
+       "type": "damage",
+       "formula": "2d8+4"
+      }
+     ],
+     "outcomes": {
+      "success": [
+       {
+        "type": "effect",
+        "effect": {
+         "modifiers": [
+          {
+           "domains": [
+            "saving-throw"
+           ],
+           "value": 2,
+           "type": "circumstance"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "notCovered": [
+      "needs the deity's favoured weapon and an adjacent caster"
+     ],
+     "class": "cleric",
+     "subclass": "warpriest",
+     "level": 10
+    },
+    "15": {
+     "name": "Divine Rebuttal",
+     "cost": "reaction",
+     "trigger": "enemy casts",
+     "limit": "other",
+     "delivery": "strike",
+     "effects": [
+      {
+       "type": "damage",
+       "formula": "3d8+5"
+      }
+     ],
+     "outcomes": {
+      "success": [
+       {
+        "type": "effect",
+        "effect": {
+         "modifiers": [
+          {
+           "domains": [
+            "saving-throw"
+           ],
+           "value": 2,
+           "type": "circumstance"
+          }
+         ]
+        }
+       }
+      ]
+     },
+     "notCovered": [
+      "needs the deity's favoured weapon and an adjacent caster"
+     ],
+     "class": "cleric",
+     "subclass": "warpriest",
+     "level": 15
+    }
+   }
+  },
+  {
+   "feat": "silencing-strike",
+   "build": "barbarian:decay",
+   "levels": [
+    10,
+    15
+   ],
+   "drafts": {
+    "10": {
+     "name": "Silencing Strike",
+     "cost": 1,
+     "limit": "round",
+     "delivery": "strike",
+     "effects": [
+      {
+       "type": "damage",
+       "formula": "2d12+10"
+      }
+     ],
+     "outcomes": {
+      "criticalSuccess": [
+       {
+        "type": "condition",
+        "slug": "stunned",
+        "value": 1
+       }
+      ]
+     },
+     "notCovered": [
+      "a hit then a Fortitude save, written as the critical hit's stun"
+     ],
+     "class": "barbarian",
+     "subclass": "decay",
+     "level": 10
+    },
+    "15": {
+     "name": "Silencing Strike",
+     "cost": 1,
+     "limit": "round",
+     "delivery": "strike",
+     "effects": [
+      {
+       "type": "damage",
+       "formula": "3d12+14"
+      }
+     ],
+     "outcomes": {
+      "criticalSuccess": [
+       {
+        "type": "condition",
+        "slug": "stunned",
+        "value": 1
+       }
+      ]
+     },
+     "notCovered": [
+      "a hit then a Fortitude save, written as the critical hit's stun"
+     ],
+     "class": "barbarian",
+     "subclass": "decay",
+     "level": 15
+    }
+   }
+  },
+  {
+   "feat": "megavolt",
+   "build": "inventor:armor",
+   "levels": [
+    10,
+    15
+   ],
+   "drafts": {
+    "10": {
+     "name": "Megavolt",
+     "cost": 2,
+     "limit": "round",
+     "targets": 2,
+     "delivery": "save",
+     "save": "reflex",
+     "outcomes": {
+      "criticalSuccess": [],
+      "success": [
+       {
+        "type": "damage",
+        "formula": "2d4+1"
+       }
+      ],
+      "failure": [
+       {
+        "type": "damage",
+        "formula": "5d4"
+       }
+      ],
+      "criticalFailure": [
+       {
+        "type": "damage",
+        "formula": "10d4"
+       }
+      ]
+     },
+     "notCovered": [
+      "a 20-foot line, written as two targets"
+     ],
+     "class": "inventor",
+     "subclass": "armor",
+     "level": 10
+    },
+    "15": {
+     "name": "Megavolt",
+     "cost": 2,
+     "limit": "round",
+     "targets": 2,
+     "delivery": "save",
+     "save": "reflex",
+     "outcomes": {
+      "criticalSuccess": [],
+      "success": [
+       {
+        "type": "damage",
+        "formula": "3d4+2"
+       }
+      ],
+      "failure": [
+       {
+        "type": "damage",
+        "formula": "7d4"
+       }
+      ],
+      "criticalFailure": [
+       {
+        "type": "damage",
+        "formula": "14d4"
+       }
+      ]
+     },
+     "notCovered": [
+      "a 20-foot line, written as two targets"
+     ],
+     "class": "inventor",
+     "subclass": "armor",
+     "level": 15
+    }
+   }
+  },
+  {
+   "feat": "explosion-of-power",
+   "build": "sorcerer:undead",
+   "levels": [
+    10,
+    15
+   ],
+   "drafts": {
+    "10": {
+     "name": "Explosion of Power",
+     "cost": 0,
+     "limit": "once",
+     "targets": 1,
+     "delivery": "save",
+     "save": "reflex",
+     "outcomes": {
+      "criticalSuccess": [],
+      "success": [
+       {
+        "type": "damage",
+        "formula": "2d6+3"
+       }
+      ],
+      "failure": [
+       {
+        "type": "damage",
+        "formula": "5d6"
+       }
+      ],
+      "criticalFailure": [
+       {
+        "type": "damage",
+        "formula": "10d6"
+       }
+      ]
+     },
+     "notCovered": [
+      "blood magic: only after a bloodline spell"
+     ],
+     "class": "sorcerer",
+     "subclass": "undead",
+     "level": 10
+    },
+    "15": {
+     "name": "Explosion of Power",
+     "cost": 0,
+     "limit": "once",
+     "targets": 1,
+     "delivery": "save",
+     "save": "reflex",
+     "outcomes": {
+      "criticalSuccess": [],
+      "success": [
+       {
+        "type": "damage",
+        "formula": "4d6"
+       }
+      ],
+      "failure": [
+       {
+        "type": "damage",
+        "formula": "8d6"
+       }
+      ],
+      "criticalFailure": [
+       {
+        "type": "damage",
+        "formula": "16d6"
+       }
+      ]
+     },
+     "notCovered": [
+      "blood magic: only after a bloodline spell"
+     ],
+     "class": "sorcerer",
+     "subclass": "undead",
+     "level": 15
+    }
+   }
+  }
+ ]
+}
