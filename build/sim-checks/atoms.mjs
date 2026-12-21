@@ -590,6 +590,7 @@ export default async function ({ check, runBuild, seat }) {
         check("layers: the steps add up to the whole", near(x.numbers.value + x.features.value + x.feats.value, x.whole.value, 1e-6), true);
         check("layers: a fighter is worth more whole than as bare numbers", x.whole.value > x.numbers.value, true);
         check("layers: a homebrew class outside every official one is marked", renderLayers({ ours: { levels: { 10: { ...x, whole: { value: 99 } } } }, fighter: { levels: { 10: x } } }, { fighter: { levels: { 10: x } } }).includes("99.0 ▲"), true);
+        check("layers: across the levels, a homebrew class is told how many official ones are above it", /\| ours \(homebrew\) \| .* \| 99\.0 \(0 above\) \|/.test(renderLayers({ ours: { levels: { 10: { ...x, whole: { value: 99 } } } }, fighter: { levels: { 10: x } } }, { fighter: { levels: { 10: x } } })), true);
     }
 
     /* Bad days in a family's report: beside the score, never in it. */

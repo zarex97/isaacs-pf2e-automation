@@ -11,6 +11,7 @@
  *   layerSpec(mods) → { meta, build }        a removal spec (removal.mjs): `fighter:default~base` whole, `~features`, `~numbers`
  *   readLayers(family) → { [class]: { subclass, levels: { [level]: { numbers, features, feats, whole } } } }
  *   renderLayers(layers, official) → string
+ *   node sim/layers.mjs official.json [homebrew.json]   writes Docs/sim/power-budget.md, the homebrew set against the official
  *
  * The plain attack is the best of the class's own basics (atoms/basics.mjs): a blast for a kineticist, a vial for an alchemist, the
  * eidolon's Strike for a summoner. A class with none has the plain caster's, at its own DC.
@@ -18,6 +19,8 @@
  * The layers describe a class and prove nothing against it: a feature that pays only with a feat looks small, and a class whose
  * attack is unusual compares less well.
  */
+import fs from "node:fs";
+import url from "node:url";
 import { basicsOf } from "./atoms/basics.mjs";
 import * as plainCaster from "./classes/plain-caster.mjs";
 import { propertyRunes } from "./gear.mjs";
@@ -141,6 +144,17 @@ export function renderLayers(layers, official = layers, { trials = null } = {}) 
         "over the fights. The steps add up to the whole. ▲ and ▼ are outside every official class's.", "",
         "They describe a class and prove nothing against it. A feature that pays only with a feat looks small here, and a class whose attack is",
         "unusual compares less well.", ""];
+    // Across the levels: each step's mean, and where a class that isn't official stands among the official ones.
+    const across = Object.fromEntries(Object.entries(layers).filter(([, c]) => levels.every((l) => c.levels[l])).map(([id, c]) => [id, Object.fromEntries(STEPS.map((s) => [s, mean(levels.map((l) => c.levels[l][s].value))]))]));
+    const theirs = Object.keys(across).filter((id) => official[id]);
+    if (theirs.length && Object.keys(across).some((id) => !official[id])) {
+        const rank = (s, v) => theirs.filter((id) => across[id][s] > v).length;
+        const range = (s) => { const all = theirs.map((id) => across[id][s]).sort((a, b) => a - b); return `${f1(all[0])} to ${f1(all.at(-1))}`; };
+        lines.push(`## Across the ${levels.length} levels`, "", `The mean of each step over levels ${levels.join(", ")}. Beside each class that isn't official, how many of the ${theirs.length} official classes are above it in that step.`, "",
+            `| Class | ${STEPS.map((s) => SAID[s]).join(" | ")} |`, "| --- | ---: | ---: | ---: | ---: |",
+            `| **Official range** | ${STEPS.map(range).join(" | ")} |`,
+            ...Object.entries(across).filter(([id]) => !official[id]).sort((a, b) => b[1].whole - a[1].whole).map(([id, x]) => `| ${id} (homebrew) | ${STEPS.map((s) => `${f1(x[s])} (${rank(s, x[s])} above)`).join(" | ")} |`), "");
+    }
     for (const level of levels) {
         const ranges = rangesOf(official, level);
         if (!ranges.whole) continue;
@@ -152,4 +166,12 @@ export function renderLayers(layers, official = layers, { trials = null } = {}) 
         lines.push("");
     }
     return lines.join("\n");
+}
+
+if (process.argv[1] && import.meta.url === url.pathToFileURL(process.argv[1]).href) {
+    const [official, ...ours] = process.argv.slice(2).map((f) => JSON.parse(fs.readFileSync(f, "utf8")));
+    const mine = readLayers(official);
+    const all = Object.assign({}, mine, ...ours.map(readLayers));
+    fs.writeFileSync(new URL("../Docs/sim/power-budget.md", import.meta.url), `${renderLayers(all, mine, { trials: official.rows[0].test.trials })}\n`);
+    console.log(`power budget: ${Object.keys(mine).length} official classes, ${Object.keys(all).length - Object.keys(mine).length} more`);
 }
