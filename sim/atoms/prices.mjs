@@ -7,6 +7,7 @@
  *       price = { value, margin, verdict, byLevel: { [level]: [value, margin] }, at: { [level]: { [cell]: [value, margin] } } }
  *   factorsOf(prices, who)             each sweep as factors on its Atom's anchor: { [atom]: { value, changes: { [change]: { … } } } }
  *   cornersOf(prices, factors, who)    two changes at once, beside the two factors multiplied
+ *   witnessCheck(factors)              sickened 1 and temporary HP beside their kinds' typical Atoms: do the six speak for the rest?
  *   renderPrices(prices)               the book
  *
  *   node sim/atoms/prices.mjs base.json sweeps.json … [martial=allies.json] [caster=…]      writes both files
@@ -18,10 +19,10 @@
 import fs from "node:fs";
 import url from "node:url";
 import { readRemovals, SMALLEST } from "../removal.mjs";
-import { ANCHOR, changed, CHANGES, cornersOf, DOUBTS, factor, factorsOf } from "./price-core.mjs";
+import { ANCHOR, changed, CHANGES, cornersOf, DOUBTS, factor, factorsOf, witnessCheck } from "./price-core.mjs";
 import { ATOMS, nameOf, parseForm } from "./probe.mjs";
 
-export { cornersOf, factor, factorsOf };
+export { cornersOf, factor, factorsOf, witnessCheck };
 
 const round = (n) => Math.round(n * 1000) / 1000;
 
@@ -78,6 +79,18 @@ export function renderPrices(prices) {
         const atoms = Object.keys(factors);
         lines.push("## What changing one thing does", "", "Against the same effect used every round on one target for one round, automatically. The last two are there to see whether the first six speak for the rest.", "");
         lines.push(...table(["Change", ...atoms], [["as it is", ...atoms.map((a) => told(factors[a].price))], ...all.map((c) => [say(c), ...atoms.map((a) => factored(factors[a].changes[c]?.factor))])]));
+    }
+    const checked = witnessCheck(factors);
+    if (checked.length) {
+        lines.push("### Do the six speak for the rest?", "", "Each of the last two beside the typical Atom of its kind, change by change. They are apart when they differ by more than both margins together plus a quarter of the typical factor.", "");
+        for (const witness of [...new Set(checked.map((x) => x.witness))]) {
+            const own = checked.filter((x) => x.witness === witness), off = own.filter((x) => x.apart), type = own[0].type;
+            const closest = own.reduce((m, x) => (x.gap / x.allowed > m.gap / m.allowed ? x : m));
+            lines.push(off.length
+                ? `- **${witness}** against ${type}: apart on ${off.map((x) => `${say(x.change)} (×${f2(x.witnessFactor)} against ×${f2(x.typeFactor)})`).join(", ")}. Its kind's other Atoms should be swept too.`
+                : `- **${witness}** against ${type}: together on all ${own.length} changes. The closest is ${say(closest.change)}: ×${f2(closest.witnessFactor)} against ×${f2(closest.typeFactor)}, ${f2(closest.gap)} apart where ${f2(closest.allowed)} is allowed.`);
+        }
+        lines.push("", checked.some((x) => x.apart) ? "So the six don't yet speak for every kind." : "So the six speak for both kinds, and their factors may be used for the other Atoms of those kinds.", "");
     }
     const corners = cornersOf(prices, factors);
     if (corners.length) lines.push("## Two changes at once", "", "Whether the factors may be multiplied.", "", ...table(["Form", "Measured", "The two multiplied"], corners.map((c) => [c.name, factored(c.both), factored(c.product)])));

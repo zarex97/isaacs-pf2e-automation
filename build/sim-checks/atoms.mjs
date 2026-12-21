@@ -30,7 +30,7 @@ import { featSlots, layerOf, plainAttackOf, readLayers, renderLayers } from "../
 import { buildSeat } from "../../sim/seat.mjs";
 import { stable } from "../../sim/cache.mjs";
 import { PASSES, pass, SIX } from "../../sim/atoms/passes.mjs";
-import { cornersOf, factor, factorsOf, readPrices, renderPrices } from "../../sim/atoms/prices.mjs";
+import { cornersOf, factor, factorsOf, readPrices, renderPrices, witnessCheck } from "../../sim/atoms/prices.mjs";
 import { ATOMS, nameOf, parseForm, withAtom } from "../../sim/atoms/probe.mjs";
 import { REF, referenceParty } from "../../sim/setup.mjs";
 import { bandClasses, computeBand } from "../../sim/band.mjs";
@@ -505,6 +505,8 @@ export default async function ({ check, runBuild, seat }) {
         check("prices: a corner is set beside its two factors multiplied", [near(corner.both.value, 1, 0.01), near(corner.product.value, 1, 0.01)], [true, true]);
         check("prices: nothing can be told against a price that is too small", factor({ value: 3, margin: 0.1 }, { value: 0.1, margin: 0.4 }), null);
         check("prices: the book is written from them", renderPrices(prices).includes("| 2 targets |"), true);
+        const kinds = (w) => ({ "frightened 1": { changes: { "via=save": { factor: { value: 0.3, margin: 0.03 } } } }, "sickened 1": { changes: { "via=save": { factor: { value: w, margin: 0.03 } } } } });
+        check("prices: a witness close to its kind speaks for it, one far from it does not", [witnessCheck(kinds(0.35))[0].apart, witnessCheck(kinds(0.6))[0].apart], [false, true]);
     }
 
     /* The price calculator, on a made-up book: 5th level, and half as much at 15th. */

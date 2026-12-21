@@ -378,6 +378,11 @@ rows each keeps with `--json` become the Price book: `node sim/atoms/prices.mjs 
   are too small to tell one factor from another. Duration is the exception: it is measured on a single use, since what is put on
   again every round gains nothing by lasting longer.
 - A factor is given only where the price it is of can be told from nothing.
+- Two Atoms outside the six, sickened 1 and temporary HP, are swept the same way and set beside frightened 1 and healing
+  (`witnessCheck`). Where one is further from its kind than both margins plus a quarter, that kind's other Atoms need sweeps of
+  their own. On Band v5 both agree.
+- The prices on file (2026-12-21) were played on automation 54942c8, 600 days for the base pass, 1,000 for the tax and 1,500 for
+  the sweeps.
 
 ### Pricing a feature
 
