@@ -169,7 +169,7 @@ jobs:
         with: { pattern: "cache-*", merge-multiple: true, path: cache }
       - name: Write the report from the merged cache
         run: |
-          mkdir -p store; find store -name '*.json' -exec cp -n -t cache {} + 2>/dev/null || true
+          mkdir -p cache store; find store -name '*.json' -exec cp -n -t cache {} + 2>/dev/null || true
           echo "$(ls cache | wc -l) cells merged"
           mkdir -p report
           node "isaacs-pf2e-automation/sim/$CLI" $COMMAND --cache-only
