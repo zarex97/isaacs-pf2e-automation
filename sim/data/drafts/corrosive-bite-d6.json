@@ -1,0 +1,7 @@
+{
+  "name": "Corrosive Bite (1d6)", "class": "assimilator", "subclass": "purple", "level": 1, "module": "isaacsHBPF2e/sim/assimilator.mjs",
+  "replaces": "assimilator:purple:second-stomach",
+  "cost": 1, "limit": "round", "delivery": "strike",
+  "effects": [{ "type": "persistent", "formula": "1d6" }],
+  "notCovered": ["acid damage type: the format writes persistent damage without its type"]
+}
