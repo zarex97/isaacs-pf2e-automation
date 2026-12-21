@@ -536,7 +536,14 @@ export default async function ({ check, runBuild, seat }) {
         check("price: outside what was measured is marked", p(one("off-guard", { limit: "round", atom: { targets: "60-foot emanation" } })).warnings, ["60-foot emanation: widest measured is 30"]);
         check("price: between two levels, between their prices", near(p(one("off-guard", { limit: "round" }), 10).perFight, 3, 1e-6), true);
         check("price: a passive is worth what it is worth, and pays nothing", (({ perFight, tax, uses }) => [perFight, tax, uses])(p(one("+1 AC", { passive: true }))), [1.5, 0, 0]);
-        check("price: a reaction costs what it costs a class that has one", p(one("prone", { cost: "reaction" })).perFight, 8);
+        {
+            const { trialOf } = await import("../../sim/atoms/trial.mjs");
+            const feats = [{ feat: "trip", build: "x:y", timing: "fixed", levels: [5], feature: one("prone") }, { feat: "jab", build: "x:y", timing: "chosen", levels: [5], feature: one("off-guard", { limit: "round" }) }];
+            const lost = [{ subclass: "x:y", cut: "trip (2)", byLevel: { 5: { loss: 7, margin: 0.2 } } }, { subclass: "x:y", cut: "jab (4)", byLevel: { 5: { loss: 5, margin: 0.2 } } }];
+            const t = trialOf(feats, lost, { prices });
+            check("trial: the miss is the mean distance between priced and lost, and its sign the bias", [t.miss, t.bias, t.byTiming.fixed.bias], [2, 1, 3]);
+        }
+        check("price: a reaction is not charged another class's reaction, and says so", (({ perFight, tax, warnings }) => [perFight, tax, warnings.length])(p(one("prone", { cost: "reaction" }))), [p(one("prone")).perFight, 0, 1]);
         const whole = p(one("off-guard", { cost: 1, limit: "round", atom: { targets: 2, via: "save" } }));
         check("price: the range contains the value", whole.low < whole.perFight && whole.perFight < whole.high, true);
         check("price: the calculator's own miss widens it", priceOf(one("prone"), { level: 5, prices, miss: 3 }).high > p(one("prone")).high + 2, true);

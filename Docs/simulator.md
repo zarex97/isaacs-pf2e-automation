@@ -392,7 +392,16 @@ limit, passive, atoms: [{ atom, size, targets, duration, via }] }`, its Atoms by
 - A form that was measured gives its own price. Any other is its Atom's price times a factor for each thing that differs, its
   kind's factors where it was not swept itself.
 - The action tax is taken off for every use. It is never a factor: an effect worth 1 for actions worth 3.5 is worth −2.5.
+- A reaction is charged nothing, with a warning: it costs what the class's other reactions would have done, which the
+  calculator can't know. The fighter's measured reaction is its Reactive Strike, so charging that priced every reaction
+  against itself.
 - What was never measured, or lies outside it, is said in a warning.
+- **How far off it is.** `node sim/atoms/trial.mjs precedents-rows.json` prices the official feats in `sim/data/trial-feats.json`
+  (20 feats in their classes, 12 different feats, each at two levels: 40 measurements, written as Atoms) and sets each beside
+  what its class lost without it. The
+  average miss goes into `prices.json` (`miss`, `trial`), into every price's range, and into the book's last section. On
+  Band v5 it is 1.2 VORP. Reactions read about 0.6 high, and features used once early about 0.3 low. A Strike's size is the
+  trial's own reading of the rules (its average damage over 2d6's 7), so the miss includes that reading.
 - `node sim/atoms/price-page.mjs out.html` writes the book as one offline page, where a feature is put together from menus. It carries the same
   arithmetic (`price-core.mjs`) whole, so the two cannot disagree.
 
