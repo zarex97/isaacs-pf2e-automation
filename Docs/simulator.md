@@ -412,6 +412,10 @@ levels it is held at, and `node sim/removal-official.mjs rows.json` keeps the fi
 **an empty Slot**, which flatters a feat: something else would take its place. `sim/official-seat.mjs` is the same 29 Builds as one family,
 for their Ledgers.
 
+On file (2026-12-21, Band v5): `sim/data/precedents.json` and `Docs/sim/precedents.md` cover 315 feats of 29 classes at 600 days.
+`Docs/sim/official-ledger.md` is the 29 Default Builds' Ledger at 1,000 days. Its rows (85 MB) are too large to keep, and are read
+from the run's report when the index is built.
+
 ### Feature cards
 
 `npm run sim:index` writes what agents read instead of raw runs (`sim/index/`, into `sim/data/index/`): a card for every feature that was
