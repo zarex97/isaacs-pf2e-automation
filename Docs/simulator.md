@@ -78,6 +78,14 @@ gh run download <run id> -n report             # then commit the report as usual
 - Swaps take two rounds: the screen (`--no-confirm`) first, because which picks are confirmed depends on it.
 - A Shard stops itself at five and a half hours, before GitHub's six, and uploads what it finished; re-running the
   failed jobs resumes it.
+- **Cells are kept between runs.** Every Shard starts from the store of cells earlier runs saved on the same engine
+  (Actions' cache, `sim-cells-<engine>-<run>`), and plays only what is missing. The report job adds this run's cells and
+  saves the store again. So changing one homebrew feature and launching its class's whole family plays only the cells
+  whose Build changed. Changing any file of `sim/` changes the engine's version and starts a new store, because every
+  fight may differ. Data the fights never read (`band*.json`, `rates`, `prices`, `precedents`, `trial-feats`,
+  `blind-feats`) is left out of that version.
+- GitHub drops a store unused for 7 days and keeps 10 GB in all. `C:\Users\isaac\sim-cache` is the lasting local copy:
+  `fetch-caches.sh` there gathers every run's cells, and `SIM_CACHE` pointed at its `cells/` lets a local run skip them.
 - The cache key includes the engine's files as checked out, so a runner's cache and a Windows checkout's never
   share entries.
 
