@@ -19,6 +19,27 @@ export const nameOf = (form) => [form.atom, ...KEYS.filter((k) => form[k] != nul
 /** The Atoms that were swept, the two they are held to, and what a sweep changes one thing from (passes.mjs). */
 export const SIX = ["2d6 damage", "frightened 1", "off-guard", "slowed 1", "ally +1 attack", "healing"];
 export const WITNESSES = ["sickened 1", "temporary HP"];
+/** The typical Atom each witness is checked against: the same kind of effect, so its factors should be the same. */
+export const WITNESS_OF = { "sickened 1": "frightened 1", "temporary HP": "healing" };
+
+/**
+ * Do the six speak for the rest (the plan's step 5)? Each witness's factor beside its type's, change by change. A pair is
+ * apart when they differ by more than both margins together plus a quarter of the type's factor.
+ */
+export function witnessCheck(factors) {
+    const out = [];
+    for (const [witness, type] of Object.entries(WITNESS_OF)) {
+        const w = factors[witness], t = factors[type];
+        if (!w || !t) continue;
+        for (const [change, x] of Object.entries(w.changes)) {
+            const y = t.changes[change];
+            if (!x?.factor || !y?.factor) continue;
+            const gap = Math.abs(x.factor.value - y.factor.value), allowed = Math.hypot(x.factor.margin, y.factor.margin) + 0.25 * Math.abs(y.factor.value);
+            out.push({ witness, type, change, witnessFactor: x.factor.value, typeFactor: y.factor.value, gap, allowed, apart: gap > allowed });
+        }
+    }
+    return out;
+}
 export const ANCHOR = { every: "round" };
 export const CHANGES = ["duration", "targets", "via", "every"];
 
