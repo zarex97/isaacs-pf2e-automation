@@ -310,6 +310,11 @@ export default async function ({ check, runBuild, seat }) {
         check("bad days: 9% and 11% of days with someone down are close", [Math.abs(nine.p10 - eleven.p10) < 3, Math.abs(nine.worst - eleven.worst) < 5], [true, true]);
         check("bad days: the worst tenth is worse than the average day", nine.worst < 0, true);
         check("bad days: an ordinary run has none to tell", badDays({}, { kpis }), null);
+        // The same average day, steady or swinging: the score reads means only, so only the bad days tell them apart.
+        const days = (wide) => ({ days: { ttk: Array.from({ length: 200 }, (_, i) => (wide ? (i % 2 ? 2 : 4) : 3)), peak: Array.from({ length: 200 }, (_, i) => (wide ? (i % 2 ? 0.2 : 0.6) : 0.4)), failed: Array(200).fill(0) } });
+        const avg = (x) => x.reduce((s, v) => s + v, 0) / x.length;
+        const [steady, swinging] = [days(false), days(true)];
+        check("bad days: more spread round the same average is a worse bad day, and the same score", [badDays(swinging, { kpis }).p10 < badDays(steady, { kpis }).p10, avg(swinging.days.ttk) === avg(steady.days.ttk) && near(avg(swinging.days.peak), avg(steady.days.peak), 1e-9)], [true, true]);
     }
 
     /* Exchange rates: made-up Builds whose rates are known. */
