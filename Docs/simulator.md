@@ -428,6 +428,14 @@ measured, the prices, the classes, and a brief of 6 KB at most.
   against, when, and how often it lands.
 - The same data gives the same files. Numbers of one Band are never mixed with another's exchange rates.
 
+The index on file (Band v5, 2026-12-21) holds 2,107 cards, 182 prices and 69 class rows. It was built from the official Ledger,
+the precedents, the layers, and the four homebrew classes' Ledgers and Removals:
+
+```sh
+npm run sim:index -- official=official-ledger.json layers=layers-official.json our-layers=layers-homebrew.json \
+  ours=saint,saint-ledger.json,saint-removal.json ours=soulbound,… ours=stargazer,… ours=assimilator,…
+```
+
 ### Drafts
 
 A feature nobody has built yet is written as a draft (`Docs/agents/draft-format.md`) and estimated in steps that add up: its effects' prices,
