@@ -1582,4 +1582,18 @@ const { party, squad } = await squadSetup();
     }
 }
 
+{
+    // A spare action (atoms, Task 11): more actions at the end of a turn, for the actions `only` accepts and nothing else.
+    const lost = (spare) => {
+        const fight = fightOf([fighter(spare ? { spare } : {})], [dummy()], 23);
+        const [f, d] = fight.combatants;
+        for (let i = 0; i < 300; i++) fight.turn(f);
+        return { hp: 100000 - d.hp, left: f.actionsLeft, allowed: f.allowed };
+    };
+    const none = lost(null), longsword = lost({ actions: 1, only: (a) => a.id === "longsword" }), nothing = lost({ actions: 1, only: () => false });
+    check("spare action: a spare Strike adds damage", longsword.hp > none.hp, true);
+    check("spare action: a spare no action may use changes nothing", nothing.hp, none.hp);
+    check("spare action: the turn ends with no actions and no restriction left", [longsword.left, longsword.allowed], [0, undefined]);
+}
+
 report("Simulator tests");

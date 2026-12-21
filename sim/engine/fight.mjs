@@ -275,7 +275,30 @@ export class Fight {
             execute(this, c, choice);
             if (this.asked) return;
         }
+        if (c.spec.spare && !c.spec.companionOf && isUp(c)) this.spareActions(c, policy);
+        if (this.asked) return;
         this.endTurn(c);
+    }
+
+    /**
+     * A Build's `spare: { actions, only }`: that many more actions at the end of each turn, for the actions `only(action)` accepts and
+     * nothing else (and closing in to use them). It measures competition (atoms, Task 11): what one feature costs another by taking
+     * the actions both want. No Paizo class or homebrew Build has one; only a measuring spec sets it.
+     */
+    spareActions(c, policy) {
+        c.allowed = new Set(c.spec.actions.filter(c.spec.spare.only));
+        c.actionsLeft = c.spec.spare.actions ?? 1;
+        try {
+            for (let guard = 0; guard < 4 && c.allowed.size && c.actionsLeft > 0 && isUp(c) && foesOf(this, c).length; guard++) {
+                const choice = policy(this, c);
+                if (!choice) break;
+                execute(this, c, choice);
+                if (this.asked) return;
+            }
+        } finally {
+            delete c.allowed;
+            c.actionsLeft = 0;
+        }
     }
 
     /**
