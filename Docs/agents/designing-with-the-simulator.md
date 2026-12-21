@@ -37,5 +37,24 @@ claude mcp add simulator -- node sim/index/mcp.mjs      # the same five tools, o
 
 ## How far to trust an estimate
 
-Not tried yet: ten official feats are to be hidden, rebuilt as drafts from their rules text and estimated. Until that average miss is written
-here, use estimates to rank ideas and not to price them.
+**The tools rank ideas roughly; they don't price them.** In the blind trial (Band v5, `node sim/index/blind.mjs`), ten official feats were
+hidden from the index, rebuilt as drafts from their rules text (`sim/data/blind-feats.json`), estimated, and set beside what their classes
+lost without them. The 20 estimates missed by **2.1 VORP** on average (bias −0.1). Only 8 fell within their own margin, and they put the
+feats in the measured order to 0.43 (1 is the same order).
+
+How far off depends on how the feature is used:
+
+| Kind | Estimates | Average miss | Reads |
+| --- | ---: | ---: | --- |
+| A reaction | 6 | 0.8 | about right (+0.4) |
+| Always on | 2 | 0.9 | a little low (−0.9) |
+| Once a fight | 8 | 3.0 | high (+1.2): a "once a fight" that needs a trigger is used less than once |
+| Every round | 4 | 3.1 | low (−3.1): its actions are charged every round, and the policy uses it only when it pays |
+
+So:
+
+- Trust a reaction's or a passive's estimate to about a point.
+- Treat an every-round ability's estimate as a floor.
+- Treat a conditional once-a-fight ability's estimate as a ceiling.
+- For anything you will propose, **check it in the engine** (`node sim/index/check.mjs draft.json`, then `--full`). The check measures; the
+  estimate only says where to look.

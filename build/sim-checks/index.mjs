@@ -156,4 +156,13 @@ export default async function ({ check }) {
         check("calibrate: quick checks and wide margins teach nothing", [row(1, { source: "quick" }), row(2, { margin: 1.4 }), row(3), row(4, { source: "removal" })].map(recordable), [false, false, true, true]);
     }
     check("index: a class says where it stands", JSON.parse(index.classes.split("\n").find((l) => l.includes('"ours"'))).mean, 8);
+    {
+        // The blind trial (#355): a feat's own cards are out of the index it is estimated with, so its measurement can't leak in.
+        const { blindTrial } = await import("../../sim/index/blind.mjs");
+        const { loadIndex } = await import("../../sim/index/estimate.mjs");
+        const { readFileSync } = await import("node:fs");
+        const read = (f) => JSON.parse(readFileSync(new URL(`../../sim/data/${f}`, import.meta.url), "utf8"));
+        const feats = read("blind-feats.json").feats, t = blindTrial(feats, loadIndex(), read("precedents.json"));
+        check("blind: every feat is estimated at each level it was measured, and the miss is their mean distance", [t.rows.length, Math.abs(t.miss - t.rows.reduce((s, r) => s + Math.abs(r.miss), 0) / t.rows.length) < 1e-9], [feats.reduce((s, f) => s + f.levels.length, 0), true]);
+    }
 }
