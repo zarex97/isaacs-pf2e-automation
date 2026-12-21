@@ -9,6 +9,10 @@
 # Paths in the command are from the workspace, where this repo is `isaacs-pf2e-automation/` and the homebrew repo
 # `isaacsHBPF2e/`. Write the report under `report/`. A Shard that fails or runs out of time still uploads what it
 # finished, and re-running the failed jobs picks up from there.
+#
+# Cells are kept between runs too: every Shard starts from the store of cells the last runs on this engine saved (Actions' cache,
+# key sim-cells-<engine>-<run>), and plays only what is missing; the report job adds this run's cells and saves the store again.
+# A changed engine (any file of sim/) starts a store of its own; a changed Build changes only its own cells' keys.
 name: Spread run
 
 on:
@@ -72,13 +76,20 @@ jobs:
         with: { repository: zarex97/isaacsHBPF2e, ref: "${{ inputs.homebrew-ref }}", path: isaacsHBPF2e }
       - uses: actions/setup-node@v4
         with: { node-version: "${{ env.NODE_VERSION }}" }
+      - name: The engine's version
+        id: engine
+        run: echo "hash=$(cd isaacs-pf2e-automation && node --input-type=module -e 'const m = await import("./sim/cache.mjs"); console.log(m.engineVersion())')" >> "$GITHUB_OUTPUT"
+      - name: Cells earlier runs kept on this engine
+        uses: actions/cache/restore@v4
+        with: { path: store, key: "sim-cells-${{ steps.engine.outputs.hash }}-${{ github.run_id }}", restore-keys: "sim-cells-${{ steps.engine.outputs.hash }}-" }
       - name: What this Shard finished before (a re-run)
         uses: actions/download-artifact@v4
         continue-on-error: true
         with: { name: "cache-screen-${{ matrix.shard }}", path: prev }
       - name: Run the screen
         run: |
-          mkdir -p cache new; cp prev/*.json cache/ 2>/dev/null || true
+          mkdir -p cache new store; find store -name '*.json' -exec cp -t cache {} + 2>/dev/null || true; cp prev/*.json cache/ 2>/dev/null || true
+          echo "$(ls cache | wc -l) cells already played"
           touch .marker
           timeout 330m node "isaacs-pf2e-automation/sim/$CLI" $COMMAND --no-confirm --shard ${{ matrix.shard }}/${{ inputs.shards }}
       - name: Keep what it ran
@@ -107,6 +118,12 @@ jobs:
         with: { repository: zarex97/isaacsHBPF2e, ref: "${{ inputs.homebrew-ref }}", path: isaacsHBPF2e }
       - uses: actions/setup-node@v4
         with: { node-version: "${{ env.NODE_VERSION }}" }
+      - name: The engine's version
+        id: engine
+        run: echo "hash=$(cd isaacs-pf2e-automation && node --input-type=module -e 'const m = await import("./sim/cache.mjs"); console.log(m.engineVersion())')" >> "$GITHUB_OUTPUT"
+      - name: Cells earlier runs kept on this engine
+        uses: actions/cache/restore@v4
+        with: { path: store, key: "sim-cells-${{ steps.engine.outputs.hash }}-${{ github.run_id }}", restore-keys: "sim-cells-${{ steps.engine.outputs.hash }}-" }
       - name: The merged screen
         if: needs.plan.outputs.screen == 'true'
         uses: actions/download-artifact@v4
@@ -117,7 +134,8 @@ jobs:
         with: { name: "cache-run-${{ matrix.shard }}", path: prev }
       - name: Run
         run: |
-          mkdir -p cache new; cp prev/*.json cache/ 2>/dev/null || true
+          mkdir -p cache new store; find store -name '*.json' -exec cp -t cache {} + 2>/dev/null || true; cp prev/*.json cache/ 2>/dev/null || true
+          echo "$(ls cache | wc -l) cells already played"
           touch .marker
           timeout 330m node "isaacs-pf2e-automation/sim/$CLI" $COMMAND --shard ${{ matrix.shard }}/${{ inputs.shards }}
       - name: Keep what it ran
@@ -141,10 +159,17 @@ jobs:
         with: { repository: zarex97/isaacsHBPF2e, ref: "${{ inputs.homebrew-ref }}", path: isaacsHBPF2e }
       - uses: actions/setup-node@v4
         with: { node-version: "${{ env.NODE_VERSION }}" }
+      - name: The engine's version
+        id: engine
+        run: echo "hash=$(cd isaacs-pf2e-automation && node --input-type=module -e 'const m = await import("./sim/cache.mjs"); console.log(m.engineVersion())')" >> "$GITHUB_OUTPUT"
+      - name: Cells earlier runs kept on this engine
+        uses: actions/cache/restore@v4
+        with: { path: store, key: "sim-cells-${{ steps.engine.outputs.hash }}-${{ github.run_id }}", restore-keys: "sim-cells-${{ steps.engine.outputs.hash }}-" }
       - uses: actions/download-artifact@v4
         with: { pattern: "cache-*", merge-multiple: true, path: cache }
       - name: Write the report from the merged cache
         run: |
+          mkdir -p cache store; find store -name '*.json' -exec cp -n -t cache {} + 2>/dev/null || true
           echo "$(ls cache | wc -l) cells merged"
           mkdir -p report
           node "isaacs-pf2e-automation/sim/$CLI" $COMMAND --cache-only
@@ -155,3 +180,7 @@ jobs:
           ls -la report
       - uses: actions/upload-artifact@v4
         with: { name: report, path: report, retention-days: 30 }
+      - name: The store, with this run's cells
+        run: rm -rf store && mkdir store && find cache -name '*.json' -exec cp -t store {} + && echo "$(ls store | wc -l) cells kept"
+      - uses: actions/cache/save@v4
+        with: { path: store, key: "sim-cells-${{ steps.engine.outputs.hash }}-${{ github.run_id }}" }

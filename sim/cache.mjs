@@ -21,7 +21,7 @@ const SIM = path.dirname(url.fileURLToPath(import.meta.url));
 export const CACHE_DIR = process.env.SIM_CACHE ? path.resolve(process.env.SIM_CACHE) : path.join(SIM, ".cache");
 
 /** What runs write and no fight reads: a Band, the rates and prices read off one, and the cards built from them (sim/index/). */
-const OUTPUT = /^(band(-v\d+|-detail)?|rates|prices|precedents)\.json$/;
+const OUTPUT = /^(band(-v\d+|-detail)?|rates|prices|precedents|trial-feats|blind-feats)\.json$/;
 
 let engineHash = null;
 /** The engine's own files: every module and data file under sim/, except the cache and what runs write. */
