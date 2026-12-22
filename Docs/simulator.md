@@ -141,7 +141,8 @@ gh run download <run id> -n report             # then commit the report as usual
   current specs, so a Band keeps a hash of their files and a report warns when they have changed since. A report on one
   of the three says the party already has one.
 - **Two more whole parties** price what depends on allies: `--party martial` (fighter, champion, barbarian) and `--party caster`
-  (champion, cleric, wizard). The champion is the one who Treats Wounds in each. No Band is measured with them.
+  (champion, cleric, wizard). The champion is the one who Treats Wounds in each. No Band is measured with them;
+  [`sim/parties.md`](sim/parties.md) has the typical Build of every class in all three.
 - **The plain caster** (`sim/classes/plain-caster.mjs`) is the Replacement's counterpart at the back: no features, slots or
   reactions, one cantrip. Effects that need a spell DC are priced on it. It is in no Band.
 - **Older parties** stay, to reproduce older Bands. Their characters are cut down to one class feat a level.
